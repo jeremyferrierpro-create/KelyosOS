@@ -57,3 +57,22 @@ packages/routing/src/index.js
 packages/routing/src/index.js.map
 packages/routing/src/index.d.ts
 packages/routing/src/index.d.ts.map
+
+# ============================================================================
+# GIT-RECOVERY-04 — remove internal / deferred artifacts from the tracked tree.
+# Additive correction only: previously published commits are NOT rewritten here.
+# Rules are scoped (never a bare *.txt / *.png / *.md) and preserve legitimate
+# project files. See GIT-RECOVERY-02/03 triage for the per-file justification.
+# ============================================================================
+
+# --- Internal runtime/evidence logs (deferred overshoot; curated proofs live in docs/architecture/).
+/logs/
+
+# --- Nominative research note (personal data of a named individual; weak necessity).
+/docs/research/
+
+# --- Deferred batch/test captures under docs/ (transient evidence, not project source).
+#     Scoped to the docs/_f*.txt namespace (NOT a generic *.txt rule). The single approved
+#     cold-proof file is explicitly preserved via negation.
+/docs/_f*.txt
+!/docs/_f113_real.txt

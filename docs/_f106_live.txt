@@ -1,1 +1,0 @@
-﻿P106_VERDICT=PASS decision=AUTHORIZED objId=null execCalls=1 status=SUCCEEDED runDelta=4 execDelta=2 evtDelta=26 gwDelta=0 llmDelta=0 apprDelta=0 refusalExecCalls=0,0,0 stopClean=true noF85Ref=true

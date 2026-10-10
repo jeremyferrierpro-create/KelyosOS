@@ -1,1 +1,0 @@
-﻿[F96 live proof] 28/28 assertions passed; verdict=A; GIT=BLOCKED; closure_runs_delta=1; exec_delta=0; llm_delta=0; state=VERIFIED_SUCCESS
