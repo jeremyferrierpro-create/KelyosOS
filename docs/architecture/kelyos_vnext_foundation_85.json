@@ -1,0 +1,131 @@
+{
+  "foundation": "FOUNDATION-85",
+  "phase": "EXECUTION OUTCOME & CLOSURE BOUNDARY",
+  "status": "COMPLETE",
+  "verdict": "A",
+  "generatedAt": "2026-10-08T16:30:00.000Z",
+  "stop": true,
+  "next_foundation": "FOUNDATION-86",
+  "next_foundation_status": "NOT STARTED",
+  "mission": "Smallest deterministic boundary that represents and closes the outcome of a REAL, ALREADY-VERIFIED F84 execution and persists/reconstructs/exposes it WITHOUT triggering another decision or execution.",
+  "chain": ["OBJECTIVE", "REASONING", "PLAN", "EXECUTION_CANDIDATE", "AUTHORIZATION", "EXECUTION", "VERIFICATION", "PROOF", "OUTCOME", "STOP"],
+  "chain_not": ["OUTCOME -> AUTONOMY"],
+  "doctrine": {
+    "AUTHORIZED_neq_EXECUTED": true,
+    "EXECUTED_neq_VERIFIED": true,
+    "VERIFIED_neq_AUTONOMOUS": true,
+    "PROOF_neq_OUTCOME_neq_DECISION_neq_AUTONOMY": true
+  },
+  "architecture_decision": {
+    "critical_question": "No existing type expresses a closure verdict of a verified execution without conflating proof/outcome/authorization/execution/decision.",
+    "reuse_decision": "REUSED runAgent, ExecutionProof (deriveExecutionProof), AgentVerification (verifyRun), RunRegistry+DataStorePort, hashContent, F81/F82/F83 integrity authorities.",
+    "new_contract": 1,
+    "new_contract_justification": "Minimal INERT domain contract ExecutionOutcome (pure S3), semantically distinct from proof/run/decision; not created for filename tidiness.",
+    "compositor": "services/api/src/execution-outcome-boundary.ts is a thin consumer (mirrors F84), never a second authority."
+  },
+  "authority_table": {
+    "execution": { "authority": "runAgent -> runOrchestration", "status": "REUSED", "calls_by_f85": 0 },
+    "proof": { "authority": "deriveExecutionProof / ExecutionProof", "count_before": 1, "count_after": 1, "f85_creates_new": 0 },
+    "verification": { "authority": "verifyRun / AgentVerification", "count_before": 1, "count_after": 1, "f85_creates_new": 0 },
+    "hash": { "authority": "hashContent (F18)", "count_before": 1, "count_after": 1, "f85_new_hash_authorities": 0 },
+    "persistence": { "authority": "RunRegistry + DataStorePort (vertical-as-run, same runs table)", "new_tables": 0, "new_stores": 0, "new_migrations": 0 },
+    "tenant": { "authority": "authenticated Principal", "untrusted_sources": ["llm", "tool", "client", "mutable_result"], "status": "REUSED" }
+  },
+  "outcome_contract": {
+    "file": "packages/contracts/src/execution-outcome.ts",
+    "version": "f85.1",
+    "representation": "EXECUTION_OUTCOME",
+    "record_type": "executionOutcome",
+    "states": ["VERIFIED_SUCCESS", "NOT_VERIFIED"],
+    "provenance": { "source": "F84.VerifiedExecution", "derivedFrom": "AgentRun+ExecutionProof+AgentVerification", "noLlmUsed": true, "noNewAgentRun": true },
+    "semantic_floor": "VERIFIED_SUCCESS requires verified && finalized && statusCompleted && allStepsCompleted (never manufactured)",
+    "identity": "content-bound outcomeId/outcomeHash via the single hashContent authority"
+  },
+  "test_counts": {
+    "typecheck_tsc_b": 0,
+    "architecture_guards": { "total": 46, "pass": 46, "fail": 0, "new_guard": "14at" },
+    "f85_unit": { "total": 17, "pass": 17, "fail": 0 },
+    "f85_integration": { "total": 4, "pass": 4, "fail": 0, "real_ollama": true, "modelAvailable": true },
+    "f85_durability_db": { "total": 2, "pass": 2, "fail": 0, "backend": "real PostgreSQL/Neon" },
+    "f83_f84_regression_unit": { "total": 53, "pass": 53, "fail": 0 },
+    "f84_integration_regression": { "total": 4, "pass": 4, "fail": 0 },
+    "f84_db_regression": { "total": 2, "pass": 2, "fail": 0 },
+    "full_unit_dir": { "tests": 1466, "pass": 1463, "fail": 0, "skipped": 3 }
+  },
+  "live_proof": {
+    "file": "logs/p85_live_proof.json",
+    "generator": "_scratch_f85_probe.mjs",
+    "backend": "real PostgreSQL / Neon",
+    "execution_count_delta_f84": 1,
+    "agent_run_delta_f84": 1,
+    "tool_executions_delta_f84": 2,
+    "outcome_run_delta_f85": 1,
+    "agent_run_delta_f85": 0,
+    "tool_executions_delta_f85": 0,
+    "llm_calls_delta": 0,
+    "planner_calls_delta": 0,
+    "execution_calls_reported_by_f85": 0,
+    "new_agent_runs_reported_by_f85": 0,
+    "state": "VERIFIED_SUCCESS",
+    "denied": { "admitted": false, "outcome_produced": false, "outcome_run_delta": 0, "execution_calls": 0 },
+    "integrity": { "authorization": true, "candidate": true, "plan": true, "tenant": true, "outcome_identity_reconstructs": true },
+    "durability": { "restarted_process": true, "outcome_reloaded_from_sql": true, "reload_valid": true, "reconstruct_stable": true, "re_close_same_outcome": true, "re_close_same_hash": true },
+    "verdict_inputs_all_true": true
+  },
+  "durability_proof": {
+    "pattern": "F84 real authorized execution -> existing verification -> F85 outcome -> persist via existing durable authority -> shutdown/restart -> reload -> reconstruct -> deterministic equivalence",
+    "no_in_memory_only": true,
+    "no_artificial_stores": true
+  },
+  "invariant_matrix": {
+    "NEW_CONTRACTS": 1,
+    "NEW_TABLES": 0,
+    "NEW_STORES": 0,
+    "NEW_MIGRATIONS": 0,
+    "NEW_LLM_CALLS": 0,
+    "NEW_PLANNERS": 0,
+    "NEW_EXECUTION_DOORS": 0,
+    "NEW_EXECUTION_RUNTIMES": 0,
+    "NEW_AUTHORIZATION_AUTHORITIES": 0,
+    "NEW_APPROVAL_AUTHORITIES": 0,
+    "NEW_PROOF_AUTHORITIES": 0,
+    "NEW_HASH_AUTHORITIES": 0,
+    "NEW_GOVERNORS": 0,
+    "NEW_MEMORY_AUTHORITIES": 0,
+    "NEW_GRAPH_AUTHORITIES": 0,
+    "NEW_PERMISSION_TYPES": 0,
+    "NEW_AUTONOMOUS_LOOPS": 0,
+    "NEW_BUSINESS_CAPABILITIES": 0
+  },
+  "scans": {
+    "secret_scan": "clean",
+    "raw_hash_duplicate_authority_scan": "compositor clean; contract reuses the single hashContent",
+    "network_llm_execution_scan": "clean (no ollama/gateway/infer/fetch/createServer/route/env)",
+    "execution_door_scan": "clean (no runAgent(/runOrchestration/ToolExecutor/executor.execute; comment mentions only)"
+  },
+  "git_audit": {
+    "status": "BLOCKED",
+    "reason": "workspace root is not a git repository (git rev-parse exit 128)",
+    "converted_to_pass": false,
+    "substitute": "filesystem change-surface audit",
+    "change_surface": [
+      "packages/contracts/src/execution-outcome.ts (NEW)",
+      "services/api/src/execution-outcome-boundary.ts (NEW)",
+      "packages/contracts/src/index.ts (MOD barrel export)",
+      "tests/unit/architecture.test.mjs (MOD guard 14at)",
+      "tests/unit/foundation-85-execution-outcome.test.mjs (NEW)",
+      "tests/integration/foundation-85-execution-outcome.test.mjs (NEW)",
+      "tests/database/foundation-85-durable-execution-outcome.test.mjs (NEW)",
+      "_scratch_f85_probe.mjs (NEW)",
+      "logs/p85_live_proof.json (NEW)",
+      "docs/architecture/FOUNDATION-85-REPORT.md (NEW)",
+      "docs/architecture/kelyos_vnext_foundation_85.json (NEW)"
+    ]
+  },
+  "limitations": [
+    "GIT_AUDIT blocked: workspace root not a git repository; only filesystem change-surface substitute available.",
+    "No HTTP route registered for F85 by design (a route would be a new public API surface, out of scope); exercised through svc.agent deps + durable store.",
+    "Outcome persisted as a run with result.representation=EXECUTION_OUTCOME; no new recordType table (reuse-first)."
+  ],
+  "out_of_scope": ["autonomy", "retry", "replanning", "self-healing", "execution loops", "cognitive feedback", "multi-agent", "new capabilities/tools", "MCP", "CRM/ERP", "FOUNDATION-86"]
+}

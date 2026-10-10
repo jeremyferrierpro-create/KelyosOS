@@ -1,0 +1,42 @@
+﻿ÔûÂ architecture + security invariants
+  Ô£ö 14a. endpoint literal only in gateway access + security policy; model API paths gateway-only (12.0211ms)
+  Ô£ö 14b. router is pure: no gateway/governor/provider imports (0.3915ms)
+  Ô£ö 14c. runtime never calls generate/chat paths directly (1.1662ms)
+  Ô£ö 14g. tool plane never imports LLM access (governor/gateway/ollama/fetch) (2.0493ms)
+  Ô£ö 14h. PostgreSQL driver is isolated to the pool module (mission ┬º5) (4.177ms)
+  Ô£ö 14i. FOUNDATION-05 application engine is NO-LLM, no code-exec, NOT_CALLED by construction (0.7347ms)
+  Ô£ö 14j. FOUNDATION-06 Operator is the sole tool-plane door (routes + engine never reach the executor) (0.575ms)
+  Ô£ö 14k. FOUNDATION-06 Operator orchestrates only (never runs handlers, writes SQL, or makes a second run/event store) (0.4213ms)
+  Ô£ö 14l. single authorities are wired exactly once in the composition root (1.415ms)
+  Ô£ö 14d. no secrets in logs: api keys / tokens redacted (1.3454ms)
+  Ô£ö 14e. audit stores hash, never raw secret payload (2.6188ms)
+  Ô£ö 14f. arbitrary model endpoint supplied by user is rejected (1.0565ms)
+  Ô£ö 14m. FOUNDATION-07 AI governance modules never access the model endpoint (F07-21) (2.5516ms)
+  Ô£ö 14n. the AI Gateway is the SINGLE frontier: only gateway.ts + the Ollama provider touch the network (F07-19/F09) (12.1766ms)
+  Ô£ö 14o. FOUNDATION-08 controlled inference reaches the model ONLY via the gateway (F08-01/F08-19) (2.6248ms)
+  Ô£ö 14p. FOUNDATION-09 SINGLE OLLAMA BOUNDARY: real Ollama IO lives only in providers/ollama.ts behind gateway.ts (15.7428ms)
+  Ô£ö 14q. FOUNDATION-10 orchestration is NO-LLM, single-authority, operator-only, STOP!=CANCEL (0.9139ms)
+  Ô£ö 14r. FOUNDATION-11 single orchestration + single inference runtime, routes never touch SQL (3.5037ms)
+  Ô£ö 14s. FOUNDATION-16 intelligence contract module is PURE: no IO, no model, no parallel authority (9.4944ms)
+  Ô£ö 14t. FOUNDATION-17 Validator Foundation is pure, provider-free and the SINGLE validateIr authority (14.462ms)
+  Ô£ö 14u. FOUNDATION-18 Context/Knowledge foundation is pure, provider-free and creates no parallel authority (8.3798ms)
+  Ô£ö 14v. FOUNDATION-19 Document Engine is pure, provider-free, single-authority and unwired (7.2162ms)
+  Ô£ö 14w. FOUNDATION-20 Vision/Design engine is pure, provider-free, single-authority and unwired (7.0637ms)
+  Ô£ö 14x. FOUNDATION-21 Graph engine is pure, provider-free, single-authority and unwired (7.1618ms)
+  Ô£ö 14y. FOUNDATION-22 Artifact foundation is pure, provider/Figma-free, single-authority and unwired (8.2786ms)
+  Ô£ö 14z. FOUNDATION-23 renderer/adapter plane is pure, single-authority and unwired (7.8676ms)
+  Ô£ö 14aa. FOUNDATION-24 Voice plane is pure, provider/runtime-free, single-authority and unwired (6.4884ms)
+  Ô£ö 14ab. FOUNDATION-25 business (CRM/ERP/Production) plane is pure, single-authority, runtime-free and unwired (6.9475ms)
+  Ô£ö 14ac. FOUNDATION-26 Development Loop is a pure COMPOSITOR of the existing authorities, not a parallel one (8.1808ms)
+  Ô£ö 14ad. FOUNDATION-27 governed loop bridge is a thin wiring of EXISTING authorities, never a parallel one (1.1515ms)
+  Ô£ö 14ae. FOUNDATION-29 durable read-back verifier is a strictly READ-ONLY node on the ONE persistence authority (1.1379ms)
+  Ô£ö 14af. FOUNDATION-41 PROJECT is ONE additive payload on the single IR authority ÔÇö no second root/validator, one sanctioned consumer (16.0724ms)
+Ô£ö architecture + security invariants (178.6772ms)
+Ôä╣ tests 32
+Ôä╣ suites 1
+Ôä╣ pass 32
+Ôä╣ fail 0
+Ôä╣ cancelled 0
+Ôä╣ skipped 0
+Ôä╣ todo 0
+Ôä╣ duration_ms 340.6372

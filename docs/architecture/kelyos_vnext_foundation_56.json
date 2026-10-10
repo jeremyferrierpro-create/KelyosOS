@@ -1,0 +1,232 @@
+{
+  "phase": "FOUNDATION-56",
+  "title": "KELYOS COGNITIVE CONTEXT RUNTIME",
+  "kind": "real-implementation",
+  "generated_at": null,
+  "baseline": {
+    "tsc_build_exit": 0,
+    "full_suite_unit_integration": {
+      "tests": 1268,
+      "pass": 1240,
+      "fail": 0,
+      "skipped": 28
+    },
+    "guards_architecture_foundation14": {
+      "tests": 61,
+      "fail": 0
+    },
+    "database_url": "NOT_SET",
+    "postgres_probe": {
+      "status": "BLOCKED",
+      "reason": "DATABASE_NOT_CONFIGURED"
+    },
+    "runtime_backend": "in-memory DataStorePort (real listRuns, never a mock)",
+    "tree_invariant": "root OS2/ non-git (two-tree invariant)"
+  },
+  "verdict": "P56 — RUNTIME-PROVEN (PARTIAL ARCHITECTURE)",
+  "objective": "Transform FOUNDATION-55 gap S1 (runtime context assembler) into a truly executable, testable Cognitive Context runtime: authenticated user request -> structured, deterministic, validated, traceable CognitiveContext.",
+  "pipeline_proven": [
+    "AUTHENTICATED USER (bearer HMAC-verified)",
+    "REQUEST (text + optional client/project/document refs)",
+    "CONTEXT RESOLUTION (tenant-gated listRuns via existing projections)",
+    "PROJECT / CLIENT / DOCUMENT DATA (real governed-spine records)",
+    "MEMORY / KNOWLEDGE INPUTS (honest NOT_AVAILABLE seams)",
+    "PERMISSIONS / SCOPES (projection of authenticated Principal)",
+    "AVAILABLE TOOLS (operator.discover, tenant-visible metadata only)",
+    "CONSTRAINTS (deterministic: tenantBound, noLlmUsed, secretsExcluded)",
+    "COGNITIVE CONTEXT (immutable, validated, provenance + contextHash)"
+  ],
+  "capability_status": {
+    "CognitiveContext_contract_builder_validator_hash": "RUNTIME-PROVEN",
+    "resolution_user_tenant": "RUNTIME-PROVEN",
+    "resolution_client_crm": "RUNTIME-PROVEN",
+    "resolution_project": "RUNTIME-PROVEN",
+    "resolution_documents": "RUNTIME-PROVEN",
+    "provenance_per_field_fact_derived_unknown": "RUNTIME-PROVEN",
+    "contextHash_determinism": "RUNTIME-PROVEN",
+    "tenant_isolation": "RUNTIME-PROVEN",
+    "authorization_scopes": "RUNTIME-PROVEN",
+    "no_llm_first": "RUNTIME-PROVEN",
+    "secret_scan": "RUNTIME-PROVEN",
+    "memory_runtime": "NOT_IMPLEMENTED (seam NOT_AVAILABLE, CONTRACT-PROVEN)",
+    "knowledge_rag_runtime": "CONTRACT-ONLY (NOT_AVAILABLE; no retrieval engine)",
+    "agent_agentprofile": "NOT_IMPLEMENTED (out of scope S21)",
+    "planner": "NOT_IMPLEMENTED (out of scope)",
+    "verification_loop_runtime": "NOT_IMPLEMENTED (out of scope)",
+    "mcp_external_tools": "NOT_IMPLEMENTED (out of scope; nothing invented)",
+    "autonomy_self_evolution": "NOT_IMPLEMENTED (out of scope)",
+    "graphql_voice_vision_react_new_cockpit": "NOT_IMPLEMENTED (out of scope)",
+    "postgres_durability": "BLOCKED"
+  },
+  "authority_invariants": {
+    "AUTHORITIES_ADDED": 0,
+    "NEW_EXECUTION_DOOR": 0,
+    "NEW_APPROVAL_SYSTEM": 0,
+    "NEW_DATASTORE": 0,
+    "NEW_RUN_REGISTRY": 0,
+    "NEW_TOOL_EXECUTOR": 0,
+    "role": "assembler / cognitive read model, never an authority",
+    "reused_single_authorities": [
+      "hashContent / canonicalize (F18) -> contextHash",
+      "UNKNOWN / isSerializable (F16) -> never invent a value",
+      "TenantContext (data) + Principal-derived tenant (never body)",
+      "identity.ts edge + principal.ts resolvePrincipal (STATE-14)",
+      "DataStorePort.listRuns (tenant-gated) via getClients/listProjects/listDocuments",
+      "ToolPlaneOperator.discover (metadata discovery, never execution)"
+    ]
+  },
+  "security_tenant": {
+    "authority_chain": "AuthenticatedPrincipal -> TenantContext -> CognitiveContext",
+    "client_tenantId_trusted": false,
+    "tests": {
+      "tenant_A_on_A": "PASS",
+      "tenant_B_on_B": "PASS",
+      "A_from_B": "client=null, resolved=false, provenance UNKNOWN, clientsTotal=0 (no leak)",
+      "no_identity": "401 AUTH_REQUIRED (never an empty context)",
+      "forged_token": "401 AUTH_INVALID",
+      "A_declaring_B": "403 TENANT_MISMATCH (silent swap refused)",
+      "resource_not_found": "200 with explicit UNKNOWN (never a fabricated value)"
+    },
+    "privilege_escalation": "none (context contains only scopes the verified identity already carries)"
+  },
+  "memory_knowledge_honesty": {
+    "memory_status": "NOT_AVAILABLE (seam only; a temp Map is never presented as long-term memory)",
+    "knowledge_status": "NOT_AVAILABLE (RAG = CONTRACT-ONLY; retrievedSources = []; no invented relevance)"
+  },
+  "available_tools": {
+    "source": "operator.discover(tenant) — real registered, tenant-visible tools only",
+    "example": "crm.convert_to_client",
+    "invented": [],
+    "normalization": "deterministic sort + dedupe"
+  },
+  "context_hash": {
+    "formula": "contextHash = hashContent(core excluding contextHash)",
+    "determinism": "same inputs -> same normalized context -> same contextHash",
+    "assembled_at": "caller-supplied or null (no internal clock, to preserve determinism)",
+    "tamper_evidence": "validator recomputes hash; any alteration -> CONTEXT_HASH_MISMATCH",
+    "secret_policy": "builder scans VALUES (findSecretPath) and refuses SECRET_PRESENT; hash computed AFTER scan; no secret in hash or logs"
+  },
+  "no_llm": {
+    "context_built_without_llm": true,
+    "flow": "DATABASE / DATASTORE -> DETERMINISTIC RESOLUTION -> COGNITIVE CONTEXT",
+    "llm_future_roles": ["INTERPRET", "REASON", "PROPOSE"]
+  },
+  "governance": {
+    "context_decides": false,
+    "does_not": ["validate an action", "execute a tool", "bypass ApprovalStore", "modify data", "grant permission"]
+  },
+  "api": {
+    "route": "POST /api/cognitive/context",
+    "reuses_single_server_and_edge_identity": true,
+    "requires_identity": "auth OFF / inert edge -> 401 fail-closed",
+    "returns": "public context + provenance + contextHash",
+    "secrets_exposed": false,
+    "new_html_page_created": false
+  },
+  "browser_proof": {
+    "method": "real HTTP demonstration (integration test on a real boot, real ephemeral port, real identity)",
+    "flow": "login -> request -> context resolution -> result visible",
+    "new_ui_created": false,
+    "existing_cockpit_unchanged": true
+  },
+  "postgres_neon": {
+    "postgres_artificial_precondition": false,
+    "cognitive_proofs_pg_independent": "RUNTIME-PROVEN",
+    "POSTGRES_DURABILITY": "BLOCKED (DATABASE_URL not configured; no pg-mem; unverified never turned into PASS)",
+    "neon_mcp": "NOT installed, NOT connected (per S17); connection is a distinct integration phase; Neon MCP != DATABASE_URL respected"
+  },
+  "files_changed": [
+    { "path": "packages/contracts/src/cognitive.ts", "op": "NEW", "summary": "pure context contract + builder + validator + contextHash + secret scan" },
+    { "path": "packages/contracts/src/index.ts", "op": "EDIT", "summary": "barrel additive export * from ./cognitive.js" },
+    { "path": "services/api/src/document-vertical.ts", "op": "EDIT", "summary": "listDocuments() + DocumentSummary (read-only projection, listProjects pattern)" },
+    { "path": "services/api/src/cognitive-context.ts", "op": "NEW", "summary": "runtime assembler (read-model) consuming existing authorities" },
+    { "path": "services/api/src/server.ts", "op": "EDIT", "summary": "import + cognitiveDeps + route POST /api/cognitive/context (reuses authRuntime.edge + resolvePrincipal)" },
+    { "path": "tests/unit/foundation-56-cognitive-contract.test.mjs", "op": "NEW", "summary": "C1, C9, C10, C11, C12, C13, C15 + tamper/tenant/principal" },
+    { "path": "tests/integration/foundation-56-cognitive-context.test.mjs", "op": "NEW", "summary": "S14 demo + C2,C3,C4,C5,C6,C7,C8,C10,C12,C14 + inert-auth fail-closed" }
+  ],
+  "tests": {
+    "f56_unit": { "tests": 15, "pass": 15, "fail": 0 },
+    "f56_integration": { "tests": 8, "pass": 8, "fail": 0 },
+    "coverage": {
+      "C1_minimal_construction": "PASS (unit)",
+      "C2_user_tenant_resolution": "PASS (integration S14/C2)",
+      "C3_client_resolution": "PASS (integration S14/C3)",
+      "C4_project_resolution": "PASS (integration S14/C4)",
+      "C5_document_resolution": "PASS (integration S14/C5)",
+      "C6_tenant_isolation": "PASS (integration C6)",
+      "C7_scope_isolation": "PASS (integration C7)",
+      "C8_resource_not_found": "PASS (integration C8)",
+      "C9_context_determinism": "PASS (unit + integration)",
+      "C10_context_hash_determinism": "PASS (unit + integration)",
+      "C11_provenance_completeness": "PASS (unit)",
+      "C12_no_secret_leakage": "PASS (unit + integration)",
+      "C13_no_fabricated_data": "PASS (unit)",
+      "C14_authenticated_vs_unauthenticated": "PASS (integration + inert-auth)",
+      "C15_immutability_defensive_copy": "PASS (unit)"
+    }
+  },
+  "scans": {
+    "FAKE_STATE_SCAN": "0 (memory/knowledge NOT_AVAILABLE; absent entities UNKNOWN; no invented data; no literal authenticated=true)",
+    "SECRET_SCAN": "0 leak (value findSecretPath + SECRET_PRESENT rejection proven by test; no connection field in context or hash)"
+  },
+  "non_regression": {
+    "tsc_build": "EXIT 0",
+    "guards_architecture_foundation14": "61 tests, 0 fail",
+    "full_unit_integration": "1268 tests, 1240 pass, 0 fail, 28 skipped",
+    "state13_state14": "unchanged (no authority modified; additive imports only)"
+  },
+  "success_criteria": {
+    "CognitiveContext": "RUNTIME-PROVEN",
+    "tsc": "PASS",
+    "tests": "PASS",
+    "tenant_isolation": "PASS",
+    "authorization": "PASS",
+    "provenance": "PASS",
+    "hash_determinism": "PASS",
+    "no_fake_state": "PASS",
+    "no_regression": "PASS",
+    "browser_proof": "PASS"
+  },
+  "what_this_enables_next": {
+    "single_stable_entry": "CognitiveContext is the unique, stable entry for future cognitive components without a second architecture",
+    "memory": "a real engine moves memory.status NOT_AVAILABLE -> AVAILABLE and fills provenanced items; the context contract does NOT change",
+    "rag": "feed knowledge.retrievedSources + relevance when a retrieval engine exists; CONTRACT-ONLY -> AVAILABLE proven",
+    "graph": "consume client/project/documents + links as an already-resolved fact graph (read-only)",
+    "agent": "FOUNDATION-55 S3 minimal Agent/AgentProfile contract plugs into the context as input; agent stays subordinate to unchanged authorities",
+    "planner": "plans from context capabilities + constraints; no new execution door",
+    "verification_loop": "re-reads provenance + contextHash to prove WHICH context a decision was based on",
+    "mcp_tools": "plug real external adapters onto the capabilities list already exposed by operator.discover",
+    "voice_vision": "interface seams, not authorities; the context remains the upstream deterministic read model",
+    "recommended_order": [
+      "F56 Cognitive Context (done)",
+      "controlled Postgres/Neon activation (durability)",
+      "Memory runtime",
+      "episodic read layer",
+      "S3 Agent/AgentProfile contract",
+      "RAG runtime (if retrieval justified)",
+      "Verification loop",
+      "MCP"
+    ]
+  },
+  "final_block": {
+    "FOUNDATION": "56",
+    "STATUS": "COMPLETE (Cognitive Context runtime proven; S2 scope respected)",
+    "VERDICT": "P56 — RUNTIME-PROVEN (PARTIAL ARCHITECTURE)",
+    "COGNITIVE_CONTEXT": "RUNTIME-PROVEN",
+    "RUNTIME": "PROVEN (real in-memory DataStorePort, real edge identity, real discover)",
+    "AUTHENTICATION": "RUNTIME-PROVEN (bearer HMAC-verified; absence/forgery => DENY)",
+    "AUTHORIZATION": "RUNTIME-PROVEN (scopes projected from Principal; viewer without write)",
+    "TENANT_ISOLATION": "RUNTIME-PROVEN (A-from-B => UNKNOWN; TENANT_MISMATCH on spoof)",
+    "PROVENANCE": "RUNTIME-PROVEN (FACT/DERIVED/UNKNOWN per field; complete; secret scan)",
+    "CONTEXT_HASH": "RUNTIME-PROVEN (deterministic; tamper-evident via validator)",
+    "POSTGRES": "BLOCKED (DATABASE_URL not configured; durability not claimed)",
+    "TESTS": "PASS (23 F56 tests; suite 1268 / 0 fail)",
+    "REGRESSION": "PASS (STATE-13/14 unchanged; tsc 0; guards 61)",
+    "AUTHORITIES_ADDED": 0,
+    "NEW_EXECUTION_DOOR": 0,
+    "FAKE_STATE_SCAN": "0 (PASS)",
+    "SECRET_SCAN": "0 leak (PASS)",
+    "NEXT_PHASE": "NONE auto-started (await decision; Memory / Postgres activation / S3 Agent per priority)",
+    "STOP": true
+  }
+}

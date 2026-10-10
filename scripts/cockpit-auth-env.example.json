@@ -1,0 +1,24 @@
+{
+  "_comment": [
+    "STATE-08 non-secret EXAMPLE of the KELYOS_AUTH_USERS shape only.",
+    "Copy the array into the KELYOS_AUTH_USERS environment variable and set a",
+    "real KELYOS_AUTH_SECRET out-of-band. NEVER commit a real secret or a real",
+    "password. The server scrypt-hashes each password at boot via hashCredential;",
+    "no hash belongs in this file."
+  ],
+  "KELYOS_AUTH_SECRET": "<set a long random secret in the environment, never here>",
+  "KELYOS_AUTH_USERS": [
+    {
+      "tenantId": "tenant-demo",
+      "actorId": "operator-demo",
+      "password": "<placeholder — replace with a real password in the environment>",
+      "scopes": ["crm:read", "crm:write", "document:read"]
+    },
+    {
+      "tenantId": "tenant-demo",
+      "actorId": "viewer-demo",
+      "password": "<placeholder — read-only principal for SCOPE_DENIED demonstrations>",
+      "scopes": ["crm:read"]
+    }
+  ]
+}

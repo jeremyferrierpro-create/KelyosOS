@@ -1,0 +1,117 @@
+{
+  "mission": "KELYOS-VNEXT-FOUNDATION-04",
+  "title": "Real Postgres Gate + Persistent Runtime (NO LLM)",
+  "date": "2026-10-02",
+  "claim_scale": ["PROVEN", "MEASURED", "OBSERVED", "INFERRED", "UNKNOWN", "BLOCKED"],
+  "honesty_policy": "No infrastructure installed; PASS never fabricated; BLOCKED/UNKNOWN recorded faithfully (§3/§16/§28).",
+  "final_status": {
+    "implementation": "COMPLETE",
+    "G7_real_data_plane": "BLOCKED",
+    "G8_real_tool_execution_via_postgres": "BLOCKED",
+    "reason": "No authorized, reachable PostgreSQL in this environment",
+    "build": "tsc -b clean, 0 errors",
+    "tests": { "total": 126, "suites": 25, "pass": 114, "fail": 0, "skipped_blocked": 12 }
+  },
+  "executive_summary": {
+    "objective": "Close G7/G8 by proving real PostgreSQL execution of the vertical slice, without installing infrastructure or fabricating proof",
+    "outcome": "PostgreSQL absent -> G7/G8 kept BLOCKED; persistence/runtime layer hardened and made genuinely provable server-free; canonical DATABASE-REAL-01..12 authored to auto-PASS against a live server",
+    "no_llm_witness": "PROVEN (gateway.calls===0; Ollama /api/ps reachable with 0 loaded models)"
+  },
+  "postgres_environment_probe": {
+    "method": "read-only detection; no install (§3 absolute rule)",
+    "checks": {
+      "DATABASE_URL_and_PG_env": "absent",
+      "env_files_at_root": "none",
+      "tcp_127.0.0.1_5432": "closed",
+      "tcp_127.0.0.1_5433": "closed",
+      "psql": "not found",
+      "pg_isready": "not found",
+      "windows_service_postgres": "none",
+      "process_postgres": "none",
+      "docker": "not installed",
+      "install_dir_C_Program_Files_PostgreSQL": "absent"
+    },
+    "probe_command": "npm run probe:db  (node scripts/probe-postgres.mjs)",
+    "probe_output": "{\"probe\":\"DATABASE-REAL/§28 probe\",\"status\":\"BLOCKED\",\"reason\":\"DATABASE_NOT_CONFIGURED: no DATABASE_URL in the environment\",\"next_step\":\"Provide an authorized, reachable PostgreSQL via DATABASE_URL, then re-run.\"}",
+    "probe_exit_code": 1,
+    "verdict": "BLOCKED — G7/G8 cannot be promoted to PASS without a live server"
+  },
+  "files_changed": [
+    { "path": "packages/data/src/postgres/pool.ts", "op": "MOD", "change": "transaction() §7: release on success; ROLLBACK on error; release(err) destroys client if ROLLBACK fails (no tenant/connection leak)", "status": "PROVEN (L1-L6)" },
+    { "path": "packages/data/src/postgres/config.ts", "op": "MOD", "change": "describeDatabaseTarget(): redacted, log-safe target, never password/raw URL (§25)", "status": "PROVEN (G1)" },
+    { "path": "packages/data/src/postgres/index.ts", "op": "MOD", "change": "export describeDatabaseTarget", "status": "PROVEN (build)" },
+    { "path": "scripts/probe-postgres.mjs", "op": "NEW", "change": "honest §3/§28 availability probe with exit codes", "status": "MEASURED (BLOCKED)" },
+    { "path": "tests/database/hardening.test.mjs", "op": "NEW", "change": "DATABASE-CONTRACT-LIFECYCLE: 14 server-free proofs (§7/§9/§11/§12/§20/§26)", "status": "MEASURED 14/14 PASS" },
+    { "path": "tests/database/real.test.mjs", "op": "REWRITE", "change": "DATABASE-REAL-01..12 canonical live-server suite (auto-PASS with a server, BLOCKED otherwise)", "status": "MEASURED 12 BLOCKED / 1 classification PASS" },
+    { "path": "package.json", "op": "MOD", "change": "+probe:db script", "status": "PROVEN (runs)" }
+  ],
+  "files_deleted": [],
+  "files_untouched": [
+    "entire C:/Users/jerem/Desktop/OS2/OS2/ legacy tree",
+    "database/migrations/0001_foundation.sql",
+    "packages/tools/src/builtin.ts safeEvaluate logic (F02 invariant)",
+    "packages/security sanitizeForLog run-ID exemption (F02 invariant)",
+    "DataStorePort / RunRegistry / EventStore / ApprovalStore / ToolExecutor business logic"
+  ],
+  "dependencies": { "added": "none (no infrastructure, no new packages)", "pg_driver": "unchanged; confined to postgres/pool.ts behind lazy import (architecture test 14h)" },
+  "test_matrix": {
+    "database_contract": { "file": "tests/database/contract.test.mjs", "pass": 21, "note": "unchanged from F03, still green" },
+    "database_contract_lifecycle": { "file": "tests/database/hardening.test.mjs", "pass": 14, "ids": ["L1 commit+release", "L2 rollback+release", "L3 failed-rollback destroys client", "L4 withTenant set_config+empty-tenant reject", "L5 concurrent connect/release pairing (no leak)", "L6 fresh transaction after rollback", "S1 appendEvent per-run MAX+1", "S2 two runs independent seq", "X1 expired->EXPIRED->DENY", "X2 resolve-after-expiry APPROVAL_SETTLED", "X3 double-resolve APPROVAL_SETTLED", "X4 resolve requires actor", "X5 approval tool-scoped + null->DENY", "G1 redacted target leaks no secret"] },
+    "database_real": {
+      "file": "tests/database/real.test.mjs",
+      "classification": "BLOCKED (no reachable PostgreSQL)",
+      "skipped": 12,
+      "classification_pass": 1,
+      "ids": {
+        "DATABASE-REAL-01": "connection + health (SELECT 1, current_database, version>=14)",
+        "DATABASE-REAL-02": "migration real — information_schema tables exist + both versions recorded",
+        "DATABASE-REAL-03": "checksum real — stored checksum == file checksum; re-apply applies nothing (idempotent)",
+        "DATABASE-REAL-04": "RLS real — pg_policies shows tenant_isolation on business tables (owner-bypass caveat documented)",
+        "DATABASE-REAL-05": "run persisted — read back from SQL runs table incl result JSONB",
+        "DATABASE-REAL-06": "events persisted append-only for the run",
+        "DATABASE-REAL-07": "run_seq per-run monotonic + duplicate (run,seq) rejected by uq_run_events_run_seq",
+        "DATABASE-REAL-08": "idempotence durable — same key one run row; two distinct keys distinct runs",
+        "DATABASE-REAL-09": "approvals persisted + expiry=DENY + double-resolve refused",
+        "DATABASE-REAL-10": "transaction rollback — forced error leaves run+event counts 0",
+        "DATABASE-REAL-11": "restart persistence — shutdown pool, reopen, read run+events from PostgreSQL",
+        "DATABASE-REAL-12": "cross-tenant isolation — B denied reading A; A absent from B listing"
+      },
+      "turns_pass_when": "an authorized reachable PostgreSQL + DATABASE_URL is provided; then npm run probe:db prints PASS and these run green"
+    },
+    "e2e_foundation_03": { "file": "tests/e2e/foundation-03.test.mjs", "pass": 5, "note": "vertical slice over HTTP (memory backend this env); NO-LLM witness PROVEN" },
+    "regression": { "foundation_01_02": "green (no assertion changed)", "foundation_03": "green", "totals": { "pass": 114, "fail": 0, "skipped": 12 } }
+  },
+  "evidence_by_mission_section": {
+    "section5_migrations": "server-free PROVEN (M1-M7); live apply BLOCKED (REAL-02/03)",
+    "section6_rls": "policies OBSERVED in SQL + parameterized tenant gate PROVEN (L4,R3,D1); catalog/DB-level BLOCKED (REAL-04/12); owner-bypass caveat documented",
+    "section7_with_tenant": "PROVEN (L1-L6: commit/rollback/destroy-on-failed-rollback/tenant-local/no-leak/fresh-after-error)",
+    "section8_run_persistence": "slice PROVEN on memory (E2E-F03-01); read-back-from-PostgreSQL BLOCKED (REAL-05); memory never counted as proof",
+    "section9_run_seq": "PROVEN (S1/S2); live monotonic + unique-index refusal BLOCKED (REAL-07)",
+    "section10_idempotence": "PROVEN (D4) + HTTP (E2E-F03-03); durable live BLOCKED (REAL-08)",
+    "section11_approvals": "PROVEN (X1-X5: TTL->EXPIRED=DENY, double-resolve refused, actor-required, tool-scoped); live persistence BLOCKED (REAL-09)",
+    "section12_transaction": "PROVEN (L1-L3,L6 half-write impossible via rollback+destroy); live rollback BLOCKED (REAL-10)",
+    "section18_restart": "BLOCKED (REAL-11); requires a server; process-memory reads deliberately not counted",
+    "section19_concurrency": "PROVEN (L5 concurrent withTenant connect/release pairing); live concurrency BLOCKED (env-dependent)",
+    "section20_security": "PROVEN (parameterized SQL R1; redaction G1; no DATABASE_URL in logs; no secrets committed)",
+    "section25_observability": "describeDatabaseTarget redacted view PROVEN (G1)"
+  },
+  "gates": {
+    "G7_real_data_plane": { "status": "BLOCKED", "reason": "no reachable PostgreSQL", "missing_for_pass": "authorized server + DATABASE_URL; DATABASE-REAL-01/02/03/04/05/06/07/12 green + probe PASS" },
+    "G8_real_tool_execution_via_postgres": { "status": "BLOCKED", "reason": "no reachable PostgreSQL", "missing_for_pass": "DATABASE-REAL-05/08/09/10/11 green against a live server" },
+    "NO_LLM": { "status": "PROVEN", "evidence": "gateway.calls===0; Ollama /api/ps = {\"models\":[]}" }
+  },
+  "known_limitations": [
+    "Pure DB-enforced RLS row filtering requires a non-owner app role; with an owner DATABASE_URL isolation is guaranteed by the parameterized tenant gate (still exercised)",
+    "DATABASE-REAL-01..12 are authored but not executed here (BLOCKED); proven by reading, not running, in this environment",
+    "No load/latency performance measurement (no server); leak behavior proven via lifecycle L5"
+  ],
+  "stop_condition_compliance": {
+    "stopped_at": "FOUNDATION-04",
+    "not_started": ["voice", "stt", "tts", "vision", "rag", "autonomous_agents", "ui", "crm", "erp", "production", "figma", "external_ai", "browser_automation"],
+    "no_parallel_system": true,
+    "infrastructure_installed": false,
+    "os2_touched": false,
+    "secret_committed": false
+  },
+  "dod": "COMPLETE/BLOCKED: all infrastructure-independent proofs hardened and executed (126 tests, 114 pass, 0 fail, 12 honestly BLOCKED); G7/G8 remain BLOCKED pending a real PostgreSQL, never fabricated."
+}

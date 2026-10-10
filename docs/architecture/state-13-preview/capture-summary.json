@@ -1,0 +1,106 @@
+{
+  "base": "http://127.0.0.1:4101",
+  "demoIds": {
+    "leadId": "lead_c793c65cb8a18a8485658315",
+    "projectId": "run_eb0992594b85078af9f77219",
+    "quoteId": "quote_f214a7f30903fc2a9239191d",
+    "invoiceId": "inv_f9d8b7f963cd216fad1f6230",
+    "workId": "work_1dfdc6b75c2fc3563b99b990",
+    "deliverableId": "deliv_fc3df0fc75f6a4e7433b6432"
+  },
+  "errorCount": 0,
+  "errors": [],
+  "trace": [
+    {
+      "step": "LOGIN",
+      "status": 200
+    },
+    {
+      "step": "CREATE LEAD",
+      "status": 201
+    },
+    {
+      "step": "QUALIFY",
+      "status": 200
+    },
+    {
+      "step": "OPPportunity",
+      "status": 200
+    },
+    {
+      "step": "CONVERT TO CLIENT",
+      "status": 200
+    },
+    {
+      "step": "CREATE PROJECT",
+      "status": 201
+    },
+    {
+      "step": "VALIDATE PROJECT",
+      "status": 200
+    },
+    {
+      "step": "CREATE QUOTE",
+      "status": 201
+    },
+    {
+      "step": "SEND QUOTE",
+      "status": 200
+    },
+    {
+      "step": "ACCEPT QUOTE",
+      "status": 200
+    },
+    {
+      "step": "ASSOCIATE QUOTE PROJECT",
+      "status": 200
+    },
+    {
+      "step": "CREATE INVOICE",
+      "status": 201
+    },
+    {
+      "step": "CREATE WORK",
+      "status": 201
+    },
+    {
+      "step": "WORK START",
+      "status": 200
+    },
+    {
+      "step": "WORK DONE",
+      "status": 200
+    },
+    {
+      "step": "CREATE DELIVERABLE",
+      "status": 201
+    },
+    {
+      "screenshot": "01-login.png"
+    },
+    {
+      "screenshot": "02-dashboard.png"
+    },
+    {
+      "screenshot": "03-crm.png"
+    },
+    {
+      "screenshot": "04-client.png"
+    },
+    {
+      "screenshot": "05-project.png"
+    },
+    {
+      "screenshot": "08-production.png (element #production-region)"
+    },
+    {
+      "screenshot": "06-quote.png"
+    },
+    {
+      "screenshot": "07-invoice.png"
+    },
+    {
+      "screenshot": "11-settings.png"
+    }
+  ]
+}

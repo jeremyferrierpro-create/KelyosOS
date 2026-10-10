@@ -1,0 +1,255 @@
+{
+  "mission": "KELYOS-VNEXT-FOUNDATION-10",
+  "titre": "DETERMINISTIC MULTI-STEP RUNTIME — orchestration GOAL→PLAN→STEPS→DÉCISION→EXÉCUTION→OBSERVATION (NO LLM)",
+  "date": "2026-10-02",
+  "langue": "fr",
+  "nature": "IMPLÉMENTATION réutilisant la chaîne d'autorité existante (F01→F09), sans système parallèle",
+  "echelle_affirmation": ["PROVEN=PASS réel", "MEASURED=valeur mesurée", "CONTRACT-PROVEN=prouvé sur contrat (fake driver/in-memory)", "BLOCKED=infrastructure absente", "UNKNOWN=non prouvé", "NOT IN SCOPE=hors périmètre"],
+  "politique_honnetete": "Aucun mock présenté comme preuve d'intégration ; aucune fabrication de PASS ; aucune modification de test pour masquer un échec. DATABASE_URL est un secret : jamais affiché, ni persisté, ni copié dans le vNext, ni commité.",
+  "workspace_reel": "c:\\Users\\jerem\\Desktop\\OS2",
+  "final_status": {
+    "implementation": "COMPLETE",
+    "runtime_multi_etapes_deterministe": "PASS",
+    "build": "tsc -b EXIT=0, 0 erreur",
+    "tests_agreges": { "total": 316, "suites": 63, "pass": 303, "fail": 0, "skipped_auto_gated": 13 },
+    "no_llm": "PROVEN",
+    "G7_G8_postgres_reel_alias": "BLOCKED (aucun DATABASE_URL) ; parité migration 0006 = CONTRACT-PROVEN",
+    "G6_operateur": "PASS côté déterministe (cycle multi-étapes sans exécution directe) ; LLM→IR hors périmètre",
+    "regression_F01_F09": "PASS (0 échec)",
+    "legacy_OS2_OS2": "INTACT"
+  },
+  "resume": {
+    "objectif": "Faire évoluer le runtime d'une exécution déterministe mono-requête (F05) vers un cycle multi-étapes gouverné GOAL→TASK→PLAN→STEPS→DÉPENDANCES→DÉCISION→EXÉCUTION→OBSERVATION→RÉÉVALUATION→COMPLETE|FAIL|BLOCKED|WAIT, NO-LLM-first, substrat pour futurs Agents/CRM/ERP/Production.",
+    "resultat": "Moteur runOrchestration (services/api/src/orchestration.ts) orchestrant RunRegistry + EventStore + ApprovalStore + ToolRegistry→ToolPlaneOperator→ToolExecutor + DataStorePort ; ajouts minimaux : contrats d'orchestration (machine d'étape 9 états, plan, observation, décision, erreurs), résolveur $steps fail-closed (data-reference.ts), boucle de décision bornée, STOP≠CANCEL, Observations/ExecutionProof multi-étapes persistées via un nouvel événement orchestration.observation (migration additive 0006), API mince POST /api/orchestration/run.",
+    "aucun_systeme_parallele": true,
+    "autorite_outils_conservee": "ToolRegistry/ToolPlaneOperator/ToolExecutor non contournés ; aucune exécution d'outil depuis la boucle de décision",
+    "run_registry_machine_conservée": true
+  },
+  "architecture_implémentée": {
+    "contrats": {
+      "fichier": "packages/contracts/src/index.ts",
+      "machine_etat_step": ["PENDING", "READY", "RUNNING", "WAITING_APPROVAL", "WAITING_EVENT", "COMPLETED", "FAILED", "SKIPPED", "CANCELLED"],
+      "step_terminal_states": ["COMPLETED", "FAILED", "SKIPPED", "CANCELLED"],
+      "allowed_step_transitions": "graphe fail-closed ; un état terminal ne transitionne jamais ; FAILED terminal (reprise uniquement via REPLAN explicite, jamais en place)",
+      "run_machine_vs_step_machine": "la machine du RUN F05 (7 états) est CONSERVÉE ; la machine d'ÉTAPE est un niveau distinct plus fin",
+      "plan": ["Goal", "Plan", "PlanStep", "StepDataReference", "OrchestrationLimits (maxSteps/maxCycles entiers 1..100)"],
+      "observabilite": ["OBSERVATION_TYPES (12)", "OBSERVATION_OUTCOMES (OK/FAIL/WAIT/BLOCKED/SKIP)", "Observation", "DECISION_ACTIONS (EXECUTE/REPLAN/WAIT/COMPLETE/FAIL/BLOCKED/STOP)", "Decision"],
+      "erreurs_codes": ["INVALID_GOAL", "INVALID_PLAN", "DATA_REF_SYNTAX", "DATA_REF_SOURCE_NOT_FOUND", "DATA_REF_SOURCE_NOT_COMPLETED", "DATA_REF_UNRESOLVED", "ILLEGAL_STEP_TRANSITION", "STEP_NOT_READY", "MAX_STEPS_EXCEEDED", "MAX_CYCLES_EXCEEDED", "APPROVAL_REQUIRED", "TENANT_DENY", "TOOL_FAILURE", "STOPPED", "NO_PROGRESS"],
+      "validateurs": ["validateOrchestrationLimits", "validateGoal", "validatePlan (stepId uniques, dépendances connues/non auto-référentes, ref $steps. sinon DATA_REF_SYNTAX)", "parseStepDataReference", "newGoalId/newPlanId/newTaskId"]
+    },
+    "resolveur_references": {
+      "fichier": "services/api/src/data-reference.ts",
+      "pur": true,
+      "ref": "$steps.<stepId>.output.<champ...>",
+      "statuts": ["DATA_REF_SYNTAX", "DATA_REF_SOURCE_NOT_FOUND", "DATA_REF_SOURCE_NOT_COMPLETED", "DATA_REF_UNRESOLVED", "valeur"],
+      "walkPath": "tableaux par segments numériques ; échec sur segment absent / incompatibilité de type / undefined",
+      "resolveStepInput": "substitue TOUTES les dataRefs avant l'appel d'outil ; avorte l'étape à la première référence en échec (fail-closed, aucune valeur codée en dur)",
+      "substitution_amont_de_l_appel": "l'outil consommateur (ex math.evaluate) reçoit une chaîne déjà résolue et demeure inchangé"
+    },
+    "evenements": {
+      "fichier": "packages/data/src/events.ts",
+      "nouveau_type": "orchestration.observation",
+      "gate": "isKnownEventType ; append obligatoirement rattaché à un runId ; portail tenant via getRun"
+    },
+    "migration": {
+      "fichier": "database/migrations/0006_orchestration_events.sql",
+      "nature": "additive, checksum cohérent, idempotente (INSERT ... ON CONFLICT DO NOTHING), transactionnelle (BEGIN...COMMIT), non destructive",
+      "objet": "DROP + re-ADD du run_events_type_check (superset F01..F08 + orchestration.observation)",
+      "0001_0005_inchangés": true,
+      "statut_réel": "BLOCKED (aucun DATABASE_URL) ; parité CONTRACT-PROVEN via contract.test.mjs"
+    },
+    "moteur": {
+      "fichier": "services/api/src/orchestration.ts",
+      "entree": "runOrchestration(deps, req, control)",
+      "deps": ["store", "runs", "events", "approvals", "registry", "operator", "resolveTenant"],
+      "parent_run": "un run PARENT (taskClass L0_DIRECT, toolName orchestration:<n>) héberge l'état du plan (RunRow.result) et les Observations",
+      "seule_execution": "operator.execute uniquement ; jamais .executor.execute ; jamais d'import d'outil dans le plan",
+      "no_llm_par_construction": "aiGateway = NOT_CALLED ; aucune import governor/runtime ; aucun fetch/eval/new Function ; la boucle ne reçoit aucune référence gateway",
+      "stop_ne_annule_jamais": true
+    },
+    "api": {
+      "fichier": "services/api/src/server.ts",
+      "endpoint": "POST /api/orchestration/run (mince ; logique lourde dans le moteur)",
+      "http_status": { "COMPLETE": 200, "WAITING": 202, "BLOCKED": 409, "REFUSED": 400, "FAILED": 422 },
+      "response_sanitisée": "sanitizeForLog"
+    }
+  },
+  "dependances": {
+    "execution": "PlanStep.dependsOn[] — le sélecteur n'offre une étape que quand TOUTES ses dépendances sont COMPLETED ; une étape en aval d'une FAILED n'est jamais lancée",
+    "donnees": "PlanStep.dataRefs[] — param consommateur rempli depuis $steps.<producteur>.output.<champ>, résolu contre la sortie PERSISTÉE du producteur, avant l'appel d'outil"
+  },
+  "boucle_decision_bornee": {
+    "maxSteps": "dépassé → décision {action:BLOCKED, limit:MAX_STEPS} ; l'étape excédentaire reste PENDING (garde MAX_STEPS AVANT la mise READY)",
+    "maxCycles": "dépassé → décision {limit:MAX_CYCLES}",
+    "jamais_de_boucle_silencieuse": true,
+    "single_slot": "une seule étape sélectionnée par itération ; AUCUN parallélisme (MAX_LOCAL_AI_CONCURRENCY=1 respecté par construction séquentielle)"
+  },
+  "stop_!=_cancel": {
+    "mechanisme": "control.shouldStop() (chemin non déclenchable par HTTP → prouvé en intégration)",
+    "effet": "halt du cycle courant ; décision STOP ; statut STOPPED ; AUCUNE étape convertie en CANCELLED ; run parent laissé RUNNING (reprenable)",
+    "preuve": "intégration : après STOP, s1=COMPLETED, s2=PENDING, aucun CANCELLED, run parent RUNNING"
+  },
+  "approbation": {
+    "reuse": "ApprovalStore existant (TTL, mono-usage, double-résolution refusée) non contourné",
+    "sans_approvalId": "émission PENDING + étape WAITING_APPROVAL + décision WAIT ; AUCUN run enfant ; HTTP 202",
+    "REJECTED": "FAILED (exécution interdite)",
+    "APPROVED": "exécution avec approvalId",
+    "preuves": ["intégration WAIT/REJECTED/APPROVED", "F10-06", "F10-07"]
+  },
+  "idempotence": {
+    "durable_etape": true,
+    "cle_executeur": "${goalId}:${stepId}",
+    "cle_reservation_goal": "orchestration:${goalKey} (goalKey = idempotencyKey ?? goalId) ; parentRunId = idempotentRunId(tenant, cle)",
+    "mecanisme": "reserveIdempotency + idempotentRunId de F05 réutilisés ; un run enfant déjà réglé est rejoué sans double exécution",
+    "preuves": {
+      "rejeu_meme_goal": "PROVEN — replay:true, même parentRunId, +3 runs (1 parent + 2 enfants) puis 0 run supplémentaire",
+      "meme_cle_plan_différent": "PROVEN — REFUSED (conflit d'idempotence)"
+    }
+  },
+  "observations_preuve": {
+    "observation_structure": "traceId, goalId, taskId, planId, stepId, executionId, type, outcome, data, timestamp",
+    "journalisation": "sur le run PARENT via orchestration.observation dans l'EventStore canonique ; AUCUN journal parallèle",
+    "ExecutionProof": "{ runId, eventTypes[], eventSeq[], finalized, ... } reconstruite depuis store.getRun + store.listEvents (persisté), jamais depuis la console",
+    "preuves": ["F10-11 observations persistées", "F10-12 preuve == journal relu indépendamment, séquence monotone, comptes cohérents"]
+  },
+  "tenant_isolation": {
+    "controle": "côté serveur (resolveTenant(actorId)) ; tenantId client JAMAIS admis ; runs + événements portails-tenant via getRun",
+    "preuves": ["intégration getRun autre tenant → TENANT_DENY", "F10-08 GET /api/runs/:id?tenantId=tenant-B → 403 TENANT_DENY"]
+  },
+  "scenari_preuve": {
+    "goal": "Vérifier les factures du client Acme",
+    "s1_crm_client_read": "{id:CLIENT_123, name:Acme Corp}",
+    "s2_erp_invoice_read": "clientId résolu depuis $steps.s1.output.id → {clientId:CLIENT_123, total:4200, expression:'42 * 100'}",
+    "s3_math_evaluate": "expression résolu depuis $steps.s2.output.expression → value:4200",
+    "statut": "COMPLETE",
+    "preuves": ["intégration", "F10-01"]
+  },
+  "crm_erp": {
+    "statut": "NOT IN SCOPE",
+    "role": "DOUBLES DE TEST déterministes explicitement étiquetés (crm.client.read, erp.invoice.read, demo.*), enregistrés UNIQUEMENT dans les tests ; NON ajoutés à builtin.ts",
+    "math_evaluate": "vrai builtin",
+    "prouve": "le mécanisme de propagation/bornes, pas une intégration métier"
+  },
+  "echecs_obligatoires_couverts": {
+    "s1_FAILED_s2_jamais": "PROVEN",
+    "ref_invalide_fail_closed": "PROVEN (DATA_REF_UNRESOLVED, runId null)",
+    "step_completed_pas_double_exec": "PROVEN (replay, +0 run)",
+    "deux_independantes_single_slot": "PROVEN (ordre, 3 runs)",
+    "approval_requise_waiting_no_exec": "PROVEN (202, runId null)",
+    "approval_refusee_execution_interdite": "PROVEN (FAILED)",
+    "tenant_différent_déni": "PROVEN (TENANT_DENY / 403)",
+    "maxSteps_décision_structurée": "PROVEN (BLOCKED/MAX_STEPS, s2 PENDING)",
+    "maxCycles_décision_structurée": "PROVEN (BLOCKED/MAX_CYCLES)",
+    "STOP_halt_sans_CANCELLED": "PROVEN (run parent RUNNING, aucun CANCELLED)"
+  },
+  "tests": {
+    "unit_foundation_10": { "total": 21, "suites": 6, "fail": 0, "statut": "PASS" },
+    "integration_foundation_10": { "total": 13, "suites": 8, "fail": 0, "statut": "PASS" },
+    "e2e_foundation_10": { "total": 14, "fail": 0, "statut": "PASS", "couvre": "F10-01..F10-14 HTTP réel" },
+    "architecture": { "total": 17, "fail": 0, "statut": "PASS", "nouvelle_garde": "14q (moteur NO-LLM + aucune autorité parallèle + operator.execute exigé + aiGateway NOT_CALLED ; pureté data-reference.ts ; présence orchestration.observation dans events.ts)", "note": "orchestration.ts retiré de 14g (motif case-insensible /gateway/ heurterait aiGateway) et couvert par 14q case-sensitive, comme application-engine.ts par 14i" },
+    "database_contract": { "total": 24, "fail": 0, "statut": "PASS", "parite_0006": "M1/M2/M6 portés aux 6 migrations ; alreadyApplied=6 ; begins>=7 ; checksumInserts=6" }
+  },
+  "no_llm": {
+    "section": "§4",
+    "statut": "PROVEN",
+    "preuve_primaire": "runtime.gateway.calls === 0 sur tous les chemins déterministes (F10-13)",
+    "marqueur_resultat": "aiGateway = NOT_CALLED",
+    "witness_externe": "Ollama GET /api/ps joignable, 0 modèle chargé (F10-14 PROVEN) ; UNKNOWN si hors ligne (preuve interne tient)",
+    "boucle_sans_gateway": "structurellement incapable d'escalader vers un LLM (ne reçoit aucune référence gateway)",
+    "garde": "architecture.test.mjs 14q"
+  },
+  "postgres_reel": {
+    "statut": "BLOCKED",
+    "reason": "DATABASE_NOT_CONFIGURED (aucun DATABASE_URL)",
+    "probe": { "statut": "BLOCKED", "message": "Provide an authorized, reachable PostgreSQL via DATABASE_URL, then re-run." },
+    "skipped": 13,
+    "skips_sont": "ni FAIL ni PASS (auto-gated)",
+    "parite_migration_0006": "CONTRACT-PROVEN via tests/database/contract.test.mjs",
+    "aucune_SQL_runtime_hors_DataStorePort": true,
+    "aucun_second_pool": true,
+    "secret_expose": false
+  },
+  "regression": {
+    "commandes": ["tsc -b (EXIT=0)", "node --test (global) 316 tests", "node scripts/probe-postgres.mjs (BLOCKED)", "node --test tests/database/contract.test.mjs (24 PASS)"],
+    "baseline_f09": { "total": 267, "pass": 254, "fail": 0, "skipped": 13, "gardes_architecture": "16/16" },
+    "f10": { "total": 316, "suites": 63, "pass": 303, "fail": 0, "skipped": 13, "gardes_architecture": "17/17" },
+    "delta": "+49 tests = 21 (unit) + 13 (intégration) + 14 (E2E) + 1 (garde 14q) ; contract.test.mjs assertions portées à 6 migrations sans ajouter de test",
+    "aucune_régression": true,
+    "F01_F02_F03_F04_F04B_F05_F06_F07_F08_F09": "PASS"
+  },
+  "fichiers_modifies": [
+    { "path": "packages/contracts/src/index.ts", "op": "MOD", "motif": "contrats F10 (+274) : machine d'étape, plan, observation, décision, erreurs, validateurs" },
+    { "path": "services/api/src/data-reference.ts", "op": "NEW", "motif": "résolveur $steps.* fail-closed, pur (+99)" },
+    { "path": "packages/data/src/events.ts", "op": "MOD", "motif": "type orchestration.observation" },
+    { "path": "database/migrations/0006_orchestration_events.sql", "op": "NEW", "motif": "élargissement additive du run_events_type_check (+30)" },
+    { "path": "services/api/src/orchestration.ts", "op": "NEW", "motif": "moteur multi-étapes / boucle de décision bornée (+577)" },
+    { "path": "services/api/src/server.ts", "op": "MOD", "motif": "endpoint mince POST /api/orchestration/run + resolveTenant hissé (+46)" },
+    { "path": "tests/unit/foundation-10.test.mjs", "op": "NEW", "motif": "21 tests unitaires F10" },
+    { "path": "tests/integration/foundation-10.test.mjs", "op": "NEW", "motif": "13 tests d'intégration (boucle de décision)" },
+    { "path": "tests/e2e/foundation-10.test.mjs", "op": "NEW", "motif": "F10-01..F10-14 E2E + witness NO-LLM" },
+    { "path": "tests/unit/architecture.test.mjs", "op": "MOD", "motif": "garde 14q ; orchestration.ts hors 14g" },
+    { "path": "tests/database/contract.test.mjs", "op": "MOD", "motif": "parité migration 0006 (6 migrations)" },
+    { "path": "docs/architecture/FOUNDATION-10-REPORT.md", "op": "NEW", "motif": "livrable de reporting (français)" },
+    { "path": "docs/architecture/kelyos_vnext_foundation_10.json", "op": "NEW", "motif": "livrable machine-readable" }
+  ],
+  "fichiers_supprimes": [],
+  "integrite_et_securite": {
+    "legacy_OS2_OS2_touche": false,
+    "env_legacy_sha256_avant_apres_identique": true,
+    "env_legacy_sha256": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+    "vnext_cree_env": false,
+    "vnext_cree_secrets_json": false,
+    "vnext_cree_database_credentials": false,
+    "secret_commit_ou_persiste": false,
+    "git": "dépôt ABSENT → git status/diff inapplicables ; intégrité prouvée par SHA256",
+    "dependances_ajoutees": "aucune",
+    "eval_new_function_child_process": "absent",
+    "fetch_dans_moteur_ou_resolveur": "absent",
+    "config_restee": "ENV-ONLY / FAIL-CLOSED"
+  },
+  "aria": { "conceptuel_uniquement": true, "aucun_code_copié": true, "reference": "KELYOS-ARIA-FORENSIC" },
+  "caveats": [
+    "PostgreSQL réel = BLOCKED : la migration 0006 et la persistance d'orchestration ne sont pas exercées sur une base réelle (aucun DATABASE_URL) ; seules la parité de contrat et l'in-memory (parité de port DataStorePort) sont prouvées.",
+    "Backend d'orchestration des suites = mémoire via le port unique ; le comportement PostgreSQL suivrait le même contrat (à confirmer avec une base réelle).",
+    "REPLAN est un DECISION_ACTION du contrat mais n'installe pas de nouvelle révision de plan dans cette itération (la boucle s'arrête sur terminal/borne/WAIT/STOP).",
+    "Isolation RLS au niveau moteur : caveat hérité conservé (rôle propriétaire des tables) ; isolation prouvée fonctionnellement (tenant-gate).",
+    "STOP non déclenchable par HTTP : prouvé au niveau intégration uniquement (control.shouldStop)."
+  ],
+  "conformite_stop": {
+    "stopped_at": "FOUNDATION-10",
+    "foundation_11_started": false,
+    "not_started": ["voice", "stt", "tts", "vision", "rag", "agents", "multi_agent", "crm", "erp", "production", "ui", "external_ai", "ollama_model_integration"],
+    "no_parallel_system": true,
+    "infrastructure_installed": false,
+    "os2_touched": false,
+    "secret_exposed": false,
+    "aria_code_copied": false
+  },
+  "criteres_succes": {
+    "cycle_multi_etapes_deterministe": "PASS",
+    "machine_etat_step_et_transitions_illegales_refusees": "PASS",
+    "run_machine_F05_conservée": "PASS",
+    "STOP_!=_CANCEL": "PROVEN",
+    "dependances_execution_vs_donnees": "PASS",
+    "resolution_$steps_fail_closed": "PASS",
+    "boucle bornee_decisions_structurées": "PASS",
+    "approbation_reutilise_ApprovalStore": "PASS",
+    "idempotence_durable_etape": "PASS",
+    "observations_via_EventStore_canonique": "PASS",
+    "ExecutionProof_multi_etapes_reconstructible": "PASS",
+    "tenant_controle_serveur": "PASS",
+    "autorite_outils_non_contournée": "PASS",
+    "API_mince": "PASS",
+    "NO_LLM": "PROVEN",
+    "regression_F01_F09": "PASS",
+    "tsc_b": "0 erreur",
+    "node_test_global": "0 échec (303/316, 13 skipped auto-gated)",
+    "postgres_reel": "BLOCKED",
+    "parite_migration_0006": "CONTRACT-PROVEN",
+    "OS2_OS2_intact": "PASS",
+    "aucun_secret_copie": "PASS",
+    "aucun_code_ARIA_copie": "PASS",
+    "aucun_systeme_parallele": "PASS"
+  },
+  "dod": "COMPLETE : runtime multi-étapes déterministe opérationnel réutilisant l'unique chaîne d'autorité sans système parallèle ; machine d'étape 9 états (machine RUN F05 conservée), STOP≠CANCEL, dépendances exécution vs données, résolution $steps fail-closed, boucle bornée (décisions structurées), approbation via ApprovalStore, idempotence durable d'étape (${goalId}:${stepId}), Observations + ExecutionProof reconstruites depuis la persistance (EventStore canonique + migration additive 0006), tenant serveur, API mince, NO-LLM PROVEN (gateway.calls===0). Régression F01→F09 verte (316/0 FAIL) ; tsc -b 0 erreur ; legacy intact ; PostgreSQL réel BLOCKED (parité 0006 CONTRACT-PROVEN) ; aucun secret exposé ; STOP à FOUNDATION-10."
+}

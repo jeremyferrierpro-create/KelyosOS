@@ -1,0 +1,215 @@
+{
+  "phase": "STATE-09",
+  "title": "Product Surface Consolidation & Legacy Purge",
+  "role": "Lead Product Architect + Full-Stack Engineer (minimal vanilla frontend) + Verification Engineer",
+  "status": "COMPLETE",
+  "statusNote": "Forensic cleanup + frontend consolidation (NOT a new capability). The four competing vNext surfaces in services/api/public/ (home.html splash, index.html control map, operator.html PROJECT surface, cockpit.html app-shell) are unified into ONE canonical interface — the STATE-08 Agency Cockpit — served at the single entry route GET /. The FOUNDATION-43 PROJECT operator drive is absorbed into the cockpit Projects panel, reusing the EXISTING /api/projects* routes. The duplicate/dead/legacy surfaces are PHYSICALLY deleted (not relocated).",
+  "verdict": "A",
+  "productSurfaceStatus": "CONSOLIDATED",
+  "notAnotherCapability": true,
+  "authoritiesAdded": 0,
+  "contractsAdded": 0,
+  "eventTypesAdded": 0,
+  "guardsAdded": 0,
+  "endpointsAdded": 0,
+  "capabilitiesAdded": 0,
+  "universalVerticalManager": "NOT created (forbidden)",
+  "frameworkIntroduced": false,
+  "backendRemainsSoleAuthority": true,
+  "forensicFinding": {
+    "competingSurfaces": 4,
+    "detail": "home.html (F38 immersive splash, stale FAKE 'CRM/ERP NOT IMPLEMENTED' tile), index.html (F36/37 control system-map), operator.html (F43 PROJECT drive), cockpit.html (STATE-08 app-shell — the only real multi-capability surface); all served from the HUD_ASSETS exact-path allowlist, all re-rendering /api/hud.",
+    "htmlSurfacesPinnedByGuards": 0,
+    "note": "The 34 architecture guards pin none of these HTML surfaces (the 'operator' guard references packages/tools/src/operator.ts, not operator.html). Legacy OS2/OS2/** HTML is READ-ONLY and out of scope.",
+    "decisions": ["cockpit shell = canonical at /", "operator's PROJECT drive is absorbed into the cockpit Projects panel"]
+  },
+  "canonicalSurface": {
+    "interface": "Agency Cockpit",
+    "entryRoute": "GET / -> cockpit.html",
+    "alias": "/cockpit -> cockpit.html (same file, STATE-08 C0 continuity)",
+    "panels": ["Dashboard", "CRM", "Projects", "Documents", "Settings"],
+    "realRuntimeSurfaces": 1
+  },
+  "serverRemap": {
+    "file": "services/api/src/server.ts",
+    "change": "\"/\": \"home.html\" -> \"/\": \"cockpit.html\"",
+    "routesRemoved": ["/home", "/home/", "/hud/home.html", "/hud/home.css", "/hud/home.js", "/hud", "/hud/", "/hud/index.html", "/control", "/control/", "/hud/hud.css", "/hud/hud.js", "/hud/state.js", "/operator", "/operator/", "/hud/operator.html", "/hud/operator.css", "/hud/operator.js", "/hud/project-operator.js"],
+    "routesRetained": ["/", "/cockpit", "/cockpit/", "/hud/cockpit.html", "/hud/cockpit.css", "/hud/cockpit.js", "/hud/cockpit-view-model.js", "/hud/design-system.css"],
+    "mimeRemoved": ["index.html", "home.*", "hud.*", "state.js", "operator.*", "project-operator.js"],
+    "mimeRetained": ["cockpit.html", "cockpit.css", "cockpit.js", "cockpit-view-model.js", "design-system.css"],
+    "commentRewritten": "FOUNDATION-38 comment above HUD_ASSETS re-worded to STATE-09 canonical-cockpit",
+    "unchanged": ["/api/hud read model", "all /api/* routes", "hudSnapshot()"],
+    "noRedirectMachineryAdded": true,
+    "retiredRoutesBehaviour": "404 (unmapped exact-path allowlist)"
+  },
+  "projectDriveAbsorbed": {
+    "reuseExistingRoutes": [
+      "POST /api/projects",
+      "POST /api/projects/:id/validate {decision}",
+      "GET /api/projects/:id/artifact?format=markdown|html",
+      "POST /api/projects/propose (opt-in governed LLM)",
+      "GET /api/tools (project.materialize meta)",
+      "GET /api/projects/:id (consult by id)"
+    ],
+    "newAuthorityOrEndpoint": 0,
+    "cockpitHtml": "New PROJECT drive above the consult-by-id form: #requirement textarea, #ask-submit, opt-in #ai-submit (governed propose), #proposal-region/#proposal-dl, #approve/#reject (backend ApprovalStore), #artifact-links + <pre id=artifact-md>, #proj-proof-region/#proj-proof-dl",
+    "cockpitJs": "submitProject / submitProjectWithAI / decideProject / artifact markdown load / GET /api/tools context read via api() + authHeaders() (bearer when auth ON, declared-tenant when OFF)",
+    "cockpitViewModel": "folded pure helpers from project-operator.js: PHASE_LABEL, derivePhase, canDecide, buildProposalViewModel, buildArtifactLinks (reuses existing buildProofViewModel); DOM-free",
+    "proofRegionId": "#proj-proof-region (avoids the CRM #proof-region collision)",
+    "xssSafe": "All dynamic text via textContent; all links via setAttribute",
+    "settingsPanel": "Settings/System panel absorbs the honest-status role of home/index: identity, system (memory backend, non-durable, PostgreSQL BLOCKED), capabilities (same HUD rows)"
+  },
+  "physicalDeletion": {
+    "filesRemovedCount": 11,
+    "filesRemoved": ["home.html", "home.css", "home.js", "index.html", "hud.css", "hud.js", "state.js", "operator.html", "operator.css", "operator.js", "project-operator.js"],
+    "activeFrontendFiles": ["cockpit.html", "cockpit.css", "cockpit.js", "cockpit-view-model.js", "design-system.css"],
+    "relocated": false,
+    "importerVerification": "state.js was imported only by hud.js (both deleted); design-system.css is referenced by cockpit.html (kept)"
+  },
+  "consolidationTable": [
+    { "file": "home.html", "before": "F38 splash + status tile", "decision": "REMOVED", "reason": "role-duplicate of cockpit; stale 'CRM/ERP NOT IMPLEMENTED' tile was FAKE vs reality (CRM RUNTIME-PROVEN since STATE-07)" },
+    { "file": "home.css / home.js", "before": "splash assets", "decision": "REMOVED", "reason": "served only by the /home route (retired)" },
+    { "file": "index.html", "before": "F36/37 control system-map", "decision": "REMOVED", "reason": "status role absorbed by cockpit Dashboard + Settings (same /api/hud)" },
+    { "file": "hud.css / hud.js", "before": "control assets", "decision": "REMOVED", "reason": "subjects of index.html; no other importer" },
+    { "file": "state.js", "before": "view-model for hud.js", "decision": "REMOVED", "reason": "imported only by hud.js (both deleted); pure helpers absorbed elsewhere" },
+    { "file": "operator.html / operator.css", "before": "F43 PROJECT surface", "decision": "REMOVED", "reason": "drive absorbed into the cockpit Projects panel (same /api/projects* routes)" },
+    { "file": "operator.js", "before": "PROJECT controller", "decision": "MERGED -> cockpit.js", "reason": "orchestration logic ported into the cockpit controller" },
+    { "file": "project-operator.js", "before": "PROJECT pure helpers", "decision": "MERGED -> cockpit-view-model.js", "reason": "PHASE_LABEL/derivePhase/canDecide/buildProposalViewModel/buildArtifactLinks folded in" },
+    { "file": "cockpit.html", "before": "STATE-08 app-shell", "decision": "RETAINED (canonical)", "reason": "+ Projects drive + Settings/System panel" },
+    { "file": "cockpit.js", "before": "STATE-08 controller", "decision": "RETAINED", "reason": "+ PROJECT-drive controller + loadSettings" },
+    { "file": "cockpit-view-model.js", "before": "STATE-08 view-model", "decision": "RETAINED", "reason": "+ folded PROJECT pure helpers (DOM-free)" },
+    { "file": "cockpit.css", "before": "STATE-08 styles", "decision": "RETAINED", "reason": "+ drive + settings sections" },
+    { "file": "design-system.css", "before": "tokens", "decision": "RETAINED", "reason": "linked first by cockpit.html (token layer)" }
+  ],
+  "testsUpdated": {
+    "e2e": [
+      "tests/e2e/foundation-36-hud.test.mjs (E07 rewritten: / serves the cockpit + canonical assets resolve; E01-E06 unchanged)",
+      "tests/e2e/foundation-37-hud.test.mjs (E02 rewritten: cockpit at / links design-system.css before cockpit.css; E01/E03/E04/E05 kept)",
+      "tests/e2e/foundation-43-operator.test.mjs (F43-E describe removed + readFileSync import dropped; F43-F backend flow kept)",
+      "tests/e2e/foundation-44-browser.test.mjs (re-pointed to / -> sign in -> Projects; #proj-proof-* selectors; BR01 title, BR13 reload, BR14 retired, BR15 heading)",
+      "tests/e2e/foundation-45-browser.test.mjs (re-pointed to cockpit; governed /api/projects/propose opt-in coverage preserved)",
+      "tests/e2e/foundation-46-browser.test.mjs (re-pointed to cockpit; reject/rendering coverage preserved)"
+    ],
+    "unit": [
+      "tests/unit/foundation-43.test.mjs (retargeted to cockpit-view-model.js PROJECT_PHASES; ExecutionProof assertions adapted to the shared cockpit buildProofViewModel field set)",
+      "tests/unit/foundation-37-design.test.mjs (rewritten as design-system.css tokens + cockpit surface static audit; state.js/hud.css/index.html/hud.js references dropped)",
+      "tests/unit/foundation-48-reuse.test.mjs (R6 reads cockpit-view-model.js instead of deleted project-operator.js; 7/7 PASS)"
+    ],
+    "deleted": [
+      "tests/e2e/foundation-38-home.test.mjs (subject home.html removed; valid assertions folded into state09 integration test)",
+      "tests/unit/foundation-38-home.test.mjs (home surface + state.js removed)",
+      "tests/unit/foundation-36-state.test.mjs (state.js removed)"
+    ],
+    "noExistingTestWeakened": true,
+    "state08Green": "tests/unit/state08-cockpit-view-model.test.mjs and tests/integration/state08-cockpit-http.test.mjs C0 stay green (/cockpit alias retained)"
+  },
+  "testsAdded": {
+    "integration": {
+      "file": "tests/integration/state09-surface-consolidation.test.mjs",
+      "count": 9,
+      "covers": ["GET / serves cockpit.html (text/html, wires /hud/cockpit.js, reaches projects+settings)", "retired routes 404", "deleted assets 404", "/cockpit alias 200", "traversal 404", "surviving assets 200", "/api/hud honest read model", "ANTI-DUPLICATION control (S19): deleted files gone, only cockpit.html among *.html, no dead-reference, cockpit.css uses design tokens, cockpit.html links only surviving assets"]
+    },
+    "browser": {
+      "file": "tests/e2e/state09-canonical-browser.test.mjs",
+      "count": 2,
+      "engine": "Playwright on system Edge headless (channel msedge; reuses the STATE-08/F44 boot/launch pattern; NO page.route, NO mock)",
+      "covers": ["BR01 full single-surface journey: / -> sign in -> Dashboard (RUNTIME-PROVEN) -> CRM create->pipeline -> Projects submit->approve->artifact+ExecutionProof (real rendered text: 'Awaiting human validation', 'Cahier des charges', 'COMPLETED') -> Documents honest 404 -> Settings/System (memory, not persistent) -> back to Dashboard; errors == []", "BR02 no competing entry: /operator /home /control /hud/ -> 404"]
+    }
+  },
+  "beforeAfter": {
+    "before": { "source": "STATE-08 end baseline", "tests": 1377, "pass": 1325, "fail": 0, "skipped": 52, "servedHtmlSurfaces": 4 },
+    "after": { "source": "STATE-09 full suite (--test-concurrency=1)", "tests": 1359, "pass": 1307, "fail": 0, "skipped": 52, "servedHtmlSurfaces": 1 },
+    "netTests": -18,
+    "netTestsNote": "deleted-surface tests exceeded the STATE-09 additions; equivalent coverage re-pointed to the canonical surface, not lost",
+    "tscExit": 0
+  },
+  "counters": {
+    "FILES_SCANNED": 16,
+    "FILES_REMOVED": 11,
+    "FILES_MERGED": 2,
+    "FILES_RETAINED": 5,
+    "FILES_RECLASSIFIED": 2,
+    "MOCKS_REMOVED": 0,
+    "FAKES_REMOVED": 1,
+    "DUPLICATES_REMOVED": 3,
+    "DEAD_FILES_REMOVED": 8,
+    "ROUTES_REMOVED": 19,
+    "ROUTES_RETAINED": 8,
+    "TESTS_ADDED": 11,
+    "TESTS_DELETED": 3,
+    "ACTIVE_FRONTEND_FILES": 5,
+    "REAL_RUNTIME_SURFACES": 1
+  },
+  "demonstration": {
+    "browser": { "file": "tests/e2e/state09-canonical-browser.test.mjs", "pass": 2, "total": 2, "result": "PASS", "note": "Edge/msedge available; auto-BLOCKED-skip would only occur if the browser binary were genuinely unavailable (not the case here)" },
+    "antiDuplicationControl": "tests/integration/state09-surface-consolidation.test.mjs S19 scan passes (one served HTML entry, zero dead references)"
+  },
+  "executed": {
+    "tsc": "exit 0",
+    "state09Integration": { "pass": 9, "fail": 0 },
+    "state09Browser": { "pass": 2, "fail": 0 },
+    "fullSuite": { "tests": 1359, "pass": 1307, "fail": 0, "skipped": 52, "concurrency": 1 }
+  },
+  "regression": {
+    "architectureRegression": "NONE",
+    "existingTestsWeakened": false,
+    "skipsConvertedToPass": false,
+    "guardCountDelta": 0,
+    "postgreSQLSuites": "remain skipped",
+    "parallelFlake": "F28-RT-02 may fail under parallel execution (single governed-model slot contention); passes in isolation and the suite is green at --test-concurrency=1; NOT a STATE-09 regression"
+  },
+  "scans": {
+    "mock": "CLEAN (the cockpit contains no mock/fake data; everything read back from the backend)",
+    "duplicate": "CLEAN (only cockpit.html among the served *.html; no surviving file references a deleted asset)",
+    "deadReference": "CLEAN (no /hud/<deleted>, ./<deleted>, \"/<deleted>\" load-path reference in any surviving public file)",
+    "fakeState": "CLEAN (the stale 'CRM/ERP NOT IMPLEMENTED' home tile was a FAKE-vs-reality mismatch; removed; /api/hud rows stay honest; PG stays BLOCKED)",
+    "secret": "CLEAN (/api/hud and all responses secret-free; session bearer in memory only)",
+    "xss": "CLEAN (textContent / setAttribute only)"
+  },
+  "environment": {
+    "postgreSQL": "ENVIRONMENT-BLOCKED; the cockpit runs on the memory runtime and does not claim durability",
+    "durabilityClaimed": false
+  },
+  "deferred": ["STATE-10", "SECOND_BUSINESS_CAPABILITY", "AGENT", "VOICE", "FIGMA", "RAG", "ERP", "FRAMEWORK-MIGRATION", "POSTGRES-PROVISIONING"],
+  "git": {
+    "isRepo": false,
+    "commitCreated": false,
+    "note": "vNext root is not a git repository -> COMMIT = NOT CREATED",
+    "filesTouched": [
+      "services/api/src/server.ts (HUD_ASSETS/HUD_MIME remap; / -> cockpit.html; retired mappings removed; comment rewritten)",
+      "services/api/public/cockpit.html (edited: New PROJECT drive + Settings/System panel)",
+      "services/api/public/cockpit.css (edited: drive + settings styles)",
+      "services/api/public/cockpit.js (edited: PROJECT-drive controller + loadSettings + init wiring)",
+      "services/api/public/cockpit-view-model.js (edited: folded PROJECT pure helpers)",
+      "services/api/public/{home.html,home.css,home.js,index.html,hud.css,hud.js,state.js,operator.html,operator.css,operator.js,project-operator.js} (DELETED)",
+      "tests/e2e/{foundation-36-hud,foundation-37-hud,foundation-43-operator,foundation-44-browser,foundation-45-browser,foundation-46-browser}.test.mjs (re-pointed/retired)",
+      "tests/unit/{foundation-43,foundation-37-design,foundation-48-reuse}.test.mjs (retargeted)",
+      "tests/{e2e/foundation-38-home,unit/foundation-38-home,unit/foundation-36-state}.test.mjs (DELETED)",
+      "tests/integration/state09-surface-consolidation.test.mjs (new)",
+      "tests/e2e/state09-canonical-browser.test.mjs (new)",
+      "docs/architecture/STATE-09-REPORT.md (new)",
+      "docs/architecture/kelyos_vnext_state_09.json (new)"
+    ]
+  },
+  "guardrails": {
+    "noNewCapability": true,
+    "noNewAuthority": true,
+    "noNewContract": true,
+    "noNewEventType": true,
+    "noNewGuard": true,
+    "noUniversalVerticalManager": true,
+    "noNewHtmlReplacingOld": true,
+    "noLegacyArchiveRelocation": true,
+    "backendSoleAuthority": true,
+    "cockpitPresentationOnly": true
+  },
+  "finalQuestion": {
+    "asked": "Is there now ONE canonical product surface, proven in a browser, with no competing interface and no simulated data?",
+    "answer": "YES",
+    "provenBy": "state09-canonical-browser 2/2 (a single-surface journey through Dashboard/CRM/Projects(submit->approve->artifact+real ExecutionProof)/Documents/Settings with errors==[], and /operator /home /control /hud/ -> 404) + the S19 anti-duplication control (one served HTML entry, zero dead references) + the full suite at 0 fail."
+  },
+  "netProgress": "Four competing vNext surfaces are consolidated into ONE canonical cockpit at / — the operator PROJECT drive and the home/control honest-status role folded into the Projects and Settings panels over the SAME existing governed routes — with 11 duplicate/dead/legacy files physically purged, tests re-pointed (never weakened), and a browser-proven single-surface flow — with no new authority, contract, event type, guard, endpoint, or capability.",
+  "nextPhase": null,
+  "stop": true,
+  "stopRule": "STATE-09 STOP after report + verdict. No STATE-10, no new capability, no second business capability, no framework migration, no legacy/archive relocation, no audit loop."
+}

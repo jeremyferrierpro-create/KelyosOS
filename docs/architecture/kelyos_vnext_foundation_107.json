@@ -1,0 +1,199 @@
+{
+  "foundation": "FOUNDATION-107",
+  "phase_name": "FOUNDATION-107",
+  "frontier": "Execution result (F84) -> Explicit F85 closure -> ExecutionOutcome or safe refusal -> STOP",
+  "workspace": "C:\\Users\\jerem\\Desktop\\OS2",
+  "verdict": "COMPLETE",
+  "verdict_grade": "A",
+  "decision": "REUSE",
+  "baseline_ref": "FOUNDATION-106 (COMPLETE, A, REUSE) and FOUNDATION-85/96 re-verified as baseline context, not as proof of the F84->F85 frontier",
+  "canonical_authority": {
+    "closure_seam": {
+      "symbol": "closeVerifiedExecutionOutcome",
+      "file": "services/api/src/execution-outcome-boundary.ts",
+      "line": 140,
+      "role": "THE SINGLE F85 closure seam — a thin INERT consumer of an ALREADY-VERIFIED F84 execution: loads the durable run by agentRunId through the EXISTING tenant-gated store, requires a TERMINAL run carrying BOTH the EXISTING verification and the EXISTING ExecutionProof, re-verifies OPTIONAL upstream F83/F82/F81 bindings with the EXISTING authorities (never re-decides; DENIED/REQUIRES_APPROVAL REFUSED), COMPOSES the inert ExecutionOutcome via projectExecutionOutcome, validates it via validateExecutionOutcome, persists it vertical-as-run (recordType executionOutcome through the SAME runs table), then STOP",
+      "imports": "ONLY integrity authorities (compute/derive ExecutionAuthorization/ExecutionCandidate/AcceptedPlan) + projectExecutionOutcome + validateExecutionOutcome + the record-type constants from @kelyos/contracts; Principal + AgentRuntimeDeps types",
+      "carries_no": ["createHash/crypto/hashContent", "second runtime/executor", "second proof authority", "second verification authority", "second hash authority", "runAgent/runOrchestration/ToolExecutor", "LLM/gateway/planner", "ApprovalStore/governor", "HTTP route/env/fs", "F86 consumer", "F87/F88/F89 continuation"],
+      "fail_closed_ladder": ["AUTH_REQUIRED", "AGENT_RUN_ID_MISSING", "AGENT_RUN_NOT_FOUND", "NOT_AN_AGENT_RUN", "TENANT_MISMATCH", "ACTOR_MISMATCH", "BINDING_NOT_AN_AUTHORIZATION", "BINDING_AUTHORIZATION_TAMPERED", "NOT_AUTHORIZED", "BINDING_AUTHORIZATION_CANDIDATE_MISMATCH", "BINDING_NOT_A_CANDIDATE", "BINDING_CANDIDATE_TAMPERED", "BINDING_CANDIDATE_TENANT_MISMATCH", "BINDING_NOT_AN_ACCEPTED_PLAN", "BINDING_PLAN_TAMPERED", "BINDING_PLAN_MISMATCH", "RUN_NOT_CLOSED", "VERIFICATION_MISSING", "PROOF_MISSING", "PROOF_TENANT_MISMATCH", "VERIFICATION_TENANT_FAILED"],
+      "result": "ExecutionClosureResult {ok, admitted, outcomeId, state, verified, outcome|null, newAgentRuns:0, executionCalls:0, errors[]}"
+    },
+    "contract": {
+      "symbol": "ExecutionOutcome / projectExecutionOutcome / validateExecutionOutcome",
+      "file": "packages/contracts/src/execution-outcome.ts",
+      "version": "f85.1",
+      "representation": "EXECUTION_OUTCOME",
+      "record_type": "executionOutcome (vertical-as-run, NO new table/store)",
+      "state_vocabulary": ["VERIFIED_SUCCESS", "NOT_VERIFIED"],
+      "semantic_success_rule": "VERIFIED_SUCCESS ONLY when verified && finalized && statusCompleted && allStepsCompleted are ALL genuinely true (L213); else NOT_VERIFIED (fail-closed, never promoted)",
+      "mirrored_evidence": ["verified (from verification.verified)", "finalized (from proof.finalized)", "statusCompleted (from proof.status===COMPLETED)", "allStepsCompleted (from verification.checks.allStepsCompleted)"],
+      "identity": "outcomeId/outcomeHash REUSE the single hashContent authority (compose, never a second hash); provenance.source = F84.VerifiedExecution, noLlmUsed/noNewAgentRun = true",
+      "carries_no": ["authorization", "execution result", "new objective/plan", "tool call", "decision field"]
+    },
+    "upstream": {
+      "symbol": "executeAuthorizedExecution -> AuthorizedExecutionResult (run + executionProof + verification)",
+      "foundation": "F84 / F106",
+      "role": "produces the durable, already-verified AgentRun that F85 consumes by id"
+    },
+    "downstream_must_not_be_engaged": {
+      "symbols": ["consumeVerifiedExecutionOutcome (F86, services/api/src/outcome-consumption.ts)", "proposeContinuationFromOutcome (F87)", "acceptContinuationProposal (F88)", "reenterAcceptedObjectiveForReasoning (F89)"],
+      "status": "NOT imported and NOT invoked by F85 nor by this phase (guard 14be L2450: F85 never auto-invokes the F86 consumer / continuation; L2498: no production module auto-invokes F85)"
+    }
+  },
+  "productions_files_created": 0,
+  "productions_files_modified": 0,
+  "reuse": {
+    "new_authority": 0,
+    "new_contract": 0,
+    "new_closure_engine": 0,
+    "new_projection": 0,
+    "new_hash_authority": 0,
+    "new_guard": 0
+  },
+  "existing_determinations": {
+    "EXISTING_SINGLE_CLOSURE_AUTHORITY": "PROVEN (closeVerifiedExecutionOutcome is the sole F85 exporter; guard 14be L2471 closureExporters deepEqual [execution-outcome-boundary.ts])",
+    "EXISTING_EXPLICIT_F85_INVOCATION": "PROVEN (guard 14be L2498: no production module auto-invokes the closure; L2491: no HTTP route; the frontier action is a direct call)",
+    "EXISTING_F84_NO_AUTO_CLOSE": "PROVEN (guard 14be L2489: F84 NEVER auto-closes through F85/F86; F106 confirmed the F84 result exposes no outcome field)",
+    "EXISTING_RUN_RESULT_CONSUMED_BY_ID": "PROVEN (the closure loads the run by agentRunId through the tenant-gated store.findRun; F85-A, F96-A link the exact run id)",
+    "EXISTING_PROOF_RUN_BINDING": "PROVEN (guard 14be L2440/L2445: outcome.agentRunId = run.agentRunId; outcome.proofRunId = proof.runId; F96-A links both)",
+    "EXISTING_TENANT_FROM_TRUST_NOT_CLIENT": "PROVEN (tenant + actor derived ONLY from the authenticated principal; run.tenantId must match; proof.tenantId must match; F85-D/E, F96-I)",
+    "EXISTING_ACTOR_PROVENANCE": "PROVEN (ACTOR_MISMATCH when the run's own actor differs from the trusted principal; F96-I)",
+    "EXISTING_ADMISSIBLE_RESULT_CLOSES": "PROVEN (a TERMINAL run carrying both verification + proof composes VERIFIED_SUCCESS only when the four evidence flags are all true; F85-A, F96-A/K)",
+    "EXISTING_REFUSAL_UNTERMINED_RUN": "PROVEN (RUN_NOT_CLOSED for a non-terminal status; F85-E5)",
+    "EXISTING_REFUSAL_ABSENT_PROOF": "PROVEN (PROOF_MISSING technical halt, admitted=false, outcome=null — distinct from a NOT_VERIFIED closure; F85-C, F96-E, F107-2)",
+    "EXISTING_REFUSAL_ABSENT_VERIFICATION": "PROVEN (VERIFICATION_MISSING technical halt; distinct from absent proof and from an unverified result; F96-J)",
+    "EXISTING_UNVERIFIED_NOT_PROMOTED": "PROVEN (verification.verified=false => NOT_VERIFIED closure, never VERIFIED_SUCCESS; F85-B, F96-C)",
+    "EXISTING_ESTABLISHED_FAILURE_HONEST": "PROVEN (a terminal FAILED run with evidence CLOSES to NOT_VERIFIED — the honest established-failure state, distinct from a technical halt; F96-D)",
+    "EXISTING_SEMANTIC_FLOOR_FOUR_FLAGS": "PROVEN (validateExecutionOutcome + projectExecutionOutcome require verified && finalized && statusCompleted && allStepsCompleted; guard 14be L2459; F96-K; matches the documented rule §151 — unchanged)",
+    "EXISTING_TAMPERED_UPSTREAM_REFUSED": "PROVEN (BINDING_AUTHORIZATION_TAMPERED / BINDING_CANDIDATE_TAMPERED / BINDING_PLAN_MISMATCH / BINDING_AUTHORIZATION_CANDIDATE_MISMATCH via reused F83/F82/F81 authorities; F85-F/G/H, F96-F/G/H)",
+    "EXISTING_DENIED_OR_APPROVAL_NEVER_VERIFIED": "PROVEN (NOT_AUTHORIZED: a DENIED / REQUIRES_APPROVAL authorization is REFUSED — §7 never upgrades it to a verified outcome; F85-I/J)",
+    "EXISTING_FOREIGN_OR_UNKNOWN_RUN_REFUSED": "PROVEN (AGENT_RUN_NOT_FOUND / TENANT_MISMATCH for a foreign/unknown run; F85-E3, F96-I, F107-I2)",
+    "EXISTING_NO_SECOND_HASH_AUTHORITY": "PROVEN (guard 14be L2483: seam declares NO createHash/sha256/crypto/hashContent; outcome identity reconstructs via the ONE existing authority; F85-L, F96-L)",
+    "EXISTING_CLOSURE_NO_EXECUTION_NO_NEW_RUN": "PROVEN (halt + closure both report executionCalls 0 and newAgentRuns 0; guard 14at + 14be L2452: F85 opens no execution door; F85-A, F96-A/K)",
+    "EXISTING_NO_IMPLICIT_F86_OR_CONTINUATION": "PROVEN (guard 14be L2450: F85 NEVER auto-invokes the F86 consumer / continuation; result DTO carries no projection/consumed/continuation field; F96-P, F107-1, F107-3)",
+    "EXISTING_F85_TEST_COVERAGE": "PROVEN (unit F85 §F85-A..L + §13 aggregate on REAL F84-seeded runs; unit F96 A-P on a REAL F82->F83-GATE->F84 chain; integration F85 + F96; database F85; F107 adds seam-handoff + EXECUTED!=CLOSED + F86-STOP)",
+    "EXISTING_ARCHITECTURE_GUARD": "PROVEN (14at F85 internals + 14be F84->F85 frontier link; 62/62 pass)",
+    "EXISTING_LIVE_PROOF_CAPABILITY": "TESTED (logs/p107_live_proof.json generated against the real runtime service; real-model generation NOT_INSTRUMENTED — Ollama unavailable)"
+  },
+  "files_by_category": {
+    "production_created": [],
+    "production_modified": [],
+    "tests_created": [
+      "tests/unit/foundation-107-execution-to-outcome-closure.test.mjs",
+      "tests/integration/foundation-107-execution-to-outcome-closure.test.mjs"
+    ],
+    "tests_modified": [],
+    "guards_created": [],
+    "guards_modified": [],
+    "reports_and_proofs": [
+      "docs/architecture/FOUNDATION-107-REPORT.md",
+      "docs/architecture/kelyos_vnext_foundation_107.json",
+      "logs/p107_live_proof.json"
+    ]
+  },
+  "targeted_tests": {
+    "baseline_before_change": {
+      "f84_unit_plus_f85_unit_plus_f96_unit_plus_architecture": "109 tests / 109 pass / 0 fail / 0 skipped",
+      "f84_integration_plus_f85_integration_plus_f96_integration": "14 tests / 11 pass / 0 fail / 3 skipped (real-Ollama R1 suites)",
+      "architecture": "62 / 62 pass",
+      "tsc_build": "exit 0"
+    },
+    "f107_unit": "3 tests / 3 pass / 0 fail / 0 skipped",
+    "f107_integration": "2 tests / 2 pass / 0 fail / 0 skipped",
+    "combined_frontier_unit_band": "112 tests / 112 pass / 0 fail / 0 skipped (F84+F85+F96+F107 unit + architecture)",
+    "combined_frontier_integration_band": "16 tests / 13 pass / 0 fail / 0 cancelled / 3 skipped (F84+F85+F96+F107 integration; skips are the 3 real-Ollama R1 suites)",
+    "f107_unit_increments": [
+      "F107-1 THE SEAM HANDOFF + EXECUTED != CLOSED: a REAL F83 SEAM (authorizeCandidate, no acceptedPlan, objectiveId null) authorization executed by F84 sits UNCLOSED (runs counter flat with no explicit closure); the EXPLICIT F85 closeVerifiedExecutionOutcome yields VERIFIED_SUCCESS linked to the EXACT run + proof + authorization (provenance preserved, never re-decided), persists EXACTLY ONE executionOutcome run, adds ZERO tool-executions / approvals / gateway / LLM, and STOPs (no projection/consumed/continuation field)",
+      "F107-2 halt != closure != promotion: an executed run whose ExecutionProof is absent is refused PROOF_MISSING (admitted=false, outcome=null), persisting ZERO and never fabricating a success",
+      "F107-3 STOP structural: the F107 frontier file never imports nor invokes the F86 consumption seam or the F87/F88/F89 continuation"
+    ],
+    "f107_integration_increments": [
+      "I1 the full REAL chain F83 seam -> F84 execution -> explicit F85 closure -> one VERIFIED_SUCCESS outcome linked to the run, honest two-sided deltas (runs +1 for the outcome; executions/approvals/gateway/LLM OBSERVED_ZERO), STOP; F86/continuation never imported or invoked",
+      "I2 refusals at the F85 door: absent proof (PROOF_MISSING technical halt) + foreign tenant (AGENT_RUN_NOT_FOUND/TENANT_MISMATCH) -> admitted=false, ZERO execution/approval movement"
+    ],
+    "no_redundancy_note": "the ordinary admissible closure (VERIFIED_SUCCESS, run/proof link, exact outcomeId idempotence), the unverified/failed NOT_VERIFIED closures, the PROOF_MISSING / VERIFICATION_MISSING / RUN_NOT_CLOSED halts, the tampered/foreign/DENIED/REQUIRES_APPROVAL refusals, the no-second-hash invariant and the semantic floor are already covered by FOUNDATION-85 (F85-A..L) and FOUNDATION-96 (A-P) unit + integration + database. F107 adds ONLY the genuinely-missing increments: the F106->F107 SEAM handoff executed to closure, EXECUTED != CLOSED as a run-counter fact across the frontier, and the explicit STOP/F86-never-engaged structural check on the frontier file."
+  },
+  "architecture_guard": {
+    "result": "no new guard added (REUSE)",
+    "covering_guards": [
+      "14at (FOUNDATION-85 execution-outcome internals — thin inert consumer of an ALREADY-VERIFIED F84 execution; ZERO execution / ZERO-LLM / no new AgentRun; no second proof/verification/hash authority; no state upgrade; DENIED/REQUIRES_APPROVAL/missing/tampered fail-closed; tenant ONLY from the authenticated principal; vertical-as-run persistence, no new table/store/route)",
+      "14be (FOUNDATION-96 F84 -> F85 frontier LINK — exactly ONE closure seam; outcome carries the EXACT run id + proof runId; surfaces run.executionProof + run.verification; F85 NEVER auto-invokes the F86 consumer / continuation; F85 opens NO execution door; RUN_NOT_CLOSED + four-flag semantic floor; no createHash/crypto; F84 NEVER auto-closes; no production module auto-invokes F85)"
+    ],
+    "registry": "62 guards, last id 14bj, next free 14bk",
+    "suite_result": "62 / 62 pass"
+  },
+  "tsc_build": "exit 0 (no errors), before and after (no production TypeScript changed)",
+  "regression": {
+    "full_unit": "1720 tests / 1717 pass / 0 fail / 0 cancelled / 3 skipped (+3 = F107 unit; F106 was 1714 pass)",
+    "full_integration": "685 tests / 621 pass / 5 fail / 59 skipped (+2 = F107 integration, all pass; F106 was 619 pass; failures still exactly 5 inherited)",
+    "inherited_failures": [
+      "boot.test.mjs:15 (ECONNREFUSED ::1:11434 / 127.0.0.1:11434 — Ollama unreachable) x1",
+      "foundation-45-ai.test.mjs (OLLAMA_UNAVAILABLE / 'a real call was still attempted', expected 201) x4 (lines 66/100/122/136)"
+    ],
+    "inherited_failure_cause_verified": true,
+    "new_failures": 0
+  },
+  "live_proof": {
+    "file": "logs/p107_live_proof.json",
+    "verdict": "PASS",
+    "chain": "real F83 SEAM authorizeCandidate authorization (UNBOUND, objectiveId null) -> EXPLICIT executeAuthorizedExecution (F84) -> durable VERIFIED run -> EXECUTED!=CLOSED hold (0 run movement) -> EXPLICIT closeVerifiedExecutionOutcome (F85) -> one VERIFIED_SUCCESS outcome linked to run+proof+authorization -> refusal paths (absent proof PROOF_MISSING / foreign tenant) admitted=false -> STOP (never imports nor invokes the F86 consumer / F87-F89 continuation)",
+    "executed_not_closed_delta": {
+      "runs_before_explicit_close": 0,
+      "note": "OBSERVED_ZERO — a completed, verified F84 run adds no outcome run until the explicit F85 call"
+    },
+    "closure_deltas": {
+      "outcome_runs": "+1 (OBSERVED — exactly one executionOutcome run persisted)",
+      "tool_executions": "0 (OBSERVED_ZERO — closure re-runs nothing)",
+      "approvals": "0 (OBSERVED_ZERO)",
+      "llm_inferences": "0 (OBSERVED_ZERO)",
+      "governed_gateway_calls": "0 (OBSERVED_ZERO)"
+    },
+    "no_downstream_surface_escapes": true,
+    "real_model_available": false,
+    "classification": {
+      "explicit_f85_closure_admitted": "OBSERVED (ok, admitted=true, state=VERIFIED_SUCCESS, verified=true)",
+      "outcome_links_exact_run_and_proof": "OBSERVED (outcome.agentRunId == run id; outcome.proofRunId == proof.runId)",
+      "authorization_provenance_preserved_not_redecided": "OBSERVED (outcome.authorizationId == seam authorizationId)",
+      "semantic_floor_all_four_flags": "OBSERVED (verified && finalized && statusCompleted && allStepsCompleted)",
+      "outcome_identity_reconstructs_via_existing_authority": "OBSERVED (outcomeHash/outcomeId reconstruct; validated by validateExecutionOutcome)",
+      "executed_not_closed": "OBSERVED_ZERO (0 run movement before the explicit closure)",
+      "closure_persists_exactly_one_run": "OBSERVED (runs +1)",
+      "executions_approvals_gateway_llm_delta": "OBSERVED_ZERO",
+      "absent_proof_is_technical_halt_not_closure": "OBSERVED (PROOF_MISSING, admitted=false, outcome=null, persists ZERO)",
+      "foreign_tenant_refused": "OBSERVED (AGENT_RUN_NOT_FOUND / TENANT_MISMATCH)",
+      "single_closure_authority": "STRUCTURALLY_PROVEN (guard 14be: exactly ONE closure seam; f85Consumers == [])",
+      "stop_at_outcome_no_f86_or_continuation": "BEHAVIORALLY_PROVEN + STRUCTURALLY_PROVEN (probe never imports/invoke the downstream authorities; DTO exposes no projection/consumed/continuation field; guard 14be L2450/L2489/L2498)",
+      "real_llm_generated_run_closed": "NOT_INSTRUMENTED (Ollama unavailable; F83/F84/F85 are model-free at the closure; skip != PASS)",
+      "runtime_counter_for_closure": "NOT_INSTRUMENTED (no dedicated F85 closure counter; the frontier is proven via the persisted-outcome run delta + execution/approval/gateway/llm zero-deltas + the fail-closed halt shape)"
+    }
+  },
+  "git_audit": {
+    "result": "BLOCKED",
+    "git_dir_exists": true,
+    "commits": 0,
+    "tracked_files": 0,
+    "untracked_working_tree_entries": 44,
+    "artificial_commit_created": false
+  },
+  "invariants": [
+    "single canonical closure authority (F85 closeVerifiedExecutionOutcome)",
+    "closure is explicit, never automatic (a verified F84 result is not yet an outcome)",
+    "the closure CONSUMES an already-executed run by id, never re-runs or re-authorizes",
+    "the run must be TERMINAL and carry BOTH the EXISTING verification and the EXISTING ExecutionProof",
+    "outcome references the EXACT F84 run + its proof run + the reused authorization (provenance preserved, never re-decided)",
+    "tenant AND actor derived only from the authenticated principal (never from supplied data)",
+    "VERIFIED_SUCCESS ONLY when verified && finalized && statusCompleted && allStepsCompleted are all genuinely true",
+    "EXECUTED != VERIFIED != CLOSED: an established failure CLOSES to NOT_VERIFIED; absent proof/verification is a fail-closed HALT; the three modes stay DISJOINT",
+    "DENIED / REQUIRES_APPROVAL authorizations are REFUSED — never upgraded to a verified outcome",
+    "no second proof / verification / hash / closure authority; identity reconstructs via the single hashContent authority",
+    "closure adds ZERO tool executions / ZERO new AgentRuns / ZERO LLM / ZERO approvals; persists exactly one inert outcome run (vertical-as-run, no new table/store)",
+    "a fail-closed halt persists NOTHING",
+    "closure succeeds => NO implicit F86 consumption, NO projection, NO continuation F87-F89",
+    "STOP at the outcome (no consumption/continuation field escapes)",
+    "no mock presented as live proof; no masked failure; no production change without demonstrated non-conformity; no scope creep"
+  ],
+  "f86_engaged": false,
+  "continuation_engaged": false,
+  "next_foundation": "FOUNDATION-108 — NOT ENGAGED",
+  "stop": true
+}

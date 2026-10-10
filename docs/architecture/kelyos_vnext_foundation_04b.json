@@ -1,0 +1,122 @@
+{
+  "mission": "KELYOS-VNEXT-FOUNDATION-04B",
+  "titre": "Activation PostgreSQL réelle et clôture G7/G8 (NO LLM)",
+  "date": "2026-10-02",
+  "nature": "VALIDATION / ACTIVATION d'une infrastructure PostgreSQL existante",
+  "echelle_affirmation": ["PROVEN", "MEASURED", "OBSERVED", "INFERRED", "UNKNOWN", "BLOCKED"],
+  "politique_honnetete": "Aucune installation, aucun mock, aucun contournement, aucune fabrication de preuve. DATABASE_URL est un secret : jamais affiché, ni persisté, ni commité.",
+  "final_status": {
+    "implementation": "COMPLETE",
+    "G7_plan_donnees_postgres_reel": "PASS",
+    "G8_execution_outils_reelle_via_postgres": "PASS",
+    "build": "tsc -b propre, 0 erreur",
+    "tests_sans_env": { "total": 126, "suites": 25, "pass": 114, "fail": 0, "skipped_blocked": 12 },
+    "tests_database_avec_env": { "total": 48, "suites": 10, "pass": 48, "fail": 0, "skipped": 0 }
+  },
+  "resume": {
+    "objectif": "Faire passer DATABASE-REAL-01..12 de BLOCKED à PASS si et seulement si la connexion PostgreSQL réelle fonctionne, sans installer ni fabriquer.",
+    "resultat": "PostgreSQL réel (Neon) joignable ; deux défauts réels corrigés ; DATABASE-REAL-01..12 PASS mesuré ; G7/G8 PASS.",
+    "no_llm_witness": "PROVEN (gateway.calls===0 ; Ollama /api/ps joignable, 0 modèle chargé)"
+  },
+  "postgres_reel": {
+    "utilise": true,
+    "fournisseur": "Neon (PostgreSQL serverless, AWS eu-central-1)",
+    "acces": "pooler + TLS",
+    "role": "proprietaire_des_tables (non superuser)",
+    "database_url_configure": true,
+    "secret_expose": false,
+    "injection": "transitoire via process.env, purgee apres chaque execution ; code vNext inchange (lit process.env.DATABASE_URL)",
+    "source_du_secret": ".env legacy OS2/OS2 (lu en lecture seule, jamais copie)"
+  },
+  "probe": {
+    "commande": "npm run probe:db (avec DATABASE_URL injecte)",
+    "statut": "PASS",
+    "connection": true,
+    "health_select_1": true,
+    "migrations_applied": ["0001_foundation", "0002_runtime_persistence"],
+    "note": "seule la vue redactee (describeDatabaseTarget) est imprimee ; jamais le mot de passe ni l'URL complete"
+  },
+  "defauts_reveles_par_serveur_reel": [
+    {
+      "id": "DEF-01",
+      "fichier": "database/migrations/0001_foundation.sql",
+      "symptome": "code postgres 42601 syntax_error, position 3197, 'syntax error at or near \"(\"'",
+      "cause_racine": "PRIMARY KEY (tool_id, COALESCE(tenant_id, '')) : une cle primaire n'accepte que des colonnes, pas d'expression",
+      "correction": "remplace par CREATE UNIQUE INDEX uq_tools_tool_tenant ON tools (tool_id, COALESCE(tenant_id, '')) ; sémantique/FK/CHECK/RLS identiques ; conforme à l'ON CONFLICT du plan de données",
+      "invisible_avant": "un faux driver ne valide pas la syntaxe SQL ; seul un vrai serveur la rejette"
+    },
+    {
+      "id": "DEF-02",
+      "fichier": "packages/data/src/approvals.ts",
+      "symptome": "code postgres 23503 — insert run_events viole run_events_run_id_fkey (Database-REAL-09 en echec)",
+      "cause_racine": "request()/resolve() appendaient un run_event avec run_id fabrique (= approvalId) pour une approval sans run ; la FK exige un run existant",
+      "correction": "evenement run_events emis uniquement lorsque runId est un run reel ; la FK n'est pas affaiblie, le test n'est pas modifie, aucune preuve fabriquee",
+      "non_regression": "E2E-F02 et suite memoire restent verts (114/0 fail sans env)"
+    }
+  ],
+  "DATABASE-REAL": {
+    "fichier": "tests/database/real.test.mjs",
+    "contexte_execution": "avec DATABASE_URL (serveur vivant), execution hors sandbox (le sandbox bloque le spawn du test runner Node)",
+    "statut": "PASS",
+    "ids": {
+      "DATABASE-REAL-01": "PASS — connexion + sante reelles (SELECT 1, current_database, version>=14)",
+      "DATABASE-REAL-02": "PASS — migration reelle appliquee, tables physiquement crees, 2 versions enregistrees",
+      "DATABASE-REAL-03": "PASS — checksum stocke == checksum fichier ; re-application idempotente",
+      "DATABASE-REAL-04": "PASS — politiques RLS tenant_isolation physiquement presentes (pg_policies)",
+      "DATABASE-REAL-05": "PASS — Run persiste relu depuis SQL (runs, result JSONB)",
+      "DATABASE-REAL-06": "PASS — Evenements persistes append-only pour le run",
+      "DATABASE-REAL-07": "PASS — run_seq monotanique par run et non transmissible",
+      "DATABASE-REAL-08": "PASS — idempotence durable (meme cle -> 1 run ; cles distinctes -> runs distincts)",
+      "DATABASE-REAL-09": "PASS — approvals persistees + expiration=DENY + double resolution refusee (apres DEF-02)",
+      "DATABASE-REAL-10": "PASS — rollback transactionnel sans demi-ecriture",
+      "DATABASE-REAL-11": "PASS — persistance apres redemarrage (data depuis PostgreSQL)",
+      "DATABASE-REAL-12": "PASS — isolation inter-tenants reelle (B ne lit pas A)"
+    }
+  },
+  "gates": {
+    "G7_plan_donnees_postgres_reel": { "statut": "PASS", "preuves": "DATABASE-REAL-01..04 + REAL-12 sur serveur vivant" },
+    "G8_execution_outils_reelle_via_postgres": { "statut": "PASS", "preuves": "DATABASE-REAL-05..11 sur serveur vivant" },
+    "NO_LLM": { "statut": "PROVEN", "evidence": "gateway.calls===0 ; Ollama /api/ps = {\"models\":[]}" }
+  },
+  "regression": {
+    "commande": "npm test (SANS DATABASE_URL, contexte canonique)",
+    "totaux": { "total": 126, "suites": 25, "pass": 114, "fail": 0, "skipped": 12 },
+    "F01_F02_F03_F04": "PASS",
+    "note": "identique au baseline FOUNDATION-04 ; les corrections n'introduisent aucune regression"
+  },
+  "caveats": [
+    "Isolation RLS : les politiques existent (REAL-04) et l'isolation fonctionnelle est prouvee par le tenant-gate parametre + WHERE tenant_id (REAL-12) ; le filtrage RLS AU NIVEAU MOTEUR est contourne car le role est proprietaire des tables. Preuve RLS purement moteur necessiterait un role applicatif non-proprietaire + FORCE ROW LEVEL SECURITY.",
+    "Executer npm test AVEC DATABASE_URL fait basculer les suites E2E F02/F03 sur PgDataStore ; E2E-07 echoue (counts().approvals===undefined) car la forme de counts() differe entre InMemory et PgDataStore. Ecart de parite de forme PREEXISTANT, hors perimetre F04B, sans impact sur G7/G8. Recommandation future : aligner counts() et/ou epingler les E2E F02/F03 sur memoire.",
+    "Execution hors sandbox necessaire : le runner de tests Node 22 cree un sous-processus par fichier, bloque par le sandbox (spawn EPERM)."
+  ],
+  "fichiers_modifies": [
+    { "path": "database/migrations/0001_foundation.sql", "op": "MOD", "motif": "DEF-01 (42601)" },
+    { "path": "packages/data/src/approvals.ts", "op": "MOD", "motif": "DEF-02 (23503)" },
+    { "path": "FOUNDATION-04B-REPORT.md", "op": "NEW", "motif": "livrable de reporting" },
+    { "path": "docs/architecture/kelyos_vnext_foundation_04b.json", "op": "NEW", "motif": "livrable machine-readable" }
+  ],
+  "fichiers_supprimes": [],
+  "integrite_et_securite": {
+    "legacy_OS2_OS2_touche": false,
+    "env_legacy_sha256_avant_apres_identique": true,
+    "env_legacy_sha256": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+    "vnext_cree_env": false,
+    "vnext_cree_env_local": false,
+    "vnext_cree_secrets_json": false,
+    "vnext_cree_database_credentials": false,
+    "vnext_cree_database_config": false,
+    "secret_commit_ou_persiste": false,
+    "git": "depot ABSENT -> git status/diff inapplicables ; integrite prouvee par SHA256",
+    "dependances_ajoutees": "aucune"
+  },
+  "conformite_stop": {
+    "stopped_at": "FOUNDATION-04B",
+    "not_started": ["voice", "stt", "tts", "vision", "rag", "agents", "ui", "crm", "erp", "production", "figma", "external_ai", "browser_automation", "ollama_model_integration"],
+    "no_parallel_system": true,
+    "infrastructure_installed": false,
+    "architecture_modified": false,
+    "os2_touched": false,
+    "secret_exposed": false
+  },
+  "dod": "COMPLETE : PostgreSQL reel utilise, DATABASE-REAL-01..12 PASS mesure, G7=PASS, G8=PASS, NO-LLM=PROVEN, F01/F02/F03/F04 sans regression, legacy intact, aucun secret expose."
+}

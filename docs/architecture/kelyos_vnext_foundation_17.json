@@ -1,0 +1,67 @@
+{
+  "phase": "FOUNDATION-17",
+  "title": "KelyOS IR + Validator Foundation",
+  "verdict": "A",
+  "mode": "STRICT/FORENSIC/EVIDENCE-FIRST",
+  "baseline_before_changes": { "tsc": "EXIT 0", "tests": 439, "suites": 110, "pass": 422, "fail": 0, "skipped": 17, "drift_vs_f16": "none" },
+  "audit": {
+    "single_ir_authority_before": "packages/contracts/src/intelligence.ts ONLY (guard 14s)",
+    "validator_before": "none (grep: 0 Validator class/module; only validateKelyosIr structural base)",
+    "ir_consumers_before": "barrel + guard 14s + F16 tests; NO runtime wiring",
+    "missing_identity": "KelyosIr had no irId, no provenance field, no supported schema-version list",
+    "forensic_note": "isStrOrNull has a misleading name but a single CORRECT use (confidence number|null); F16 suite 50/50 after fresh rebuild; NOT refactored per section 5 (no demonstrated need)",
+    "path_ai_result_to_validator": "did NOT exist as execution wiring before F17 (demonstrated)"
+  },
+  "ir_foundation": {
+    "additive_only": true,
+    "KelyosIr": { "irId": "added optional (identity, section 7)", "provenance": "added optional Provenance (section 8)", "compat": "F16 validateKelyosIr unchanged, F16 tests pass" },
+    "SUPPORTED_IR_SCHEMA_VERSIONS": ["1"],
+    "isSerializable": "exported: ONE serializability authority"
+  },
+  "validator_foundation": {
+    "file": "packages/contracts/src/validator.ts",
+    "entry": "validateIr(input, context?) -> IrValidationResult extends ValidationResult",
+    "layers": ["IR_NOT_OBJECT", "IR_BASE_STRUCTURE_INVALID (composes validateKelyosIr)", "IR_IDENTITY_MISSING/INVALID", "IR_SCHEMA_VERSION_UNSUPPORTED", "IR_PROVENANCE_INVALID", "IR_INCOHERENT_PROVIDER/MODEL/IR_VERSION", "IR_NOT_SERIALIZABLE"],
+    "warnings": ["IR_PROVENANCE_UNKNOWN", "IR_NOT_MARKED_VALIDATED"],
+    "determinism": "fixed check order, no clock, no env, no randomness; result Object.freeze",
+    "no_silent_repair": "no repair() export exists; input never mutated",
+    "validation_ne_authorization": true,
+    "validation_ne_execution": true,
+    "provider_agnostic": "imports only ./index.js (type) + ./intelligence.js"
+  },
+  "tests": {
+    "unit": "tests/unit/foundation-17.test.mjs",
+    "groups": "F17-01..F17-20",
+    "count": 55,
+    "pass": 55,
+    "fail": 0,
+    "dynamic_purity_proof": "poisoned globalThis.fetch (F17-11); structuredClone before/after equality (F17-15); secret sentinel never echoed (F17-16)"
+  },
+  "guards": { "added": ["14t validator foundation purity + single validateIr authority + composition requirement"], "kept": ["14s"], "count_architecture_suite": "19 -> 20" },
+  "regression": { "tsc": "EXIT 0", "tests": 495, "suites": 130, "pass": 478, "fail": 0, "skipped": 17, "delta_vs_f16": "+56 tests (55 F17 + 1 guard 14t), +20 suites", "removed_or_disabled_tests": 0 },
+  "evidence_levels": {
+    "PROVEN": ["single IR authority", "single validateIr authority", "determinism", "no network/db/fs/provider in validator", "no silent repair", "structured errors", "F16 non-regression"],
+    "CONTRACT-PROVEN": ["identity/version/provenance policies"],
+    "MEASURED": ["legacy OS2/OS2 .env SHA256 unchanged C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C"],
+    "BLOCKED": ["real IR production by a local model (inherited F16: Ollama UP, 0 certified model installed; NOT bypassed per section 20)"],
+    "NOT_PROVEN": ["adapter/renderer artifacts from validated IR (future phases)"],
+    "UNKNOWN": []
+  },
+  "files_modified": [
+    "packages/contracts/src/intelligence.ts (additive: irId?, provenance?, SUPPORTED_IR_SCHEMA_VERSIONS, export isSerializable)",
+    "packages/contracts/src/index.ts (barrel export validator.js only)",
+    "tests/unit/architecture.test.mjs (guard 14t)"
+  ],
+  "files_created": [
+    "packages/contracts/src/validator.ts",
+    "tests/unit/foundation-17.test.mjs",
+    "docs/architecture/FOUNDATION-17-REPORT.md",
+    "docs/architecture/kelyos_vnext_foundation_17.json"
+  ],
+  "files_deleted": [],
+  "untouched": ["OS2/OS2 legacy", "packages/governor", "packages/runtime", "services/api", "runControlledInference"],
+  "interdictions_honoured": ["no F18+ subsystem", "no model installed for proof", "no cloud provider", "no second IR/Validator authority", "no test removed", "no mock presented as infrastructure"],
+  "backlog_future": ["VisualAnalysisIR/DocumentIR/DesignIR/GraphIR/DataIR/ProjectIR/ArtifactIR", "runtime wiring AiResult->IR producer->validateIr", "adapter/renderer plane", "explicit repair() if ever demonstrated"],
+  "stop": true,
+  "next_phase_started": false
+}

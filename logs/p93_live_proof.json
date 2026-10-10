@@ -1,0 +1,233 @@
+{
+  "foundation": "FOUNDATION-93",
+  "concern": "ACCEPTED PLAN -> EXECUTION CANDIDATE BOUNDARY (reuses the EXISTING F82 materialization authority)",
+  "captured_at": "2026-10-09T08:31:55.002Z",
+  "environment": {
+    "model": "qwen3:1.7b",
+    "provider_injected": "labelled RECORDING mock (deterministic); real frontier probed separately"
+  },
+  "determination": {
+    "EXISTING_CANDIDATE_AUTHORITY": "YES",
+    "EXISTING_ACCEPTED_PLAN_GATE": "YES",
+    "EXISTING_CANDIDATE_INTEGRITY": "YES",
+    "EXISTING_TENANT_GATE": "YES",
+    "canonical_contract_gate": "packages/contracts/src/plan-materialization.ts :: materializeExecutionCandidate (F82)",
+    "canonical_runtime_seam": "services/api/src/plan-materialization-boundary.ts :: materializePlanFromAccepted (F82)",
+    "input_contract": "packages/contracts/src/plan-acceptance.ts :: AcceptedCognitivePlan (F81, representation ACCEPTED_PLAN) + CapabilityReference[] (F56) + Principal",
+    "output_contract": "packages/contracts/src/plan-materialization.ts :: ExecutionCandidate / ExecutionCandidateResult (representation EXECUTION_CANDIDATE, version f82.1)",
+    "materialization_mechanism": "F82 accepts ONLY a valid F81 AcceptedCognitivePlan (representation gate + reused accepted-plan integrity), re-derives the trusted tenant from the principal, re-validates objective/reasoning bindings, assesses per-step readiness against the EXISTING capability/risk model, and produces an inert candidate. It NEVER authorizes (F83) nor executes (F84).",
+    "NEW_CONTRACT": 0,
+    "NEW_AUTHORITY": 0,
+    "NEW_MATERIALIZATION_ENGINE": 0,
+    "NEW_EXECUTION_DOOR": 0
+  },
+  "chain": {
+    "f88_objective_id": "objective_635e00bfce0932d52d95ffb15d734d86d67cb07072c7f1e8233a5571b39c1a18",
+    "f89_request_id": "reasoning_request_b439eb629f50e5d7bdc417f99167900f85ec6212dcce8e11bfffc13bdafac30f",
+    "f90_input_id": "reasoning_input_24ea32d2e67a6dc13283f0fed366adb43c9ae7ee17bf317531c0136665adefe4",
+    "f91_status": "LLM_PROPOSAL_ACCEPTED",
+    "f91_proposal_id": "prop_64915697b875b41ba827729c",
+    "f92_accepted_plan_id": "accepted_plan_91b99d2aa943f45f65faa05f",
+    "f92_accepted_plan_hash": "91b99d2aa943f45f65faa05fb961eb578cb3c54b3b6cfeac7bf0ff9e901990de",
+    "f93_decision": "MATERIALIZED (explicit invocation of the existing F82 gate)",
+    "f93_candidate_id": "execution_candidate_b3930b6889bcc41ac2b415b5",
+    "f93_candidate_hash": "b3930b6889bcc41ac2b415b56896fc3efd90059c61212a562b5bbb85a11264cd",
+    "f93_representation": "EXECUTION_CANDIDATE",
+    "f93_readiness": "READY",
+    "stopped_at_execution_candidate": true
+  },
+  "deltas": {
+    "planner_calls_delta": 0,
+    "llm_calls_delta": 0,
+    "authorization_calls_delta": 0,
+    "runs_delta": 0,
+    "agent_runs_delta": 0,
+    "tool_exec_delta": 0,
+    "executions_delta": 0,
+    "events_delta": 0,
+    "tenants_delta": 0
+  },
+  "delta_basis": "store.counts() = {tenants,runs,events,approvals,executions}; materialization consumes an ALREADY ACCEPTED plan so planner/LLM deltas are 0; F82 is PURE (no store argument) so no counter moves; authorization (F83)/execution (F84)/AgentRun/ToolExecution/outcomes are never invoked, so every measurable delta is 0",
+  "refusals": {
+    "absent_accepted_plan": "NO_ACCEPTED_PLAN: F81 produced no accepted cognitive plan to materialize",
+    "raw_proposal_not_accepted_plan": "NOT_AN_ACCEPTED_PLAN: only an F81 AcceptedCognitivePlan may be materialized (proposal != accepted plan)",
+    "tampered_accepted_plan": "ACCEPTED_PLAN_HASH_MISMATCH: acceptedPlanHash does not reconstruct from the canonical content (tampered)",
+    "foreign_tenant": "PLAN_TENANT_MISMATCH: accepted plan tenant \"f93-live-baa56cdd\" differs from the authoritative tenant",
+    "absent_principal": "AUTH_REQUIRED: an authenticated principal is required"
+  },
+  "cross_validation": {
+    "seam_equals_contract_gate": true,
+    "fresh_process_candidate_reconstruction": true,
+    "no_production_auto_materialization": true
+  },
+  "model_availability": {
+    "backendReachable": true,
+    "modelAvailable": false,
+    "real_planner_inference_executed": false,
+    "real_inference_note": "SKIPPED/PARTIAL — no installed model; the deterministic recording provider produced the proposal that was accepted then materialized; the REAL model inference was NOT executed and is never presented as a real proposal. The materialization decision itself is model-free and was executed for real."
+  },
+  "assertions": [
+    {
+      "name": "f88_accepted_objective",
+      "pass": true,
+      "detail": {
+        "objectiveId": "objective_635e00bfce0932d52d95ffb15d734d86d67cb07072c7f1e8233a5571b39c1a18"
+      }
+    },
+    {
+      "name": "f89_reasoning_request",
+      "pass": true,
+      "detail": {
+        "requestId": "reasoning_request_b439eb629f50e5d7bdc417f99167900f85ec6212dcce8e11bfffc13bdafac30f"
+      }
+    },
+    {
+      "name": "f90_reasoning_input_admitted",
+      "pass": true,
+      "detail": {
+        "inputId": "reasoning_input_24ea32d2e67a6dc13283f0fed366adb43c9ae7ee17bf317531c0136665adefe4"
+      }
+    },
+    {
+      "name": "f91_boundary_returns_proposal",
+      "pass": true,
+      "detail": {
+        "status": "LLM_PROPOSAL_ACCEPTED",
+        "proposalId": "prop_64915697b875b41ba827729c"
+      }
+    },
+    {
+      "name": "f92_explicit_acceptance_succeeds",
+      "pass": true,
+      "detail": {
+        "acceptedPlanId": "accepted_plan_91b99d2aa943f45f65faa05f"
+      }
+    },
+    {
+      "name": "f93_materialization_succeeds",
+      "pass": true,
+      "detail": {
+        "errors": [],
+        "candidateId": "execution_candidate_b3930b6889bcc41ac2b415b5"
+      }
+    },
+    {
+      "name": "f93_candidate_bound_to_exact_accepted_plan",
+      "pass": true,
+      "detail": {
+        "candidateId": "execution_candidate_b3930b6889bcc41ac2b415b5",
+        "representation": "EXECUTION_CANDIDATE",
+        "readiness": "READY"
+      }
+    },
+    {
+      "name": "f93_materialization_deltas_zero_everywhere",
+      "pass": true,
+      "detail": {
+        "planner_calls_delta": 0,
+        "llm_calls_delta": 0,
+        "authorization_calls_delta": 0,
+        "runs_delta": 0,
+        "agent_runs_delta": 0,
+        "tool_exec_delta": 0,
+        "executions_delta": 0,
+        "events_delta": 0,
+        "tenants_delta": 0
+      }
+    },
+    {
+      "name": "f93_stops_at_candidate_no_authorization_or_execution",
+      "pass": true,
+      "detail": {
+        "resultKeys": [
+          "candidate",
+          "errors",
+          "ok"
+        ],
+        "representation": "EXECUTION_CANDIDATE"
+      }
+    },
+    {
+      "name": "f93_candidate_is_inert_nonauthorized",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "f93_refuses_absent_accepted_plan",
+      "pass": true,
+      "detail": "NO_ACCEPTED_PLAN: F81 produced no accepted cognitive plan to materialize"
+    },
+    {
+      "name": "f93_refuses_raw_proposal",
+      "pass": true,
+      "detail": "NOT_AN_ACCEPTED_PLAN: only an F81 AcceptedCognitivePlan may be materialized (proposal != accepted plan)"
+    },
+    {
+      "name": "f93_refuses_tampered_accepted_plan",
+      "pass": true,
+      "detail": "ACCEPTED_PLAN_HASH_MISMATCH: acceptedPlanHash does not reconstruct from the canonical content (tampered)"
+    },
+    {
+      "name": "f93_refuses_foreign_tenant",
+      "pass": true,
+      "detail": "PLAN_TENANT_MISMATCH: accepted plan tenant \"f93-live-baa56cdd\" differs from the authoritative tenant"
+    },
+    {
+      "name": "f93_refuses_absent_principal",
+      "pass": true,
+      "detail": "AUTH_REQUIRED: an authenticated principal is required"
+    },
+    {
+      "name": "f93_refusals_move_no_store_counters",
+      "pass": true,
+      "detail": {
+        "runs": 5,
+        "executions": 2,
+        "approvals": 0
+      }
+    },
+    {
+      "name": "f93_seam_equals_contract_gate",
+      "pass": true,
+      "detail": {
+        "gateCandidateId": "execution_candidate_b3930b6889bcc41ac2b415b5"
+      }
+    },
+    {
+      "name": "f93_no_production_auto_materialization",
+      "pass": true,
+      "detail": {
+        "consumers": []
+      }
+    },
+    {
+      "name": "f93_fresh_process_candidate_reconstruction",
+      "pass": true,
+      "detail": {
+        "parent": "execution_candidate_b3930b6889bcc41ac2b415b5",
+        "child": "execution_candidate_b3930b6889bcc41ac2b415b5"
+      }
+    },
+    {
+      "name": "f93_model_availability_recorded_honestly",
+      "pass": true,
+      "detail": {
+        "backendReachable": true,
+        "modelAvailable": false
+      }
+    }
+  ],
+  "assertions_all_pass": true,
+  "git": {
+    "GIT_AUDIT": "BLOCKED",
+    "probe": "git rev-parse --is-inside-work-tree",
+    "detail": {
+      "exit": 128,
+      "stdout": "",
+      "stderr": "fatal: not a git repository (or any of the parent directories): .git"
+    },
+    "reason": "the workspace is not a git repository (non-zero exit / no work-tree); never declared PASS",
+    "change_surface_substitute": true
+  },
+  "verdict": "A"
+}

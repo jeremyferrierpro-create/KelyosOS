@@ -1,0 +1,78 @@
+{
+  "phase": "FOUNDATION-34",
+  "title": "AUTHORIZED POSTGRESQL ACTIVATION & REAL DURABLE CERTIFICATION",
+  "status": "COMPLETE",
+  "verdict": "A-DURABLE-CERTIFIED",
+  "authorization_source": "HUMAN_AUTHORIZED_INPUT",
+  "postgresql_configured": true,
+  "database_url_present": "PRESENT",
+  "database_url_value": "REDACTED",
+  "postgresql_reachable": true,
+  "postgresql_authenticated": true,
+  "migrations": {
+    "present": ["0001_foundation", "0002_runtime_persistence", "0003_application_idempotency", "0004_ai_demand_events", "0005_ai_inference_events", "0006_orchestration_events"],
+    "executed_this_phase": false,
+    "result": "ALREADY_APPLIED"
+  },
+  "pgdatastore_real": true,
+  "real_governed_execution": "PASS",
+  "real_commit": "PASS",
+  "fresh_connection_readback": "PASS",
+  "execution_proof_verified": "PASS",
+  "tenant_isolation": "PASS_RLS_REAL",
+  "idempotency": "PASS_ONE_PHYSICAL_RUN",
+  "fail_closed": "PASS",
+  "no_secret_persisted": "PASS",
+  "qwen3_certified": "qwen3:1.7b",
+  "qwen3_model_changed": false,
+  "durable_suites": {
+    "foundation_30_runtime": { "tests": 22, "pass": 22, "fail": 0 },
+    "foundation_29_runtime": { "tests": 6, "pass": 6, "fail": 0 }
+  },
+  "test_precondition_corrections": [
+    "foundation-30-runtime: seed chain tenant via ensureTenant before durable run (FK 23503)",
+    "foundation-30-runtime: correct migration-version string 0005_ai_demand_events -> 0005_ai_inference_events",
+    "foundation-29-runtime: governedRun seeds tenant via ensureTenant before runControlledInference (FK 23503)"
+  ],
+  "assertions_weakened": false,
+  "tests_deleted_or_disabled": false,
+  "skip_promoted_to_pass": false,
+  "non_regression_default_mode": {
+    "tsc_exit": 0,
+    "before": { "tests": 1106, "suites": 507, "pass": 1061, "fail": 0, "skipped": 45, "todo": 0 },
+    "after": { "tests": 1106, "suites": 507, "pass": 1061, "fail": 0, "skipped": 45, "todo": 0 },
+    "identical": true,
+    "architecture_guards": { "tests": 31, "pass": 31, "fail": 0 },
+    "database_suite_foundation_12": { "tests": 57, "pass": 57, "fail": 0 }
+  },
+  "global_db_activation_finding": {
+    "scope": "OUT_OF_SCOPE",
+    "failing_older_e2e_suites_approx": 9,
+    "affected_files": ["foundation-02", "foundation-05", "foundation-06", "foundation-07", "foundation-08", "foundation-09", "foundation-10", "foundation-11"],
+    "control_evidence": "same e2e files WITHOUT DATABASE_URL are green (F05/F08/F09 = 25/25 PASS)",
+    "root_causes": [
+      "stale environment assumptions (e.g. F08-08 expects BLOCKED unless model 'lfm2.5-2.6b-q4_k_m' installed; predates F28 qwen3 certification)",
+      "shared live DB/server state-order coupling (idempotence/replay + gateway.calls counters accumulate)"
+    ],
+    "durability_impact": "NONE",
+    "default_mode_regression": "NONE",
+    "resolution": "DEFERRED authorized e2e follow-up; not weakened in F34 (§11/§12/§17)"
+  },
+  "no_architecture_violation": true,
+  "no_secret_leakage": true,
+  "os2_secrets_used": false,
+  "os2_modified": false,
+  "os2_env_sha256": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+  "code_change": "minimal test precondition/correction edits (3 edits, 2 files); production code unchanged; no new datastore; no new authority",
+  "new_authority": false,
+  "git_status": "NOT_APPLICABLE",
+  "classification": {
+    "proven": ["connectivity", "authentication", "migrations_present", "pgdatastore_single_authority", "guards_intact", "os2_unchanged"],
+    "runtime_proven": ["write", "commit", "fresh_connection_readback", "execution_proof_verify", "real_rls_tenant_isolation", "idempotent_replay", "no_secret_persisted"],
+    "contract_proven": ["durable API surface beyond F29/F30 exercised paths"],
+    "blocked_or_finding": ["older e2e suites under global-DB activation (out of scope, not weakened)"],
+    "not_proven": []
+  },
+  "connection_string_literal_scan": 0,
+  "stop": true
+}

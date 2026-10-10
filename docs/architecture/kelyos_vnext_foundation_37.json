@@ -1,0 +1,221 @@
+{
+  "phase": "FOUNDATION-37",
+  "title": "KELYOS DESIGN SYSTEM BRIDGE & HUD VISUAL RECONSTRUCTION",
+  "status": "COMPLETE",
+  "verdict": "A-COMPLETE / VISUAL-PENDING-HUMAN",
+  "mode": "AUDIT -> EXTRACTION -> FORMALISATION -> IMPLEMENTATION -> TESTS -> VALIDATION -> REPORT -> STOP",
+  "audit_before_modify": {
+    "performed": true,
+    "real_sources_identified": [
+      "OS2/OS2/index.html loads css/kelyos.css?v=0.6.6 (the real 2946-line stylesheet)",
+      "Google Fonts loaded historically: Sora (display), Inter (body), JetBrains Mono (data)"
+    ],
+    "token_authority_location": "OS2/OS2/css/kelyos.css :root (lines 3-39)",
+    "orb_signature_location": "OS2/OS2/css/kelyos.css .kelyos-orb + keyframes (lines 909-1006)",
+    "card_surface_location": "OS2/OS2/css/kelyos.css .card-surface (132-138)",
+    "status_dot_location": "OS2/OS2/css/kelyos.css .conn-dot / .conn-status (369-388)",
+    "visual_reference_viewed": "OS2/OS2/docs/p64.1/P64.1-20260921-142608-R01F/screenshots/campA-turn1.png"
+  },
+  "os2_readonly_guarantee": {
+    "os2_modified": false,
+    "os2_secrets_used": false,
+    "os2_runtime_dependency": false,
+    "env_sha256_before": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+    "env_sha256_after": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+    "before_equals_after": true
+  },
+  "design_tokens_extracted": {
+    "layer_file": "services/api/public/design-system.css",
+    "namespace": "--kelyos-*",
+    "values_extracted_not_invented": true,
+    "spot_check_verified_by_test": "F37-U02",
+    "key_values": {
+      "bg-1": "#0a0a13",
+      "bg-0": "#010208",
+      "surface": "rgba(255,255,255,0.045)",
+      "glass-deep": "rgba(12,16,30,0.62)",
+      "border": "rgba(255,255,255,0.09)",
+      "text": "#eef0f6",
+      "text-muted": "#9ba0b4",
+      "text-faint": "#666c82",
+      "teal": "#4fd6be",
+      "indigo": "#8b93f8",
+      "cyan": "#7df0d8",
+      "amber": "#e8a33d",
+      "red": "#f0797d",
+      "pink": "#e879c9",
+      "r-lg": "24px",
+      "r-md": "16px",
+      "r-sm": "11px",
+      "r-pill": "99px",
+      "blur": "22px"
+    },
+    "typography": {
+      "downloaded": false,
+      "documented_source": "Sora / Inter / JetBrains Mono via Google Fonts (historical)",
+      "strategy": "same font-family intent with safe LOCAL fallbacks, no network fetch"
+    }
+  },
+  "assets_classification": {
+    "logo-kelyos.png": "OUT_OF_SCOPE (proprietary brand; not copied; wordmark rendered as text)",
+    "kelyos-bios.svg": "OUT_OF_SCOPE (not copied)",
+    "thinking-orbs WebGL hero": "RECREATE (look reproduced in pure CSS; runtime import out of scope)",
+    "agent_avatars_png": "OUT_OF_SCOPE (business feature, not in F37 scope)"
+  },
+  "files": {
+    "created": [
+      "services/api/public/design-system.css",
+      "tests/unit/foundation-37-design.test.mjs",
+      "tests/e2e/foundation-37-hud.test.mjs",
+      "docs/architecture/FOUNDATION-37-REPORT.md",
+      "docs/architecture/kelyos_vnext_foundation_37.json"
+    ],
+    "modified": [
+      "services/api/public/hud.css (rewritten token-driven)",
+      "services/api/public/index.html (link tokens first + ambient bg orbs)",
+      "services/api/public/state.js (pure: VISUAL_STATES + visualState(); buildViewModel carries visual)",
+      "services/api/public/hud.js (data-visual attribute; hide empty-state hint on selection)",
+      "services/api/src/server.ts (2 lines: allowlist /hud/design-system.css + MIME)"
+    ]
+  },
+  "data_model_preserved": {
+    "api_hud_changed": false,
+    "state_flow_changed": false,
+    "read_model_honest_on_memory": {
+      "core": "IDLE",
+      "ai": "READY",
+      "ai_model": "qwen3:1.7b",
+      "ai_certified": true,
+      "persistence": "NOT_PROVEN",
+      "persistence_backend": "memory",
+      "governor": "RUNTIME-PROVEN",
+      "development": "CONTRACT-ONLY",
+      "vision": "CONTRACT-ONLY",
+      "voice": "CONTRACT-ONLY",
+      "crm-erp": "NOT_IMPLEMENTED",
+      "production": "NOT_IMPLEMENTED",
+      "active_run": null
+    }
+  },
+  "visual_buckets_8": ["not_implemented", "contract_only", "ready", "runtime_proven", "active", "blocked", "not_proven"],
+  "honesty": {
+    "animation_never_invents_state": true,
+    "semantic_activity_only_from_real_running_executing_processing": true,
+    "visual_state_never_upgrades_proof": true,
+    "contract_only_never_shown_as_active": true,
+    "memory_never_shown_as_connected": true
+  },
+  "accessibility": {
+    "keyboard_nav": true,
+    "focus_visible": true,
+    "text_equivalent_of_state": true,
+    "prefers_reduced_motion": true,
+    "manual_motion_toggle": true,
+    "semantic_html": true,
+    "no_state_by_colour_only": true
+  },
+  "responsive": {
+    "desktop": "radial HUD",
+    "tablet_900px": "stacked side column",
+    "mobile_720px": "readable orb grid, connectors dropped, data unchanged"
+  },
+  "security": {
+    "connection_string_literal_scan": 0,
+    "frontend_files_secret_matches": 0,
+    "benign_matches_documented": "pre-existing DATABASE_URL comments in server.ts and generic detection keyword lists inside the F37 tests (no instance-identifying fragment)",
+    "forbidden_markers_scanned": ["postgresql://", "postgres://", "DATABASE_URL", "sslmode=", "channel_binding", "api_key", "apikey", "Bearer", "password="],
+    "marker_note": "Generic connection-string keywords only; no host/user/password fragment of any real credential is written to any file.",
+    "external_asset_load": "none (no CDN, no remote font, no url(http), no remote import)"
+  },
+  "dependencies_added": 0,
+  "architecture_invariant_respected": {
+    "single_loop_consumer_guard": "14ac / F26-45 / F27-33 intact",
+    "server_ts_guarded_loop_tokens": 0,
+    "hud_is_read_model_only": true,
+    "no_new_backend_authority": true
+  },
+  "tests": {
+    "unit": ["F37-U01", "F37-U02", "F37-U03", "F37-U04", "F37-U05", "F37-U06", "F37-U07", "F37-U08", "F37-U09"],
+    "e2e": ["F37-E01", "F37-E02", "F37-E03", "F37-E04", "F37-E05"],
+    "f37_total": 14,
+    "f37_pass": 14,
+    "f37_fail": 0,
+    "existing_tests_weakened_or_deleted": 0
+  },
+  "regression": {
+    "tsc_b_force_exit": 0,
+    "full_suite_default_mode": {
+      "tests": 1141,
+      "suites": 511,
+      "pass": 1096,
+      "fail": 0,
+      "skipped": 45,
+      "todo": 0
+    },
+    "baseline_pre_f36": { "tests": 1113, "pass": 1068 },
+    "after_f36": { "tests": 1127, "pass": 1082 },
+    "added_by_f37": { "tests": 14, "pass": 14 },
+    "regressions": 0,
+    "git_status": "NOT_APPLICABLE (vNext root is not a git repository)"
+  },
+  "visual_validation": {
+    "server_started": true,
+    "server_port": 4111,
+    "backend": "memory",
+    "console_errors": 0,
+    "reference_image_viewed": true,
+    "computed_styles_measured": true,
+    "token_level_similarity": "PROVEN",
+    "screenshot_png": "NOT_CAPTURED",
+    "blocker": "NATIVE_BROWSER_VIEWPORT_UNAVAILABLE (hidden IDE viewport, non-resizable, native click timeout)",
+    "human_visual_signoff": "PENDING (preview left open for the user)",
+    "declared_pass_from_dom_only": false
+  },
+  "before_after_comparison": [
+    { "element": "Palette", "f36": "generic dark blue dashboard (#060911), muted state colors", "os2_reference": "near-black #0a0a13/#010208 + teal/indigo/amber/pink", "f37": "extracted KelyOS tokens (teal #4fd6be / indigo #8b93f8 / cyan / amber / red / pink)" },
+    { "element": "Typography", "f36": "single mono stack", "os2_reference": "Sora / Inter / JetBrains Mono", "f37": "token font layers (display/body/mono) with local fallbacks" },
+    { "element": "Background", "f36": "flat + faint engineering grid", "os2_reference": "near-black + blurred ambient glow orbs", "f37": "radial depth + 3 ambient bg orbs, grid removed" },
+    { "element": "Orb", "f36": "flat bordered disc with glyph", "os2_reference": "glassy sphere, specular highlight, radial teal->indigo", "f37": "recreated glassy orb (specular + colored core + glow), glyph hidden" },
+    { "element": "Glow", "f36": "subtle halo", "os2_reference": "colored box-shadow glow + breathing", "f37": "token glows + kelyos-breathe (decorative), ring/spin only when active" },
+    { "element": "Panels", "f36": "opaque rounded boxes", "os2_reference": "glass card-surface blur(22px) radius 24px", "f37": "glassy cards via tokens (blur + radius + border)" },
+    { "element": "Buttons", "f36": "plain chips", "os2_reference": "pill buttons, teal selection glow", "f37": ".kelyos-btn pill + selected glow token" },
+    { "element": "Navigation", "f36": "none (radial only)", "os2_reference": "left sidebar (business IA)", "f37": "OUT_OF_SCOPE by design (radial control surface per F37 §7)" },
+    { "element": "Animation", "f36": "pulse gated by state", "os2_reference": "breathe/listen/think/speak", "f37": "decorative breathe vs semantic ring/spin, strictly gated to real activity" }
+  ],
+  "limitations": {
+    "L1": "Human visual sign-off NOT PROVEN: screenshot capture blocked in environment; similarity proven at measured-token level only, not converted to a visual PASS.",
+    "L2": "Historical remote fonts not downloaded (local fallbacks); actual rendered typeface depends on the host.",
+    "L3": "Intentional IA difference: reference is a 3-column chat shell; F37 delivers the radial Control Surface (chat/nav/agents OUT_OF_SCOPE per §26)."
+  },
+  "classification": {
+    "audit": "PROVEN",
+    "tokens_extracted_match_source": "PROVEN",
+    "single_token_authority": "PROVEN",
+    "visual_state_no_upgrade": "PROVEN",
+    "no_os2_runtime_dependency": "PROVEN",
+    "no_secret_in_files": "PROVEN",
+    "api_hud_honest_memory": "RUNTIME-PROVEN",
+    "asset_serving_and_load_order": "RUNTIME-PROVEN",
+    "regression_zero": "MEASURED",
+    "os2_env_intact": "MEASURED",
+    "token_level_visual_similarity": "PROVEN",
+    "human_visual_render_confirmation": "NOT_PROVEN",
+    "remote_font_render": "NOT_PROVEN"
+  },
+  "verdict_criteria_met": {
+    "audit_realise": true,
+    "design_system_historique_identifie": true,
+    "tokens_formalises": true,
+    "hud_reelement_restyle": true,
+    "donnees_backend_f36_conservees": true,
+    "tests_verts": true,
+    "architecture_intacte": true,
+    "os2_intact": true,
+    "aucun_secret_expose": true,
+    "validation_visuelle_ou_limitation_declaree": true
+  },
+  "stop": {
+    "stop": true,
+    "foundation_38": "NOT_STARTED"
+  }
+}

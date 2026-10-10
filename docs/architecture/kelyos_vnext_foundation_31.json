@@ -1,0 +1,107 @@
+{
+  "foundation": "31",
+  "title": "PostgreSQL Infrastructure Enablement & Environment Binding",
+  "status": "BLOCKED",
+  "case": "C",
+  "role": "prepares F30 preconditions; does NOT certify F30 durability",
+  "authorization_gate": {
+    "case_a_instance_already_available": false,
+    "case_b_install_explicitly_authorized": false,
+    "case_c_absent_and_not_authorized": true,
+    "decision": "CAS_C_BLOCKED"
+  },
+  "audit": {
+    "database_url": "ABSENT",
+    "pghost": "ABSENT",
+    "pgport": "ABSENT",
+    "pgdatabase": "ABSENT",
+    "pguser": "ABSENT",
+    "pgpassword": "ABSENT",
+    "binaries": {
+      "docker": "NOT_FOUND",
+      "podman": "NOT_FOUND",
+      "psql": "NOT_FOUND",
+      "postgres": "NOT_FOUND",
+      "pg_ctl": "NOT_FOUND",
+      "initdb": "NOT_FOUND"
+    },
+    "ports": {
+      "5432": "closed",
+      "5433": "closed",
+      "5434": "closed"
+    }
+  },
+  "postgresql_installed": false,
+  "postgresql_running": false,
+  "postgresql_reachable": false,
+  "authorization": "NOT_PROVIDED",
+  "database_configured": false,
+  "configuration_mechanism": "process.env.DATABASE_URL",
+  "introduced_dotenv": false,
+  "introduced_env_loader": false,
+  "introduced_config_authority": false,
+  "probe_result": "BLOCKED",
+  "probe_exit_code": 1,
+  "pgdatastore_ready": true,
+  "pgdatastore_single_backend": true,
+  "new_authority": false,
+  "migration_ready": true,
+  "migrations_present": [
+    "0001_foundation.sql",
+    "0002_runtime_persistence.sql",
+    "0003_application_idempotency.sql",
+    "0004_ai_demand_events.sql",
+    "0005_ai_inference_events.sql",
+    "0006_orchestration_events.sql"
+  ],
+  "migrations_executed": false,
+  "destructive_operation": false,
+  "infrastructure_action": {
+    "installed": false,
+    "provisioned": false,
+    "downloaded": false,
+    "reason": "POSTGRESQL_INFRASTRUCTURE_NOT_AUTHORIZED (spec sections 4 and 32)"
+  },
+  "tests": {
+    "file": "tests/unit/foundation-31-env.test.mjs",
+    "total": 10,
+    "pass": 8,
+    "fail": 0,
+    "blocked_skip": 2,
+    "blocked_cases": ["F31-04", "F31-06"],
+    "policy": "infrastructure-dependent tests yield BLOCKED, never PASS, when absent"
+  },
+  "regression": {
+    "tsc_exit": 0,
+    "scoped_tests": 1106,
+    "scoped_suites_pass": 1061,
+    "scoped_fail": 0,
+    "scoped_skipped": 45,
+    "baseline_reference": "1096 / 507 / 1053 / 0 / 43",
+    "delta": "+10 tests (the 10 F31 tests: +8 pass, +2 skipped)",
+    "architecture_guards": "31 / 31 / 0"
+  },
+  "security": {
+    "database_url_in_source": false,
+    "database_url_in_tests": false,
+    "database_url_in_reports": false,
+    "password_exposed": false,
+    "credential_exposed": false,
+    "only_synthetic_fixture_referenced": true
+  },
+  "git_status": "NOT_APPLICABLE",
+  "git_init_performed": false,
+  "os2_secrets_used": false,
+  "os2_modified": false,
+  "os2_env_sha256_before": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+  "os2_env_sha256_after": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+  "os2_env_state": "UNCHANGED",
+  "code_change": 0,
+  "f30_replay_ready": false,
+  "f30_replay_executed": false,
+  "verdict": "B / PARTIAL",
+  "blocked_reason": "POSTGRESQL_INFRASTRUCTURE_NOT_AUTHORIZED",
+  "next_required_action": "Human must explicitly authorize/provide PostgreSQL infrastructure (dedicated vNext database + DATABASE_URL present in the environment that runs node --test), then replay FOUNDATION-30.",
+  "foundation_32": "NOT_STARTED",
+  "stop": true
+}

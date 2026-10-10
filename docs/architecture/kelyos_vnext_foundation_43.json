@@ -1,0 +1,135 @@
+{
+  "phase": "FOUNDATION-43",
+  "name": "BROWSER OPERATOR SLICE — interface humaine PROJECT (human-in-the-loop)",
+  "status": "COMPLETE",
+  "verdict": "A",
+  "code_change": "ADDITIVE",
+  "central_question": "La slice backend gouvernée F41 est-elle pilotable par une expérience navigateur vanilla honnête ? OUI (HTTP-PROVEN), sans autorité navigateur.",
+  "files_added": [
+    "services/api/public/project-operator.js (module pur, sans DOM/fetch)",
+    "services/api/public/operator.js (contrôleur DOM mince, textContent uniquement)",
+    "services/api/public/operator.html (page sémantique, a11y)",
+    "services/api/public/operator.css (100% tokens design-system)",
+    "tests/unit/foundation-43.test.mjs (13 tests)",
+    "tests/e2e/foundation-43-operator.test.mjs (11 tests)",
+    "docs/architecture/FOUNDATION-43-REPORT.md"
+  ],
+  "files_edited": [
+    "services/api/src/server.ts (HUD_ASSETS + HUD_MIME : allowlist exacte /operator + /hud/operator.*)",
+    "services/api/public/index.html (un lien nav vers /operator)"
+  ],
+  "stack": {
+    "framework": "NONE — vanilla HTML/CSS/ES modules (§4)",
+    "design_system": "REUSE design-system.css tokens/classes (§5), aucune identité parallèle",
+    "home_f38": "INTACTE (§6) — slice additive, pas de refonte ni sidebar SaaS/ERP"
+  },
+  "serving": {
+    "single_http_server": true,
+    "new_server_created": false,
+    "routes_recreated": 0,
+    "allowlist_only_exact_paths": true,
+    "assets": ["/operator", "/operator/", "/hud/operator.html", "/hud/operator.css", "/hud/operator.js", "/hud/project-operator.js"],
+    "traversal_guard": "non listé → 404 ; testé dans F43-E04"
+  },
+  "endpoints_reused": [
+    "POST /api/projects",
+    "POST /api/projects/:id/validate (decision APPROVED|DENIED via ApprovalStore réel)",
+    "GET /api/projects/:id",
+    "GET /api/projects/:id/artifact?format=markdown|html",
+    "GET /api/tools?tenantId (meta project.materialize)",
+    "GET /api/hud (bloc persistence honnête)"
+  ],
+  "browser_authority": "NONE (§9/§14/§32) — chaque phase/proposition/approbation/artifact/preuve est relue depuis une vraie réponse backend",
+  "honest_states": ["IDLE", "SUBMITTING", "PROPOSED", "PENDING", "APPROVED", "DENIED", "EXECUTED", "ERROR", "BLOCKED"],
+  "derive_phase_fail_closed": "error→ERROR ; backend indisponible→BLOCKED ; submitting→SUBMITTING ; sinon miroir de validationState ; EXECUTED exige un artifact réellement lié",
+  "no_fake_transition": {
+    "setTimeout_to_terminal": false,
+    "localStorage_fake": false,
+    "mockApi_fakeProof_fakeArtifact": false,
+    "source_audit": "F43-E03 : operator.js ne contient ni innerHTML=, ni setTimeout(, ni localStorage/sessionStorage"
+  },
+  "approval_flow": {
+    "calls_real_ApprovalStore": true,
+    "local_only_state": false,
+    "decision_requires_actor": "oui — 403 ACTOR_MISSING si absent (F43-F04)"
+  },
+  "artifact_viewer": {
+    "reuses_F41_routes": true,
+    "markdown_fetched_as_text": "oui, rendu en textContent dans un <pre>, jamais innerHTML",
+    "renderer_F23_claim": "aucune — RENDERER reste CONTRACT-ONLY, non déclaré runtime-provenu (§12)"
+  },
+  "execution_proof_view": {
+    "renders_only_real_backend_fields": true,
+    "null_proof": "available:false, région masquée — aucune preuve inventée côté front (§13)",
+    "verified_fields": ["status", "finalized", "runId", "toolId", "tenantId", "traceId", "executionId", "idempotencyKey", "eventTypes", "eventSeq", "createdAt", "startedAt", "finishedAt"]
+  },
+  "zero_llm_honesty": "génération annoncée 'deterministic (no LLM was called)' ; aucun 'AI is thinking' (§15)",
+  "persistence_honesty": {
+    "memory_note": "NOT durable (PostgreSQL BLOCKED) (§14/§16)",
+    "footer": "backend is the sole authority · memory ≠ durable · deterministic (no LLM) · read model only"
+  },
+  "postgres": "BLOCKED (inchangé depuis F42 — DATABASE_NOT_CONFIGURED ; non masqué par l'UI)",
+  "multi_tenant": {
+    "mechanism": "tenantId existant, envoyé à chaque requête",
+    "A_not_B": "F43-F06 : tenant-B → 404 PROJECT_NOT_FOUND sur projet tenant-A"
+  },
+  "frontend_security": {
+    "xss_textContent_only": true,
+    "innerHTML_user_input": false,
+    "server_artifact_escaped": "markdownToHtml/escapeHtml ; F43-F05 <script> → &lt;script&gt;",
+    "url_injection": "encodeURIComponent sur chaque segment de lien ; rel=noopener noreferrer",
+    "no_hardcoded_secrets": "assertNoSecret sur chaque asset servi et chaque corps backend",
+    "nosniff": "header x-content-type-options: nosniff servi"
+  },
+  "accessibility": ["skip-link", "labels de formulaire", "aria-live phase", "role=alert erreur", "role=group décision", "focus-visible", "noscript", "état jamais rendu par la couleur seule"],
+  "responsive": "desktop → tablet (860px) → mobile (520px) ; chaîne critique empilée sur mobile",
+  "reduced_motion": "géré globalement par design-system.css (data-motion / prefers-reduced-motion)",
+  "classification": {
+    "BROWSER_UI": "IMPLEMENTED (NOT BROWSER-PROVEN)",
+    "BROWSER_E2E": "CONTRACT-PROVEN / HTTP-PROVEN",
+    "PROJECT_OPERATOR": "PROVEN (over HTTP)",
+    "HUMAN_VALIDATION": "PROVEN",
+    "ARTIFACT_VIEW": "PROVEN",
+    "EXECUTION_PROOF_VIEW": "PROVEN",
+    "POSTGRES": "BLOCKED",
+    "LLM": "NOT IN SCOPE (deterministic)",
+    "RENDERER": "CONTRACT-ONLY",
+    "CRM": "NOT IN SCOPE",
+    "ERP": "NOT IN SCOPE",
+    "FIGMA": "NOT IN SCOPE",
+    "VOICE": "NOT IN SCOPE",
+    "PC_CONTROL": "NOT IN SCOPE",
+    "AGENTS": "NOT IN SCOPE",
+    "SELF_EVOLUTION": "NOT IN SCOPE"
+  },
+  "browser_runtime_honesty": "vNext n'a ni Playwright ni jsdom (devDeps = typescript + @types/node uniquement). L'interactivité DOM ne peut être honnêtement déclarée BROWSER-PROVEN (§24) ; elle est IMPLEMENTED + HTTP-PROVEN.",
+  "tests": {
+    "new_unit": 13,
+    "new_e2e_http": 11,
+    "f43_total": 24,
+    "f43_pass": 24,
+    "f43_fail": 0,
+    "full_suite": { "tests": 1208, "suites": 524, "pass": 1161, "fail": 0, "cancelled": 0, "skipped": 47, "todo": 0, "exit": 0 },
+    "baseline_delta": "+24 tests (tous F43), 0 regression, skips inchangés"
+  },
+  "guards": { "result": "32/32", "percent": 100, "weakened": false, "note": "ajouts de chaînes d'allowlist ; aucune invariante 14b-14l touchée" },
+  "tsc": "EXIT 0",
+  "f41_regressions": 0,
+  "f41_tests_green": true,
+  "deliverables_secret_scan": "0 occurrence sur les 7 livrables F43 (aucun DATABASE_URL, credential ni chaîne de connexion)",
+  "git_status": "NOT_APPLICABLE (racine du workspace non-dépôt git)",
+  "limitations": [
+    "Aucun harnais de navigateur réel → pas de preuve d'interactivité DOM en vrai navigateur ; upgrade = autoriser Playwright/jsdom hors périmètre F43.",
+    "Le contrôleur s'appuie sur les routes F41 en backend mémoire ; le rendu durable PostgreSQL reste BLOCKED (F42)."
+  ],
+  "unlock_path_browser_proven": [
+    "Une phase dédiée autorise une dépendance de test navigateur (Playwright headless).",
+    "Conduire /operator dans un vrai DOM : submit → approve → artifact → proof, assert absence d'innerHTML et transitions backend-only.",
+    "Relever alors BROWSER_UI/BROWSER_E2E vers BROWSER-PROVEN."
+  ],
+  "ui": "nouvelle surface /operator additive ; Home F38 et Control F36/F37 intacts",
+  "blocked": ["POSTGRES durable", "BROWSER_RUNTIME_PROVEN (infra absente, par conception)"],
+  "deferred": ["CRM", "ERP", "Figma", "Voice runtime", "PC control", "autonomous agents", "self-evolution", "FOUNDATION-44"],
+  "next_phase": "NOT STARTED",
+  "stop": true
+}

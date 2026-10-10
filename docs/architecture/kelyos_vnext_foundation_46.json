@@ -1,0 +1,124 @@
+{
+  "foundation": "46",
+  "name": "RENDERER RUNTIME WIRING & PROOF — F23 Renderer genuinely wired into the PROJECT Artifact -> Render -> Serve path",
+  "status": "COMPLETE",
+  "verdict": "A",
+  "central_answer": "YES — RENDERER RUNTIME PROVEN",
+  "code_change": "ADDITIVE (single sanctioned consumer wired into the existing vertical slice + one guard evolved to encode the new single-consumer invariant; NO contract file changed, NO second renderer, NO new dependency, NO new server)",
+  "purpose": "Faire passer RENDERER de CONTRACT-PROVEN/UNWIRED a RUNTIME-PROVEN en reliant le VRAI contrat Renderer F23 (renderArtifact) au vertical slice PROJECT reel : Artifact F22 -> Renderer F23 -> representation rendue -> serve HTTP -> ExecutionProof, sans creer de second renderer ni affaiblir une autorite.",
+  "baseline_f45": { "renderer": "CONTRACT-PROVEN / UNWIRED", "artifact": "RUNTIME-PROVEN", "project_vertical": "RUNTIME-PROVEN (render via ad-hoc serializer, NOT F23)", "browser_runtime": "PROVEN", "execution_proof": "PROVEN", "postgres": "BLOCKED", "llm": "RUNTIME-PROVEN" },
+  "pre_modification_audit": {
+    "f23_contract": "packages/contracts/src/renderer.ts — renderArtifact(artifact, opts) COMPOSES validateArtifact (F22 gate), preserves artifactId/sourceIrId/sourceIrType, CONSERVES F16 provenance (deep-clone, no clock), binds contentHash over the canonical rendered core via hashContent (F18), derives rendered_<hash[0..16]>. Payload is 'unknown' (serializable). By design the CONTRACT implements NO bytes generator (no HTML/SVG/CSS/Figma) — guard 14z purity.",
+    "f22_artifact": "packages/contracts/src/artifact.ts — buildArtifact/validateArtifact, artifact_<hash>, content-bound, single authority (unchanged).",
+    "current_runtime_path_before": "project-vertical.ts buildSpecArtifact: validateProjectIr -> buildArtifact (F22) -> renderSpecMarkdown + markdownToHtml (AD-HOC runtime serializer) -> markdown/html stored on the execution run result -> served by getProjectArtifact. F23 renderArtifact was NOT invoked anywhere in the runtime.",
+    "current_gap": "RENDER was performed by a runtime serializer inside the vertical slice, bypassing the single sanctioned F23 renderer. Guard 14z asserted consumers==[] (renderer plane unwired). ExecutionProof did not reference any renderer because none was used.",
+    "rupture_point": "buildSpecArtifact returned raw serializer bytes; the served bytes were never bound by a RenderedArtifact identity (no renderedArtifactId, no contentHash over the rendered core, no conserved-provenance render record)."
+  },
+  "architecture_decision": {
+    "chosen": "Wire the SINGLE existing F23 renderArtifact as the load-bearing render authority of buildSpecArtifact. The deterministic Markdown/HTML ENCODER stays in the runtime (project-vertical), but its output is now the representation the sanctioned renderer binds/validates into a RenderedArtifact; that RenderedArtifact is what is stored, served and proofed.",
+    "why_not_contract_change": "No modification to renderer.ts/artifact.ts was required: RenderedArtifact.payload is already 'unknown', so carrying the target representation needs NO schema/type change => fully backward compatible (§7).",
+    "why_single_authority": "F23 remains the ONLY render authority (guard 14z now asserts exactly one sanctioned consumer = project-vertical.ts). The encoder produces the representation; the renderer is the authority that binds/validates it. Removing the renderArtifact call BREAKS serving (fail-closed) => F23 is genuinely used, not decorative (§3/§174).",
+    "guard_evolution": "Guard 14z 'renderer plane must not be runtime-wired yet' is the invariant FOUNDATION-46 explicitly introduces (its own comment anticipated 'until a future phase'). It is evolved to the SAME single-consumer discipline as the artifact (14y) and loop (14ac) planes: consumers == [services/api/src/project-vertical.ts] + positive assertions that the consumer reuses renderArtifact+validateRenderedArtifact and re-declares NO renderer. All renderer.ts purity assertions preserved. This is a documented architectural progression, NOT a weakening."
+  },
+  "implementation": {
+    "project_vertical_wiring": "buildSpecArtifact: validateProjectIr (fail-closed) -> buildArtifact (F22) -> renderArtifact(build.artifact, {targetType:'DOCUMENT', targetVersion/rendererId/rendererVersion = F23 self-identity, payload:{format:'markdown+html', markdown, html}, metadata}) -> validateRenderedArtifact (fail-closed) -> MaterializedArtifact carries renderedArtifactId + renderedContentHash + rendererId + rendererVersion + markdown/html + artifact/source lineage.",
+    "materialize_tool_output": "project.materialize returns the rendered identity + representation => the execution run result (= ExecutionProof.result) legitimately carries renderedArtifactId/rendererId/artifactId/sourceIrId.",
+    "serve_path": "getProjectArtifact now REQUIRES a renderedArtifactId starting 'rendered_' (else ARTIFACT_NOT_READY, 409) and serves the rendered markdown/html representation with text/markdown | text/html MIME. The renderer is on the critical serve path.",
+    "server_route": "UNCHANGED: the existing GET /api/projects/:id/artifact now serves the F23-bound bytes; POST /validate already captures the render identity through the run result. No new route, no new server."
+  },
+  "renderer": "RUNTIME-PROVEN",
+  "artifact": "RUNTIME-PROVEN (F22, unchanged; now flowed through F23)",
+  "project_vertical": "RUNTIME-PROVEN (Artifact -> Renderer -> Serve genuinely wired through the single F23 authority)",
+  "browser_runtime": "PROVEN (F44 reused; +2 focused F46 scenarios correlating served F23 bytes to the DOM)",
+  "execution_proof": "RUNTIME-PROVEN (the render identity appears in ExecutionProof.result because it IS the executed run output; proof mechanism unchanged, not cosmetic)",
+  "postgres": "BLOCKED (unchanged since F42; not attempted; memory backend only)",
+  "llm": "RUNTIME-PROVEN (F45, unchanged; the Renderer is DETERMINISTIC and never LLM-driven — §6/§7: LLM never renders/decides MIME/injects HTML)",
+  "structured_output_contract": "Deterministic renderer config (targetType DOCUMENT, targetVersion/rendererId/rendererVersion = kelyos-contract-renderer/f23.1) + canonical contentHash over the rendered core (provenance excluded) + fail-closed on unvalidated source / non-serializable payload / invalid rendered.",
+  "determinism": "PROVEN — same IR + same renderer config => byte-identical renderedArtifactId + renderedContentHash + markdown + html (unit R5); different requirement => different rendered identity (R6). No clock/random/env/network/provider (guard 14z + F46 tests).",
+  "provenance": "PROVEN — lineage RenderedArtifact -> Artifact (artifact_<hash>) -> PROJECT IR (project_<hash>) preserved; F23 conserved the F16 provenance; ExecutionProof (unchanged) references the run whose result carries the render identity (unit R7, integration S2).",
+  "security": "PROVEN — hostile requirement is HTML-escaped in the rendered HTML and served inert; DOM injects the served body via textContent (no script element created, marker never fires); non-serializable payload refused fail-closed. XSS escaping is on the render boundary (browser BR-R2, integration S5, unit R8/R9).",
+  "guards": { "total": "32/32", "14z": "evolved: renderer plane has exactly ONE sanctioned consumer (project-vertical.ts) reusing renderArtifact+validateRenderedArtifact; renderer.ts purity intact; no re-declared authority" },
+  "test_files": {
+    "unit": "tests/unit/foundation-46.test.mjs (10 — contract compliance R1-R4, determinism R5-R6, provenance lineage R7, security R8-R9, no-second-renderer R10)",
+    "integration": "tests/integration/foundation-46-render.test.mjs (6 — S1 approval boundary fail-closed, S2 EXECUTED + render identity in ExecutionProof.result + lineage, S3 served markdown byte-exact == F23 render + MIME, S4 reject -> no render/serve, S5 XSS escaped, S6 tenant gate)",
+    "browser": "tests/e2e/foundation-46-browser.test.mjs (2 — BR-R1 browser shows exactly the F23-served rendered markdown wire==DOM, no script element, no page errors; BR-R2 hostile served escaped + inert in real DOM + HTML format escaped over HTTP)"
+  },
+  "tests_added": 18,
+  "test_hygiene": {
+    "mock_scan": "0 page.route/mock(/fake*/stub/waitForTimeout in F46 test CODE (only header comments state the prohibition)",
+    "no_second_renderer": "only project-vertical.ts imports renderArtifact/validateRenderedArtifact (verified case-sensitive)",
+    "contract_files_changed": 0,
+    "new_dependencies": 0,
+    "new_servers": 0,
+    "secret_scan": "0 DATABASE_URL/postgres/secret/11434/AI-endpoint literal added in F46 files",
+    "no_existing_test_deleted_or_weakened": true,
+    "no_failure_converted_to_skip": true
+  },
+  "baseline": { "tsc": "EXIT 0", "guards": "32/32", "full_suite": { "tests": 1238, "suites": 532, "pass": 1191, "fail": 0, "skipped": 47 } },
+  "regression": {
+    "tsc": "EXIT 0",
+    "guards": "32/32",
+    "full_suite": { "tests": 1256, "suites": 539, "pass": 1209, "fail": 0, "cancelled": 0, "skipped": 47, "todo": 0, "exit": 0 },
+    "delta": "+18 tests (10 unit + 6 integration + 2 browser), +18 pass, 0 fail, skips unchanged (47), +7 suites",
+    "f41_f43_f44_f45_green": true,
+    "f41_serve_still_green_via_f23": "integration F41 H3 (markdown/html served) passes through the now-wired F23 path"
+  },
+  "files_modified": [
+    "services/api/src/project-vertical.ts (import single F23 authority; buildSpecArtifact routes the served representation through renderArtifact+validateRenderedArtifact; materialize tool returns rendered identity; getProjectArtifact requires + serves the F23 RenderedArtifact)",
+    "tests/unit/architecture.test.mjs (guard 14z evolved: exactly one sanctioned renderer consumer + reuse assertions; renderer.ts purity preserved)"
+  ],
+  "files_added": [
+    "tests/unit/foundation-46.test.mjs",
+    "tests/integration/foundation-46-render.test.mjs",
+    "tests/e2e/foundation-46-browser.test.mjs",
+    "docs/architecture/FOUNDATION-46-REPORT.md",
+    "docs/architecture/kelyos_vnext_foundation_46.json"
+  ],
+  "files_deleted": [],
+  "files_changed_out_of_scope": [],
+  "authorities_untouched": ["validateIr/KelyosIr", "buildArtifact/validateArtifact F22", "renderer.ts CONTRACT (byte-free/pure, unchanged)", "ResourceGovernor/AIGateway/OllamaProvider", "RunRegistry/EventStore/ApprovalStore", "ExecutionProof/proofFrom (mechanism unchanged)", "DataStorePort/PgDataStore", "server.ts routes (existing serve reused)"],
+  "classification_matrix": {
+    "RENDERER_CONTRACT": "CONTRACT-PROVEN (F23, unchanged)",
+    "RENDERER_IMPLEMENTATION": "IMPLEMENTED (the reference renderArtifact)",
+    "RENDERER_RUNTIME_PATH": "PROVEN (Artifact -> Render -> Serve genuinely uses the single F23 authority)",
+    "ARTIFACT_F22": "RUNTIME-PROVEN (unchanged)",
+    "SERVED_RENDERED_OUTPUT": "PROVEN (byte-exact == renderSpecMarkdown, correct MIME)",
+    "DETERMINISM": "PROVEN",
+    "PROVENANCE_LINEAGE": "PROVEN",
+    "EXECUTION_PROOF_WITH_RENDER": "PROVEN (render identity is the real run output, not cosmetic)",
+    "BROWSER_RENDER": "PROVEN (wire==DOM correlation in real Edge)",
+    "SECURITY_XSS": "PROVEN-ESCAPED (render boundary)",
+    "SINGLE_AUTHORITY": "PROVEN (no second renderer)",
+    "LLM_NOT_RENDER": "PROVEN (renderer LLM-free/deterministic)",
+    "POSTGRES": "BLOCKED",
+    "RENDERER_ADAPTER_EXTERNAL_TARGET": "NOT IN SCOPE (F23 adapter stays descriptor-only; no Figma/external target materialization)",
+    "CRM_ERP_FIGMA_VOICE_AGENTS_PC_REACT_VITE": "NOT IN SCOPE"
+  },
+  "known_limitations": [
+    "The F23 contract is by DESIGN descriptor-only (no bytes generated inside contracts/renderer.ts). The runtime ENCODER (renderSpecMarkdown/markdownToHtml) still produces the target representation; F23 is the authority that binds/validates/serves/proofs it. This is the honest scope of 'renderer wired': F23 owns the render->serve->proof boundary, not a new in-contract markup generator.",
+    "The Adapter (external target materialization: Figma/upload/etc.) remains CONTRACT-ONLY / descriptor (describeTargetBinding performs no IO) — explicitly NOT wired here.",
+    "PostgreSQL durable proof remains BLOCKED (F42); the render/serve proof is on the memory backend (AI/runtime proven != durable proven).",
+    "Determinism is proven at the runtime render level; the F23 contentHash excludes provenance by contract (matches the F22 convention)."
+  ],
+  "postgres_status": "BLOCKED — unchanged since F42. No secret requested, no DATABASE_URL invented, no local replacement DB, no F42 bypass.",
+  "architecture_impact": "Positive: the render plane becomes genuinely used by exactly one sanctioned consumer while its contract plane stays pure and single-authority. The guard invariant was tightened (not loosened): a second renderer consumer or a re-declared authority would still fail. No other invariant weakened.",
+  "git_status": "NOT_APPLICABLE (workspace root is not a git repository; git rev-parse -> 'not a git repository')",
+  "verdict_a_gate": {
+    "real_artifact_f22": true,
+    "real_renderer_f23_invoked": true,
+    "renderer_is_load_bearing_single_authority": true,
+    "real_deterministic_rendered_output": true,
+    "real_http_serving_of_rendered_output": true,
+    "verifiable_execution_proof_with_render": true,
+    "no_second_renderer": true,
+    "no_contract_weakening": true,
+    "security_xss_proven": true,
+    "tsc_pass": true,
+    "guards_100": true,
+    "full_suite_pass": true,
+    "browser_runtime_proven": true
+  },
+  "out_of_scope": ["PostgreSQL durable proof", "CRM", "ERP", "Production", "Figma", "Voice", "STT", "TTS", "PC control", "autonomous agents", "self-evolution", "React/Vite/frontend migration", "Marketplace", "payment", "SaaS multi-tenant", "production deployment", "cloud infra"],
+  "next_phase": "NOT STARTED",
+  "stop": true
+}

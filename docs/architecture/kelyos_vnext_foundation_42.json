@@ -1,0 +1,108 @@
+{
+  "phase": "FOUNDATION-42",
+  "name": "DURABLE PROOF — PostgreSQL réel du vertical slice PROJECT",
+  "status": "COMPLETE",
+  "verdict": "BLOCKED",
+  "central_question": "NO — BLOCKED",
+  "code_change": 0,
+  "environment_gate": {
+    "classification": "BLOCKED",
+    "case": "C",
+    "case_definition": "PostgreSQL réellement indisponible : aucune DATABASE_URL autorisée et joignable ; OS2/.env non légitime pour vNext ; aucun credential inventé.",
+    "database_url_present": false,
+    "candidate_env_keys": [],
+    "vnext_root_dotenv_present": false,
+    "probe_command": "node scripts/probe-postgres.mjs",
+    "probe_result": "BLOCKED — DATABASE_NOT_CONFIGURED: no DATABASE_URL in the environment",
+    "probe_exit": 1,
+    "os2_env_used": false,
+    "os2_env_note": "OS2/OS2/.env n'est JAMAIS une source d'autorisation pour vNext (F34 §1 ; F41 §12). Non lu, non utilisé, non modifié."
+  },
+  "project_ir": "PROVEN (additif du KelyosIr unique ; inchangé depuis F41)",
+  "governance": "PROVEN (réutilisation RiskLevel/classifyRisk/ApprovalStore/Governor ; inchangé depuis F41)",
+  "approval": "PROVEN (ApprovalStore unique ; inchangé depuis F41)",
+  "human_validation": "PROVEN (vraies transitions PENDING→APPROVED/REJECTED ; inchangé depuis F41)",
+  "specification": "PROVEN (draft déterministe, ZERO LLM ; inchangé depuis F41)",
+  "artifact": "PROVEN (buildArtifact F22 unique, DOCUMENT depuis PROJECT IR ; inchangé depuis F41)",
+  "renderer": "CONTRACT-PROVEN / UNWIRED (F23 renderArtifact descriptor-only ; guard 14z)",
+  "serving": "PROVEN (routes F41 sur le serveur HTTP unique ; backend mémoire)",
+  "execution_proof": {
+    "memory": "PROVEN (F41 : ExecutionProof non-null reconstruite depuis run + events)",
+    "postgresql": "BLOCKED (reconstruction non exécutée ici ; verifyDurableExecution PROVEN par F34 pour le chemin gouverné)"
+  },
+  "persistence": {
+    "authority": "UNIQUE DataStorePort / PgDataStore (aucun second datastore)",
+    "memory": "RUNTIME-PROVEN (F41)",
+    "postgresql": "CONTRACT-PROVEN (primitives existantes et certifiées F34, NON exercées pour PROJECT ici)"
+  },
+  "durable_proven": "BLOCKED",
+  "tenant_isolation": {
+    "project": "BLOCKED (non exercée sur PG réel pour PROJECT)",
+    "primitive": "RUNTIME-PROVEN par F34 (RLS + PostgresPool.withTenant / tenant gate paramétré)"
+  },
+  "idempotency": {
+    "project": "BLOCKED (non exercée pour PROJECT)",
+    "primitive": "RUNTIME-PROVEN par F34 (reserveIdempotency / replay même clé → un seul run physique)"
+  },
+  "security": {
+    "classification": "PROVEN",
+    "invariants": [
+      "aucune fuite de secret",
+      "aucun prompt sensible persisté",
+      "aucune donnée cross-tenant",
+      "XSS escaping HTML",
+      "validation IR fail-closed",
+      "aucune route de contournement",
+      "aucune autorisation implicite"
+    ],
+    "deliverables_secret_scan": "0 occurrence (aucune chaîne de connexion, token ou credential ; DATABASE_URL jamais lu ni imprimé)"
+  },
+  "f34_reuse": {
+    "decision": "Réutiliser intégralement ; AUCUNE nouvelle autorité ni abstraction (conforme §2/§18).",
+    "reused_authorities": [
+      "connectDataPlane (nouveau pool par appel = fresh independent connection)",
+      "PgDataStore (backend unique du DataStorePort)",
+      "verifyDurableExecution (read-only, guard 14ae)",
+      "PostgresPool.withTenant + RLS tenant gate",
+      "reserveIdempotency / ToolExecutor idempotency key",
+      "ExecutionProof (run + append-only events)",
+      "migrations 0001..0006"
+    ],
+    "reason_code_change_zero": "F41 et F34 partagent déjà les mêmes primitives durables ; la seule absence est l'accès à une instance PostgreSQL autorisée, que F42 ne peut pas inventer."
+  },
+  "tests": {
+    "full_suite": { "tests": 1184, "suites": 518, "pass": 1137, "fail": 0, "cancelled": 0, "skipped": 47, "todo": 0, "exit": 0 },
+    "skips_legitimate": true,
+    "database_gated": { "file": "tests/database/foundation-41.test.mjs", "tests": ["DB41-01", "DB41-02"], "result": "SKIPPED (BLOCKED — DATABASE_NOT_CONFIGURED), never faked as PASS" },
+    "postgres_executed_by_any_test": "NONE (aucun serveur joignable)"
+  },
+  "guards": { "result": "32/32", "percent": 100, "changed": false },
+  "regression": {
+    "tsc": "EXIT 0",
+    "code_modified": false,
+    "existing_tests_weakened_or_deleted": 0,
+    "db_test_turned_to_pass": false,
+    "note": "CODE_CHANGE=0 ; état identique à la fin de F41 (verte), vérifié par ré-exécution."
+  },
+  "limitations": [
+    "DURABLE_PROVEN (PROJECT) non établi : write→commit→fresh connection→read-back non exécutés (aucun PG autorisé).",
+    "Read-back du test DB-gated F41 utilise le pool d'écriture ; §6 exige une connexion indépendante (connectDataPlane B + verifyDurableExecution) au déblocage. Non modifié (CODE_CHANGE=0)."
+  ],
+  "unlock_condition": [
+    "Un humain autorise une DATABASE_URL joignable pour cette phase (sslmode=verify-full, channel_binding=require), comme F34.",
+    "node scripts/probe-postgres.mjs doit imprimer PASS.",
+    "npm run test:database exécute réellement les suites DB-gated F41 au lieu de skipper.",
+    "Brancher le read-back PROJECT sur une connexion fraîche indépendante + verifyDurableExecution, puis relever DURABLE_PROVEN."
+  ],
+  "llm": "NOT IN SCOPE",
+  "ui": "NOT IN SCOPE (aucune refonte ; pas de React/Vite ; Home F38 intacte)",
+  "blocked": [
+    "DURABLE_PROVEN",
+    "TENANT_ISOLATION (PROJECT)",
+    "IDEMPOTENCY (PROJECT)",
+    "EXECUTION_PROOF reconstruction PostgreSQL (PROJECT)"
+  ],
+  "deferred": ["browser UI slice", "CRM", "ERP", "Figma", "Voice runtime", "PC control", "autonomous agents", "self-evolution", "FOUNDATION-43"],
+  "next_phase": "NOT STARTED",
+  "stop": true
+}

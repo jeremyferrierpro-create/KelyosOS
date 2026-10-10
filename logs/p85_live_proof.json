@@ -1,0 +1,106 @@
+{
+  "foundation": "FOUNDATION-85",
+  "phase": "EXECUTION OUTCOME & CLOSURE BOUNDARY",
+  "generatedAt": "2026-10-08T14:29:18.709Z",
+  "backend": "real PostgreSQL / Neon (data plane)",
+  "authorized": {
+    "authorization_status": "AUTHORIZED",
+    "candidate_integrity": true,
+    "authorization_integrity": true,
+    "plan_integrity": true,
+    "tenant_integrity": true,
+    "capability": [
+      "clock.read",
+      "system.read"
+    ],
+    "capability_available": true,
+    "execution_entry_point": "F84 executeAuthorizedExecution -> runAgent -> runOrchestration (existing governed runtime); F85 closeVerifiedExecutionOutcome CONSUMES the verified run (opens NO execution door)",
+    "execution_count_delta_f84": 1,
+    "agent_run_delta_f84": 1,
+    "tool_executions_delta_f84": 2,
+    "outcome_run_delta_f85": 1,
+    "agent_run_delta_f85": 0,
+    "tool_executions_delta_f85": 0,
+    "llm_calls_delta": 0,
+    "planner_calls_delta": 0,
+    "execution_calls_reported_by_f85": 0,
+    "new_agent_runs_reported_by_f85": 0,
+    "admitted": true,
+    "state": "VERIFIED_SUCCESS",
+    "verified": true,
+    "agentRunId": "ar_5bf6861d6353b026e684ee3e",
+    "verification_result": {
+      "verified": true,
+      "checks": {
+        "proofPresent": true,
+        "tenantMatch": true,
+        "finalized": true,
+        "statusCompleted": true,
+        "allStepsCompleted": true,
+        "contextHashMatch": true
+      },
+      "reason": null
+    },
+    "execution_proof_identity": {
+      "runId": "run_5876ecee6ac794abcff226063c8363a7",
+      "tenantId": "p85-az-eeab36a1",
+      "status": "COMPLETED",
+      "finalized": true
+    },
+    "outcome_identity": {
+      "outcomeId": "execution_outcome_2dfdcc54abd7fec947082fd0",
+      "outcomeHash": "2dfdcc54abd7fec947082fd0f4d6e48a0dfd6bc1a0ef846e1f529ebdeff3b081",
+      "proofRunId": "run_5876ecee6ac794abcff226063c8363a7",
+      "agentRunId": "ar_5bf6861d6353b026e684ee3e",
+      "representation": "EXECUTION_OUTCOME",
+      "provenance": {
+        "source": "F84.VerifiedExecution",
+        "derivedFrom": "AgentRun+ExecutionProof+AgentVerification",
+        "noLlmUsed": true,
+        "noNewAgentRun": true
+      },
+      "version": "f85.1"
+    },
+    "integrity": {
+      "outcome_identity_reconstructs": true
+    }
+  },
+  "denied": {
+    "authorization_status": "DENIED",
+    "admitted": false,
+    "outcome_produced": false,
+    "outcome_run_delta": 0,
+    "execution_calls": 0,
+    "errors": [
+      "BINDING_AUTHORIZATION_TAMPERED: the supplied authorization does not reconstruct (forged)"
+    ]
+  },
+  "durability": {
+    "restarted_process": true,
+    "outcome_reloaded_from_sql": true,
+    "reload_valid": true,
+    "reload_errors": [],
+    "reconstruct_stable": true,
+    "re_close_same_outcome": true,
+    "re_close_same_hash": true
+  },
+  "determinism": {
+    "authorizationHashStable": true,
+    "candidateHashStable": true,
+    "outcomeIdStableAcrossReClose": true
+  },
+  "verdict_inputs": {
+    "RUNTIME_PROVEN": true,
+    "REAL_TOOL_EXECUTION": true,
+    "VERIFIED": true,
+    "OUTCOME_VERIFIED_SUCCESS": true,
+    "F85_ZERO_EXECUTION": true,
+    "F85_ZERO_NEW_AGENT_RUN": true,
+    "ZERO_LLM": true,
+    "DURABILITY_RECONSTRUCTION": true,
+    "DENIED_REFUSED_ZERO_OUTCOME": true,
+    "INTEGRITY_ALL": true
+  },
+  "status": "OK",
+  "verdict_inputs_all_true": true
+}

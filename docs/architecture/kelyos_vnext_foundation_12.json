@@ -1,0 +1,272 @@
+{
+  "metadata": {
+    "phase": "FOUNDATION-12",
+    "titre": "PERSISTENCE DURABLE & GATE D'ISOLATION TENANT",
+    "mode": "STRICT / FORENSIC / EVIDENCE-FIRST",
+    "langue": "fr",
+    "agent": "Qoder",
+    "stop_strict": true,
+    "est_foundation_sans_feature_metier": true,
+    "source_de_verite": "code reel + execution reelle contre PostgreSQL vivant",
+    "date": "2026-10-02"
+  },
+
+  "baseline": {
+    "phase_precedente": "FOUNDATION-11",
+    "build_tsc_b": "EXIT 0",
+    "tests_canoniques": {
+      "tests": 332,
+      "suites": 71,
+      "pass": 319,
+      "fail": 0,
+      "skipped": 13
+    },
+    "proprietes_acquirees": [
+      "boot HTTP reel API port 4101",
+      "zero modele au boot modelsLoaded=[]",
+      "gatewayCalls=0 au boot",
+      "mission deterministe complete via HTTP reel",
+      "POST /api/orchestration/run",
+      "chaine API->orchestration->decision->operator->ToolRegistry->ToolExecutor->EventStore->DataStore->ExecutionProof",
+      "aiGateway=NOT_CALLED pour mission deterministe",
+      "STOP != CANCEL",
+      "decouverte Ollama reelme",
+      "fail-closed",
+      "observabilité et redaction",
+      "gardes d'architecture"
+    ],
+    "gate_c_f11": "PROVEN backend courant / BLOCKED-DATABASE PostgreSQL (DATABASE_URL absent en F11)",
+    "env_legacy_sha256": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C"
+  },
+
+  "environment": {
+    "DATABASE_URL_PRESENT": false,
+    "DATABASE_URL_PRESENT_DANS_ENV_PROCESS_RUNTIME": false,
+    "DATABASE_URL_PRESENT_DANS_ENV_LEGACY": true,
+    "DATABASE_TARGET": "REDACTED",
+    "note": "DATABASE_URL absent de l'environnement process du runtime (identique a F11). Present dans le .env herite OS2/OS2. La valeur n'est JAMAIS affichee, copiee, commitee, loggee ni placee dans un rapport.",
+    "postgres_reel_joignable_aujourd_hui": true,
+    "tls": true,
+    "version_postgres": ">= 14 (verifiee par DATABASE-REAL-01 : server_version_num >= 140000)",
+    "capacite_transaction": true
+  },
+
+  "injection": {
+    "méthode": "injection transitoire de DATABASE_URL depuis le .env herite dans la variable process, pour la seule duree de la sonde/des tests",
+    "jamais_affichee": true,
+    "jamais_copiee_dans_fichier": true,
+    "jamais_commitée": true,
+    "jamais_loggee": true,
+    "purgee_apres_execution": true,
+    "PROC_DATABASE_URL_PRESENT_APRES": false,
+    "regle_isolation_contexte": "npm test SANS URL (E2E restent en memoire) ; npm run test:database AVEC URL (preuve reelle) ; jamais melanges"
+  },
+
+  "audit_persistence": {
+    "port_unique": "packages/data/src/port.ts (DataStorePort : runs, events append-only, approvals, tools, executions, reserveIdempotency, counts ; MaybePromise)",
+    "backend_memoire": "packages/data/src/store.ts",
+    "backend_postgres": "packages/data/src/postgres/pg-store.ts",
+    "pool": "packages/data/src/postgres/pool.ts (SEUL utilisateur du driver pg, charge a la demande ; transaction BEGIN/COMMIT/ROLLBACK ; destruction du client souille ; withTenant = set_config('app.tenant_id',$1,true))",
+    "repositories": "packages/data/src/postgres/repositories.ts (SQL explicite sans ORM ; tenant_id lie en parametre ; getRun/getApproval distinguent TENANT_DENY de NOT_FOUND sans fuite ; appendEvent run_seq = MAX+1 ; reserveIdempotency ON CONFLICT DO NOTHING)",
+    "config": "packages/data/src/postgres/config.ts (config venue UNIQUEMENT de l'environnement ; describeDatabaseTarget redige le mot de passe)",
+    "migrate": "packages/data/src/postgres/migrate.ts (runner versionne checksumme SHA256 idempotent transactionnel ; refuse checksum divergent)",
+    "run_registry": "packages/data/src/runs.ts (create appelle ensureTenant avant insertRun ; STOP n'est pas un etat de run)",
+    "server": "services/api/src/server.ts (resolveBackend -> PgDataStore si DATABASE_URL sinon memoire ; aucune route ne contient de SQL)"
+  },
+
+  "migrations_audit": {
+    "0001_foundation.sql": "tenants, users, runs, run_events (BIGSERIAL, event_id UNIQUE, FK run_id->runs), approvals, tools (unicite par index d'expression UNIQUE COALESCE(tenant_id,''), pas une PK), tool_executions ; PK/FK/UNIQUE/CHECK/indexes ; RLS active + politiques tenant_isolation ; schema_migrations",
+    "0002_runtime_persistence.sql": "ADDITIF : runs.result JSONB + runs.idempotency_key + index UNIQUE partiel uq_runs_tenant_idempotency ; run_events.run_seq NOT NULL + index UNIQUE uq_run_events_run_seq ; table idempotency_keys + RLS ; colonne schema_migrations.checksum",
+    "0003_application_idempotency.sql": "ADDITIF : table application_idempotency PK (tenant_id, scope, idempotency_key) + index + RLS",
+    "0004_0005_0006": "ADDITIFS : elargissement du CHECK run_events.type vers des SUPERSETS (domaines ai.* puis orchestration.observation) ; aucune perte de lignes ; checksums 0001/0002/0003 restent valides",
+    "aucune_migration_historique_reecrite": true,
+    "correction_f12_additive_et_justifiee": true
+  },
+
+  "defect_and_fix": {
+    "classe_de_bug": "violation de cle etrangere invisible sous le backend memoire",
+    "symptome": "HTTP 500 sur /api/orchestration/run (F12-D/E/TENANT)",
+    "cause_racine": "runOrchestration Stage 3 appelait reserveIdempotency (insertion dans application_idempotency, FK -> tenants) AVANT que la ligne tenants du nouvel acteur existe ; la creation du tenant n'intervenait que plus tard dans runs.create -> ensureTenant (Stage 4)",
+    "contrainte_violee": "application_idempotency_tenant_id_fkey",
+    "divergence_memoire_vs_postgres": "le backend memoire tolere le parent absent ; PostgreSQL rejette l'insertion",
+    "correction": "dans services/api/src/orchestration.ts, await deps.store.ensureTenant(tenantId) est appele au debut du Stage 3, avant toute ecriture durable referenceant le tenant",
+    "nature_correction": "additive, justifiee, non migration ; upsert idempotent sur les deux backends ; aucune semantique metier changee",
+    "seule_modification_code_applicatif_de_la_phase": true,
+    "build_apres_fix": "tsc -b EXIT 0"
+  },
+
+  "gate_P12A_connectivity": {
+    "statut": "PROVEN",
+    "preuves": [
+      "node scripts/probe-postgres.mjs -> status: PASS, exit 0 (injection transitoire)",
+      "DATABASE-REAL-01 : pool.health() = {ok:true} (SELECT 1), current_database() non vide, server_version_num >= 140000",
+      "DATABASE-CONTRACT config C1..C3 : sans URL -> DATABASE_NOT_CONFIGURED typé (fail-closed) ; config lue uniquement de l'environnement ; URL non-postgres et pool non positif rejetes",
+      "DATABASE-CONTRACT-LIFECYCLE L1/L5 : acquisition/liberation de pool appariees"
+    ],
+    "jamais_URL_absente_transformee_en_PASS": true
+  },
+
+  "gate_P12B_migration_integrity": {
+    "statut": "PROVEN",
+    "preuves": [
+      "DATABASE-REAL-02 : tables physiquement creees (schema_migrations, tenants, users, runs, run_events, approvals, tools, tool_executions, idempotency_keys)",
+      "DATABASE-REAL-03 : checksum stocke == checksum fichier ; re-application = 0 migration (idempotence sur base a jour)",
+      "DATABASE-REAL-04 : politiques RLS tenant_isolation presentes sur toute table metier (pg_policies)",
+      "DATABASE-REAL-13 : table application_idempotency (0003) physiquement presente",
+      "DATABASE-CONTRACT migration M1..M7 : ordre par version, planification fraiche, saut idempotent si checksum conforme, refusal d'une chaine incoherente, application transactionnelle + checksum atomique"
+    ]
+  },
+
+  "gate_P12C_durable_run": {
+    "statut": "PROVEN",
+    "mechanisme": "F12-C via POST /api/runs sur le runtime HTTP reel branche sur PostgreSQL (startService(0,{store:PgDataStore}))",
+    "preuves": [
+      "POST /api/runs (goal 'calcule 20 + 22') -> 200, aiGateway=NOT_CALLED, runId",
+      "pool emetteur ferme/recycle puis NOUVELLE connexion independante relit la ligne runs : status COMPLETED, tenant_id, trace_id, result.value=42",
+      "relecture par RunRegistry sur connexion fraiche : runId identique",
+      "DATABASE-REAL-05 et DATABASE-REAL-11 (redemarrage) corroborent la durabilite"
+    ],
+    "donnee_pas_seulement_en_memoire": true
+  },
+
+  "gate_P12D_event_store": {
+    "statut": "PROVEN",
+    "mechanisme": "F12-D apres orchestration deterministe reelle puis relecture SQL independante des run_events du run parent",
+    "preuves": [
+      "run_seq contigu et croissant depuis 1",
+      "chaque ligne porte tenant_id et trace_id persistes",
+      "types incluent run.created et orchestration.observation",
+      "DATABASE-REAL-06 (append-only) et DATABASE-REAL-07 (unicite run_seq par run, doublon rejete par index UNIQUE) corroborent"
+    ],
+    "aucun_evenement_synthetique_pour_verdur": true
+  },
+
+  "gate_P12E_execution_proof": {
+    "statut": "PROVEN",
+    "mechanisme": "F12-E : mission deterministe complete via HTTP/PG, puis preuve RECONSTRUITE UNIQUEMENT depuis les lignes persistees via connexion independante",
+    "champs_reconstruits": ["runId", "tenantId", "traceId", "eventSeq", "eventTypes", "finalized"],
+    "resultat": "reconstruction deepEqual identique a la preuve renvoyee par l'API",
+    "cle": "PostgreSQL -> Events/Run/Result -> ExecutionProof",
+    "donnee_inventee_process_locale": false
+  },
+
+  "idempotency": {
+    "statut": "PROVEN",
+    "preuves": [
+      "DATABASE-REAL-08 : une cle d'idempotence => un seul run physique ; deux cles => deux runs distincts ; rejeu executionId='replay'",
+      "DATABASE-REAL-13 : reserveIdempotency atomique (reclamation unique, hash et run_id d'origine preserves, conflit detectable) durable dans application_idempotency"
+    ]
+  },
+
+  "approvals": {
+    "statut": "PROVEN",
+    "preuves": [
+      "DATABASE-REAL-09 + contrat X1..X5 : approbations persistees ; expiration = DENY ; double resolution refusee (APPROVAL_SETTLED) ; actor requis ; tool lie autorise"
+    ]
+  },
+
+  "tenant_isolation": {
+    "statut": "PROVEN",
+    "niveau_runtime": "F12-TENANT : run du tenant A invisible au tenant B via HTTP (GET /api/runs/:id et /events en tant que B -> 403/404) ; A legitime lit son run ; RunRegistry sur connexion independante rejette la lecture B (TENANT_DENY/RUN_NOT_FOUND)",
+    "niveau_donnees": "DATABASE-REAL-12 et contrat D1/R3 : isolation reelle des runs/evenements/approbations",
+    "defense_en_profondeur": "RLS (politique tenant_isolation) + WHERE tenant_id parametre",
+    "caveat_honnete": "le role proprietaire des tables (role de service Neon) contourne le filtrage RLS moteur ; l'isolation reelle est donc prouvee par la porte tenant parametree + WHERE tenant_id, RLS etant une seconde couche et non l'unique garantie sous ce role"
+  },
+
+  "security_secrets": {
+    "statut": "PROVEN",
+    "DATABASE-CONTRACT-LIFECYCLE_G1": "describeDatabaseTarget ne fuit JAMAIS le mot de passe ni l'URL brute",
+    "DATABASE_TARGET": "REDACTED",
+    "aucun_secret_dans_logs_payloads_rapport": true,
+    "env_heritage_non_copie": true,
+    "ROOT_ENV_CREATED": false
+  },
+
+  "tests": {
+    "avec_DATABASE_URL": {
+      "commande": "npm run test:database",
+      "tests": 57,
+      "suites": 12,
+      "pass": 57,
+      "fail": 0,
+      "skipped": 0,
+      "contenu": "DATABASE-CONTRACT* + DATABASE-REAL-01..13 + FOUNDATION-12 (F12-C/D/E/TENANT/RCLASS)"
+    },
+    "sans_DATABASE_URL": {
+      "commande": "npm test",
+      "tests": 337,
+      "suites": 73,
+      "pass": 320,
+      "fail": 0,
+      "skipped": 17,
+      "note": "les 4 tests F12 reels s'auto-skippent (BLOCKED-DATABASE)"
+    },
+    "build": "tsc -b EXIT 0"
+  },
+
+  "regression": {
+    "canonique_sans_url": "337/73/320/0/17",
+    "baseline_f11": "332/71/319/0/13",
+    "delta": "+5 tests, +2 suites, +1 pass, 0 FAIL, +4 skipped",
+    "conclusion": "la correction ensureTenant ne casse aucune propriete memoire (E2E F02/F03/F10/F11 restent verts)"
+  },
+
+  "blocked": {
+    "statut": "AUCUN",
+    "note": "toutes les portes dependent de l'infrastructure ont ete executees contre un PostgreSQL reellement joignable. Le BLOCKED-DATABASE de F11 est LEVE en F12 par re-verification live (la preuve historique F04B/F05 n'a pas ete supposee ; re-demontrée aujourd'hui)."
+  },
+
+  "unknowns": [
+    "latence reseau exacte vers la base managee : non mesuree finement (non requise)",
+    "comportement sous un role applicatif NON-proprietaire (RLS moteur strictement applique sans bypass owner) : NOT IN SCOPE ; la garantie retenue est porte tenant parametree + WHERE tenant_id"
+  ],
+
+  "limitations": [
+    "base de test managee distante PARTAGEE accumulant des lignes entre executions ; identifiants tenant/run uniquifies par suffixe aleatoire pour eviter toute collision",
+    "role connecte proprietaire des tables => bypass du filtrage RLS moteur ; l'isolation reposant sur le code tenant-gate (defense en profondeur) est neanmoins integralement PROVEN"
+  ],
+
+  "licensing": "Aucune dependance nouvelle ajoutee ; aucune licence modifiee ; heritage OS2/OS2 intact (SHA256 avant = apres). pg et @types/node deja presents (monorepo local @kelyos/*).",
+
+  "integrity": {
+    "legacy_immutable": true,
+    "env_legacy_sha256_avant": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+    "env_legacy_sha256_apres": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+    "sha256_egaux": true,
+    "root_env_cree": false,
+    "database_url_purgee_apres": true,
+    "ecriture_dans_OS2_OS2": false,
+    "npm_install": false,
+    "migration_historique_modifiee": false
+  },
+
+  "not_in_scope": [
+    "Voice/STT/TTS",
+    "Vision/RAG",
+    "Agents/VoiceBus/VisionBus/AgentRegistry",
+    "CRM/ERP",
+    "UI",
+    "WebGPU",
+    "nouveaux modeles",
+    "nouveau planificateur/orchestrateur",
+    "ARIA : conceptuel uniquement"
+  ],
+
+  "verdict": {
+    "gate_P12_totale": "PROVEN",
+    "resume": "Un PostgreSQL reel (Neon) etait joignable aujourd'hui et a servi de backend a toutes les portes. La persistance est durable (relue via connexions independantes apres fermeture du pool emetteur, jamais depuis le tas memoire), l'ExecutionProof est integralement reconstructible depuis les seules lignes PostgreSQL, et l'isolation inter-tenant est reelle au niveau runtime. La transition MEMORY -> POSTGRESQL ne casse AUCUNE propriete fondamentale ; le backend reel a expose et permis de corriger un defaut de cle etrangere invisible sous la memoire.",
+    "statuts_par_gate": {
+      "P12-A_connectivite": "PROVEN",
+      "P12-B_integrite_migrations": "PROVEN",
+      "P12-C_run_durable": "PROVEN",
+      "P12-D_event_store_durable": "PROVEN",
+      "P12-E_execution_proof_durable": "PROVEN",
+      "idempotence_durable": "PROVEN",
+      "approbations_durables": "PROVEN",
+      "isolation_tenant": "PROVEN",
+      "securite_secrets": "PROVEN"
+    }
+  },
+
+  "stop": true
+}

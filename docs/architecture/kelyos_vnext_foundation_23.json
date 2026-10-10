@@ -1,0 +1,120 @@
+{
+  "phase": "FOUNDATION-23",
+  "title": "Figma / Artifact Renderer Foundation",
+  "verdict": "A",
+  "mode": "STRICT/FORENSIC/EVIDENCE-FIRST",
+  "sole_objective": "Establish the deterministic, testable RENDERER / ADAPTER socle describing how a validated Artifact is transformed toward a target (Artifact -> RenderedArtifact; RenderedArtifact -> Adapter frontier) with NO real renderer, NO external adapter, NO Figma integration, NO runtime wiring (mission §2/§3).",
+  "baseline_before_changes": { "tsc": "EXIT 0", "tests": 765, "suites": 251, "pass": 748, "fail": 0, "skipped": 17, "drift_vs_f22": "none (baseline re-measured identical to the F22 final before any F23 edit)" },
+  "audit": {
+    "preexisting_renderer_adapter_contracts": "ONLY the F22 declared-but-not-implemented conceptual placeholders in artifact.ts (ArtifactRenderer / ArtifactAdapter / ArtifactRenderRequest / ArtifactRenderResult). NO RenderedArtifact, NO renderer/adapter identity contract, NO target taxonomy existed (grep RenderedArtifact|renderArtifact|rendererId|adapterId|targetType|TargetDescriptor|TARGET_ across packages excluding legacy/dist). graph.ts targetId / GRAPH_TARGET_* are unrelated (graph edges).",
+    "authorities_reused_not_duplicated": {
+      "Artifact/artifact_type/validateArtifact": "artifact.ts (F22 single Artifact authority) — the Renderer references the Artifact type + composes the artifact-layer validateArtifact; NOTHING re-declares Artifact / ARTIFACT_TYPES / buildArtifact / validateArtifact (§5/§29).",
+      "validateIr": "F17 single root authority — NOT imported by renderer.ts; the renderer gates on validateArtifact (artifact layer) so IR validation stays upstream via buildArtifact. No bypass, no second IR validator (§5/§14/§28).",
+      "Provenance/validateProvenance/isSerializable/UNKNOWN/IR_TYPES/IrType": "intelligence.ts (F16 single provenance authority) — reused; provenance is CONSERVED from the artifact, never re-invented (§8/§12).",
+      "canonical_hash": "hashContent F18 (key-sorted sha256 via context.ts) reused for contentHash and the derived rendered_<hash[0..16]> id — no second hash authority (§5/§8)."
+    },
+    "target_taxonomy_decision": "targetType REUSES the F22 ARTIFACT_TYPES vocabulary (one discriminant set); no competing TARGET_TYPES enum is introduced (§12/§13) — FIGMA/FIGJAM/MERMAID/SVG/HTML/… are declared destination discriminants, not six renderers/adapters.",
+    "no_second_root_proven": "guard 14z + F23-27/28/29: no KelyosIr reference/extension, no irType field, no re-declared validateIr/*Validator class, no second Artifact interface, no re-declared ARTIFACT_TYPES/buildArtifact/validateArtifact; exact import whitelist {./artifact.js, ./context.js, ./intelligence.js}.",
+    "decision": "F22 established the Artifact Contract + minimal conceptual renderer/adapter markers. F23 establishes the AUTHORITATIVE Renderer / RenderedArtifact / Adapter CONTRACTS (additive, distinct names) over the single F22 authority; the F22 placeholders are retained (zero consumers) for F22 test-surface continuity and superseded at the contract level by the F23 …Contract interfaces."
+  },
+  "contract_decision": {
+    "chosen": "A unique RenderedArtifact serializable contract + a deterministic reference renderer renderArtifact(artifact, options) that is the realisation of ArtifactRendererContract + a narrower renderer-output validator validateRenderedArtifact + a SEPARATE Adapter contract (interface only) + a PURE deterministic target-binding descriptor describeTargetBinding (frontier proof, no IO).",
+    "renderer_is_not_a_validator": "renderArtifact composes the F22 artifact-layer validateArtifact (its gate); validateRenderedArtifact validates the RENDERER-OUTPUT layer. These are DISTINCT layers from IR validation (validateIr) and Artifact validation (§14). The renderer never replaces validateIr and never validates an external target.",
+    "adapter_contract_only": "ArtifactAdapterContract is an interface; NO concrete Figma/FigJam/Mermaid/SVG/HTML adapter is implemented in production code (§3.2/§10/§25). describeTargetBinding produces a side-effect-free binding descriptor, which is NOT an external adapter call.",
+    "justification": "required to describe, deterministically and traceably, Validated Artifact -> Rendered representation -> (future) Adapter/Target without letting a renderer/adapter become a structural authority or perform IO; pure deterministic CPU on plain data, ZERO new dependency.",
+    "new_external_dependencies_installed": 0,
+    "core_engine_module": "NONE — F23 does no bytes/render/IO; the deterministic renderer + rendered validator + binding descriptor are pure data transformation living in @kelyos/contracts alongside the authorities they compose (same placement as F19/F20/F21/F22)."
+  },
+  "renderer_contract_section_6": {
+    "interface": "ArtifactRendererContract { readonly rendererId; readonly rendererVersion; readonly targetType: ArtifactType; readonly render(artifact): RenderArtifactResult }",
+    "reference_realisation": "renderArtifact + makeReferenceRenderer(targetType) — pure, deterministic, side-effect-free; produces a RenderedArtifact, NOT rendered bytes (§11).",
+    "obligations_met": ["refuses an invalid Artifact (RENDER_SOURCE_ARTIFACT_INVALID)", "never mutates the input (payload deep-cloned, output deep-frozen)", "deterministic result", "preserves artifactId / sourceIrId / sourceIrType", "conserves provenance (deep clone)", "produces a deterministic content hash", "introduces no implicit timestamp"],
+    "proof": "PROVEN (F23-01/03/04/05/06/09/10/11/13) + CONTRACT-PROVEN (interface shape)"
+  },
+  "rendered_artifact_contract_section_7": {
+    "fields": ["renderedArtifactId (`rendered_<contentHash[0..16]>`, content-derived, never Date/random)", "renderedArtifactVersion ('1'; unknown => RENDERED_SCHEMA_VERSION_UNSUPPORTED)", "artifactId (preserved from the source artifact)", "sourceIrId (preserved from the artifact; RenderedArtifact must trace to an IR)", "sourceIrType (a valid IrType, preserved)", "targetType (one of the reused ARTIFACT_TYPES discriminants)", "targetVersion (caller-declared; absence => UNKNOWN)", "rendererId", "rendererVersion", "payload (deterministic serializable representation = deep-cloned artifact payload echo unless overridden; NEVER rendered markup/bytes)", "provenance (single F16 authority, CONSERVED deep-cloned from the artifact)", "metadata (JSON-primitive bag; key order irrelevant)", "contentHash (hashContent over {artifactId, sourceIrId, sourceIrType, targetType, targetVersion, rendererId, rendererVersion, payload, metadata}; provenance deliberately EXCLUDED, mirroring F22)"],
+    "traceability": "RenderedArtifact -> Artifact -> IR observable via renderedArtifactId/artifactId/sourceIrId/sourceIrType (F23-30/31)",
+    "serialization_independence": "serializable, deterministic, traceable, immutable, provider-independent, network-independent, Figma-independent, filesystem-independent, clock-independent, random-independent",
+    "proof": "CONTRACT-PROVEN + PROVEN (round-trip re-validation F23-32)"
+  },
+  "adapter_contract_section_10": {
+    "interface": "ArtifactAdapterContract { readonly adapterId; readonly adapterVersion; readonly targetType: ArtifactType; readonly adapt(rendered): AdapterBindResult } — CONTRACT ONLY; NO production implementation.",
+    "target_binding_descriptor": "describeTargetBinding(rendered, {adapterId, adapterVersion}) returns a frozen TargetBindingDescriptor {bindingId `binding_<hash>`, adapterId, adapterVersion, targetType, renderedArtifactId, artifactId, sourceIrId, contentHash} — a PURE deterministic frontier/binding proof, performing NO adapt/IO (§10).",
+    "not_implemented": ["FigmaAdapter", "FigJamAdapter", "MermaidAdapter", "SvgAdapter", "HtmlAdapter"],
+    "renderer_vs_adapter_separation": "render -> RenderedArtifact (representation, carries payload + renderer identity, no adapter identity); adapt/binding -> TargetBindingDescriptor (frontier, carries adapter identity + trace ids, no payload). Distinct id namespaces rendered_/binding_ prove the two responsibilities are NOT merged (§3.3/§21).",
+    "proof": "CONTRACT-PROVEN (interface satisfiable via a pure inline adapter in F23-20) + PROVEN (separation F23-21, traceability F23-31)"
+  },
+  "figma_section_11": { "classification": "Figma integration = NOT_PROVEN / NOT_IMPLEMENTED (never PROVEN)", "declarants_only": "targetType 'FIGMA'/'FIGJAM' are accepted discriminants only; rendering toward FIGMA produces no bytes and no external object (F23-25); renderer.ts source contains zero 'figma' token after comment-strip (guard 14z / F23-25/26).", "proof": "CONTRACT-PROVEN (discriminant) / NOT_IMPLEMENTED (integration)" },
+  "targets_section_12_13": { "values": ["FIGMA", "FIGJAM", "MERMAID", "PLANTUML", "SVG", "HTML", "CSS", "JSON", "DOCUMENT"], "nature": "reused ARTIFACT_TYPES discriminants; ONE generic contract, NOT six renderers/adapters/engines; DOCUMENT/DESIGN/GRAPH source artifacts are all addressable by the renderer (F23-30/38)", "proof": "CONTRACT-PROVEN (F23-12 renders every declared target; F23-10 DOCUMENT source, F23-30 GRAPH source)" },
+  "validation_section_14": {
+    "four_distinct_layers": "IR validation (validateIr, F17) != Artifact validation (validateArtifact, F22) != Renderer-output validation (validateRenderedArtifact, F23) != External-target validation (NOT performed in F23).",
+    "no_second_validator": "renderer.ts neither imports nor re-declares validateIr/validateKelyosIr and defines no *Validator class; it composes the artifact-layer validateArtifact as its input gate (F23-28, guard 14z).",
+    "binding_not_trust": "renderArtifact re-validates the produced RenderedArtifact against its own contract and re-computes the canonical hash.",
+    "proof": "PROVEN (F23-02/28/33/34)"
+  },
+  "provenance_section_8_12": { "reuse": "single F16 Provenance only; CONSERVED from the artifact via deep clone (rendered.provenance deep-equals artifact.provenance, not an alias)", "invented": "none — no clock, no self-fabricated createdAt; the renderer identity lives in separate rendererId/rendererVersion fields, not by mutating provenance", "proof": "PROVEN (F23-08)" },
+  "determinism_section_8": { "content_bound_id": "renderedArtifactId = rendered_<contentHash[0..16]>; contentHash via the single F18 hashContent over a canonical core built IDENTICALLY by renderer + validator", "forbidden_absent": "no Date.now/new Date/Math.random/randomUUID/performance.now/pid/network-dependent output", "byte_identical": "same artifact + same options => byte-identical rendered artifact (F23-04); payload/metadata key order has no effect (canonicalize sorts keys, F23-16/17); distinct content => distinct id/hash (F23-05)", "proof": "PROVEN (F23-03/04/05/14/15/16/17)" },
+  "immutability_section_9": { "source_never_mutated": "the input artifact is byte-identical before/after render and its payload is a detached clone, not an alias (F23-06/19)", "output": "the returned RenderedArtifact is deep-frozen end-to-end (payload, provenance, metadata, root); writes throw (F23-07/18)", "proof": "PROVEN (F23-06/07/18/19)" },
+  "error_codes": { "renderer_layer": 23, "format": "{code, path, message} — the single structured format; offending values never re-interpolated", "key_codes": ["RENDERED_NOT_OBJECT", "RENDERED_ID_MISSING", "RENDERED_ID_INVALID", "RENDERED_VERSION_MISSING", "RENDERED_SCHEMA_VERSION_UNSUPPORTED", "RENDER_ARTIFACT_ID_MISSING", "RENDER_ARTIFACT_ID_INVALID", "RENDER_SOURCE_IR_ID_MISSING", "RENDER_SOURCE_IR_TYPE_INVALID", "RENDER_TARGET_TYPE_MISSING", "RENDER_TARGET_TYPE_UNSUPPORTED", "RENDER_TARGET_VERSION_MISSING", "RENDER_RENDERER_ID_MISSING", "RENDER_RENDERER_VERSION_MISSING", "RENDER_PAYLOAD_INVALID", "RENDER_PAYLOAD_NOT_SERIALIZABLE", "RENDER_METADATA_INVALID", "RENDER_PROVENANCE_INVALID", "RENDER_HASH_INVALID", "RENDER_HASH_MISMATCH", "RENDER_NOT_SERIALIZABLE", "RENDER_SOURCE_ARTIFACT_INVALID", "RENDER_OPTIONS_INVALID"] },
+  "tests": {
+    "unit": "tests/unit/foundation-23.test.mjs",
+    "fixtures": "inline synthetic valid F17 IR roots built into F22 artifacts via buildArtifact (GRAPH/DOCUMENT sources) for end-to-end IR->Artifact->Rendered->Adapter traceability. Synthetic by declaration — proves the CONTRACT, NOT real rendering (§22/§25).",
+    "groups": "F23-01..F23-38",
+    "count": 48,
+    "suites": 38,
+    "pass": 48,
+    "fail": 0,
+    "dynamic_proofs": ["poisoned global.fetch during render leaves the result unchanged and does not throw (F23-22/35)", "poisoned Date.now cannot change byte-identical output and is not called (F23-14/36)", "poisoned Math.random/crypto.randomUUID keep determinism (F23-15/37)", "input artifact snapshot byte-identical after render + writes on the frozen rendered output throw (F23-06/07/18)", "rendered payload/provenance/metadata are clones, never aliases (F23-19)", "a tampered contentHash is caught by RENDER_HASH_MISMATCH (F23-05)", "payload/metadata key order yields identical contentHash/renderedArtifactId (F23-16/17)"]
+  },
+  "guards": {
+    "added": ["14z renderer/adapter purity (no network/fs/db/env/clock/random/provider/code-exec) + NO Figma at all (figma token forbidden in renderer.ts) + no HTML/SVG/CSS markup renderer + no real external adapter/renderer function body (adapt/materialize/upload/push/deliver/toSvg/toHtml/toFigma) + single-authority invariants (no KelyosIr reference/extension, no irType field, no second validateIr/*Validator, no second Artifact/ARTIFACT_TYPES/buildArtifact/validateArtifact) + MUST compose the artifact-layer validateArtifact + MUST reuse F18 hashContent + MUST NOT import validator.js directly (no IR-validation bypass) + declares RenderedArtifact/ArtifactRendererContract/ArtifactAdapterContract + exact import whitelist {./artifact.js, ./context.js, ./intelligence.js} + NO premature runtime wiring (0 consumers incl. core) + barrel re-export"],
+    "kept": ["14a..14y (incl. 14w design, 14x graph, 14y artifact) — none weakened"],
+    "adjusted_without_weakening": ["NONE required for F23: renderer.ts does not import validator.js, so the F17-20 validator.js importer allow-list is unchanged; the architecture.test.mjs ARTIFACT_TYPES import is unchanged"],
+    "architecture_suite": "25 -> 26 (guard 14z added)"
+  },
+  "regression": { "tsc": "EXIT 0", "tests": 814, "suites": 289, "pass": 797, "fail": 0, "skipped": 17, "delta_vs_f22": "+49 tests (48 F23 file + 1 guard 14z), +38 suites (F23-01..38 describes), +49 pass, fail 0 unchanged, skipped 17 unchanged", "removed_or_disabled_or_weakened_tests": 0, "fail_closed_target": "FAIL = 0 (met)" },
+  "security": {
+    "no_ai_provider": "PROVEN (F23-24, guard 14z): no ollama/openai/anthropic/gemini/11434/gateway in renderer.ts; RENDERER_ENGINE_ID 'kelyos-contract-renderer' is inert self-identification, never an invocation",
+    "no_figma": "PROVEN (F23-25/26, guard 14z): zero 'figma' token in renderer.ts; no @figma/figma.com/api.figma/SDK import/fetch/token; FIGMA exists only as a caller-supplied target discriminant (§11)",
+    "no_real_renderer": "PROVEN (F23-25): renderArtifact emits no markup/bytes; the payload is a deterministic descriptor echo (§11/§25)",
+    "no_real_external_adapter": "PROVEN (F23-20/21): ArtifactAdapterContract is an interface only; describeTargetBinding performs no IO (§10/§25)",
+    "no_network": "PROVEN (F23-22/35): static import whitelist + poisoned fetch",
+    "no_filesystem": "PROVEN (F23-23): zero fs/path/os/env/require imports; exact import whitelist",
+    "no_clock_random": "PROVEN (F23-14/15/36/37): no Date/random/UUID/performance; poisoned Date.now/Math.random output unchanged",
+    "no_secrets_in_errors": "PROVEN: errors cite codes/paths only; no value interpolation, no DATABASE_URL/token read",
+    "fail_closed": "PROVEN (F23-02/12/20/28/33/34): invalid artifact, unknown target, unknown schema version, non-serializable payload/input, non-rendered adapter input refused with structured codes, never a throw or a silent pass",
+    "no_arbitrary_execution": "PROVEN (guard 14z): no eval/new Function/child_process/execSync",
+    "render_not_delivery": "PROVEN: renderArtifact returns an immutable representation descriptor; nothing is sent, persisted, deployed, written to disk, or imported into Figma (§16)"
+  },
+  "evidence_levels": {
+    "PROVEN": ["validated Artifact -> deterministic RenderedArtifact through the artifact-layer validateArtifact gate (no validateIr bypass)", "preserved artifactId/sourceIrId/sourceIrType + conserved provenance", "content-bound hash + derived rendered_ id + deterministic byte-identical repeat + key-order independence", "input immutability + detached clones + deep-frozen output", "Renderer/Adapter responsibilities kept distinct", "fail-closed invalid-artifact/unknown-target/unknown-version/non-serializable refusals", "absence of network/fs/clock/random/provider/Figma/real-renderer/real-adapter/runtime wiring", "single IR/artifact/validator/hash/provenance authority untouched"],
+    "CONTRACT-PROVEN": ["RenderedArtifact field contract + RENDERED_* layer validator + the reused ARTIFACT_TYPES target discriminants + the ArtifactRendererContract / ArtifactAdapterContract interfaces + the pure TargetBindingDescriptor frontier"],
+    "MEASURED": ["baseline 765/251/748/0/17 before changes", "final 814/289/797/0/17", "tsc -b EXIT 0", "legacy OS2/.env SHA256 unchanged C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C"],
+    "BLOCKED": ["producing REAL target bytes (Figma/FigJam/Mermaid/SVG/HTML/PlantUML) and performing any external adapt/upload: out of F23 by construction (§10/§11/§12/§25); external access (token/MCP/network/fs) stays a future ACCESS MECHANISM, never introduced here — nothing BLOCKED was converted to PASS"],
+    "NOT_PROVEN": ["Figma integration (explicitly NOT_PROVEN / NOT_IMPLEMENTED per §11/§22)", "fidelity of a RenderedArtifact against a real Figma/Mermaid/SVG/HTML output (no real renderer exists)", "actual external-target acceptance/validation (the fourth validation layer is not performed)", "large-scale rendered-payload performance", "layout/geometry/serialization specifics of any concrete format"],
+    "UNKNOWN": []
+  },
+  "files_modified": [
+    "packages/contracts/src/index.ts (+1 barrel export ./renderer.js, additive comment ONLY; no other contract file altered)",
+    "tests/unit/architecture.test.mjs (+guard 14z, additive; 14y and all earlier guards unchanged)"
+  ],
+  "files_created": [
+    "packages/contracts/src/renderer.ts",
+    "tests/unit/foundation-23.test.mjs",
+    "docs/architecture/FOUNDATION-23-REPORT.md",
+    "docs/architecture/kelyos_vnext_foundation_23.json"
+  ],
+  "files_deleted": [],
+  "untouched": ["OS2/OS2 legacy", "packages/governor", "packages/runtime", "packages/routing", "services/api", "packages/core", "artifact.ts (F22)", "validator.ts", "intelligence.ts (no irType added)", "context.ts", "document.ts (F19)", "design.ts (F20)", "graph.ts (F21)", "knowledge.ts", "decideAdmission()", "OllamaProvider", "package.json dependency sets (zero installs)"],
+  "interdictions_honoured": ["no Figma integration/call/token/MCP/SDK", "no real Mermaid/SVG/HTML/CSS renderer", "no real external adapter", "no network", "no filesystem", "no AI provider/LLM/gateway call", "no runtime wiring (Governor/Gateway/ToolRegistry/EventStore/orchestration untouched)", "no second Artifact contract", "no second validator", "no second hash authority", "no second provenance authority", "no second IR root", "no parallel architecture", "no OS2/OS2 modification", "no new npm dependency (0 installs)", "no out-of-scope refactoring", "no test removed/disabled/weakened", "no mock presented as real integration", "no Figma declared functional", "no BLOCKED->PASS or NOT_PROVEN->PROVEN conversion", "no invented metadata/timestamps"],
+  "exit_criteria": {
+    "audit_done": true, "single_artifact_contract_preserved": true, "single_validate_ir_authority_preserved": true, "renderer_and_adapter_separated": true, "rendered_artifact_traceable_to_artifact_and_ir": true, "renderer_deterministic": true, "inputs_not_mutated": true, "provenance_conserved": true, "no_clock": true, "no_random": true, "no_network": true, "no_filesystem": true, "no_ai_provider": true, "no_figma_sdk": true, "no_figma_call": true, "no_runtime_wiring": true, "no_new_ir_root": true, "no_second_validator": true, "no_second_artifact_authority": true, "no_real_external_renderer_claimed": true,
+    "f23_tests_green": true, "historical_tests_green": true, "tsc_b_exit_0": true, "architecture_guards_green": true, "no_unnecessary_dependency": true, "os2_os2_intact": true, "reports_delivered": true, "blocked_not_proven_unknown_declared": true, "stop": true
+  },
+  "backlog_future": ["concrete ArtifactRenderers (Mermaid/SVG/HTML/… serialisers) as implementations BEHIND ArtifactRendererContract, gated by validateArtifact, still under the single validateIr authority", "concrete ArtifactAdapters (FigmaAdapter/FigJamAdapter/…) BEHIND an explicitly authorized access mechanism (token/MCP/network) — a future ACCESS phase, never F23", "external-target validation layer (the fourth layer kept distinct in §14) once a real target exists", "wire the certified model output -> IR -> buildArtifact -> renderArtifact -> adapt chain under an explicit future runtime contract", "additional target discriminants only when a concrete need justifies them (additive, never a competing taxonomy/root)"],
+  "next_phase": "FOUNDATION-24 — NOT STARTED",
+  "scope_note": "F23 stops at the Renderer/Adapter CONTRACT socle over the single F22 Artifact authority. Artifact -> RenderedArtifact -> (Adapter frontier) is defined, deterministic and tested; NO real renderer, NO external adapter, NO Figma, NO runtime wiring is introduced.",
+  "stop": true,
+  "next_phase_started": false,
+  "foundation_24": "NOT STARTED"
+}

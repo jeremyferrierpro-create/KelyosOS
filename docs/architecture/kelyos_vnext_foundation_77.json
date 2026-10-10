@@ -1,0 +1,138 @@
+{
+  "foundation": "FOUNDATION-77",
+  "title": "KelyOS vNext — Cognitive Objective Proposal Runtime",
+  "workspace": "C:\\Users\\jerem\\Desktop\\OS2",
+  "date_basis": "2026-10-08",
+  "objective": "Introduce a strictly governed capability letting the cognitive engine turn a raw conversational input into a STRUCTURED CognitiveObjective PROPOSAL via the EXISTING model frontier, WITHOUT the LLM ever accepting, authorizing, or executing the objective or bypassing F74/F76. Pipeline: CONVERSATION -> LLM PROPOSAL -> STRICT VALIDATION -> F76 ObjectiveCandidate. ABSOLUTE DOCTRINE: PROPOSAL != ACCEPTANCE, ACCEPTANCE != AUTHORIZATION, AUTHORIZATION != EXECUTION, LLM != AUTHORITY/TRUTH/GOVERNOR. Acceptance stays EXCLUSIVELY at F76. Exactly ONE governed LLM path is permitted (F77 is an LLM-proposal capability); no new store/table/migration/authority/execution-door/hash/memory/graph/permission type.",
+  "verdict": "A",
+  "verdict_label": "COMPLETE / RUNTIME + DURABILITY PROVEN",
+  "complete": true,
+  "upstream": "FOUNDATION-76 = COMPLETE (VERDICT A, COGNITIVE OBJECTIVE ACQUISITION BOUNDARY & PROPOSAL PROVEN)",
+
+  "doctrine": {
+    "proposal_not_equal_acceptance": "F77 produces a PROPOSED candidate only; it imports NO accept/admit function and cannot self-authorize",
+    "llm_not_authority": "the model PROPOSES content (taskType/subject/slots/scopeIsExhaustive); every authority/identity/hash/decision field it emits rejects the WHOLE proposal",
+    "acceptance_boundary_is_f76_alone": "the candidate becomes F74-consumable ONLY via admitObjectiveCandidate -> acceptedObjectiveForScope (F76, unchanged)",
+    "one_governed_llm_path": "a single deps.gateway.request(AIRequest, L2_LOCAL_AI) through the existing AIGateway + Governor + qwen3:1.7b; no second provider/endpoint/admission",
+    "entity_grounding_mandatory": "an LLM proposal may NOT mint a business identity; an ungrounded subject/slot => INSUFFICIENT (no project:Dupont from 'Analyse le projet Dupont')",
+    "fail_closed": "unparseable / forbidden / tenant-mismatch / ungrounded / provider-down => non-PROPOSED candidate and acceptedObjectiveForScope(admit(...)) === null",
+    "hash_single_authority": "reuses the ONE F18 hashContent via F76 finalizeCandidate/computeCandidateHash; no second hash",
+    "chain": "INPUT -> OBJECTIVE PROPOSAL -> VALIDATION -> OBJECTIVE CANDIDATE -> F76 ACCEPTANCE BOUNDARY -> F74 COGNITIVE OBJECTIVE -> F73 READINESS"
+  },
+
+  "status_classification": {
+    "structured_proposal": "CONTRACT-PROVEN + RUNTIME-PROVEN + LIVE-LLM-PROVEN + DURABLE-PROVEN (a grounded model answer => PROPOSED candidate carrying an inert F75 proposal; unit U-1/U-16, integration A, real-llm R1, durable D1)",
+    "insufficient_no_invention": "CONTRACT-PROVEN + RUNTIME-PROVEN + LIVE-LLM-PROVEN (insufficient/ambiguous flag or missing taskType/subject => INSUFFICIENT, proposal null; unit U-3/U-6/U-10, integration B, real-llm R2)",
+    "invalid_fail_closed": "CONTRACT-PROVEN + RUNTIME-PROVEN (unparseable / malformed schema / over-length => INVALID, no silent repair; unit U-7/U-10/U-11, integration C)",
+    "forbidden_field_rejected": "CONTRACT-PROVEN + RUNTIME-PROVEN (any authority key rejects the whole proposal; unit U-8/U-9, integration D)",
+    "tenant_isolation": "CONTRACT-PROVEN + RUNTIME-PROVEN (tenant from principal only; provenance mismatch => TENANT_MISMATCH; foreign gate refuses; unit U-11/U-12/U-13, integration A/E/NO_TENANT)",
+    "entity_grounding": "CONTRACT-PROVEN + RUNTIME-PROVEN + LIVE-LLM-PROVEN + DURABLE-PROVEN (ungrounded subject => INSUFFICIENT; null grounding set => INSUFFICIENT; unit U-4/U-5/U-6, integration F, real-llm R2, durable D3)",
+    "acceptance_only_via_f76": "CONTRACT-PROVEN + RUNTIME-PROVEN + DURABLE-PROVEN (candidate has NO objective field; admit -> ACCEPTED is the sole producer; unit U-2/U-16, integration A/G, durable D1)",
+    "no_objective_byte_identical": "RUNTIME-PROVEN + DURABLE-PROVEN (INSUFFICIENT => null objective => F73 readinessHash byte-identical to the pre-F74 default; integration H, durable D3)",
+    "determinism": "CONTRACT-PROVEN + RUNTIME-PROVEN + DURABLE-PROVEN (same inputs => identical candidateHash; unit U-14, integration I)",
+    "restart_invariance": "DURABLE-PROVEN (physical PG shutdown + reopen re-produces identical candidateHash + objectiveId from the same durable grounding; durable D2)",
+    "hash_integrity": "CONTRACT-PROVEN + DURABLE-PROVEN (forged candidateHash fails validation AND the gate refuses it; unit U-15, durable D4)",
+    "provider_failure_fail_closed": "RUNTIME-PROVEN (infer throws => LLM_UNAVAILABLE; governed non-ALLOW => LLM_TIMEOUT/LLM_UNAVAILABLE; no accepted proposal by default; integration K)",
+    "prompt_safety": "RUNTIME-PROVEN + LIVE-LLM-PROVEN (conversation + grounding framed as untrusted DATA; system prompt declares non-authorized proposition; unit runtime prompt, integration J)",
+    "no_new_execution_door": "PROVEN (no route/tool/executor/AgentRun; server.ts untouched; guard 14al)",
+    "no_new_store": "PROVEN (persists nothing; proposal transient; durable reads only pre-existing turn rows)",
+    "no_new_hash_authority": "PROVEN (reuses hashContent via F76 finalize/computeCandidateHash only)"
+  },
+
+  "reuse_first": {
+    "reused_gateway": "the ONE AIGateway (F09/F61) via a TYPE-ONLY injected import; never constructed",
+    "reused_governor": "the ONE ResourceGovernor + registry (qwen3:1.7b = CERTIFIED_DEFAULT, localAllowed) + decideAdmission; no new admission authority",
+    "reused_proposal_engine": "F75 proposeCognitiveObjective wraps the validated draft; no second proposal engine",
+    "reused_candidate_finalize": "F76 finalizeCandidate + computeCandidateHash (same-module private) reused verbatim",
+    "reused_gate": "F76 admitObjectiveCandidate -> F75 acceptedObjectiveForScope -> F74 buildCognitiveObjective; F77 imports NONE of them",
+    "reused_hash_authority": "hashContent (the ONE F18 authority) via the reused F75/F76 machinery; never re-declared",
+    "reused_provenance": "normalizeProvenanceInput + CognitiveObjectiveProvenance; source overridden to LLM_PROPOSED; no parallel provenance base",
+    "reused_readiness_scope": "F73 evaluateCognitiveContextReadiness + F74 conflict scope used only in tests to prove byte-identity",
+    "reused_precedent": "F45 project-proposal governed-proposal pattern (proposition-only prompt, forbidden-field rejection, fail-closed brace-matched JSON, untrusted-data framing)"
+  },
+
+  "contract_surface": {
+    "constants": ["OBJECTIVE_PROPOSAL_LLM_STATUSES", "OBJECTIVE_PROPOSAL_FORBIDDEN_FIELDS"],
+    "types": ["ObjectiveProposalLlmStatus"],
+    "functions": ["extractObjectiveProposalJson", "parseLlmObjectiveProposal", "buildLlmObjectiveCandidate"],
+    "file": "packages/contracts/src/cognitive.ts (FOUNDATION-77 additive block, ~171 lines, appended; no earlier line altered)"
+  },
+
+  "runtime_surface": {
+    "functions": ["proposeObjectiveFromConversation", "buildObjectiveProposalPrompt"],
+    "constants": ["DEFAULT_OBJECTIVE_PROPOSAL_MODEL", "OBJECTIVE_PROPOSAL_SYSTEM_PROMPT", "MAX_OBJECTIVE_PROMPT_CHARS", "MAX_CONVERSATION_CHARS", "MAX_GROUNDING_ITEMS"],
+    "statuses": ["PROPOSED", "INSUFFICIENT", "INVALID", "LLM_UNAVAILABLE", "LLM_TIMEOUT", "NO_TENANT"],
+    "file": "services/api/src/objective-proposal.ts (~191 lines)",
+    "imports_no_acceptance": "imports only parseLlmObjectiveProposal + buildLlmObjectiveCandidate + the AIGateway TYPE; NO admit/accept/execute",
+    "http_routes_added": 0,
+    "server_ts_touched": false
+  },
+
+  "free_text_objective_inference": "PROVEN (bounded) — structured + validated + tenant-safe + hashed + still-PROPOSAL + passed-to-F76 + incapable-of-opening-an-execution-door; comprehension quality is always fail-closed (INSUFFICIENT when the model cannot produce a grounded draft)",
+
+  "test_results": {
+    "typecheck": { "command": "node node_modules/typescript/bin/tsc -b", "exit": 0 },
+    "architecture_guards": { "command": "node --test tests/unit/architecture.test.mjs", "tests": 38, "pass": 38, "fail": 0, "skipped": 0, "added_guard": "14al" },
+    "f77_unit": { "file": "tests/unit/foundation-77-objective-proposal.test.mjs", "tests": 18, "pass": 18, "fail": 0, "skipped": 0 },
+    "f77_integration": { "file": "tests/integration/foundation-77-objective-proposal.test.mjs", "tests": 11, "pass": 11, "fail": 0, "skipped": 0, "covers": "mission 16 A/B/C/D/E/F/H/I/J/K + NO_TENANT (G asserted within A)" },
+    "f77_real_llm_live": { "file": "tests/integration/foundation-77-real-llm.test.mjs", "tests": 2, "pass": 2, "fail": 0, "skipped": 0, "backend": "REAL Ollama qwen3:1.7b via composition-root provider (probe backendReachable=true, modelAvailable=true)", "covers": "R1 proposal stays PROPOSED / R2 unknown entity not minted" },
+    "f77_durable_live": { "file": "tests/database/foundation-77-durable-proposal.test.mjs", "tests": 5, "pass": 5, "fail": 0, "skipped": 0, "backend": "live Neon PostgreSQL (never pg-mem, never Map, never simulated restart)", "covers": "D0 seed / D1 reconstruct / D2 RESTART (mission 16 I) / D3 ungrounded byte-identical / D4 forged hash refused", "note": "run with --env-file-if-exists=.env" },
+    "full_unit_suite": { "command": "node --test tests/unit/*.test.mjs", "tests": 1327, "pass": 1324, "fail": 0, "skipped": 3, "skips_are": "3 pre-existing F30/F31 live-PostgreSQL connectivity gates (unrelated to F77)" },
+    "f68_to_f77_integration_chain": { "files": "F68/F69/F70/F71/F72/F73/F74/F75/F76/F77 integration (cognitive chain)", "tests": 82, "pass": 82, "fail": 0, "skipped": 0, "includes": "F74->F76 and F75->F76 chains (mission 16 L)" },
+    "f70_to_f77_durable_chain": { "files": "F70/F71/F72/F73/F74/F75/F76/F77 database (live Neon)", "tests": 40, "pass": 40, "fail": 0, "skipped": 0, "note": "run with --env-file-if-exists=.env" },
+    "full_integration_concurrency1": { "command": "node --test --test-concurrency=1 tests/integration/*.test.mjs", "tests": 531, "pass": 504, "fail": 0, "skipped": 27, "note": "27 pre-existing live-gated skips; 0 FAIL. In a single large PARALLEL batch 5 non-F77 files (28-runtime, 61-real-llm, 62/63-knowledge, boot) intermittently fail from shared Ollama/CPU contention; each confirmed green in isolation. No F77 file fails under any scheduling." },
+    "secret_scan": { "targets": ["packages/contracts/src/cognitive.ts (F77 block)", "services/api/src/objective-proposal.ts", "tests/unit/foundation-77-objective-proposal.test.mjs", "tests/unit/architecture.test.mjs", "tests/integration/foundation-77-objective-proposal.test.mjs", "tests/integration/foundation-77-real-llm.test.mjs", "tests/database/foundation-77-durable-proposal.test.mjs"], "credential_shaped_hits": 0, "false_positive_note": "cognitive.ts:355 matches the pre-existing F71 SECRET_MARKERS denylist literal 'password=' used to DETECT leaks; not a credential; it is outside the appended F77 block (3104+)" }
+  },
+
+  "invariants": {
+    "NEW_TABLES": 0,
+    "NEW_STORES": 0,
+    "NEW_MIGRATIONS": 0,
+    "NEW_AUTHORITIES": 0,
+    "NEW_EXECUTION_DOORS": 0,
+    "NEW_HASH_AUTHORITIES": 0,
+    "NEW_MEMORY_TYPES": 0,
+    "NEW_GRAPH_TYPES": 0,
+    "NEW_PERMISSION_TYPES": 0,
+    "GOVERNED_LLM_PATHS": 1,
+    "governed_llm_path_note": "exactly ONE permitted (F77 is a LLM-proposal capability) — reuses the existing AIGateway/Governor/model; NOT a new frontier"
+  },
+
+  "success_criteria": {
+    "S1_conversation_to_structured_proposal": "PROVEN (unit U-1, integration A, real-llm R1, durable D1)",
+    "S2_strict_validation": "PROVEN (unit U-7/U-8/U-10, integration C/D)",
+    "S3_invalid_rejected_fail_closed": "PROVEN (unit U-7/U-11, integration C)",
+    "S4_insufficient_not_transformed": "PROVEN (unit U-3/U-6, integration B, real-llm R2)",
+    "S5_llm_never_self_accepts": "PROVEN (guard 14al forbids accept/admit import; runtime imports none)",
+    "S6_f76_only_acceptance_boundary": "PROVEN (integration A/G, durable D1)",
+    "S7_f74_only_consumable_objective": "PROVEN (integration H, durable D3; F77 never builds/normalizes an objective)",
+    "S8_no_new_execution_door": "PROVEN (server.ts untouched; guard 14al)",
+    "S9_no_new_store_table_migration": "PROVEN",
+    "S10_tenant_always_verified": "PROVEN (unit U-11/U-12/U-13, integration A/E/NO_TENANT)",
+    "S11_provenance_preserved": "PROVEN (candidate provenance.source = LLM_PROPOSED)",
+    "S12_deterministic_hashes": "PROVEN (unit U-14/U-15, integration I, durable D2/D4)",
+    "S13_no_objective_path_byte_identical": "PROVEN (integration H, durable D3)",
+    "S14_provider_failure_fail_closed": "PROVEN (integration K)",
+    "S15_live_tests_use_real_neon_ollama": "PROVEN (real-llm 2/2, durable 5/5, 0 skipped)",
+    "S16_no_skip_counted_as_pass": "PROVEN (every green is a real run; gates honestly SKIP when blocked)",
+    "S17_architecture_guards_green": "PROVEN (38/38, added 14al)",
+    "S18_regression_green_except_preexisting_skips": "PROVEN (tsc 0; full unit 0 fail/3 pre-existing skips; F68->F77 chain 82/82; durable 40/40; full integration concurrency=1 0 fail)"
+  },
+
+  "limitations": [
+    "The runtime is a governed callable module over the existing gateway seam; end-to-end HTTP wiring of the proposal into the cognitive turn loop is deliberately deferred (not required by 16, risks an execution door)",
+    "FREE_TEXT_OBJECTIVE_INFERENCE is proven as a SAFE boundary, not as model comprehension quality; a model that cannot produce a grounded draft yields INSUFFICIENT",
+    "Entity grounding is mandatory and conservative: without a durable grounding set the proposal fail-closes to INSUFFICIENT",
+    "Full parallel integration shows intermittent non-F77 failures under maximal shared-Ollama/CPU contention; deterministic and concurrency=1 runs are green"
+  ],
+
+  "not_in_scope": [
+    "acceptance (F76), authorization, execution",
+    "autonomous agent behaviour, probability/confidence/ranking",
+    "retrieval/embeddings, any new LLM provider/endpoint/admission",
+    "any new store/table/migration/hash/authority/memory/graph/permission type"
+  ],
+
+  "next_foundation": "FOUNDATION-78",
+  "stop": true
+}

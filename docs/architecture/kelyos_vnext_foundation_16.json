@@ -1,0 +1,89 @@
+{
+  "phase": "FOUNDATION-16",
+  "title": "GOVERNOR CERTIFICATION & INTELLIGENCE CONTRACT",
+  "scope": "Certify the LIVE Governor + formalize the intelligence interface contracts. No Vision/RAG/Agents/Voice/CRM/ERP/Production/UI implemented.",
+  "verdict": "F16-A: GOVERNOR CERTIFIED",
+  "stop": true,
+  "language": "fr",
+  "mode": "STRICT/FORENSIC/EVIDENCE-FIRST",
+  "evidence_levels": ["PROVEN", "MEASURED", "CONTRACT-PROVEN", "BLOCKED", "NOT_PROVEN", "UNKNOWN"],
+  "baseline": {
+    "tsc_b": "EXIT 0",
+    "npm_test": { "tests": 385, "suites": 93, "pass": 368, "fail": 0, "skipped": 17 },
+    "shell": "PowerShell, npm.cmd used (no ExecutionPolicy change)",
+    "legacy_env_sha256": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+    "legacy_status": "INTACT"
+  },
+  "certification": {
+    "single_governor": { "status": "PROVEN", "detail": "one ResourceGovernor + one AIGateway in the composition root; ai-engine/inference-engine reuse the injected instance" },
+    "single_admission": { "status": "PROVEN", "detail": "decideAdmission (F14) is the ONE effective admission policy; ResourceGovernor delegates local admission to it" },
+    "no_bypass": { "status": "PROVEN", "detail": "only gateway.ts + providers/ollama.ts fetch; this.provider.infer call site is unique (gateway.request, ALLOW only); no route/tool/orchestrator/agent reaches Ollama; guards 14a/14n/14o/14p/14r green" },
+    "single_slot": { "status": "PROVEN", "detail": "MAX_LOCAL_AI_CONCURRENCY=1; T1 admit -> T2 DEFER -> T3 release -> T4 admit; release guaranteed in finally + ERROR->RELEASE" },
+    "fail_closed": { "status": "PROVEN", "detail": "13-case matrix exercised (F16-06): unknown/forbidden/absent model, unavailable/timeout, invalid budget, busy slot, missing tenant/run/trace, opt-in absent, provider unsupported, lifecycle error — provider never called except the single timeout infer" },
+    "authorization_separation": { "status": "PROVEN", "detail": "Governor has no authorize/permission surface and never emits PERMISSION_*; authorization (PERMISSION_DENIED) is the ToolExecutor door; external gate is privacy/consent not authorization" },
+    "idempotency": { "status": "PROVEN", "detail": "same key+tenant => replay recorded proof, provider called once, IDEMPOTENCY_CONFLICT on hash mismatch" },
+    "observability": { "status": "PROVEN", "detail": "traceId/runId/tenantId/model/provider/decision/status/events/ExecutionProof fully correlated" },
+    "redaction": { "status": "PROVEN", "detail": "prompt never persisted/hashed/echoed; sanitizeForLog redacts apiKey/token/authorization; DATABASE_URL never read; audit stores SHA-256 hash" },
+    "architecture_guards": { "status": "PROVEN", "detail": "guards 14a/14l/14n/14o/14p/14r green + NEW 14s (intelligence module pure, single IR/result authority)" }
+  },
+  "model_unknown_certification": {
+    "decision": "MODEL_UNKNOWN = DENY is architecturally correct; code NOT modified",
+    "justification": "registry is the sole authority; an unknown model carries no admissibility data so the policy explicitly refuses (fail-closed by default). FAIL_CLOSED is a DISTINCT verdict reserved for an unevaluable (structurally invalid) budget. Collapsing them would destroy the F14 distinct-reason requirement.",
+    "layers": {
+      "admission": ["MODEL_UNKNOWN", "MODEL_FORBIDDEN_LOCAL", "MODEL_TOO_LARGE", "CONTEXT_TOO_LARGE", "FAIL_CLOSED", "GPU_BUSY", "QUEUE_FULL"],
+      "provider": ["MODEL_NOT_INSTALLED", "OLLAMA_UNAVAILABLE", "OLLAMA_TIMEOUT", "PROVIDER_UNSUPPORTED", "PROVIDER_HTTP_ERROR", "PROVIDER_SERVER_ERROR", "PROVIDER_INVALID_JSON", "PROVIDER_INVALID_RESPONSE"]
+    },
+    "MODEL_UNAVAILABLE": "does not exist by design; runtime unavailability belongs to the provider layer, registry availability stays AVAILABLE/UNAVAILABLE/UNKNOWN (F07, never invented)",
+    "inconsistency_found": false,
+    "proof": "PROVEN"
+  },
+  "real_ollama": {
+    "GET /api/tags": { "http": 200, "installed_models": 0 },
+    "GET /api/ps": { "http": 200, "loaded_models": 0 },
+    "certified_model_available": false,
+    "verdict": "BLOCKED / MODEL_NOT_INSTALLED",
+    "note": "no model installed to fake a PASS; the integration test performs exactly ONE real inference only if a CERTIFIED model is present. Per mission 25 this does NOT degrade Governor certification.",
+    "proof": "MEASURED"
+  },
+  "external_provider": {
+    "real_cloud_created": false,
+    "contract": "ExternalAIProvider exists; opt-in requires allowCloudFallback AND explicitOptIn AND redacted AND dataClass in {PUBLIC,INTERNAL}",
+    "implicit_fallback": "none (default DENY EXTERNAL_OPTIN_REQUIRED / PRIVACY_GATE_DENY)",
+    "secret_leakage": "external only receives '[redacted]', never the prompt",
+    "verdict": "NOT_PROVEN",
+    "acceptable": true
+  },
+  "intelligence_contracts": {
+    "principle": "complete the existing contracts, never duplicate an equivalent one",
+    "AiRequest": { "form": "AIRequest extended with OPTIONAL additive fields", "fields": ["runId", "context", "privacyPolicy", "requestedMode(AUTO|LOCAL_ONLY|EXTERNAL_ALLOWED)", "modelPreference", "resourceRequirements"], "note": "hints only, never authority; modelPreference cannot override admission; requestedMode cannot widen the privacy gate", "proof": "CONTRACT-PROVEN" },
+    "AiResult": { "form": "NEW AiResult in intelligence.ts", "fields": ["requestId", "traceId", "runId", "provider", "model", "modelVersion", "mode", "status(OK|PARTIAL|REFUSED|ERROR)", "output", "usage", "latencyMs", "confidence", "warnings", "provenance"], "responsibility": "MODEL result only; distinct from ApplicationResult (business) and ExecutionProof (forensic); no 'proof' field", "proof": "CONTRACT-PROVEN" },
+    "KelyosIr": { "form": "root envelope ONLY (no Vision IR)", "fields": ["irVersion", "irType(TEXT|EMBEDDING|STRUCTURED|TOOL_CALL|OTHER)", "sourceIds", "provider", "model", "modelVersion", "createdAt", "confidence", "validationStatus(UNVALIDATED|VALIDATED|REJECTED)", "payload"], "provider_agnostic": true, "serializable": true, "validatable_without_llm": true, "proof": "CONTRACT-PROVEN" },
+    "Provenance": { "form": "NEW Provenance + makeProvenance + validateProvenance", "fields": ["source", "provider", "model", "modelVersion", "promptVersion", "irVersion", "validatorVersion", "createdAt", "confidence"], "unknown_policy": "unknown => 'UNKNOWN' / null, never invented", "proof": "CONTRACT-PROVEN" },
+    "ValidationResult": { "form": "shared shape extended additively", "fields": ["ok(=valid)", "errors", "warnings?", "repairs?", "confidence?", "validatorVersion"], "llm_self_validation": "impossible: validators are pure, sync, IO-free (guard 14s)", "proof": "CONTRACT-PROVEN" }
+  },
+  "target_architecture": "USER -> CORE -> AI REQUEST -> AI DEMAND -> GOVERNOR -> AI GATEWAY -> PROVIDER -> MODEL -> AI RESULT -> KELYOS IR -> VALIDATOR -> ARTIFACT/EXECUTION",
+  "files_modified": [
+    { "path": "packages/contracts/src/index.ts", "change": "additive: AIRequest F16 hint fields; ValidationResult warnings/repairs/confidence/validatorVersion; barrel re-export of intelligence module" },
+    { "path": "packages/contracts/src/intelligence.ts", "change": "NEW: AiResult / KelyosIr / Provenance contracts + deterministic validators + makeProvenance" },
+    { "path": "tests/unit/foundation-16.test.mjs", "change": "NEW: F16-01..F16-16 (50 tests)" },
+    { "path": "tests/integration/foundation-16.test.mjs", "change": "NEW: real Ollama environment measurement (3 tests, honest BLOCKED)" },
+    { "path": "tests/unit/architecture.test.mjs", "change": "NEW guard 14s (intelligence module purity + single IR/result authority) — architecture suite 18 -> 19" },
+    { "path": "docs/architecture/FOUNDATION-16-REPORT.md", "change": "NEW report" },
+    { "path": "docs/architecture/kelyos_vnext_foundation_16.json", "change": "NEW deliverable" }
+  ],
+  "regression": {
+    "tsc_b": "EXIT 0",
+    "npm_test": { "tests": 439, "suites": 110, "pass": 422, "fail": 0, "skipped": 17 },
+    "delta_vs_f15": { "tests": 54, "suites": 17, "pass": 54, "fail": 0, "skipped": 0 },
+    "regressed": false
+  },
+  "blocked": ["real Ollama inference (0 CERTIFIED model installed — measured)"],
+  "not_proven": ["external cloud provider execution (no real cloud installed)"],
+  "unknown": ["measuredVramMiB at runtime", "modelVersion of registry models", "licenseClass of F14 candidate models (UNVERIFIED)"],
+  "legacy": "INTACT",
+  "interdictions_honoured": {
+    "no_voice_stt_tts": true, "no_vision": true, "no_rag": true, "no_agents": true,
+    "no_crm_erp_production_ui_figma_webgpu": true, "no_new_model": true, "no_real_cloud_provider": true,
+    "no_simulated_infrastructure": true, "no_pass_without_proof": true
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "foundation": "FOUNDATION-67",
+  "title": "KelyOS vNext — Multi-Format Document Extraction & Knowledge Ingestion",
+  "workspace": "C:\\Users\\jerem\\Desktop\\OS2",
+  "date_basis": "2026-10-07",
+  "objective": "Remove F65's 'PDF/DOCX = GATED-BLOCKED' seam with a deterministic DocumentExtractorPort and prove the existing (unchanged) pipeline over REAL PDF and DOCX bytes on live Neon Object Storage.",
+  "verdict": "A",
+  "verdict_label": "MULTI-FORMAT DOCUMENT KNOWLEDGE PROVEN",
+  "complete": true,
+  "upstream": "FOUNDATION-66 = COMPLETE (VERDICT A, real Neon Object Storage DURABLE-PROVEN)",
+  "state_transition": {
+    "pdf_from": "GATED-BLOCKED",
+    "pdf_to": "DURABLE-PROVEN",
+    "docx_from": "GATED-BLOCKED",
+    "docx_to": "DURABLE-PROVEN",
+    "ocr": "NOT IN SCOPE",
+    "legacy_dot_doc": "GATED-BLOCKED (no dependency added)"
+  },
+  "architecture": {
+    "port": "DocumentExtractorPort",
+    "port_function": "extractCanonicalText(args) -> Promise<ExtractedDocument>",
+    "adapter_file": "services/api/src/document-extractors.ts",
+    "extractors": [
+      { "id": "plain-text", "format": "plain-text", "impl": "reuses F65 extractTextFromObject" },
+      { "id": "markdown", "format": "markdown", "impl": "reuses F65 extractTextFromObject" },
+      { "id": "pdf-pdfjs", "format": "pdf", "impl": "lazy pdfjs-dist legacy build, text layer only, isEvalSupported:false" },
+      { "id": "docx-mammoth", "format": "docx", "impl": "lazy mammoth extractRawText (no macros/scripts/embeds)" }
+    ],
+    "contract_names_provider_lib": false,
+    "lazy_dynamic_import_only": true,
+    "canonical_text_authority": "normalizeText (F65, single, non-destructive)",
+    "hash_authority": "hashContent (@kelyos/contracts, the ONE authority)"
+  },
+  "guard_resolution": {
+    "collision": "F67 port initially exported a function named extractDocument; the F50/F19 document-plane architecture guard matches the whole-file token 'extractDocument', which denotes the F19 @kelyos/core document-IR AUTHORITY engine (consumer: document-vertical.ts).",
+    "nature": "false-positive name collision (F67 plane is bytes->canonical text, never a DocumentIr, never imports @kelyos/core)",
+    "resolution": "renamed the F67 port function to extractCanonicalText",
+    "guard_weakened": false,
+    "guard_rescoped": false,
+    "guard_allowlist_added": false,
+    "result": "F50 document-plane guard passes 37/37 unchanged, still asserting exactly one consumer (document-vertical.ts)"
+  },
+  "pipeline": {
+    "order": [
+      "Neon Object Storage (real)",
+      "ObjectStoragePort.get",
+      "hashContent (byte)",
+      "extractCanonicalText (F67 port)",
+      "ingestKnowledgeDocument (F62)",
+      "chunkKnowledge",
+      "nomic-embed-text (F63)",
+      "PgKnowledgeStore",
+      "pgvector",
+      "retrieval",
+      "CognitiveContext (F64, unchanged)"
+    ],
+    "bytes_in_postgres": false,
+    "metadata_only": "knowledge_objects (F63)",
+    "second_pipeline_created": false,
+    "second_store_created": false,
+    "second_embedding_provider_created": false,
+    "rebuilt_foundations": 0,
+    "server_ts_modified": false,
+    "cognitive_context_modified": false
+  },
+  "idempotency": {
+    "identity": "content-addressed byte hash, never file name",
+    "reingest_identical_bytes": "DUPLICATE, one knowledge_objects row",
+    "proved_runtime": true,
+    "proved_live": true
+  },
+  "tenant_isolation": {
+    "tenant_source": "authenticated principal, never object key / file name",
+    "proved_runtime": true,
+    "proved_live": true,
+    "a_never_receives_b": true,
+    "b_never_receives_a": true
+  },
+  "prompt_injection": {
+    "hostile_document_content": "DATA (evidence text), never AUTHORITY",
+    "execution_side_effects": 0,
+    "extractor_governance_coupling": false,
+    "ingestion_governance_coupling": false,
+    "new_authority_classes": 0
+  },
+  "failure_modes_fail_closed": {
+    "zero_bytes": "EMPTY_DOCUMENT",
+    "over_max_object_bytes": "TOO_LARGE",
+    "unsupported_mime": "UNSUPPORTED_FORMAT -> NOT_KNOWLEDGE",
+    "legacy_msword_doc": "GATED_BLOCKED",
+    "corrupt_pdf": "CORRUPTED",
+    "corrupt_docx": "CORRUPTED",
+    "wrong_mime_plaintext_as_pdf": "CORRUPTED",
+    "scanned_pdf_no_text_layer": "UNSUPPORTED_WITHOUT_OCR",
+    "any_error_becomes_success": false
+  },
+  "security": {
+    "documents_untrusted": true,
+    "executes_document_content": false,
+    "pdf_is_eval_supported_false": true,
+    "no_eval_new_function_child_process": true,
+    "provider_libs_lazy_only": true,
+    "no_llm_network_db_secret_io": true,
+    "extractor_logs_nothing": true,
+    "pdfjs_arraybuffer_detach_bug": "found and fixed — readPdfText operates on an owned copy (bytes.slice()), making extraction side-effect-free on caller bytes",
+    "limits": {
+      "MAX_OBJECT_BYTES": 5242880,
+      "MAX_EXTRACTED_CHARS": 200000,
+      "MAX_PDF_PAGES": 200,
+      "configurable_without_secret": true
+    }
+  },
+  "real_files_no_mock": {
+    "fixtures_file": "tests/fixtures/document-fixtures.mjs",
+    "buildRealPdf": "valid 1-page PDF with correct xref offsets",
+    "buildRealPdfNoTextLayer": "draws a rectangle, no Tj text operator (OCR path)",
+    "buildRealDocx": "real OPC .docx zip (word/document.xml) via jszip",
+    "parsed_by": "real pdfjs / mammoth in the test runtime",
+    "fake_extractor_as_proof": false,
+    "durable_proof_uses_live_neon_bytes": true
+  },
+  "dependencies_added": [
+    { "name": "pdfjs-dist", "version": "^6.4.299", "installed": "6.4.299", "license": "Apache-2.0", "scope": "@kelyos/api", "lazy": true, "justification": "pure-JS Node legacy build extracts real PDF text layer without a system binary" },
+    { "name": "mammoth", "version": "^1.13.0", "installed": "1.13.0", "license": "BSD-2-Clause", "scope": "@kelyos/api", "lazy": true, "justification": "extractRawText returns text only (no macros/scripts/embeds)" },
+    { "name": "jszip", "version": "^3.10.2", "installed": "3.10.2", "license": "MIT OR GPL-3.0-or-later", "scope": "@kelyos/api", "use": "test fixture authors a genuine .docx" }
+  ],
+  "classification": {
+    "TXT": "DURABLE-PROVEN",
+    "MARKDOWN": "DURABLE-PROVEN",
+    "PDF": "DURABLE-PROVEN",
+    "DOCX": "DURABLE-PROVEN",
+    "OCR": "NOT IN SCOPE",
+    "LEGACY_DOT_DOC": "GATED-BLOCKED",
+    "DOCUMENT_EXTRACTION_PORT": "RUNTIME-PROVEN",
+    "KNOWLEDGE_INGESTION": "DURABLE-PROVEN",
+    "EMBEDDING": "DURABLE-PROVEN",
+    "PGVECTOR": "DURABLE-PROVEN",
+    "IDEMPOTENCY": "DURABLE-PROVEN",
+    "RESTART_PROOF": "DURABLE-PROVEN",
+    "TENANT_ISOLATION": "DURABLE-PROVEN",
+    "COGNITIVE_CONTEXT": "RUNTIME-PROVEN",
+    "PROMPT_SAFETY": "RUNTIME-PROVEN",
+    "NEW_AUTHORITIES": 0,
+    "NEW_EXECUTION_DOORS": 0
+  },
+  "tests": {
+    "tsc_b_errors": 0,
+    "unit": { "pass": 1109, "fail": 0, "skip": 0 },
+    "architecture_guards_unit": { "pass": 37, "fail": 0, "document_plane_guard": "intact (exactly one consumer: document-vertical.ts)" },
+    "f67_integration": { "pass": 20, "fail": 0, "skip": 0 },
+    "f65_integration": { "pass": 36, "fail": 0, "note": "test 9.1 updated: malformed PDF now CORRUPTED (real adapter), was GATED-BLOCKED" },
+    "f66_integration": { "pass": 19, "fail": 0 },
+    "f62_integration": { "pass": 51, "fail": 0 },
+    "f63_integration": { "pass": 29, "fail": 0 },
+    "f64_integration": { "pass": 29, "fail": 0 },
+    "full_database_glob_live": { "pass": 128, "fail": 0, "note": "F66 baseline 121 + F67 7" },
+    "f67_database_live": { "pass": 7, "fail": 0, "skip": 0, "ran": "real Neon PUT/GET + nomic + pgvector + restart + isolation (env present, not skipped)" },
+    "secret_scan": { "leaks": 0, "files_scanned": 3259, "method": "values matched (DATABASE_URL, embedded password, host, AWS keys)" },
+    "regression_vs_f65_f66": "no regression; only intended F67 behavior change (F65 9.1)",
+    "migrations_added": 0
+  },
+  "security_incident": {
+    "env_example": "PLACEHOLDERS ONLY (verified)",
+    "object_storage_keys": "commented placeholders",
+    "re_scan_leaks": 0,
+    "re_scan_files": 3259,
+    "credentials_in_report": false,
+    "credentials_in_tests": false,
+    "credentials_in_fixtures": false,
+    "prior_neon_secret_status": "COMPROMISED until rotated",
+    "rotate_exposed_db_password": "REQUIRED (out-of-band; redaction does not undo prior commit)"
+  },
+  "files": {
+    "created": [
+      "services/api/src/document-extractors.ts",
+      "tests/fixtures/document-fixtures.mjs",
+      "tests/integration/foundation-67-document-extraction.test.mjs",
+      "tests/database/foundation-67-document-knowledge.test.mjs",
+      "docs/architecture/FOUNDATION-67-REPORT.md",
+      "docs/architecture/kelyos_vnext_foundation_67.json"
+    ],
+    "modified": [
+      "services/api/src/object-knowledge-ingestion.ts",
+      "services/api/package.json",
+      "package-lock.json",
+      "tests/integration/foundation-65-object-storage.test.mjs"
+    ],
+    "reused_untouched": [
+      "services/api/src/document-extraction.ts",
+      "services/api/src/neon-object-storage.ts",
+      "services/api/src/object-storage-port.ts",
+      "services/api/src/knowledge-*.ts",
+      "packages/contracts/src/knowledge.ts",
+      "database/migrations/0001..0008"
+    ]
+  },
+  "out_of_scope_not_touched": [
+    "OCR",
+    "Vision / image understanding",
+    "Figma",
+    "GraphQL",
+    "MCP-as-runtime",
+    "multi-agent",
+    "voice",
+    "autonomous loop",
+    "self-learning",
+    "RAG reranking LLM",
+    "new vector/document store",
+    "Knowledge UI",
+    "chatbot",
+    "CMS"
+  ],
+  "next_foundation_started": false,
+  "stop": true
+}

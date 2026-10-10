@@ -1,0 +1,158 @@
+{
+  "foundation": "FOUNDATION-86",
+  "phase": "OUTCOME CONSUMPTION & RESULT PROJECTION BOUNDARY",
+  "status": "COMPLETE",
+  "verdict": "A",
+  "stop": true,
+  "next_foundation": "FOUNDATION-87",
+  "next_foundation_started": false,
+  "mission": "Governed boundary for a higher-level consumer to CONSUME an already-closed F85 ExecutionOutcome and obtain a derived projection, without creating a new execution, authorization, objective, planner cycle, LLM call, or autonomous loop.",
+  "core_doctrine": {
+    "execution_outcome_neq_new_execution": true,
+    "verified_neq_autonomous": true,
+    "chain": "F85 OUTCOME -> F86 CONSUMPTION/PROJECTION -> STOP (NOT -> NEW OBJECTIVE)"
+  },
+  "existing_authority_found": {
+    "consumption_read": "store.findRun (tenant-gated) + validateExecutionOutcome (integrity + semantic floor) — EXISTS/REUSABLE",
+    "projection_outcome_level": "ABSENT — no prior consumer of ExecutionOutcome outside F85's own files",
+    "run_level_projection": "AgentResponse/buildResponse — EXISTS/INSUFFICIENT (projects a run, not a verified closure)",
+    "notification_audit": "events/appendEvent + AgentResponse — EXISTS, deliberately NOT conflated with consumption"
+  },
+  "new_contract": 0,
+  "new_contract_rationale": "ExecutionOutcome stays the single source of truth; F86 is a services-local read-only boundary (precedent: F84 AuthorizedExecutionResult, F85 ExecutionClosureResult). The ExecutionOutcomeProjection is non-persisted, non-hashed, marked notASourceOfTruth/derived — not a domain contract, not a new authority.",
+  "implemented_files": {
+    "boundary": "services/api/src/outcome-consumption.ts",
+    "guard": "tests/unit/architecture.test.mjs#14au",
+    "tests_unit": "tests/unit/foundation-86-outcome-consumption.test.mjs",
+    "tests_integration": "tests/integration/foundation-86-outcome-consumption.test.mjs",
+    "tests_database": "tests/database/foundation-86-durable-outcome-consumption.test.mjs",
+    "live_probe": "_scratch_f86_probe.mjs",
+    "live_proof": "logs/p86_live_proof.json",
+    "report_md": "docs/architecture/FOUNDATION-86-REPORT.md"
+  },
+  "boundary_entry_point": "consumeVerifiedExecutionOutcome(deps: Pick<AgentRuntimeDeps,'store'>, { outcomeId, principal, traceId }) -> { admitted, consumed, state, verified, projection|null, executionCalls:0, newAgentRuns:0, toolExecutions:0, llmCalls:0, errors[] }",
+  "source_of_truth": "F85 ExecutionOutcome (unique; F86 projection is derived + notASourceOfTruth)",
+  "consumption_vs_projection": "both: read+validate (consumption) then a derived read-only view (projection); projection never becomes a new truth",
+  "guards": {
+    "architecture_total": 47,
+    "architecture_pass": 47,
+    "last_prior_guard": "14at (FOUNDATION-85, unchanged)",
+    "new_guard": "14au",
+    "new_guard_assertions": 13
+  },
+  "tests": {
+    "unit": { "pass": 11, "fail": 0 },
+    "integration": { "pass": 5, "fail": 0, "real_ollama": true, "modelAvailable": true },
+    "database": { "pass": 2, "fail": 0, "backend": "real PostgreSQL / Neon" },
+    "regression": {
+      "tsc_exit": 0,
+      "guards": "47/47",
+      "f84_f85_f86_unit_combined": "92/92",
+      "f84_f85_integration": "8/8",
+      "f84_f85_database": "4/4",
+      "full_unit_dir": { "tests": 1478, "pass": 1475, "fail": 0, "skipped": 3 },
+      "skipped_note": "3 pre-existing environment skips; never converted to PASS"
+    }
+  },
+  "live_proof": {
+    "path": "logs/p86_live_proof.json",
+    "backend": "real PostgreSQL / Neon (data plane)",
+    "verdict_inputs_all_true": true,
+    "verdict_inputs": {
+      "RUNTIME_PROVEN": true,
+      "REAL_TOOL_EXECUTION_UPSTREAM": true,
+      "VERIFIED_OUTCOME_SUCCESS": true,
+      "F86_CONSUMED": true,
+      "F86_ZERO_EXECUTION": true,
+      "F86_ZERO_NEW_RUN_ROWS": true,
+      "F86_ZERO_LLM": true,
+      "F86_IDEMPOTENT_SAME_PROJECTION": true,
+      "F86_NO_PERSISTENCE": true,
+      "F86_FOREIGN_TENANT_REFUSED": true,
+      "F86_TAMPERED_REFUSED": true,
+      "F86_DURABILITY_RECONSTRUCTION": true,
+      "F86_SOURCE_OF_TRUTH_INTACT": true,
+      "INTEGRITY_ALL": true
+    },
+    "measured_delta_across_consume": { "runs": 0, "agentRuns": 0, "outcomes": 0, "toolExec": 0, "llm": 0 },
+    "upstream_deltas": { "execution_count_delta_f84": 1, "tool_executions_delta_f84": 2, "outcome_run_delta_f85": 1, "agent_run_delta_f85": 0, "tool_executions_delta_f85": 0, "llm_calls_delta_upstream": 0 }
+  },
+  "execution_delta": 0,
+  "agent_run_delta": 0,
+  "tool_execution_delta": 0,
+  "llm_call_delta": 0,
+  "planner_call_delta": 0,
+  "durability": {
+    "persists_anything": false,
+    "restarted_process": true,
+    "outcome_reloaded_from_sql": true,
+    "fresh_projection_identical": true,
+    "fresh_consume_runs_delta": 0,
+    "fresh_consume_tool_exec_delta": 0,
+    "fresh_consume_llm_delta": 0
+  },
+  "tenant_isolation": {
+    "same_tenant": "admitted",
+    "foreign_tenant": "OUTCOME_NOT_FOUND (tenant-scoped read)",
+    "missing_principal": "AUTH_REQUIRED",
+    "stored_tenant_mismatch": "TENANT_MISMATCH",
+    "verified_in": ["unit", "integration", "live_neon"]
+  },
+  "integrity": {
+    "fail_closed": true,
+    "authority_reused": "validateExecutionOutcome (no second validator/hash/proof)",
+    "tampered_outcome": "OUTCOME_INTEGRITY_FAILED (hash/id do not reconstruct)",
+    "semantic_floor": "NOT_VERIFIED never upgraded to VERIFIED_SUCCESS; forged re-hashed success refused",
+    "source_outcome_still_valid_after_consumption": true
+  },
+  "invariants": {
+    "NEW_CONTRACTS": 0,
+    "NEW_TABLES": 0,
+    "NEW_STORES": 0,
+    "NEW_MIGRATIONS": 0,
+    "NEW_AUTHORITIES": 0,
+    "NEW_PROOF_AUTHORITIES": 0,
+    "NEW_HASH_AUTHORITIES": 0,
+    "NEW_GOVERNORS": 0,
+    "NEW_PLANNERS": 0,
+    "NEW_LLM_PATHS": 0,
+    "NEW_EXECUTION_DOORS": 0,
+    "NEW_AGENT_RUNTIMES": 0,
+    "NEW_AGENT_RUNS": 0,
+    "NEW_TOOL_EXECUTORS": 0,
+    "NEW_AUTONOMOUS_LOOPS": 0,
+    "NEW_BUSINESS_CAPABILITIES": 0,
+    "PROOF_AUTHORITIES_before_after": [1, 1],
+    "HASH_AUTHORITIES_before_after": [1, 1],
+    "SOURCE_OF_TRUTH_before_after": [1, 1]
+  },
+  "git_audit": {
+    "status": "BLOCKED",
+    "reason": "workspace root is not a git repository (git rev-parse exit 128); not converted to PASS, no repository created",
+    "substitute": "filesystem change-surface audit",
+    "change_surface": [
+      "services/api/src/outcome-consumption.ts (NEW)",
+      "services/api/dist/outcome-consumption.js (BUILD)",
+      "tests/unit/architecture.test.mjs (EDIT +guard 14au)",
+      "tests/unit/foundation-86-outcome-consumption.test.mjs (NEW)",
+      "tests/integration/foundation-86-outcome-consumption.test.mjs (NEW)",
+      "tests/database/foundation-86-durable-outcome-consumption.test.mjs (NEW)",
+      "_scratch_f86_probe.mjs (NEW)",
+      "logs/p86_live_proof.json (NEW)",
+      "docs/architecture/FOUNDATION-86-REPORT.md (NEW)",
+      "docs/architecture/kelyos_vnext_foundation_86.json (NEW)"
+    ],
+    "f85_files_modified": false
+  },
+  "secret_scan": { "hits": 0, "patterns": ["connection-uri", "password-literal", "api-key", "secret-literal", "private-key", "cloud-access-key"] },
+  "limitations": [
+    "no HTTP route / network surface added (deliberate)",
+    "summary is a deterministic honest sentence, not LLM interpretation",
+    "consumption trusts the F85 vertical-as-run read; does not re-verify the live upstream chain beyond the outcome hash"
+  ],
+  "out_of_scope_not_started": [
+    "autonomy", "self-healing", "retry", "replanning", "recursive agents",
+    "multi-agent delegation", "continuous execution", "autonomous objectives",
+    "self-generated tasks", "autonomous business actions"
+  ]
+}

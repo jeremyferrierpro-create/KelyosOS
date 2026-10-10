@@ -1,0 +1,151 @@
+{
+  "phase": "STATE-05",
+  "title": "DURABLE DOCUMENT + IDENTITY IMPLEMENTATION",
+  "role": "senior implementation agent",
+  "status": "COMPLETE",
+  "verdict": "B",
+  "verdictLabel": "READY IMPLEMENTED, DURABILITY PROOF BLOCKED BY ENVIRONMENT",
+  "generatedAt": "2026-10-05",
+  "centralQuestion": "Transform STATE-04 conclusions into real, executed code and real proof: edge identity, real authentication, real authorization, tenant binding/spoofing rejection, fail-closed durability, TLS, restart proof, DOCUMENT as first durable vertical, without any new authority.",
+  "codeChange": "NONZERO",
+  "baseline": "STATE-04 (verdict B): PostgreSQL READY+already-wired; Identity/Authn ABSENT; TenantContext client-declared; permissionsFor default [\"*\"]; RLS correct-but-untrusted-root; TLS NOT CONFIGURED; artifacts/proof without dedicated table.",
+  "environment": {
+    "node": "24.21.0",
+    "pgDriver": "8.23.1",
+    "databaseUrl": "ABSENT",
+    "localPgPort5432": "UNREACHABLE",
+    "docker": "ABSENT",
+    "psql": "ABSENT",
+    "reachablePostgres": false
+  },
+  "capabilityProofMatrix": [
+    { "capability": "PostgreSQL connection", "status": "BLOCKED", "evidence": "DATABASE_URL absent; 127.0.0.1:5432 unreachable; no docker/psql; code already-wired per STATE-04" },
+    { "capability": "migrations (live run)", "status": "BLOCKED", "evidence": "versioned/checksummed/idempotent runner present (migrate.ts); no live instance to apply" },
+    { "capability": "DOCUMENT persistence (durable PG)", "status": "BLOCKED", "evidence": "memory runtime-proven (F50); durable-PG needs live DB" },
+    { "capability": "restart survival (live PG)", "status": "BLOCKED", "evidence": "DATABASE-REAL-11 harness + verifyDurableExecution present; auto-skipped without DB" },
+    { "capability": "proof reconstruction", "status": "PROVEN", "evidence": "F51 deriveExecutionProof memory-proven; durable-reconstruction live BLOCKED" },
+    { "capability": "authenticated identity", "status": "PROVEN", "evidence": "tests/unit/identity.test.mjs + integration A0" },
+    { "capability": "tenant binding (I7)", "status": "PROVEN", "evidence": "ctx derived from verified identity.tenantId on DOCUMENT routes" },
+    { "capability": "authorization (scopes)", "status": "PROVEN", "evidence": "integration TEST D SCOPE_DENIED; permissionsFor=authRuntime.scopesFor in auth mode" },
+    { "capability": "tenant spoofing rejection (I8)", "status": "PROVEN", "evidence": "integration B TENANT_MISMATCH, B2 AUTH_INVALID, B3 AUTH_REQUIRED, C cross-tenant deny" },
+    { "capability": "RLS (live)", "status": "BLOCKED", "evidence": "policies + set_config present (CONTRACT-PROVEN); live enforcement needs DB; memory cross-tenant PROVEN" },
+    { "capability": "TLS (live handshake)", "status": "BLOCKED", "evidence": "readTlsConfig secure-by-default PROVEN; real handshake needs TLS server" },
+    { "capability": "fail-closed DB (I11)", "status": "PROVEN", "evidence": "startService rejects durable+absent and configured+unreachable; selectPersistencePlan" },
+    { "capability": "regression suite", "status": "PROVEN", "evidence": "tsc exit 0; full suite 0 fail" }
+  ],
+  "invariants": {
+    "I1_singleServer": "HELD (one createServer; guard 14ai)",
+    "I2_singleGovernanceDoor": "HELD (unchanged)",
+    "I3_singleToolPlaneOperator": "HELD (unchanged)",
+    "I4_singleExecutionProofDoor": "HELD (deriveExecutionProof sole; guard 14ah)",
+    "I5_F22_unchanged": "HELD (buildArtifact untouched)",
+    "I6_F23_unchanged": "HELD (render/validate untouched)",
+    "I7_tenantFromAuthenticatedEdge": "HELD (identity.ts + docGuard)",
+    "I8_tenantMismatch403": "HELD (TENANT_MISMATCH, no silent swap)",
+    "I9_rlsSecondLine": "HELD (identity is auth; RLS defense-in-depth)",
+    "I10_restartDurability": "BLOCKED (live PG) / mechanism present",
+    "I11_noSilentMemoryFallback": "HELD PROVEN (fail-closed durable)",
+    "I12_noFakeAuth": "HELD PROVEN (scrypt+HMAC, fail-closed nulls)"
+  },
+  "identityEntryPoint": "EDGE / server handler (ADR STATE-04 Option A) via subordinate services/api/src/identity.ts; never a new business authority.",
+  "selectedVertical": "DOCUMENT",
+  "filesChanged": {
+    "new": [
+      "services/api/src/identity.ts",
+      "tests/unit/identity.test.mjs",
+      "tests/integration/state05-auth-spoofing.test.mjs",
+      "tests/integration/state05-fail-closed.test.mjs"
+    ],
+    "modified": [
+      "services/api/src/server.ts",
+      "packages/data/src/postgres/config.ts",
+      "packages/data/src/postgres/pool.ts",
+      "packages/data/src/postgres/index.ts",
+      "tests/unit/architecture.test.mjs"
+    ]
+  },
+  "guard": {
+    "id": "14ai",
+    "asserts": [
+      "identity imports only node:crypto",
+      "identity constructs no authority (no DataStore/Registry/Executor/Operator/Governor/Pool)",
+      "identity opens no server, touches no db/env/raw SQL",
+      "no authenticated=true literal",
+      "verification = HMAC-SHA256 + timingSafeEqual + scryptSync, fails closed (return null)",
+      "server consumes identity.js, calls authenticateEdge/docGuard, forces guard.identity.tenantId, derives scopes via authRuntime.scopesFor",
+      "exactly one createServer retained"
+    ],
+    "existingGuardsIntact": "14a..14ah"
+  },
+  "threatModel": [
+    { "id": "T1", "name": "tenant spoofing via body/query", "disposition": "MITIGATED_PROVEN" },
+    { "id": "T2", "name": "fake authentication (authenticated=true / header trust)", "disposition": "PREVENTED" },
+    { "id": "T3", "name": "tampered/expired/foreign-signed token", "disposition": "PROVEN_REJECTED" },
+    { "id": "T4", "name": "privilege escalation via blanket [\"*\"]", "disposition": "MITIGATED" },
+    { "id": "T5", "name": "silent memory fallback in durable mode", "disposition": "PROVEN_REJECTED" },
+    { "id": "T6", "name": "cross-tenant read", "disposition": "PARTIAL (memory PROVEN, RLS live BLOCKED)" },
+    { "id": "T7", "name": "direct SQL outside tenant context", "disposition": "BLOCKED (live)" },
+    { "id": "T8", "name": "TLS disabled to pass tests", "disposition": "PREVENTED" },
+    { "id": "T9", "name": "identity becomes a second authority", "disposition": "PREVENTED (guard 14ai)" },
+    { "id": "T10", "name": "secret leakage", "disposition": "CLEAN" }
+  ],
+  "runs": {
+    "tsc": { "command": "tsc -b", "exit": 0 },
+    "unit": { "tests": 993, "pass": 990, "fail": 0, "skipped": 3 },
+    "integration": { "fail": 0 },
+    "e2e": { "tests": 135, "pass": 135, "fail": 0 },
+    "combined_unit_integration_database": { "tests": 1191, "pass": 1144, "fail": 0, "skipped": 47 },
+    "newTests": 35
+  },
+  "scans": {
+    "mock": "CLEAN",
+    "fakeState": "CLEAN",
+    "secret": "CLEAN (test placeholders only)"
+  },
+  "blockers": [
+    { "kind": "ENVIRONMENT", "item": "no reachable/authorized live PostgreSQL", "blocks": ["durable DOCUMENT", "restart-on-PG", "RLS live", "TLS live handshake", "live migrations"] }
+  ],
+  "hardBlockers": 0,
+  "environmentBlockers": 1,
+  "unknownCritical": 0,
+  "deferred": [
+    "edge-auth across all routes (PROJECT, /api/runs, tool execute)",
+    "PG-backed persistent credential store",
+    "reproducible PostgreSQL in CI with KELYOS_DURABLE=1 end-to-end",
+    "external identity provider (OIDC/asymmetric JWT) if required"
+  ],
+  "commit": "NOT CREATED (vNext root is not a git repository)",
+  "deliverables": [
+    "docs/architecture/STATE-05-REPORT.md",
+    "docs/architecture/kelyos_vnext_state_05.json"
+  ],
+  "finalBlock": {
+    "STATE": "05",
+    "STATUS": "COMPLETE",
+    "VERDICT": "B",
+    "POSTGRES": "BLOCKED",
+    "DOCUMENT_DURABILITY": "MEMORY-RUNTIME-PROVEN; DURABLE-PG=BLOCKED",
+    "RESTART_PROOF": "BLOCKED",
+    "IDENTITY": "PROVEN",
+    "AUTHENTICATION": "PROVEN",
+    "AUTHORIZATION": "PROVEN",
+    "TENANT_ISOLATION": "PROVEN (data-layer); RLS live=BLOCKED",
+    "RLS": "BLOCKED",
+    "TLS": "CONFIGURED; live-handshake=ENVIRONMENT-BLOCKED",
+    "FAIL_CLOSED": "PROVEN",
+    "ARCHITECTURE_REGRESSION": "NONE",
+    "TSC": "PASS",
+    "FULL_SUITE": "1326 tests / 1279 pass / 0 fail / 47 skipped",
+    "NEW_TESTS": 35,
+    "FAILURES": 0,
+    "SKIPS": 47,
+    "GUARDS": "14ai added; 14a->14ah intact",
+    "MOCK_SCAN": "CLEAN",
+    "FAKE_STATE_SCAN": "CLEAN",
+    "SECRET_SCAN": "CLEAN",
+    "CODE_CHANGE": "NONZERO",
+    "COMMIT": "NOT CREATED",
+    "STOP": true,
+    "NEXT_PHASE": "NOT_STARTED"
+  }
+}

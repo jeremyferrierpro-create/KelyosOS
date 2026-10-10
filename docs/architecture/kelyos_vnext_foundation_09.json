@@ -1,0 +1,201 @@
+{
+  "phase": "FOUNDATION-09",
+  "titre": "REAL LOCAL MODEL PROVIDER — OLLAMA",
+  "date": "2026-10-02",
+  "langue": "fr",
+  "statut": "COMPLETE",
+  "statut_inférence_reelle": "BLOCKED",
+  "perimetre": "passer d'un provider abstrait CONTRACT-PROVEN à un véritable adaptateur HTTP Ollama derrière la frontière gateway unique, sans créer de second système d'inférence ; inférence locale réelle honnêtement BLOCKED (Ollama joignable, 0 modèle certifié)",
+  "principes": [
+    "NO-LLM-FIRST",
+    "ZERO-MODEL-AT-BOOT",
+    "SINGLE-GATEWAY (toute la comm Ollama via gateway.ts + son unique adaptateur autorisé providers/ollama.ts)",
+    "SINGLE-SLOT MAX_LOCAL_AI_CONCURRENCY=1 (aucun contournement du ModelReservationLedger)",
+    "GOVERNOR-FIRST (aucun appel Ollama avant tenant/run/trace/demande/autorisation modèle/disponibilité/réservation/lifecycle/politique)",
+    "FAIL-CLOSED (jamais UNKNOWN -> ALLOW)",
+    "NO-SILENT-FALLBACK (aucun OpenAI/Anthropic/WebLLM/substitut)",
+    "NO-MOCK-AS-RUNTIME (le runtime de production utilise le VRAI provider ; stub injecté uniquement pour les tests contractuels)",
+    "DO-NOT-TOUCH OS2/OS2 (legacy immuable)",
+    "AUCUNE installation logiciel/modèle ; Ollama absent ou 0 modèle -> BLOCKED honête",
+    "AUCUN secret affiché (DATABASE_URL/clés/tokens/.env/Authorization/identifiants Ollama)"
+  ],
+  "chaine_cible": [
+    "API", "InferenceEngine", "Governor", "AIGateway", "LocalModelProvider(OllamaProvider)", "Ollama", "Modele local"
+  ],
+  "provider_ollama_reel": {
+    "fichier": "packages/governor/src/providers/ollama.ts",
+    "role": "SEUL adaptateur backend autorisé derrière la frontière gateway (règle 3 + PHASE 15)",
+    "classe": "OllamaProvider implements LocalModelProvider",
+    "id": "ollama",
+    "capacites": ["chat", "plan", "embedding", "vision"],
+    "protocole": {
+      "discover": "GET /api/tags -> noms installés ; indisponible -> []",
+      "status": "GET /api/tags -> {available, reason OK|MODEL_NOT_INSTALLED, installed} ; transport KO -> {available:false, reason:erreur, installed:[]}",
+      "load": "status-first (AUCUN pull) puis POST /api/generate keep_alive:'5m'",
+      "unload": "POST /api/generate keep_alive:0",
+      "infer": "POST /api/chat stream:false ; texte = message.content ?? response (sinon PROVIDER_INVALID_RESPONSE) ; usage = prompt_eval_count/eval_count sinon null"
+    },
+    "prompt_transitoire": "req.prompt passe directement dans le corps sortant ; '[kelyos-ping:<task>]' si absent ; jamais persisté/loggé/renvoyé",
+    "config": {
+      "fichier_source_verite": "OLLAMA_DEFAULT_BASE_URL='http://localhost:11434' ; OLLAMA_DEFAULT_TIMEOUT_MS=8000",
+      "env": ["OLLAMA_BASE_URL", "OLLAMA_TIMEOUT_MS"],
+      "jamais_lu": "DATABASE_URL",
+      "timeout_clamp": [1000, 300000],
+      "description_expurgee": "describeOllamaConfig -> scheme/host/port/timeoutMs (sans chemin, sans identifiant, sans secret)"
+    },
+    "validation_url_fail_closed": [
+      "OLLAMA_CONFIG_INVALID_URL",
+      "OLLAMA_CONFIG_BAD_SCHEME (http/https seulement)",
+      "OLLAMA_CONFIG_CREDENTIALS_FORBIDDEN (identifiants embarqués refusés)",
+      "OLLAMA_CONFIG_INSECURE_REMOTE (http clair limité à la boucle locale {localhost,127.0.0.1,::1,[::1]})"
+    ],
+    "transport": {
+      "type": "OllamaTransport injectable (url, init, timeoutMs) -> OllamaTransportResult",
+      "defaut": "httpTransport : fetch global + AbortController (setTimeout -> abort) + clearTimeout in fine",
+      "taxonomie_erreurs": ["OLLAMA_UNAVAILABLE", "OLLAMA_TIMEOUT", "MODEL_NOT_INSTALLED (404)", "PROVIDER_SERVER_ERROR (>=500)", "PROVIDER_HTTP_ERROR (4xx)", "PROVIDER_INVALID_JSON"],
+      "jamais": "catch { return fakeSuccess }"
+    },
+    "aucune_politique_dans_le_provider": "ne contient ni isCertified, ni isLocalAllowed, ni decide, ni ResourceGovernor, ni new AIGateway (prouvé par garde 14p)"
+  },
+  "gateway": {
+    "fichier": "packages/governor/src/gateway.ts",
+    "role": "frontière politique + unique consommatrice du LocalModelProvider ; conserve le compteur calls",
+    "delegation": "request() délègue l'IO réelle au provider ; propagate text + usage normalisés dans GatewayResult",
+    "providerId_getter": "get providerId() -> provider.id",
+    "constructeur_defaut": "provider ?? new OllamaProvider()  (PRODUCTION = provider RÉEL, règle 8)",
+    "LOCAL_MODEL_ENDPOINT": "dérivé de OLLAMA_DEFAULT_BASE_URL (source unique de vérité)",
+    "read_only_delegations": ["modelAvailability", "discoverModels", "loadModel", "unloadModel"],
+    "calls_increment": "uniquement sur provider.infer AUTORISÉ (ALLOW)"
+  },
+  "inference_engine": {
+    "fichier": "services/api/src/inference-engine.ts",
+    "prompt": "transmet req.prompt TRANSITAIREMENT dans AIRequest.prompt (persisté nulle part ; exclu de inferHash et de l'événement ai.inference.requested)",
+    "sortie": "output = gw.text ?? outputRef (texte réel si produit, sinon référence ; jamais de chaîne fabriquée)",
+    "usage": "usage = gw.usage ?? null (tokens mesurés, sinon UNKNOWN)",
+    "provider": "provider = deps.gateway.providerId ('ollama' en prod ; plus de 'local-endpoint' codé en dur)",
+    "portes_gardees": ["0 tenant/shape", "1 certification+localAllow", "2 idempotence durable", "3 disponibilité via gateway", "4 réservation single-slot"],
+    "IO_reseau": "aucune (tout via deps.gateway)"
+  },
+  "contrats": {
+    "fichier": "packages/contracts/src/index.ts",
+    "extensions_retro_compatibles": {
+      "AIRequest.prompt": "prompt?: string (transitoire, optionnel -> tout AIRequest pré-F09 compile)",
+      "LocalModelProvider.infer": "retour élargi { ok, outputRef?, error?, text?: string|null, usage?: InferenceUsage|null } (champs optionnels)"
+    },
+    "reutilisation": ["InferenceUsage", "ExecutionProof", "AiDemand", "TaskClass", "DataClass", "ProviderStatus", "ProviderLoadResult"]
+  },
+  "barrel": {
+    "fichier": "packages/governor/src/index.ts",
+    "ajout": "export * from './providers/ollama.js' ; la double-export queryLoadedModels a été retirée du gateway pour lever l'ambiguïté"
+  },
+  "api": {
+    "routes_modifiees": [
+      { "meth": "GET", "path": "/api/ai/state", "ajout": "provider = runtime.gateway.providerId (lecture seule ; prouve le câblage au provider réel sans réseau)" }
+    ],
+    "aucune_route_debug": true,
+    "composition_racine": "new KelyosRuntime() -> new AIGateway(governor) sans injection de stub -> provider par défaut = OllamaProvider RÉEL"
+  },
+  "evenements": {
+    "decision": "AUCUN nouveau type d'événement ai.* ni migration ajoutée ; réutilisation stricte du EventStore et des types ai.* existants (PHASE 8 'add only necessary')",
+    "fichier": "packages/data/src/events.ts",
+    "migrations_preservees": ["0001", "0002", "0003", "0004", "0005"]
+  },
+  "gardes_architecture": {
+    "fichier": "tests/unit/architecture.test.mjs",
+    "total": 16,
+    "etendues": {
+      "14a": "providers/ollama.ts autorisé pour le littéral endpoint et les chemins /api/(chat|generate|tags|ps)",
+      "14n": "fetch autorisé uniquement dans gateway.ts + providers/ollama.ts"
+    },
+    "nouvelle_14p_SINGLE_OLLAMA_BOUNDARY": [
+      "seuls gateway.ts + providers/ollama.ts (+ allowlist security) parlent Ollama (OllamaProvider/littéral/chemins /api)",
+      "le provider ne porte AUCUNE politique (ni isCertified/isLocalAllowed/decide/ResourceGovernor/new AIGateway)",
+      "seul le gateway construit new OllamaProvider()",
+      "l'inference-engine ne touche jamais Ollama directement"
+    ]
+  },
+  "verdict": {
+    "build": { "commande": "tsc -b", "exit": 0, "erreurs": 0 },
+    "tests": {
+      "commande": "node --test unit + integration + e2e + database",
+      "total": 267,
+      "suites": 48,
+      "pass": 254,
+      "fail": 0,
+      "skipped": 13
+    },
+    "decomposition": {
+      "unit": { "total": 145, "suites": 27, "pass": 145, "fail": 0 },
+      "integration_e2e": { "total": 70, "suites": 11, "pass": 70, "fail": 0 },
+      "database": { "total": 52, "pass": 39, "fail": 0, "skipped": 13 }
+    },
+    "delta_vs_f08": {
+      "baseline_f08": { "total": 242, "suites": 43, "pass": 229, "fail": 0, "skipped": 13 },
+      "delta": { "tests": 25, "pass": 25, "fail": 0, "skipped": 0 },
+      "decomposition": "18 unit F09 (provider contractuel, transport injecté) + 6 e2e OLLAMA-REAL + 1 garde 14p"
+    },
+    "tests_unit_f09": { "fichier": "tests/unit/foundation-09.test.mjs", "total": 18, "pass": 18, "fail": 0, "statut": "CONTRACT-PROVEN (transport injecté, zéro réseau)" },
+    "tests_e2e_ollama_real": { "fichier": "tests/e2e/foundation-09.test.mjs", "suite": "OLLAMA-REAL", "total": 6, "pass": 6, "fail": 0, "branche_reelle": "BLOCKED auto-détectée (0 modèle certifié)" },
+    "tests_architecture": { "fichier": "tests/unit/architecture.test.mjs", "total": 16, "pass": 16, "fail": 0, "note": "14a..14p ; 14p ajoutée pour F09" },
+    "probe_db": { "statut": "BLOCKED", "raison": "DATABASE_NOT_CONFIGURED (aucun DATABASE_URL)" },
+    "test_database": { "total": 52, "pass": 39, "fail": 0, "skipped": 13, "note": "inchangé vs F08 ; DATABASE-REAL-01..13 SKIPPED" }
+  },
+  "environnement": {
+    "ollama": { "endpoint": "http://localhost:11434", "statut": "JOIGNABLE", "modeles_installes": 0, "modeles_charges": 0, "api_tags": "[]", "temoin_boot_api_ps": "[]", "verdict_inférence_reelle": "BLOCKED (MODEL_NOT_INSTALLED)" },
+    "postgres": { "statut": "BLOCKED", "raison": "DATABASE_NOT_CONFIGURED" },
+    "vram_mesuree": { "statut": "UNKNOWN", "raison": "aucune mesure matérielle (hors périmètre) ; estimation registre uniquement" },
+    "repo_git": false,
+    "os2_legacy": "intacte"
+  },
+  "gates": [
+    { "id": "G-F09-P1", "nom": "REAL-PROVIDER-EXISTS", "verdict": "PROVEN", "preuve": "providers/ollama.ts compilé (tsc 0) ; F09-G1 providerId 'ollama' par défaut" },
+    { "id": "G-F09-P2", "nom": "ENV-ONLY-CONFIG", "verdict": "PROVEN", "preuve": "resolveOllamaConfig lit OLLAMA_BASE_URL/OLLAMA_TIMEOUT_MS ; jamais DATABASE_URL ; F09-C1..C5" },
+    { "id": "G-F09-P3", "nom": "REAL-DISCOVERY-STATES", "verdict": "CONTRACT-PROVEN", "preuve": "F09-D1/D2 {indispo, +0, +modèles, présent, absent} normalisés, aucun maquillé en SUCCESS" },
+    { "id": "G-F09-P5", "nom": "REAL-LIFECYCLE-NO-PULL", "verdict": "CONTRACT-PROVEN", "preuve": "F09-D3 load refuse un absent sans /api/generate ; F09-D4 installé -> keep_alive 5m ; F09-D5 unload keep_alive 0 ; RELEASE sur erreur conservé (F08)" },
+    { "id": "G-F09-P6", "nom": "REAL-INFERENCE-NORMALIZED", "verdict": "CONTRACT-PROVEN (succès) / BLOCKED (réel)", "preuve": "F09-I1..I5 ; e2e F09-R1 BLOCKED MODEL_NOT_INSTALLED (0 modèle)" },
+    { "id": "G-F09-P7", "nom": "REAL-TIMEOUT-STRUCTURED-ERRORS", "verdict": "PROVEN", "preuve": "httpTransport AbortController ; F09-I4 taxonomie complète ; jamais de fake success" },
+    { "id": "G-F09-P8", "nom": "EVENTS-REUSED-NO-NEW-STORE", "verdict": "PROVEN", "preuve": "aucun nouveau type/migration ; types ai.* existants ; run_events append-only tenant/run/trace" },
+    { "id": "G-F09-P9", "nom": "CONTRACT-TESTS-INJECTED-TRANSPORT", "verdict": "CONTRACT-PROVEN", "preuve": "18 tests unitaires avec fake transport, zéro réseau ; jamais le défaut runtime" },
+    { "id": "G-F09-P10", "nom": "OLLAMA-REAL-AUTODETECT", "verdict": "PROVEN", "preuve": "suite OLLAMA-REAL 6/6 ; BLOCKED != FAIL != PASS ; branche MEASURED conditionnée à un modèle certifié installé" },
+    { "id": "G-F09-P12", "nom": "SINGLE-OLLAMA-BOUNDARY", "verdict": "PROVEN", "preuve": "garde 14p + 14a/14n étendues ; 16/16 gardes" },
+    { "id": "G-F09-P14", "nom": "ZERO-MODEL-AT-BOOT", "verdict": "PROVEN + MEASURED", "preuve": "F09-Z2 boot zeroModelAtBoot/gatewayCallsAtBoot=0 ; témoin /api/ps=0" },
+    { "id": "G-F09-P15", "nom": "GATEWAY-PROVIDER-OLLAMA-NO-OTHER-PATH", "verdict": "PROVEN", "preuve": "14p : aucune autre voie vers Ollama ; F09-Z1 provider 'ollama'" },
+    { "id": "G-F09-P16", "nom": "VRAM-UNKNOWN-UNLESS-MEASURED", "verdict": "UNKNOWN", "preuve": "aucune mesure ; non présentée comme mesurée" },
+    { "id": "G-F09-NO-LLM-FIRST", "nom": "NO-LLM-FIRST", "verdict": "PASS", "preuve": "F09-R4 demande NOT_CALLED ; F09-Z2 gatewayCalls 0 au boot" },
+    { "id": "G-F09-SINGLE-SLOT", "nom": "SINGLE-SLOT", "verdict": "PASS", "preuve": "14o une seule ModelReservationLedger ; maxConcurrency=1" },
+    { "id": "G-F09-REGRESSION", "nom": "REGRESSION-F01-F08", "verdict": "PASS", "preuve": "267/254/0/13 ; delta +25/0 fail/skips inchangés ; test:database inchangé ; e2e F08-15/F09-R4 NOT_CALLED" }
+  ],
+  "honestete": {
+    "stub_vs_reel": "succès de la voie = CONTRACT-PROVEN (transport injecté) ; NON présenté comme exécution réelle d'un modèle",
+    "inference_reelle": "BLOCKED (0 modèle certifié) ; NON transformée en PASS",
+    "postgres": "BLOCKED (DATABASE_NOT_CONFIGURED)",
+    "vram": "UNKNOWN",
+    "aucun_secret": "aucun DATABASE_URL/clé/token/Authorization/chemin/identifiant dans le rapport ou les logs ; config décrite expurgée"
+  },
+  "limites_hors_perimetre": [
+    "Voice/Vision/RAG/Agents/CRM/ERP/Production/UI/WebGPU/nouveaux modèles/benchmarks : NON démarrés (règle 10)",
+    "Installation logiciel/modèle : NON (règle 11)",
+    "Fallback cloud silencieux : AUCUN (règle 7)",
+    "FOUNDATION-10 : NON démarrée"
+  ],
+  "fichiers_creés": [
+    "packages/governor/src/providers/ollama.ts",
+    "tests/unit/foundation-09.test.mjs",
+    "tests/e2e/foundation-09.test.mjs",
+    "docs/architecture/FOUNDATION-09-REPORT.md",
+    "docs/architecture/kelyos_vnext_foundation_09.json"
+  ],
+  "fichiers_modifies": [
+    "packages/contracts/src/index.ts",
+    "packages/governor/src/gateway.ts",
+    "packages/governor/src/index.ts",
+    "services/api/src/inference-engine.ts",
+    "services/api/src/server.ts",
+    "tests/unit/architecture.test.mjs"
+  ],
+  "arret": {
+    "stop": true,
+    "condition": "provider réel existe ; gateway unique conservée ; lifecycle+inférence raccordés ; erreurs fail-closed ; timeout réel ; tests contractuels+architecture PASS ; régression F01->F08 PASS ; NO-LLM-FIRST/ZERO-MODEL-AT-BOOT/SINGLE-SLOT PASS ; aucune copie ARIA ; aucun système parallèle ; OS2/OS2 intact",
+    "interdits": ["FOUNDATION-10", "Voice", "Vision", "RAG", "Agents", "CRM", "ERP", "Production", "UI"]
+  }
+}

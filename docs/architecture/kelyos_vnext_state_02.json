@@ -1,0 +1,210 @@
+{
+  "phase": "STATE-02",
+  "status": "COMPLETE",
+  "verdict": "B — STATE-01 CONFIRMED WITH CORRECTIONS",
+  "code_change": 0,
+  "nature": "READ-ONLY / FORENSIC / CONTRADICTORY AUDIT of STATE-01",
+  "audited_artifacts": ["docs/architecture/FOUNDATION-STATE-01-REPORT.md", "docs/architecture/kelyos_vnext_state_01.json"],
+  "central_question": "Peut-on considérer STATE-01 comme une représentation fiable, traçable et suffisamment complète de l'écart entre projet initial, évolution réelle, état technique actuel et travail restant ?",
+  "state01_audit": {
+    "overall": "core thesis CONFIRMED against code; 5 corrections/omissions prevent an A verdict",
+    "confirmed_claims": [
+      "two disconnected trees (vNext root NOT git; legacy OS2/ git repo ACTIVE)",
+      "single-authority governed spine, node:http unique on port 4101",
+      "pg imported only in packages/data/src/postgres/pool.ts",
+      "34 architecture guards 14a->14ah (count verified by grep; pass status carried from reports, not re-executed here)",
+      "PROJECT + DOCUMENT are real HTTP-routed governed verticals (IR->validate->govern->approve->artifact->render->serve->proof), memory-runtime-proven",
+      "F51 execution-spine.ts is a genuinely justified generic abstraction (capability-free, IO-free, one door, guard 14ah proves both consumers call it and neither keeps a private proofFrom)",
+      "PostgreSQL durable-on-demand BLOCKED (no provisioned DATABASE_URL; probe -> BLOCKED), proven historically (F04B/F12/F34)",
+      "remaining IR capability planes are CONTRACT-ONLY",
+      "skills: .qoder/rules active; qoder-plugins 15 skills on disk but NOT registered (slash = UNKNOWN)",
+      "pre-F0 formal roadmap = UNKNOWN"
+    ],
+    "corrections": [
+      { "id": "C1", "claim": "~9 IR plans CONTRACT-ONLY", "finding": "only PROJECT+DOCUMENT have a SERVED runtime consumer; contract-only capability planes = 6 (design,graph,voice,business,knowledge,loop)", "class": "OVERSTATED" },
+      { "id": "C2", "claim": "development loop PARTIAL (contract-executed)", "finding": "runGovernedDevelopmentLoop has 0 external/route caller; only developmentLoopStages() getter is read by HUD; bridge is library-only, unserved", "class": "OVERSTATED" },
+      { "id": "C3", "claim": "6 BLOCKERS", "finding": "0 HARD blockers; PG=environment(soft), model=environment(soft), React@4150=architectural-decision, skill-registration=not-blocking, no-git=not-blocking, Agent-absent=scope-choice", "class": "OVERSTATED" },
+      { "id": "C4", "claim": "runtime surface ~= AI-inference + 2 verticals", "finding": "governed HTTP surface is broader and served: /api/orchestration/run, /api/application/execute, /api/intent, /api/tools, /api/runs(+events/cancel), /api/ai/{demand,models,infer,state}, /vnext/governor/{state,request}", "class": "UNDERSTATED" },
+      { "id": "C5", "claim": "recommendation: PostgreSQL durable FIRST, then 3rd vertical", "finding": "PG is an environment proof-gate (primitives exist, proven historically), not new engineering; verticals already memory-proven; sequence should be (3rd-different-family vertical PARALLEL to PG re-provision)", "class": "PARTIALLY_VALIDATED" }
+    ],
+    "omissions": [
+      "under-enumerated the served governed horizontal runtime (orchestration/application/intent/tools/runs)",
+      "loop HTTP-serving status not stated (bridge not routed)",
+      "pool.ts configures no explicit TLS/ssl/channel-binding (transport security UNKNOWN)",
+      "PROJECT operator UI (F43/F45) is served and under-mentioned",
+      "guard 14ah was listed but its anti-duplication power (exact imports + single definition + 2 consumers + zero proofFrom) is the actual proof and deserved citation",
+      "legacy-alias routes /vnext/governor/* not enumerated"
+    ]
+  },
+  "initial_vision": {
+    "class": "CONFIRMED",
+    "summary": "single-operator local privacy-first AI-piloted agency business cockpit on Neon (Commerce/CRM, Finance/ERP, Projects, Dev/GitHub, Design/Figma, Voice, memory+RAG, e-facture PDF, multi-role agents)",
+    "functional_at_time": ["Commerce/CRM", "Project management", "Dev/GitHub"],
+    "partial_or_blocked_at_time": ["Design/Figma (needs FIGMA_TOKEN)", "Deployment (needs tokens)"],
+    "evidence": ["OS2/README.md", "OS2/IDEA.md", "active OS2/ git log"]
+  },
+  "initial_plan": {
+    "pre_f0": "product stories per module (US-CRM/PRJ/DEV/DSN), e-facture jalons, voice Phase 13, STT/TTS benchmarks",
+    "initial_formal_roadmap": "UNKNOWN",
+    "vnext_formal_roadmap": "FOUNDATION-40 + ADR OPTION C (UI)",
+    "audit_verdict": "STATE-01 answer UNKNOWN is CONFIRMED (not NONE)"
+  },
+  "foundation_history": {
+    "artifact_counts": { "foundation_md_reports": 65, "foundation_json": 51 },
+    "range": "F01..F51 (baseline) + F52/F53/F54 (post-baseline)",
+    "confirmed_gaps": ["no FOUNDATION-01 report/JSON (bootstrap implicit)", "F02 report without JSON"],
+    "confidence": "MEDIUM-HIGH (phases+results structural verified; exact test-pass carried from reports, not re-executed in STATE-02)"
+  },
+  "architecture_evolution": [
+    { "id": "T1", "name": "product cockpit -> governed foundation", "verified": true },
+    { "id": "T2", "name": "functional -> contract/proof architecture", "verified": true },
+    { "id": "T3", "name": "AI-central -> AI-subordinate (never authority)", "verified": "code: intelligence.ts 'LLM is never its own validator'; single frontier guards 14n/o/p" },
+    { "id": "T4", "name": "monolith -> vertical slices", "verified": true },
+    { "id": "T5", "name": "F40 breadth plan -> F42-F51 depth reality", "verified": true },
+    { "id": "T6", "name": "authoring skills != runtime skills; Agent before Skill (F54=D)", "verified": "grep runtime Skill=0, Agent=2 comments" }
+  ],
+  "current_architecture": {
+    "server": "node:http unique, port 4101, zeroModelAtBoot, exact-path static allowlist",
+    "served_routes": ["/api/health","/api/hud","/api/intent","/api/tools","/api/runs(+/:id/events/cancel)","/api/approvals/:id(+ /resolve)","/api/application/execute","/api/orchestration/run","/api/ai/demand","/api/ai/models","/api/ai/infer","/api/ai/state","/api/projects(+ /propose,/:id,/:id/artifact)","/api/documents(+ /validate,/:id,/:id/artifact)","/vnext/governor/state","/vnext/governor/request"],
+    "authorities_single": ["KelyosIr","validateIr","hashContent","ResourceGovernor.decideAdmission","AIGateway+providers/ollama","ModelReservationLedger","ApprovalStore","ToolPlaneOperator->ToolExecutor","buildArtifact(F22)","renderArtifact(F23)","deriveExecutionProof(execution-spine.ts)","DataStorePort","postgres/pool.ts (sole pg)","single createServer"],
+    "packages": ["contracts","core","data","governor","routing","runtime","security","tools"],
+    "contracts_ir_modules": 14,
+    "verified": { "port_4101": true, "single_createServer": true, "pg_only_in_pool": true, "guard_14ah_thorough": true, "rls_via_set_config_app_tenant_id": true, "tls_channel_binding_configured": false }
+  },
+  "capabilities": {
+    "runtime_proven_memory": ["governed_ai_inference","deterministic_orchestration","application_execution","intent_routing","tools_registry","runs_events","approval","artifact","renderer","execution_proof","project_vertical","document_vertical"],
+    "contract_only": [
+      { "plane": "design", "runtime_consumer_served": false },
+      { "plane": "graph", "runtime_consumer_served": false },
+      { "plane": "voice", "runtime_consumer_served": false },
+      { "plane": "business_crm_erp", "runtime_consumer_served": false },
+      { "plane": "knowledge_rag", "runtime_consumer_served": false },
+      { "plane": "loop", "runtime_consumer_served": false, "note": "runGovernedDevelopmentLoop not routed; only stage-vocabulary getter used by HUD" }
+    ],
+    "not_in_scope": ["autonomous_agents","pc_control","self_evolution","runtime_skill(F54=D)"],
+    "correction": "contract-only count = 6 (STATE-01 prose said ~9)"
+  },
+  "postgresql": {
+    "datastore_port_single": true,
+    "memory_store": true,
+    "pg_datastore": true,
+    "pg_only_in_pool": true,
+    "migrations": ["0001","0002","0003","0004","0005","0006"],
+    "rls": "withTenant set_config('app.tenant_id', $1, true); repositories tenant-gated; Neon service-role caveat (defense-in-depth)",
+    "tls_channel_binding": "NOT configured in code; delegated to connection string -> UNKNOWN",
+    "database_url": "referenced in code (config.databaseUrl) but NOT provisioned at vNext root (ls .env* empty) -> DATABASE_NOT_CONFIGURED / probe BLOCKED",
+    "durable_proof": "proven historically (F04B/F12/F34 on real Neon); NOT re-executed for PROJECT/DOCUMENT (F42 BLOCKED)",
+    "classification": "CONTRACT-PROVEN + TESTED + PROVEN(historical) + BLOCKED(on-demand today)",
+    "key_finding": "PG is a missing infrastructure PROOF (environment gate), not the next mandatory engineering WORK"
+  },
+  "ui": {
+    "current": ["home.html (F38)","index.html HUD/Control (F36)","operator.html + project-operator.js (F43/F45)","design-system.css (F37)","state.js"],
+    "proven": "served vanilla read-model; Playwright e2e (4 files); F38 screenshot",
+    "product_ui": "NONE navigable (no business workflows behind it)",
+    "missing": ["CRM/ERP/planning workflows","document generation","approvals board","Gantt/Kanban"],
+    "architectural_decision_required": "committed vanilla vs Vite/React @4150 (ADR OPTION C never formally triggered)",
+    "note": "PROJECT operator UI exists and is served (STATE-01 under-mentioned)"
+  },
+  "skills_qoder": {
+    "qoder_rules": { "path": ".qoder/rules/kelyos-vnext-operating-rules.md", "status": "present + ACTIVE (durable deliverable)" },
+    "plugin_on_disk": { "path": "qoder-plugins/kelyos-vnext-engineering", "manifest": ".qoder-plugin/plugin.json present", "skills": 15 },
+    "registered_in_qoder": false,
+    "qodercli": "NOT FOUND / UNKNOWN",
+    "invocable_this_session": ["better-harness","canvas","create-plugin","create-skill","create-subagent","vercel-deploy"],
+    "principle": "present on disk != active in Qoder (STATE-01 stated SKILL=UNAVAILABLE -> CONFIRMED)"
+  },
+  "blockers": [
+    { "item": "PostgreSQL durable on-demand", "class": "ENVIRONMENT LIMITATION", "hard": false, "blocks_next_capability": false, "blocks_proof_class": true },
+    { "item": "resident model availability", "class": "ENVIRONMENT LIMITATION", "hard": false },
+    { "item": "React @4150 UI", "class": "ARCHITECTURAL DECISION", "hard": false },
+    { "item": "live skill registration", "class": "NOT ACTUALLY BLOCKING", "hard": false },
+    { "item": "no vNext git history", "class": "NOT ACTUALLY BLOCKING", "hard": false },
+    { "item": "Agent/Skill runtime absent", "class": "SCOPE CHOICE / MISSING CAPABILITY", "hard": false }
+  ],
+  "hard_blockers_count": 0,
+  "initial_current_remaining_matrix": [
+    { "domain": "governance", "vision": "none", "current": "Governor sole door L0-L4", "proof": "PROVEN", "remaining": "-" },
+    { "domain": "ir", "vision": "none", "current": "KelyosIr single root", "proof": "CONTRACT-PROVEN", "remaining": "wire more planes" },
+    { "domain": "project", "vision": "Projects module", "current": "served vertical (memory)", "proof": "RUNTIME-PROVEN(memory)", "remaining": "durable proof" },
+    { "domain": "document", "vision": "docs/e-facture", "current": "served vertical (memory)", "proof": "RUNTIME-PROVEN(memory)", "remaining": "generation (extract!=generate)" },
+    { "domain": "crm", "vision": "functional Neon", "current": "business.ts contract", "proof": "CONTRACT-ONLY", "remaining": "full runtime" },
+    { "domain": "erp", "vision": "functional", "current": "business.ts contract", "proof": "CONTRACT-ONLY", "remaining": "full runtime" },
+    { "domain": "production", "vision": "deploy", "current": "UNKNOWN/NOT FOUND", "proof": "UNKNOWN", "remaining": "-" },
+    { "domain": "voice", "vision": "multi-engine", "current": "voice.ts contract", "proof": "CONTRACT-ONLY", "remaining": "full runtime" },
+    { "domain": "rag", "vision": "pgvector", "current": "knowledge.ts contract", "proof": "CONTRACT-ONLY", "remaining": "full runtime" },
+    { "domain": "agents", "vision": "7 roles", "current": "none (Agent=comment)", "proof": "NOT IN SCOPE", "remaining": "Agent host" },
+    { "domain": "ui", "vision": "1070L cockpit", "current": "vanilla shells served", "proof": "RUNTIME-PROVEN(served)", "remaining": "cockpit + ADR decision" },
+    { "domain": "auth", "vision": "API token", "current": "tenant=request field", "proof": "NOT IN SCOPE", "remaining": "login+tenancy" },
+    { "domain": "multi_tenant", "vision": "single-user", "current": "RLS/tenant-gate code", "proof": "CONTRACT-PROVEN", "remaining": "real usage" },
+    { "domain": "postgresql", "vision": "Neon real", "current": "primitives; durable BLOCKED", "proof": "PROVEN(hist)/BLOCKED(now)", "remaining": "re-provision" },
+    { "domain": "skills", "vision": "n/a", "current": "15 on disk, not active", "proof": "CONTRACT-PROVEN(disk)", "remaining": "registration" },
+    { "domain": "deployment", "vision": "Vercel/Render", "current": "none", "proof": "NOT IN SCOPE", "remaining": "pipeline" },
+    { "domain": "security", "vision": "token auth", "current": "fail-closed/sanitize/XSS", "proof": "TESTED", "remaining": "TLS/transport" },
+    { "domain": "proof", "vision": "none", "current": "ExecutionProof single", "proof": "PROVEN", "remaining": "durable proof" }
+  ],
+  "center_of_gravity": {
+    "what_it_was": "local AI agency business cockpit PRODUCT (CRM/ERP/voice/RAG on Neon), functional",
+    "what_it_became": "from-scratch GOVERNED EXECUTION FOUNDATION (vNext), contract/proof discipline",
+    "what_it_is_now": "capability-GOVERNED runtime platform with a served horizontal corridor (AI/orchestration/application) + TWO memory-proven verticals; NOT an ERP, NOT a generic framework, NOT an agent runtime",
+    "what_it_could_become": "governed multi-vertical product OR durable production foundation - open human decision (correctly not decreed)"
+  },
+  "state01_recommendation_audit": {
+    "pg_durable_first": "PARTIALLY VALIDATED (useful proof-gate, not the scarce architectural work)",
+    "3rd_business_shaped_vertical": "VALIDATED (highest architectural value; tests unproven genericity; works on memory)",
+    "ui_decision": "VALIDATED / REQUIRES DECISION",
+    "agent_agentprofile": "VALIDATED (F54 real prerequisite)",
+    "product": "VALIDATED (LATER)",
+    "global": "PARTIALLY VALIDATED - correct PG-vs-vertical sequencing"
+  },
+  "reconciled_roadmap": [
+    { "stage": "PROVEN", "items": ["governance","single AI frontier","approval","tool plane","artifact","renderer","deriveExecutionProof single","deterministic orchestration","application exec","intent/tools/runs served","2 verticals (memory)"] },
+    { "stage": "CONTRACT-ONLY", "items": ["design","graph","voice","business","knowledge","loop"] },
+    { "stage": "BLOCKED(ENV)", "items": ["PostgreSQL durable on-demand","resident model availability"] },
+    { "stage": "ARCHITECTURAL DECISION", "items": ["React@4150 vs vanilla","Agent-before-Skill (F54 decides)"] },
+    { "stage": "READY / NEXT", "items": ["3rd data/business-shaped vertical (on memory)","PG re-provision (parallel)"] },
+    { "stage": "LATER/DEFERRED", "items": ["CRM/ERP/Voice/RAG/Figma runtime","document generation","navigable cockpit"] },
+    { "stage": "CONDITIONAL", "items": ["runtime Skill (only after Agent)","registry/marketplace"] }
+  ],
+  "final_architectural_question": {
+    "answer": "CONTINUE CURRENT TRAJECTORY WITH CORRECTIONS",
+    "rationale": "mono-authority pattern is genuinely generic (capability-free spine + guard); horizontal governed surface already served; two domain shapes share the door; no reset justified; risk remains product-drift"
+  },
+  "confidence": {
+    "overall": "HIGH",
+    "by_domain": {
+      "initial_vision": "HIGH",
+      "roadmap_history": "MEDIUM",
+      "foundation_history": "MEDIUM-HIGH",
+      "current_architecture": "HIGH",
+      "runtime": "HIGH",
+      "postgresql": "HIGH",
+      "ui": "HIGH",
+      "skills": "HIGH (active status honestly UNKNOWN)",
+      "capabilities": "HIGH",
+      "remaining_work": "MEDIUM"
+    }
+  },
+  "unknowns": [
+    "exact pass counts of the ~1291-test / 47-skip suite (grep counts + reports, not re-executed)",
+    "pre-F0 formal roadmap (no document)",
+    "effective Neon transport TLS/channel-binding (not configured in code)",
+    "live slash-registration of the 15-skill bundle (not registered)",
+    "line-level per-phase file deltas (no vNext git)",
+    "React@4150 UI decision (open)",
+    "deep contents of projet_kelyos.md (~13683 L)"
+  ],
+  "evidence_coverage": {
+    "code_direct_for_central_claims": "HIGH",
+    "per_phase_test_pass": "MEDIUM (report-derived)",
+    "verdict": "STATE-01 is a reliable architectural base; corrections are numeric/framing, not foundational"
+  },
+  "metrics": {
+    "state01_corrections_count": 5,
+    "state01_omissions_count": 6,
+    "contract_only_planes_corrected": 6,
+    "hard_blockers": 0,
+    "code_change": 0,
+    "deliverables": ["docs/architecture/STATE-02-REPORT.md", "docs/architecture/kelyos_vnext_state_02.json"]
+  },
+  "stop": true
+}

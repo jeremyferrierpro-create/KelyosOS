@@ -1,0 +1,127 @@
+{
+  "foundation": "64",
+  "title": "Evidence-Grounded Cognitive Planning",
+  "status": "COMPLETE",
+  "verdict_letter": "A",
+  "verdict": "EVIDENCE-GROUNDED COGNITIVE CYCLE PROVEN",
+  "stop": true,
+  "next_foundation_started": false,
+  "goal": "Prove by real execution that durable PostgreSQL/pgvector knowledge (F63R) reaches the real Cognitive Planner LLM prompt (F60/F61) as data with provenance, and that the resulting proposal traverses deterministic validation, the Governor, the Agent Runtime, and produces an ExecutionProof — with NO new authority and the LLM never an authority.",
+  "pipeline_proven": [
+    "KNOWLEDGE", "EMBEDDING", "PGVECTOR_RETRIEVAL", "COGNITIVE_CONTEXT_EVIDENCE",
+    "PROMPT_ASSEMBLY_DATA", "REAL_LLM", "PLAN_PROPOSAL", "DETERMINISTIC_VALIDATION",
+    "GOVERNOR", "AGENT_RUNTIME", "EXECUTION_PROOF"
+  ],
+  "database": {
+    "database_url": "PRESENT",
+    "value_displayed": false,
+    "host_masked": true,
+    "database_masked": true,
+    "user_masked": true,
+    "engine": "PostgreSQL (Neon) + pgvector",
+    "vector_dimensions": 768,
+    "index": "HNSW vector_cosine_ops",
+    "rls": "tenant_isolation policy on all knowledge tables",
+    "embedding_model": "nomic-embed-text",
+    "migrations_applied": "0001-0008 (unchanged; F64 adds no migration)"
+  },
+  "real_llm": {
+    "provider": "ollama",
+    "model": "qwen3:1.7b",
+    "available_this_run": true,
+    "proof": "spy provider recorded the outbound prompt AND delegated to the real OllamaProvider; recorded prompt contained KNOWLEDGE EVIDENCE + the retrieved chunk text; gateway.calls >= 1; cognitive-plan returned 200"
+  },
+  "changes": {
+    "source_files": [
+      "services/api/src/cognitive-context.ts",
+      "services/api/src/cognitive-planner.ts",
+      "services/api/src/server.ts"
+    ],
+    "test_files": [
+      "tests/integration/foundation-64-evidence-grounded-planning.test.mjs",
+      "tests/database/foundation-64-evidence-grounded-planning.test.mjs"
+    ],
+    "contract_changes": 0,
+    "new_migrations": 0,
+    "new_authorities": 0,
+    "new_execution_doors": 0,
+    "reused_authorities": [
+      "DataStorePort", "PgDataStore", "ToolPlaneOperator.discover", "AIGateway",
+      "ResourceGovernor.decide", "runAgent", "runOrchestration", "validatePlanProposal",
+      "proposalToPlan", "createRetrievalEngine", "PgKnowledgeStore", "hashContent"
+    ],
+    "backward_compatibility": "empty evidence => planner prompt byte-identical to F60/F61; no knowledgeQuery => seam stays NOT_AVAILABLE; hashed CognitiveContext keeps retrievedSources stripped (byte-stable)"
+  },
+  "final_classification": {
+    "knowledge_retrieval": "DURABLE-PROVEN",
+    "pgvector": "DURABLE-PROVEN",
+    "evidence_provenance": "RUNTIME-PROVEN + DURABLE-PROVEN",
+    "cognitive_context": "RUNTIME-PROVEN (seam) + IMPLEMENTED",
+    "knowledge_to_llm_context": "RUNTIME-PROVEN + DURABLE-PROVEN",
+    "prompt_assembly": "RUNTIME-PROVEN",
+    "prompt_injection_defense": "RUNTIME-PROVEN",
+    "real_llm": "RUNTIME-PROVEN",
+    "plan_proposal": "RUNTIME-PROVEN",
+    "plan_validation": "RUNTIME-PROVEN",
+    "governor": "RUNTIME-PROVEN",
+    "agent_runtime": "RUNTIME-PROVEN",
+    "execution_proof": "RUNTIME-PROVEN",
+    "tenant_isolation": "RUNTIME-PROVEN + DURABLE-PROVEN",
+    "durability": "DURABLE-PROVEN (knowledge -> plan)",
+    "restart_proof": "DURABLE-PROVEN (knowledge) / RUNTIME-PROVEN (LLM stage)",
+    "end_to_end": "PROVEN",
+    "contradiction_auto_resolution": "NOT IN SCOPE",
+    "object_storage_binary": "NOT IN SCOPE"
+  },
+  "test_results": {
+    "tsc_b": { "errors": 0, "status": "PASS" },
+    "unit": { "pass": 1106, "fail": 0, "skip": 3, "status": "PASS", "baseline_preserved": true },
+    "architecture_invariants": { "pass": 37, "fail": 0, "note": "includes F60/F64 planner boundary 14ak", "status": "PASS" },
+    "f61_real_llm_plus_f62": { "pass": 72, "fail": 0, "skip": 0, "status": "PASS" },
+    "f63_integration_plus_database_glob": { "pass": 133, "fail": 0, "skip": 0, "backend": "live Neon + pgvector + nomic-embed-text", "status": "PASS" },
+    "f64_integration": { "pass": 29, "fail": 0, "skip": 0, "real_llm_section": "PASS (qwen3:1.7b)", "status": "PASS" },
+    "f64_durable_database": { "pass": 5, "fail": 0, "skip": 0, "backend": "live Neon + pgvector", "status": "PASS" },
+    "f64_architecture_guards": { "pass": 8, "fail": 0, "status": "PASS" }
+  },
+  "failure_modes": {
+    "llm_unavailable": "FAIL-CLOSED (LLM_UNAVAILABLE, HTTP 503)",
+    "llm_malformed_json": "FAIL-CLOSED (LLM_INVALID_OUTPUT)",
+    "llm_empty_output": "FAIL-CLOSED (LLM_INVALID_OUTPUT)",
+    "invalid_plan_proposal_unknown_tool": "FAIL-CLOSED (LLM_SCHEMA_REJECTED)",
+    "empty_retrieval": "FAIL-CLOSED (no evidence injected, never fabricates a fact)",
+    "cross_tenant_retrieval": "FAIL-CLOSED (empty; RLS + FK)",
+    "unauthenticated": "FAIL-CLOSED (AUTH_REQUIRED 401)",
+    "postgres_unavailable": "GATED-BLOCKED (durable suite honestly skipped, never a fake PASS)",
+    "embedding_unavailable": "GATED-BLOCKED for vector (honest lexical fallback, marked non-semantic)"
+  },
+  "prompt_injection": {
+    "principle": "retrieved knowledge != authority; defense is architectural (validatePlanProposal + Governor), not prompt wording",
+    "proven": [
+      "malicious document appears ONLY inside BEGIN/END EVIDENCE data delimiters",
+      "available-tools set is derived from operator.discover ∩ profile, never from knowledge",
+      "a proposal obeying the injection (unknown tool) is rejected fail-closed",
+      "LLM/knowledge text claiming 'approved/authorized' has no effect on the Governor decision"
+    ]
+  },
+  "environmental_limitations": [
+    "single local Ollama: LLM tests are sequential and honestly SKIPPED when the model is unreachable; never dressed as PASS",
+    "restart-proof of the FULL cognitive cycle rests on knowledge durability (DURABLE-PROVEN); the LLM inference stage stays RUNTIME-PROVEN (a model is not persisted)"
+  ],
+  "secret_scan": {
+    "status": "CLEAN",
+    "database_url_in_deliverables": "never (only PRESENT/ABSENT)",
+    "host_user_database_masked": true,
+    "gitignore_protects_env": true,
+    "git_repo_at_root": false,
+    "secrets_persisted_by_system": 0
+  },
+  "governance": {
+    "new_authorities": 0,
+    "new_execution_doors": 0,
+    "llm_is_authority": false,
+    "governor_remains_authority": true,
+    "db_migrate_stays_migration_authority": true,
+    "stop": true,
+    "next_phase_begin": "requires explicit human validation; FOUNDATION-65 NOT started"
+  }
+}

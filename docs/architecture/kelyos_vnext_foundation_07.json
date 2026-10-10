@@ -1,0 +1,189 @@
+{
+  "phase": "FOUNDATION-07",
+  "titre": "AI DEMAND & RESOURCE GOVERNOR",
+  "date": "2026-10-02",
+  "langue": "fr",
+  "statut": "COMPLETE",
+  "perimetre": "couche déterministe de gouvernance de la demande IA, posée sur le plan Governor/Gateway/Registry F01→F06, sans système parallèle ; aucune inférence de modèle exécutée",
+  "principes": [
+    "NO-LLM-FIRST",
+    "ZERO-MODEL-AT-BOOT",
+    "DETERMINISTIC-FIRST",
+    "Governor = autorité unique des ressources IA",
+    "Model Gateway = unique voie d'accès modèle",
+    "fail-closed"
+  ],
+  "verdict": {
+    "build": { "commande": "tsc -b", "exit": 0, "erreurs": 0 },
+    "tests": {
+      "commande": "npm test",
+      "total": 215,
+      "suites": 37,
+      "pass": 202,
+      "fail": 0,
+      "skipped": 13
+    },
+    "delta_vs_f06": {
+      "baseline_f06": { "total": 179, "suites": 30, "pass": 166, "fail": 0, "skipped": 13 },
+      "delta": { "tests": 36, "suites": 7, "pass": 36, "fail": 0 },
+      "decomposition": "unité F07 (28) + E2E F07 (6) + gardes architecture (2)"
+    },
+    "probe_db": { "statut": "BLOCKED", "raison": "DATABASE_NOT_CONFIGURED (aucun DATABASE_URL)" },
+    "test_database": { "total": 52, "pass": 39, "fail": 0, "skipped": 13, "note": "DATABASE-REAL-01..13 SKIPPED" }
+  },
+  "gates": [
+    { "id": "G-F07-01", "nom": "NO-LLM-FIRST", "verdict": "PASS", "preuve": "aiGateway NOT_CALLED partout ; gatewayCalls 0" },
+    { "id": "G-F07-02", "nom": "ZERO-MODEL-AT-BOOT", "verdict": "PASS", "preuve": "boot.modelsLoaded=[], zeroModelAtBoot=true, gatewayCallsAtBoot=0 ; témoin externe Ollama = UNKNOWN si hors ligne" },
+    { "id": "G-F07-03", "nom": "SINGLE-GATEWAY", "verdict": "PASS", "preuve": "garde 14n : seul gateway.ts emploie fetch" },
+    { "id": "G-F07-04", "nom": "SINGLE-SLOT", "verdict": "PASS", "preuve": "maxConcurrency=1 ; DEFER si busy ; libération sur erreur" },
+    { "id": "G-F07-05", "nom": "FAIL-CLOSED", "verdict": "PASS", "preuve": "déni sans exécution ; F07-06..09" },
+    { "id": "G-F07-06", "nom": "TENANT-BOUND", "verdict": "PASS", "preuve": "TENANT_DENY inter-tenant ; 401 sans tenant, 0 run" },
+    { "id": "G-F07-07", "nom": "RUN-BOUND", "verdict": "PASS", "preuve": "run/trace liés ; événements run-scopés" },
+    { "id": "G-F07-08", "nom": "TRACE-BOUND", "verdict": "PASS", "preuve": "TRACE_MISSING fail-closed" },
+    { "id": "G-F07-09", "nom": "EXTERNAL-OPT-IN", "verdict": "PASS", "preuve": "EXTERNAL_OPTIN_REQUIRED / PRIVACY_GATE_DENY" },
+    { "id": "G-F07-10", "nom": "NO-ARIA-COPY", "verdict": "PASS", "preuve": "aucune copie ARIA ; construction déterministe neuve" },
+    { "id": "G-F07-11", "nom": "NO-PARALLEL-SYSTEM", "verdict": "PASS", "preuve": "réutilise RunRegistry/EventStore/DataStorePort/ResourceGovernor/ExecutionProof/reserveIdempotency" },
+    { "id": "G-F07-12", "nom": "REGRESSION-F01-F06", "verdict": "PASS", "preuve": "suites F01→F06 vertes ; F07 additif" }
+  ],
+  "contrats": {
+    "demand_levels": ["L0_DIRECT", "L1_DETERMINISTIC_TOOL", "L2_LOCAL_AI", "L3_EXTERNAL_AI", "L4_DENIED"],
+    "sensitivities": ["NONE", "LOW", "HIGH"],
+    "latency_classes": ["interactive", "standard", "batch"],
+    "interfaces": ["AiDemand", "AiDemandDecision"],
+    "validateurs": ["validateAiDemand", "validateAiDemandContext", "newDemandId"],
+    "reutilisation": ["TaskClass", "DataClass"]
+  },
+  "classifier": {
+    "fichier": "packages/governor/src/classifier.ts",
+    "direct_capabilities": ["clock", "time", "date", "system.health", "health", "status", "run.get", "run.list", "tool.list"],
+    "deterministic_tool_capabilities": ["math", "calculate", "convert", "evaluate", "echo", "identity"],
+    "ai_capabilities": ["summarize", "analyze", "synthetize", "explain", "generate", "write", "chat", "code", "embed", "vision"],
+    "raisons_deni": ["TENANT_MISSING", "RUN_MISSING", "TRACE_MISSING", "INVALID_DEMAND", "UNKNOWN_CAPABILITY_DENY", "POLICY_DENIED_LOCAL", "EXTERNAL_OPTIN_REQUIRED", "PRIVACY_GATE_DENY"]
+  },
+  "model_registry": {
+    "fichier": "packages/governor/src/registry.ts",
+    "certifies": ["lfm2.5-2.6b-q4_k_m", "nomic-embed-text", "moondream:1.8b"],
+    "candidats": ["llama3.1:8b"],
+    "regles": [
+      "CANDIDATE jamais promu CERTIFIED implicitement (certifyModel -> MODEL_CERTIFICATION_REFUSED)",
+      "llama3.1:8b reste EXTERNAL_ONLY/localAllowed=false pour la porte runtime F01",
+      "disponibilité VRAM = UNKNOWN partout",
+      "measuredVramMiB() retourne toujours {value:null, source:UNKNOWN}",
+      "estimateVramMiB() = planification, jamais une mesure"
+    ]
+  },
+  "governor": {
+    "fichier": "packages/governor/src/governor.ts",
+    "statut": "réutilisé inchangé depuis F01",
+    "max_local_ai_concurrency": 1,
+    "max_loaded_models": 1,
+    "verdicts": ["ALLOW", "FALLBACK_EXTERNAL", "DEFER", "DENY"]
+  },
+  "reservation": {
+    "fichier": "packages/governor/src/reservation.ts",
+    "classe": "ModelReservationLedger",
+    "chaine": ["REQUEST", "VALIDATE", "RESERVE", "LOAD", "EXECUTE", "RELEASE"],
+    "single_slot": true,
+    "garanties": ["DEFERRED si port occupé (swap exclusif)", "libération try/finally sur succès ET erreur", "exécution tenant-gated (TENANT_DENY)", "idempotence par clé (byKey)", "identifiant déterministe resv_sha256"]
+  },
+  "lifecycle": {
+    "fichier": "packages/governor/src/lifecycle.ts",
+    "etats": ["UNLOADED", "LOADING", "READY", "BUSY", "RELEASING", "FAILED"],
+    "erreurs": ["ILLEGAL_LIFECYCLE_TRANSITION"],
+    "exemple_refuse": "UNLOADED -> BUSY refusé"
+  },
+  "gateway": {
+    "fichier": "packages/governor/src/gateway.ts",
+    "role": "unique frontier réseau, seul détenteur de l'endpoint",
+    "ollama_auto_start": false,
+    "modele_au_boot": 0
+  },
+  "ai_engine": {
+    "fichier": "services/api/src/ai-engine.ts",
+    "fonction": "evaluateAiDemand",
+    "autorites_reutilisees": ["RunRegistry", "EventStore", "DataStorePort", "ResourceGovernor", "ModelReservationLedger"],
+    "idempotence": { "scope": "ai_demand", "run_id": "run_sha256(tenant|scope|key)" },
+    "execution": "reserve puis release pour prouver le port ; jamais d'inférence",
+    "aiGateway": "NOT_CALLED"
+  },
+  "api": {
+    "fichier": "services/api/src/server.ts",
+    "routes": [
+      { "method": "POST", "path": "/api/ai/demand", "role": "évaluation d'une demande IA (déterministe, aucune inférence)" },
+      { "method": "GET", "path": "/api/ai/state", "role": "état governor + réservation + gatewayCalls" }
+    ],
+    "reutilise_autoites_existantes": true
+  },
+  "events": {
+    "fichier": "packages/data/src/events.ts",
+    "types_ajoutes": [
+      "ai.demand.created",
+      "ai.demand.decided",
+      "ai.demand.denied",
+      "ai.demand.deferred",
+      "ai.resource.reserved",
+      "ai.model.loading",
+      "ai.model.ready",
+      "ai.model.busy",
+      "ai.model.released"
+    ]
+  },
+  "migration": {
+    "fichier": "database/migrations/0004_ai_demand_events.sql",
+    "type": "additive",
+    "effet": "élargit run_events_type_check de 13 à 22 types (13 + 9 ai.*) ; aucune suppression de ligne",
+    "chaine_migrations": ["0001_foundation", "0002_runtime_persistence", "0003_application_idempotency", "0004_ai_demand_events"],
+    "application_reelle": "BLOCKED (aucun DATABASE_URL)"
+  },
+  "execution_proof": {
+    "contrat": "ExecutionProof (type unique réutilisé)",
+    "source": "assemblé strictement depuis getRun + listEvents persistés",
+    "fail_closed": "null si relecture impossible"
+  },
+  "security": {
+    "fail_closed": true,
+    "tenant_bound": true,
+    "run_bound": true,
+    "trace_bound": true,
+    "external_opt_in": true,
+    "secrets_jamais_affiches": ["DATABASE_URL", "password", "api_keys", "tokens"]
+  },
+  "architecture_guards": [
+    { "id": "14m", "couvre": "F07-19/F07-21", "regle": "classifier/lifecycle/reservation/registry/governor/ai-engine : aucun ollama/11434/endpoint/fetch/AIGateway ; ai-engine fige aiGateway=NOT_CALLED" },
+    { "id": "14n", "couvre": "F07-19", "regle": "seul gateway.ts emploie fetch( vers le réseau à travers toutes les racines" }
+  ],
+  "fichiers_creés": [
+    "packages/governor/src/classifier.ts",
+    "packages/governor/src/lifecycle.ts",
+    "packages/governor/src/reservation.ts",
+    "services/api/src/ai-engine.ts",
+    "database/migrations/0004_ai_demand_events.sql",
+    "tests/unit/foundation-07.test.mjs",
+    "tests/e2e/foundation-07.test.mjs"
+  ],
+  "fichiers_modifiés": [
+    "packages/contracts/src/index.ts",
+    "packages/governor/src/registry.ts",
+    "packages/governor/src/index.ts",
+    "packages/data/src/events.ts",
+    "services/api/src/server.ts",
+    "tests/database/contract.test.mjs",
+    "tests/unit/architecture.test.mjs"
+  ],
+  "tests_couverts": ["F07-01", "F07-01b", "F07-02", "F07-03", "F07-04", "F07-05", "F07-06", "F07-07", "F07-08", "F07-09", "F07-10", "F07-11", "F07-12", "F07-13", "F07-14", "F07-15", "F07-16", "F07-17", "F07-18", "F07-19", "F07-20", "F07-21", "F07-22", "F07-23", "F07-24", "F07-25", "F07-26", "F07-27", "F07-28"],
+  "postgresql": {
+    "statut": "BLOCKED",
+    "raison": "aucun DATABASE_URL dans cet environnement ; aucun serveur installé ni simulé"
+  },
+  "ollama": { "statut": "NON DÉMARRÉ", "modeles_au_boot": 0, "témoinexterne": "UNKNOWN (hors ligne)" },
+  "hardware": { "vram_mesuree": "UNKNOWN", "note": "aucune mesure réelle exécutée ; estimation != certification" },
+  "legacy": { "OS2/OS2": "INTACT", "aria_copy": false },
+  "inconnus": [
+    "VRAM mesurée",
+    "charge modèle runtime / Ollama",
+    "inférence locale/externe réelle (NON exécutée par ce plan)"
+  ],
+  "hors_scope": ["Voice", "Vision", "RAG", "CRM", "ERP", "Production", "UI", "agents autonomes", "multi-agent", "planneur LLM", "mémoire vectorielle", "UI chat", "WebGPU", "STT", "TTS"],
+  "prochaine_phase": "FOUNDATION-08 (NON commencée)",
+  "stop": true
+}

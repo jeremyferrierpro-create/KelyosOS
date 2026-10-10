@@ -1,0 +1,173 @@
+{
+  "phase": "STATE-11",
+  "title": "ERP COMMERCIAL CORE / DEVIS -> PROJET -> FACTURATION",
+  "role": "Lead Architect + Full-Stack Engineer + Verification Engineer",
+  "status": "COMPLETE",
+  "verdict": "A",
+  "statusNote": "First real commercial cycle CLIENT -> DEVIS(quote) -> ACCEPTED -> PROJECT -> FACTURE(invoice) built by REUSING the already-proven CRM (STATE-07), PROJECT (F41), DataStorePort, ApprovalStore, RunRegistry, ToolPlaneOperator, ExecutionProof and docGuard edge identity — NOT a new ERP/authority/store. A QUOTE is a governed run-record (recordType 'quote') with INTEGER MINOR-UNIT money and a backend-enforced status machine; SENT->ACCEPTED is an approval-gated governed tool yielding a real ExecutionProof. An INVOICE derives only from an ACCEPTED + project-associated quote and stays ISSUED (never PAID). Demonstrated over real HTTP and in a real browser from the single canonical cockpit.",
+  "erpCommercialCoreStatus": "IMPLEMENTED / RUNTIME-PROVEN",
+  "erpClaimBoundary": "ERP_COMMERCIAL_CORE = IMPLEMENTED/RUNTIME-PROVEN; explicitly NOT 'ERP = COMPLETE', NOT invoicing-fiscal/legal, NOT PAYMENT_READY, NOT ACCOUNTING_READY, NOT LEGALLY_COMPLIANT, NOT PRODUCTION_READY",
+  "guidingRule": "REUSE AVANT D'ABSTRAIRE (inspect a close-enough contract; create a new one only when truly necessary)",
+  "forbiddenConstructsNotCreated": ["UniversalERPManager", "ERPAuthority", "BillingAuthority", "QuoteAuthority", "InvoiceAuthority", "ClientStore", "ClientEntityV2", "CRMClient", "ERPClient", "new approval system", "new persistence layer"],
+  "inspectionDecision": {
+    "f25BusinessEnvelope": "packages/contracts/src/business.ts ships a QUOTE|ORDER|INVOICE contract envelope but EXPLICITLY FORBIDS pricing/money ('AUCUN pricing engine') and implements NO state transition, with zero runtime consumers.",
+    "conclusion": "Inspected and consciously NOT reused for runtime (insufficient for STATE-11 §6 money + §7 status machine). The F25 business plane stays pure and UNWIRED (guards 14ab + F25-38 remain green).",
+    "runtimeRecordsLiveIn": "services/api/src/commercial-vertical.ts only (governed run-records), never in the contracts package"
+  },
+  "quote": {
+    "model": "governed run-record: content-addressed quoteId = quote_<hash24>, durable record in RunRow.result discriminated by recordType 'quote'",
+    "shape": ["id", "tenantId", "clientId", "projectId?", "status", "createdAt", "updatedAt", "validUntil?", "title", "currency", "lines[]", "totalMinor"],
+    "lineShape": ["description", "quantity", "unitPriceMinor", "lineTotalMinor"],
+    "statuses": ["DRAFT", "SENT", "ACCEPTED", "REJECTED", "EXPIRED"],
+    "transitions": "DRAFT->SENT; SENT->ACCEPTED|REJECTED|EXPIRED; deterministic backend-enforced (isLegalQuoteTransition); forbidden -> ILLEGAL_TRANSITION",
+    "editRule": "editable ONLY as DRAFT (backend-enforced); a SENT/ACCEPTED quote PATCH -> 409 QUOTE_NOT_EDITABLE",
+    "money": "INTEGER MINOR UNITS; lineTotal = quantity x unitPriceMinor; total = sum; Number.isSafeInteger fail-closed (QUOTE_AMOUNT_OVERFLOW); NO float, NO LLM",
+    "consequentialTransition": "SENT->ACCEPTED = approval-gated deterministic governed tool crm.accept_quote (requiresApproval:true, capability crm.manage) executed via ToolPlaneOperator.execute with idempotency; handler recomputes money (QUOTE_AMOUNT_MISMATCH guard); yields a real ExecutionProof via deriveExecutionProof; DENIED -> runs.fail -> REJECTED"
+  },
+  "invoice": {
+    "derivation": "ONLY from an ACCEPTED quote that is project-associated (else QUOTE_NOT_ACCEPTED / PROJECT_REQUIRED)",
+    "id": "invoiceId = inv_<hash24>; idempotent (an existing invoice for the quote is returned)",
+    "status": "ISSUED (never PAID)",
+    "numbering": "internal, explicitly NON-FISCAL reference FAC-<hash12>; label 'internal reference - not a legal or fiscal number'; no durable legal sequence claimed",
+    "conserves": "the quote minor-unit total + lines",
+    "ui": "read-only (LIST/VIEW); no PAY/REFUND/RECONCILE/EXPORT"
+  },
+  "clientRelation": {
+    "clientIs": "the STATE-10 CRM record at stage CLIENT (stable id = content-addressed leadId); no new client entity/store",
+    "validation": "fail-closed BEFORE governance via tenant-bound non-throwing DataStorePort.findRun shape-read (crm-lead at stage CLIENT), else CLIENT_NOT_FOUND",
+    "associationField": "quote.clientId"
+  },
+  "projectRelation": {
+    "projectIs": "the existing STATE-10 governed PROJECT (unchanged lifecycle)",
+    "associationField": "quote.projectId (set only via associateQuoteProject on an ACCEPTED quote)",
+    "validation": "tenant-bound shape-read (projectId present + projectIr.irType === 'PROJECT'), else PROJECT_NOT_FOUND; then CROSS-CLIENT COHERENCE: project.clientId must equal quote.clientId, else PROJECT_CLIENT_MISMATCH",
+    "noAutoCreate": "no automatic project-from-quote creation was invented; the honest capability is associating an existing, safe project"
+  },
+  "routesAdded": {
+    "count": 11,
+    "new": [
+      "POST /api/quotes (create DRAFT)",
+      "GET /api/quotes (tenant list)",
+      "GET /api/quotes/:id (projection + real proof)",
+      "PATCH /api/quotes/:id (edit DRAFT only)",
+      "POST /api/quotes/:id/send (DRAFT->SENT, opens acceptance approval)",
+      "POST /api/quotes/:id/decide (SENT->ACCEPTED|REJECTED governed commitment)",
+      "POST /api/quotes/:id/expire (SENT->EXPIRED)",
+      "POST /api/quotes/:id/associate-project (ACCEPTED quote -> same-client PROJECT)",
+      "POST /api/invoices (derive from ACCEPTED + associated quote)",
+      "GET /api/invoices (tenant list)",
+      "GET /api/invoices/:id"
+    ],
+    "guarding": "all docGuard-guarded, reusing the existing crm:write / crm:read scopes; declared-tenant fallback ONLY when the edge is OFF; mutations require an actor"
+  },
+  "routesChanged": {
+    "count": 1,
+    "changed": ["GET /api/crm/clients — each client is now also joined with its real quotes[] and invoices[]"]
+  },
+  "contractsAdded": 0,
+  "eventTypesAdded": 0,
+  "eventTypesNote": "standard run/tool/approval lifecycle vocabulary reused; no QUOTE_CREATED / INVOICE_ISSUED style type introduced",
+  "authoritiesAdded": 0,
+  "authorityNote": "reuses RunRegistry / DataStorePort / ApprovalStore / ToolPlaneOperator / ExecutionProof / docGuard; the acceptance tool reaches the tool plane ONLY via operator.execute; no second store/registry/gate/hash/scope",
+  "guardsAdded": 0,
+  "guardsReused": ["14af (single PROJECT consumer untouched — commercial-vertical.ts declares no PROJECT authority symbol)", "14ab + F25-38 (F25 business plane stays unwired; no forbidden business token introduced into the runtime)"],
+  "datastoreChanges": 0,
+  "datastoreNote": "DataStorePort stays the only persistence abstraction (getRun / listRuns / findRun, all tenant-gated; RunRow.result unknown). No QuoteStore/InvoiceStore/ERPStore",
+  "authorization": "Preserved and REUSED. No new scope/authority: quotes/invoices use crm:write (mutations) / crm:read (reads) via the same edge docGuard; the acceptance governed tool declares capability crm.manage. Frontend owns NO authority — every quote/invoice/proof is read back from a real HTTP response.",
+  "tenantIsolation": {
+    "policy": "Associations (client + project) are validated with the tenant-bound, non-throwing findRun; a foreign id is simply not found (CLIENT_NOT_FOUND / PROJECT_NOT_FOUND). Cross-client association is refused (PROJECT_CLIENT_MISMATCH). Behind the edge identity the tenant is bound from the token, never the body.",
+    "tested": ["Q5 tenant B cannot read/edit/associate tenant A's quote", "Q5 B cannot use A's client (CLIENT_NOT_FOUND)", "Q6 accepted quote -> another client's project refused (PROJECT_CLIENT_MISMATCH)", "S3 authenticated tenant A declaring tenant B -> 403 TENANT_MISMATCH", "S4 authenticated write binds tenant from the token"]
+  },
+  "executionProof": {
+    "newProofTypes": 0,
+    "note": "The SENT->ACCEPTED commitment produces a REAL ExecutionProof via the existing deriveExecutionProof (mirrors the CRM conversion); proof.finalized asserted true in Q1 + BD11. No proof type invented."
+  },
+  "security": {
+    "unauthenticated": "401 (AUTH_REQUIRED / AUTH_INVALID)",
+    "wrongScope": "403 SCOPE_DENIED (read-only token cannot write; may read the list)",
+    "tenantSpoofing": "403 TENANT_MISMATCH",
+    "tested": "S1-S4 in tests/integration/state11-erp-commercial.test.mjs (real edge identity, HMAC-signed token, scrypt credential)"
+  },
+  "moneyModel": "INTEGER MINOR UNITS; deterministic quantity x unitPrice; safe-integer overflow detection; no float, no LLM",
+  "paymentStatus": "NOT_IMPLEMENTED — invoice is ISSUED only; no PAID, no banking/Stripe/transfer/card/reconciliation",
+  "interface": {
+    "noNewHtmlPage": true,
+    "singleCanonicalSurface": "GET / -> cockpit.html (STATE-09/10)",
+    "model": "ONE APP / ONE SHELL / MULTIPLE BUSINESS VIEWS (panels, no new HTML file)",
+    "addedViews": ["Quotes (Devis) view — create (client <select> = stable client id, minor-unit line builder) / list / view / edit-draft / send / accept-reject / associate-project", "Invoices (Factures) view — list / view (read-only)"],
+    "extendedPanels": ["Client card now shows its real quotes + invoices (backend join)", "Dashboard ERP panel gained real commercial counters (draft/sent/accepted quotes, quotes total, invoices issued)"],
+    "erpCapabilityRow": "UNCHANGED (NOT_IMPLEMENTED) and pinned by 3 tests; a proven commercial cycle is a DATA read model, not a capability-state flip",
+    "viewModelAdditions": ["QUOTE_STATUSES / QUOTE_STATUS_LABEL / INVOICE_STATUS_LABEL", "legalQuoteActionsFor", "formatMinorAmount (integer division only, no float)", "buildQuotesListViewModel / buildQuoteViewModel", "buildInvoicesListViewModel / buildInvoiceViewModel", "buildProjectOptionsForQuote", "buildClientsViewModel (+quoteCount/quotes/invoiceCount/invoices)", "buildErpDashboardViewModel (+draftQuotes/sentQuotes/acceptedQuotes/quotes/invoices)"],
+    "publicDirFiles": ["cockpit.html", "cockpit.css", "cockpit.js", "cockpit-view-model.js", "design-system.css"],
+    "xssSafe": "All dynamic text via textContent; all links via setAttribute; bearer kept in memory only"
+  },
+  "tests": {
+    "addedCount": 18,
+    "unit": { "file": "tests/unit/state11-commercial-money.test.mjs", "count": 6, "covers": ["M1 single-line total", "M2 multi-line sum", "M3 zero-price legality", "M4 float-trap exactness in minor units", "M5 large-but-safe multiplication", "M6 overflow detectable via Number.isSafeInteger"] },
+    "integration": { "file": "tests/integration/state11-erp-commercial.test.mjs", "count": 10, "covers": ["Q1 full cycle client->quote->send->accept->project->invoice asserted from every side incl. ExecutionProof + client-view join", "Q2 money fail-closed (bad quantity/overflow/currency/empty -> 400)", "Q3 status machine (accept-before-send, double-send, non-draft edit refused)", "Q4 invoice preconditions + idempotence", "Q5 tenant isolation", "Q6 cross-client coherence", "S1 401", "S2 403 SCOPE_DENIED + read OK", "S3 403 TENANT_MISMATCH", "S4 token-bound tenant"] },
+    "browser": { "file": "tests/e2e/state11-erp-commercial-browser.test.mjs", "count": 2, "engine": "Playwright on system Edge headless (channel msedge; real server on deterministic memory backend; NO page.route, NO mock)", "covers": ["BD11 full journey from the single cockpit UI: sign in -> create client + approved project over real HTTP -> Quotes view -> create DRAFT with 2 lines -> send -> approve (acceptance approval) -> associate project -> issue invoice -> invoice listed/read -> client card shows quote+invoice -> dashboard real counts -> erp capability NOT flipped; errors == []", "BD11b in-browser fail-closed: a directly PATCH-ed accepted quote is refused 409 QUOTE_NOT_EDITABLE"] }
+  },
+  "httpDemonstration": "state11-erp-commercial.test.mjs Q1-Q6 (real HTTP, memory runtime) + S1-S4 (behind the real edge identity): 10/10 green.",
+  "browserDemonstration": "state11-erp-commercial-browser.test.mjs: the full DEVIS->PROJET->FACTURE journey driven from the single canonical cockpit, real ExecutionProof read back, tenant/client/project/invoice coherence, plus the fail-closed path; 2/2 green, page errors == [].",
+  "regression": {
+    "tscExit": 0,
+    "fullSuite": { "tests": 1390, "pass": 1338, "fail": 0, "skipped": 52, "suites": 574, "concurrency": 1 },
+    "baseline": { "source": "STATE-10 end", "tests": 1372, "pass": 1320, "fail": 0, "skipped": 52 },
+    "netTests": 18,
+    "existingTestsWeakened": false,
+    "postgreSQLSuites": "remain skipped (52)"
+  },
+  "postgresql": "ENVIRONMENT-BLOCKED; memory runtime; COMMERCIAL_DATA_DURABILITY = NOT_PROVEN (did not block STATE-11 per §15).",
+  "commercialDataDurability": "NOT_PROVEN",
+  "netProgress": "KelyOS now executes its first real commercial cycle CLIENT->DEVIS->ACCEPTED->PROJET->FACTURE from one interface, on existing authorities, deterministic in money, approval-governed on the consequential transition, tenant-isolated, and demonstrated in a real browser.",
+  "knownLimitations": [
+    "Memory-only durability (PostgreSQL blocked) — COMMERCIAL_DATA_DURABILITY = NOT_PROVEN",
+    "Invoice is a first internal commercial core: ISSUED only, non-fiscal internal reference, no legal/fiscal numbering",
+    "No payment system (no PAID, no banking/transfer/reconciliation)",
+    "No accounting/ledger/VAT/discounts",
+    "One currency per quote; quote editable only as DRAFT; project association is associate-existing-only (no auto-create)",
+    "The erp HUD capability row intentionally stays NOT_IMPLEMENTED"
+  ],
+  "nextRecommendation": "STOP. Choose the next domain only after observing what was actually built. Minimal candidate: persist the same commercial run-records onto PostgreSQL once the environment is unblocked (turning COMMERCIAL_DATA_DURABILITY from NOT_PROVEN into proven). Do NOT pre-plan accounting/payment/second vertical.",
+  "stop": true,
+  "deferred": ["ACCOUNTING", "PAYMENT", "PURCHASING", "STOCK", "SUPPLIERS", "PAYROLL", "HR", "PRODUCTION", "SECOND_BUSINESS_CAPABILITY", "VOICE", "AGENTS", "RAG", "LEGAL_FISCAL_NUMBERING", "POSTGRES-PROVISIONING"],
+  "guardrails": {
+    "didNotRebuildCrm": true,
+    "didNotRebuildProject": true,
+    "noUniversalErpManager": true,
+    "noNewAuthority": true,
+    "noNewStore": true,
+    "noNewContract": true,
+    "noNewEventType": true,
+    "noNewGuard": true,
+    "noNewScope": true,
+    "noNewHtmlPage": true,
+    "noMockData": true,
+    "moneyNeverComputedByLlm": true,
+    "moneyNoFloat": true,
+    "approvalPreserved": true,
+    "noNewProofType": true,
+    "backendSoleAuthority": true,
+    "noFakePaidStatus": true,
+    "noLegalComplianceClaim": true,
+    "erpNotClaimedComplete": true,
+    "f25BusinessPlaneStaysUnwired": true
+  },
+  "filesTouched": [
+    "services/api/src/commercial-vertical.ts (new: quote + invoice run-record vertical; integer minor-unit money; status machine; crm.accept_quote governed tool; tenant-safe client + project associations with cross-client coherence; ISSUED invoice with internal non-fiscal ref)",
+    "services/api/src/server.ts (imports + registerCommercialTool(registry) + commercialDeps + commercialSliceStatus; 11 quote/invoice routes; GET /api/crm/clients extended to join quotes + invoices)",
+    "services/api/public/cockpit.html (Devis view + Factures view + nav buttons)",
+    "services/api/public/cockpit.js (showView dispatch quotes/invoices; loadQuotes/renderQuotes; minor-unit line builder; create/PATCH; send/decide/expire/associate/issue-invoice; loadInvoices/renderInvoices; renderQuoteDetail/proof; client-card commercial summary; dashboard commercial counters; init wiring)",
+    "services/api/public/cockpit-view-model.js (QUOTE/INVOICE labels; legalQuoteActionsFor; formatMinorAmount; buildQuotesListViewModel/buildQuoteViewModel/buildInvoicesListViewModel/buildInvoiceViewModel/buildProjectOptionsForQuote; buildClientsViewModel + commercial fields; buildErpDashboardViewModel + commercial counters)",
+    "tests/unit/state11-commercial-money.test.mjs (new)",
+    "tests/integration/state11-erp-commercial.test.mjs (new)",
+    "tests/e2e/state11-erp-commercial-browser.test.mjs (new)",
+    "docs/architecture/STATE-11-REPORT.md (new)",
+    "docs/architecture/kelyos_vnext_state_11.json (new)"
+  ],
+  "finalQuestion": {
+    "asked": "Does KelyOS now possess a first complete ERP commercial cycle from Client to accepted Quote, to Project and to the first Invoice, from a single interface?",
+    "answer": "YES",
+    "provenBy": "state11-erp-commercial integration 10/10 (full client->quote->send->accept->project->invoice cycle from both sides + ExecutionProof + money fail-closed + status machine + tenant isolation + cross-client coherence + edge-identity S1-S4) + state11-commercial-money 6/6 + state11-erp-commercial-browser 2/2 (full journey driven from the single cockpit UI, errors == []) + tsc -b exit 0 + full suite 1390/1338/0-fail/52-skipped @ --test-concurrency=1. Honest boundaries: no payment, no legal/fiscal numbering, memory durability NOT_PROVEN."
+  }
+}

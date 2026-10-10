@@ -1,0 +1,59 @@
+{
+  "foundation": "FOUNDATION-90",
+  "boundary": "ReasoningRequest (F89) -> ReasoningInput (F79 authority) -> STOP",
+  "existing_reasoning_input_authority": "YES",
+  "reused_authority": "F79 assembleReasoningInput -> buildReasoningInput (packages/contracts/src/cognitive.ts)",
+  "new_authority": 0,
+  "new_contract": 0,
+  "chain": [
+    "F84",
+    "F85",
+    "F86",
+    "F87",
+    "F88 ACCEPT",
+    "F89 REENTRY ReasoningRequest",
+    "F90 ReasoningInput",
+    "STOP"
+  ],
+  "deltas": {
+    "llm_calls_delta": 0,
+    "planner_calls_delta": 0,
+    "runs_delta": 0,
+    "agent_runs_delta": 0,
+    "tool_exec_delta": 0,
+    "outcomes_delta": 0,
+    "approvals_delta": 0,
+    "events_delta": 0
+  },
+  "delta_basis": {
+    "outcomes_delta": "derived-0 (store has no outcomes collection; F90 invokes no outcome-producing authority and all store deltas are 0)"
+  },
+  "result_counters": {
+    "llmCalls": 0,
+    "plannerCalls": 0,
+    "executionCalls": 0,
+    "agentRuns": 0,
+    "toolExecutions": 0,
+    "outcomeDelta": 0
+  },
+  "assertions": {
+    "request_valid": true,
+    "objective_accepted": true,
+    "tenant_valid": true,
+    "provenance_valid": true,
+    "integrity_valid": true,
+    "reasoning_input_valid": true,
+    "f90_equals_direct_f79": true,
+    "deterministic_replay": true,
+    "fresh_process_reconstruction": true,
+    "foreign_tenant_denied": true,
+    "no_loop": true,
+    "reasoning_input_not_plan": true
+  },
+  "verdict_inputs_all_true": true,
+  "f90_inputId": "reasoning_input_2bcf567f634d4d4b0031dc5fc31663330abc4e950e1a96f0f3ad9be62073a9f9",
+  "f90_reasoningInputHash": "2bcf567f634d4d4b0031dc5fc31663330abc4e950e1a96f0f3ad9be62073a9f9",
+  "requestId": "reasoning_request_3d52d9b0bd56d37b96f3bfa3abd39fd7f9ee52e002b503fcb061bcbfdb88663c",
+  "objectiveId": "objective_fcf4d10b8f6ee8a2777267f4f29e65e8cf65283e05421cfb0f13bac0b2038561",
+  "generatedAt": "2026-10-09T06:22:09.557Z"
+}

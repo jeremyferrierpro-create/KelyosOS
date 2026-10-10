@@ -1,0 +1,145 @@
+{
+  "phase": "FOUNDATION-40",
+  "title": "KELYOS AI DEVELOPER / WEB AGENCY OPERATOR — TARGET ARCHITECTURE + PRODUCT RECONCILIATION + FIRST VERTICAL SLICE",
+  "nature": "TARGET_ARCHITECTURE_PLUS_VERTICAL_SLICE_DESIGN",
+  "mode": "EVIDENCE_FIRST_READ_MOSTLY",
+  "status": "COMPLETE",
+  "code_change": 0,
+  "stop": true,
+  "next_phase_started": false,
+  "date": "2026-10-04",
+  "method": "evidence-first; truth order CODE > TESTS/EXECUTION > FOUNDATION_REPORTS > DOCUMENTATION > MASTER_CONTEXT > HYPOTHESIS",
+  "hierarchy_of_truth_respected": true,
+  "secrets": {
+    "database_url_present": false,
+    "token_or_credential_written": false,
+    "os2_secrets_used": false,
+    "os2_modified": false
+  },
+
+  "product_vision": {
+    "target": "AI DEVELOPER / WEB AGENCY OPERATOR driven by a single UserIntent->Operator->Governor pipeline",
+    "master_scenario": "Creer un site e-commerce de vente de the",
+    "agi_stance": "AGI is a PRODUCT-VISION label, never a technical proof; general AGI = NOT_PROVEN",
+    "claim_classes": { "A_demonstrable": "governed AI-developer path (designable; spine RUNTIME-PROVEN)", "B_extension_architecture": "multi-domain/agents/loops/skills/memory/self-diag (NOT_IMPLEMENTED)", "C_general_AGI": "NOT_PROVEN" },
+    "single_command_authority": "no separate Voice/Chat/Agent/PC KelyOS; all modalities converge on one UserIntent->Operator->Governor"
+  },
+
+  "current_state": {
+    "repo": "npm workspaces monorepo, TS composite build, Node>=22 ESM; vNext root NOT a git repo",
+    "git_status": "NOT_APPLICABLE",
+    "packages": ["contracts","core","data","governor","routing","runtime","security","tools"],
+    "service": "services/api single raw node:http server, port 4101, zeroModelAtBoot",
+    "guards_verified": 31,
+    "guard_range": "14a..14ae",
+    "ir_types_verified": ["TEXT","EMBEDDING","STRUCTURED","TOOL_CALL","OTHER","DOCUMENT","DESIGN","GRAPH"],
+    "loop_stages_verified": ["INPUT","CONTEXT","AI_REQUEST","AI_RESULT","IR","ARTIFACT","RENDERED","OBSERVATION","PROOF"],
+    "risk_levels_verified": ["READ","WRITE","SENSITIVE","DESTRUCTIVE","EXTERNAL"],
+    "approval_verified": "ApprovalStore TTL->DENY + approval.requested/resolved events + ApplicationResult.approvalId",
+    "execution_proof_verified": "contracts ExecutionProof derived only from persisted run+event rows",
+    "http_surface_verified": ["GET /api/hud","GET /api/tools","POST /api/runs","POST /api/application/execute","POST /api/ai/demand","GET /api/ai/state","POST /api/ai/infer","GET /api/ai/models"],
+    "baseline_reobserved": "F39: tests 1157 / pass 1112 / fail 0 / skipped 45 / todo 0; guards 31/31/0; tsc -b --force EXIT 0",
+    "critical_gap": "G1 no product-level vertical feature (contract-only wall)"
+  },
+
+  "target_state": {
+    "planes": ["Interaction","Operator","Intelligence","Project","Design","Engineering","Business","Communication","Skills","Agents","ComputerOperator","Loops","Governance"],
+    "new_authorities": ["PROJECT IR payload (additive irType, validated through validateIr)"],
+    "additive_contracts": ["pricing primitives (PricingRules/RateCard/Quote/QuoteLine/PricingPolicy)","Skill Registry schema","Skill Selector/Router","LoopPolicy","LoopExecutionProof"],
+    "second_authority_created": false,
+    "single_authority_reconciliation": "all 13 planes map onto existing single authorities or are declared additive; no second Governor/Gateway/Ledger/ToolExecutor/DataStore/EventStore/RunRegistry/ExecutionProof/IR-root/validator",
+    "f41_new_guard_required": "14af single-Project-authority (guards only grow; none weakened)"
+  },
+
+  "architecture": {
+    "reference_artifact": "docs/architecture/FOUNDATION-40-TARGET-ARCHITECTURE.md",
+    "flow": "UserIntent -> Understanding -> ProjectSpec(PROJECT IR) -> ApprovalGate -> Planning(orchestration) -> Execution(ToolPlaneOperator) -> Artifact(Document/Design/Graph IR) -> Proof(EventStore/ExecutionProof) -> HUD(read model)",
+    "ir_strategy": "IR_TYPES grows additively; every payload validates through validateIr, persists through DataStorePort, hashes through hashContent"
+  },
+
+  "operator": {
+    "definition": "re-sequencing of existing orchestration.ts + ToolPlaneOperator + ApprovalStore + Governor/Gateway; NOT a new authority",
+    "no_llm_first": "deterministic path tried first; LLM only where it adds value and only via Governor->Gateway",
+    "never_does": ["run tool handler","write SQL","call model except via Governor/Gateway","create Run/Event except via authorities","bypass registry/policy/approval","self-authorise"],
+    "artifact": "docs/architecture/FOUNDATION-40-OPERATOR-ARCHITECTURE.md"
+  },
+
+  "agents": { "roles_planned": 14, "implemented": 0, "rule": "agent = ROLE+INSTRUCTIONS+SKILLS+TOOLS+CONTEXT+LIMITS+OUTPUT_CONTRACT, orchestrated by the single Operator, never a direct provider client", "artifact": "docs/architecture/FOUNDATION-40-AGENT-SYSTEM.md" },
+  "skills": { "observed_library_count": 430, "kelyos_stub_family": 100, "usable_against_vnext": false, "reason": "bodies reference legacy OS2 paths (js/30-engine.js) not present in vNext", "registry_execution": "registry/selector describes and selects; execution only through ToolPlaneOperator", "selection": "deterministic-first narrow selection; LLM may rank; governed system decides" },
+  "voice": { "pipeline": "Microphone->STT->UserIntent->Operator->Response->TTS->Audio", "ports_frozen_unused": { "STT": 4104, "TTS": 4102 }, "status": "CONTRACT-ONLY / runtime NOT_IMPLEMENTED", "constraint": "same authorities as text; MAX_PARALLEL=1; NO-LLM-FIRST; hardware Quadro P2000 5GB" },
+  "pc_operator": { "model": "Controlled Local Computer Operator (LLM->ToolIntent->RiskClass->Permission->Approval->ToolPlaneOperator->OSAdapter->Execution->Proof)", "NOT": "unlimited LLM PC access", "os_adapter": "a tool in the single ToolRegistry, never a second executor", "status": "NOT_IMPLEMENTED", "artifact": "docs/architecture/FOUNDATION-40-PC-OPERATOR-ARCHITECTURE.md" },
+  "loops": { "shape": "OBSERVE->UNDERSTAND->PLAN->ACT->VERIFY->REFLECT->CONTINUE/STOP", "bound_requires": ["maxIterations","budget","timeout","validation","STOP","CANCEL","per-step proof"], "status": "CONTRACT-EXECUTED (runDevelopmentLoop nature=CONTRACT_EXECUTED); real-world BLOCKED" },
+  "self_diagnosis": { "engine": "KelyosDiagnosticEngine read-only; output Finding{evidence,severity,impact,recommendation,proposedChange,risk,requiredApproval}", "rule": "diagnosis may be automatic; system modification is NOT by default", "status": "NOT_IMPLEMENTED" },
+  "self_evolution": { "loop": "DIAGNOSE->PROPOSE->IMPACT->TESTPLAN->USER_APPROVAL->IMPLEMENT->TEST->REGRESSION->PROOF->PROMOTE/ROLLBACK", "requires": ["explicit_authorization","versioning","testing","reversibility","auditability"], "forbidden": "LLM rewriting KelyOS directly", "status": "NOT_IMPLEMENTED" },
+  "pricing": { "pipeline": "Scope->WBS->Effort->Complexity->Rates->Options->Margins->Taxes->Quote", "determinism": "final calculation deterministic; LLM may only decompose/propose", "contracts": ["PricingRules","RateCard","Quote","QuoteLine","PricingPolicy"], "status": "CONTRACT-ONLY (CommercialDocument QUOTE exists; pricing engine NOT_IMPLEMENTED)", "approval": "financial capability => L4 => always VALIDATION REQUIRED" },
+  "documents": { "pipeline": "Structured Content->Document IR->Layout->Assets->PDF/HTML/Markdown->Validation->Artifact", "verified_code": "core/document.ts extractDocument = pure PDF extraction (not generation)", "professional_pdf": "NOT_IMPLEMENTED — never declared done", "status": "PARTIALLY PROVEN (extraction) / NOT_IMPLEMENTED (generation)" },
+
+  "vertical_slice": {
+    "decision": "OPTION-C-SCOPED",
+    "chosen": "Requirement -> governed Project specification (validated PROJECT IR) -> rendered Document artifact (Markdown + served HTML) -> human VALIDATION -> served -> ExecutionProof",
+    "deferred": ["code scaffold","DB migrations","Figma","professional PDF","agents","voice","PC control"],
+    "comparison": {
+      "A_document_pdf": "rejected: only extraction exists; PDF-generation over-claim risk; narrow",
+      "B_req_design_artifact": "rejected: needs vision provider + real renderers => mock bait",
+      "C_req_spec_scaffold": "CHOSEN, scoped to spec+artifact; scaffold needs non-built FS control",
+      "D_full_small_app": "rejected: scope explosion, violates one-verticality",
+      "E_rag_context_impl": "rejected: knowledge/RAG runtime NOT_IMPLEMENTED (no embeddings)"
+    },
+    "rationale": "reuses the most already-proven machinery with exactly ONE additive concept (PROJECT IR + Markdown/HTML render); highest demonstrative value per new authority; opens the whole downstream chain (design/engineering/pricing consume the spec)",
+    "f41_scope": ["add PROJECT to IR_TYPES + project.ts validated through validateIr","one Operator spec step via /api/ai/demand then /api/ai/infer","deterministic validateIr before render/persist","persist spec+provenance via DataStorePort","render Markdown+HTML (no new dep, NOT professional PDF)","ApprovalStore VALIDATION gate","RunRegistry+EventStore->ExecutionProof","serve via command path; no UI framework change"],
+    "f41_gates": ["tsc EXIT 0","guards 32/32 (31 unchanged + 14af)","end-to-end test yields non-null ExecutionProof","no mock provider; honest BLOCKED if model/PG absent"],
+    "new_authority_count": 1
+  },
+
+  "ui_decision": {
+    "decision": "ADR-OPTION-C (hybrid, vanilla-first, gated deferral)",
+    "reality": "vanilla static served by API on 4101 (F36-F38), RUNTIME-PROVEN read-model, INCOMPATIBLE with documented stack",
+    "roadmap_target": "Vite/React/TS on frozen WEB port 4150 (section 16), currently unused",
+    "immediate_migration": false,
+    "react_trigger": ["a RUNTIME-PROVEN backend vertical exists (F41)","a concrete need: approvals + kanban/Gantt + artifact preview/edition","explicit human authorisation for a build toolchain + second origin"],
+    "guards": "4150 app must be presentation-only, never an authority, new UI guard required",
+    "artifact": "docs/architecture/FOUNDATION-40-ADR-UI-STACK.md"
+  },
+
+  "invariants": {
+    "protected": ["Governor sole AI door","Gateway sole network frontier","single Reservation Ledger","ToolPlaneOperator sole execution door","single DataStorePort","single EventStore","single RunRegistry","single ExecutionProof","single IR root","single validateIr","single hashContent","single Provenance","STOP != CANCEL","fail-closed","idempotency","tenant isolation","no SQL in routes","no provider bypass","no second orchestrator","no second AI gateway","no agent direct provider","no LLM direct system access"],
+    "guards_must_stay_green": 31,
+    "f40_stop_on_invariant_breach": false,
+    "note": "no proposed architecture requires breaking an invariant; F41 adds a 32nd guard rather than weakening any"
+  },
+
+  "risks": [
+    "product drift: 38 phases of immaculate foundation can become an end in itself — countered by choosing a real vertical slice",
+    "over-claim: professional PDF / Figma / voice / PC control / AGI must never be stated as functional without proof",
+    "un-wired surface growth: many contract-only planes with zero consumers — F41 wires exactly one chain",
+    "environment-dependent durability: PG proven on Neon when authorized, BLOCKED otherwise; 45 permanent skips",
+    "mock temptation in Design/RAG slices — avoided by choosing Option C",
+    "scaffold (Option C tail) depends on non-built FS control — explicitly deferred"
+  ],
+
+  "next_phases": ["F41 first vertical slice (spec->artifact)","F42 design/architecture (GRAPH renderer)","F43 deterministic pricing","F44 planning surface + UI trigger","F45 minimal controlled FS tool","F46 engineering code-gen","F47 knowledge/RAG","F48 voice","F49 agents+skills","F50 communication","F51 self-diagnosis","F52 governed evolution"],
+
+  "deliverables": [
+    "docs/architecture/FOUNDATION-40-REPORT.md",
+    "docs/architecture/FOUNDATION-40-PROJECT-VISION.md",
+    "docs/architecture/FOUNDATION-40-TARGET-ARCHITECTURE.md",
+    "docs/architecture/FOUNDATION-40-OPERATOR-ARCHITECTURE.md",
+    "docs/architecture/FOUNDATION-40-AGENT-SYSTEM.md",
+    "docs/architecture/FOUNDATION-40-APPROVAL-MODEL.md",
+    "docs/architecture/FOUNDATION-40-PC-OPERATOR-ARCHITECTURE.md",
+    "docs/architecture/FOUNDATION-40-SELF-EVOLUTION.md",
+    "docs/architecture/FOUNDATION-40-VERTICAL-SLICE.md",
+    "docs/architecture/FOUNDATION-40-ADR-UI-STACK.md",
+    "docs/architecture/FOUNDATION-40-ROADMAP.md"
+  ],
+
+  "verdict": "TARGET ARCHITECTURE + RECONCILIATION + FIRST VERTICAL SLICE DESIGNED; 13 planes map onto existing single authorities with exactly ONE additive concept (PROJECT IR); Option C (scoped) chosen to break G1 on proven infrastructure; UI ADR Option C (vanilla-first, React deferred behind a trigger); all invariants preserved; NO implementation started",
+  "final": {
+    "FOUNDATION_40": "COMPLETE",
+    "CODE_CHANGE": 0,
+    "VERTICAL_SLICE": "OPTION-C-SCOPED (Requirement -> Project specification -> Document artifact; scaffold deferred)",
+    "UI_DECISION": "ADR-OPTION-C",
+    "NEXT_PHASE": "FOUNDATION-41",
+    "STOP": true
+  }
+}

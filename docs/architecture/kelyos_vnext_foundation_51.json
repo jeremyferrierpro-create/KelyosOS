@@ -1,0 +1,130 @@
+{
+  "foundation": 51,
+  "title": "GENERIC GOVERNED VERTICAL EXECUTION SPINE",
+  "status": "COMPLETE",
+  "verdict": "A",
+  "phase_kind": "CONSOLIDATION_REFACTOR",
+  "central_question": "Can the repeated execution semantics of the PROJECT and DOCUMENT vertical slices now be consolidated into a single governed vertical execution spine, with zero duplicated authority, zero capability leakage, and zero behavioral regression?",
+  "central_answer": "YES - GENERIC EXECUTION SPINE PROVEN",
+  "abstraction_decision": "EXTRACT ONLY THE PROOF DERIVATION; KEEP CREATE/VALIDATE/GET/SERVE AS CAPABILITY GLUE",
+  "code_change": "ADDITIVE_REFACTOR",
+  "code_change_count": 1,
+  "artifact_renderer_code_change": 0,
+  "new_authority": false,
+  "selected_abstraction": {
+    "module": "services/api/src/execution-spine.ts",
+    "export": "deriveExecutionProof",
+    "signature": "(store: DataStorePort, ctx: TenantContext, runId: string, executionId: string|null) => Promise<ExecutionProof|null>",
+    "depends_only_on": ["@kelyos/data", "@kelyos/contracts"],
+    "consumers": [
+      "services/api/src/project-vertical.ts",
+      "services/api/src/document-vertical.ts"
+    ],
+    "prior_state": "byte-identical module-private proofFrom duplicated in both verticals",
+    "invariant_preserved": true
+  },
+  "rejected_abstractions": [
+    "vertical create/validate orchestrator (would be a new authority / UniversalVerticalManager, F51 sections 7/19)",
+    "shared serve gate (only a capability error-code string differs, boundary not stable)",
+    "shared MaterializedArtifact/ArtifactShape/View types (cosmetic coupling, section 6)"
+  ],
+  "duplication_inventory": {
+    "generic_extracted": ["ExecutionProof derivation (proofFrom -> deriveExecutionProof)"],
+    "already_shared_authorities": ["validateIr", "Governor/RiskLevel/classifyRisk", "ApprovalStore", "ToolPlaneOperator/ToolExecutor", "buildArtifact(F22)", "renderArtifact/validateRenderedArtifact(F23)", "DataStorePort", "ExecutionProof", "existing server.ts"],
+    "capability_glue_kept": ["build/validate IR per capability", "tool id", "artifact payload shape", "markdown/html serializer", "serve gate error codes", "HTTP routes", "create/validate orchestration body"]
+  },
+  "authorities_after": {
+    "ir_root": 1,
+    "validateIr": 1,
+    "governor": 1,
+    "approvalStore": 1,
+    "toolPlaneOperator": 1,
+    "toolExecutor": 1,
+    "artifact": 1,
+    "renderer": 1,
+    "executionProofDerivation": 1,
+    "dataStorePort": 1,
+    "httpServer": 1,
+    "aiFrontier": 1
+  },
+  "shared_proof_authority": "PROVEN",
+  "shared_execution_pattern": "CONTRACT-PROVEN",
+  "project": "PROVEN",
+  "document": "PROVEN",
+  "governance": "PROVEN",
+  "approval": "PROVEN",
+  "artifact": "PROVEN",
+  "renderer": "PROVEN",
+  "renderer_load_bearing": true,
+  "execution_proof": "PROVEN",
+  "proof_runId_equals_executionRunId": true,
+  "proof_door_equals_http_view": true,
+  "lineage": "PROVEN",
+  "rejection": "PROVEN",
+  "security": "TESTED",
+  "capability_leakage_into_generic_core": 0,
+  "project_leakage": 0,
+  "document_leakage": 0,
+  "browser": "NOT_IN_SCOPE",
+  "llm_used": false,
+  "deterministic": true,
+  "persistence": "PROVEN_MEMORY",
+  "postgres": "BLOCKED",
+  "f42_resolved": false,
+  "third_capability_introduced": false,
+  "crm_erp_voice_agents_figma_react_pccontrol_selfevolution_introduced": false,
+  "new_files": [
+    "services/api/src/execution-spine.ts",
+    "tests/integration/foundation-51-spine.test.mjs",
+    "docs/architecture/FOUNDATION-51-REPORT.md",
+    "docs/architecture/kelyos_vnext_foundation_51.json"
+  ],
+  "modified_files": [
+    "services/api/src/project-vertical.ts",
+    "services/api/src/document-vertical.ts",
+    "tests/unit/architecture.test.mjs",
+    "tests/unit/foundation-49-second-slice.test.mjs"
+  ],
+  "tsc": "PASS",
+  "guards": { "before": 33, "after": 34, "pass": 34, "fail": 0 },
+  "guard_evolution": {
+    "14ah_new": "generic execution spine: capability-free + IO-free + deterministic + single door (one definition tree-wide) + both consumers import/call + neither keeps proofFrom",
+    "14af_project_plane": "UNCHANGED (still [project-vertical.ts])",
+    "14v_document_plane": "UNCHANGED (still [document-vertical.ts])",
+    "14y_artifact_plane": "UNCHANGED (closed two-consumer allowlist)",
+    "14z_renderer_plane": "UNCHANGED (closed two-consumer allowlist)",
+    "14ag_document_purity": "UNCHANGED"
+  },
+  "test_evolution": {
+    "foundation-49_S7": "proof-derivation assertion followed from the private proofFrom to the single shared door; invariant (generic DataStorePort read, capability-agnostic) preserved, NOT weakened"
+  },
+  "new_tests": 8,
+  "new_tests_breakdown": { "g1_g7_integration": 7, "guard_14ah": 1 },
+  "targeted": { "suite": "foundation-51-spine.test.mjs", "pass": 7, "fail": 0 },
+  "full_suite": { "tests": 1291, "suites": 544, "pass": 1244, "fail": 0, "cancelled": 0, "skipped": 47, "todo": 0 },
+  "baseline_f50": { "tests": 1283, "suites": 543, "pass": 1236, "fail": 0, "skipped": 47, "todo": 0 },
+  "regression_vs_f50": { "tests": 8, "suites": 1, "pass": 8, "fail": 0, "skipped_delta": 0, "todo_delta": 0 },
+  "regressions": 0,
+  "failures": 0,
+  "skips": 47,
+  "newly_fabricated_skip": 0,
+  "scans": {
+    "mock": "clean (comments only)",
+    "fake_state": "clean",
+    "wait_for_timeout": "clean",
+    "page_route": "clean",
+    "secret": "clean (only localhost base URL)",
+    "second_server": "clean (single createServer)",
+    "second_datastore": "clean",
+    "second_proof_authority": "clean (exactly one deriveExecutionProof definition)",
+    "capability_leakage_into_generic_core": "clean (PROJECT/DOCUMENT only in stripped comments)"
+  },
+  "remaining_technical_debt": [
+    "create/validate orchestration skeleton still duplicated per vertical (deliberate; revisit only if a third vertical yields a stable capability-free boundary)",
+    "rendered_ serve gate check duplicated (2-line error-code difference; left in place)"
+  ],
+  "verdict_rules_note": "A requires: two consumers compared, abstraction justified + implemented, both use it, no capability in generic, no parallel authority, both functional, proof/artifact/renderer/governance correct, tests + guards green, zero regression. All met.",
+  "stop": true,
+  "foundation_52_started": false,
+  "next_phase": "NONE"
+}

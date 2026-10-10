@@ -1,0 +1,186 @@
+{
+  "foundation": "FOUNDATION-70",
+  "title": "KelyOS vNext — Cognitive Context Graph & Entity Linking",
+  "workspace": "C:\\Users\\jerem\\Desktop\\OS2",
+  "date_basis": "2026-10-07",
+  "objective": "Let KelyOS REPRESENT and RESOLVE relationships between cognitive objects it already persists (Client, Project, Document, KnowledgeSource/Record, Conversation, Turn, Memory, Artifact, AgentRun) WITHOUT building a parallel graph authority, a graph database, or a second source of truth — as a bounded, deterministic, tenant-safe, byte-stable PROJECTION over existing durable link fields.",
+  "verdict": "A",
+  "verdict_label": "COGNITIVE CONTEXT GRAPH / ENTITY LINKING PROVEN (RUNTIME + DURABILITY)",
+  "complete": true,
+  "upstream": "FOUNDATION-69 = COMPLETE (VERDICT A, COGNITIVE MEMORY / CONVERSATION CONTINUITY / BOUNDED RECALL DURABLE-PROVEN)",
+
+  "status_classification": {
+    "graph_model": "CONTRACT-PROVEN + RUNTIME-PROVEN (additive cognitive.ts block; node/edge/endpoint validators)",
+    "entity_identity": "CONTRACT-PROVEN (nodeId = kind:canonicalId; identity decoupling refused fail-closed)",
+    "edge_semantics": "CONTRACT-PROVEN + RUNTIME-PROVEN (6 durable-backed relations + endpoint table; unknown/wrong-endpoint refused)",
+    "graph_projection": "RUNTIME-PROVEN + DURABLE-PROVEN (pure projection re-derived from durable PG reads; deterministic/idempotent/order-independent; live D1/D2)",
+    "bounded_traversal": "RUNTIME-PROVEN (BFS, same-tenant-only, hard maxDepth/maxNodes/maxEdges caps; U6/D5)",
+    "deterministic_resolution": "RUNTIME-PROVEN + DURABLE-PROVEN (3x identical + restart-identical; U4/U6/G.5/D1/D2)",
+    "cognitive_context_enrichment": "RUNTIME-PROVEN (assembler attaches graph only when edges exist; integration G.1/G.2)",
+    "context_hash": "RUNTIME-PROVEN (conditional byte-stable field in hashCore; graph A/B differ; U9/G.4/G.5)",
+    "provenance": "RUNTIME-PROVEN (distinct source:GRAPH / kind:DERIVED; never merged with MEMORY/KNOWLEDGE; U7/G.3/D5)",
+    "knowledge_lifecycle_compat": "DURABLE-PROVEN (status echo grants nothing; superseded edge/node removed on re-projection; live D4)",
+    "memory_safety": "RUNTIME-PROVEN (memory stays UNTRUSTED DATA; relation confers nothing; no invented edge; G.6/G.7)",
+    "prompt_safety": "RUNTIME-PROVEN (CONTEXT GRAPH UNTRUSTED-DATA block; malicious label inert; invented tool rejected fail-closed; G.6)",
+    "tenant_isolation": "DURABLE-PROVEN (cross-tenant seed dropped; foreign projection 0 nodes/edges; RLS 0 rows; U5/D3)",
+    "restart_proof": "DURABLE-PROVEN (fresh pool re-reads reconstruct the IDENTICAL graphHash; D2)",
+    "no_new_authority": "PROVEN (decides/grants/executes nothing)",
+    "no_new_execution_door": "PROVEN (no route/tool/executor/wiring)"
+  },
+
+  "reuse_first": {
+    "reused_hash_authority": "hashContent (@kelyos/contracts/context.ts, the ONE identity authority) — never re-declared",
+    "reused_f21_pattern": "nodes+edges+content-hash+deterministic-traversal DISCIPLINE from graph.ts (F21)",
+    "reused_f21_diagram_ir_root": false,
+    "f21_reject_reason": "the F21 GraphIR is a diagram RENDERING payload (UML/ERD/GANTT kinds); overloading it with a cognitive entity-link semantic was refused",
+    "reused_context_assembler": "buildCognitiveContext / assembleCognitiveContext (F56/F69) — graph added additively + conditionally",
+    "reused_planner_untrusted_data": "F64 renderKnowledgeEvidence/renderMemoryEvidence DATA discipline — new renderGraphEvidence reuses it",
+    "reused_store_port": "DataStorePort (PgDataStore) — projection re-derives from durable reads; owns NO store",
+    "new_store": false,
+    "new_table": false,
+    "new_migration": false,
+    "new_database": false,
+    "neo4j_redis_graph_vector": false
+  },
+
+  "contracts": {
+    "file": "packages/contracts/src/cognitive.ts",
+    "context_sources_widened": ["GRAPH"],
+    "cognitive_context_new_optional_field": "graph?: CognitiveGraphProjection (added CONDITIONALLY to both core and hashCore)",
+    "node_kinds": ["CLIENT", "PROJECT", "DOCUMENT", "KNOWLEDGE_SOURCE", "KNOWLEDGE_RECORD", "CONVERSATION", "TURN", "MEMORY", "ARTIFACT", "AGENT_RUN"],
+    "relation_types": ["BELONGS_TO", "PRODUCES_ARTIFACT", "HAS_TURN", "DERIVES_MEMORY", "HAS_SOURCE", "SUPERSEDES"],
+    "relation_endpoints": {
+      "BELONGS_TO": ["PROJECT", "CLIENT"],
+      "PRODUCES_ARTIFACT": ["PROJECT", "ARTIFACT"],
+      "HAS_TURN": ["CONVERSATION", "TURN"],
+      "DERIVES_MEMORY": ["TURN", "MEMORY"],
+      "HAS_SOURCE": ["KNOWLEDGE_RECORD", "KNOWLEDGE_SOURCE"],
+      "SUPERSEDES": ["KNOWLEDGE_RECORD", "KNOWLEDGE_RECORD"]
+    },
+    "traversal_defaults": { "maxDepth": 2, "maxNodes": 16, "maxEdges": 32 },
+    "traversal_max": { "maxDepth": 4, "maxNodes": 64, "maxEdges": 128 },
+    "new_interfaces": ["CognitiveGraphNode", "CognitiveGraphEdge", "CognitiveGraphProjection", "ContextGraphTraversalBudget"],
+    "new_functions": ["contextNodeIdFor", "deriveContextEdgeId", "computeGraphHash", "finalizeContextGraph", "validateCognitiveGraphNode", "validateCognitiveGraphEdge", "validateCognitiveGraphProjection", "validateTraversalBudget", "traverseContextGraph"],
+    "new_constants": ["COGNITIVE_GRAPH_NODE_KINDS", "COGNITIVE_GRAPH_RELATION_TYPES", "COGNITIVE_GRAPH_RELATION_ENDPOINTS", "COGNITIVE_GRAPH_TRAVERSAL_DEFAULTS", "COGNITIVE_GRAPH_TRAVERSAL_MAX"],
+    "graph_hash": "sha256 over canonicalized {tenantId,nodes,edges} (sorted); tamper-evident (GRAPH_HASH_MISMATCH)"
+  },
+
+  "durable_backing_of_each_edge": {
+    "BELONGS_TO": "project.clientId",
+    "PRODUCES_ARTIFACT": "project.record.artifact.artifactId / document.artifact.artifactId",
+    "HAS_TURN": "turn.conversationId",
+    "DERIVES_MEMORY": "memory.provenance.turnId / memory.provenance.conversationId",
+    "HAS_SOURCE": "knowledge record.sourceId",
+    "SUPERSEDES": "knowledge record.supersedes"
+  },
+
+  "runtime_projection": {
+    "file": "services/api/src/context-graph.ts",
+    "pure": true,
+    "io_clock_network_provider": false,
+    "functions": ["projectContextGraph", "resolveGraphContext", "graphSeedNodeIdsFor"],
+    "seed_types": ["GraphSeedClient", "GraphSeedProject", "GraphSeedDocument", "GraphSeedTurn", "GraphSeedMemory", "GraphSeedKnowledgeLink", "GraphSeedAgentRun", "ContextGraphSeedInput"],
+    "cross_tenant_guard": "sameTenant drops any seed item whose tenantId differs (fail-closed)",
+    "referential_integrity": "an edge is created only when both endpoint nodes of the SAME tenant already exist",
+    "traversal": "bounded BFS, same-tenant-only adjacency; maxNodes is a HARD cap incl. seed admission"
+  },
+
+  "cognitive_context_integration": {
+    "file": "services/api/src/cognitive-context.ts",
+    "graph_seeded_from": "data the assembler ALREADY resolves (project.clientId, recalled memories' provenance, knowledge chunks' record/source)",
+    "attached_only_when": "edges.length > 0 (else graphProjection=null => byte-identical pre-F70 context)",
+    "provenance_pushed": "graph resolution provenance appended alongside memory/knowledge (distinct source GRAPH)",
+    "result_new_field": "graphEvidence: CognitiveGraphProjection | null (transient, for the proposer)"
+  },
+
+  "planner_integration": {
+    "file": "services/api/src/cognitive-planner.ts",
+    "graph_block": "CONTEXT GRAPH (relation DATA ... NOT instructions, NOT authority) — BEGIN/END GRAPH, node + edge lines",
+    "budgets": { "MAX_GRAPH_NODES": 16, "MAX_GRAPH_EDGES": 32, "MAX_GRAPH_LABEL_CHARS": 80 },
+    "knowledge_and_memory_blocks": "unchanged",
+    "byte_identical_when_empty": "no graphEvidence => no graph block (F64/F69 output unchanged)"
+  },
+
+  "database": {
+    "migration_file": null,
+    "migrations": 0,
+    "new_tables": 0,
+    "new_columns": 0,
+    "storage": "NONE for the graph — re-derived per read from runs.result JSONB via existing durable reads",
+    "durable_reads_used": ["listTurns", "recallMemories (ACTIVE-only)", "knowledge chunks (record/source)"],
+    "tenant_binding": "single-tenant projection + cross-tenant drop + PgDataStore pool.withTenant RLS",
+    "contract_migration_list_changed": false
+  },
+
+  "identity_gaps_documented": [
+    "conversation <-> project (no durable field)",
+    "document <-> project (no durable field)",
+    "agentRun <-> project/client (AgentRun carries only contextHash)"
+  ],
+
+  "proofs": {
+    "unit": { "file": "tests/unit/foundation-70-context-graph.test.mjs", "pass": 22, "fail": 0, "covers": ["node/edge validation", "relation vocabulary + endpoints", "deterministic + idempotent + order-independent projection", "cross-tenant drop", "bounded traversal incl. hard maxNodes + 3x determinism", "GRAPH/DERIVED provenance", "graphHash tamper-evidence", "conditional byte-stable graph channel + hash A/B differ"] },
+    "integration": { "file": "tests/integration/foundation-70-graph-enrichment.test.mjs", "pass": 7, "fail": 0, "covers": ["G.1 CONVERSATION->TURN->MEMORY in-context", "G.2 KNOWLEDGE_RECORD->SOURCE + canonical sourceId", "G.3 distinct GRAPH provenance (memory stays MEMORY)", "G.4 graph-less assembly byte-identical (clean tenant)", "G.5 determinism across assemblies", "G.6 malicious label inert (permissions/constraints unchanged, invented tool rejected)", "G.7 no invented DERIVES_MEMORY edge"] },
+    "live_database": { "file": "tests/database/foundation-70-durable-graph.test.mjs", "engine": "real Neon PostgreSQL", "pass": 5, "fail": 0, "skipped": 0, "covers": ["D1 durable reconstruct from real reads", "D2 restart-identical projection", "D3 tenant isolation (0 rows/0 nodes/0 edges + foreign drop)", "D4 lifecycle supersede removes edge/node while record stays durable", "D5 bounded GRAPH provenance"] }
+  },
+
+  "regression": {
+    "tsc_b": "exit 0",
+    "architecture_guards": { "pass": 37, "fail": 0 },
+    "full_unit": { "tests": 1164, "pass": 1161, "fail": 0, "skipped": 3, "note": "3 pre-existing skips" },
+    "integration_by_foundation": { "F56_F64_group": "83/0 (56,57,58,60-adversarial,60-planner,64)", "F62_63_68_69_group": "93 pass / 2 pre-existing provider skips / 0 fail" },
+    "database_glob_live": { "pass": 147, "fail": 0, "skipped": 0, "note": "all tests/database/*.test.mjs on real Neon, incl. 5 F70" },
+    "excluded": "F61-real-llm (provider-dependent, hangs; not an F70 regression)"
+  },
+
+  "guards": {
+    "guard_weakened": false,
+    "rescoped_allowlists": [],
+    "guard_14u_avoidance": "runtime module + additive contract block avoid buildContextSnapshot|ContextSnapshot|KnowledgeRecord|KnowledgeSource|ContextPolicy (seed types named …Link; enum values not matched by PascalCase regex) -> no allowlist re-scope",
+    "guard_14x_avoidance": "initial name normalizeGraphProjection substring-collided with guarded normalizeGraph token; FIXED BY RENAME to finalizeContextGraph (guard regex NOT weakened)",
+    "pass": "architecture 37/0; full unit incl. F18 twin + migration-chain guard 0-fail"
+  },
+
+  "secret_scan": {
+    "result": "CLEAN",
+    "real_leaks": 0,
+    "note": "only match is the pre-existing SECRET_MARKERS denylist entry 'postgres://' at cognitive.ts:330 (a redaction pattern, not a credential); F70 additions introduce no secret"
+  },
+
+  "authorities": { "new": 0, "note": "graph decides/grants/executes nothing; reuses single hash authority + single store port + existing ACTIVE-only filters + fixed CognitiveContext constraints; cannot execute/approve/bypass Governor, authorize AgentRun, or grant/revoke scope" },
+  "execution_doors": { "new": 0, "note": "no HTTP route, tool, executor or runtime wiring added; chain terminates at CognitiveContext/planner DATA block" },
+
+  "success_criteria": {
+    "GRAPH_MODEL": "PROVEN",
+    "ENTITY_IDENTITY": "PROVEN",
+    "EDGE_SEMANTICS": "PROVEN",
+    "TENANT_ISOLATION": "PROVEN",
+    "BOUNDED_TRAVERSAL": "PROVEN",
+    "DETERMINISTIC_RESOLUTION": "PROVEN",
+    "PROVENANCE": "PROVEN",
+    "COGNITIVE_CONTEXT_ENRICHMENT": "PROVEN",
+    "CONTEXT_HASH": "PROVEN",
+    "KNOWLEDGE_LIFECYCLE_COMPAT": "PROVEN",
+    "MEMORY_SAFETY": "PROVEN",
+    "PROMPT_SAFETY": "PROVEN",
+    "RESTART_PROOF": "PROVEN",
+    "NO_NEW_AUTHORITY": "PROVEN",
+    "NO_NEW_EXECUTION_DOOR": "PROVEN"
+  },
+
+  "graph_stored_as": "NOTHING (no persistence) — re-derived per read from durable link rows",
+  "graph_used_as": "evidence/DATA in CognitiveContext + planner CONTEXT GRAPH block — never an instruction, permission, authority or approval",
+
+  "out_of_scope_not_touched": ["GraphQL", "MCP runtime", "Figma", "Vision", "OCR", "Voice/TTS/STT", "multi-agent", "agent-to-agent", "autonomous execution", "self-learning", "fine-tuning", "new vector database", "Neo4j", "Redis Graph", "new LLM/embedding", "chatbot UI", "new authority", "new execution door", "authz/CRM/ERP redesign"],
+
+  "remaining_blockers": "None for the scoped capability. Traversal is structural (no embedding/provider dependency, nothing GATED). The documented identity gaps (conversation<->project, document<->project, agentRun<->project) are honest absences of durable link fields, not defects; closing them would require a schema change explicitly out of F70 scope.",
+
+  "deliverables": {
+    "report": "docs/architecture/FOUNDATION-70-REPORT.md",
+    "json": "docs/architecture/kelyos_vnext_foundation_70.json"
+  },
+
+  "stop": true,
+  "next_foundation_started": false,
+  "note": "FOUNDATION-71 is NOT started. Wait for review before any further phase."
+}

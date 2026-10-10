@@ -1,0 +1,157 @@
+{
+  "foundation": "FOUNDATION-109",
+  "frontier": "Projection F86 -> explicit F87 invocation -> ContinuationProposal / controlled refusal -> STOP",
+  "decision": "REUSE",
+  "executedAt": "2026-10-09T19:43:58.230Z",
+  "canonical_authority": {
+    "proposal_seam": "services/api/src/continuation-proposal.ts :: proposeContinuationFromOutcome",
+    "source_of_truth": "packages/contracts/src/execution-outcome.ts :: ExecutionOutcome (F85), consumed via F86 consumeVerifiedExecutionOutcome",
+    "upstream_projection": "services/api/src/outcome-consumption.ts :: consumeVerifiedExecutionOutcome (F86)",
+    "downstream_must_not_be_engaged": [
+      "F88 acceptContinuationProposal (continuation-acceptance.ts)",
+      "F76 acceptObjectiveProposal",
+      "F89 reenterAcceptedObjectiveForReasoning"
+    ]
+  },
+  "chain": {
+    "authorization": "F83 SEAM authorizeCandidate (UNBOUND objectiveId null)",
+    "execution": "F84 executeAuthorizedExecution (SUCCEEDED, verified)",
+    "closure": "F85 closeVerifiedExecutionOutcome (VERIFIED_SUCCESS)",
+    "projection": "F86 consumeVerifiedExecutionOutcome (admitted, VERIFIED_SUCCESS)",
+    "proposal": "F87 proposeContinuationFromOutcome WITH explicit intent (PROPOSED_CONTINUATION)"
+  },
+  "live_proof": {
+    "verdict": "PASS",
+    "notes": [],
+    "sourceOutcomeId": "execution_outcome_3872adceddc9be7c9f395b16",
+    "sourceAgentRunId": "ar_22f5ffa2815879f1c4cd797c",
+    "seamAuthorizationId": "execution_authorization_46ac6e2af54ada17bad2ec28",
+    "proposalId": "continuation_3872adceddc9be7c9f395b16",
+    "proposalState": "PROPOSED_CONTINUATION",
+    "proofLevel": "VERIFIED",
+    "sourceOutcomeHashCarriedVerbatim": true,
+    "unboundObjectiveIdentityNull": true,
+    "proposedNotAccepted": true,
+    "autonomyFloor": {
+      "noIntentProposalState": "NO_CONTINUATION",
+      "reason": "NO_CONTINUATION_INTENT",
+      "producedProposal": false
+    },
+    "tenantIsolation": {
+      "foreignAdmitted": false,
+      "errors": [
+        "OUTCOME_NOT_FOUND: no execution outcome exists for this tenant + id"
+      ]
+    },
+    "counter_deltas": {
+      "runsDelta": {
+        "value": 0,
+        "classification": "OBSERVED_ZERO"
+      },
+      "executionsDelta": {
+        "value": 0,
+        "classification": "OBSERVED_ZERO"
+      },
+      "approvalsDelta": {
+        "value": 0,
+        "classification": "OBSERVED_ZERO"
+      },
+      "eventsDelta": {
+        "value": 0,
+        "classification": "OBSERVED_ZERO"
+      },
+      "gatewayCallsDelta": {
+        "value": 0,
+        "classification": "OBSERVED_ZERO"
+      },
+      "resultCounters": {
+        "executionCalls": 0,
+        "plannerCalls": 0,
+        "llmCalls": 0,
+        "agentRuns": 0,
+        "toolExecutions": 0,
+        "outcomeDelta": 0
+      }
+    },
+    "stopCleanOnSource": true,
+    "classification_note": "PROPOSED != ACCEPTED is measured as a two-sided counter fact around the explicit F87 call; the F87 DTO hard-zero counters are STRUCTURALLY_PROVEN (literal 0) and corroborated BEHAVIORALLY by the flat store counts. There is no dedicated continuation-acceptance counter instrumented, so absence of F88 is proven by the STOP source scan + flat approvals/execution counters, not by a fictitious counter.",
+    "limits": {
+      "realModelGeneration": "NOT_INSTRUMENTED",
+      "f88AcceptanceCounter": "NOT_INSTRUMENTED (compensated by source scan + flat counters)"
+    },
+    "external_dependencies_unavailable": [
+      "Ollama at localhost:11434 (UNREACHABLE) — not required for this ZERO-LLM frontier"
+    ]
+  },
+  "targeted_tests": {
+    "unit": {
+      "file": "tests/unit/foundation-109-projection-to-continuation-proposal.test.mjs",
+      "tests": 3,
+      "pass": 3,
+      "fail": 0
+    },
+    "integration": {
+      "file": "tests/integration/foundation-109-projection-to-continuation-proposal.test.mjs",
+      "tests": 2,
+      "pass": 2,
+      "fail": 0
+    }
+  },
+  "architecture_guard": {
+    "covering_guards": [
+      "14av (F87 internals)",
+      "14bg (F86->F87 frontier LINK)"
+    ],
+    "decision": "NO NEW GUARD",
+    "registry": {
+      "total": 62,
+      "last": "14bj",
+      "next_free": "14bk"
+    },
+    "arch_suite": "62/62"
+  },
+  "regression": {
+    "tsc_build": "exit 0",
+    "full_unit": {
+      "tests": 1726,
+      "pass": 1723,
+      "fail": 0,
+      "skipped": 3,
+      "delta_vs_f108": "+3 total / +3 pass"
+    },
+    "full_integration": {
+      "tests": 689,
+      "pass": 625,
+      "fail": 5,
+      "skipped": 59,
+      "delta_vs_f108": "+2 total / +2 pass / fail unchanged"
+    },
+    "inherited_failures": [
+      "boot.test.mjs:15 (ECONNREFUSED :11434)",
+      "foundation-45-ai.test.mjs:66/100/122/136 (AI_UNAVAILABLE/OLLAMA_UNAVAILABLE)"
+    ],
+    "new_failures": 0
+  },
+  "git_audit": {
+    "commits": 0,
+    "tracked_files": 0,
+    "untracked_status_lines": 45,
+    "status": "BLOCKED (no exploitable history)"
+  },
+  "invariants": [
+    "F87 admits its source ONLY through the existing F86 consumer (no re-validation/re-hash/re-close)",
+    "a proposal is emitted ONLY from VERIFIED_SUCCESS WITH an explicit caller intent",
+    "NOT_VERIFIED source => NO_CONTINUATION (semantic floor never raised)",
+    "no intent / malformed intent => NO_CONTINUATION (no autonomy)",
+    "proposal is derived, non-persisted, PROPOSED (never ACCEPTED), not a source of truth, never an objective",
+    "no F88 acceptance / F76 objective / F89 re-entry / planning / execution is reached",
+    "tenant comes only from the authenticated principal (foreign refused via F86)"
+  ],
+  "f88_engaged": false,
+  "f76_engaged": false,
+  "f89_engaged": false,
+  "planner_engaged": false,
+  "execution_engaged": false,
+  "next_foundation": "FOUNDATION-110 — NOT ENGAGED",
+  "stop": true
+}

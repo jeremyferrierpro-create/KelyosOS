@@ -1,0 +1,226 @@
+{
+  "foundation": "FOUNDATION-92",
+  "concern": "PLAN PROPOSAL -> PLAN ACCEPTANCE BOUNDARY (reuses the EXISTING F81 acceptance authority)",
+  "captured_at": "2026-10-09T08:05:15.513Z",
+  "environment": {
+    "model": "qwen3:1.7b",
+    "provider_injected": "labelled RECORDING mock (deterministic); real frontier probed separately"
+  },
+  "determination": {
+    "EXISTING_PLAN_ACCEPTANCE_AUTHORITY": "YES",
+    "EXISTING_ACCEPTANCE_CONTRACT": "YES",
+    "EXISTING_EXPLICIT_DECISION_GATE": "YES",
+    "canonical_contract_gate": "packages/contracts/src/plan-acceptance.ts :: acceptPlanProposal (F81)",
+    "canonical_runtime_seam": "services/api/src/plan-acceptance-boundary.ts :: acceptPlanFromReasoning (F81)",
+    "input_contract": "packages/contracts/src/planner.ts :: PlanProposal (F60) + ReasoningInput (F79) + CognitiveObjective (F74) + Principal",
+    "output_contract": "packages/contracts/src/plan-acceptance.ts :: AcceptedCognitivePlan / AcceptedCognitivePlanResult (representation ACCEPTED_PLAN, version f81.1)",
+    "decision_mechanism": "the F81 contract expresses the decision as the EXPLICIT invocation of the fail-closed gate (no ACCEPT/REJECT enum, no default acceptance); refusal = ok:false + plan:null + canonical codes",
+    "NEW_CONTRACT": 0,
+    "NEW_AUTHORITY": 0,
+    "NEW_ACCEPTANCE_ENGINE": 0,
+    "NEW_EXECUTION_DOOR": 0
+  },
+  "chain": {
+    "f88_objective_id": "objective_1ae771fb3e37c8726d0ea873ea6a405e7483f5cc3e41b62b9e82c2e4cb4f8bd8",
+    "f89_request_id": "reasoning_request_e93cc0ee14d09ecafbbc33b522a4290a550757e8cdf93fca5be7505987b9ae03",
+    "f90_input_id": "reasoning_input_65b3a99792ade54c5e94a75469e015f0b129d1fd2e2e64de61bdc2474a89fcb1",
+    "f90_reasoning_input_hash": "65b3a99792ade54c5e94a75469e015f0b129d1fd2e2e64de61bdc2474a89fcb1",
+    "f91_status": "LLM_PROPOSAL_ACCEPTED",
+    "f91_proposal_id": "prop_463c07dfddab5c9e1aac1e7c",
+    "f91_proposal_context_hash": "5d5be237a3ae9e8f2b1a67b143b21e06f0a9070c8fa529c97e6b9f9af7eab877",
+    "f92_decision": "ACCEPTED (explicit invocation of the existing F81 gate)",
+    "f92_accepted_plan_id": "accepted_plan_ba3a80c7b6c82ba1399a4f00",
+    "f92_accepted_plan_hash": "ba3a80c7b6c82ba1399a4f00fe0b3159e172aac7c0876df4381e6bb047b56191",
+    "f92_representation": "ACCEPTED_PLAN",
+    "stopped_at_accepted_plan": true
+  },
+  "deltas": {
+    "planner_calls_delta": 0,
+    "llm_calls_delta": 0,
+    "runs_delta": 0,
+    "executions_delta": 0,
+    "events_delta": 0,
+    "approvals_delta": 0
+  },
+  "upstream_f91_deltas": {
+    "planner_calls_delta": 1,
+    "llm_calls_delta": 1,
+    "runs_delta": 0,
+    "executions_delta": 0,
+    "events_delta": 0,
+    "approvals_delta": 0
+  },
+  "delta_basis": "store.counts() = {tenants,runs,events,approvals,executions}; acceptance consumes an ALREADY PRODUCED proposal so planner/LLM deltas are 0; outcomes are not a store counter and no outcome-producing authority is invoked, so every measurable execution delta is 0",
+  "refusals": {
+    "proposal_absent": "PLAN_PROPOSAL_ABSENT: F80 produced no plan proposal to accept",
+    "tampered_proposal": "PLANNER_HASH_INCONSISTENT: proposalHash does not match canonical content",
+    "foreign_tenant": "PLAN_TENANT_MISMATCH: proposal tenant \"f92-live-f2019ed7\" differs from the authoritative tenant",
+    "absent_principal": "AUTH_REQUIRED: an authenticated principal is required"
+  },
+  "cross_validation": {
+    "seam_equals_contract_gate": true,
+    "fresh_process_acceptance_reconstruction": true,
+    "no_production_auto_acceptance": true
+  },
+  "model_availability": {
+    "backendReachable": true,
+    "modelAvailable": false,
+    "real_planner_inference_executed": false,
+    "real_inference_note": "SKIPPED/PARTIAL — no installed model; the deterministic recording provider produced the proposal under acceptance, the REAL model inference was NOT executed and is never presented as a real proposal. The acceptance decision itself is model-free and was executed for real."
+  },
+  "assertions": [
+    {
+      "name": "f88_accepted_objective",
+      "pass": true,
+      "detail": {
+        "objectiveId": "objective_1ae771fb3e37c8726d0ea873ea6a405e7483f5cc3e41b62b9e82c2e4cb4f8bd8"
+      }
+    },
+    {
+      "name": "f89_reasoning_request",
+      "pass": true,
+      "detail": {
+        "requestId": "reasoning_request_e93cc0ee14d09ecafbbc33b522a4290a550757e8cdf93fca5be7505987b9ae03"
+      }
+    },
+    {
+      "name": "f90_reasoning_input_admitted",
+      "pass": true,
+      "detail": {
+        "inputId": "reasoning_input_65b3a99792ade54c5e94a75469e015f0b129d1fd2e2e64de61bdc2474a89fcb1",
+        "reasoningInputHash": "65b3a99792ade54c5e94a75469e015f0b129d1fd2e2e64de61bdc2474a89fcb1"
+      }
+    },
+    {
+      "name": "f91_boundary_returns_proposal",
+      "pass": true,
+      "detail": {
+        "status": "LLM_PROPOSAL_ACCEPTED",
+        "proposalId": "prop_463c07dfddab5c9e1aac1e7c"
+      }
+    },
+    {
+      "name": "f91_proposal_validated_by_f60",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "f92_explicit_acceptance_succeeds",
+      "pass": true,
+      "detail": {
+        "errors": [],
+        "acceptedPlanId": "accepted_plan_ba3a80c7b6c82ba1399a4f00"
+      }
+    },
+    {
+      "name": "f92_bindings_to_f91_proposal_and_f90_input",
+      "pass": true,
+      "detail": {
+        "acceptedPlanId": "accepted_plan_ba3a80c7b6c82ba1399a4f00",
+        "representation": "ACCEPTED_PLAN",
+        "objectiveBinding": true
+      }
+    },
+    {
+      "name": "f92_acceptance_deltas_zero_everywhere",
+      "pass": true,
+      "detail": {
+        "planner_calls_delta": 0,
+        "llm_calls_delta": 0,
+        "runs_delta": 0,
+        "executions_delta": 0,
+        "events_delta": 0,
+        "approvals_delta": 0
+      }
+    },
+    {
+      "name": "f92_stops_at_acceptance_no_execution_fields",
+      "pass": true,
+      "detail": {
+        "resultKeys": [
+          "errors",
+          "ok",
+          "plan"
+        ],
+        "planKeyCount": 17
+      }
+    },
+    {
+      "name": "f92_inert_steps_not_materialized",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "f92_refuses_absent_proposal",
+      "pass": true,
+      "detail": "PLAN_PROPOSAL_ABSENT: F80 produced no plan proposal to accept"
+    },
+    {
+      "name": "f92_refuses_tampered_proposal",
+      "pass": true,
+      "detail": "PLANNER_HASH_INCONSISTENT: proposalHash does not match canonical content"
+    },
+    {
+      "name": "f92_refuses_foreign_tenant",
+      "pass": true,
+      "detail": "PLAN_TENANT_MISMATCH: proposal tenant \"f92-live-f2019ed7\" differs from the authoritative tenant"
+    },
+    {
+      "name": "f92_refuses_absent_principal",
+      "pass": true,
+      "detail": "AUTH_REQUIRED: an authenticated principal is required"
+    },
+    {
+      "name": "f92_refusals_move_no_store_counters",
+      "pass": true,
+      "detail": {
+        "runs": 5,
+        "executions": 2,
+        "approvals": 0
+      }
+    },
+    {
+      "name": "f92_seam_equals_contract_gate",
+      "pass": true,
+      "detail": {
+        "gateAcceptedPlanId": "accepted_plan_ba3a80c7b6c82ba1399a4f00"
+      }
+    },
+    {
+      "name": "f92_no_production_auto_acceptance",
+      "pass": true,
+      "detail": {
+        "consumers": []
+      }
+    },
+    {
+      "name": "f92_fresh_process_acceptance_reconstruction",
+      "pass": true,
+      "detail": {
+        "parent": "accepted_plan_ba3a80c7b6c82ba1399a4f00",
+        "child": "accepted_plan_ba3a80c7b6c82ba1399a4f00"
+      }
+    },
+    {
+      "name": "f92_model_availability_recorded_honestly",
+      "pass": true,
+      "detail": {
+        "backendReachable": true,
+        "modelAvailable": false
+      }
+    }
+  ],
+  "assertions_all_pass": true,
+  "git": {
+    "GIT_AUDIT": "BLOCKED",
+    "probe": "git rev-parse --is-inside-work-tree",
+    "detail": {
+      "exit": 128,
+      "stdout": "",
+      "stderr": "fatal: not a git repository (or any of the parent directories): .git"
+    },
+    "reason": "the workspace is not a git repository (non-zero exit / no work-tree); never declared PASS",
+    "change_surface_substitute": true
+  },
+  "verdict": "A"
+}

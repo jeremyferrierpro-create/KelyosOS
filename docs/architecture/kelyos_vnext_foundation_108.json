@@ -1,0 +1,173 @@
+{
+  "foundation": "FOUNDATION-108",
+  "phase_name": "FOUNDATION-108",
+  "frontier": "ExecutionOutcome closed by F85 -> Explicit F86 invocation -> Outcome Projection or safe refusal -> STOP",
+  "workspace": "C:\\Users\\jerem\\Desktop\\OS2",
+  "verdict": "COMPLETE",
+  "verdict_grade": "A",
+  "decision": "REUSE",
+  "baseline_ref": "FOUNDATION-107 (COMPLETE, A, REUSE) and FOUNDATION-86/97 re-verified as baseline context, not as proof of the F85->F86 frontier",
+  "canonical_authority": {
+    "consumption_seam": {
+      "symbol": "consumeVerifiedExecutionOutcome",
+      "file": "services/api/src/outcome-consumption.ts",
+      "line": 175,
+      "role": "THE SINGLE F86 consumption/projection seam — a thin DETERMINISTIC, INERT, READ-ONLY consumer of an ALREADY-CLOSED F85 ExecutionOutcome: loads the durable outcome by outcomeId through the EXISTING tenant-gated store.findRun, requires a genuine representation EXECUTION_OUTCOME, re-validates integrity with the EXISTING F85 authority validateExecutionOutcome (no second validation/hash path), projects a DERIVED read-only ExecutionOutcomeProjection with every semantic field mirrored VERBATIM (state never upgraded), then STOP",
+      "deps": "OutcomeConsumptionDeps = Pick<AgentRuntimeDeps, 'store'> — ONLY the tenant-gated read authority (no runs/events/executor)",
+      "imports": "ONLY ExecutionOutcome/ExecutionOutcomeState types + validateExecutionOutcome from @kelyos/contracts; AgentRuntimeDeps + Principal types",
+      "carries_no": ["createHash/crypto/hashContent/sha256", "second runtime/executor", "second proof/closure/hash/validation authority", "runAgent/runOrchestration/ToolExecutor", "LLM/planner/gateway", "ApprovalStore/governor", "authorization/candidate/plan creation", "HTTP route/env/fs", "F87 continuation proposal", "F88 continuation acceptance", "F89 reasoning re-entry", "persistence (no new table/store/migration)"],
+      "fail_closed_ladder": ["AUTH_REQUIRED", "OUTCOME_ID_MISSING", "OUTCOME_NOT_FOUND", "NOT_AN_OUTCOME", "TENANT_MISMATCH", "OUTCOME_INTEGRITY_FAILED (validateExecutionOutcome — tampered content / forged identity / manufactured VERIFIED_SUCCESS)"],
+      "result": "OutcomeConsumptionResult {ok, admitted, consumed, state, verified, outcomeId, projection|null, executionCalls:0, newAgentRuns:0, toolExecutions:0, llmCalls:0, errors[]}",
+      "projection": "ExecutionOutcomeProjection — services-local DERIVED read-only view, NOT a domain contract, NOT hashed, NOT stored, marked notASourceOfTruth; provenance.source = F85.ExecutionOutcome; integrity {outcomeHash/proofRunId/authorizationId/candidateId/acceptedPlanId/objectiveHash} REFERENCED verbatim, never re-derived; honestSummary renders NOT_VERIFIED honestly (never a fabricated success)"
+    },
+    "source_of_truth": {
+      "symbol": "ExecutionOutcome (consumed read-only)",
+      "file": "packages/contracts/src/execution-outcome.ts",
+      "version": "f85.1",
+      "role": "the durable F85 closure output; the ONLY thing F86 reads; validated by the EXISTING validateExecutionOutcome; NEW_CONTRACT=0 (F86 adds no domain contract)"
+    },
+    "upstream": {
+      "symbol": "closeVerifiedExecutionOutcome -> ExecutionOutcome (VERIFIED_SUCCESS | NOT_VERIFIED)",
+      "foundation": "F85 / F107",
+      "role": "produces the durable closed outcome that F86 consumes by outcomeId"
+    },
+    "downstream_must_not_be_engaged": {
+      "symbols": ["proposeContinuationFromOutcome (F87, continuation-proposal.ts)", "acceptContinuationProposal (F88, continuation-acceptance.ts)", "reenterAcceptedObjectiveForReasoning (F89, reasoning-reentry)"],
+      "status": "NOT imported and NOT invoked by F86 nor by this phase (guard 14bf L2521: F86 NEVER auto-invokes the F87 continuation; L2539: F85 NEVER auto-consumes through F86)"
+    }
+  },
+  "productions_files_created": 0,
+  "productions_files_modified": 0,
+  "reuse": {
+    "new_authority": 0,
+    "new_contract": 0,
+    "new_consumption_engine": 0,
+    "new_projection_engine": 0,
+    "new_hash_authority": 0,
+    "new_validation_authority": 0,
+    "new_guard": 0
+  },
+  "existing_determinations": {
+    "EXISTING_F85_CLOSED_OUTCOME_CONTRACT": "PROVEN (ExecutionOutcome f85.1 representation EXECUTION_OUTCOME, states VERIFIED_SUCCESS|NOT_VERIFIED; guard 14au/14bf; consumed by F86 via validateExecutionOutcome)",
+    "EXISTING_SINGLE_F86_PROJECTION_AUTHORITY": "PROVEN (consumeVerifiedExecutionOutcome is the sole F86 exporter; guard 14bf L2530 consumerExporters deepEqual [outcome-consumption.ts])",
+    "EXISTING_EXPLICIT_F86_INVOCATION": "PROVEN (guard 14bf L2539: F85 NEVER auto-consumes through F86; L2541: no HTTP route reaches the consumer; the frontier action is a direct call)",
+    "EXISTING_CLOSED_OUTCOME_REQUIRED": "PROVEN (F86 loads the record via store.findRun and requires representation EXECUTION_OUTCOME — a run is refused NOT_AN_OUTCOME; F97-F, F108-2/I2)",
+    "EXISTING_INVALID_OUTCOME_REFUSAL": "PROVEN (tampered content / forged identity / manufactured VERIFIED_SUCCESS refused OUTCOME_INTEGRITY_FAILED via validateExecutionOutcome; F97-G/H)",
+    "EXISTING_VERIFICATION_REQUIREMENT": "PROVEN (a NOT_VERIFIED closure is consumed honestly as NOT_VERIFIED, NEVER upgraded; a forged VERIFIED_SUCCESS fails the semantic floor; F97-C/G-H; guard 14au)",
+    "EXISTING_PROVENANCE_PRESERVATION": "PROVEN (projection carries proofRunId/authorizationId/candidateId/acceptedPlanId/objectiveHash/outcomeHash FORWARD VERBATIM, referenced not re-derived; F97-§6.3/L, F108-1/I1)",
+    "EXISTING_TENANT_BOUNDARY": "PROVEN (tenant/actor from the authenticated principal only; tenant-scoped store.findRun; foreign tenant refused OUTCOME_NOT_FOUND/TENANT_MISMATCH; F97-I, F108-I2)",
+    "EXISTING_PROJECTION_CONTRACT": "PROVEN (ExecutionOutcomeProjection is a services-local DERIVED read-only DTO, notASourceOfTruth, carries NO decision/goal/plan/limits/tool call; NEW_CONTRACT=0)",
+    "EXISTING_PROJECTION_IDENTITY_STABILITY": "PROVEN (the projection reuses the source outcomeId/agentRunId/outcomeHash; deterministic byte-identical for equivalent inputs; F97-L/M)",
+    "EXISTING_NO_AUTOMATIC_F86_INVOCATION_FROM_F85": "PROVEN (guard 14bf L2539: the closure never consumes through F86; F107 confirmed the closure result exposes no consumption surface)",
+    "EXISTING_NO_IMPLICIT_F87_CONTINUATION": "PROVEN (guard 14bf L2521: F86 NEVER auto-invokes proposeContinuationFromOutcome/acceptContinuationProposal; projection carries no continuation/objective/nextAction field; F97-N/O/P, F108-1/F108-3)",
+    "EXISTING_NO_IMPLICIT_F88_ACCEPTANCE": "PROVEN (F86 never imports/invokes acceptContinuationProposal; F108-3 source scan; guard 14bg names F88 as the ONLY importer of the F87 proposal, downstream of F86)",
+    "EXISTING_NO_IMPLICIT_NEW_EXECUTION": "PROVEN (halt + consumption both report executionCalls 0, newAgentRuns 0, toolExecutions 0, llmCalls 0; guard 14au: F86 opens no execution door; F97-K, F108-1)",
+    "EXISTING_NO_PARALLEL_PROJECTION_AUTHORITY": "PROVEN (guard 14bf L2530-L2534: exactly ONE consumer, NEW_CONSUMER_ENGINE=0, NEW_PROJECTION_ENGINE=0, NEW_CONTRACT=0)",
+    "EXISTING_F85_TO_F86_COMPATIBILITY": "PROVEN (F86 consumes the exact F85 output by id, reusing the exact F85 validator; the F107 seam-closed VERIFIED_SUCCESS outcome is consumed to a VERIFIED_SUCCESS projection with the seam authorization provenance preserved; F108-1/I1)",
+    "EXISTING_F86_TEST_COVERAGE": "PROVEN (unit F86 + unit F97 A-P on a REAL F82->F83-GATE->F84->F85 chain; integration F97; F108 adds the seam-handoff consumption + CLOSED!=CONSUMED + F87-STOP increments)",
+    "EXISTING_ARCHITECTURE_GUARD": "PROVEN (14au F86 internals + 14bf F85->F86 frontier LINK; 62/62 pass, last 14bj, next free 14bk)",
+    "EXISTING_LIVE_PROOF_CAPABILITY": "TESTED (logs/p108_live_proof.json generated against the real runtime service; real-model generation NOT_INSTRUMENTED — Ollama unavailable)"
+  },
+  "files_by_category": {
+    "production_created": [],
+    "production_modified": [],
+    "tests_created": [
+      "tests/unit/foundation-108-outcome-to-projection-consumption.test.mjs",
+      "tests/integration/foundation-108-outcome-to-projection-consumption.test.mjs"
+    ],
+    "tests_modified": [],
+    "guards_created": [],
+    "guards_modified": [],
+    "reports_and_proofs": [
+      "docs/architecture/FOUNDATION-108-REPORT.md",
+      "docs/architecture/kelyos_vnext_foundation_108.json",
+      "logs/p108_live_proof.json"
+    ]
+  },
+  "targeted_tests": {
+    "baseline_before_change": {
+      "f85_unit_plus_f96_unit_plus_f97_unit_plus_f107_unit_plus_architecture": "108 tests / 108 pass / 0 fail / 0 skipped",
+      "f85_integration_plus_f96_integration_plus_f97_integration_plus_f107_integration": "17 tests / 14 pass / 0 fail / 3 skipped (real-Ollama R1 suites)",
+      "architecture": "62 / 62 pass",
+      "tsc_build": "exit 0"
+    },
+    "f108_unit": "3 tests / 3 pass / 0 fail / 0 skipped",
+    "f108_integration": "2 tests / 2 pass / 0 fail / 0 skipped",
+    "combined_frontier_unit_band": "111 tests / 111 pass / 0 fail / 0 skipped (F85+F96+F97+F107+F108 unit + architecture)",
+    "combined_frontier_integration_band": "19 tests / 16 pass / 0 fail / 0 cancelled / 3 skipped (F85+F96+F97+F107+F108 integration; skips are the 3 real-Ollama R1 suites)",
+    "f108_unit_increments": [
+      "F108-1 THE SEAM HANDOFF + CLOSED != CONSUMED: a REAL F83 SEAM (authorizeCandidate, UNBOUND objectiveId null) authorization executed by F84 and explicitly closed by F85 into a durable VERIFIED_SUCCESS outcome is consumed by an EXPLICIT F86 call into a DERIVED read-only projection that mirrors the state VERBATIM and carries the FULL F84->F85->F86 identity chain forward (proofRunId + SEAM authorizationId + outcomeHash referenced, never re-derived); consumption is a SEPARATE explicit act that moves ZERO run/execution/approval/gateway/LLM counters and leaves the source byte-identical; STOP (no continuation/objective/nextAction field escapes)",
+      "F108-2 CLOSED != EXECUTED at the F86 door: a merely-executed (never-closed) run id is refused NOT_AN_OUTCOME/OUTCOME_NOT_FOUND, an unknown id OUTCOME_NOT_FOUND, a foreign tenant OUTCOME_NOT_FOUND/TENANT_MISMATCH — each persists NOTHING and moves ZERO counters",
+      "F108-3 STOP structural: the F108 frontier test file AND the audited F86 production source never import nor invoke the F87 proposal / F88 acceptance / F89 re-entry, and F86 never re-closes/re-projects/re-hashes the F85 outcome"
+    ],
+    "f108_integration_increments": [
+      "I1 the full REAL chain F83 seam -> F84 -> F85 closure -> explicit F86 consumption -> one VERIFIED_SUCCESS projection with the seam provenance preserved, honest two-sided deltas (runs/executions/approvals/events/gateway/LLM OBSERVED_ZERO for consumption; CLOSED != CONSUMED), source unchanged, STOP; F87/F88/F89 never imported or invoked",
+      "I2 refusals at the F86 door: unclosed run id (NOT_AN_OUTCOME) + foreign tenant (OUTCOME_NOT_FOUND/TENANT_MISMATCH) -> admitted=false, ZERO counter/gateway movement"
+    ],
+    "no_redundancy_note": "the ordinary consumption of a GATE-authorized closed outcome (VERBATIM state, full integrity passthrough, NOT_VERIFIED honesty, tampered/forged/foreign/missing refusals, read-only zero counters, determinism, no-second-hash, no-F87-continuation) is already covered by FOUNDATION-86 (F86 unit) and FOUNDATION-97 (A-P unit + integration) on a REAL F82->F83-GATE->F84->F85 chain, and guarded by 14au (F86 internals) + 14bf (F85->F86 frontier link). F108 adds ONLY the genuinely-missing increments: the F107->F108 SEAM handoff (an outcome produced through the UNBOUND authorizeCandidate seam, not the GATE) consumed to the projection, CLOSED != CONSUMED framed as a counter fact across the frontier handoff, and the explicit STOP/F87-never-engaged structural scan on the frontier file + audited source."
+  },
+  "architecture_guard": {
+    "new_guard": 0,
+    "decision": "NO NEW GUARD",
+    "covering_guards": ["14au (F86 internals)", "14bf (F85->F86 frontier LINK: single consumer, integrity passthrough verbatim, no F87 auto-call, no F85->F86 chain, no HTTP route, no second hash/contract)"],
+    "justification": "The F85->F86 frontier is already protected by 14au (F86 internals) + 14bf (the frontier LINK, added by F97). F108 introduces no new production behavior, so no new guard is warranted; a redundant guard would duplicate 14bf.",
+    "registry": "62 guards, last id 14bj, next free id 14bk",
+    "suite_result": "architecture 62/62 pass"
+  },
+  "tsc_build": {
+    "command": "node node_modules/typescript/bin/tsc -b",
+    "exit_code": 0
+  },
+  "regression": {
+    "full_unit": { "tests": 1723, "pass": 1720, "fail": 0, "skipped": 3, "delta_vs_f107": "+3 pass (F108 unit)" },
+    "full_integration": { "tests": 687, "pass": 623, "fail": 5, "cancelled": 0, "skipped": 59, "delta_vs_f107": "+2 pass (F108 integration)" },
+    "inherited_failures": 5,
+    "inherited_failure_cause_verified": "boot.test.mjs:15 (AggregateError ECONNREFUSED ::1:11434 / 127.0.0.1:11434) x1 + foundation-45-ai.test.mjs:66/100/122/136 (AI_UNAVAILABLE / OLLAMA_UNAVAILABLE) x4 — same identity and cause as F107/F106; no new failure hidden",
+    "new_failures": 0
+  },
+  "live_proof": {
+    "file": "logs/p108_live_proof.json",
+    "verdict": "PASS",
+    "chain": "F83 SEAM authorizeCandidate (UNBOUND) -> F84 executeAuthorizedExecution (verified run) -> explicit F85 closeVerifiedExecutionOutcome (VERIFIED_SUCCESS outcome) -> EXPLICIT F86 consumeVerifiedExecutionOutcome (VERIFIED_SUCCESS projection) -> refusals (unclosed run / foreign tenant) -> STOP",
+    "deltas": {
+      "closedRunsAfterF85": "OBSERVED (the F85 closure persisted one outcome run)",
+      "consumptionRunsDelta": "OBSERVED_ZERO (CLOSED != CONSUMED — consumption persists nothing)",
+      "consumptionExecutionsDelta": "OBSERVED_ZERO",
+      "consumptionApprovalsDelta": "OBSERVED_ZERO",
+      "consumptionEventsDelta": "OBSERVED_ZERO",
+      "gatewayDelta": "OBSERVED_ZERO",
+      "llmDelta": "OBSERVED_ZERO",
+      "preservesSeamAuthorization": "OBSERVED (projection.integrity.authorizationId == seam authorizationId)",
+      "sourceByteIdentical": "OBSERVED"
+    },
+    "refusals": { "unclosedRunNotAnOutcome": "OBSERVED_ZERO", "foreignTenant": "OBSERVED_ZERO" },
+    "classification": {
+      "consumptionPersistsNothing": "BEHAVIORALLY_PROVEN (two-sided deltas from the post-closure baseline)",
+      "noImplicitF87F88F89": "STRUCTURALLY_PROVEN (guard 14bf) + BEHAVIORALLY_PROVEN (F108-3/I1 STOP scan; no continuation field escapes)",
+      "realModelGeneration": "NOT_INSTRUMENTED (Ollama unavailable on :11434; read-only deterministic tools only)"
+    },
+    "limits": "no dedicated F86-consumption counter exists; compensated by the two-sided post-closure counter baseline (runs/executions/approvals/events/gateway/LLM all flat) + source byte-identity + persisted outcome reference; Ollama unavailable so real-model generation is NOT_INSTRUMENTED and never claimed."
+  },
+  "git_audit": {
+    "commits": 0,
+    "tracked_files": 0,
+    "untracked_working_tree_entries": 45,
+    "status": "BLOCKED",
+    "note": "HEAD unknown (0 commits; git rev-list --all --count = 0); git ls-files empty (0 tracked); git status --porcelain lists 45 untracked entries (44 at the pre-F108 baseline, net +1 after the 5 F108 files because porcelain collapses untracked directories); no exploitable history to prove the diff — recorded as BLOCKED, independent of test outcomes"
+  },
+  "invariants": [
+    "F85 output consumed EXPLICITLY by F86, never auto-invoked by F85 (guard 14bf L2539)",
+    "F86 consumes ONLY a durable closed ExecutionOutcome by id (representation gate; a run is NOT_AN_OUTCOME)",
+    "integrity re-validated with the EXISTING F85 validator (no second validation/hash authority)",
+    "tenant/actor from the authenticated principal only; foreign/missing fail closed",
+    "state mirrored VERBATIM; NOT_VERIFIED never upgraded to VERIFIED_SUCCESS; forged success refused by the semantic floor",
+    "projection is DERIVED read-only, notASourceOfTruth, no decision/goal/plan/tool-call surface",
+    "consumption persists NOTHING and re-runs NOTHING (execution/run/event/approval/gateway/LLM all zero)",
+    "F86 NEVER auto-invokes F87/F88/F89; the frontier STOPS at the projection",
+    "exactly ONE F86 consumer; no parallel projection authority; NEW_CONTRACT=0"
+  ],
+  "f87_engaged": false,
+  "f88_engaged": false,
+  "next_foundation": "FOUNDATION-109 — NOT ENGAGED",
+  "stop": true
+}

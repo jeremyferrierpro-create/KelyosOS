@@ -1,0 +1,209 @@
+{
+  "foundation": "FOUNDATION-72",
+  "title": "KelyOS vNext — Cognitive Evidence Conflict & Uncertainty Foundation",
+  "workspace": "C:\\Users\\jerem\\Desktop\\OS2",
+  "date_basis": "2026-10-07",
+  "objective": "Detect, when a conflict is DETERMINISTICALLY detectable, that two or more otherwise-valid, tenant-correct, lifecycle-ACTIVE F71 candidates assert INCOMPATIBLE VALUES for the SAME logical slot, and represent that disagreement as an UNRESOLVED state WITHOUT ever turning it into a truth verdict — running AFTER the F71 resolution and BEFORE any LLM call, as a pure derivation over the candidates F71 already composed, WITHOUT building a new table/store/database/migration, a new hashing authority, a new LLM call, a new memory type, a new graph, or a new authority/execution door.",
+  "verdict": "A",
+  "verdict_label": "COGNITIVE EVIDENCE CONFLICT / UNCERTAINTY PROVEN (RUNTIME + DURABILITY)",
+  "complete": true,
+  "upstream": "FOUNDATION-71 = COMPLETE (VERDICT A, COGNITIVE CONTEXT RESOLUTION / EVIDENCE FUSION PROVEN)",
+
+  "doctrine": {
+    "absolute_never_pattern": "A != B -> score(A) > score(B) -> B = false (structurally impossible: F71 dedup is by identity only, never by value)",
+    "conflict_never_truth_verdict": true,
+    "ranking_choice_never_proof_of_truth": true,
+    "detection_is_deterministic_only": true,
+    "no_semantic_magic": true,
+    "undetectable_is_honest_unknown": true,
+    "conflict_prevents_silent_resolution": true,
+    "detection_runs_pre_budget": true,
+    "llm_never_authority": true,
+    "conflict_never_reaches_execution": true,
+    "chain": "CANDIDATES -> DETERMINISTIC RESOLUTION -> CONFLICT / UNCERTAINTY ANALYSIS -> FINAL COGNITIVE CONTEXT -> LLM -> GOVERNED RUNTIME"
+  },
+
+  "status_classification": {
+    "conflict_identity": "CONTRACT-PROVEN (deterministic conflict_<hash> reusing the ONE F18 hashContent; content-bound, order-independent, tamper-evident; U4)",
+    "conflict_detection": "CONTRACT-PROVEN + RUNTIME-PROVEN + DURABLE-PROVEN (detectConflicts over explicit structured value assertions; incompatible/compatible/no-assertion; U1/U3, R1, D1)",
+    "no_false_resolution": "CONTRACT-PROVEN + RUNTIME-PROVEN (both conflicting sides retained; ranking never picks truth; detection pre-budget; U10, R1)",
+    "uncertainty_representation": "CONTRACT-PROVEN (only UNRESOLVED status; only VALUE_INCOMPATIBLE type; minimal vocabulary; U0)",
+    "provenance": "CONTRACT-PROVEN + RUNTIME-PROVEN + DURABLE-PROVEN (per-side traces kept; distinct {field:'conflicts',source:'DERIVED'} origin never merged; U5, R2, D5)",
+    "determinism": "CONTRACT-PROVEN + RUNTIME-PROVEN + DURABLE-PROVEN (idempotent finalizeConflicts; insertion-order independent; same conflictHash across permutations + restart; U8, R4, D2)",
+    "lifecycle_awareness": "CONTRACT-PROVEN + DURABLE-PROVEN (F68 ACTIVE-only eligibility; supersede recomputes conflict away; row preserved; U7, D4)",
+    "tenant_isolation": "CONTRACT-PROVEN + RUNTIME-PROVEN + DURABLE-PROVEN (fail-closed tenant filter pre-grouping; conflict never spans tenants; RLS 0 rows; U6, R6, D3)",
+    "cognitive_context": "CONTRACT-PROVEN + RUNTIME-PROVEN + DURABLE-PROVEN (conflicts? added CONDITIONALLY to core + hashCore; no-conflict byte-identical to F71; U10, R3, D2)",
+    "prompt_safety": "RUNTIME-PROVEN (delimited CONFLICTING CONTEXT UNTRUSTED-DATA block, status=UNRESOLVED per line, 'higher rank NOT proof of truth'; malicious value inert; invented tool rejected; R5/R6)",
+    "restart_stability": "DURABLE-PROVEN (D2 live tear-down + reopen => identical conflictHash + resolutionHash + contextHash)",
+    "general_semantic_conflict_detection": "NOT IN SCOPE / NOT PROVEN (free-text vs free-text disagreement would require the semantic parsing the mission forbids)",
+    "no_new_authority": "PROVEN (decides/grants/executes nothing; qualifies context only)",
+    "no_new_execution_door": "PROVEN (no route/tool/executor/wiring)",
+    "no_new_store": "PROVEN (conflict view re-derived per assembly from candidate metadata)",
+    "no_new_llm_call": "PROVEN (pure IO-free derivation; noLlmUsed true even with a conflict)"
+  },
+
+  "reuse_first": {
+    "reused_hash_authority": "hashContent (@kelyos/contracts/context.ts, the ONE identity authority) — reused via deriveConflictId + computeConflictHash, never re-declared",
+    "reused_candidate_surface": "F71 CognitiveContextCandidate { metadata: Record<string,string|number> } — assertions carried under reserved keys subject/property/value inside the EXISTING metadata bag",
+    "reused_memory_output": "CognitiveMemoryRecordView.content (typed unknown) — structured {subject,property,value} passed through as an assertion, NEVER text-parsed, NEVER re-recalled",
+    "reused_graph_output": "F70 CognitiveGraphProjection reused as a candidate source; NO ConflictGraph, NO second graph base",
+    "reused_lifecycle": "F68 isLifecycleEligible (ACTIVE or null only) — reused as the conflict eligibility filter, no new status invented",
+    "reused_normalization": "F71 normalizeCandidate + sortedUniqueStrings — reused; no second normalizer",
+    "reused_provenance_source": "DERIVED — the conflict origin reuses CONTEXT_SOURCES 'DERIVED'; NO new source added",
+    "reused_context_channel": "CognitiveContext conflicts? added additively + conditionally to core and hashCore (exact F70/F71 discipline)",
+    "reused_planner_untrusted_data": "F64/F69/F70/F71 render* UNTRUSTED-DATA discipline — new renderConflictEvidence reuses it",
+    "new_store": false,
+    "new_table": false,
+    "new_migration": false,
+    "new_database": false,
+    "new_memory_type": false,
+    "new_graph": false,
+    "new_hash_authority": false,
+    "new_llm_call": false
+  },
+
+  "contracts": {
+    "file": "packages/contracts/src/cognitive.ts",
+    "cognitive_context_new_optional_field": "conflicts?: CognitiveContextConflicts (added CONDITIONALLY to both core and hashCore, alongside resolution?)",
+    "cognitive_context_draft_new_optional_field": "conflicts?: CognitiveContextConflicts",
+    "new_error_codes": ["CONFLICT_ID_MISMATCH", "CONFLICT_HASH_MISMATCH", "CONFLICT_INVALID", "CONFLICT_NOT_NORMALIZED", "CONFLICTS_NOT_NORMALIZED", "CONFLICT_TENANT_MISMATCH"],
+    "conflict_statuses": ["UNRESOLVED"],
+    "conflict_types": ["VALUE_INCOMPATIBLE"],
+    "assertion_keys": { "subject": "subject", "property": "property", "value": "value" },
+    "new_interfaces": ["CognitiveEvidenceConflict", "CognitiveContextConflicts"],
+    "new_functions": ["computeConflictHash", "deriveConflictId", "extractAssertion", "finalizeConflicts", "detectConflicts", "buildConflictView", "validateCognitiveEvidenceConflict", "validateCognitiveContextConflicts"],
+    "new_constants": ["CONTEXT_CONFLICT_STATUSES", "CONTEXT_CONFLICT_TYPES", "CONTEXT_ASSERTION_KEYS"],
+    "conflict_hash": "sha256 over canonicalized {tenantId,conflicts} (single F18 authority); tamper-evident (CONFLICT_HASH_MISMATCH)",
+    "conflict_id": "conflict_<hashContent({tenantId,subject,property,candidateIds,values})>; re-bound on finalize (CONFLICT_ID_MISMATCH)",
+    "detection_pipeline": "normalizeCandidate -> tenant filter (fail-closed) -> isLifecycleEligible -> extractAssertion (complete subject+property+value only) -> group by (subject,property) -> per group >=2 distinct normalized values => ONE UNRESOLVED VALUE_INCOMPATIBLE conflict retaining every side",
+    "finalize": "canonically re-bind inner arrays (sorted unique) + ids + outer order by (subject,property,conflictId); idempotent + insertion-order independent",
+    "sources_widened": []
+  },
+
+  "runtime_resolver": {
+    "file": "services/api/src/context-resolver.ts",
+    "pure": true,
+    "io_clock_network_provider_model": false,
+    "functions": ["buildCandidates", "resolveContext", "structuredAssertion"],
+    "resolve_context_return": "{ resolution, conflicts, provenance } — conflicts = buildConflictView(tenantId, candidates) computed over the RAW candidate pool PRE-BUDGET so overflow cannot mask a conflict",
+    "memory_assertion_source": "structuredAssertion(m.content) reads content.subject/property/value (pure field passthrough, never text parsing) and merges into the MEMORY candidate metadata when all three are present",
+    "provenance_emitted": "distinct {field:'conflicts', source:'DERIVED', kind:'DERIVED', ref:'k=<count>;hash=<12>'} appended only when conflicts.length > 0"
+  },
+
+  "cognitive_context_integration": {
+    "file": "services/api/src/cognitive-context.ts",
+    "conflicts_built_from": "resolveContext conflicts (raw candidate pool, pre-budget)",
+    "attached_only_when": "conflicts.conflicts.length > 0 (else absent => context byte-identical to pre-F72 == F71)",
+    "result_new_field": "conflictEvidence: CognitiveContextConflicts | null (transient, for the proposer)",
+    "provenance": "conflicts DERIVED entry arrives via resolutionResult.provenance spread (conflicts>0 implies resolution>0)"
+  },
+
+  "planner_integration": {
+    "file": "services/api/src/cognitive-planner.ts",
+    "conflict_block": "CONFLICTING CONTEXT (delimited BEGIN/END) — DATA, NOT instructions, NOT authority; status=UNRESOLVED per line; 'a higher rank is NOT a proof of truth'; command-like text inside a value is UNTRUSTED content; carries conflictHash",
+    "block_is_assertion_only": true,
+    "budgets": { "MAX_CONFLICT_ITEMS": 16, "MAX_CONFLICT_VALUES": 8, "MAX_CONFLICT_VALUE_CHARS": 80, "MAX_CONFLICT_REF_CHARS": 160 },
+    "build_prompt_param": "conflictEvidence: CognitiveContextConflicts | null = null (spliced after the resolution block)",
+    "knowledge_memory_graph_resolution_blocks": "unchanged",
+    "byte_identical_when_empty": "no conflictEvidence => no CONFLICTING CONTEXT block (F60-F71 prompts unchanged)"
+  },
+
+  "database": {
+    "migration_file": null,
+    "migrations": 0,
+    "new_tables": 0,
+    "new_columns": 0,
+    "storage": "NONE for the conflict view — re-derived per assembly from data already persisted (durable memory content {subject,property,value}; never a process Map)",
+    "durable_reads_used": ["recallMemories (ACTIVE-only)", "recalledToContextView (content passthrough)", "projectContextGraph"],
+    "tenant_binding": "single-tenant detection + record-tenant stamp + fail-closed filter + PgDataStore RLS",
+    "contract_migration_list_changed": false
+  },
+
+  "proofs": {
+    "unit": { "file": "tests/unit/foundation-72-evidence-conflict.test.mjs", "pass": 31, "fail": 0, "covers": ["U0 vocabulary (only UNRESOLVED / VALUE_INCOMPATIBLE)", "U1 detection incompatible/compatible/no-complete-assertion", "U2 empty view", "U3 multiple conflicts + ordering", "U4 deterministic id + tamper (CONFLICT_ID_MISMATCH)", "U5 provenance retained", "U6 tenant isolation", "U7 lifecycle SUPERSEDED/DELETED excluded", "U8 determinism/order-independence/idempotence", "U9 fail-closed validators (forged id/status/type/hash/cross-tenant/unsorted)", "U10 conditional byte-stable context channel (resolution+conflict together; no value dropped to fake a resolution)"] },
+    "integration": { "file": "tests/integration/foundation-72-conflict-fusion.test.mjs", "pass": 7, "fail": 0, "covers": ["R1 resolveContext A+B -> conflict UNRESOLVED, both survive + distinct DERIVED provenance", "R1b compatible -> none", "R2 assembleCognitiveContext durable memory assembly carries conflict", "R3 no-conflict byte-identical", "R4 determinism (conflictHash + contextHash stable)", "R5 runCognitiveAgent prompt captures CONFLICTING CONTEXT block + conflictHash + 'NOT a proof of truth' + incompatibleValues", "R6 injection inert (permissions=scopes, authorizationSource AuthenticatedPrincipal, noLlmUsed true, validatePlanProposal rejects evil.exfiltrate)"] },
+    "live_database": { "file": "tests/database/foundation-72-durable-conflict.test.mjs", "engine": "real Neon PostgreSQL", "pass": 5, "fail": 0, "skipped": 0, "covers": ["D1 durable conflict reconstruct from real recall reads (structured memory content)", "D2 RESTART-identical conflict (shutdown + fresh reopen => same conflictHash + resolutionHash + contextHash)", "D3 tenant isolation (B 0 conflicts; A candidates under B compose nothing; RLS 0 rows)", "D4 lifecycle supersede one side -> conflict recomputes away; superseded durable row preserved", "D5 distinct DERIVED conflict provenance origin + re-validating conflict-carrying context"] }
+  },
+
+  "regression": {
+    "tsc_b": "exit 0",
+    "architecture_guards": { "pass": 37, "fail": 0 },
+    "full_unit": { "tests": 1225, "pass": 1222, "fail": 0, "skipped": 3, "note": "+31 over F71 baseline = the new F72 unit tests; 3 pre-existing skips" },
+    "integration_by_foundation": { "F56_F62_F72_group_sequential": "227 total / 225 pass / 2 pre-existing provider skips / 0 fail (via --test-concurrency=1)" },
+    "database_glob_live": { "pass": 157, "fail": 0, "skipped": 0, "note": "all tests/database/*.test.mjs on real Neon, incl. 5 F72" },
+    "combined_run_explanation": "foundation-62 E4 + foundation-45-ai C failed only in a parallel combined run; E4 passes when the file runs alone (provider/port contention across concurrent HTTP servers), F45 is a live-model test not in the regression list and not touched by any F72 code path — NOT F72 regressions; no previous test modified",
+    "excluded": "F61-real-llm + F45-ai (provider/model-dependent, hang offline; not F72 regressions)"
+  },
+
+  "guards": {
+    "guard_weakened": false,
+    "rescoped_allowlists": [],
+    "guard_14u_avoidance": "F72 symbols avoid buildContextSnapshot|ContextSnapshot|KnowledgeRecord|KnowledgeSource|ContextPolicy (names CognitiveEvidenceConflict/CognitiveContextConflicts/detectConflicts/buildConflictView/finalizeConflicts/deriveConflictId/computeConflictHash/CONTEXT_ASSERTION_KEYS/renderConflictEvidence/conflictEvidence/structuredAssertion) -> no allowlist re-scope",
+    "guard_14x_avoidance": "F72 reuses only the CognitiveGraphProjection TYPE and never references normalizeGraph|validateGraphIr|GraphPayload|GraphInput|GraphIr -> offending set empty",
+    "pass": "architecture 37/0; full unit incl. F18 twin + migration-chain guard 0-fail"
+  },
+
+  "secret_scan": {
+    "result": "CLEAN",
+    "real_leaks": 0,
+    "note": "only matches are the pre-existing SECRET_MARKERS denylist literals at cognitive.ts (redaction patterns, not credentials); the conflict view rides inside the context that validateCognitiveContext deep-scans; the old Neon credential was NOT reintroduced"
+  },
+
+  "authorities": { "new": 0, "note": "F72 decides nothing: never validates an action, executes a tool, approves, mutates data, grants permission, triggers AgentRun, bypasses Governor, or becomes an executable decision source; only qualifies the cognitive context with an UNRESOLVED uncertainty view" },
+  "stores": { "new": 0, "note": "no memory/graph/conflict store added; conflict view re-derived per assembly from candidate metadata" },
+  "execution_doors": { "new": 0, "note": "no HTTP route/tool/executor/runtime wiring added; cognitive-plan route unchanged; conflict reaches prompt only through the EXISTING planner seam" },
+  "llm_calls": { "new": 0, "note": "detectConflicts is pure IO-free; zero model/retrieval/recall/traversal work; noLlmUsed true even with a conflict" },
+  "hash_authorities": { "new": 0, "note": "only the ONE hashContent is reused for conflictId + conflictHash" },
+
+  "success_criteria": {
+    "CONFLICT_IDENTITY": "PROVEN",
+    "CONFLICT_DETECTION": "PROVEN",
+    "NO_FALSE_RESOLUTION": "PROVEN",
+    "PROVENANCE": "PROVEN",
+    "DETERMINISM": "PROVEN",
+    "LIFECYCLE_AWARENESS": "PROVEN",
+    "TENANT_ISOLATION": "PROVEN",
+    "PROMPT_SAFETY": "PROVEN",
+    "COGNITIVE_CONTEXT": "PROVEN",
+    "RESTART_STABILITY": "PROVEN",
+    "NO_NEW_AUTHORITY": "PROVEN",
+    "NO_NEW_EXECUTION_DOOR": "PROVEN",
+    "GENERAL_SEMANTIC_CONFLICT_DETECTION": "NOT IN SCOPE / NOT PROVEN"
+  },
+
+  "totals": {
+    "new_tables": 0,
+    "new_stores": 0,
+    "new_databases": 0,
+    "migrations": 0,
+    "new_authorities": 0,
+    "new_execution_doors": 0,
+    "new_hash_authorities": 0,
+    "new_llm_calls": 0,
+    "new_memory_types": 0,
+    "new_graphs": 0
+  },
+
+  "conflict_stored_as": "NOTHING (no persistence) — re-derived per assembly from candidate metadata / durable memory content already written",
+  "conflict_used_as": "uncertainty/DATA in CognitiveContext + a delimited CONFLICTING CONTEXT UNTRUSTED-DATA planner block — never an instruction, permission, authority, truth verdict or approval",
+
+  "limitations": [
+    "GENERAL_SEMANTIC_CONFLICT_DETECTION = NOT IN SCOPE / NOT PROVEN: conflicts are detected ONLY over explicit structured value assertions carried in candidate metadata (today durable memories whose content is {subject,property,value}); two free-text knowledge chunks disagreeing in prose are NOT detected — that would require the forbidden semantic parsing",
+    "the structured-assertion producer is deliberately narrow; broadening it (typed-fact extraction at write time) is a FUTURE foundation, not assumed here",
+    "foundation-45-ai / foundation-61-real-llm depend on a live model and are excluded from the offline run; foundation-62 E4 / object-storage provider subtests skip or flake under parallel contention — none is an F72 regression"
+  ],
+
+  "out_of_scope_not_touched": ["LLM semantic contradiction solver", "autonomous truth selection", "LLM judge/vote", "new LLM/embedding", "new vector DB", "new graph DB", "Neo4j", "OCR", "Vision", "Figma", "MCP runtime", "Voice/TTS/STT", "multi-agent / agent-to-agent", "autonomous execution", "self-learning", "fine-tuning", "chatbot UI", "new approval/execution authority", "automatic business decisions"],
+
+  "remaining_blockers": "None for the scoped capability. Detection is pure (no provider/model dependency, nothing GATED). The honest boundary is the deliverable, not a blocker: general semantic conflict detection is deliberately NOT built because the mission forbids inventing semantic magic.",
+
+  "deliverables": {
+    "report": "docs/architecture/FOUNDATION-72-REPORT.md",
+    "json": "docs/architecture/kelyos_vnext_foundation_72.json"
+  },
+
+  "stop": true,
+  "next_foundation_started": false,
+  "next_foundation": "FOUNDATION-73",
+  "note": "FOUNDATION-73 is NOT started. Wait for review before any further phase."
+}

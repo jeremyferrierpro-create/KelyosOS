@@ -1,0 +1,220 @@
+{
+  "phase": "FOUNDATION-27",
+  "title": "GOVERNED DEVELOPMENT LOOP RUNTIME INTEGRATION & REAL-WORLD VALIDATION",
+  "verdict": "A",
+  "verdict_qualification": "A is awarded ONLY for the precise F27 claim: a SINGLE governed integration bridge (services/api/src/development-loop.ts runGovernedDevelopmentLoop) now wires the F26 CONTRACT loop into the EXISTING governed runtime (Governor -> AIGateway -> provider frontier -> release -> reused ExecutionProof) with NO parallel authority, the Governor/Gateway/provider boundary fully respected, fail-closed behavior at every gate, a clean regression (FAIL=0) and NO unproven capability declared real. It is explicitly NOT an A for real local-model inference: the ESSENTIAL infrastructure (a certified, installed local model) is ABSENT \u2014 REAL-WORLD VALIDATION = BLOCKED (\u00a710/\u00a712/\u00a723/\u00a727). Tests PASS while real inference remains BLOCKED \u2014 the report preserves that distinction and converts nothing.",
+  "mode": "STRICT/FORENSIC/EVIDENCE-FIRST",
+  "real_world_validation": "BLOCKED",
+  "stop": true,
+  "foundation_28": "NOT STARTED",
+  "next_phase_started": false,
+
+  "1_objectif": "Bring F16..F26 from CONTRACT-PROVEN to RUNTIME-INTEGRATED ONLY where real proofs allow, by building ONE controlled integration bridge between the F26 runDevelopmentLoop compositor and the EXISTING governed runtime, so real work flows F26 LOOP -> runControlledInference -> Governor -> AIGateway -> existing Provider -> existing Model -> AiResult -> existing IR/Validator -> existing Artifact/Renderer -> Observation -> ExecutionProof, WITHOUT any new runtime/Governor/Gateway/Provider/ToolExecutor/ModelRegistry/Validator/EventStore/agents/scheduler/workflow and WITHOUT falsifying which real capability actually ran.",
+
+  "2_etat_avant_f27": {
+    "tsc": "EXIT 0",
+    "tests": 979, "suites": 429, "pass": 962, "fail": 0, "skipped": 17,
+    "os2_env_sha256": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+    "drift": "baseline re-measured identical to the F26 final BEFORE any F27 edit (nothing changed since F26 closed).",
+    "preexisting_integration": "NONE. runDevelopmentLoop had ZERO runtime consumers (F26 guard 14ac + F26-45 asserted contracts-only). runControlledInference existed (F08) but nothing composed it with the loop.",
+    "preexisting_context_mapping": "ABSENT. The governed inference path assembled its AIRequest WITHOUT the F16 .context field; InferenceRequest had no context field at all."
+  },
+
+  "3_audit_initial": {
+    "hierarchy_of_truth": "real code > real tests > real guards > measured infrastructure > reports > hypotheses (\u00a75).",
+    "single_runtime_authorities_located": {
+      "controlled_inference": "services/api/src/inference-engine.ts runControlledInference (F08) \u2014 THE single governed path DEMAND -> GOVERNOR -> RESERVATION -> LIFECYCLE -> PROVIDER -> GATEWAY -> INFERENCE -> PROOF -> RELEASE, with InferenceDeps {store,runs,events,governor,ledger,gateway}.",
+      "governor": "packages/governor/src/governor.ts ResourceGovernor + admission.ts decideAdmission (the ONE admission door).",
+      "gateway": "packages/governor/src/gateway.ts AIGateway \u2014 the SOLE frontier, the ONLY consumer of provider.infer.",
+      "provider": "packages/governor/src/providers/ollama.ts OllamaProvider \u2014 the SOLE real Ollama IO behind the gateway; never downloads a model.",
+      "registry": "packages/governor/src/registry.ts isCertified/isLocalAllowed/localDenyReason/certifyModel \u2014 certification is POLICY, availability is MEASURED separately.",
+      "ledger": "packages/governor/src/reservation.ts ModelReservationLedger (single slot).",
+      "data": "packages/data DataStore/RunRegistry/EventStore (the ONE persistence + observation journal).",
+      "proof": "contracts/index.ts ExecutionProof (reused, never re-declared).",
+      "compositor": "packages/contracts/src/loop.ts runDevelopmentLoop (F26) \u2014 the contract chain the bridge drives."
+    },
+    "context_seam": "contracts/index.ts AIRequest.context?: readonly {sourceId:string; summary?:string}[] (F16 \u00a715) already existed and validateAIRequest already accepted it; the mapping FROM a ContextSnapshot did not exist."
+  },
+
+  "4_architecture_reellement_trouvee": "The runtime already owns every authority F27 needs; exactly one composition point was missing (loop <-> runControlledInference) and one additive seam mapping (ContextSnapshot -> AIRequest.context). No new subsystem was required or created. Real infrastructure was MEASURED, not assumed: the governed inference path fail-closes at the availability gate whenever the backend lacks an installed certified model.",
+
+  "5_integration_point_unique": {
+    "file": "services/api/src/development-loop.ts",
+    "export": "runGovernedDevelopmentLoop(deps: InferenceDeps, req: GovernedDevelopmentLoopRequest): Promise<GovernedDevelopmentLoopResult>",
+    "decided_because": "It is the ONLY place the F26 loop gains a runtime consumer, and it reaches the model strictly by CALLING the existing runControlledInference (which alone holds the gateway frontier) \u2014 it never fetches, never constructs a Governor/Gateway/Provider, never calls provider.infer directly (\u00a75).",
+    "flow": "CONTEXT -> snapshotToAiContext (buildContextSnapshot F18, references only) -> runControlledInference (F08 governed path) -> classify aiPlane honestly -> (only if status OK) project InferenceResult -> AiResult (F16) -> runDevelopmentLoop (F26) composes IR/ARTIFACT/RENDERED/OBSERVATION/PROOF -> reuse the ExecutionProof from inference."
+  },
+
+  "6_modifications": {
+    "created": [
+      "services/api/src/development-loop.ts (333 lines, the single F27 bridge)",
+      "tests/unit/foundation-27.test.mjs (38 tests, F27-01..F27-36)",
+      "tests/integration/foundation-27-runtime.test.mjs (5 tests, real-Ollama honest BLOCKED)",
+      "docs/architecture/FOUNDATION-27-REPORT.md",
+      "docs/architecture/kelyos_vnext_foundation_27.json"
+    ],
+    "modified": [
+      "packages/contracts/src/index.ts (InferenceRequest + additive optional context?: readonly {sourceId:string; summary?:string}[] field; validateInferenceRequest + additive fail-closed context-reference check \u2014 every pre-F27 verdict unchanged)",
+      "services/api/src/inference-engine.ts (thread raw.context into the reconstructed InferenceRequest and map it onto the existing AIRequest.context seam, transient like the prompt \u2014 never persisted/hashed/journalled)",
+      "tests/unit/architecture.test.mjs (guard 14ac context/loop zero-consumer scans SCOPED to the single sanctioned consumer; +guard 14ad, additive)",
+      "tests/unit/foundation-18.test.mjs (F18-17 context-plane zero-consumer scan SCOPED to the single sanctioned F27 bridge)",
+      "tests/unit/foundation-26.test.mjs (F26-45 loop zero-consumer scan SCOPED to the single sanctioned F27 bridge)"
+    ],
+    "deleted": []
+  },
+
+  "7_mapping_contexte": {
+    "section": "\u00a77",
+    "did": "snapshotToAiContext maps a ContextSnapshot's items to AIRequest.context as REFERENCES ONLY (sourceId, never raw content), built THROUGH the single F18 buildContextSnapshot.",
+    "carried": "sourceId references (+ optional summary).",
+    "NEVER_carried": "raw record content / prompt \u2014 references only; nothing sensitive is newly persisted (transient like the prompt).",
+    "preserved": "snapshot snapshotHash, tenantId and provenance are conserved (the loop's CONTEXT stage records the SAME contentHash the single builder produces \u2014 F27-08); immutability preserved (the loop deep-freezes; inputs unmutated \u2014 F27-30).",
+    "additive": "InferenceRequest.context is OPTIONAL and additive; validateInferenceRequest gained ONLY a fail-closed structural check (each reference must carry a non-empty sourceId); a well-formed/absent context keeps every prior verdict identical (F27-36)."
+  },
+
+  "8_airequest_reutilisee": {
+    "section": "\u00a78",
+    "reused": "the single contracts AIRequest and InferenceRequest; the bridge sets context on the existing AIRequest.context seam via runControlledInference.",
+    "no_new_type": "declares NO RuntimeAIRequest / DevelopmentLoopRequest / VoiceAIRequest / BusinessAIRequest / RuntimeInferenceRequest (asserted by 14ad + F27-31)."
+  },
+
+  "9_gouverneur_admission": {
+    "section": "\u00a79",
+    "mandatory_path": "the bridge NEVER re-implements admission; it delegates 100% to the existing runControlledInference gates (certification -> durable idempotence -> provider availability THROUGH the gateway -> reservation -> gateway.request -> release).",
+    "verified": "exactly ONE governed gateway.request per OK pass (gateway.calls === 1 \u2014 F27-34); the single Governor slot is never left occupied after a pass (activeCount === 0 \u2014 F27-INT-01); release is guaranteed on inference failure (F27-15)."
+  },
+
+  "10_infrastructure_reellement_mesuree": {
+    "method": "direct read-only probes + the real OllamaProvider behind the real AIGateway (no stub) in the integration test.",
+    "ollama_reachable": true,
+    "api_tags": "HTTP 200 -> { models: [] }",
+    "api_ps": "HTTP 200 -> { models: [] }",
+    "installed_models": 0,
+    "loaded_models": 0,
+    "consequence": "REAL LOCAL MODEL INFERENCE = BLOCKED (MODEL_NOT_INSTALLED). A certified model id resolves to availability=false and the governed path fail-closes BEFORE provider.infer.",
+    "honesty": "a registry name / moondream:1.8b / fixture / mock / config was NEVER treated as proof a model is installed; no model was auto-downloaded and no dependency installed for an artificial PASS."
+  },
+
+  "11_inference_reelle": "NOT PERFORMED. There is no certified, installed local model in the measured environment, so no real inference was run; realInferenceProven and realLocalModelInference stay false everywhere. This is the honest BLOCKED state, not a failure of the architecture.",
+
+  "12_absent_model_mandatory": {
+    "section": "\u00a712",
+    "proven": "F27-11 + F27-INT-02: an absent certified model => Governor/gateway BLOCK, provider.infer NOT CALLED (inferCalls 0), load NOT CALLED (loadCalls 0), no slot occupied (activeCount 0), proof recorded, InferenceResult.status = BLOCKED, loop AI_RESULT honestly NOT_PROVIDED.",
+    "measured_confirmed": "the real integration probe returned { aiGateway: NOT_CALLED, status: BLOCKED, error: MODEL_NOT_INSTALLED, realLocalModelInference: false, activeCount: 0 }."
+  },
+
+  "13_fail_closed_matrix": {
+    "section": "\u00a713",
+    "A_provider_unavailable": "BLOCKED (OLLAMA_UNAVAILABLE) before infer \u2014 F27-12.",
+    "B_model_absent": "BLOCKED (MODEL_NOT_INSTALLED), infer NOT CALLED \u2014 F27-11.",
+    "C_model_unknown": "DENIED (MODEL_NOT_CERTIFIED), gateway NOT_CALLED \u2014 F27-13.",
+    "D_governor_deny_path": "no bypass: admission delegated to the single Governor; a refusal never reaches the frontier (gateway.calls only increments on the ALLOW path) \u2014 F27-34.",
+    "E_inference_failure": "BLOCKED with guaranteed release (slot freed, activeCount 0) \u2014 F27-15.",
+    "F_invalid_IR": "loop REFUSES at IR (LOOP_IR_INVALID), artifact null, rendered null, no downstream \u2014 F27-14.",
+    "G_invalid_artifact": "unsupported destination / chain halts before RENDERED \u2014 covered by loop F26 semantics + F27-14 no-render-after-IR-refusal.",
+    "H_renderer_invalid": "RENDERED REFUSED (LOOP_RENDERED_INVALID), rendered null, no external target \u2014 F27-16."
+  },
+
+  "14_stop_vs_cancel": {
+    "section": "\u00a714",
+    "stop": "normal bounded termination (loop control STOP, PROOF EXECUTED) \u2014 F27-17.",
+    "cancel": "distinct: CANCEL aborts loop composition (artifact null, downstream SKIPPED, different loopId) and is never silently converted into an inference success \u2014 F27-18.",
+    "invalid_control": "a bad control is refused (LOOP_CONTROL_INVALID), never defaulted to success \u2014 F27-19."
+  },
+
+  "15_preuve_honnetete": {
+    "section": "\u00a715",
+    "contract_vs_runtime": "the bridge classifies the AI segment with a closed vocabulary (RUNTIME-OBSERVED / BLOCKED / DENIED / DEFERRED) that describes only what the governed path did; a run through an injected test-seam provider is RUNTIME-OBSERVED and is NEVER labelled a real-model proof.",
+    "never_promoted": "realLocalModelInference and realInferenceProven are compile-time LITERAL false on every branch (guards 14ad + F27-21/F27-22/F27-INT-01); nature stays CONTRACT_EXECUTED; no simulated run is ever called RUNTIME_EXECUTED.",
+    "unknown_not_invented": "modelVersion/createdAt/confidence stay UNKNOWN/null; absent CONTEXT/AI_RESULT stages are NOT_PROVIDED."
+  },
+
+  "16_observation_reutilisee": {
+    "section": "\u00a716",
+    "reused": "observations are journalled on the ONE EventStore by runControlledInference (ai.inference.* events) and folded into the reused ExecutionProof; the loop's OBSERVATION/PROOF stages use the existing F26 loop-local envelope.",
+    "no_new_type": "declares NO RuntimeObservation / LoopObservation / AIObservation / RuntimeExecutionProof / LoopExecutionProof (14ad + F27-24)."
+  },
+
+  "17_aucune_sortie_externe": "No Figma / Mermaid / SVG / HTML / CSS / FigJam / filesystem export implemented. The bridge composes contracts and drives governed inference only; the loop's rendered stage remains a reference representation, never rendered bytes.",
+
+  "18_aucun_domaine_lourd": "No Vision / Voice / CRM / ERP / Production runtime implemented. Voice/business remain F24/F25 contract feeders only; the F27 bridge does not wire them and does not reach their plane (no plane token leaked into development-loop.ts).",
+
+  "19_tests": {
+    "unit": "tests/unit/foundation-27.test.mjs (F27-01..F27-36) \u2014 38 tests / 38 pass / 0 fail",
+    "integration": "tests/integration/foundation-27-runtime.test.mjs \u2014 5 tests / 5 pass / 0 fail; genuinely exercises the REAL OllamaProvider frontier (no stub) and asserts the honest BLOCKED / never-promoted outcome, stable whether the backend is reachable-with-models, reachable-empty or down.",
+    "harness": "an INJECTED deterministic provider SEAM (records the full AIRequest so the context mapping is observable) plus the REAL ResourceGovernor / AIGateway / ModelReservationLedger / DataStore / RunRegistry / EventStore.",
+    "never_inflated": "no artificial tests added to pad counts; the integration file was added ONLY because the architecture genuinely allows a stable real-frontier fail-closed assertion."
+  },
+
+  "20_guards": {
+    "added": ["14ad FOUNDATION-27 governed loop bridge purity + single-authority: development-loop.ts must contain no network/fs/env/clock/random/code-exec, no Ollama reference, no new ResourceGovernor/AIGateway/ModelRegistry/ModelReservationLedger/EventStore/RunRegistry/DataStore/OllamaProvider, no .infer(/decideAdmission(/.decide(, must reuse runControlledInference (./inference-engine.js) and runDevelopmentLoop (@kelyos/contracts) AND actually call both, must re-declare NO KelyosIr/AiResult/Provenance/AIRequest/InferenceRequest/InferenceResult/ExecutionProof, must not redefine runControlledInference/runDevelopmentLoop, must assert realInferenceProven:false AND realLocalModelInference:false literals, must reuse buildContextSnapshot + expose snapshotToAiContext."],
+    "scoped_not_weakened": {
+      "14ac_context_scan": "context-plane runtime consumers asserted to be EXACTLY [services/api/src/development-loop.ts] (was []).",
+      "14ac_loop_scan": "loop runtime consumers asserted to be EXACTLY [services/api/src/development-loop.ts] (was []).",
+      "F18-17": "context-plane scan filters out the single sanctioned bridge; ANY other runtime consumer still fails.",
+      "F26-45": "loop-plane scan asserts EXACTLY the single sanctioned bridge.",
+      "rationale": "each is NOT a weakening: a SECOND consumer, or a Governor/Gateway/provider path or a scattered call site, would re-add to the offending set and fail.",
+      "weakened": false
+    },
+    "architecture_suite": "29 -> 30 (guard 14ad added)"
+  },
+
+  "21_non_regression": {
+    "tsc": "EXIT 0 (tsc -b --force)",
+    "tests": 1023, "suites": 468, "pass": 1006, "fail": 0, "skipped": 17,
+    "delta_vs_f26": "+44 tests (38 F27 unit + 5 F27 integration + 1 guard 14ad), +39 suites, +44 pass, fail 0 unchanged, skipped 17 unchanged",
+    "removed_or_disabled_or_weakened_tests": 0,
+    "one_transient_failure_resolved": "the loop/context zero-consumer scans (14ac, F18-17, F26-45) initially rejected the new sanctioned consumer; resolved by DOCUMENTING the single F27 bridge in each \u2014 never by weakening a guard."
+  },
+
+  "22_securite_priorite": {
+    "order": "SECURITY > INTEGRITY > ARCHITECTURE > DETERMINISM > OBSERVABILITY > TESTABILITY > FUNCTIONALITY > PERFORMANCE > UX (\u00a722)",
+    "no_secret_handling": "DATABASE_URL / tokens / secrets never read or logged; no process.env / pg / fs reference in the bridge.",
+    "prompt_never_persisted": "the raw prompt is never newly persisted; F27-32 proves the event rows do not contain the prompt.",
+    "no_bypass": "Governor/Gateway/provider boundary never bypassed; no direct Ollama; no silent cloud fallback (the bridge sets no allowCloudFallback and only LOCAL mode is projected)."
+  },
+
+  "23_classification_honnetete": {
+    "RUNTIME-PROVEN": ["the governed inference PATH is traversed live through the single injected authorities (Governor -> Gateway -> frontier -> release -> reused ExecutionProof) for a well-formed request", "fail-closed behavior observed at runtime for the absent/unknown model and inference-failure cases (provider.infer NOT CALLED, resource released)", "ContextSnapshot -> AIRequest.context mapping (references only) observed reaching the frontier"],
+    "CONTRACT-PROVEN": ["F26 loop composition (IR/ARTIFACT/RENDERED/OBSERVATION/PROOF) driven through the bridge", "the additive InferenceRequest.context field + fail-closed validator check"],
+    "MEASURED": ["Ollama reachable, 0 installed models (both /api/tags and /api/ps return 200 {models:[]})", "real-frontier integration bridge pass = BLOCKED / MODEL_NOT_INSTALLED / gateway NOT_CALLED / activeCount 0", "baseline 979/429/962/0/17 -> final 1023/468/1006/0/17, tsc EXIT 0, architecture 29->30", "legacy OS2/.env SHA256 unchanged"],
+    "BLOCKED": ["REAL LOCAL MODEL INFERENCE (essential infra: a certified installed model is ABSENT); nothing BLOCKED was converted to PASS"],
+    "NOT_PROVEN": ["a real certified model producing a real AiResult end-to-end", "real Figma/renderer bytes, real STT/TTS, real Vision, real business persistence"],
+    "UNKNOWN": ["modelVersion/createdAt/confidence of any projected AiResult/IR (never invented)"]
+  },
+
+  "24_legacy_integrity": "OS2/OS2 untouched. Legacy OS2/.env SHA256 re-measured AFTER all F27 edits = C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C (identical to the pre-F27 baseline; only the already-known hash is published).",
+
+  "25_fichiers": {
+    "created": ["services/api/src/development-loop.ts", "tests/unit/foundation-27.test.mjs", "tests/integration/foundation-27-runtime.test.mjs", "docs/architecture/FOUNDATION-27-REPORT.md", "docs/architecture/kelyos_vnext_foundation_27.json"],
+    "modified": ["packages/contracts/src/index.ts", "services/api/src/inference-engine.ts", "tests/unit/architecture.test.mjs", "tests/unit/foundation-18.test.mjs", "tests/unit/foundation-26.test.mjs"],
+    "untouched": ["OS2/OS2 legacy", "packages/governor (gateway/registry/reservation/config/providers/ollama/admission/governor untouched)", "packages/runtime", "packages/routing", "packages/tools", "packages/core", "packages/data", "packages/security", "packages/contracts intelligence/validator/context/knowledge/document/design/graph/artifact/renderer/voice/business/loop (only InferenceRequest + its validator additively widened in index.ts)", "package.json dependency sets (zero installs)"]
+  },
+
+  "26_dependances": "ZERO new npm dependency and ZERO new model install. The bridge imports only @kelyos/contracts and the sibling ./inference-engine.js; it reaches no provider/network authority of its own.",
+
+  "27_limites": "The bridge proves the governed WIRING and its fail-closed behavior; it cannot and does not prove a real local model ran (none is installed). A seam OK is RUNTIME-OBSERVED for the PATH only, never a real-model proof. The additive context field carries references only; summaries are optional and unvalidated beyond presence of a sourceId.",
+
+  "28_risques_residuals": [
+    "a future phase with an installed certified model could produce a real OK \u2014 the bridge still never promotes realLocalModelInference, so honesty is preserved even then",
+    "the sanctioned-consumer allow-lists (14ac/F18-17/F26-45) grow to exactly one member \u2014 acceptable and documented; any further runtime consumer still fails",
+    "the integration test relies on the fail-closed shape being stable across backend states; it asserts the invariant (never promoted) rather than a specific status to avoid flakiness"
+  ],
+
+  "29_exit_criteria": {
+    "audit_done": true, "single_integration_point_chosen": true, "no_parallel_authority_created": true,
+    "governor_gateway_provider_boundary_respected": true, "admission_delegated_to_single_governor": true,
+    "context_mapped_references_only": true, "ai_request_reused_not_duplicated": true, "observation_and_proof_reused": true,
+    "real_infrastructure_re_measured": true, "absent_model_case_mandatorily_tested": true, "fail_closed_matrix_A_H": true,
+    "stop_cancel_distinct": true, "nature_contract_executed": true, "real_inference_proven_false": true, "real_local_model_inference_false": true,
+    "no_network_in_bridge": true, "no_clock_random_in_bridge": true, "no_code_exec": true, "no_direct_provider_infer": true,
+    "no_unproven_capability_declared_real": true, "blocked_not_converted_to_pass": true,
+    "guard_added_14ad": true, "guards_scoped_not_weakened": true, "f27_tests_green": true, "f27_integration_green": true, "historical_tests_green": true,
+    "tsc_b_force_exit_0": true, "regression_fail_0": true, "no_unnecessary_dependency": true, "no_model_downloaded": true,
+    "os2_os2_intact": true, "os2_env_hash_unchanged": true, "reports_delivered": true, "real_world_validation_declared_blocked": true, "stop": true
+  },
+
+  "30_conclusion": "FOUNDATION-27 establishes the precise F27 claim: a single governed integration bridge now composes the F26 contract loop with the EXISTING governed runtime, respecting the Governor/Gateway/provider boundary, fail-closed at every gate, reusing every existing authority with ZERO parallel authority and ZERO new dependency, and classifying outcomes honestly. The REAL-WORLD VALIDATION headline is BLOCKED because no certified local model is installed (measured: Ollama reachable, 0 models) \u2014 and that BLOCKED state was never converted to a PASS. STOP = TRUE; FOUNDATION-28 = NOT STARTED.",
+
+  "next_phase": "FOUNDATION-28 \u2014 NOT STARTED"
+}

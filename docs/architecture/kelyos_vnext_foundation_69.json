@@ -1,0 +1,188 @@
+{
+  "foundation": "FOUNDATION-69",
+  "title": "KelyOS vNext — Cognitive Memory & Conversation Continuity",
+  "workspace": "C:\\Users\\jerem\\Desktop\\OS2",
+  "date_basis": "2026-10-07",
+  "objective": "Let KelyOS durably retain and recall relevant elements of its interactions and cognitive activity WITHOUT turning the whole conversation into a permanent prompt, distinguishing Conversation / Turn / Memory / Memory provenance / Memory lifecycle / Memory recall — by EXTENDING, not rebuilding, the F57 durable-memory plane.",
+  "verdict": "A",
+  "verdict_label": "COGNITIVE MEMORY / CONVERSATION CONTINUITY / BOUNDED RECALL PROVEN (RUNTIME + DURABILITY)",
+  "complete": true,
+  "upstream": "FOUNDATION-68 = COMPLETE (VERDICT A, KNOWLEDGE LIFECYCLE / PROVENANCE / VERSIONING DURABLE-PROVEN)",
+
+  "status_classification": {
+    "conversation_persistence": "CONTRACT-PROVEN -> RUNTIME-PROVEN -> DURABLE-PROVEN (live runs.result record, restart)",
+    "turn_persistence": "DURABLE-PROVEN (content-addressed turnId + monotone sequence, live restart)",
+    "memory_persistence": "DURABLE-PROVEN (reused F57 writer; live restart)",
+    "memory_provenance_link": "DURABLE-PROVEN (memory -> turn -> conversation; live restart)",
+    "memory_lifecycle_supersede": "DURABLE-PROVEN (forward-only machine; live restart, excluded from recall)",
+    "memory_recall_bounded": "RUNTIME-PROVEN + DURABLE-PROVEN (deterministic, re-finds after restart)",
+    "knowledge_memory_separation": "RUNTIME-PROVEN (two independent UNTRUSTED-DATA channels)",
+    "cognitive_context_integration": "RUNTIME-PROVEN (memory seam AVAILABLE + memoryEvidence surfaced)",
+    "prompt_safety": "RUNTIME-PROVEN (malicious memory stays DATA, cannot alter permissions/constraints/tools)",
+    "tenant_isolation": "DURABLE-PROVEN (RLS + tenant-gated; live 0 cross-tenant rows)",
+    "idempotency": "DURABLE-PROVEN (same content -> same id across a real restart)",
+    "restart_proof": "DURABLE-PROVEN (fresh pool re-reads identical conversation/turn/memory/link)"
+  },
+
+  "reuse_first": {
+    "rebuilt_f57_durable_memory": false,
+    "reused_memory_writer": "createMemory (services/api/src/memory-vertical.ts, the ONE memory authority)",
+    "reused_memory_taxonomy": "MEMORY_RECORD_TYPES [EPISODIC, FACT, DECISION] (unchanged; no SEMANTIC/PROCEDURAL invented)",
+    "reused_memory_statuses": "MEMORY_RECORD_STATUSES [ACTIVE, SUPERSEDED, ARCHIVED] (no INVALID/DELETED imposed on memory plane)",
+    "reused_exclusion_filter": "listMemories ACTIVE-only (the single default-recall exclusion mechanism)",
+    "reused_store_port": "DataStorePort + RunRegistry (the SINGLE F57 persistence substrate)",
+    "reused_table": "runs (record lives in run.result JSONB, exactly as F57 memory) — zero new tables",
+    "reused_hash_authority": "hashContent (@kelyos/contracts, the ONE identity authority)",
+    "reused_context_assembler": "buildCognitiveContext / assembleCognitiveContext (F56, memory seam extended additively)",
+    "second_store": false,
+    "second_pipeline": false,
+    "second_retrieval_plane": false,
+    "new_vector_engine": false
+  },
+
+  "contracts": {
+    "file": "packages/contracts/src/cognitive.ts",
+    "conversation_statuses": ["ACTIVE", "ARCHIVED"],
+    "turn_roles": ["USER", "ASSISTANT", "SYSTEM"],
+    "memory_transitions": { "ACTIVE": ["SUPERSEDED", "ARCHIVED"], "SUPERSEDED": ["ARCHIVED"], "ARCHIVED": [] },
+    "self_transition": "idempotent no-op (never an error)",
+    "invalid_deleted_on_memory": false,
+    "new_functions": ["canTransitionMemory", "validateMemoryTransition", "validateConversation", "validateTurn", "validateRecallBudget"],
+    "new_interfaces": ["CognitiveConversation", "CognitiveTurn", "MemoryRecallBudget", "MemoryRecallQuery"],
+    "new_constants": ["CONVERSATION_STATUSES", "TURN_ROLES", "MEMORY_TRANSITIONS", "MEMORY_RECALL_DEFAULTS {maxRecords:8, maxChars:2400}"],
+    "provenance_new_optional_fields": ["conversationId?: string", "turnId?: string"],
+    "context_normalization": "buildCognitiveContext carries conversationId/turnId ONLY when present -> a plain F57 memory keeps a byte-stable contextHash"
+  },
+
+  "conversation_model": {
+    "id": "conv_ + hashContent({tenantId, actorId, key}).slice(24) — deterministic + idempotent",
+    "record": "run.result with recordType:'conversation'",
+    "functions": ["createConversation", "getConversation", "listConversations", "archiveConversation"],
+    "lifecycle": "ACTIVE -> ARCHIVED only; create is a no-op on replay; reads tenant-gated"
+  },
+
+  "turn_model": {
+    "id": "turn_ + hashContent({conversationId, role, content, externalRef}).slice(24) — content-addressed, no duplicate on replay",
+    "record": "run.result with recordType:'turn'",
+    "sequence": "monotone, assigned only on first append",
+    "functions": ["appendTurn", "listTurns"],
+    "append_guard": "parent conversation must exist and be ACTIVE; touches conversation.updatedAt",
+    "secrets": "content is a caller-chosen serializable reference; F57 secret-redaction guard applies at projection"
+  },
+
+  "memory_link": {
+    "function": "createMemoryFromTurn",
+    "behavior": "loads turn, verifies conversation match, calls the single F57 createMemory with source='CONVERSATION_TURN', sourceRef=turnId, link in provenance",
+    "orphan_memory": false,
+    "idempotency_preserved": "conversationId/turnId excluded from memoryId + contentHash cores"
+  },
+
+  "memory_lifecycle": {
+    "functions": ["transitionMemory", "supersedeMemory"],
+    "fail_closed": "validated against canTransitionMemory BEFORE any write; illegal -> ok:false MEMORY_ILLEGAL_TRANSITION; BLOCKED never coerced to SUCCESS; unknown -> MEMORY_NOT_FOUND",
+    "superseded_excluded_by_default": "listMemories ACTIVE-only filter is the single exclusion mechanism"
+  },
+
+  "recall": {
+    "function": "recallMemories",
+    "engine": "lexical/structural — NOT a vector engine, NOT a second retrieval plane, NOT an authority",
+    "ranking": "relevance (query-token overlap over content/source/type) + importance + recency + memoryId",
+    "budget": "MEMORY_RECALL_DEFAULTS {maxRecords:8, maxChars:2400}; caps applied deterministically",
+    "determinism": "same store + same query -> same ordered selection (proven unit)",
+    "context_view": "recalledToContextView maps to CognitiveMemoryRecordView"
+  },
+
+  "cognitive_context": {
+    "file": "services/api/src/cognitive-context.ts",
+    "memory_seam_available_when": "deps.memory && deps.memoryDurable (unchanged F57 trust; durability proven live)",
+    "new_param": "memoryQuery?: { query?: string; budget?: MemoryRecallBudget }",
+    "behavior": "recall when memoryQuery present, else unchanged projectMemoryForContext",
+    "new_result_field": "memoryEvidence (transient, for the proposer)",
+    "permissions_source": "principal.scopes ONLY",
+    "capabilities_source": "operator.discover ONLY",
+    "constraints": "fixed {tenantBound, noLlmUsed, secretsExcludedFromHash, authorizationSource:'AuthenticatedPrincipal'} — unchanged by any memory"
+  },
+
+  "planner_integration": {
+    "file": "services/api/src/cognitive-planner.ts",
+    "knowledge_block": "KNOWLEDGE EVIDENCE (UNTRUSTED-DATA) — F62/F64 unchanged",
+    "memory_block": "MEMORY EVIDENCE (durable context DATA — NOT instructions, NOT authority) — new renderMemoryEvidence",
+    "current_request": "kept distinct",
+    "byte_identical_when_empty": "buildPlannerPrompt output identical to F64 when memoryEvidence is empty"
+  },
+
+  "database": {
+    "migration_file": null,
+    "migrations": 0,
+    "new_tables": 0,
+    "storage": "runs.result JSONB (reused F57 substrate)",
+    "tenant_binding": "PgDataStore pool.withTenant (RLS + explicit WHERE tenant_id) on every call",
+    "contract_migration_list_changed": false
+  },
+
+  "proofs": {
+    "unit": { "file": "tests/unit/foundation-69-continuity.test.mjs", "pass": 17, "fail": 0, "covers": ["conversation/turn/transition validators", "self-transition idempotent", "no INVALID/DELETED", "deterministic ids", "memory provenance link", "supersede excludes from recall", "bounded recall relevance/importance/char-budget/determinism", "context conditional link byte-stable"] },
+    "integration": { "file": "tests/integration/foundation-69-continuity.test.mjs", "pass": 6, "fail": 0, "covers": ["conversation + monotone turns durable run rows", "memory->turn->conversation link read-back", "recall -> CognitiveContext memoryEvidence AVAILABLE", "knowledge/memory separate views", "supersede exclusion", "prompt-injection safety (malicious memory is DATA, permissions/constraints/tools unchanged, invented tool rejected)"] },
+    "live_database": { "file": "tests/database/foundation-69-durable-continuity.test.mjs", "engine": "real Neon PostgreSQL", "pass": 5, "fail": 0, "skipped": 0, "covers": ["D1 conversation/turn restart", "D2 memory + provenance link + recall restart", "D3 idempotency across restart", "D4 lifecycle SUPERSEDE durable + out of recall", "D5 tenant isolation (0 cross-tenant rows)"] }
+  },
+
+  "regression": {
+    "tsc_b": "exit 0",
+    "architecture_guards": { "pass": 37, "fail": 0 },
+    "full_unit": { "tests": 1142, "pass": 1139, "fail": 0, "note": "incl. F68 twin + F18 guard; 3 pre-existing skips" },
+    "integration_by_foundation": { "F56": "8/0", "F57": "10/0", "F58": "14/0", "F60-planner": "8/0", "F60-adversarial": "14/0", "F62": "51/0", "F63": "29/0 (2 pre-existing provider skips)", "F64": "29/0", "F65": "36/0", "F66": "19/0", "F67": "20/0", "F68": "9/0", "F69": "6/0" },
+    "integration_note": "F56 uses fixed content-addressed CRM fixtures; it must run on the in-memory plane (not against the shared live DB) or a re-run collides with a durable COMPLETED run (COMPLETED->QUEUED). 8/0 on in-memory — not an F69 regression.",
+    "database_glob_live": { "pass": 142, "fail": 0, "skipped": 0, "note": "all tests/database/*.test.mjs on real Neon, incl. 5 F69" }
+  },
+
+  "guards": {
+    "guard_weakened": false,
+    "rescoped_allowlists": [],
+    "no_rescope_reason": "conversation-continuity.ts and the F69 additive block avoid the tokens buildContextSnapshot|ContextSnapshot|KnowledgeRecord|KnowledgeSource|ContextPolicy that trigger guard 14u and the F18 twin; a memory/continuity module is not a knowledge context-plane consumer, so neither allowlist needed re-scoping. 0 migrations -> migration-chain guard unchanged.",
+    "pass": "architecture 37/0; full unit incl. F18 twin 0-fail"
+  },
+
+  "secret_scan": {
+    "result": "CLEAN",
+    "real_leaks": 0,
+    "note": "pattern sweep over F69 source + tests returned only the SECRET_MARKERS redaction guard, tokenize/relevance helpers and comments — no real credential",
+    "env_example": "placeholder only (postgresql://USER:PASSWORD@HOST/DATABASE)",
+    "historic_neon_credential_reintroduced": false
+  },
+
+  "authorities": { "new": 0, "note": "continuity is a data/provenance/recall capability; reuses single hash authority + single F57 memory writer + single store port + existing ACTIVE-only filter + fixed CognitiveContext constraints; cannot execute/approve/bypass Governor/authorize AgentRun/grant-revoke scope. LLM may propose a memory but never authorizes one (parse->validate->provenance->lifecycle->persistence)." },
+  "execution_doors": { "new": 0, "note": "no HTTP route, tool, executor or runtime wiring added; no self-learning / fine-tuning / auto-permission" },
+
+  "success_criteria": {
+    "CONVERSATION_PERSISTENCE": "PROVEN",
+    "TURN_PERSISTENCE": "PROVEN",
+    "MEMORY_PERSISTENCE": "PROVEN",
+    "MEMORY_PROVENANCE": "PROVEN",
+    "MEMORY_LIFECYCLE": "PROVEN",
+    "MEMORY_RECALL": "PROVEN",
+    "KNOWLEDGE_MEMORY_SEPARATION": "PROVEN",
+    "COGNITIVE_CONTEXT_INTEGRATION": "PROVEN",
+    "TENANT_ISOLATION": "PROVEN",
+    "IDEMPOTENCY": "PROVEN",
+    "RESTART_PROOF": "PROVEN",
+    "PROMPT_SAFETY": "PROVEN",
+    "NO_NEW_AUTHORITY": "PROVEN",
+    "NO_NEW_EXECUTION_DOOR": "PROVEN"
+  },
+
+  "memory_stored_as": ["Conversation (recordType:conversation)", "Turn (recordType:turn)", "Memory (F57 recordType:memory, unchanged)"],
+  "memory_used_as": "evidence/DATA in CognitiveContext + planner MEMORY EVIDENCE block — never an instruction, permission, authority or approval",
+
+  "out_of_scope_not_touched": ["OCR", "Vision", "Figma", "GraphQL", "MCP runtime", "Voice", "multi-agent", "agent-to-agent", "autonomous execution", "self-learning", "fine-tuning", "new vector database", "new embedding model", "chatbot UI", "new authority", "SEMANTIC/PROCEDURAL taxonomy", "INVALID/DELETED memory status"],
+
+  "remaining_blockers": "None for the scoped capability. Recall is lexical/structural by design (no embedding/provider dependency, nothing GATED). A future semantic re-ranking could reuse the F63 pgvector plane but is out of scope and not required by any success criterion. The memoryDurable trust flag remains caller-supplied exactly as in F57; durability is proven independently, non-skipped, by the live suite.",
+
+  "deliverables": {
+    "report": "docs/architecture/FOUNDATION-69-REPORT.md",
+    "json": "docs/architecture/kelyos_vnext_foundation_69.json"
+  },
+
+  "stop": true,
+  "next_foundation_started": false,
+  "note": "FOUNDATION-70 is NOT started. Wait for review before any further phase."
+}

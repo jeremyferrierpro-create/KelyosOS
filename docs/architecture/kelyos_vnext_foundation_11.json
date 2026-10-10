@@ -1,0 +1,217 @@
+{
+  "metadata": {
+    "phase": "FOUNDATION-11",
+    "titre": "Validation runtime & gate d'exécution IA locale",
+    "type": "consolidation/verification",
+    "date": "2026-10-02",
+    "regle_absolue": "BLOCKED != FAIL et BLOCKED != PASS ; aucun PASS simulé",
+    "no_llm_first": true,
+    "arret_avant": "FOUNDATION-12",
+    "langue": "fr"
+  },
+  "baseline": {
+    "foundation": "FOUNDATION-10",
+    "build_tsc_b": "EXIT 0",
+    "tests": 316,
+    "suites": 63,
+    "pass": 303,
+    "fail": 0,
+    "skipped": 13,
+    "chaine_gouvernee": "API -> InferenceEngine -> Governor -> AIGateway -> OllamaProvider -> Ollama",
+    "env_herite_sha256": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C"
+  },
+  "environment": {
+    "systeme": "Windows 25H2",
+    "shell": "Windows PowerShell 5.1",
+    "node": "v22.23.3",
+    "ollama_endpoint": "http://localhost:11434",
+    "ollama_reachable": true,
+    "ollama_modeles_installes": 0,
+    "ollama_modeles_residents": 0,
+    "database_url_present": false,
+    "backend_actif": "memory"
+  },
+  "shell": {
+    "npm_ps1_echec": true,
+    "cause": "npm resout vers npm.ps1 ; execution de scripts refusee par l'hote (PSSecurityException)",
+    "classification": "WRAPPER SHELL BLOQUE (NON le runtime Kelyos)",
+    "contournement": "npm.cmd (wrapper batch deja present) et node directs",
+    "modification_machine": false,
+    "execution_policy_modifiee": false,
+    "npm_test_via_npmcmd": "332/71/319/0/13"
+  },
+  "boot": {
+    "gate": "A",
+    "niveau": "PROVEN",
+    "http_reel": true,
+    "port_vnext_defaut": 4101,
+    "zero_model_at_boot": true,
+    "models_loaded_length": 0,
+    "gateway_calls_at_boot": 0,
+    "llm_generate_calls_at_boot": 0,
+    "governor_resident_model": null,
+    "temoin_externe_ps_resident": 0,
+    "aucune_action_implicite": "aucune inference / chargement / telechargement / warmup / LLM"
+  },
+  "deterministic_runtime": {
+    "gate": "B",
+    "niveau": "PROVEN",
+    "route": "POST /api/orchestration/run",
+    "chaine": "HTTP -> API -> orchestration -> decision -> operateur -> ToolRegistry -> ToolExecutor -> EventStore -> DataStore -> ExecutionProof",
+    "statut": "COMPLETE",
+    "http_status": 200,
+    "ai_gateway": "NOT_CALLED",
+    "etapes": [
+      { "stepId": "s1", "toolId": "math.evaluate", "input": { "expression": "20+22" }, "output_value": 42 },
+      { "stepId": "s2", "toolId": "math.evaluate", "dependsOn": ["s1"], "dataRef": "$steps.s1.output.expression", "output_value": 42 }
+    ],
+    "dependance_donnees": "s2 consomme la sortie persistee de s1 (champ texte; le schema d'outil exige une chaine)",
+    "identité": ["tenantId", "traceId", "goalId", "planId", "parentRunId"],
+    "gateway_calls_inchange": true
+  },
+  "idempotency": {
+    "gate": "C",
+    "niveau_backend_courant": "PROVEN",
+    "niveau_postgresql": "BLOCKED-DATABASE",
+    "http_reel": true,
+    "resultat": "1ere execution (replay=false), 2e replay=true, meme parentRunId, aucun run supplementaire au rejeu",
+    "database_url_absent": true,
+    "simulation_postgresql": false
+  },
+  "stop_cancel": {
+    "gate": "D",
+    "niveau": "PROVEN",
+    "fichier": "tests/integration/foundation-11.test.mjs",
+    "tests": "3/3",
+    "F11-05a": "STOP apres etape 1 => STOPPED, decision STOP, s1 COMPLETED, s2 PENDING, aucune etape CANCELLED, run parent RUNNING, journal conserve, aucun run.cancelled",
+    "F11-05b": "machine d'etats fail-closed : etat terminal sans transition sortante ; STOP/STOPPED non etats d'etape ; CANCELLED inatteignable depuis COMPLETED/FAILED",
+    "F11-05c": "CANCEL chemin distinct et explicite (requestCancel/confirmCancel)",
+    "note": "STOP non declenchable par HTTP -> preuve au niveau INTEGRATION (honnete)"
+  },
+  "governor": {
+    "niveau": "CONTRACT-PROVEN",
+    "singleton": true,
+    "max_local_ai_concurrency": 1,
+    "max_loaded_models": 1,
+    "verdicts": ["ALLOW", "DENY", "DEFER", "FALLBACK_EXTERNAL"],
+    "contournement": "aucun (gardes 14l/14o/14q/14r)"
+  },
+  "gateway": {
+    "niveau": "PROVEN",
+    "seule_frontiere": true,
+    "provider_defaut": "ollama (OllamaProvider reel)",
+    "compteur_calls_increment": "uniquement sur ALLOW -> provider.infer",
+    "discover_ne_compte_pas": true,
+    "demande_ne_compte_pas": true,
+    "orchestration_ne_compte_pas": true
+  },
+  "ollama": {
+    "gate": "E",
+    "niveau": "MEASURED",
+    "endpoint": "http://localhost:11434",
+    "reachable": true,
+    "tags_installes": 0,
+    "ps_residents": 0,
+    "vram_mesuree": "UNKNOWN",
+    "installation": false,
+    "telechargement": false,
+    "decouverte_par_gateway": true
+  },
+  "local_inference": {
+    "gate": "F",
+    "niveau": "BLOCKED/MODEL_NOT_INSTALLED",
+    "auto_gate": true,
+    "modele_cible": "lfm2.5-2.6b-q4_k_m",
+    "resultat_reel": "HTTP 503 BLOCKED, aiGateway NOT_CALLED, output null, gateway.calls inchange",
+    "chemin_gouverne_unique": "CONTRACT-PROVEN (gardes 14n/14o/14p/14r + suite F09 OLLAMA-REAL)",
+    "pass_simule": false
+  },
+  "observability": {
+    "gate": "H",
+    "niveau": "PROVEN",
+    "champs_par_evenement": ["tenantId", "runId", "traceId", "seq"],
+    "execution_proof": ["runId", "tenantId", "traceId", "eventSeq", "eventTypes", "finalized"],
+    "redaction": "taskId [REDACTED]; prompt transitoire jamais echo; sanitizeForLog",
+    "aucune_fuite": ["DATABASE_URL", "postgres://", "password", "apiKey", "api_key", "token="]
+  },
+  "security": {
+    "niveau": "PROVEN",
+    "tenant_controle_serveur": true,
+    "actor_id_vide_refuse": "400 REFUSED",
+    "fallback_cloud_silencieux": false,
+    "contournement_gateway": false,
+    "route_chargement_modele_http": "404 (aucune)",
+    "prompt_secret_logges": false
+  },
+  "architecture": {
+    "gate": "I",
+    "niveau": "PROVEN",
+    "fichier": "tests/unit/architecture.test.mjs",
+    "tests": "18/18",
+    "garde_ajoutee": "14r",
+    "14r": "exactement UN runtime d'orchestration + UN runtime d'inférence contrôlée ; routes sans SQL ni driver pg ; la route orchestration appelle le moteur unique",
+    "gardes_existantes": ["14a", "14l", "14n", "14o", "14p", "14q"],
+    "autorites_uniques": ["governor", "gateway", "registry", "operator", "eventstore", "dataplane", "orchestration runtime"],
+    "surarchitecture": false
+  },
+  "tests": {
+    "e2e_foundation_11": "12/12",
+    "integration_foundation_11": "3/3",
+    "architecture": "18/18",
+    "matrice": {
+      "F11-01": "PASS (PROVEN)",
+      "F11-02": "PASS (PROVEN)",
+      "F11-03": "PASS (PROVEN)",
+      "F11-04": "PASS (PROVEN courant) / BLOCKED-DATABASE (PG)",
+      "F11-05": "PASS (PROVEN)",
+      "F11-06": "PASS (PROVEN)",
+      "F11-07": "PASS (PROVEN)",
+      "F11-08": "PASS (CONTRACT-PROVEN 14r)",
+      "F11-09": "PASS (MEASURED)",
+      "F11-10": "PASS (BLOCKED auto-gate)"
+    },
+    "auto_gate": true,
+    "blocked_transforme_en_pass": false
+  },
+  "regression": {
+    "build_tsc_b": "EXIT 0",
+    "tests": 332,
+    "suites": 71,
+    "pass": 319,
+    "fail": 0,
+    "skipped": 13,
+    "delta_vs_baseline": "+16 tests / +8 suites / +16 pass / 0 fail / skips inchanges",
+    "regression": "aucune ; ajouts uniquement"
+  },
+  "blocked": [
+    { "code": "MODEL_NOT_INSTALLED", "objet": "inférence locale réelle (GATE F)", "valide": true, "cause": "aucun modèle certifié installé (0 modèle)" },
+    { "code": "DATABASE", "objet": "preuve PostgreSQL de l'idempotence (GATE C)", "valide": true, "cause": "DATABASE_URL absent" }
+  ],
+  "unknowns": [
+    "VRAM mesurée par modèle (UNKNOWN par design)",
+    "inférence réelle avec modèle présent (non observée, branche PASS-MESURÉ non déclenchée)"
+  ],
+  "limitations": [
+    "validation exécutée sur backend mémoire (pas de DATABASE_URL)",
+    "inférence locale non exécutée (modèle absent) - chemin prouvé par contrat/gardes/F09",
+    "npm via npm.ps1 bloqué par l'hôte (wrapper shell), contourné par npm.cmd sans modification machine"
+  ],
+  "licensing": {
+    "nouvelle_dependance": false,
+    "licence_modifiee": false,
+    "heritage_os2_intact": true,
+    "paquets": "monorepo local @kelyos/* inchangé"
+  },
+  "verdict": {
+    "global": "VALIDATION RÉUSSIE avec limitations d'infrastructure documentées",
+    "runtime_verifiable_bout_en_bout": true,
+    "no_llm_first_respecte": true,
+    "heritage_immuable": true,
+    "regression_0_fail": true
+  },
+  "stop": {
+    "value": true,
+    "instruction": "Ne pas démarrer FOUNDATION-12",
+    "exclus": ["Voice", "STT", "TTS", "Vision", "RAG", "Agents", "CRM", "ERP", "Production", "UI", "WebGPU", "nouveaux modèles"]
+  }
+}

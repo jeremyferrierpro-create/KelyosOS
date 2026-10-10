@@ -1,0 +1,129 @@
+{
+  "phase": "FOUNDATION-24",
+  "title": "Voice Foundation",
+  "verdict": "A",
+  "mode": "STRICT/FORENSIC/EVIDENCE-FIRST",
+  "sole_objective": "Establish the deterministic, testable VOICE socle: contracts representing a voice INPUT, an STT RESULT, the voice ORIGIN of an AI request, a response to vocalize, a TTS OUTPUT, plus the traceability VoiceInput -> VoiceTranscription -> (AIRequest) -> AiResult -> VoiceResponse -> VoiceSynthesis, with NO real STT, NO real TTS, NO microphone, NO speaker, NO WebRTC, NO real VAD, NO audio streaming, NO mandatory codec, NO voice provider, NO runtime wiring (mission \u00a72/\u00a74/\u00a719/\u00a720/\u00a725).",
+  "baseline_before_changes": { "tsc": "EXIT 0", "tests": 814, "suites": 289, "pass": 797, "fail": 0, "skipped": 17, "drift_vs_f23": "none (baseline re-measured identical to the F23 final before any F24 edit)" },
+  "audit": {
+    "preexisting_voice_contracts": "NONE. No VoiceInput / VoiceTranscription / VoiceResponse / VoiceSynthesis / VoiceProvenance / STT / TTS / Microphone / WebRTC / VAD contract existed anywhere in packages (grep Voice|Transcription|Synthesis|STT|TTS|Microphone|WebRTC|VAD across packages excluding legacy/dist). The ONLY pre-existing voice anchor is the single AIRequest in index.ts: priority 'voice-interactive' | 'operator-plan' | 'batch-ingest' plus an 'audio' budget dimension \u2014 REUSED, not duplicated.",
+    "authorities_reused_not_duplicated": {
+      "Provenance/makeProvenance/validateProvenance/isSerializable/UNKNOWN": "intelligence.ts (F16 single provenance authority) \u2014 reused; NO VoiceProvenance introduced; provider/model/createdAt NEVER invented (stay UNKNOWN); clock NEVER read (\u00a711/\u00a716).",
+      "AiResult/validateAiResult": "intelligence.ts (F16 single AI-result authority) \u2014 VoiceResponse references it via validateAiResult and reads sourceResultId = result.requestId; it is NOT a second AiResult (\u00a79).",
+      "AIRequest": "index.ts \u2014 the voice->AI link is ADDITIVE voice-origin metadata (a pure VoiceRequestOrigin descriptor + the existing priority 'voice-interactive'), NOT a second VoiceAIRequest authority (\u00a78).",
+      "canonical_hash": "hashContent F18 (key-sorted sha256 via context.ts) reused for contentHash and derived voice_/transcription_/response_/synthesis_/voiceorigin_ ids \u2014 no second hash authority (\u00a712)."
+    },
+    "codec_decision": "format is a FREE descriptive LABEL (e.g. 'pcm-s16le', 'reference'), never a mandatory binary codec dependency; payload is a serializable reference/descriptor, never required to be bytes (\u00a76/\u00a710). No wav/mp3/opus/ogg/flac dependency is imposed (\u00a725).",
+    "no_second_root_proven": "guard 14aa + F24-40/41/42/43: no re-declared KelyosIr/Provenance/AiResult/AIRequest, no second validateIr/validateKelyosIr/validateAiResult, no *Validator class, no VoiceRuntime/VoiceOrchestrator/VoiceScheduler/VoiceExecutor/VoiceGovernor/VoiceGateway, no parallel permission/EventStore/ToolRegistry/Governor; exact import whitelist {./context.js, ./intelligence.js}.",
+    "decision": "F24 establishes the AUTHORITATIVE Voice CONTRACT layer (additive, distinct Voice* names) over the single F16 provenance/AiResult + F18 hash authorities and the existing AIRequest. It is an INTERFACE, not a runtime; STT/TTS/mic/WebRTC/VAD/streaming/provider remain NOT_PROVEN/NOT_IMPLEMENTED (\u00a729)."
+  },
+  "contract_decision": {
+    "chosen": "Five serializable contracts (VoiceInput, VoiceTranscription, VoiceResponse, VoiceSynthesis, VoiceRequestOrigin) + deterministic builders (buildVoiceInput/Transcription/Response/Synthesis + describeVoiceRequestOrigin) that gate on the upstream VALIDATED contract + four specialized fail-closed layer validators (validateVoiceInput/Transcription/Response/Synthesis) reusing the single F16/F18 authorities.",
+    "voice_is_interface_not_runtime": "The builders assemble deterministic contract ENVELOPES (normalize -> validate -> hash -> clone -> freeze -> output); they capture/transcribe/synthesize NOTHING. No VoiceRuntime exists and none may be introduced (\u00a74/\u00a720).",
+    "ai_request_reuse": "The Transcription->AI-request link is a PURE VoiceRequestOrigin descriptor (origin 'VOICE' + requestRef opaque correlation token) rather than a second AIRequest; the response side references the single AiResult via validateAiResult. No second AIRequest/AiResult authority (\u00a78/\u00a79/\u00a713).",
+    "justification": "required to represent, deterministically and traceably, the voice plane as contracts without a second authority, without IO, and without a parallel runtime/permission system; pure deterministic CPU on plain data, ZERO new dependency.",
+    "new_external_dependencies_installed": 0,
+    "core_engine_module": "NONE \u2014 F24 does no audio/STT/TTS/IO; the deterministic builders + layer validators are pure data transformation living in @kelyos/contracts alongside the authorities they compose (same placement as F19..F23)."
+  },
+  "voice_input_section_6": {
+    "interface": "VoiceInput { voiceInputId `voice_<hash[0..16]>`; format (free label or UNKNOWN); sampleRate:number|null; channels:number|null; duration:number|null (content duration, never the clock); language (BCP-47 token or UNKNOWN); payload (serializable reference/descriptor, not mandatory bytes); provenance; metadata; contentHash }",
+    "builder": "buildVoiceInput(request) \u2014 pure, deterministic, side-effect-free; performs NO capture, NO codec, NO IO; absent measurements stay null => UNKNOWN.",
+    "proof": "CONTRACT-PROVEN + PROVEN (F24-01/02/03/07/20/21)"
+  },
+  "voice_transcription_section_7": {
+    "interface": "VoiceTranscription { transcriptionId `transcription_<hash[0..16]>`; sourceVoiceInputId (READ FROM the validated VoiceInput, never the request); text; language; segments: readonly VoiceSegment[{segmentId, start|null, end|null, text, confidence|null}]; confidence:number|null (never an invented default); provenance; metadata; contentHash }",
+    "builder": "buildVoiceTranscription(input, request) gates on validateVoiceInput; it does NOT transcribe; sourceVoiceInputId bound from the validated input.",
+    "proof": "CONTRACT-PROVEN + PROVEN (F24-04/05/06/11/12/13/18/19/25/26)"
+  },
+  "voice_to_ai_request_section_8": {
+    "interface": "VoiceRequestOrigin { voiceRequestOriginId `voiceorigin_<hash[0..16]>`; origin:'VOICE'; sourceVoiceInputId; transcriptionId; text; language; requestRef:string|null (opaque correlation token); contentHash } \u2014 a PURE descriptor, deliberately NOT an AIRequest (no task/modelId/priority/timeoutMs, no dispatch).",
+    "prefer_metadata_over_second_request": "The mission prefers reusing the single AIRequest (priority 'voice-interactive') with additive voice-origin metadata; F24 provides that metadata descriptor and NEVER declares a second VoiceAIRequest (\u00a78).",
+    "proof": "CONTRACT-PROVEN (descriptor shape) + PROVEN (F24-27 origin not an AIRequest; F24-42 no second request authority)"
+  },
+  "voice_response_section_9": {
+    "interface": "VoiceResponse { voiceResponseId `response_<hash[0..16]>`; sourceResultId (READ FROM source AiResult.requestId, never fabricated); text; language; provenance; metadata; contentHash }",
+    "builder": "buildVoiceResponse(result, request) gates on validateAiResult (F16); it REFERENCES the model result WITHOUT duplicating the AiResult authority \u2014 it is NOT a second AiResult.",
+    "proof": "CONTRACT-PROVEN + PROVEN (F24-24 AiResult->response; F24-42 no second AiResult)"
+  },
+  "voice_synthesis_section_10": {
+    "interface": "VoiceSynthesis { synthesisId `synthesis_<hash[0..16]>`; sourceVoiceResponseId (READ FROM the validated VoiceResponse); format (free label); sampleRate:number|null; channels:number|null; payload (serializable reference/descriptor, a REF not real audio); provenance; metadata; contentHash }",
+    "builder": "buildVoiceSynthesis(response, request) gates on validateVoiceResponse; describes the TTS result; runs NO engine/codec/device/provider.",
+    "proof": "CONTRACT-PROVEN + PROVEN (F24-28 response->synthesis; payload clone fix F24-20/21)"
+  },
+  "provenance_section_11": { "reuse": "single F16 Provenance (makeProvenance/validateProvenance); lineageProvenance inherits+conserves lineage stamping validatorVersion 'f24.1'", "invented": "none \u2014 clock NEVER read (createdAt whatever the source carried else UNKNOWN); provider/model/source NEVER invented (stay UNKNOWN)", "no_voice_provenance": "no VoiceProvenance type declared (\u00a711)", "proof": "PROVEN (F24-22/23/24)" },
+  "hash_identity_section_12": { "authority": "hashContent F18 (sha256, key-sorted) is the ONLY hash; provenance EXCLUDED from the core (F22/F23 convention)", "derived_ids": ["voice_", "transcription_", "response_", "synthesis_", "voiceorigin_"], "derived_ids_note": "each prefix is suffixed with <contentHash[0..16]>", "cores": { "input": "{format,sampleRate,channels,duration,language,payload,metadata}", "transcription": "{sourceVoiceInputId,text,language,segments,confidence,metadata}", "response": "{sourceResultId,text,language,metadata}", "synthesis": "{sourceVoiceResponseId,format,sampleRate,channels,payload,metadata}", "origin": "{origin,sourceVoiceInputId,transcriptionId,text,language,requestRef}" }, "proof": "PROVEN (F24-15/16/29)" },
+  "validation_section_13": {
+    "specialized_layer_validators": "validateVoiceInput != validateVoiceTranscription != validateVoiceResponse != validateVoiceSynthesis \u2014 four DISTINCT specialized fail-closed layer validators; NO second global validator is declared.",
+    "no_second_validator": "voice.ts neither imports nor re-declares validateIr/validateKelyosIr/validateAiResult-as-authority and defines no *Validator class; it COMPOSES validateProvenance + validateAiResult + isSerializable + hashContent (F24-40/41/42, guard 14aa).",
+    "binding_not_trust": "each builder re-validates its produced contract against its own validator and re-computes the canonical hash.",
+    "result_shape": "{ok, errors, issues:[{code,path,message}], validatorVersion:'f24.1'}; offending VALUES never re-interpolated into messages.",
+    "proof": "PROVEN (F24-10/11/12/13/18/19/28/33/34/35)"
+  },
+  "mutability_section_14": { "pipeline": "input -> structuredClone -> normalize -> validate -> hash -> deepFreeze -> output", "payload": "clone-then-freeze (never a reference alias to the caller's object; the caller object is never frozen)", "in_progress_fix": "buildVoiceInput AND buildVoiceSynthesis initially stored payload by reference and froze the caller object; caught by F24-21 (Expected actual not to be reference-equal); corrected to deepFreeze(structuredClone(payload)).", "output": "the returned contract is deep-frozen end-to-end; writes throw (TypeError)", "proof": "PROVEN (F24-20/21/29/30/31)" },
+  "determinism_section_15": { "content_bound_id": "ids derived from hashContent over a canonical core built IDENTICALLY by builder + validator", "forbidden_absent": "no Date.now/new Date/Math.random/randomUUID/performance.now/pid/network-dependent output", "byte_identical": "same request => byte-identical contract (F24-14); property key order has no effect (canonicalize sorts keys, F24-15); distinct content => distinct id/hash", "proof": "PROVEN (F24-14/15/16/17/37/44)" },
+  "temporal_section_16": { "segment_bounds": "VoiceSegment.start/end and VoiceInput.duration are PROVIDED by the source/STT or stay null => UNKNOWN; the contract NEVER generates them", "no_clock": "no system clock is read anywhere in voice.ts; audio timestamps are not wall-clock times", "proof": "PROVEN (F24-18/19/42; poisoned Date.now leaves output unchanged)" },
+  "streaming_vad_sections_17_18": { "streaming": "purely abstract/declarative \u2014 no chunk, buffer, socket or real stream; payload is a serializable reference/descriptor (\u00a717)", "vad": "declarative only \u2014 no real voice-activity detector (\u00a718)", "proof": "CONTRACT-PROVEN (declared) / NOT_IMPLEMENTED (real streaming/VAD)" },
+  "provider_agnostic_section_19": { "classification": "voice provider = NOT_PROVEN / NOT_IMPLEMENTED (never PROVEN)", "forbidden": "no Kyutai/Moshi/Whisper/Piper/Hermes/OpenAI/Google/Azure/ElevenLabs/Ollama/… name, no SDK, no API key, no URL, no fetch, no WebSocket, no WebRTC, no getUserMedia, no MediaRecorder, no mandatory codec in voice.ts after comment-strip (guard 14aa / F24-36/37/44)", "inert_label": "VOICE_ENGINE_ID 'kelyos-contract-voice' is inert self-identification, never an invocation" },
+  "no_parallel_runtime_sections_20_21": { "forbidden_names": ["VoiceRuntime", "VoiceOrchestrator", "VoiceScheduler", "VoiceExecutor", "VoiceGovernor", "VoiceGateway"], "no_parallel_permission": "no parallel permission system, EventStore, ToolRegistry or Governor introduced (\u00a720/\u00a721)", "proof": "PROVEN (F24-40/41/42/43 + guard 14aa zero-consumer scan across governor/runtime/routing/tools/core/services-api)" },
+  "error_codes": { "voice_layer": 29, "format": "{code, path, message} \u2014 the single structured format; offending values never re-interpolated", "key_codes": ["VOICE_NOT_OBJECT", "VOICE_ID_INVALID", "VOICE_FORMAT_INVALID", "VOICE_SAMPLERATE_INVALID", "VOICE_CHANNELS_INVALID", "VOICE_DURATION_INVALID", "VOICE_LANGUAGE_INVALID", "VOICE_PAYLOAD_NOT_SERIALIZABLE", "VOICE_METADATA_INVALID", "VOICE_PROVENANCE_INVALID", "VOICE_HASH_INVALID", "VOICE_HASH_MISMATCH", "VOICE_NOT_SERIALIZABLE", "VOICE_REQUEST_INVALID", "VOICE_SOURCE_INPUT_ID_MISSING", "VOICE_TEXT_INVALID", "VOICE_SEGMENTS_INVALID", "VOICE_SEGMENT_INVALID", "VOICE_SEGMENT_INCOHERENT", "VOICE_SEGMENT_BOUNDS_INVALID", "VOICE_CONFIDENCE_INVENTED", "VOICE_SOURCE_RESULT_ID_MISSING", "VOICE_SOURCE_RESPONSE_ID_MISSING", "VOICE_ORIGIN_INVALID", "VOICE_SOURCE_INPUT_INVALID", "VOICE_SOURCE_RESULT_INVALID", "VOICE_SOURCE_RESPONSE_INVALID", "VOICE_SOURCE_TRANSCRIPTION_INVALID"] },
+  "tests": {
+    "unit": "tests/unit/foundation-24.test.mjs",
+    "fixtures": "inline synthetic requests + a synthetic valid F16 AiResult (provider 'synthetic', status 'OK', confidence null) built to exercise the AiResult->VoiceResponse gate. Synthetic by declaration \u2014 proves the CONTRACT, NOT real audio processing (\u00a729).",
+    "groups": "F24-01..F24-45",
+    "count": 52,
+    "suites": 45,
+    "pass": 52,
+    "fail": 0,
+    "dynamic_proofs": ["poisoned global.Date.now cannot change byte-identical output and is not called (F24-17)", "poisoned Math.random/global.fetch keep determinism and leave the contract unchanged (F24-37/44)", "payload is a detached clone, not an alias to the caller object; external mutation cannot alter the built contract (F24-20/21)", "writes on the frozen contract throw TypeError (F24-29)", "the contract never generates segment start/end/duration; provided bounds preserved, absent bounds stay null (F24-18/19)", "a tampered contentHash is caught by VOICE_HASH_MISMATCH (F24-33)", "absent confidence stays null (never invented 1); absent source stays UNKNOWN (F24-05/06/22/23)", "VoiceRequestOrigin is NOT an AIRequest; VoiceResponse is NOT an AiResult (F24-27/24/42)"]
+  },
+  "guards": {
+    "added": ["14aa voice-plane purity (no network/WebSocket/WebRTC/getUserMedia/MediaRecorder/fs/env/clock/random) + no provider name (kyutai/moshi/whisper/piper/hermes/elevenlabs/ollama/openai/…) + no codec/PCM (Buffer/Int16Array/Float32Array/opus/flac/wavefile/lame) + no re-declared KelyosIr/Provenance/AiResult/AIRequest + no second validateIr/validateKelyosIr/validateAiResult + no *Validator class + no VoiceRuntime/VoiceGovernor/VoiceOrchestrator/VoiceScheduler/VoiceExecutor/VoiceGateway + MUST import hashContent + validateProvenance + reference validateAiResult + MUST NOT import validator.js or index.js + exact import whitelist {./context.js, ./intelligence.js} + NO premature runtime wiring (0 consumers incl. core) + barrel re-export"],
+    "kept": ["14a..14z (incl. 14x graph, 14y artifact, 14z renderer/adapter) \u2014 none weakened"],
+    "adjusted_without_weakening": ["NONE required for F24: voice.ts does not import validator.js, so the F17-20 validator.js importer allow-list is unchanged"],
+    "architecture_suite": "26 -> 27 (guard 14aa added)"
+  },
+  "regression": { "tsc": "EXIT 0 (tsc -b --force)", "tests": 867, "suites": 334, "pass": 850, "fail": 0, "skipped": 17, "delta_vs_f23": "+53 tests (52 F24 file + 1 guard 14aa), +45 suites (F24-01..45 describes), +53 pass, fail 0 unchanged, skipped 17 unchanged", "removed_or_disabled_or_weakened_tests": 0, "fail_closed_target": "FAIL = 0 (met)" },
+  "security": {
+    "no_voice_provider": "PROVEN (F24-37/44, guard 14aa): no kyutai/moshi/whisper/piper/hermes/openai/ollama/… in voice.ts; VOICE_ENGINE_ID is inert",
+    "no_network": "PROVEN (F24-36, guard 14aa): static import whitelist {context.js, intelligence.js} + poisoned fetch; no fetch/WebSocket/WebRTC",
+    "no_filesystem_env": "PROVEN (guard 14aa): zero fs/path/os/env/require imports",
+    "no_device_capture": "PROVEN (F24-36, guard 14aa): no getUserMedia/MediaRecorder/microphone/speaker",
+    "no_mandatory_codec": "PROVEN (F24-08/09): format is a free label; payload is a reference/descriptor; no Buffer/Int16Array/Float32Array/opus/flac",
+    "no_clock_random": "PROVEN (F24-17/18/19/37): no Date/random/UUID/performance; segment bounds/duration/confidence come from the source else UNKNOWN",
+    "no_secrets_in_errors": "PROVEN: errors cite codes/paths only; no value interpolation",
+    "fail_closed": "PROVEN (F24-10/11/12/13/18/19/28): invalid id/language/source-ref/segment/bounds/non-serializable/missing-lineage refused with structured codes, never a throw or a silent pass",
+    "no_second_authority": "PROVEN (F24-40/41/42/43, guard 14aa): no second AIRequest/AiResult/Provenance/hash/global-validator; no VoiceRuntime/Governor/Gateway/Orchestrator/Scheduler/Executor; no parallel permission/EventStore/ToolRegistry",
+    "confidence_never_invented": "PROVEN (F24-05/22/23): absent confidence stays null (never 1); absent source stays UNKNOWN"
+  },
+  "evidence_levels": {
+    "PROVEN": ["VoiceInput -> VoiceTranscription -> VoiceRequestOrigin (descriptor, not an AIRequest) and AiResult -> VoiceResponse -> VoiceSynthesis deterministic through the validateVoiceInput/validateAiResult/validateVoiceResponse/validateVoiceTranscription gates", "full chain traceability via sourceVoiceInputId/sourceResultId/sourceVoiceResponseId/transcriptionId", "content-bound hashes + derived voice_/transcription_/response_/synthesis_/voiceorigin_ ids + deterministic byte-identical repeat + key-order independence", "input immutability (structuredClone payload, never an alias) + deep-frozen output", "provenance conserved (UNKNOWN provider/model/createdAt preserved, never invented)", "fail-closed invalid-input/transcription/response/synthesis/origin refusals", "absence of network/fs/clock/random/provider/SDK/WebSocket/mic/second-runtime/parallel-permissions", "single Provenance/AiResult/AIRequest/hash authority untouched"],
+    "CONTRACT-PROVEN": ["the five Voice* field contracts + the four VOICE_* layer validators + VoiceSegment/VoiceMetadata + the additive VoiceRequestOrigin voice-origin metadata descriptor"],
+    "MEASURED": ["baseline 814/289/797/0/17 before changes", "final 867/334/850/0/17", "F24 file 52/45/52 pass/0 fail", "tsc -b --force EXIT 0", "legacy OS2/.env SHA256 unchanged C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C"],
+    "BLOCKED": ["real audio capture, real transcription, real synthesis and any voice-provider access: out of F24 by construction (\u00a719/\u00a720/\u00a725/\u00a729); nothing BLOCKED was converted to PASS"],
+    "NOT_PROVEN": ["real STT (NOT_PROVEN)", "real TTS (NOT_PROVEN)", "microphone / speaker (NOT_IMPLEMENTED)", "WebRTC (NOT_IMPLEMENTED)", "real VAD (NOT_PROVEN)", "real audio streaming (NOT_PROVEN)", "voice provider (NOT_PROVEN)"],
+    "UNKNOWN": []
+  },
+  "files_modified": [
+    "packages/contracts/src/index.ts (+1 barrel export ./voice.js, additive comment ONLY; no other contract file altered)",
+    "tests/unit/architecture.test.mjs (+guard 14aa, additive; 14z and all earlier guards unchanged)"
+  ],
+  "files_created": [
+    "packages/contracts/src/voice.ts",
+    "tests/unit/foundation-24.test.mjs",
+    "docs/architecture/FOUNDATION-24-REPORT.md",
+    "docs/architecture/kelyos_vnext_foundation_24.json"
+  ],
+  "files_deleted": [],
+  "untouched": ["OS2/OS2 legacy", "packages/governor", "packages/runtime", "packages/routing", "services/api", "packages/core", "intelligence.ts (F16, Provenance/AiResult/AIRequest not re-declared)", "validator.ts", "context.ts", "artifact.ts (F22)", "renderer.ts (F23)", "document.ts (F19)", "design.ts (F20)", "graph.ts (F21)", "knowledge.ts", "decideAdmission()", "OllamaProvider", "package.json dependency sets (zero installs)"],
+  "interdictions_honoured": ["no second AIRequest", "no second AiResult", "no second Provenance (no VoiceProvenance)", "no second hash authority", "no second global validator", "no VoiceRuntime/VoiceOrchestrator/VoiceScheduler/VoiceExecutor/VoiceGovernor/VoiceGateway", "no parallel permission/EventStore/ToolRegistry/Governor", "no real STT/TTS/microphone/speaker/WebRTC/VAD/streaming", "no mandatory binary codec dependency", "no voice provider/SDK/API key/URL/fetch/WebSocket", "no network", "no filesystem", "no clock (audio timestamps provided by source else UNKNOWN)", "no random", "no confidence/source invention", "no runtime wiring", "no OS2/OS2 modification", "no new npm dependency (0 installs)", "no out-of-scope refactoring", "no test removed/disabled/weakened", "no mock presented as real integration", "no STT/TTS declared functional", "no BLOCKED->PASS or NOT_PROVEN->PROVEN conversion"],
+  "exit_criteria": {
+    "audit_done": true, "single_ai_request_preserved": true, "single_ai_result_preserved": true, "single_provenance_preserved": true, "single_hash_authority_preserved": true, "no_voice_ai_request": true, "no_voice_provenance": true, "voice_origin_is_additive_metadata": true, "voice_response_references_result_without_duplication": true, "chain_traceable": true, "builders_deterministic": true, "inputs_not_mutated": true, "payload_cloned_not_aliased": true, "provenance_conserved": true, "no_clock": true, "no_random": true, "no_network": true, "no_filesystem": true, "no_voice_provider": true, "no_mandatory_codec": true, "no_runtime_wiring": true, "no_second_validator": true, "segment_bounds_never_generated": true, "confidence_never_invented": true, "streaming_abstract_only": true, "vad_declarative_only": true, "stt_tts_remain_not_proven": true,
+    "f24_tests_green": true, "historical_tests_green": true, "tsc_b_force_exit_0": true, "architecture_guards_green": true, "no_unnecessary_dependency": true, "os2_os2_intact": true, "reports_delivered": true, "blocked_not_proven_unknown_declared": true, "stop": true
+  },
+  "backlog_future": ["real STT implementations BEHIND the validateVoiceInput / VoiceTranscription contract gates, still under the single Provenance/AiResult/hash authorities", "real TTS implementations BEHIND the VoiceResponse / VoiceSynthesis gates", "a voice provider access MECHANISM (SDK/token/network) \u2014 a future explicitly authorized ACCESS phase, never F24", "real streaming / VAD under an explicit future runtime contract", "wire capture -> VoiceInput -> VoiceTranscription -> AIRequest -> AiResult -> VoiceResponse -> VoiceSynthesis -> playback under a future runtime Voice contract, gated by a real access mechanism"],
+  "next_phase": "FOUNDATION-25 \u2014 NOT STARTED",
+  "scope_note": "F24 stops at the Voice CONTRACT socle over the single F16 Provenance/AiResult + F18 hash authorities and the existing AIRequest. The voice plane (Input/Transcription/Response/Synthesis/RequestOrigin) is defined, deterministic, immutable and tested; NO real STT/TTS/mic/WebRTC/VAD/streaming/provider and NO runtime wiring is introduced.",
+  "stop": true,
+  "next_phase_started": false,
+  "foundation_25": "NOT STARTED"
+}

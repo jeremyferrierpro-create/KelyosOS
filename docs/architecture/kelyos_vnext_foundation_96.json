@@ -1,0 +1,105 @@
+{
+  "foundation": "FOUNDATION-96",
+  "title": "F84 Authorized Execution -> F85 Execution Outcome & Closure Boundary (F85 reused, proven, guarded)",
+  "date": "2026-10-09",
+  "workspace": "C:\\Users\\jerem\\Desktop\\OS2",
+  "status": "COMPLETE",
+  "verdict": "A",
+  "production_code_changed": {
+    "created": 0,
+    "modified": 0,
+    "frontier_files_unchanged_mtime": {
+      "services/api/src/execution-outcome-boundary.ts": "2026-10-08T16:29:24",
+      "services/api/src/authorized-execution-boundary.ts": "2026-10-08T15:17:27",
+      "packages/contracts/src/execution-outcome.ts": "2026-10-08T16:29:23",
+      "services/api/src/outcome-consumption.ts": "2026-10-08T18:32:23"
+    },
+    "note": "F96 is purely evidential: it reuses the existing F85 closure seam closeVerifiedExecutionOutcome and the existing F85 ExecutionOutcome contract without touching any production source."
+  },
+  "central_question": "Does F85 receive a result genuinely produced by an F84 execution, are execution and result correctly linked, are integrity and provenance re-verified, can a failed / incomplete / ambiguous / insufficiently-verified execution be presented as success, does closure respect F85 authority, and does F86 stay out of scope?",
+  "central_answer": "YES on all counts. F85 consumes ONLY a durable F84 run loaded by agentRunId through the existing tenant-gated store (deps.store.findRun); the emitted ExecutionOutcome references the EXACT run (agentRunId) and its OWN ExecutionProof runId (proofRunId); VERIFIED_SUCCESS requires the four semantic evidence flags (verified && finalized && statusCompleted && allStepsCompleted) to be genuinely true; a failed/incomplete run closes honestly to NOT_VERIFIED while absent proof/verification is a fail-closed technical halt (three-way distinct); integrity is re-verified with the EXISTING F83/F82/F81 authorities; and the frontier STOPS at the outcome (F86 consumeVerifiedExecutionOutcome is never auto-invoked).",
+  "target_chain": "F92 -> F82 ExecutionCandidate -> F83 ExecutionAuthorization -> F84 Authorized Execution -> F85 Execution Outcome & Closure -> STOP (F86 NOT started)",
+  "architectural_decision": "REUSE. The frontier already exists as the F85 boundary; NEW_CONTRACT=0, NEW_AUTHORITY=0, NEW_OUTCOME_ENGINE=0, NEW_CLOSURE_ENGINE=0, NEW_EXECUTION_DOOR=0, NEW_LLM_DEPENDENCY=0, NEW_PARALLEL_OUTCOME_PATH=0, NEW_PRODUCTION_FILES=0.",
+  "determination": {
+    "EXISTING_EXECUTION_AUTHORITY": "YES - F84 executeAuthorizedExecution (single export, single runAgent)",
+    "EXISTING_OUTCOME_AUTHORITY": "YES - F85 ExecutionOutcome contract + projectExecutionOutcome (packages/contracts/src/execution-outcome.ts)",
+    "EXISTING_EXECUTION_OUTCOME_LINK": "YES - durable agentRunId consumed via deps.store.findRun; outcome.agentRunId === F84 run id, outcome.proofRunId === F84 executionProof.runId",
+    "EXISTING_OUTCOME_INTEGRITY_GATE": "YES - reused computeExecutionAuthorizationHash / deriveExecutionAuthorizationId / computeExecutionCandidateHash / deriveExecutionCandidateId / computeAcceptedPlanHash + validateExecutionOutcome (no second hash)",
+    "EXISTING_SUCCESS_VERIFICATION": "YES - VERIFIED_SUCCESS gated by verified && finalized && statusCompleted && allStepsCompleted (never presence-only)",
+    "EXISTING_FAILURE_OR_INCOMPLETE_HANDLING": "YES - NOT_VERIFIED closure vs PROOF_MISSING / VERIFICATION_MISSING / RUN_NOT_CLOSED halts (three-way distinct, never conflated)",
+    "EXISTING_CLOSURE_AUTHORITY": "YES - closeVerifiedExecutionOutcome is the single closure seam (exactly one export)",
+    "EXISTING_SINGLE_OUTCOME_PATH": "YES - no production module (route / loop / service) invokes closeVerifiedExecutionOutcome; no HTTP route reaches the seam",
+    "EXISTING_LIVE_PROOF": "YES - logs/p85_live_proof.json (F85) + logs/p96_live_proof.json (F96 frontier link, 28/28 verdict A)"
+  },
+  "invariants": {
+    "6.1_execution_provenance": "The F85 closure consumes a durable run produced by a REAL F84 execution (materializeExecutionCandidate -> authorizeExecutionCandidate -> executeAuthorizedExecution); the link is the agentRunId read back via findRun. No proof relies on a manually fabricated ExecutionOutcome.",
+    "6.2_success_verification": "A result is never VERIFIED_SUCCESS merely because runAgent did not throw / a result object exists / a string says success / a step was created / execution count > 0 / a tool returned. The semantic floor is enforced by projectExecutionOutcome and re-checked by validateExecutionOutcome.",
+    "6.3_three_way_distinction": "Established failure (terminal FAILED run with evidence) => admitted NOT_VERIFIED closure; success not verifiable (proof absent) => PROOF_MISSING halt (admitted false, no outcome); verification data unavailable => VERIFICATION_MISSING halt. Proven distinct in unit, integration and live proof.",
+    "6.4_integrity_and_persistence": "F85 is NOT pure: it reads a durable run and PERSISTS the closure as one vertical-as-run row (runs +1) while adding ZERO tool executions, ZERO gateway/LLM calls and ZERO approvals. A fail-closed halt moves NO counter.",
+    "6.5_no_auto_continuation": "The closure result DTO hard-zeroes newAgentRuns and executionCalls; it carries NO continuation / projection / nextOutcome / requiresApproval field. F86 consumeVerifiedExecutionOutcome is never invoked from the F85 seam."
+  },
+  "unit_tests": {
+    "file": "tests/unit/foundation-96-execution-outcome-closure-boundary.test.mjs",
+    "matrix": "A-P (13 tests)",
+    "result": "13 pass / 0 fail",
+    "note": "Uses a REAL F82->F83(gate)->F84 execution seed (not a self-signed authorization) so the outcome provenance rests on a genuine production-function passage; adds the three-way failure/halt distinction and the two-sided closure side-effect measurement."
+  },
+  "integration_tests": {
+    "file": "tests/integration/foundation-96-execution-outcome-closure-boundary.test.mjs",
+    "chain": "F82 materialize -> F83 authorize (gate) -> F84 executeAuthorizedExecution -> F85 closeVerifiedExecutionOutcome -> STOP",
+    "result": "5 pass / 0 fail / 1 skip (real-Ollama Suite 2, model unavailable, never faked as PASS)",
+    "note": "The upstream F92->F82 seam is exercised by its own foundation suites; F96 drives the frontier through the real F82/F83/F84/F85 production functions without bypassing any existing frontier."
+  },
+  "architecture_guard": {
+    "registry_verified": "REAL registry inspected; F95's 14bd was the last label before F96 (57 guards total now).",
+    "new_guard": "14be",
+    "scope": "The F84->F85 frontier LINK (seam reads the durable F84 run by agentRunId; outcome.agentRunId + proofRunId), NO-F86-AUTO-CALL, NO-F84->F85-implicit-CHAIN, and NEW_*=0 (no new outcome/closure engine/contract).",
+    "coverage_vs_increment": "Guard 14at already covers the F85 INTERNAL surface; 14be documents that coverage and adds ONLY the frontier increments absent from 14at.",
+    "loaded_and_executed": "yes (node --test architecture.test.mjs 14at/14au/14bd/14be -> 4/4 pass)",
+    "result": "all 57 architecture guards pass"
+  },
+  "regression": {
+    "tsc_build": "exit 0",
+    "unit_full": "1623 tests / 1620 pass / 0 fail / 3 skipped (base F95 1609 -> +14: 13 F96 unit + 1 guard)",
+    "integration_full": "647 tests / 588 pass / 5 fail / 54 skipped (base F95 641 -> +6: 5 F96 int pass + 1 skip)",
+    "inherited_integration_failures": {
+      "count": 5,
+      "identical_to_F95_baseline": true,
+      "files": ["tests/integration/boot.test.mjs:15 (ECONNREFUSED :11434)", "tests/integration/foundation-45-ai.test.mjs:66/100/122/136 (OLLAMA_UNAVAILABLE)"],
+      "note": "Environment-blocked (no reachable Ollama model). Not caused by F96; verified and documented, not assumed unchanged."
+    },
+    "database_tests": "4 skipped (BLOCKED - DATABASE_NOT_CONFIGURED, live PostgreSQL unavailable); the F85 durable outcome-reconstruction proof is honestly skipped, never faked as PASS.",
+    "live_proof": "logs/p96_live_proof.json 28/28 assertions, verdict A, closure runs_delta +1, exec_delta 0, llm_delta 0, state VERIFIED_SUCCESS."
+  },
+  "counters": {
+    "closure_deltas": { "agent_runs": 1, "tool_executions": 0, "approvals": 0, "llm_calls": 0 },
+    "halt_deltas": { "agent_runs": 0, "tool_executions": 0, "approvals": 0 },
+    "refusal_matrix": { "tenant": "AGENT_RUN_NOT_FOUND (tenant-scoped lookup)", "actor": "ACTOR_MISMATCH", "authorization_integrity": "BINDING_AUTHORIZATION_TAMPERED", "candidate_integrity": "BINDING_CANDIDATE_TAMPERED", "non_binding": "BINDING_AUTHORIZATION_CANDIDATE_MISMATCH", "malformed_auth": "BINDING_NOT_AN_AUTHORIZATION", "missing_run": "AGENT_RUN_NOT_FOUND" }
+  },
+  "git_audit": {
+    "workspace_is_git_repo": false,
+    "status": "BLOCKED",
+    "note": "git rev-parse --is-inside-work-tree exits non-zero; mtime inventory used as a limited complement (not a Git substitute). Production files retain 2026-10-08 mtimes; F96 files (unit, integration, guard, probe, JSON) are 2026-10-09."
+  },
+  "files": {
+    "created": [
+      "tests/unit/foundation-96-execution-outcome-closure-boundary.test.mjs",
+      "tests/integration/foundation-96-execution-outcome-closure-boundary.test.mjs",
+      "_scratch_f96_probe.mjs",
+      "logs/p96_live_proof.json",
+      "docs/architecture/FOUNDATION-96-REPORT.md",
+      "docs/architecture/kelyos_vnext_foundation_96.json"
+    ],
+    "modified": [
+      "tests/unit/architecture.test.mjs (added guard 14be)"
+    ],
+    "unchanged_production": [
+      "services/api/src/execution-outcome-boundary.ts",
+      "services/api/src/authorized-execution-boundary.ts",
+      "packages/contracts/src/execution-outcome.ts",
+      "services/api/src/outcome-consumption.ts"
+    ]
+  },
+  "verdict_rationale": "VERDICT=A: the existing F85 authority is identified and used; the F84<->F85 link is demonstrated through the durable agentRunId and the referenced proofRunId; success criteria are genuinely verified; insufficiently-verified results never become artificial successes (three-way distinct); integrity and provenance are controlled via the existing authorities; effects are measured two-sided (runs +1, executions/LLM/approvals flat); no F86 continuation or new execution starts; phase tests and all 57 guards pass; regressions and limits are honestly reported.",
+  "next_foundation": "FOUNDATION-97 (NON ENGAGEE)"
+}

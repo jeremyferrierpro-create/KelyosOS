@@ -1,0 +1,214 @@
+{
+  "foundation": "FOUNDATION-92",
+  "title": "PLAN PROPOSAL -> PLAN ACCEPTANCE BOUNDARY",
+  "status": "COMPLETE",
+  "verdict": "A",
+  "workspace": "C:\\Users\\jerem\\Desktop\\OS2",
+  "initial_state": {
+    "chain_before_f92": "F88 Accepted CognitiveObjective -> F89 ReasoningRequest -> F90/F79 ReasoningInput -> F91/F80 PlanProposal -> STOP",
+    "known_limit_from_f91": "real Ollama inference was not demonstrated (model unavailable); never presented as proven",
+    "baseline_tsc_build": "exit 0",
+    "baseline_architecture_guards": { "tests": 52, "pass": 52, "fail": 0, "highest_real_guard": "14az" },
+    "baseline_unit_f80_f81_f90_f91": { "tests": 61, "pass": 61, "fail": 0 },
+    "baseline_integration_f81": { "tests": 8, "pass": 6, "fail": 0, "skipped": 2 }
+  },
+  "architectural_question": {
+    "EXISTING_PLAN_ACCEPTANCE_AUTHORITY": "YES",
+    "EXISTING_ACCEPTANCE_CONTRACT": "YES",
+    "EXISTING_EXPLICIT_DECISION_GATE": "YES",
+    "canonical_contract_gate": "packages/contracts/src/plan-acceptance.ts :: acceptPlanProposal (F81)",
+    "canonical_runtime_seam": "services/api/src/plan-acceptance-boundary.ts :: acceptPlanFromReasoning (F81)",
+    "guard_of_existing_authority": "14ap (F81 boundary), 14aq (F82), 14ar (F83)",
+    "input_contract": {
+      "proposal": "PlanProposal (F60, packages/contracts/src/planner.ts) or null when the planner halted",
+      "authoritative_tenant": "principal.tenantId ONLY (never LLM-supplied)",
+      "objective": "CognitiveObjective (F74), optional binding",
+      "reasoning_input": "ReasoningInput (F79), optional binding",
+      "available_tool_ids": "ReadonlySet<string> supplied by the caller from the existing operator discovery"
+    },
+    "output_contract": {
+      "type": "AcceptedCognitivePlanResult",
+      "fields": ["ok", "plan", "errors"],
+      "plan_representation": "ACCEPTED_PLAN",
+      "plan_version": "f81.1",
+      "identity_fields": ["acceptedPlanId", "acceptedPlanHash"],
+      "binding_fields": ["proposalId", "proposalHash", "contextHash", "objectiveId", "objectiveHash", "reasoningInputId", "requestId"],
+      "inert_payload": ["objective", "steps (F60 PlannerStep)", "uncertainty", "missingInfo", "provenance"],
+      "never_carries": ["goalId", "limits", "authorization", "permission", "executionToken", "approval", "agentRunId", "run"]
+    },
+    "decision_data_required": [
+      "an authenticated principal (absent => AUTH_REQUIRED)",
+      "the proposal object itself (absent => PLAN_PROPOSAL_ABSENT)",
+      "the authoritative tenant",
+      "the available tool id set",
+      "optionally the accepted objective + READY reasoning input for bindings"
+    ],
+    "integrity_and_provenance_controls": [
+      "validatePlanProposal (F60): structure, non-empty steps, known tools, acyclic deps, provenance, contextHash, hash consistency",
+      "proposal hash + id recomputed from canonical content (gate steps 4)",
+      "validateReasoningInput (F79) + contextHash binding + objective-statement binding (F78 projection)",
+      "validateCognitiveObjective (F74) + computeObjectiveHash objective binding",
+      "ONE fingerprint authority: hashContent (F18)"
+    ],
+    "refusal_conditions_observed": [
+      "AUTH_REQUIRED", "PLAN_PROPOSAL_ABSENT", "TENANT_INVALID", "PLAN_TENANT_MISMATCH",
+      "PLANNER_EMPTY_PLAN", "PLANNER_INVALID_STEP", "PLANNER_UNKNOWN_TOOL", "PLANNER_CYCLIC_DEPENDENCY",
+      "PLANNER_MISSING_PROVENANCE", "PLANNER_HASH_INCONSISTENT", "PLAN_PROPOSAL_ID_MISMATCH",
+      "PLAN_CONTEXT_HASH_MISMATCH", "PLAN_OBJECTIVE_STATEMENT_MISMATCH", "PLAN_OBJECTIVE_BINDING_MISMATCH"
+    ],
+    "existing_approval_mechanisms": "none inside F81 by design (acceptance != authorization); approval/authorization belongs to F83 authorizeExecutionCandidate, out of F92 scope; approvals_delta measured at 0",
+    "decision_mechanism_note": "the real F81 contract has NO ACCEPT/REJECT enum: the explicit decision is the invocation of the fail-closed gate; absence of decision = no invocation = no accepted plan; refusal = ok:false + plan:null + canonical codes. No invented statuses were used in tests."
+  },
+  "reuse_decision": {
+    "new_production_code": 0,
+    "NEW_CONTRACT": 0,
+    "NEW_AUTHORITY": 0,
+    "NEW_ACCEPTANCE_ENGINE": 0,
+    "NEW_EXECUTION_DOOR": 0,
+    "rationale": "the requested frontier already exists as the F81 pair (contract gate + runtime seam), guarded by 14ap and exercised by F81-F89 integrations; a new F92 adapter would duplicate the single acceptance authority (forbidden by mission 5 / 111)",
+    "duplication_scan": {
+      "acceptPlanProposal_exporters": ["packages/contracts/src/plan-acceptance.ts"],
+      "acceptPlanFromReasoning_exporters": ["services/api/src/plan-acceptance-boundary.ts"],
+      "AcceptedCognitivePlan_exporters": ["packages/contracts/src/plan-acceptance.ts"],
+      "duplicate_v2_or_f92_engine_symbols": "NONE",
+      "production_consumers_of_acceptance_authority": []
+    }
+  },
+  "changes": [
+    { "file": "tests/unit/architecture.test.mjs", "nature": "modified", "detail": "guard 14ba added after the highest real guard 14az (+76 lines)" },
+    { "file": "tests/unit/foundation-92-plan-acceptance-boundary.test.mjs", "nature": "added", "detail": "matrix A-P, 16 tests, labelled recording gateway (mock) upstream, real F81 authorities" },
+    { "file": "tests/integration/foundation-92-plan-acceptance-boundary.test.mjs", "nature": "added", "detail": "real chain F82..F91 then explicit F92 decision; deterministic suite + real-Ollama honest skip" },
+    { "file": "logs/p92_live_proof.json", "nature": "added", "detail": "19 assertions, all pass" },
+    { "file": "docs/architecture/FOUNDATION-92-REPORT.md", "nature": "added" },
+    { "file": "docs/architecture/kelyos_vnext_foundation_92.json", "nature": "added" },
+    { "file": "services/api/src/*, packages/*/src/*", "nature": "unchanged", "detail": "zero production change (verified by change-surface scan for F92 markers)" }
+  ],
+  "guard": {
+    "label": "14ba",
+    "added_after": "14az",
+    "executed_by_architecture_suite": true,
+    "invariants": [
+      "exactly one acceptance contract gate + one acceptance runtime seam",
+      "no new F92 acceptance module/contract/decision engine and no V2 duplicate symbols",
+      "no production consumer of the acceptance authority (implicit acceptance impossible) and no HTTP route exposing it",
+      "F89/F90/F91 boundaries never accept a plan (proposal != accepted, no autonomous loop)",
+      "acceptance seam is zero-LLM, opens no F82/F83/F84 door, no second hash, no new approval mechanism, no env/fs surface",
+      "AcceptedCognitivePlan stays inert: ACCEPTED_PLAN representation, no AUTHORIZED/EXECUTED state, no proposalToPlan",
+      "F82 materialization boundary never accepts"
+    ]
+  },
+  "tests": {
+    "unit_f92": { "tests": 16, "pass": 16, "fail": 0, "cases": "A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P" },
+    "integration_f92": { "tests": 7, "pass": 6, "fail": 0, "skipped": 1, "skip_reason": "real Ollama model qwen3:1.7b unavailable (backend reachable) - honest BLOCKED skip, never a PASS" }
+  },
+  "live_proof": {
+    "artifact": "logs/p92_live_proof.json",
+    "assertions": 19,
+    "assertions_pass": 19,
+    "chain_ids": {
+      "f88_objective_id": "objective_1ae771fb3e37c8726d0ea873ea6a405e7483f5cc3e41b62b9e82c2e4cb4f8bd8",
+      "f89_request_id": "reasoning_request_e93cc0ee14d09ecafbbc33b522a4290a550757e8cdf93fca5be7505987b9ae03",
+      "f90_input_id": "reasoning_input_65b3a99792ade54c5e94a75469e015f0b129d1fd2e2e64de61bdc2474a89fcb1",
+      "f91_proposal_id": "prop_463c07dfddab5c9e1aac1e7c",
+      "f92_accepted_plan_id": "accepted_plan_ba3a80c7b6c82ba1399a4f00",
+      "f92_representation": "ACCEPTED_PLAN",
+      "stopped_at_accepted_plan": true
+    },
+    "deltas_acceptance_only": {
+      "planner_calls_delta": 0,
+      "llm_calls_delta": 0,
+      "runs_delta": 0,
+      "agent_runs_delta": 0,
+      "tool_exec_delta": 0,
+      "outcomes_delta": "not a store counter (no outcome-producing authority invoked)",
+      "approvals_delta": 0,
+      "events_delta": 0,
+      "tenants_delta": 0
+    },
+    "upstream_f91_deltas_context_only": { "planner_calls_delta": 1, "llm_calls_delta": 1, "runs_delta": 0, "executions_delta": 0, "events_delta": 0, "approvals_delta": 0 },
+    "cross_validation": {
+      "seam_equals_contract_gate": true,
+      "fresh_process_acceptance_reconstruction": true,
+      "no_production_auto_acceptance": true
+    },
+    "refusals_recorded": {
+      "proposal_absent": "PLAN_PROPOSAL_ABSENT: F80 produced no plan proposal to accept",
+      "tampered_proposal": "PLANNER_HASH_INCONSISTENT: proposalHash does not match canonical content",
+      "foreign_tenant": "PLAN_TENANT_MISMATCH: proposal tenant differs from the authoritative tenant",
+      "absent_principal": "AUTH_REQUIRED: an authenticated principal is required",
+      "hallucinated_tool": "PLANNER_UNKNOWN_TOOL (unit matrix C/P)"
+    }
+  },
+  "regression": {
+    "tsc_build": "exit 0 (baseline and after changes)",
+    "architecture_guards": { "before": "52/52", "after": "53/53", "fail": 0 },
+    "unit_full": { "tests": 1560, "pass": 1557, "fail": 0, "skipped": 3, "baseline": { "tests": 1543, "pass": 1540, "fail": 0, "skipped": 3 }, "delta_explanation": "+16 F92 unit tests +1 guard 14ba" },
+    "integration_f80_to_f92_sequential": { "files": 13, "tests": 83, "pass": 67, "fail": 0, "skipped": 16, "note": "all skips are real-model availability gates, never counted as PASS; suites run one at a time to avoid shared-resource contention" },
+    "regression_f74_to_f92": "covered by the full unit suite (F74/F75/F76/F77/F78/F79/F80/F81) and the integration chain, 0 fail",
+    "regression_f84_to_f92": "F84/F85/F86/F87/F88/F89/F90/F91/F92 integration files all exit 0, 0 fail",
+    "database_tests": "NOT APPLICABLE - F92 adds no persistence (pure acceptance authority, NEW_TABLES/STORES/MIGRATIONS=0); in-memory runtime store counters were the delta source",
+    "security_and_duplication_scans": {
+      "single_exporter_per_acceptance_symbol": true,
+      "duplicate_engine_symbols": "NONE",
+      "seam_forbidden_imports": "NONE (no gateway/AIGateway/ToolExecutor/runAgent/node:fs/node:http/process.env/@kelyos/runtime)",
+      "secret_scan_f92_files": "CLEAN",
+      "secret_scan_note": "one pre-existing hit in tests/unit/architecture.test.mjs:128 (guard 14d negative-control fixture using a synthetic sk- key to prove redaction); not introduced by F92"
+    },
+    "full_integration_sweep": {
+      "captured_in": "docs/_f92_full_int.txt",
+      "purpose": "prove no failure is masked outside the F80->F92 chain",
+      "files_sequentially_executed": "every tests/integration/*.test.mjs",
+      "totals": { "tests": 623, "pass": 568, "fail": 5, "skipped": 50 },
+      "failing_files": [
+        { "file": "boot.test.mjs", "fail": 1, "cause": "Error [ECONNREFUSED] to the local Ollama backend (127.0.0.1/::1:11434)" },
+        { "file": "foundation-45-ai.test.mjs", "fail": 4, "cause": "AI_UNAVAILABLE / OLLAMA_UNAVAILABLE: qwen3:1.7b not installed, governed inference BLOCKED" }
+      ],
+      "assessment": "PRE-EXISTING, environment-dependent failures already documented since FOUNDATION-91; both require a live installed model and are unrelated to the F92 acceptance boundary; declared, not masked, not converted into PASS"
+    },
+    "change_surface_verification": "filesystem listing of recently modified files; only the guard file, two new test files, the live proof and the two reports (plus scratch probes) changed; zero production source touched"
+  },
+  "limits_and_skips": {
+    "model_availability": {
+      "backendReachable": true,
+      "modelAvailable": false,
+      "real_llm_inference_executed": false,
+      "statement": "the proposal under acceptance was produced by a labelled recording provider (MOCK) through the real F80/F91 boundary; the real-model integration proof is an honest SKIP. The acceptance decision itself consumes no model and WAS really executed, including in a fresh process."
+    },
+    "git": {
+      "GIT_AUDIT": "BLOCKED",
+      "probe": "git rev-parse --is-inside-work-tree",
+      "exit": 128,
+      "detail": "fatal: not a git repository (or any of the parent directories): .git",
+      "substitute": "filesystem change surface (declared substitute, not an equivalent git audit)",
+      "never_upgraded_to_pass": true
+    },
+    "accepted_plan_identity": "acceptedPlanHash includes the proposal provenance (createdAt + correlationId stamped by the planner), so acceptedPlanId is bound to a proposal INSTANCE and is not a cross-run key; proposalId remains content-deterministic. Observed, tested (unit N) and documented, not hidden.",
+    "mock_disclosure": "unit tests use a labelled fake gateway to produce the upstream proposal; they are never presented as real integration evidence"
+  },
+  "stop_boundary": {
+    "stopped_at": "AcceptedCognitivePlan (or canonical refusal)",
+    "no_execution_candidate_created": true,
+    "no_f82_call": true,
+    "no_f83_authorization": true,
+    "no_f84_execution": true,
+    "no_agent_run_created": true,
+    "no_outcome_recorded": true,
+    "no_new_planning_cycle": true,
+    "no_auto_call_of_f87_f88_f89_f90_f91": true
+  },
+  "verdict_criteria": {
+    "1_canonical_authority_identified_and_reused": true,
+    "2_acceptance_decision_is_explicit": true,
+    "3_auto_acceptance_impossible_in_tested_scope": true,
+    "4_integrity_provenance_tenant_controlled": true,
+    "5_results_match_existing_contracts": true,
+    "6_no_authorization_or_execution_triggered": true,
+    "7_no_new_contract_or_engine": true,
+    "8_tests_and_guards_really_executed": true,
+    "9_proofs_and_reports_concordant": true,
+    "10_regressions_satisfactory": true,
+    "11_limits_declared_without_ambiguity": true
+  },
+  "next_foundation": "FOUNDATION-93 (NON ENGAGEE)",
+  "stop": true
+}

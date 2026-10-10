@@ -1,0 +1,139 @@
+{
+  "foundation": "FOUNDATION-95",
+  "title": "ExecutionAuthorization -> Authorized Execution Boundary (F84 reused, proven, guarded)",
+  "date": "2026-10-09",
+  "workspace": "C:\\Users\\jerem\\Desktop\\OS2",
+  "status": "COMPLETE",
+  "verdict": "A",
+  "production_code_changed": {
+    "created": 0,
+    "modified": 0,
+    "frontier_file_unchanged_mtime": "2026-10-08T15:17:27",
+    "note": "F95 is purely evidential: it reuses the existing F84 compositor executeAuthorizedExecution without touching any production source."
+  },
+  "central_question": "Does F84 execute an action ONLY when the provided authorization is valid, coherent with the concerned candidate, and sufficient per the existing contracts?",
+  "central_answer": "YES - F84 runs 11 fail-closed checks in strict order before the single runAgent call; DENIED / REQUIRES_APPROVAL / absent / malformed / tampered / non-binding / foreign-tenant all yield executionCalls === 0 with zero counter movement.",
+  "target_chain": "F92 -> F82 ExecutionCandidate -> F83 ExecutionAuthorization -> F84 Authorized Execution -> (F85 not developed) -> STOP",
+  "determination": {
+    "EXISTING_AUTHORIZATION_AUTHORITY": "YES - F83 authorizeExecutionCandidate + seam authorizeCandidate (declared unique by guard 14bc)",
+    "EXISTING_EXECUTION_AUTHORITY": "YES - F84 executeAuthorizedExecution, single export, single runAgent",
+    "EXISTING_AUTHORIZATION_VALIDATION": "YES - F84 steps 2-5 (representation gate + decision === AUTHORIZED + reused F83 integrity recompute)",
+    "EXISTING_CANDIDATE_AUTHORIZATION_BINDING": "YES - F84 step 7 AUTHORIZATION_CANDIDATE_BINDING_MISMATCH; proven by live non-binding refusal",
+    "EXISTING_APPROVAL_ENFORCEMENT": "YES - REQUIRES_APPROVAL -> executionCalls 0 (live decision matrix)",
+    "EXISTING_DENIAL_ENFORCEMENT": "YES - DENIED -> NOT_AUTHORIZED, executionCalls 0 (live)",
+    "EXISTING_TENANT_ENFORCEMENT": "YES - TENANT_MISMATCH across principal/authorization/candidate refused, 0 execution",
+    "EXISTING_SINGLE_EXECUTION_PATH": "YES (within the authorization chain) - seam==gate, fresh-process reconstruction identical, exactly one runAgent; legacy verticals (/api/agents/runs) call runAgent WITHOUT an authorization = separate governed path, not a bypass of F84",
+    "EXISTING_RESULT_HANDOFF": "YES (not exercised) - F85 closeVerifiedExecutionOutcome consumes run/proof/verification; F95 STOPS at F84",
+    "EXISTING_LIVE_PROOF": "YES - logs/p95_live_proof.json 26/26 verdict A"
+  },
+  "reuse_decision": {
+    "NEW_CONTRACT": 0,
+    "NEW_AUTHORITY": 0,
+    "NEW_EXECUTION_ENGINE": 0,
+    "NEW_PARALLEL_EXECUTION_PATH": 0,
+    "NEW_APPROVAL_BYPASS": 0,
+    "NEW_AUTHORIZATION_BYPASS": 0,
+    "NEW_LLM_DEPENDENCY": 0,
+    "NEW_PRODUCTION_FILES": 0,
+    "rationale": "The frontier already exists as F84 executeAuthorizedExecution (a thin compositor consuming ONLY a real F83 authorization). A new F95 adapter would duplicate the single execution authority, so the doctrine mandates REUSE with zero production code; F95 adds tests, a guard, and a live proof."
+  },
+  "refusal_codes_observed": [
+    "AUTH_REQUIRED",
+    "NO_AUTHORIZATION",
+    "NOT_AN_EXECUTION_AUTHORIZATION",
+    "NOT_AUTHORIZED",
+    "AUTHORIZATION_HASH_MISMATCH",
+    "AUTHORIZATION_ID_MISMATCH",
+    "NO_CANDIDATE",
+    "CANDIDATE_INTEGRITY_MISMATCH",
+    "AUTHORIZATION_CANDIDATE_BINDING_MISMATCH",
+    "TENANT_MISMATCH",
+    "BINDING_PLAN_MISMATCH",
+    "READINESS_NOT_READY",
+    "STEP_NOT_READY"
+  ],
+  "decision_matrix": {
+    "AUTHORIZED": { "executionCalls": 1, "status": "SUCCEEDED", "proof": "COMPLETED+verified" },
+    "REQUIRES_APPROVAL": { "executionCalls": 0, "distinct_from_authorized": true },
+    "DENIED": { "executionCalls": 0, "error": "NOT_AUTHORIZED" }
+  },
+  "files": {
+    "created": [
+      "tests/unit/foundation-95-authorization-execution-boundary.test.mjs",
+      "tests/integration/foundation-95-authorization-execution-boundary.test.mjs",
+      "docs/architecture/FOUNDATION-95-REPORT.md",
+      "docs/architecture/kelyos_vnext_foundation_95.json",
+      "logs/p95_live_proof.json"
+    ],
+    "modified": [
+      "tests/unit/architecture.test.mjs (guard 14bd added; registry 55 -> 56)"
+    ],
+    "inspected_read_only": [
+      "services/api/src/authorized-execution-boundary.ts",
+      "services/api/src/agent-runtime.ts",
+      "packages/contracts/src/execution-authorization.ts",
+      "services/api/src/execution-authorization-boundary.ts",
+      "packages/contracts/src/execution-outcome.ts",
+      "services/api/src/execution-outcome-boundary.ts",
+      "packages/contracts/src/plan-materialization.ts",
+      "services/api/src/server.ts"
+    ]
+  },
+  "tests": {
+    "unit_f95": { "file": "tests/unit/foundation-95-authorization-execution-boundary.test.mjs", "tests": 14, "pass": 14, "fail": 0, "skipped": 0, "increment_over_f84_tests": "authorizations are produced by the REAL F83 gate (buildAcceptedPlan -> materializeExecutionCandidate -> authorizeExecutionCandidate), vs the self-signed fixtures in the pre-existing F84 unit suite" },
+    "integration_f95": { "file": "tests/integration/foundation-95-authorization-execution-boundary.test.mjs", "tests": 6, "pass": 5, "fail": 0, "skipped": 1, "skip_reason": "R1 real Ollama frontier unavailable (modelAvailable=false) - skipped, never faked as PASS" },
+    "mocks_identified": "labelled RECORDING provider stands ONLY for the upstream F91 proposal; the F83 decision and the F84 execution are real and model-free; in-memory backend via startService(0,{env:{}})"
+  },
+  "side_effects": {
+    "six_things_distinguished": ["decision (F83 pure)", "execution start", "AgentRun creation", "tool execution", "event", "result to F85 (NOT exercised - STOP at F84)"],
+    "authorized_real_execution_deltas": { "runs": 3, "executions": 1, "events": 18, "approvals": 0, "llm_calls": 0, "planner_calls": 0 },
+    "refusal_deltas": "all zero (deepEqual flat) for DENIED / REQUIRES_APPROVAL / tampered / foreign-tenant / non-binding / missing / malformed",
+    "purity_not_assumed_verified": "an authorized execution legitimately MOVES run/exec/event counters (F84 genuinely persists); a runAgent governed run creates multiple internal run rows, so runs delta >= +1 (exact count is a reused-runtime detail, not an F95 invariant)",
+    "unobservable_limits": "none - the in-memory store exposes counts()"
+  },
+  "guard": {
+    "registry_inspected_real": true,
+    "last_guard_before_f95": "14bc",
+    "new_guard": "14bd",
+    "registry_total_after": 56,
+    "loaded_and_executed": true,
+    "result": "56/56 guards pass (14bd present and last)",
+    "coverage_vs_increment": "14bd covers execution-without-valid-auth, F84 bypass, REQUIRES_APPROVAL!=AUTHORIZED, execution-after-DENIED, auth-incoherent-with-candidate, parallel-execution-path, auto-continuation, F83-duplication - the exactly-one-runAgent (matchAll===1) and zero-F84-HTTP-route checks are the increments over 14bc",
+    "no_duplicate_guard_without_increment": true
+  },
+  "regression": {
+    "tsc_build_exit": 0,
+    "guards_f95_f94_f83_f84_unit": { "tests": 122, "pass": 122, "fail": 0, "skipped": 0 },
+    "f95_integration": { "tests": 6, "pass": 5, "fail": 0, "skipped": 1 },
+    "band_f83_f95_and_f84_f95_integration": { "tests": 25, "pass": 21, "fail": 0, "skipped": 4 },
+    "full_unit": { "tests": 1609, "pass": 1606, "fail": 0, "skipped": 3, "f94_baseline": "1594/1591/0/3", "delta_explained": "+14 F95 unit +1 guard 14bd" },
+    "full_integration": { "tests": 641, "pass": 583, "fail": 5, "skipped": 53, "f94_baseline": "635/578/5/52", "fails_cause": "5 pre-existing/environment failures IDENTICAL to F94 baseline: boot.test.mjs (ECONNREFUSED :11434) + 4x foundation-45-ai.test.mjs (OLLAMA_UNAVAILABLE 503!=201); ZERO caused by F95" },
+    "database_f84_durable": { "tests": 2, "pass": 0, "fail": 0, "skipped": 2, "status": "BLOCKED (DATABASE_NOT_CONFIGURED) - F84 genuinely persists, DB tests APPLICABLE but honestly BLOCKED" },
+    "pre_existing_not_masked": true,
+    "f95_caused_vs_environment_distinguished": true
+  },
+  "live_proof": {
+    "file": "logs/p95_live_proof.json",
+    "assertions_passed": 26,
+    "assertions_total": 26,
+    "verdict": "A",
+    "environment": "controlled in-memory test backend, isolated f95-* tenants, read-only clock.now/system.health tools, ZERO external services, no destructive/production action",
+    "cross_validation": { "seam_equals_gate": true, "identity_via_existing_authorities": true, "fresh_process_reconstruction": true, "single_execution_path": true }
+  },
+  "inherited_anomaly_F94": {
+    "symbol": "computeExecutionCandidateHash({representation:'EXECUTION_CANDIDATE'}) with no steps",
+    "still_reproducible": true,
+    "error": "TypeError: Cannot read properties of undefined (reading 'map') at candidateCore (plan-materialization.ts ~150)",
+    "f84_can_receive_it": "throws at F84 step 6, strictly BEFORE runAgent (step 12) -> 0 execution",
+    "never_becomes_positive_authorization_or_execution": true,
+    "reachable_from_legitimate_chain": false,
+    "f82_auto_fixed_in_f95": false,
+    "note": "F82 never emits a stepless candidate and F83 refuses it upstream; a separate corrective foundation is proposed if needed - the F84 boundary security requires no minimal fix here (already fail-closed)."
+  },
+  "model_availability": { "backendReachable": true, "modelAvailable": false, "real_llm_continuity": "SKIPPED (never faked as PASS)" },
+  "git_audit": { "status": "BLOCKED", "probe_exit": 128, "reason": "workspace is not a git repository", "substitute": "mtime inventory of production src (frontier file 08/10 15:17 predates this session)", "never_reported_as_pass": true },
+  "verdict_criteria_A": "Frontier exists and is correct: F84 executes ONLY on a valid, candidate-bound, sufficient authorization; every refusal yields executionCalls===0 with zero movement; NEW_*=0; production unchanged; regressions match baseline.",
+  "next_foundation": "FOUNDATION-96",
+  "next_foundation_engaged": false,
+  "stop": true
+}

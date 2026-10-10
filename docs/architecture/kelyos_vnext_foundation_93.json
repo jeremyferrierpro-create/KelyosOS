@@ -1,0 +1,233 @@
+{
+  "foundation": "FOUNDATION-93",
+  "title": "ACCEPTED PLAN -> EXECUTION CANDIDATE BOUNDARY",
+  "status": "COMPLETE",
+  "verdict": "A",
+  "workspace": "C:\\Users\\jerem\\Desktop\\OS2",
+  "role": "Lead Architect / Senior Full-Stack Engineer",
+  "doctrine": [
+    "inspect before modify",
+    "reuse before create",
+    "one canonical authority per responsibility",
+    "single source of truth",
+    "fail-closed",
+    "no simulated proof presented as real",
+    "no implicit acceptance",
+    "no authorization or execution out of scope",
+    "one foundation at a time",
+    "report, evidence, verdict, then STOP"
+  ],
+  "proven_context": {
+    "chain": "F88 Accepted CognitiveObjective -> F89 ReasoningRequest -> F90/F79 ReasoningInput -> F91/F80 PlanProposal -> F92/F81 AcceptedCognitivePlan -> F93/F82 ExecutionCandidate -> STOP",
+    "f92_outcome": "F92 reused the existing F81 acceptance authority with zero production code (VERDICT=A).",
+    "f92_limits_carried": [
+      "real Ollama inference was not executed in F92",
+      "the accepted proposal came from a labelled recording provider",
+      "accepted-plan identity is bound to the proposal instance and its provenance"
+    ]
+  },
+  "architectural_determination": {
+    "EXISTING_CANDIDATE_AUTHORITY": "YES",
+    "EXISTING_ACCEPTED_PLAN_GATE": "YES",
+    "EXISTING_CANDIDATE_INTEGRITY": "YES",
+    "EXISTING_TENANT_GATE": "YES",
+    "canonical_contract_gate": "packages/contracts/src/plan-materialization.ts :: materializeExecutionCandidate (F82)",
+    "canonical_runtime_seam": "services/api/src/plan-materialization-boundary.ts :: materializePlanFromAccepted (F82)",
+    "input_type": "plan: unknown, MUST be an AcceptedCognitivePlan with representation === 'ACCEPTED_PLAN' (a raw PlanProposal or forged object is rejected with NOT_AN_ACCEPTED_PLAN)",
+    "acceptance_verification": "recomputes acceptedPlanHash + acceptedPlanId with the reused F81 authorities (computeAcceptedPlanHash / deriveAcceptedPlanId); tampering fails closed",
+    "identity_provenance_tenant_preservation": "candidate copies acceptedPlanId/Hash, proposalId/Hash, contextHash, objectiveId/Hash, reasoningInputId, requestId, objective; authoritative tenant comes ONLY from principal.tenantId",
+    "f82_directly_callable_with_existing_contract_result": true,
+    "thin_service_composition_needed": false,
+    "thin_service_composition_status": "already exists (materializePlanFromAccepted) — no new code required"
+  },
+  "reuse_decision": {
+    "NEW_CONTRACT": 0,
+    "NEW_AUTHORITY": 0,
+    "NEW_MATERIALIZATION_ENGINE": 0,
+    "NEW_EXECUTION_DOOR": 0,
+    "production_code_created_or_modified": 0,
+    "rationale": "The frontier already exists, is single, is healthy, and is guarded (14aq). Creating a F93 adapter would duplicate the one materialization authority and violate the doctrine.",
+    "forbidden_artifacts_checked_absent": [
+      "F93ExecutionCandidate",
+      "AcceptedPlanV2",
+      "ExecutionCandidateV2",
+      "second materialization engine",
+      "new hash authority",
+      "second accepted-plan validation"
+    ],
+    "evidence": {
+      "materializeExecutionCandidate_exporters": ["packages/contracts/src/plan-materialization.ts"],
+      "materializePlanFromAccepted_exporters": ["services/api/src/plan-materialization-boundary.ts"],
+      "f93_named_production_files": [],
+      "duplicate_materialization_symbols": [],
+      "seam_banned_token_hit": false
+    }
+  },
+  "contracts": {
+    "input_params": {
+      "type": "PlanMaterializationParams",
+      "fields": ["plan: AcceptedCognitivePlan | null", "capabilities: readonly CapabilityReference[]", "objective?: CognitiveObjective | null", "reasoningInput?: ReasoningInput | null", "principal: Principal | null"]
+    },
+    "output": {
+      "type": "ExecutionCandidateResult",
+      "fields": ["ok: boolean", "candidate: ExecutionCandidate | null", "errors: readonly string[]"],
+      "candidate_representation": "EXECUTION_CANDIDATE",
+      "candidate_version": "f82.1",
+      "identity": "candidateId = execution_candidate_<hashContent(core).slice(0,24)>; candidateHash = hashContent(core); reuses the ONE F18 hashContent — no new authority",
+      "deliberately_absent_fields": ["goalId", "limits", "authorization", "permission", "scopeGrant", "executionToken", "approval", "agentRunId"],
+      "readiness_vocabulary": ["READY", "PARTIAL", "NOT_READY"],
+      "never_emits": "AUTHORIZED / ALLOWED (UNKNOWN is never promoted)",
+      "proposalToPlan_called": false
+    },
+    "distinctness": "PlanProposal != AcceptedCognitivePlan != ExecutionCandidate != ExecutionAuthorization != Execution"
+  },
+  "refusal_codes": [
+    "AUTH_REQUIRED",
+    "NO_ACCEPTED_PLAN",
+    "TENANT_INVALID",
+    "ACCEPTED_PLAN_ABSENT",
+    "NOT_AN_ACCEPTED_PLAN",
+    "ACCEPTED_PLAN_HASH_MISMATCH",
+    "ACCEPTED_PLAN_ID_MISMATCH",
+    "PLAN_TENANT_MISMATCH",
+    "EMPTY_PLAN",
+    "STEP_MALFORMED",
+    "OBJECTIVE_BINDING_MISMATCH",
+    "CONTEXT_HASH_MISMATCH",
+    "REQUEST_ID_MISMATCH"
+  ],
+  "files_changed": [
+    { "path": "tests/unit/architecture.test.mjs", "kind": "modified", "change": "added guard 14bb after 14ba", "lines": 76 },
+    { "path": "tests/unit/foundation-93-plan-materialization-boundary.test.mjs", "kind": "created", "lines": 292 },
+    { "path": "tests/integration/foundation-93-plan-materialization-boundary.test.mjs", "kind": "created", "lines": 382 },
+    { "path": "logs/p93_live_proof.json", "kind": "created" },
+    { "path": "docs/_f93_full_int.txt", "kind": "created" },
+    { "path": "_scratch_f93_probe.mjs", "kind": "created", "note": "kept as reproducible live-proof capture script" }
+  ],
+  "production_files_touched": [],
+  "tests": {
+    "unit": {
+      "file": "tests/unit/foundation-93-plan-materialization-boundary.test.mjs",
+      "matrix": "A-P",
+      "count": 16,
+      "pass": 16,
+      "fail": 0,
+      "grounding": "accepted plan produced by the F92 seam (acceptPlanFromReasoning) then materialized as-is by the F93 seam (materializePlanFromAccepted)"
+    },
+    "integration": {
+      "file": "tests/integration/foundation-93-plan-materialization-boundary.test.mjs",
+      "suite1_deterministic": { "tests": 6, "pass": 5, "fail": 0, "skipped": 1, "note": "skip is the real-Ollama suite" },
+      "suite2_real_llm": { "status": "SKIP", "reason": "modelAvailable=false — never faked as PASS" },
+      "chain": "F82 -> F83 -> F84 -> F85 -> F86 -> F87 -> F88 ACCEPT -> F89 -> F90 -> F91 -> F92 acceptance -> F93 materialization -> STOP"
+    }
+  },
+  "side_effects_during_materialization": {
+    "planner_calls_delta": 0,
+    "llm_calls_delta": 0,
+    "authorization_calls_delta": 0,
+    "runs_delta": 0,
+    "agent_runs_delta": 0,
+    "tool_exec_delta": 0,
+    "executions_delta": 0,
+    "events_delta": 0,
+    "tenants_delta": 0,
+    "persistence": "F82 is PURE (no store argument) — no store counter moves, proving no write; no table/migration created"
+  },
+  "architectural_guard": {
+    "highest_real_before_f93": "14ba (F92)",
+    "f93_guard_label": "14bb",
+    "f93_guard_was_absent_before": true,
+    "total_guards_before": 53,
+    "total_guards_after": 54,
+    "really_loaded_and_executed": true,
+    "protects": [
+      "single materialization authority (one contract gate + one runtime seam)",
+      "no competing F93 contract/engine/duplicate symbol",
+      "materialization requires a valid F81 accepted plan (representation + reused integrity)",
+      "integrity + provenance + tenant preserved",
+      "no implicit/auto materialization (acceptance seam+contract never call F82; no production consumer; no HTTP route)",
+      "seam is ZERO-LLM / ZERO-planner and opens NO authorization (F83) or execution (F84/AgentRun) door",
+      "no new hash authority",
+      "candidate stays inert, non-authorizing (no AUTHORIZED/ALLOWED)"
+    ]
+  },
+  "regression": {
+    "tsc_b": "exit 0",
+    "architecture_guards": { "pass": 54, "fail": 0 },
+    "f93_unit": { "pass": 16, "fail": 0 },
+    "f81_f82_integration": { "foundation_81": "6 pass / 0 fail / 2 skip", "foundation_82": "7 pass / 0 fail / 2 skip" },
+    "band_F74_to_F93": "0 fail across 74..93 (model-only skips)",
+    "band_F84_to_F93": "0 fail across 84..93 (model-only skips)",
+    "full_unit_sweep": { "tests": 1577, "pass": 1574, "fail": 0, "skipped": 3 },
+    "full_integration_sweep_sequential": { "tests": 629, "pass": 573, "fail": 5, "skipped": 51, "failing_files": ["boot.test.mjs (1, ECONNREFUSED ::1:11434)", "foundation-45-ai.test.mjs (4, AI_UNAVAILABLE / OLLAMA_UNAVAILABLE)"], "note": "failures are pre-existing environment issues documented since F91/F92; not masked, not converted to PASS, unrelated to F93" },
+    "database_tests": "NOT APPLICABLE — F82 is pure (no persistence; store counters unchanged; no fs/env/db access)",
+    "security_and_duplication_scans": {
+      "single_exporters": true,
+      "no_f93_named_files_or_symbols": true,
+      "seam_pure": true,
+      "secret_scan_hits": ["tests/unit/architecture.test.mjs:128 — PRE-EXISTING synthetic fixture for guard 14d negative-control (sk-abcdef...), not introduced by F93"]
+    },
+    "change_surface": "no production file touched (newest production src reasoning-input-reentry.ts @ 2026-10-09T06:20 predates F93 work @ 08:25)"
+  },
+  "live_proof": {
+    "file": "logs/p93_live_proof.json",
+    "assertions": 20,
+    "pass": 20,
+    "fail": 0,
+    "verdict": "A",
+    "chain_ids": {
+      "f91_proposal_id": "prop_64915697b875b41ba827729c",
+      "f92_accepted_plan_id": "accepted_plan_91b99d2aa943f45f65faa05f",
+      "f93_candidate_id": "execution_candidate_b3930b6889bcc41ac2b415b5",
+      "f93_candidate_hash": "b3930b6889bcc41ac2b415b56896fc3efd90059c61212a562b5bbb85a11264cd",
+      "f93_representation": "EXECUTION_CANDIDATE",
+      "f93_readiness": "READY",
+      "stopped_at_execution_candidate": true
+    },
+    "cross_validation": {
+      "seam_equals_contract_gate": true,
+      "fresh_process_candidate_reconstruction": true,
+      "no_production_auto_materialization": true
+    }
+  },
+  "model_availability": {
+    "backendReachable": true,
+    "modelAvailable": false,
+    "real_planner_inference_executed": false,
+    "note": "the real end-to-end LLM generation is NOT claimed; the deterministic recording provider produced the proposal, then the model-free acceptance + materialization were really executed (including in a fresh process)."
+  },
+  "git_audit": {
+    "GIT_AUDIT": "BLOCKED",
+    "probe": "git rev-parse --is-inside-work-tree",
+    "exit": 128,
+    "detail": "fatal: not a git repository",
+    "never_upgraded_to_PASS": true,
+    "change_surface_substitute": "filesystem/mtimes, declared as a substitute and not presented as an equivalent git audit"
+  },
+  "limits_and_skips": [
+    "Ollama model unavailable (backendReachable=true, modelAvailable=false): real proposal->acceptance->materialization integration is an honest SKIP; the proposal used comes from a labelled recording provider (mock)",
+    "candidate identity is bound to the accepted-plan instance + provenance (behaviour preserved, not a new identity authority)",
+    "GIT_AUDIT = BLOCKED (workspace is not a git repository)",
+    "database tests NOT APPLICABLE (F82 is pure)"
+  ],
+  "verdict_criteria_A": {
+    "1_f82_canonical_authority_identified": true,
+    "2_reuses_f82_without_duplication": true,
+    "3_valid_accepted_plan_required": true,
+    "4_integrity_provenance_tenant_controlled": true,
+    "5_identity_preserved_per_contracts": true,
+    "6_no_additional_planning": true,
+    "7_no_authorization_or_execution_triggered": true,
+    "8_tests_and_guards_really_executed": true,
+    "9_proofs_and_reports_concordant": true,
+    "10_regressions_satisfactory": true,
+    "11_limits_honestly_documented": true
+  },
+  "deliverables": [
+    "logs/p93_live_proof.json",
+    "docs/architecture/FOUNDATION-93-REPORT.md",
+    "docs/architecture/kelyos_vnext_foundation_93.json"
+  ],
+  "next_foundation": "FOUNDATION-94 (NON ENGAGEE)",
+  "stop": true
+}

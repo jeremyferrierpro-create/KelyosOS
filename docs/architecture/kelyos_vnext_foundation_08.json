@@ -1,0 +1,166 @@
+{
+  "phase": "FOUNDATION-08",
+  "titre": "MODEL LIFECYCLE + CONTROLLED LOCAL INFERENCE",
+  "date": "2026-10-02",
+  "langue": "fr",
+  "statut": "COMPLETE",
+  "perimetre": "cycle de vie strictement gouverné d'un modèle LOCAL (préparer/charger/utiliser/relâcher) soldé par une inférence contrôlée, posé sur le plan Governor/Gateway/Registry/Reservation F01->F07, sans système parallèle ; inférence réelle honnêtement BLOCKED (0 modèle installé)",
+  "principes": [
+    "NO-LLM-FIRST",
+    "ZERO-MODEL-AT-BOOT",
+    "FAIL-CLOSED",
+    "Model Gateway = unique frontière réseau (seul gateway.ts emploie fetch)",
+    "Autorités uniques conservées (RunRegistry/EventStore/DataStorePort/ResourceGovernor/ModelRegistry/ModelReservationLedger/ExecutionProof/reserveIdempotency)",
+    "Aucune inférence simulée présentée comme réelle",
+    "Aucun téléchargement/démarrage/modified d'Ollama ou de modèle"
+  ],
+  "chaine_cible": [
+    "AiDemand", "Classifier", "AiDemandDecision", "Governor", "ModelReservationLedger",
+    "ModelLifecycle", "LocalModelProvider", "Gateway", "Inference", "ExecutionProof", "Release"
+  ],
+  "verdict": {
+    "build": { "commande": "tsc -b", "exit": 0, "erreurs": 0 },
+    "tests": {
+      "commande": "npm test (unit+integration+e2e+database)",
+      "total": 242,
+      "suites": 43,
+      "pass": 229,
+      "fail": 0,
+      "skipped": 13
+    },
+    "delta_vs_f07": {
+      "baseline_f07": { "total": 215, "suites": 37, "pass": 202, "fail": 0, "skipped": 13 },
+      "delta": { "tests": 27, "suites": 6, "pass": 27, "fail": 0, "skipped": 0 },
+      "decomposition": "unité F08 (20) + E2E F08 (6) + garde architecture 14o (1)"
+    },
+    "tests_unit_f08": { "fichier": "tests/unit/foundation-08.test.mjs", "total": 20, "pass": 20, "fail": 0 },
+    "tests_e2e_f08": { "fichier": "tests/e2e/foundation-08.test.mjs", "total": 6, "pass": 6, "fail": 0 },
+    "tests_architecture": { "fichier": "tests/unit/architecture.test.mjs", "total": 15, "pass": 15, "fail": 0, "note": "14a..14o ; 14o ajoutée pour F08" },
+    "probe_db": { "statut": "BLOCKED", "raison": "DATABASE_NOT_CONFIGURED (aucun DATABASE_URL)" },
+    "test_database": { "total": 52, "pass": 39, "fail": 0, "skipped": 13, "note": "DATABASE-REAL-01..13 SKIPPED ; parité contractuelle CHECK 0005 PROVEN" },
+    "npm_run_check": { "statut": "NOT IN SCOPE", "raison": "script 'check' absent du dépôt ; porte de compilation = tsc -b (exit 0)" }
+  },
+  "environnement": {
+    "ollama": { "endpoint": "http://localhost:11434", "statut": "JOIGNABLE", "modeles_installes": 0, "modeles_charges": 0, "api_tags": "[]", "verdict": "réelles inférences = BLOCKED (MODEL_NOT_INSTALLED)" },
+    "postgres": { "statut": "BLOCKED", "raison": "DATABASE_NOT_CONFIGURED" },
+    "vram_mesuree": { "statut": "UNKNOWN", "raison": "aucune mesure matérielle effectuée (hors périmètre)" },
+    "repo_git": false
+  },
+  "gates": [
+    { "id": "G-F08-01", "nom": "NO-LLM-FIRST", "verdict": "PASS", "preuve": "zéro appel modèle au boot ; inférence réelle BLOCKED ; gateway.calls reste 0 sur BLOCKED" },
+    { "id": "G-F08-02", "nom": "ZERO-MODEL-AT-BOOT", "verdict": "PASS", "preuve": "E2E F08-01 : zeroModelAtBoot=true, modelsLoaded=[], gatewayCallsAtBoot=0, reservation.concurrency=0 ; témoin externe /api/ps vide si joignable" },
+    { "id": "G-F08-03", "nom": "SINGLE-GATEWAY-FRONTIER", "verdict": "PASS", "preuve": "garde 14n (seul gateway.ts fetch) + 14o (inference-engine sans fetch/endpoint, passe par deps.gateway)" },
+    { "id": "G-F08-04", "nom": "SINGLE-SLOT", "verdict": "PASS", "preuve": "maxConcurrency=1 ; seconde réservation DEFERRED (F08-06) ; libération sur erreur (F08-14)" },
+    { "id": "G-F08-05", "nom": "EXCLUSIVE-SWAP-SERIALIZED", "verdict": "PASS", "preuve": "LOAD->RELEASE->VERIFY->LOAD->VERIFY->INFER ; F08-07" },
+    { "id": "G-F08-06", "nom": "LIFECYCLE-STATE-MACHINE", "verdict": "CONTRACT-PROVEN", "preuve": "F08-04/05/14 ; transitions illégales -> ILLEGAL_LIFECYCLE_TRANSITION ; sur-ensemble sans casser F07-18" },
+    { "id": "G-F08-07", "nom": "CERTIFICATION-REGISTRY", "verdict": "PASS", "preuve": "F08-02 CERTIFIED OK ; F08-03 CANDIDATE DENIED MODEL_NOT_CERTIFIED (unit+E2E)" },
+    { "id": "G-F08-08", "nom": "FAIL-CLOSED-BORDER", "verdict": "PASS", "preuve": "portes 0..4 ; F08-09 PROVIDER_UNSUPPORTED ; F08-10 TENANT_MISSING 0 run (unit+E2E)" },
+    { "id": "G-F08-09", "nom": "HONEST-BLOCKED-NO-FAKE-PASS", "verdict": "PASS", "preuve": "E2E F08-08 réel : BLOCKED MODEL_NOT_INSTALLED/OLLAMA_UNAVAILABLE, aiGateway NOT_CALLED, gateway.calls inchangé, proof.status FAILED" },
+    { "id": "G-F08-10", "nom": "IDEMPOTENCE", "verdict": "PASS", "preuve": "F08-11 replay sans re-inférer ; F08-11b deux runs indépendants ; scope ai_infer, run déterministe" },
+    { "id": "G-F08-11", "nom": "PROOF-CHAINABLE", "verdict": "CONTRACT-PROVEN", "preuve": "F08-12/13 finalized=true + trace ai.* complète" },
+    { "id": "G-F08-12", "nom": "NO-PROMPT-LEAK", "verdict": "PASS", "preuve": "prompt exclu événement/hash, non renvoyé, sanitizé (unit + E2E)" },
+    { "id": "G-F08-13", "nom": "EVENTS-EVENTSTORE-ONLY", "verdict": "PASS", "preuve": "6 types ai.* sur run_events ; migration additive 0005 ; 0001..0004 intacts" },
+    { "id": "G-F08-14", "nom": "NO-PARALLEL-SYSTEM", "verdict": "PASS", "preuve": "garde 14l + 14o (une seule ModelReservationLedger partagée demande+inférence) ; aucun Governor2/Gateway2/Engine2" },
+    { "id": "G-F08-15", "nom": "NO-ARIA-COPY", "verdict": "PASS", "preuve": "aucune dépendance webgpu/onnx/llama/aria/transformers ; construction gouvernée neuve" },
+    { "id": "G-F08-16", "nom": "REGRESSION-F01-F07", "verdict": "PASS", "preuve": "242/229/0/13 ; delta +27/0 fail/skips inchangés ; E2E F08-15 demande NOT_CALLED ; test:database inchangé" }
+  ],
+  "contrats": {
+    "fichier": "packages/contracts/src/index.ts",
+    "LocalModelProvider_extension": {
+      "mode": "méthodes optionnelles (rétrocompatible avec stubs infer-seuls)",
+      "methodes": ["infer(req)", "discover?()", "status?(modelId)", "load?(modelId)", "unload?(modelId)"]
+    },
+    "nouveaux_types": ["ProviderStatus", "ProviderLoadResult", "InferenceRequest", "InferenceUsage", "InferenceResult"],
+    "inference_statuses": ["OK", "DENIED", "DEFERRED", "BLOCKED"],
+    "provider_status_reasons": ["OK", "MODEL_NOT_INSTALLED", "OLLAMA_UNAVAILABLE", "PROVIDER_UNSUPPORTED"],
+    "validateurs": ["validateInferenceRequest", "newInferenceId"],
+    "reutilisation": ["ExecutionProof", "AIRequest", "AiDemand", "TaskClass", "DataClass"]
+  },
+  "cycle_vie": {
+    "fichier": "packages/governor/src/lifecycle.ts",
+    "machine": "UNE seule machine sur-ensembliste (legacy F07 initial UNLOADED + canonique F08)",
+    "etats_f07": ["UNLOADED", "LOADING", "READY", "BUSY", "RELEASING", "FAILED"],
+    "etats_f08": ["UNAVAILABLE", "DISCOVERED", "AUTHORIZED", "LOADED"],
+    "chaine_canonique": "UNAVAILABLE -> DISCOVERED -> AUTHORIZED -> LOADING -> LOADED -> BUSY ; LOADING->FAILED ; BUSY->LOADED ; LOADED->RELEASING->UNAVAILABLE ; FAILED->UNAVAILABLE",
+    "erreur_transition": "ILLEGAL_LIFECYCLE_TRANSITION",
+    "constructeur": "{ initial } sans casser le défaut legacy"
+  },
+  "gateway_provider": {
+    "fichier": "packages/governor/src/gateway.ts",
+    "frontiere_reseau": "unique (seul module avec fetch)",
+    "localCall": "non-leveur ; echec reseau -> { ok:false, status:0, error:'OLLAMA_UNAVAILABLE' }",
+    "LocalEndpointProvider": ["discover()", "status(modelId)", "load(modelId) verifie d'abord (AUCUN telechargement)", "unload(modelId)", "infer(req)"],
+    "AIGateway_delegations": ["modelAvailability(modelId)", "discoverModels()", "loadModel(modelId)", "unloadModel(modelId)"],
+    "calls_increment": "uniquement sur provider.infer AUTORISE"
+  },
+  "inference_engine": {
+    "fichier": "services/api/src/inference-engine.ts",
+    "entree": "runControlledInference(deps:InferenceDeps, raw:Partial<InferenceRequest>)",
+    "portes_fail_closed": [
+      "Porte0: TENANT_MISSING / validateInferenceRequest -> DENIED (0 run)",
+      "Porte1: !isCertified -> DENIED MODEL_NOT_CERTIFIED ; !isLocalAllowed -> DENIED localDenyReason",
+      "Porte2: reserveIdempotency scope ai_infer ; replay sans re-inférer ; IDEMPOTENCY_CONFLICT ; CONFLICT",
+      "Porte3: gateway.modelAvailability -> indispo/absent -> BLOCKED (gateway.calls inchangé)",
+      "Porte4: ledger.reserve DEFERRED/DENIED/RESERVED -> loading -> loadModel -> loaded -> started -> gateway.request -> release -> unloaded -> released"
+    ],
+    "IO_reseau": "aucun (tout via deps.gateway)",
+    "jamais": ["fetch", "ollama", "11434", "/api/chat", "/api/generate", "nouvelle autorité parallèle"]
+  },
+  "evenements": {
+    "fichier": "packages/data/src/events.ts",
+    "nouveaux_types": ["ai.inference.requested", "ai.inference.started", "ai.inference.completed", "ai.inference.failed", "ai.model.loaded", "ai.model.releasing"],
+    "stockage": "run_events (flux unique), append-only, tenant/run/trace",
+    "migration": "database/migrations/0005_ai_inference_events.sql",
+    "migration_type": "additive (CHECK run_events_type_check élargi à 28 types)",
+    "migrations_preservees": ["0001", "0002", "0003", "0004"],
+    "contract_test_mlists": "M1/M2/M3/M6 mises à jour : 0005 présent, longueurs 4->5, begins>=6, checksumInserts 5"
+  },
+  "api": {
+    "routes": [
+      { "meth": "POST", "path": "/api/ai/infer", "codes": { "OK": 200, "DEFERRED": 202, "BLOCKED": 503, "DENIED": 403 }, "note": "chemin gouverné complet ; sortie sanitizée" },
+      { "meth": "GET", "path": "/api/ai/models", "note": "découverte lecture seule via gateway ; installed vide n'affirme jamais l'atteignabilité" }
+    ],
+    "aucune_route_debug": true
+  },
+  "certification_modeles": {
+    "certified": ["lfm2.5-2.6b-q4_k_m", "nomic-embed-text", "moondream:1.8b"],
+    "candidate": ["llama3.1:8b"],
+    "auto_promotion": "jamais",
+    "vram": "estimation registre uniquement ; runtime UNKNOWN"
+  },
+  "non_regression": {
+    "baseline_f07": "215/37/202/0/13",
+    "f08": "242/43/229/0/13",
+    "delta": "+27 tests / +27 PASS / +6 suites / 0 FAIL / skips inchangés",
+    "explication": "20 unit F08 + 6 E2E F08 + 1 garde 14o"
+  },
+  "honestete": {
+    "stub_vs_reel": "la voie de succès n'est affirmée que CONTRACT-PROVEN (provider injecté), jamais inférence réelle",
+    "inference_reelle": "BLOCKED (0 modèle installé) ; NON transformée en PASS",
+    "postgres": "BLOCKED ; parité contractuelle CHECK PROVEN",
+    "vram": "UNKNOWN",
+    "npm_run_check": "NOT IN SCOPE (script absent)"
+  },
+  "limites": [
+    "Infrastructure PostgreSQL autorisée non fournie -> migrations 0005 non appliquées sur vrai PG (BLOCKED)",
+    "Aucun modèle CERTIFIED installé -> inférence réelle non exécutée (BLOCKED, honnête)",
+    "VRAM non mesurée (UNKNOWN)",
+    "Validation bout-en-bout matériel de la voie de succès conditionnée à l'installation autorisée d'un modèle certifié (hors périmètre d'auto-exécution)"
+  ],
+  "livrables": [
+    "docs/architecture/FOUNDATION-08-REPORT.md",
+    "docs/architecture/kelyos_vnext_foundation_08.json",
+    "packages/contracts/src/index.ts",
+    "packages/governor/src/lifecycle.ts",
+    "packages/governor/src/gateway.ts",
+    "packages/data/src/events.ts",
+    "database/migrations/0005_ai_inference_events.sql",
+    "services/api/src/inference-engine.ts",
+    "services/api/src/server.ts",
+    "tests/unit/foundation-08.test.mjs",
+    "tests/unit/architecture.test.mjs (garde 14o)",
+    "tests/e2e/foundation-08.test.mjs",
+    "tests/database/contract.test.mjs (M-lists 0005)"
+  ],
+  "stop": "Périmètre FOUNDATION-08 atteint. Aucune entame de FOUNDATION-09 / Voice / Vision / RAG / benchmark / comparaison de modèles. Arrêt strict."
+}

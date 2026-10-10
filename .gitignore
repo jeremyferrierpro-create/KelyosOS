@@ -1,0 +1,59 @@
+# ============================================================================
+# KelyOS vNext — secret & artifact protection.
+# The Neon PostgreSQL connection string (DATABASE_URL) lives ONLY in the local
+# .env file below. It is NEVER committed. .env.example is the committed
+# template (placeholder values only, no secret).
+# ============================================================================
+
+# --- Secrets: NEVER commit ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.json
+credentials.json
+
+# --- Node / TypeScript build artifacts ---
+node_modules/
+*.tsbuildinfo
+
+# --- Local editor / OS noise ---
+.DS_Store
+Thumbs.db
+
+# ============================================================================
+# GIT-BOOTSTRAP-01/02 — root-repo hardening (verified against the real tree).
+# Each rule is justified in docs/architecture/GIT-BOOTSTRAP-02-REPORT.md.
+# ============================================================================
+
+# --- Legacy OS2: a SEPARATE git repo (embedded repo + its own .env / token).
+#     Operating contract rule §1: two trees, never confuse them. Root-anchored
+#     (/OS2/) so it cannot mask docs/ references or any vNext source.
+/OS2/
+
+# --- Build artifacts: reproducible via `tsc -b` (packages/*/dist, services/api/dist).
+#     tests import ../dist/ so a post-clone build is required; dist is NOT a source.
+dist/
+
+# --- Local Python virtual environments (voice/STT tooling; defensive).
+.venv/
+.venv-voice/
+
+# --- Pure runtime logs (reproducible noise). Curated evidence lives in docs/architecture/.
+logs/*.log
+logs/*.jsonl
+
+# --- Throwaway agent probes & transient batch captures (canonical logic is in tests/).
+_scratch_*
+_f*_batch.txt
+f29_baseline.txt
+
+# --- GIT-BOOTSTRAP-05 (C1): stale transpilation byproducts misplaced in src/.
+# packages/routing builds to dist/ (tsconfig outDir=dist; main/types/exports -> dist/index.js).
+# These exact files are vestigial (not referenced, not regenerated in src/). Listed as explicit
+# paths only — never as *.js / *.map / *.d.ts globs, which would mask legitimate project files.
+packages/routing/src/index.js
+packages/routing/src/index.js.map
+packages/routing/src/index.d.ts
+packages/routing/src/index.d.ts.map

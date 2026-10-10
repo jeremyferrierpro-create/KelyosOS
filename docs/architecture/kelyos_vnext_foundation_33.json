@@ -1,0 +1,102 @@
+{
+  "foundation": "33",
+  "title": "PostgreSQL Environment Activation & Durable Certification Gate",
+  "role": "activation gate, not a PostgreSQL certification (spec section 9)",
+  "scenario": "B",
+  "case": "C",
+  "status": "BLOCKED",
+  "verdict": "B / PARTIAL",
+  "baseline_revalidated": true,
+  "audit": {
+    "database_url": "ABSENT",
+    "pg_vars_absent": ["PGHOST", "PGPORT", "PGDATABASE", "PGUSER", "PGPASSWORD"],
+    "binaries_not_found": ["docker", "psql", "postgres", "pg_ctl", "initdb"],
+    "ports_closed": [5432, 5433, 5434],
+    "dotenv_in_package_json": false,
+    "root_env_file_present": false,
+    "parallel_config_authority": false
+  },
+  "configuration": "ABSENT",
+  "infrastructure": {
+    "postgresql_installed": false,
+    "postgresql_running": false,
+    "postgresql_reachable": false,
+    "postgresql_authenticated": false
+  },
+  "authorization": "NOT_PROVIDED",
+  "install_performed": false,
+  "provisioning_performed": false,
+  "execution": "BLOCKED",
+  "single_authority": {
+    "datastore_port_unique": true,
+    "pgdatastore_unique_backend": true,
+    "second_authority_created": false,
+    "forbidden_names_present": false
+  },
+  "migrations": {
+    "present": ["0001", "0002", "0003", "0004", "0005", "0006"],
+    "executed": false,
+    "modified": false,
+    "new_migration_created": false,
+    "destructive_operation": false,
+    "rls_disabled": false
+  },
+  "proofs": {
+    "P1_real_connection": "BLOCKED",
+    "P2_real_auth": "BLOCKED",
+    "P3_real_migrations": "NOT_PROVEN",
+    "P4_real_write": "NOT_PROVEN",
+    "P5_real_commit": "NOT_PROVEN",
+    "P6_fresh_connection": "NOT_PROVEN",
+    "P7_events_readback": "NOT_PROVEN",
+    "P8_execution_proof_verified": "NOT_PROVEN (durable) / CONTRACT-PROVEN (F29)",
+    "P9_integrity": "NOT_PROVEN (durable) / CONTRACT-PROVEN",
+    "P10_tenant_isolation": "NOT_PROVEN (durable) / CONTRACT-PROVEN",
+    "P11_idempotency": "CONTRACT-PROVEN",
+    "P12_fail_closed": "MEASURED"
+  },
+  "f28_qwen3_certified": true,
+  "model_registry_changed": false,
+  "new_authority": false,
+  "security": {
+    "database_url_exposed": false,
+    "password_exposed": false,
+    "token_exposed": false,
+    "connection_string_in_report": false
+  },
+  "os2_secrets_used": false,
+  "os2_modified": false,
+  "os2_env_sha256_before": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+  "os2_env_sha256_after": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+  "os2_env_state": "UNCHANGED",
+  "regression": {
+    "tsc_exit": 0,
+    "full_tests": 1106,
+    "full_suites": 507,
+    "full_pass": 1061,
+    "full_fail": 0,
+    "full_skipped": 45,
+    "f29_f30_f30r_f31_plus_guards_tests": 77,
+    "f29_f30_f30r_f31_plus_guards_suites": 8,
+    "f29_f30_f30r_f31_plus_guards_pass": 49,
+    "f29_f30_f30r_f31_plus_guards_fail": 0,
+    "f29_f30_f30r_f31_plus_guards_skipped": 28,
+    "architecture_guards": "31 / 31 / 0",
+    "delta_vs_baseline": 0
+  },
+  "code_change": 0,
+  "tests_removed_or_weakened": false,
+  "blocked_promoted_to_pass": false,
+  "git_status": "NOT_APPLICABLE",
+  "git_init_performed": false,
+  "files_created": [
+    "docs/architecture/FOUNDATION-33-REPORT.md",
+    "docs/architecture/kelyos_vnext_foundation_33.json"
+  ],
+  "files_modified": [],
+  "files_deleted": [],
+  "blocked_reason": "POSTGRESQL_NOT_AUTHORIZED_OR_UNREACHABLE",
+  "next_required_action": "Provide an explicitly authorized PostgreSQL instance and DATABASE_URL in the same environment that runs node --test, then replay the real durable certification (FOUNDATION-30/32/33).",
+  "foundation_34": "NOT_STARTED",
+  "stop": true
+}

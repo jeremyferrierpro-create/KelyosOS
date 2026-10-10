@@ -1,0 +1,66 @@
+{
+  "phase": "FOUNDATION-18",
+  "title": "Context / Knowledge Foundation",
+  "verdict": "A",
+  "mode": "STRICT/FORENSIC/EVIDENCE-FIRST",
+  "baseline_before_changes": { "tsc": "EXIT 0", "tests": 495, "suites": 130, "pass": 478, "fail": 0, "skipped": 17, "drift_vs_f17": "none" },
+  "audit": {
+    "preexisting_context_contracts": "NONE (grep KnowledgeSource|KnowledgeRecord|ContextItem|ContextSnapshot|ContextPolicy|KnowledgeStore|ContextStore|buildContext = 0 matches in packages/services)",
+    "reused_authorities": {
+      "provenance": "F16 Provenance + validateProvenance + UNKNOWN sentinel (no second provenance system)",
+      "tenant": "contracts TENANT_MISSING principle; server-assigned tenant precedent (orchestration resolveTenant)",
+      "hash": "repo pattern createHash('sha256') + sorted-key canonicalization (orchestration.ts), hardened with isSerializable pre-check",
+      "serializability": "single isSerializable walk (F16/F17)"
+    },
+    "governor_bypass_scan": "governor/gateway/runtime untouched; no premature wiring (guard 14u)"
+  },
+  "contracts": {
+    "KnowledgeSource": { "fields": ["sourceId", "tenantId", "kind(DOCUMENT|DATABASE|USER_INPUT|SYSTEM|GENERATED|UNKNOWN)", "version", "status(ACTIVE|ARCHIVED)", "createdAt?"], "uri": "deliberately absent: ingestion is a future engine", "proof": "CONTRACT-PROVEN" },
+    "KnowledgeRecord": { "fields": ["recordId", "sourceId", "tenantId", "version", "content(opaque serializable, NOT an IR)", "contentHash(sha256 canonical)", "provenance(F16, REQUIRED object, UNKNOWN allowed)", "status(ACTIVE|SUPERSEDED|ARCHIVED)", "createdAt?"], "proof": "CONTRACT-PROVEN" },
+    "ContextItem": { "conserves": ["recordId", "sourceId", "tenantId", "recordVersion", "contentHash", "provenance"], "content": "embedded structuredClone (retro-immunity, section 12)", "proof": "PROVEN (F18-06/12)" },
+    "ContextSnapshot": { "identity": "snapshotId = cs_ + snapshotHash[0..16] (content-bound)", "versioned": true, "frozen": "deep freeze snapshot/items/content", "builtAt": "caller-provided or null=UNKNOWN, never a clock", "proof": "PROVEN (F18-07/11/13)" },
+    "ContextPolicy": { "tenantId": "REQUIRED explicit, refusal TENANT_MISSING (no fallback, section 7)", "bounds": ["maxItems (refuse, never truncate)", "maxContentChars (canonical length)"], "filters": ["allowedKinds", "ACTIVE-only selection", "requireKnownProvenance"], "traceable_exclusions": "excluded[] with recorded reasons (never silent drops)", "not_a_governor": "selects context only; zero admission/authorization/execution coupling" },
+    "validators": ["validateKnowledgeSource", "validateKnowledgeRecord", "validateContextItem", "validateContextSnapshot"],
+    "error_codes": 14
+  },
+  "tests": {
+    "unit": "tests/unit/foundation-18.test.mjs",
+    "groups": "F18-01..F18-18",
+    "count": 40,
+    "pass": 40,
+    "fail": 0,
+    "dynamic_proofs": ["poisoned fetch + frozen Date.now during a successful build (F18-15)", "cross-tenant mix hard-refused with snapshot=null (F18-05)", "post-snapshot source mutation cannot alter the historical snapshot (F18-12)", "secret content never echoed in build results (F18-14)"]
+  },
+  "guards": { "added": ["14u context/knowledge purity + import whitelist {node:crypto,intelligence,knowledge} + NO premature runtime wiring + no re-declared F16/F17 authorities + barrel surface"], "kept": ["14s", "14t"], "architecture_suite": "20 -> 21" },
+  "regression": { "tsc": "EXIT 0", "tests": 536, "suites": 148, "pass": 519, "fail": 0, "skipped": 17, "delta_vs_f17": "+41 tests (40 F18 + 1 guard 14u), +18 suites", "removed_or_disabled_tests": 0 },
+  "security": {
+    "no_secrets_in_errors_or_logs": "PROVEN (F18-14): issues cite only ids/limits; no new logging surface",
+    "node_crypto": "sha256 pure-CPU, established repo pattern, no IO",
+    "unknown_never_invented": "PROVEN (F18-03/08): UNKNOWN sentinel preserved; requireKnownProvenance filters, it never fabricates"
+  },
+  "evidence_levels": {
+    "PROVEN": ["deterministic selection/order/bounds", "snapshot immutability + retro-immunity", "tenant isolation (hard refusal)", "content-bound snapshot identity", "no IO/clock/random in core", "F16/F17 authorities untouched"],
+    "CONTRACT-PROVEN": ["knowledge/context field contracts and structural validators"],
+    "MEASURED": ["baseline 495/130/478/0/17 before changes", "legacy OS2/OS2 .env SHA256 unchanged C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C"],
+    "BLOCKED": ["real reuse of a snapshot in local inference (inherited F16: Ollama UP, 0 certified model installed; not bypassed per section 15)"],
+    "NOT_PROVEN": ["durable persistence of the knowledge plane (no storage wired, by design section 16)", "large-scale builder performance (not required by F18)"],
+    "UNKNOWN": []
+  },
+  "files_modified": [
+    "packages/contracts/src/index.ts (+2 barrel exports only)",
+    "tests/unit/architecture.test.mjs (guard 14u)"
+  ],
+  "files_created": [
+    "packages/contracts/src/knowledge.ts",
+    "packages/contracts/src/context.ts",
+    "tests/unit/foundation-18.test.mjs",
+    "docs/architecture/FOUNDATION-18-REPORT.md",
+    "docs/architecture/kelyos_vnext_foundation_18.json"
+  ],
+  "files_deleted": [],
+  "untouched": ["OS2/OS2 legacy", "packages/governor", "packages/runtime", "services/api", "intelligence.ts", "validator.ts", "decideAdmission()", "AiResult->KelyosIr->Validator non-wiring decision"],
+  "interdictions_honoured": ["no model installed", "no real inference", "no cloud fallback", "no governor change", "no second gateway/validator/ir/eventstore", "no RAG/embeddings/pgvector/document engine/agents", "no test removed", "no BLOCKED turned into PASS"],
+  "backlog_future": ["persistence plane for sources/records", "snapshot -> AIRequest.context mapping at wiring time", "freshness policy once a clock-owning layer exists", "additional selection orders", "ingestion/Document Engine (F19+ decisions belong to the architect)"],
+  "stop": true,
+  "next_phase_started": false
+}

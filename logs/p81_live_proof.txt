@@ -1,0 +1,29 @@
+FOUNDATION-81 — LIVE PROOF (real governed Ollama frontier)
+Date: 2026-10-08
+Model: qwen3:1.7b (backendReachable=true, modelAvailable=true)
+
+Integration chain suite (deterministic mock + real Ollama), single concurrency,
+run WITHOUT --env-file (per runtime env policy for planner-chain tests):
+  tests/integration/foundation-81-plan-acceptance.test.mjs
+  => tests 8, pass 8, fail 0, skipped 0  (NO skip; real model reachable)
+
+One-shot live-branch capture (F78/F79 READY -> REAL F80 planner -> F81 acceptance):
+  F81_LIVE={
+    "f80_status": "LLM_PROPOSAL_ACCEPTED",
+    "f80_ok": true,
+    "has_proposal": true,
+    "proposal_valid": true,                       // reused F60 validatePlanProposal => ok
+    "f81_ok": true,                              // inert AcceptedCognitivePlan produced
+    "f81_representation": "ACCEPTED_PLAN",
+    "f81_proposalId_match": true,                // bound to the EXACT F80 proposal
+    "f81_contextHash_match": true,               // bound to the F79 reasoning context
+    "f81_objectiveId_match": true,               // bound to the accepted F74 objective
+    "f81_objective_statement": true,             // proposal.objective == reasoningRequestObjectiveStatement
+    "f81_errors": [],
+    "planner_calls_delta": 1,                     // exactly ONE governed planner inference (§21)
+    "f81_llm_calls_delta": 0                      // F81 adds ZERO LLM calls (§21/§24)
+  }
+
+Interpretation (§21): the full F77..F81 chain holds its boundary against the REAL model.
+F81 introduces no new LLM path (delta 0), produces no AgentRun / no execution, and stops
+at the inert AcceptedCognitivePlan. Acceptance != authorization != execution.

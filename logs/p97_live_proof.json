@@ -1,0 +1,185 @@
+{
+  "foundation": "FOUNDATION-97",
+  "title": "Execution Outcome Consumption & Result Projection Boundary",
+  "frontier": "F85 ExecutionOutcome -> F86 Outcome Consumption -> ExecutionOutcomeProjection -> STOP",
+  "chain": "F82 materialize -> F83 GATE authorize -> F84 runAgent -> F85 close -> F86 consume (real production functions)",
+  "recordedAt": "2026-10-09T11:09:25.874Z",
+  "tenant": "f97-probe-A-43bbbd55",
+  "provider": "startService(0,{env:{}}) deterministic in-memory; ZERO-LLM consumption; real F83 gate + real F84 runAgent",
+  "environment_limits": {
+    "ollama_model_available": false,
+    "real_llm_chain": "BLOCKED — qwen3:1.7b unreachable; consumption proof is ZERO-LLM and does not require a model; real-LLM integration test SKIPPED (skip != PASS)",
+    "git_audit": "BLOCKED — workspace is not a git repository (git rev-parse exit 128); change surface audited by mtime",
+    "database": "BLOCKED for durability — DATABASE_NOT_CONFIGURED; F86 persists nothing (read-only consumption), so no durable write is expected at this frontier"
+  },
+  "counters_before": {
+    "tenants": 1,
+    "runs": 5,
+    "events": 27,
+    "approvals": 0,
+    "executions": 2
+  },
+  "counters_after": {
+    "tenants": 1,
+    "runs": 5,
+    "events": 27,
+    "approvals": 0,
+    "executions": 2
+  },
+  "deltas": {
+    "runs": 0,
+    "executions": 0,
+    "events": 0,
+    "approvals": 0,
+    "tenants": 0,
+    "llm_calls": 0
+  },
+  "counters_unavailable": {
+    "planner_calls": "NO dedicated runtime counter at this frontier — the planner is only invoked upstream (F80/F81); consumption provably calls no planner (guard 14bf + static import analysis of outcome-consumption).",
+    "f87_calls": "NO dedicated runtime counter — proven structurally (outcome-consumption imports neither continuation-proposal nor continuation-acceptance) and behaviourally (projection carries no continuation/objective field; all store counters flat after consumption)."
+  },
+  "integrity_passthrough": {
+    "outcomeHash": "ca690e88e4341ea79dd6c04b80aa040b9d2a243cde6934e547e7ad559d88e1fc",
+    "proofRunId": "run_25beaa89029f161096cfa51abf04d54f",
+    "authorizationId": "execution_authorization_71d8b9fe270a516453d1a054",
+    "candidateId": "execution_candidate_ae9d014cf226ac4459e064fd",
+    "acceptedPlanId": "accepted_plan_451c3893500c9fbd97c83fa2",
+    "objectiveHash": ""
+  },
+  "provenance": {
+    "source": "F85.ExecutionOutcome",
+    "derived": true,
+    "notASourceOfTruth": true,
+    "noNewExecution": true,
+    "noNewAuthorization": true,
+    "noNewObjective": true,
+    "noLlmUsed": true
+  },
+  "dto": {
+    "executionCalls": 0,
+    "newAgentRuns": 0,
+    "toolExecutions": 0,
+    "llmCalls": 0
+  },
+  "checks": [
+    {
+      "name": "F85 closure is a genuine VERIFIED_SUCCESS",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "consumed source outcome validates via the existing F85 authority",
+      "pass": true,
+      "detail": "validateExecutionOutcome ok"
+    },
+    {
+      "name": "F86 consumption admitted",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "F86 state mirrors VERIFIED_SUCCESS verbatim",
+      "pass": true,
+      "detail": "state=VERIFIED_SUCCESS"
+    },
+    {
+      "name": "closure_runs_delta = 0 (F86 persists nothing)",
+      "pass": true,
+      "detail": "before=5 after=5"
+    },
+    {
+      "name": "closure_executions_delta = 0",
+      "pass": true,
+      "detail": "before=2 after=2"
+    },
+    {
+      "name": "closure_events_delta = 0",
+      "pass": true,
+      "detail": "before=27 after=27"
+    },
+    {
+      "name": "closure_approvals_delta = 0 (no re-authorization)",
+      "pass": true,
+      "detail": "before=0 after=0"
+    },
+    {
+      "name": "closure_tenants_delta = 0 (no tenant change)",
+      "pass": true,
+      "detail": "before=1 after=1"
+    },
+    {
+      "name": "llm_calls_delta = 0",
+      "pass": true,
+      "detail": "before=0 after=0"
+    },
+    {
+      "name": "DTO hard-zeros executionCalls/newAgentRuns/toolExecutions/llmCalls",
+      "pass": true,
+      "detail": "{\"e\":0,\"r\":0,\"t\":0,\"l\":0}"
+    },
+    {
+      "name": "proofRunId carried forward verbatim",
+      "pass": true,
+      "detail": "run_25beaa89029f161096cfa51abf04d54f"
+    },
+    {
+      "name": "authorizationId carried forward verbatim",
+      "pass": true,
+      "detail": "execution_authorization_71d8b9fe270a516453d1a054"
+    },
+    {
+      "name": "candidateId carried forward verbatim",
+      "pass": true,
+      "detail": "execution_candidate_ae9d014cf226ac4459e064fd"
+    },
+    {
+      "name": "acceptedPlanId carried forward verbatim",
+      "pass": true,
+      "detail": "accepted_plan_451c3893500c9fbd97c83fa2"
+    },
+    {
+      "name": "outcomeHash referenced not recomputed",
+      "pass": true,
+      "detail": "ca690e88e4341ea79dd6c04b80aa040b9d2a243cde6934e547e7ad559d88e1fc"
+    },
+    {
+      "name": "projection carries NO continuation/objective field",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "provenance.noNewObjective && noNewExecution && noLlmUsed all true",
+      "pass": true,
+      "detail": "provenance flags"
+    },
+    {
+      "name": "provenance.source = F85.ExecutionOutcome && notASourceOfTruth",
+      "pass": true,
+      "detail": "F85.ExecutionOutcome"
+    },
+    {
+      "name": "foreign tenant refused fail-closed (no cross-tenant read)",
+      "pass": true,
+      "detail": "[\"OUTCOME_NOT_FOUND: no execution outcome exists for this tenant + id\"]"
+    },
+    {
+      "name": "consumption does NOT mutate the source outcome",
+      "pass": true,
+      "detail": "byte-identical"
+    }
+  ],
+  "checks_total": 21,
+  "checks_passed": 21,
+  "new_authority": 0,
+  "new_contract": 0,
+  "new_projection_engine": 0,
+  "new_execution_door": 0,
+  "new_persistence_path": 0,
+  "new_llm_path": 0,
+  "new_planner_path": 0,
+  "new_implicit_continuation_path": 0,
+  "new_duplicate_integrity_authority": 0,
+  "production_files_created": 0,
+  "production_files_modified": 0,
+  "verdict": "A"
+}

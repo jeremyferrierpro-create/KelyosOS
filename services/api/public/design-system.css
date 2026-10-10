@@ -1,0 +1,225 @@
+/*
+ * design-system.css — KelyOS vNext DESIGN TOKEN LAYER (FOUNDATION-37)
+ *
+ * Single visual authority. Values are EXTRACTED from the historical KelyOS
+ * design system, read-only, from the legacy kelyos.css (the stylesheet the
+ * historical frontend actually loads). No legacy runtime dependency, no secret,
+ * no copied business code — only normalized design tokens.
+ *
+ * Provenance (audited, see FOUNDATION-37-REPORT.md §4):
+ *   colors / geometry / fonts  <- kelyos.css :root (lines 3-39)
+ *   orb signature              <- kelyos.css .kelyos-orb + keyframes (909-1006)
+ *   card / glass surface       <- kelyos.css .card-surface (132-138)
+ *   status dot                 <- kelyos.css .conn-dot / .conn-status (369-388)
+ *   ambient background orbs    <- kelyos.css .orb / .orb-1..3 (77-109)
+ *
+ * The historical center "hero" orb is a WebGL visualizer (the legacy
+ * thinking-orbs module). Importing it would add a runtime dependency and
+ * is OUT OF SCOPE (F37 §16/§26). Its LOOK is recreated here in pure CSS.
+ */
+
+:root {
+  /* --- Backgrounds (kelyos.css --bg / glass) --- */
+  --kelyos-bg-0: #010208;              /* deepest (BIOS backdrop) */
+  --kelyos-bg-1: #0a0a13;              /* app background (--bg) */
+  --kelyos-surface: rgba(255, 255, 255, 0.045);   /* --panel */
+  --kelyos-surface-hover: rgba(255, 255, 255, 0.07); /* --panel-hover */
+  --kelyos-surface-solid: #15151f;     /* --panel-solid */
+  --kelyos-glass: rgba(18, 22, 38, 0.55);   /* --glass-base */
+  --kelyos-glass-deep: rgba(12, 16, 30, 0.62); /* --glass-deep */
+  --kelyos-border: rgba(255, 255, 255, 0.09);
+  --kelyos-border-soft: rgba(255, 255, 255, 0.06);
+  --kelyos-border-strong: rgba(255, 255, 255, 0.16);  /* primary-action edge (mic) */
+  --kelyos-shadow: 0 18px 50px -20px rgba(0, 0, 0, 0.7);
+
+  /* --- Text (kelyos.css --text / --silver) --- */
+  --kelyos-text: #eef0f6;
+  --kelyos-text-hi: #e8eef6;           /* --silver-hi */
+  --kelyos-silver: rgba(198, 205, 222, 0.92);
+  --kelyos-text-muted: #9ba0b4;        /* --text-dim */
+  --kelyos-text-faint: #666c82;        /* --text-faint */
+
+  /* --- Accents (kelyos.css tokens) --- */
+  --kelyos-teal: #4fd6be;              /* primary AI / connected accent */
+  --kelyos-teal-dim: rgba(79, 214, 190, 0.14);
+  --kelyos-cyan: #7df0d8;             /* bright core highlight (state-speaking) */
+  --kelyos-indigo: #8b93f8;           /* system accent / thinking */
+  --kelyos-indigo-dim: rgba(139, 147, 248, 0.16);
+  --kelyos-amber: #e8a33d;            /* warning / listening */
+  --kelyos-amber-dim: rgba(232, 163, 61, 0.16);
+  --kelyos-pink: #e879c9;             /* secondary accent */
+  --kelyos-red: #f0797d;              /* error / blocked */
+  --kelyos-red-dim: rgba(240, 121, 125, 0.15);
+  --kelyos-success: #2ef08b;          /* BIOS OK green */
+
+  /* --- State color mapping (semantic, never colour-only: paired with text) --- */
+  --kelyos-state-runtime: var(--kelyos-teal);
+  --kelyos-state-connected: var(--kelyos-teal);
+  --kelyos-state-ready: var(--kelyos-indigo);
+  --kelyos-state-active: var(--kelyos-cyan);
+  --kelyos-state-blocked: var(--kelyos-red);
+  --kelyos-state-degraded: var(--kelyos-amber);
+  --kelyos-state-contract: var(--kelyos-indigo);
+  --kelyos-state-notproven: var(--kelyos-text-faint);
+  --kelyos-state-notimplemented: #4a5570;
+  --kelyos-state-error: var(--kelyos-red);
+  --kelyos-state-unknown: var(--kelyos-text-faint);
+
+  /* --- Geometry (kelyos.css radii + shell metrics) --- */
+  --kelyos-r-lg: 24px;
+  --kelyos-r-md: 16px;
+  --kelyos-r-sm: 11px;
+  --kelyos-r-pill: 99px;
+  --kelyos-space-1: 4px;
+  --kelyos-space-2: 8px;
+  --kelyos-space-3: 14px;   /* shell padding / gap */
+  --kelyos-space-4: 20px;
+  --kelyos-space-5: 28px;
+  --kelyos-header-h: 64px;
+  --kelyos-sidebar-w: 236px;
+
+  /* --- Effects (kelyos.css glow / blur / gradients) --- */
+  --kelyos-blur: 22px;                 /* card backdrop-filter */
+  --kelyos-glow-teal: 0 0 12px rgba(79, 214, 190, 0.8);
+  --kelyos-glow-strong: 0 0 22px rgba(79, 214, 190, 1);
+  --kelyos-glow-indigo: 0 0 14px rgba(139, 147, 248, 0.85);
+  --kelyos-glow-amber: 0 0 16px rgba(232, 163, 61, 0.9);
+  --kelyos-glow-red: 0 0 16px rgba(240, 121, 125, 0.85);
+  --kelyos-inset: inset 0 0 8px rgba(0, 0, 0, 0.55);
+  --kelyos-orb-body: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.4), transparent 42%),
+    radial-gradient(circle, var(--kelyos-teal), var(--kelyos-indigo) 72%);
+
+  /* --- Typography ---
+     Historical CSS tokens name Space Grotesk / IBM Plex; the legacy HTML loads
+     Sora / Inter / JetBrains Mono via Google Fonts. F37 downloads NOTHING
+     (§4.2): we keep the same font-family intent with safe LOCAL fallbacks. */
+  --kelyos-font-display: 'Sora', 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --kelyos-font-body: 'Inter', 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --kelyos-font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, 'SF Mono', Consolas, monospace;
+  --kelyos-fs-body: 14px;
+  --kelyos-fs-label: 11px;
+  --kelyos-fs-mono: 12px;
+  --kelyos-fs-kpi: 26px;
+  --kelyos-fs-title: 20px;
+  --kelyos-lh: 1.5;
+  --kelyos-track: 1.4px;               /* letter-spacing for uppercase labels */
+}
+
+/* ---------- Base primitives (UI only, no business logic) ---------- */
+
+.kelyos-card {
+  background: var(--kelyos-surface);
+  border: 1px solid var(--kelyos-border);
+  border-radius: var(--kelyos-r-lg);
+  backdrop-filter: blur(var(--kelyos-blur));
+  -webkit-backdrop-filter: blur(var(--kelyos-blur));
+}
+
+.kelyos-label {
+  font-family: var(--kelyos-font-mono);
+  font-size: var(--kelyos-fs-label);
+  letter-spacing: var(--kelyos-track);
+  text-transform: uppercase;
+  color: var(--kelyos-text-faint);
+}
+
+.kelyos-mono {
+  font-family: var(--kelyos-font-mono);
+  font-size: var(--kelyos-fs-mono);
+  color: var(--kelyos-text-muted);
+}
+
+.kelyos-btn {
+  font-family: var(--kelyos-font-body);
+  font-size: var(--kelyos-fs-mono);
+  color: var(--kelyos-text);
+  background: var(--kelyos-surface);
+  border: 1px solid var(--kelyos-border);
+  border-radius: var(--kelyos-r-pill);
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.kelyos-btn:hover { background: var(--kelyos-surface-hover); }
+.kelyos-btn[aria-pressed="true"],
+.kelyos-btn.is-selected {
+  border-color: var(--kelyos-teal);
+  box-shadow: var(--kelyos-glow-teal);
+  color: var(--kelyos-text-hi);
+}
+
+/* Status dot (kelyos.css .conn-dot): never colour-only — paired with text. */
+.kelyos-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--kelyos-text-faint);
+  display: inline-block;
+  flex-shrink: 0;
+}
+.kelyos-dot.ok { background: var(--kelyos-teal); box-shadow: 0 0 8px var(--kelyos-teal); }
+.kelyos-dot.warn { background: var(--kelyos-amber); box-shadow: 0 0 8px var(--kelyos-amber); }
+.kelyos-dot.err { background: var(--kelyos-red); box-shadow: 0 0 8px var(--kelyos-red); }
+
+/* ---------- Orb signature (recreated from kelyos.css .kelyos-orb) ---------- */
+/* Decorative breathing = allowed on any "live" orb. The expanding ring + spin
+   are SEMANTIC (activity) and applied ONLY via [data-visual="active"] which
+   the frontend sets only from a real RUNNING/EXECUTING/PROCESSING state. */
+@keyframes kelyos-breathe {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.06); filter: brightness(1.2); }
+}
+@keyframes kelyos-ring {
+  from { transform: scale(0.7); opacity: 0.9; }
+  to { transform: scale(1.6); opacity: 0; }
+}
+@keyframes kelyos-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+/* Manual reduced-motion switch (set by the frontend toggle). */
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* ==========================================================================
+   FOUNDATION-38 — HERO ORB TOKENS (Home experience)
+   The dominant KelyOS orb. Values are still derived from the historical
+   .kelyos-orb signature (kelyos.css 909-1006) and the existing palette — no
+   new identity colours are invented. Sizes/glows only.
+   ========================================================================== */
+:root {
+  --kelyos-hero-size: clamp(240px, 46vmin, 460px);   /* the orb is the hero */
+  --kelyos-hero-halo: clamp(360px, 72vmin, 720px);
+  --kelyos-hero-ring-1: 1.06;
+  --kelyos-hero-ring-2: 1.22;
+  --kelyos-hero-ring-3: 1.42;
+  --kelyos-hero-glow: 0 0 90px 8px color-mix(in srgb, var(--kelyos-teal) 55%, transparent),
+    0 0 160px 30px color-mix(in srgb, var(--kelyos-indigo) 40%, transparent);
+  --kelyos-hero-inner: inset 0 0 60px rgba(0, 0, 0, 0.55), inset 0 -18px 40px color-mix(in srgb, var(--kelyos-indigo) 45%, transparent);
+  --kelyos-hero-spec: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.15) 22%, transparent 44%);
+  --kelyos-hero-core: radial-gradient(circle at 50% 46%, var(--kelyos-cyan), transparent 52%);
+  --kelyos-hero-filament: conic-gradient(from 0deg, var(--kelyos-indigo), var(--kelyos-teal) 22%, var(--kelyos-pink) 45%, var(--kelyos-indigo) 70%, var(--kelyos-cyan) 88%, var(--kelyos-indigo));
+  --kelyos-hero-body: radial-gradient(circle at 50% 55%, var(--kelyos-indigo), var(--kelyos-bg-0) 78%);
+  --kelyos-clock-size: clamp(40px, 9vmin, 92px);
+}
+
+/* Decorative idle motion (subtle presence) vs SEMANTIC motion (real activity).
+   kelyos-orbit/kelyos-shimmer/kelyos-drift are decorative; the amplified
+   kelyos-spin-fast + pulse are applied only under [data-visual="thinking"]. */
+@keyframes kelyos-orbit { to { transform: rotate(360deg); } }
+@keyframes kelyos-orbit-rev { to { transform: rotate(-360deg); } }
+@keyframes kelyos-shimmer { 0%,100% { opacity: 0.85; } 50% { opacity: 1; } }
+@keyframes kelyos-drift {
+  0%,100% { transform: translate3d(0,0,0); }
+  50% { transform: translate3d(0,-6px,0); }
+}
+@keyframes kelyos-spin-fast { to { transform: rotate(360deg); } }

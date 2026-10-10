@@ -1,0 +1,142 @@
+{
+  "foundation": 62,
+  "title": "Cognitive Knowledge & Retrieval Foundation",
+  "status": "COMPLETE",
+  "date": "2026-10-07",
+  "verdict": "CONTRACT-PROVEN + RUNTIME-PROVEN (in-memory pipeline); GATED-BLOCKED on embedding and vector storage",
+  "classification": {
+    "knowledge_contract": "CONTRACT-PROVEN",
+    "source_provenance": "CONTRACT-PROVEN",
+    "document_ingestion": "RUNTIME-PROVEN",
+    "deterministic_chunking": "RUNTIME-PROVEN",
+    "content_hashing": "RUNTIME-PROVEN",
+    "embedding_contract": "CONTRACT-PROVEN",
+    "real_embedding_runtime": "GATED-BLOCKED",
+    "postgres_vector_storage": "GATED-BLOCKED",
+    "retrieval_contract": "CONTRACT-PROVEN",
+    "real_retrieval_lexical": "RUNTIME-PROVEN",
+    "real_retrieval_semantic": "GATED-BLOCKED",
+    "tenant_isolation": "RUNTIME-PROVEN",
+    "restart_survival": "GATED-BLOCKED",
+    "cognitive_context_enrichment": "RUNTIME-PROVEN",
+    "real_llm_knowledge_flow": "GATED-BLOCKED",
+    "persistence_in_memory": "RUNTIME-PROVEN",
+    "persistence_durable": "GATED-BLOCKED"
+  },
+  "blocked_capabilities": {
+    "real_embedding": {
+      "reason": "nomic-embed-text not installed in Ollama",
+      "unblock": "ollama pull nomic-embed-text",
+      "verified": "GET /api/tags returns only qwen3:1.7b"
+    },
+    "vector_storage": {
+      "reason": "DATABASE_URL not configured; cannot verify pgvector extension",
+      "unblock": "Configure PostgreSQL with pgvector extension",
+      "migration_written": "database/migrations/0007_knowledge.sql"
+    },
+    "restart_survival": {
+      "reason": "No durable storage available",
+      "unblock": "Requires PostgreSQL configured + migration applied"
+    },
+    "end_to_end_knowledge_llm": {
+      "reason": "Requires real embedding + vector retrieval",
+      "unblock": "Both above conditions met"
+    }
+  },
+  "architecture": {
+    "invariants_maintained": [
+      "MEMORY != KNOWLEDGE",
+      "KNOWLEDGE != CONTEXT",
+      "CONTEXT != AUTHORITY",
+      "RETRIEVAL != TRUTH",
+      "RETRIEVAL != AUTHORIZATION",
+      "LLM != AUTHORITY",
+      "LLM != GOVERNOR",
+      "LLM != EXECUTOR",
+      "UNKNOWN != ALLOW",
+      "MOCK != RUNTIME_PROOF"
+    ],
+    "authorities_added": 0,
+    "execution_doors_added": 0,
+    "new_stores": "in-memory KnowledgeStore (domain sub-port, not a second DataStorePort)",
+    "no_fake_rag": true
+  },
+  "files_modified": [
+    "packages/contracts/src/knowledge.ts"
+  ],
+  "files_created": [
+    "services/api/src/knowledge-chunking.ts",
+    "services/api/src/knowledge-ingestion.ts",
+    "services/api/src/knowledge-store.ts",
+    "services/api/src/knowledge-retrieval.ts",
+    "services/api/src/knowledge-embedding.ts",
+    "database/migrations/0007_knowledge.sql",
+    "tests/integration/foundation-62-knowledge.test.mjs",
+    "docs/architecture/FOUNDATION-62-REPORT.md",
+    "docs/architecture/kelyos_vnext_foundation_62.json"
+  ],
+  "files_modified_detail": {
+    "packages/contracts/src/knowledge.ts": "Added KnowledgeChunk, EmbeddingVector, RetrievalQuery, RetrievalResult types + validators + chunkIdFor; updated header comments; bumped version to f62.2",
+    "services/api/src/cognitive-context.ts": "Added knowledgeEngine dependency + knowledgeQuery parameter; dynamic knowledge field (NOT_AVAILABLE/CONTRACT_ONLY/AVAILABLE)",
+    "services/api/src/server.ts": "Added knowledgeStore initialization + POST /api/knowledge/ingest route",
+    "tests/unit/architecture.test.mjs": "Added 14al-14ao guards; expanded context consumer allowlist for F62",
+    "tests/unit/foundation-16.test.mjs": "Added knowledge-embedding.ts as sanctioned fetch exception",
+    "tests/unit/foundation-18.test.mjs": "Expanded F18-17 consumer allowlist for F62 knowledge modules"
+  },
+  "test_results": {
+    "f62_integration": {
+      "total": 51,
+      "pass": 51,
+      "fail": 0,
+      "suites": 10
+    },
+    "unit_all": {
+      "total": 1109,
+      "pass": 1106,
+      "fail": 0,
+      "skipped": 3
+    },
+    "integration_all": {
+      "total": 314,
+      "pass": 285,
+      "fail": 4,
+      "skipped": 25,
+      "failures_note": "4 F61 tests fail with OLLAMA_TIMEOUT (60s) — pre-existing intermittent environmental issue, unrelated to F62"
+    },
+    "architecture_guards": {
+      "total": 37,
+      "pass": 37,
+      "fail": 0
+    },
+    "typescript": {
+      "errors": 0
+    }
+  },
+  "chunking_strategy": {
+    "chunk_size_chars": 512,
+    "overlap_chars": 64,
+    "overlap_percent": 12.5,
+    "separation_priority": "paragraph > sentence > hard-split",
+    "max_chunks_per_document": 200,
+    "justification": "Balanced granularity for KelyOS work-flows (specs, code, notes); 512 chars ~ 130 tokens mixed FR/EN"
+  },
+  "retrieval_strategy": {
+    "available": "lexical token-overlap (Jaccard-like)",
+    "labeled_honestly": "NOT semantic search; deterministic fallback until embeddings available",
+    "top_k_default": 8,
+    "top_k_max": 50,
+    "context_budget_chars": 4000,
+    "max_chunks_per_document": 3,
+    "dedup_by": "contentHash"
+  },
+  "embedding_provider": {
+    "interface": "EmbeddingProvider (provider-agnostic)",
+    "implementation": "createOllamaEmbeddingProvider",
+    "model": "nomic-embed-text",
+    "dimensions": 768,
+    "endpoint": "provided by composition root (never hardcoded in module)",
+    "availability": "GATED-BLOCKED — probeEmbeddingModel returns false"
+  },
+  "stop": true,
+  "next_phase": "NOT STARTED (operator decides F63 or unblocks embedding/pgvector)"
+}

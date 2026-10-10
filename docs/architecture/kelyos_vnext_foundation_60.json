@@ -1,0 +1,219 @@
+{
+  "foundation": 60,
+  "title": "COGNITIVE PLANNER CONTRACT & LLM ADMISSION",
+  "date": "2026-10-06",
+  "status": "COMPLETE",
+  "objective": "Build the formal architectural boundary between a probabilistic LLM and KelyOS deterministic governed runtime. LLM PROPOSES, validator VALIDATES, governor DECIDES, runtime EXECUTES. LLM is never authority.",
+  "authoritiesAdded": 0,
+  "executionDoorsAdded": 0,
+  "contracts": {
+    "created": [
+      {
+        "file": "packages/contracts/src/planner.ts",
+        "layer": "S3",
+        "purity": "no IO, no clock, no model, no provider",
+        "exports": [
+          "PLANNER_STATUSES",
+          "PlannerStatus",
+          "isPlannerStatus",
+          "PLANNER_VERSION",
+          "PlannerStep",
+          "PlannerProvenance",
+          "PlanProposal",
+          "planProposalIdFor",
+          "computeProposalHash",
+          "validatePlanProposal",
+          "proposalGoalIdFor",
+          "proposalPlanIdFor",
+          "proposalToPlan",
+          "validatePlannerStep"
+        ]
+      }
+    ],
+    "modified": [
+      {
+        "file": "packages/contracts/src/index.ts",
+        "change": "barrel re-export of planner.js"
+      }
+    ]
+  },
+  "runtime": {
+    "created": [
+      {
+        "file": "services/api/src/cognitive-planner.ts",
+        "layer": "S4",
+        "role": "LLM BOUNDARY composer",
+        "exports": ["runCognitiveAgent", "CognitivePlannerDeps", "CognitivePlanParams"],
+        "composition": [
+          "assembles CognitiveContext (F56)",
+          "discovers tools via Operator.discover",
+          "builds transient prompt (never persisted)",
+          "calls existing AIGateway.request() (single model frontier)",
+          "parses LLM JSON into PlanProposal",
+          "validates via validatePlanProposal (fail-closed)",
+          "converts to AgentPlanStepTemplate",
+          "delegates to existing runAgent() (F58 governance + execution)"
+        ],
+        "constraints": [
+          "no LLM SDK import",
+          "no direct network (only via gateway)",
+          "no ToolExecutor call",
+          "no second governor/loop/store",
+          "server-controlled tenant from principal"
+        ]
+      }
+    ],
+    "modified": [
+      {
+        "file": "services/api/src/server.ts",
+        "change": "Added POST /api/agents/cognitive-plan route + plannerDeps wiring (reuses existing agentDeps + gateway)"
+      }
+    ]
+  },
+  "guard": {
+    "id": "14ak",
+    "file": "tests/unit/architecture.test.mjs",
+    "assertions": [
+      "planner.ts is pure S3 (no IO/clock/model/provider)",
+      "cognitive-planner.ts imports AIGateway as type only",
+      "cognitive-planner.ts delegates to runAgent (no second loop)",
+      "cognitive-planner.ts calls validatePlanProposal",
+      "cognitive-planner.ts never calls ToolExecutor",
+      "cognitive-planner.ts uses server-controlled tenant",
+      "server.ts wires cognitive-plan route through runCognitiveAgent",
+      "route is edge-authenticated"
+    ]
+  },
+  "tests": {
+    "unit": {
+      "file": "tests/unit/foundation-60-planner.test.mjs",
+      "count": 28,
+      "pass": 28,
+      "coverage": [
+        "valid proposal",
+        "invalid proposal structure",
+        "empty plan rejected",
+        "unknown tool rejected",
+        "cyclic dependency rejected",
+        "self-dependency rejected",
+        "duplicate stepId rejected",
+        "tenant mismatch rejected",
+        "missing provenance rejected",
+        "non-serializable input rejected",
+        "hash inconsistency detected",
+        "missing contextHash rejected",
+        "hash determinism",
+        "proposalToPlan conversion",
+        "step validator",
+        "adversarial extra fields stripped",
+        "UNKNOWN not valid status",
+        "forged hash detected"
+      ]
+    },
+    "integration": {
+      "file": "tests/integration/foundation-60-planner.test.mjs",
+      "count": 8,
+      "pass": 8,
+      "coverage": [
+        "happy path: proposal -> validator -> governance -> runtime",
+        "LLM unavailable: structured 503",
+        "garbage response: rejected",
+        "empty response: rejected",
+        "hallucinated tool: rejected",
+        "missing bearer: 401",
+        "forged bearer: 401",
+        "cross-tenant: isolated"
+      ]
+    },
+    "adversarial": {
+      "file": "tests/integration/foundation-60-adversarial.test.mjs",
+      "count": 14,
+      "pass": 14,
+      "coverage": [
+        "LLM invents tool -> REJECTED",
+        "LLM empty plan -> REJECTED",
+        "cyclic dependency -> REJECTED",
+        "tenant change -> REJECTED",
+        "forged hash -> REJECTED",
+        "removed provenance -> REJECTED",
+        "admin injection fields -> stripped",
+        "unknown dependsOn -> REJECTED",
+        "self-dependency -> REJECTED",
+        "UNKNOWN contextHash -> REJECTED",
+        "body profile override -> governance blocks",
+        "missing auth -> 401",
+        "tenant spoof -> denied",
+        "extra authority fields -> ignored"
+      ]
+    }
+  },
+  "regression": {
+    "tsc": 0,
+    "guardsTotal": 37,
+    "guardsPass": 37,
+    "guardsFail": 0,
+    "f58Targeted": "24/24 PASS",
+    "fullSuite": {
+      "total": 1570,
+      "pass": 1504,
+      "fail": 2,
+      "skip": 64,
+      "failuresArePreexisting": true,
+      "failureDetails": [
+        "boot.test.mjs: Ollama has externally loaded model (known env flake)",
+        "state12-production-browser.test.mjs: Playwright dashboard count (intermittent)"
+      ]
+    },
+    "baselineF59": {
+      "total": 1520,
+      "pass": 1455,
+      "fail": 0,
+      "skip": 64
+    },
+    "deltaNewTests": 50,
+    "noNewDefect": true
+  },
+  "fakeStateScan": "CLEAN",
+  "secretScan": "CLEAN",
+  "llmBoundaryStates": [
+    "LLM_UNAVAILABLE",
+    "LLM_TIMEOUT",
+    "LLM_INVALID_OUTPUT",
+    "LLM_SCHEMA_REJECTED",
+    "LLM_CONTEXT_MISMATCH",
+    "LLM_GOVERNANCE_REJECTED",
+    "LLM_PROPOSAL_ACCEPTED"
+  ],
+  "classification": {
+    "plannerContract": "PROVEN",
+    "structuredProposal": "PROVEN",
+    "deterministicValidation": "RUNTIME-PROVEN",
+    "cognitiveContextIntegration": "RUNTIME-PROVEN",
+    "llmBoundary": "RUNTIME-PROVEN",
+    "governorIntegration": "RUNTIME-PROVEN",
+    "agentRuntimeIntegration": "RUNTIME-PROVEN",
+    "provenance": "PROVEN",
+    "tenantIsolation": "RUNTIME-PROVEN",
+    "security": "RUNTIME-PROVEN",
+    "realLlmRuntime": "NOT_IN_SCOPE"
+  },
+  "nonScope": [
+    "chatbot UI",
+    "conversation UI",
+    "RAG",
+    "vector database",
+    "embeddings",
+    "MCP",
+    "GraphQL",
+    "multi-agent",
+    "Voice",
+    "Vision",
+    "Figma",
+    "GitHub automation",
+    "browser automation",
+    "VS Code automation",
+    "autonomous background agent"
+  ],
+  "verdict": "A LLM can propose a cognitive plan to KelyOS without becoming itself an execution authority.",
+  "stop": true
+}

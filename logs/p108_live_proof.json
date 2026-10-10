@@ -1,0 +1,104 @@
+{
+  "foundation": "FOUNDATION-108",
+  "frontier": "ExecutionOutcome closed by F85 -> EXPLICIT F86 consumption -> Outcome Projection or safe refusal -> STOP",
+  "generatedAt": "2026-10-09T17:14:29.346Z",
+  "decision": "REUSE",
+  "authority": {
+    "consumptionSeam": "consumeVerifiedExecutionOutcome (services/api/src/outcome-consumption.ts)",
+    "sourceOfTruth": "the durable F85 ExecutionOutcome (read via the existing tenant-gated store.findRun + existing validateExecutionOutcome)",
+    "singleF86Authority": "STRUCTURALLY_PROVEN (guard 14bf: exactly ONE F86 consumer == [outcome-consumption.ts])",
+    "projection": "ExecutionOutcomeProjection (services-local DERIVED read-only view; notASourceOfTruth; NEW_CONTRACT=0)",
+    "semanticFloor": "NOT_VERIFIED is returned honestly, NEVER upgraded (honestSummary); a forged VERIFIED_SUCCESS fails validateExecutionOutcome"
+  },
+  "startPoint": {
+    "outcomeId": "execution_outcome_b9a035d4ba21841c29f891cb",
+    "sourceState": "VERIFIED_SUCCESS",
+    "agentRunId": "ar_9c6f3fd2a0d01925cb47c3bf",
+    "proofRunId": "run_c2726c5d105ec42eb233486312746742",
+    "authorizationId": "execution_authorization_478bce1c691f07b8f3aa6003",
+    "authorizationObjectiveId": null,
+    "category": "OBSERVED",
+    "note": "F107 -> F108 SEAM handoff: a REAL F83 seam (UNBOUND, objectiveId null) executed by F84 and explicitly closed by F85 into a durable VERIFIED_SUCCESS outcome."
+  },
+  "closedNotConsumed": {
+    "category": "OBSERVED",
+    "runsAfterF85Closure": 5,
+    "note": "the legitimate F85 closure persisted exactly one outcome run; consumption is a SEPARATE explicit act measured from this baseline (CLOSED != CONSUMED)."
+  },
+  "explicitConsumption": {
+    "category": "OBSERVED",
+    "ok": true,
+    "admitted": true,
+    "consumed": true,
+    "state": "VERIFIED_SUCCESS",
+    "verified": true,
+    "outcomeId": "execution_outcome_b9a035d4ba21841c29f891cb",
+    "projectionOutcomeId": "execution_outcome_b9a035d4ba21841c29f891cb",
+    "projectionAgentRunId": "ar_9c6f3fd2a0d01925cb47c3bf",
+    "referencesExactRun": true,
+    "integrityProofRunId": "run_c2726c5d105ec42eb233486312746742",
+    "linksExactProof": true,
+    "integrityAuthorizationId": "execution_authorization_478bce1c691f07b8f3aa6003",
+    "preservesSeamAuthorization": true,
+    "integrityOutcomeHash": "b9a035d4ba21841c29f891cb8441d3302f0d7e1d2965de5533fd3b424e5c2975",
+    "hashReferencedNotRecomputed": true,
+    "provenanceSource": "F85.ExecutionOutcome",
+    "notASourceOfTruth": true,
+    "stateMirroredVerbatim": true,
+    "sourceStillValidates": true,
+    "executionCalls": 0,
+    "newAgentRuns": 0,
+    "toolExecutions": 0,
+    "llmCalls": 0
+  },
+  "counterDeltas": {
+    "llmCallsDelta": 0,
+    "plannerGatewayDelta": 0,
+    "storeRunsDelta": 0,
+    "storeExecutionsDelta": 0,
+    "storeApprovalsDelta": 0,
+    "storeEventsDelta": 0,
+    "llmCategory": "OBSERVED_ZERO",
+    "gatewayCategory": "OBSERVED_ZERO",
+    "runsCategory": "OBSERVED_ZERO (consumption persists nothing — CLOSED != CONSUMED)",
+    "executionsCategory": "OBSERVED_ZERO (consumption re-runs nothing)",
+    "approvalsCategory": "OBSERVED_ZERO",
+    "eventsCategory": "OBSERVED_ZERO",
+    "sourceByteIdentical": true
+  },
+  "refusalPaths": {
+    "unclosedRunNotAnOutcome": {
+      "admitted": false,
+      "errors": [
+        "NOT_AN_OUTCOME: the record is not a durable F85 ExecutionOutcome"
+      ],
+      "category": "OBSERVED_ZERO"
+    },
+    "foreignTenant": {
+      "admitted": false,
+      "errors": [
+        "OUTCOME_NOT_FOUND: no execution outcome exists for this tenant + id"
+      ],
+      "category": "OBSERVED_ZERO"
+    },
+    "refusalsMoveZeroCounters": true,
+    "note": "a merely-executed (never-closed) run id is refused NOT_AN_OUTCOME/OUTCOME_NOT_FOUND; a foreign tenant is refused; each costs ZERO movement — an absent/unclosed/foreign outcome is never fabricated into a positive projection."
+  },
+  "boundarySeparation": {
+    "stopAtProjection": true,
+    "downstreamF87F88F89ImportedOrInvoked": false,
+    "consumptionNeverReExecutes": true,
+    "noContinuationFieldEscapes": true,
+    "note": "F86 exposes no consumption->continuation surface; the F87/F88/F89 continuation is NEVER imported nor invoked; the frontier STOPS at the inert projection.",
+    "category": "BEHAVIORALLY_PROVEN + STRUCTURALLY_PROVEN (guard 14bf L2521/L2539)"
+  },
+  "environment": {
+    "ollamaPort11434": "UNREACHABLE (Test-NetConnection = False)",
+    "realModelGeneration": "NOT_INSTRUMENTED (Ollama unavailable; read-only deterministic tools exercised; no real LLM generation claimed)",
+    "tscBuild": "exit 0",
+    "gitAudit": "BLOCKED (0 commit / 0 tracked / 45 untracked)"
+  },
+  "verdict": "PASS",
+  "stop": true,
+  "nextFoundation": "FOUNDATION-109 — NOT ENGAGED"
+}

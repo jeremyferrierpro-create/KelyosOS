@@ -1,0 +1,114 @@
+{
+  "phase": "FOUNDATION-22",
+  "title": "Figma / Artifact Engine Foundation",
+  "verdict": "A",
+  "mode": "STRICT/FORENSIC/EVIDENCE-FIRST",
+  "sole_objective": "Establish the contractual, deterministic, testable socle of the Artifact Engine and its adapter/renderer boundaries with NO external connection and NO runtime wiring (mission §0/§3).",
+  "baseline_before_changes": { "tsc": "EXIT 0", "tests": 725, "suites": 215, "pass": 708, "fail": 0, "skipped": 17, "drift_vs_f21": "none (baseline re-measured identical to the F21 final)" },
+  "audit": {
+    "preexisting_artifact_contracts": "NONE (grep Artifact|ArtifactIR|renderer|adapter|Figma|FigJam|Mermaid|PlantUML|SVG|HTML|CSS|export|generation|output across packages/services/tests, excluding legacy = only out-of-scope mentions inside comments in graph.ts/design.ts/document.ts + the Ollama BACKEND 'adapter' behind the AI Gateway frontier — a DIFFERENT domain concept, INCOMPATIBLE/unrelated, UNTOUCHED per §27)",
+    "authorities_reused_not_duplicated": {
+      "KelyosIr/IrType/IR_TYPES": "intelligence.ts — the referenced source; NEVER widened (no 'ARTIFACT' irType added => no fourth/competing IR root, §20/§30)",
+      "validateIr": "validator.ts (F17 single root authority) — COMPOSED by buildArtifact, never forked (§9)",
+      "Provenance/makeProvenance/validateProvenance/isSerializable/UNKNOWN": "intelligence.ts (F16 single provenance authority) — reused, no second mechanism (§8)",
+      "canonical_hash": "hashContent F18 (key-sorted sha256 via context.ts) reused for contentHash and the derived artifactId — no second hash authority (§13/§16)"
+    },
+    "no_second_root_proven": "F22-30 + guard 14y: no interface/class KelyosIr or Provenance re-declared; Artifact does NOT extend KelyosIr; exactly one 'interface Artifact'; no second validateIr/validateKelyosIr; no class *Validator.",
+    "decision": "No pre-existing Artifact contract to extend => F22 creates EXACTLY ONE Artifact Contract (additive), per §5/§114."
+  },
+  "contract_decision": {
+    "chosen": "Artifact as a STANDALONE serializable contract that REFERENCES a validated IR (sourceIrId/sourceIrType READ from the IR, never from the caller) + a deterministic builder (buildArtifact) that gates IR->Artifact THROUGH validateIr + a narrower artifact-layer validator (validateArtifact) + DECLARED-BUT-NOT-IMPLEMENTED ArtifactRenderer/ArtifactAdapter interfaces",
+    "artifact_is_not_an_ir": "An artifact is an OUTPUT REPRESENTATION, not a KelyosIr and not an irType; no IR_TYPES entry added => the single structural authority stays KelyosIr (§4/§20).",
+    "justification": "required to represent Validated IR -> Artifact Specification -> (future) Adapter/Renderer without letting a model/renderer/adapter become the structural authority; pure deterministic CPU on plain data, ZERO new dependency.",
+    "new_external_dependencies_installed": 0,
+    "core_engine_module": "NONE — F22 does no bytes/render/IO; the deterministic builder + artifact-layer validator are pure data transformation living in @kelyos/contracts alongside the F17 authority they compose (same placement as F19/F20/F21)."
+  },
+  "artifact_contract": {
+    "fields": ["artifactId (`artifact_<contentHash[0..16]>`, content-derived, never Date/random/pid/machine §16)", "artifactType (one of 9 destination discriminants §6)", "artifactVersion ('1'; unknown => ART_SCHEMA_VERSION_UNSUPPORTED)", "sourceIrId (read from the validated IR §7/§19)", "sourceIrType (read from the IR; must be a valid IrType §7)", "payload (serializable representation = deep-cloned IR payload echo unless overridden; NEVER rendered bytes §12/§17)", "provenance (single F16 authority, inherited from IR else makeProvenance §8)", "metadata (JSON-primitive bag; key order irrelevant §5/§15)", "contentHash (hashContent over {artifactType, artifactVersion, sourceIrId, sourceIrType, payload, metadata} §13/§16)"],
+    "naming_convention": "camelCase + {ok, errors, issues[{code,path,message}], validatorVersion} — IDENTICAL to the F17/F19/F20/F21 layer convention; no second convention invented",
+    "serialization_independence": "serializable, deterministic, provider-independent, Figma-independent, filesystem-independent, network-independent, clock-independent, random-independent",
+    "proof": "CONTRACT-PROVEN"
+  },
+  "artifact_types_section_6": { "values": ["FIGMA", "FIGJAM", "MERMAID", "PLANTUML", "SVG", "HTML", "CSS", "JSON", "DOCUMENT"], "nature": "DECLARED destination discriminants ONLY — nine declarations, not nine engines/validators/renderers; no pre-existing artifact taxonomie found in the audit to preserve", "proof": "CONTRACT-PROVEN (FIGMA/MERMAID present as strings; guard 14y forbids the INTEGRATION tokens, not the discriminant)" },
+  "ir_to_artifact_relation": {
+    "path": "validateIr(F17) -> validated IR -> buildArtifact (reads sourceIrId/sourceIrType FROM the real IR) -> Artifact -> validateArtifact(artifact[, sourceIr]) (contract + hash re-bind + traceability cross-check)",
+    "traceability": "sourceIrId -> artifactId -> artifactType observable (F22-31); orphan artifact refused when identity absent (F22-05)",
+    "unknown_source_impossible": "sourceIrId/sourceIrType are NEVER taken from the request; an UNKNOWN/absent source can never become a known one (§7)",
+    "proof": "PROVEN (F22-01/05/06/31/32)"
+  },
+  "validation_section_9": {
+    "composition_not_bypass": "buildArtifact IMPORTS and runs validateIr(ir); a non-ok IR is a structured refusal (ART_SOURCE_IR_INVALID + propagated root issues). No artifact from an unvalidated IR (F22-19/20).",
+    "no_second_validator": "validateArtifact is a DISTINCT, NARROWER layer over the artifact representation only; it does NOT re-declare validateIr/validateKelyosIr and introduces no *Validator class (F22-29, guard 14y).",
+    "binding_not_trust": "the builder re-validates the produced artifact against its own contract and RE-COMPUTES the canonical hash.",
+    "proof": "PROVEN (F22-19/20/29)"
+  },
+  "provenance_section_8": { "reuse": "single F16 Provenance mechanism only; inherited from ir.provenance else makeProvenance", "unknown_preserved": "source/promptVersion left UNKNOWN are not invented (F22-07); root confidence stays null", "clock": "createdAt absent => UNKNOWN; the clock is NEVER called (poisoned Date.now has no effect, F22-08/23)", "self_identification": "kelyos-core / artifact-build-v1 / f22.1 only on UNKNOWN fields (F19/F20/F21 lesson); no offending value re-interpolated into messages", "proof": "PROVEN (F22-07/08)" },
+  "determinism_section_13_15_16": { "content_bound_id": "artifactId = artifact_<contentHash[0..16]>; contentHash via the single F18 hashContent over a canonical core built IDENTICALLY by builder + validator", "forbidden_absent": "no Date.now/new Date/Math.random/randomUUID/performance.now/pid/machine-id/network-dependent output", "byte_identical": "same request => byte-identical artifact (F22-09); metadata key order has no effect (canonicalize sorts keys, F22-34); distinct content => distinct id (F22-10)", "proof": "PROVEN (F22-09/10/23/24/34)" },
+  "immutability_section_14": { "source_never_mutated": "the source IR is byte-identical before/after generation (F22-11); the F21 graph IR is deep-frozen (a write throws)", "no_mutable_alias": "artifact payload is a detached clone (structuredClone/JSON round-trip), not the IR payload reference (F22-12)", "output": "the returned artifact is deep-frozen end-to-end (payload, provenance, metadata, root)", "proof": "PROVEN (F22-11/12)" },
+  "adapters_section_10_12": { "ArtifactAdapter": "DECLARED interface (artifactType + adapt(request) -> result), NOT IMPLEMENTED; no external adapter function body, no network (F22-28, guard 14y). Future FigmaAdapter/FigJamAdapter/MermaidAdapter live behind the Validator, NOT in F22.", "proof": "CONTRACT-PROVEN" },
+  "renderers_section_10_12": { "ArtifactRenderer": "DECLARED interface (artifactType + render(request) -> {ok, content, errors}), NOT IMPLEMENTED; no renderHtml/innerHTML/<html/<svg/toSvg/toCss/createElement/document.write/React/Vue/Tailwind, no export function render/materialize (F22-27, guard 14y).", "no_real_renderer": "F22 introduces NO Mermaid/PlantUML/SVG/HTML/CSS/Figma/FigJam renderer and NO external filesystem output (§12/§17).", "proof": "CONTRACT-PROVEN" },
+  "error_codes": { "artifact_layer": 22, "format": "{code, path, message} — the single structured format (§18); offending values never re-interpolated", "key_codes": ["ART_ID_MISSING", "ART_TYPE_MISSING", "ART_TYPE_UNSUPPORTED", "ART_SCHEMA_VERSION_UNSUPPORTED", "ART_SOURCE_IR_ID_MISSING", "ART_SOURCE_IR_TYPE_MISSING", "ART_SOURCE_IR_TYPE_UNSUPPORTED", "ART_SOURCE_IR_TYPE_INCOHERENT", "ART_SOURCE_IR_ID_INCOHERENT", "ART_PAYLOAD_NOT_SERIALIZABLE", "ART_METADATA_INVALID", "ART_METADATA_NOT_SERIALIZABLE", "ART_PROVENANCE_INVALID", "ART_HASH_INVALID", "ART_HASH_MISMATCH", "ART_NOT_SERIALIZABLE", "ART_SOURCE_IR_INVALID", "ART_REQUEST_INVALID"] },
+  "tests": {
+    "unit": "tests/unit/foundation-22.test.mjs",
+    "fixtures": "inline synthetic valid F17 IR roots for DOCUMENT/DESIGN/GRAPH + one REAL normalizeGraph output (F21) for end-to-end traceability. Synthetic by declaration — proves the CONTRACT, NOT real artifact generation (§22/§29).",
+    "groups": "F22-01..F22-35 + a code-surface suite (36 suites)",
+    "count": 39,
+    "pass": 39,
+    "fail": 0,
+    "dynamic_proofs": ["poisoned global.fetch during build leaves the result unchanged and does not throw (F22-21)", "poisoned Date.now cannot change byte-identical output and is not called (F22-08/23)", "poisoned Math.random/randomUUID keep determinism (F22-24)", "source IR snapshot byte-identical after generation + a write on the frozen graph IR throws (F22-11)", "artifact payload is not the IR payload reference and is frozen (F22-12)", "round-trip JSON.parse(JSON.stringify(artifact)) re-validates (F22-33)", "metadata key order {b,a} vs {a,b} yields the same contentHash/artifactId (F22-34)"]
+  },
+  "guards": {
+    "added": ["14y artifact purity (no network/fs/db/env/clock/random) + exact import whitelist {./context.js, ./intelligence.js, ./validator.js} + composition of validateIr + reuse of F18 hashContent + NO REAL Figma integration (@figma|figma.com|api.figma|from \"*figma\" — FIGMA allowed only as a declared discriminant) + no HTML/SVG/CSS renderer implementation + no real renderer/adapter function body (render/materialize/adapt/push/upload/deliver) + no provider coupling + no arbitrary execution + single-authority invariants (no re-declared KelyosIr/Provenance, Artifact must NOT extend KelyosIr, no second validateIr, no *Validator class) + NO premature runtime wiring (0 consumers incl. core) + barrel re-export"],
+    "kept": ["14a..14x (incl. 14x graph, 14w design)"],
+    "adjusted_without_weakening": ["F17-20 validator.js importer allow-list = [artifact.ts, design.ts, document.ts, graph.ts, index.ts] because mission §9 MANDATES the Artifact Engine compose validateIr for the IR->Artifact gate (same justification already accepted for document.ts F19, design.ts F20, graph.ts F21); the outside-contracts invariant is retained"],
+    "architecture_suite": "24 -> 25",
+    "honest_distinction": "The guard forbids INTEGRATION/EXECUTION patterns (SDK import, endpoint, markup emitter, external call) while ALLOWING the nine destination string literals — declaring a destination is not contacting it (§6 vs §11)."
+  },
+  "regression": { "tsc": "EXIT 0", "tests": 765, "suites": 251, "pass": 748, "fail": 0, "skipped": 17, "delta_vs_f21": "+40 tests (39 F22 + 1 guard 14y), +36 suites (F22 describes), +40 pass", "removed_or_disabled_tests": 0, "fail_closed_target": "FAIL = 0 (met)" },
+  "security": {
+    "no_ai_provider": "PROVEN (F22-25, guard 14y): no ollama/gateway/governor/AIGateway symbol in artifact.ts; ARTIFACT_ENGINE_PROVIDER='kelyos-core' is inert self-identification, never an invocation",
+    "no_figma": "PROVEN (F22-26, guard 14y): no @figma/figma.com/api.figma/SDK import/fetch to Figma; FIGMA exists only as a declared destination type (§11)",
+    "no_real_renderer": "PROVEN (F22-27): no renderer implementation, no markup emitted (§12)",
+    "no_external_adapter": "PROVEN (F22-28): ArtifactAdapter is a declared interface only; no external call (§12)",
+    "no_network": "PROVEN (F22-21): static import whitelist + poisoned fetch",
+    "no_filesystem": "PROVEN (F22-22): zero fs/path/os/env imports; exact import whitelist",
+    "no_clock_random": "PROVEN (F22-23/24): no Date/random/UUID/performance; poisoned Date.now/Math.random output unchanged",
+    "no_secrets_in_errors": "PROVEN: errors cite codes/paths only; no value interpolation, no DATABASE_URL/token read",
+    "fail_closed": "PROVEN (F22-02..06,13..15,19,20,35): missing id/type/version, unknown type, non-serializable payload/metadata, invalid source IR, forged sourceIrType, malformed requests refused with structured codes, never a throw or a silent pass",
+    "determinism": "PROVEN (F22-09/10/34): byte-identical repeat, content-bound artifactId, code-point/keys-sorted canonical hash independent of insertion order",
+    "no_arbitrary_execution": "PROVEN (guard 14y): no eval/new Function/child_process/execSync",
+    "generation_not_execution": "PROVEN: buildArtifact returns an immutable representation; nothing is sent, persisted, deployed, written to disk, or imported into Figma (§17)"
+  },
+  "evidence_levels": {
+    "PROVEN": ["validated IR -> Artifact deterministic build through the single validateIr (no bypass)", "content-bound hash + derived artifact_ artifactId + traceable sourceIrId/sourceIrType read from the real IR", "single IR/validator authority (no second root, no second validator)", "provenance reuse without aliasing, UNKNOWN preservation, no clock", "input immutability + detached payload clone + deep-frozen output", "deterministic byte-identical repeat + metadata key-order independence", "fail-closed missing-id/type/version/source/non-serializable/invalid-IR/unknown-type/forged-binding refusals", "absence of network/fs/clock/random/provider/real-Figma/real-renderer/real-adapter"],
+    "CONTRACT-PROVEN": ["Artifact field contract + ARTIFACT_* layer validator + the 9 destination discriminants + the declared-not-implemented ArtifactRenderer/ArtifactAdapter interfaces"],
+    "MEASURED": ["baseline 725/215/708/0/17 before changes", "final 765/251/748/0/17", "tsc -b EXIT 0", "legacy OS2/.env SHA256 unchanged C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C"],
+    "BLOCKED": ["producing a REAL external artifact (Figma/Mermaid/SVG/HTML): out of F22 by construction (§11/§12/§17/§27); external access (token/MCP/network/fs) stays a future ACCESS MECHANISM, never introduced here — nothing BLOCKED was converted to PASS"],
+    "NOT_PROVEN": ["fidelity of an artifact against a real Figma/Mermaid/PlantUML/SVG/HTML output (no renderer/adapter exists)", "actual rendering/bytes/import into Figma (interfaces declared only)", "large-scale artifact payload performance", "layout/geometry/date derivation (belongs to upstream IR + future renderer phases)"],
+    "UNKNOWN": []
+  },
+  "files_modified": [
+    "packages/contracts/src/index.ts (+1 barrel export ./artifact.js, additive comment ONLY; NO irType added to intelligence.ts)",
+    "tests/unit/architecture.test.mjs (guard 14y + import ARTIFACT_TYPES)",
+    "tests/unit/foundation-17.test.mjs (F17-20 composition allow-list + artifact.ts)"
+  ],
+  "files_created": [
+    "packages/contracts/src/artifact.ts",
+    "tests/unit/foundation-22.test.mjs",
+    "docs/architecture/FOUNDATION-22-REPORT.md",
+    "docs/architecture/kelyos_vnext_foundation_22.json"
+  ],
+  "files_deleted": [],
+  "untouched": ["OS2/OS2 legacy", "packages/governor", "packages/runtime", "packages/routing", "services/api", "packages/core", "validator.ts", "intelligence.ts (no irType added)", "document.ts (F19)", "design.ts (F20)", "graph.ts (F21)", "knowledge.ts", "context.ts", "decideAdmission()", "OllamaProvider", "package.json dependency sets (zero installs)"],
+  "interdictions_honoured": ["no Figma integration", "no Figma MCP", "no Figma token", "no network call", "no real renderer", "no filesystem output", "no real HTML/SVG/Mermaid/PlantUML generation", "no AI provider", "no Ollama call", "no runtime wiring", "no new orchestration/Governor/Gateway", "no new global Validator", "no new EventStore/ToolRegistry", "no second IR root (Artifact does not extend KelyosIr; no ARTIFACT irType)", "no agent/scheduler/persistence/auto-execution/deployment", "no new npm dependency (0 installs)", "no invented evidence", "no BLOCKED->PASS or NOT_PROVEN->PROVEN conversion", "no OS2/OS2 modification", "no silent repair", "no invented metadata/timestamps"],
+  "exit_criteria": {
+    "audit_done": true, "single_artifact_contract": true, "no_second_ir_root": true, "document_design_graph_compatible": true, "ir_to_artifact_traceable": true, "ir_validation_mandatory": true, "provenance_preserved": true, "unknown_preserved": true, "determinism_proven": true, "immutability_proven": true, "fail_closed_proven": true,
+    "no_network": true, "no_filesystem": true, "no_provider": true, "no_figma": true, "no_real_renderer": true, "no_real_external_adapter": true, "no_runtime_wiring": true, "no_second_validator": true, "no_second_artifact_authority": true,
+    "f22_tests_green": true, "historical_tests_green": true, "tsc_b_exit_0": true, "architecture_guards_green": true, "no_unnecessary_dependency": true, "os2_os2_intact": true, "reports_delivered": true, "blocked_not_proven_unknown_declared": true, "stop": true
+  },
+  "backlog_future": ["concrete ArtifactRenderers (Mermaid/SVG/HTML) behind the Validator only", "concrete ArtifactAdapters (FigmaAdapter/FigJamAdapter) behind an explicitly authorized access mechanism (token/MCP/network)", "wire a real certified model output -> IR -> buildArtifact under an explicit future contract", "artifact persistence/delivery + EventStore bridge under the existing authority", "additional destination types only when a concrete need justifies them (additive, never a second root)"],
+  "scope_note": "F22 stops at the Artifact Engine CONTRACT socle. IR -> Artifact is defined and tested; Artifact -> Adapter/Renderer -> external execution is architecturally DECLARED but NOT realized. An artifact is a representation, never an execution (§17).",
+  "stop": true,
+  "next_phase_started": false,
+  "foundation_23": "NOT STARTED"
+}

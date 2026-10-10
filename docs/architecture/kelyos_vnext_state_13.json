@@ -1,0 +1,197 @@
+{
+  "phase": "STATE-13",
+  "title": "PRODUCT PREVIEW, VISUAL VALIDATION & UX CONSOLIDATION",
+  "role": "Lead Product Engineer + Full-Stack Engineer + Verification Engineer",
+  "status": "COMPLETE",
+  "verdict": "A",
+  "isBusinessCapability": false,
+  "statusNote": "STATE-13 adds NO new business domain. It makes the CURRENT real state of KelyOS visually observable: the real environment was started, a real browser executed the real application, clearly-labelled demo data was created THROUGH THE REAL HTTP APIs, the full ERP journey (CRM->CLIENT->PROJECT->QUOTE->INVOICE->PRODUCTION->WORK->DELIVERABLE) was executed, screenshots were captured from the real runtime, and the cockpit was inspected for UX/states/responsive/accessibility. The visual inspection surfaced THREE real defects (a backend read-model double-count, a mobile nav overflow, a favicon 404) plus a list-row readability defect; all were fixed at their true layer and locked behind a new STATE-13 browser test. No mock, no static maquette, no separate demo UI, no new framework, no weakened auth or test.",
+  "centralQuestion": "What does KelyOS actually look like today when an operator uses it?",
+  "guidingRule": "REAL RUNTIME + REAL DATA + REAL API + REAL UI + REAL BROWSER + VISUAL PROOF",
+  "preview": {
+    "previewUrl": null,
+    "externalUrlInvented": false,
+    "localPreview": "http://127.0.0.1:4101/",
+    "host": "127.0.0.1",
+    "port": 4101,
+    "startCommand": "npm.cmd run build (tsc -b) then node services/api/dist/server.js",
+    "requiredEnv": ["KELYOS_AUTH_SECRET (value never recorded)", "KELYOS_AUTH_USERS (JSON array; password never recorded)"],
+    "authPrincipal": "tenant_demo / actor_demo (scopes crm:read,crm:write,document:read,document:write)",
+    "runtimeBackend": "in-memory (PostgreSQL ENVIRONMENT-BLOCKED)",
+    "rootGetStatus": 200,
+    "secretHygiene": "signing secret + dev password exist only as process env for the preview; absent from report/screenshots/git/logs/source"
+  },
+  "canonicalInterface": {
+    "file": "services/api/public/cockpit.html",
+    "stack": "vanilla HTML/CSS/ES-modules (NO framework)",
+    "servedAt": "/",
+    "views": ["Dashboard", "CRM", "Clients", "Quotes", "Invoices", "Projects", "Documents", "Settings"],
+    "replacedOrDuplicated": false
+  },
+  "authentication": {
+    "mechanism": "STATE-05/08 real edge (HMAC bearer token, scrypt credential hash, POST /api/auth/token)",
+    "disabled": false,
+    "bypassed": false,
+    "docGuardWorkedAround": false,
+    "isAuthenticatedInjected": false,
+    "userHardcodedInFrontend": false
+  },
+  "demoFlow": {
+    "createdThroughRealApis": true,
+    "fixturesOrInternalInjection": false,
+    "clearlyLabelledDemo": true,
+    "steps": ["LOGIN", "CREATE LEAD", "QUALIFY", "OPPORTUNITY", "CONVERT TO CLIENT", "CREATE PROJECT", "VALIDATE PROJECT", "CREATE QUOTE", "SEND QUOTE", "ACCEPT QUOTE (approval-gated)", "ASSOCIATE PROJECT", "CREATE INVOICE", "CREATE WORK", "TODO", "IN_PROGRESS", "DONE", "CREATE DELIVERABLE"],
+    "resultIds": {
+      "leadId": "lead_c793c65cb8a18a8485658315",
+      "projectId": "run_eb0992594b85078af9f77219",
+      "quoteId": "quote_f214a7f30903fc2a9239191d",
+      "invoiceId": "inv_f9d8b7f963cd216fad1f6230",
+      "workId": "work_1dfdc6b75c2fc3563b99b990",
+      "deliverableId": "deliv_fc3df0fc75f6a4e7433b6432"
+    },
+    "dashboardLiveCountsForOneFlow": {
+      "clients": "1",
+      "projects": "1",
+      "projectsLinkedToClient": "1",
+      "quotesDraftSentAccepted": "0 / 0 / 1",
+      "quotesTotal": "1",
+      "invoicesIssuedNeverPaid": "1",
+      "productionActiveProjects": "0",
+      "productionWorkItems": "1 (0 / 0 / 1 / 0)",
+      "productionDeliverables": "1"
+    }
+  },
+  "screenshots": {
+    "dir": "docs/architecture/state-13-preview/screenshots/",
+    "fromRealRuntime": true,
+    "singleCleanFlow": true,
+    "errorsArrayEmpty": true,
+    "files": ["01-login.png", "02-dashboard.png", "03-crm.png", "04-client.png", "05-project.png", "06-quote.png", "07-invoice.png", "08-production.png", "11-settings.png", "responsive-mobile-login.png", "responsive-tablet-projects.png"],
+    "summary": "docs/architecture/state-13-preview/capture-summary.json"
+  },
+  "uxIssuesFound": {
+    "P0": [],
+    "P1": [
+      { "id": "P1-A", "title": "Dashboard double-count", "layer": "API/data-projection", "detail": "A converted client and an accepted quote each span TWO run-records (create-run + approval-run); the list read-models projected EVERY run, so /api/crm/clients and /api/quotes returned the SAME entity twice -> dashboard showed CLIENTS 2 / QUOTES 2 for ONE real entity (wrong number, brief 8)." },
+      { "id": "P1-B", "title": "Mobile nav horizontal overflow at 390px", "layer": "UI/responsive", "detail": "Top nav laid out on a single non-wrapping row; Projects/Documents/Settings tabs pushed off-screen and unreachable without sideways scroll (brief 22)." }
+    ],
+    "P2": [
+      { "id": "P2-A", "title": "/favicon.ico -> 404", "layer": "UI/asset", "detail": "The only thing polluting the browser console across the whole journey; brief 23 requires errors == []. Chromium requested /favicon.ico and the server 404'd it." },
+      { "id": "P2-B", "title": "ERP list-row readability", "layer": "UI/presentation", "detail": "Quote/invoice/work/deliverable rows rendered as concatenated inline text (ids/states/client/amounts ran together)." }
+    ],
+    "P3_documentedNotFixed": [
+      { "id": "P3-1", "title": "Cross-object navigation (quote -> client/project traversal) not first-class" },
+      { "id": "P3-2", "title": "Empty states are plain text (no illustrative treatment)" },
+      { "id": "P3-3", "title": "Dashboard capability grid is dense; a grouping pass could aid scanning" }
+    ]
+  },
+  "uxFixesApplied": {
+    "P1-A": "Dedupe list read-models by canonical id (backend): crm-vertical.ts getClients -> Map by leadId (CLIENT stage), getCrmPipeline -> Map by leadId; commercial-vertical.ts listQuotes -> Map by quoteId (keeps max updatedAt), listInvoices -> Map by invoiceId. Backend stays the sole authority; only the projection collapses duplicate run-records of the same logical entity. Rebuilt tsc -b exit 0.",
+    "P1-B": "cockpit.css .ck-nav { flex-wrap: wrap } -> nav wraps to two rows at narrow widths; every tab reachable, no horizontal page scroll.",
+    "P2-A": "cockpit.html inline data-URI SVG <link rel=\"icon\"> -> eliminates the /favicon.ico request. Does NOT trip the STATE-09 'no remote asset' guard (that regex tests href=\"http\"; this is href=\"data:\").",
+    "P2-B": "cockpit.css STATE-13 block -> quote/invoice/work/deliverable rows as flex cards (gap+wrap), monospace faint ids, right-aligned amounts, semantic status chips (.qstate/.istate/.wstate) coloured by data-state. Presentation only; no logic, no new model."
+  },
+  "responsiveCheck": {
+    "desktop": "1440x900 clean",
+    "tablet": "820x1180 fits (responsive-tablet-projects.png)",
+    "mobile": "390x844 nav wraps after P1-B; last tab on-screen; locked by browser test PP-2"
+  },
+  "accessibilityCheck": {
+    "wcagCertificationClaimed": false,
+    "keyboard": "nav buttons and list rows are real <button> elements (tabbable, Enter/Space)",
+    "focus": "visible focus ring on active nav button",
+    "labels": "every form control labelled; forms aria-label; #crm-message/#quotes-message/#invoices-message aria-live=polite",
+    "statusConveysByText": true,
+    "colourSoleSignal": false,
+    "decorativeOnlyButton": false,
+    "mouseOnlyAction": false
+  },
+  "browserTests": {
+    "newFile": "tests/e2e/state13-product-preview-browser.test.mjs",
+    "engine": "Playwright on system Edge headless (channel msedge; real server on deterministic memory backend via deterministicEnv; NO page.route, NO mock)",
+    "count": 2,
+    "pass": 2,
+    "fail": 0,
+    "cases": [
+      { "id": "PP-1", "asserts": "full journey on the single surface; dashboard counts each real entity EXACTLY ONCE (Clients 1, Quotes total 1, Invoices 1, Deliverables 1, work '1 (0/0/1/0)'); errors == [] across pageerror + console.error + failed same-origin subresources (>=400) + requestfailed" },
+      { "id": "PP-2", "asserts": "at 390px the top nav wraps and the last tab stays reachable (nav/page do not overflow horizontally)" }
+    ],
+    "errorWatchExcludes": "ONLY the /api/auth/token 404 that the declared-tenant test boot emits BY DESIGN (STATE-08 fallback); every other signal is treated as a real defect",
+    "existingBrowserSuitesStillGreen": ["state08", "state09", "state10", "state11", "state12"]
+  },
+  "regression": {
+    "tscExit": 0,
+    "fullSuite": { "tests": 1425, "suites": 582, "pass": 1372, "fail": 1, "skipped": 52 },
+    "baseline": { "source": "STATE-12 end", "tests": 1423, "suites": 581, "pass": 1370, "fail": 1, "skipped": 52 },
+    "netTests": 2,
+    "state13TestsAllGreen": true,
+    "existingTestsWeakened": false,
+    "arithmetic": "1370 (baseline pass) + 2 (new STATE-13 e2e passes) = 1372; fail count identical (1) -> zero STATE-13 regression",
+    "businessRulesUntouched": ["CRM", "CRM approval", "PROJECT", "client association", "quote acceptance", "invoice derivation", "production", "work transitions", "deliverable coherence", "tenant isolation"],
+    "soleFailure": "tests/integration/boot.test.mjs (see ollamaTestStatus) — ENVIRONMENT, not a regression"
+  },
+  "ollamaTestStatus": {
+    "file": "tests/integration/boot.test.mjs",
+    "line": 15,
+    "assertion": "before.length === 0 against the LIVE Ollama daemon http://localhost:11434/api/ps ('expected no loaded model')",
+    "classification": "ENVIRONMENT — not a code defect, not a STATE-13 regression (STATE-13 touches no boot/governor/model path)",
+    "testWeakened": false,
+    "assertionRemoved": false,
+    "observed": "During the long suite run the ambient daemon held qwen3:1.7b resident (~1.7 GB) -> assertion failed. Standalone with the daemon idle it passes (verified RESIDENT_MODELS=0 -> boot.test 2/2 green).",
+    "recommendationDeferredNotApplied": "A future separately-governed change could make boot.test deterministic by asserting boot does not CHANGE the ambient model set (before.length === after.length && boot.modelsLoaded === []) instead of requiring the whole machine to be idle; boot.test currently conflates 'KelyOS loads no model' (the invariant it controls) with 'no other process holds a model right now' (an ambient precondition it does not control). Out of STATE-13 scope; recorded, not silently done (brief 16)."
+  },
+  "postgresql": "ENVIRONMENT-BLOCKED; memory runtime; DURABILITY = NOT_PROVEN (did not block STATE-13; not turned into a PostgreSQL phase).",
+  "durability": "NOT_PROVEN",
+  "erpClaimBoundary": "ERP_COMMERCIAL_CORE = IMPLEMENTED/RUNTIME-PROVEN; ERP_PRODUCTION_CORE = IMPLEMENTED/RUNTIME-PROVEN; ERP = NOT_COMPLETE; PAYMENT = NOT_IMPLEMENTED; ACCOUNTING = NOT_IMPLEMENTED. STATE-13 flipped no posture.",
+  "businessDomainsAdded": 0,
+  "newFrontendFramework": false,
+  "newInterfaceCreated": false,
+  "netProgress": "KelyOS is now VISUALLY OBSERVABLE. For the first time the real product was started, opened in a real browser, authenticated through the real edge, and driven end-to-end with genuine content-addressed records, captured in reproducible screenshots. The inspection surfaced three real defects fixed at their true layer (backend read-model double-count P1, mobile nav overflow P1, favicon 404 P2) plus list-row readability (P2), each now locked behind a STATE-13 browser test with a strict errors==[] guard over console + failed subresources (not just pageerror). No new domain, no new framework, no weakened auth or test.",
+  "knownLimitations": [
+    "Memory-only durability (PostgreSQL blocked) — DURABILITY = NOT_PROVEN",
+    "ERP = NOT_COMPLETE; PAYMENT/ACCOUNTING = NOT_IMPLEMENTED",
+    "boot.test remains sensitive to an ambient Ollama model (ENVIRONMENT; not weakened, not fixed here)",
+    "P3 visual polish items documented but intentionally not done",
+    "Read-model dedupe collapses duplicate run-records of one logical entity; it does NOT change the durable multi-run model (backend remains authority)"
+  ],
+  "nextRecommendation": "Decide the next step AFTER seeing the real product (now observable). Non-speculative candidate: make the runtime durable by lifting the PostgreSQL ENVIRONMENT-BLOCKED so the proven in-memory verticals run against real persistence (DURABILITY NOT_PROVEN -> PROVEN), rather than adding a new business domain. A separate governed follow-up could make boot.test deterministic. STATE-14 is NOT started.",
+  "stop": true,
+  "state14AutoStarted": false,
+  "deferred": ["STATE-14", "ACCOUNTING", "PAYMENT", "PURCHASING", "STOCK", "SUPPLIERS", "HR", "PAYROLL", "VOICE", "AGENTS", "RAG", "FIGMA", "SECOND_VERTICAL", "NEW_FRONTEND_FRAMEWORK", "POSTGRES-PROVISIONING", "BOOT_TEST_DETERMINISM", "P3_VISUAL_POLISH"],
+  "guardrails": {
+    "noNewBusinessDomain": true,
+    "noNewFrontendFramework": true,
+    "noStaticMaquette": true,
+    "noSeparateDemoUi": true,
+    "noFictitiousData": true,
+    "authNotDisabled": true,
+    "authNotBypassed": true,
+    "docGuardNotWorkedAround": true,
+    "secretsNotWritten": true,
+    "testNotWeakened": true,
+    "bootTestAssertionIntact": true,
+    "backendStaysSoleAuthority": true,
+    "fixesAtTrueLayer": true,
+    "provenSlicesNotReopened": true,
+    "erpNotClaimedComplete": true,
+    "durabilityNotOverclaimed": true,
+    "postgresqlNotMadeABlockingPhase": true
+  },
+  "filesTouched": [
+    "services/api/src/crm-vertical.ts (getClients + getCrmPipeline dedupe by canonical leadId — P1-A)",
+    "services/api/src/commercial-vertical.ts (listQuotes dedupe by quoteId/max updatedAt; listInvoices dedupe by invoiceId — P1-A)",
+    "services/api/public/cockpit.html (inline data-URI SVG favicon link — P2-A)",
+    "services/api/public/cockpit.css (.ck-nav flex-wrap — P1-B; STATE-13 list-row readability block — P2-B)",
+    "scripts/state13-capture.mjs (new; dev capture artifact — real-browser screenshot + real-API demo-data driver, NOT a business test)",
+    "tests/e2e/state13-product-preview-browser.test.mjs (new; STATE13-E2E regression guard PP-1/PP-2)",
+    "docs/architecture/state-13-preview/screenshots/*.png (new; real-runtime visual proof)",
+    "docs/architecture/state-13-preview/capture-summary.json (new; real ids + errors == [])",
+    "docs/architecture/STATE-13-REPORT.md (new)",
+    "docs/architecture/kelyos_vnext_state_13.json (new)"
+  ],
+  "finalQuestion": {
+    "asked": "If Jeremy cannot launch KelyOS in his browser himself, has Qoder nonetheless produced a real, reproducible visual proof of the current state of the product?",
+    "answer": "YES",
+    "provenBy": "server on :4101 GET / -> 200; Playwright + system Edge executed the real app; data traversed the real APIs (content-addressed ids, real approvals/ExecutionProof); the full ERP journey executed; 11 screenshots from the real single clean flow with errors == []; STATE13-E2E PP-1/PP-2 green; tsc -b exit 0; full suite 1425/582/1372/1-fail/52-skipped where the sole fail is the ambient live-Ollama boot model-resident ENVIRONMENT check, NOT a STATE-13 regression (1370 + 2 = 1372). No fictitious data masked an absent feature. Honest boundaries: durability NOT_PROVEN, ERP NOT_COMPLETE, PAYMENT/ACCOUNTING NOT_IMPLEMENTED."
+  }
+}

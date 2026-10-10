@@ -1,0 +1,66 @@
+{
+  "foundation": "FOUNDATION-103",
+  "frontier": "PlanProposal (F91) -> Explicit decision -> accepted/refused plan (F92) -> STOP",
+  "authorities": {
+    "contract_gate": "acceptPlanProposal (packages/contracts/src/plan-acceptance.ts, F81)",
+    "runtime_seam": "acceptPlanFromReasoning (services/api/src/plan-acceptance-boundary.ts, F81)",
+    "upstream": "F90 materializeReentryReasoningInput -> F79 -> F80/F91 planFromReasoningInput -> PlanProposal"
+  },
+  "runtime_provider": "labelled RECORDING provider (mock) drives the probabilistic planner; the deterministic acceptance decision under audit uses the real authorities",
+  "real_model_available": false,
+  "produced_proposal": {
+    "proposalId": "prop_9395e154c3a4bdcf2742a54a",
+    "contextHash": "6d5341f7990f3fee6796520040582c201e2acc1442c4241ea918deab19f5de68",
+    "status": "LLM_PROPOSAL_ACCEPTED",
+    "plannerInferenceDuringUpstream": 1
+  },
+  "accepted_bound": {
+    "ok": true,
+    "representation": "ACCEPTED_PLAN",
+    "version": "f81.1",
+    "tenantId": "f103-A-53c319dc",
+    "proposalId": "prop_9395e154c3a4bdcf2742a54a",
+    "objectiveId": "objective_ca6a04787b85f5f2b6b01952149abc91cccbdcbd3065d7d93e609f9d8e315ea9",
+    "reasoningInputId": "reasoning_input_8a0f3e1f5b43bc72108c3a55c7b0ed8eabbd5461746094526fa0f6810934b4db",
+    "requestId": "reasoning_request_6890a572a452490bab48bc6c4e0beb529cb179ebb6f2b0dc68f4eb0531ba1a39",
+    "acceptedPlanId": "accepted_plan_dd05d28de34df8b0cb405683"
+  },
+  "accepted_unbound": {
+    "ok": true,
+    "representation": "ACCEPTED_PLAN",
+    "objectiveId": null,
+    "reasoningInputId": null,
+    "requestId": null,
+    "acceptedPlanId": "accepted_plan_6c9a1e4d0fc0297c1ddefd0b",
+    "note": "F103 increment — the contract gate with no §11/§12 bindings yields null binding identities, still inert"
+  },
+  "refusal": {
+    "ok": false,
+    "plan": null,
+    "errors": [
+      "PLAN_TENANT_MISMATCH: proposal tenant \"f103-A-53c319dc\" differs from the authoritative tenant"
+    ]
+  },
+  "acceptance_only_deltas": {
+    "agent_runs": 0,
+    "tool_executions": 0,
+    "approvals": 0,
+    "tenants": 0,
+    "events": 0,
+    "llm_inferences": 0,
+    "governed_gateway_calls": 0
+  },
+  "stop_boundary_no_execution_surface_escapes": true,
+  "classification": {
+    "agent_runs_delta": "OBSERVED_ZERO",
+    "tool_executions_delta": "OBSERVED_ZERO",
+    "approvals_delta": "OBSERVED_ZERO",
+    "llm_inferences_delta_during_acceptance": "OBSERVED_ZERO",
+    "governed_gateway_calls_delta_during_acceptance": "OBSERVED_ZERO",
+    "no_implicit_or_automatic_acceptance": "STRUCTURALLY_PROVEN (guard 14ba: no production consumer besides the seam, no HTTP route) + BEHAVIORALLY_PROVEN (foreign/no-principal/unsubmitted => no accepted plan)",
+    "no_materialization_F82_no_authorization_F83_no_execution_F84": "BEHAVIORALLY_PROVEN (all deltas zero, STOP field scan) + STRUCTURALLY_PROVEN (guard 14ba)",
+    "real_llm_generated_proposal_accepted": "NOT_INSTRUMENTED (Ollama/qwen3:1.7b unavailable in this environment; the acceptance decision is model-independent and proven against a real produced proposal via a labelled recording provider; skip != PASS)",
+    "runtime_counter_for_acceptance": "NOT_INSTRUMENTED (no dedicated F92 runtime counter; proven via store/gateway zero-delta + structural inspection)"
+  },
+  "verdict": "PASS"
+}

@@ -1,0 +1,136 @@
+{
+  "phase": "FOUNDATION-55",
+  "title": "KelyOS Cognitive Architecture Foundation (reconciliation + target substrate)",
+  "requested_as": "FOUNDATION-15 — Cognitive Architecture (spec title); renumbered to F55 to avoid the collision with the completed FOUNDATION-15-REPORT (Governor live integration). No history renumbered/overwritten.",
+  "nature": "RECONCILIATION + TARGET-FOUNDATION + GAP/DEPENDENCY-MAP (not an audit-only verdict, not a feature build)",
+  "status": "COMPLETE",
+  "verdict": "P55 — FOUNDATION-READY (PARTIAL)",
+  "code_change_runtime": 0,
+  "stop": true,
+  "next_phase": "NONE auto-started (STATE-15 NOT started)",
+  "final_question_35": {
+    "answer": "PARTIAL",
+    "justification": "Governed spine is real, single-instance and largely RUNTIME-PROVEN, so the authority boundary cognition must respect already exists and needs no second instance. Target cognitive substrate is now defined and non-contradictory (interfaces reuse existing authorities; dependency order + duplicate-authority bans explicit; six ADRs). Not a full YES because the cognitive front-end is contracts-and-boundaries or absent (Context assembler, memory engines, RAG, Agent runtime, verification loop, MCP adapter) and PostgreSQL durability is BLOCKED."
+  },
+
+  "baseline": {
+    "tsc_b": "EXIT 0",
+    "tests": { "total": 1449, "suites": 592, "pass": 1396, "fail": 1, "skipped": 52 },
+    "fail_detail": "tests/integration/boot.test.mjs NO-LLM-FIRST — environmental: Ollama had qwen3:1.7b resident; not a code regression",
+    "database_url": "NOT SET",
+    "pg_driver": "installed",
+    "postgres_probe": "BLOCKED / DATABASE_NOT_CONFIGURED (reproducible)",
+    "qoder_mcp": "2 active servers (browser-use=16 tools, genui=2 tools) + mcpServers config schema",
+    "root_git": "not a git repository (two-tree invariant)"
+  },
+
+  "capability_status": {
+    "VISION_STATUS": "IMPLEMENTED (documented & reconciled)",
+    "ARCHITECTURE_STATUS": "FOUNDATION-READY",
+    "CONTEXT_STATUS": "PARTIALLY-IMPLEMENTED",
+    "MEMORY_STATUS": "PARTIALLY-IMPLEMENTED (episodic RUNTIME-PROVEN in-memory; engines MISSING)",
+    "KNOWLEDGE_STATUS": "CONTRACT-PROVEN",
+    "GRAPHQL_STATUS": "NOT-YET-JUSTIFIED / DEFERRED",
+    "RAG_STATUS": "CONTRACT-ONLY (pipeline MISSING)",
+    "LLM_STATUS": "IMPLEMENTED / RUNTIME-PROVEN (local) ; remote CONTRACT-ONLY NOT-PROVEN",
+    "AGENT_STATUS": "MISSING (boundary FOUNDATION-READY)",
+    "ORCHESTRATION_STATUS": "IMPLEMENTED / RUNTIME-PROVEN (coordinator, in-memory)",
+    "TOOL_STATUS": "IMPLEMENTED / RUNTIME-PROVEN",
+    "MCP_STATUS": "MISSING (runtime) ; boundary CONTRACT-ONLY ; client transport support UNKNOWN",
+    "AUTHORIZATION_STATUS": "IMPLEMENTED / RUNTIME-PROVEN",
+    "EXECUTION_STATUS": "IMPLEMENTED / RUNTIME-PROVEN (in-memory)",
+    "VERIFICATION_STATUS": "PARTIALLY-IMPLEMENTED",
+    "PROOF_STATUS": "IMPLEMENTED / RUNTIME-PROVEN",
+    "OBSERVABILITY_STATUS": "IMPLEMENTED (spine) ; cognitive-specific events PARTIAL",
+    "SECURITY_STATUS": "IMPLEMENTED / RUNTIME-PROVEN",
+    "PERSISTENCE_STATUS": "IMPLEMENTED ; RUNTIME DURABILITY = BLOCKED",
+    "NEON_MCP_STATUS": "INVESTIGATED (public evidence) ; connection NOT attempted"
+  },
+
+  "current_authorities_reused": {
+    "identity_principal": "services/api/src/identity.ts, principal.ts",
+    "security": "packages/security/src/index.ts (tenant/trace mandatory, endpoint allowlist localhost:11434, log redaction, audit hash)",
+    "classifier": "packages/governor/src/classifier.ts (L0-L4, UNKNOWN_CAPABILITY_DENY)",
+    "admission": "packages/governor/src/admission.ts (decideAdmission: ADMIT/DEFER/DENY/FAIL_CLOSED)",
+    "governor": "packages/governor/src/governor.ts (single AI door, delegates admission)",
+    "gateway_frontier": "packages/governor/src/gateway.ts + providers/ollama.ts (sole fetch; guards 14a/14n)",
+    "tool_plane": "packages/tools/src/{types,operator,executor,registry,builtin}.ts (ToolDefinition + ToolPlaneOperator + ToolExecutor)",
+    "data_plane": "packages/data/src/{port,store,runs,events,approvals}.ts + postgres/* (DataStorePort single port, PgDataStore, PostgresPool sole pg seam, withTenant RLS, durable idempotency)",
+    "execution_proof": "services/api/src/execution-spine.ts deriveExecutionProof + contracts ExecutionProof",
+    "orchestration": "services/api/src/orchestration.ts + migrations/0006 orchestration.observation (F10)",
+    "ir_root": "contracts/intelligence.ts KelyosIr + validator.ts validateIr",
+    "context_builder": "contracts/context.ts buildContextSnapshot + knowledge.ts",
+    "server": "services/api/src/server.ts (single createServer, authorities injected once)"
+  },
+
+  "cognitive_substrate_target": {
+    "principle": "substrate proposes/recalls; spine decides/authorizes/executes/proves. LLM/Agent/Memory/MCP/Tool are never authorities.",
+    "layers": ["CONTEXT", "MEMORY", "KNOWLEDGE/RAG", "REASONING(LLM via gateway)", "PLANNING/AGENTS", "MCP/TOOLS/APPS", "GOVERNED EXECUTION", "VERIFICATION+PROOF", "MEMORY/CONTEXT UPDATE (referenced)"],
+    "deterministic_vs_probabilistic": "validator/classifier/admission/approval/risk/proof/hash = authoritative; AiResult.output/planner/retrieval-rank/embeddings/summaries = non-authoritative proposals"
+  },
+
+  "adr": [
+    "ADR-COG-001 cognitive boundary (substrate subordinate)",
+    "ADR-COG-002 memory architecture (three horizons, one store, proofs referenced not copied)",
+    "ADR-COG-003 GraphQL deferred, read-model/aggregation only, gated on >=2 consumers",
+    "ADR-COG-004 RAG contract-first, no pipeline until proven consumer + durable store",
+    "ADR-COG-005 agent/orchestration/MCP boundary (AgentProfile narrowing-only; MCP = transport adapter as governed ToolDefinition)",
+    "ADR-COG-006 PostgreSQL/Neon roles (MCP for dev inspection, DATABASE_URL for runtime; never mock as proof)"
+  ],
+
+  "gap_dependency_sequence": {
+    "P-A": "PostgreSQL runtime durability — env-only: authorized DATABASE_URL -> probe -> test:database (prerequisite for durable memory/RAG, not for contract work)",
+    "S1": "Context runtime assembler (business authorities -> KnowledgeRecord[] -> ContextSnapshot); deterministic, no LLM",
+    "S2": "Episodic-memory read layer (typed references to run_events + ExecutionProof; no new store, no proof copy)",
+    "S3": "Minimal capability-scoped Agent/AgentProfile CONTRACT (narrowing-only; F54's named prerequisite); consumed by S4",
+    "S4": "Governed capability-scoped actor runtime (proposes AIRequest/ToolCall only; reuses governor/toolplane/approval/proof unchanged)",
+    "S5": "Runtime verification component (consume proof + invariants/tests -> accept/repair/escalate events)",
+    "S6": "Autonomy loop + explicit stop conditions (never bypass authorization)",
+    "S7": "Knowledge/RAG engine behind Knowledge contracts (needs S1 + durable P-A + governed embedding path)",
+    "S8": "Long-term/semantic memory engines over MemoryRecord (needs S7 + P-A)",
+    "S9": "MCP adapter + specific tools (Git/Figma/...) as governed ToolDefinitions (needs S4; MCP never an authority)",
+    "GraphQL": "DEFERRED to >=2 read-model consumers (S1->S7); off critical path"
+  },
+
+  "neon_mcp_investigation": {
+    "qoder_supports_mcp": "PROVEN (browser-use, genui active)",
+    "qoder_native_remote_http_transport": "UNVERIFIED from inspectable evidence; user-UI determination; config not invented",
+    "neon_endpoint": "https://mcp.neon.tech/mcp (hosted Streamable-HTTP; local stdio package deprecated)",
+    "stdio_bridge_path": "npx -y mcp-remote@latest https://mcp.neon.tech/mcp",
+    "auth": "OAuth or API key (Authorization header)",
+    "scoping": "?readonly=true, ?projectId=, ?category= (repeatable)",
+    "tool_categories": ["projects","branches","endpoints","snapshots","schema","querying(inspect_database diagnostics)","neon_auth","data_api","observability","docs","functions","storage"],
+    "neon_guidance": "dev/test only, never production, authorize every LLM action; /sse deprecated (410 after 2026-10-01)",
+    "connection_performed": false,
+    "credentials_handled": false,
+    "destructive_ops": false,
+    "note": "Neon MCP != KelyOS runtime DATABASE_URL (ADR-COG-006)"
+  },
+
+  "postgres_results": {
+    "runtime": "BLOCKED (DATABASE_URL absent; fail-closed preserved)",
+    "layer": "IMPLEMENTED (port + PgDataStore + PostgresPool + withTenant RLS + idempotency + migrations 0001-0006)",
+    "durability": "NOT_PROVEN (no live DB; no mock/pg-mem substituted as proof)",
+    "unblock_path": "authorized reachable dev DB via DATABASE_URL -> probe -> test:database -> CONNECT/MIGRATION-STATUS/READ/WRITE/TRANSACTION/RELOAD/READ-AGAIN -> prove isolation/authn/RLS/restart-read/TLS -> promote only on proof"
+  },
+
+  "files_changed": {
+    "documentation": [
+      "docs/architecture/KELYOS-COGNITIVE-ARCHITECTURE.md",
+      "docs/architecture/ADR-COGNITIVE.md",
+      "docs/architecture/FOUNDATION-55-REPORT.md",
+      "docs/architecture/kelyos_vnext_foundation_55.json"
+    ],
+    "scratch": ["_f55_baseline_tests.txt"],
+    "runtime_untouched": ["packages/*", "services/*", "database/*", "public/*", "business tests"]
+  },
+  "tests_added": 0,
+  "non_regression": { "state_13": "NONE", "state_14": "NONE", "runtime_diff": 0, "note": "baseline preserved by construction (docs-only)" },
+  "remaining_blockers": [
+    "PostgreSQL runtime durability (environmental: authorized DATABASE_URL needed)",
+    "Neon live connection (deferred: human-provisioned Qoder MCP config + secret mechanism)",
+    "Cognitive front-end build (PLANNED, gated by S1..S9 — not fabricated)",
+    "boot.test.mjs environmental noise (idle Ollama required for a true NO-LLM-FIRST boot check)"
+  ],
+  "next_decision": "Adopt the S1..S9 order after validation. First justified zero-new-authority moves: P-A + S1 + S2 + S3. No GraphQL/RAG/autonomy/MCP until prerequisites are proven. STOP after this report."
+}

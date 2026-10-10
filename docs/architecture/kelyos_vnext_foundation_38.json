@@ -1,0 +1,164 @@
+{
+  "phase": "FOUNDATION-38",
+  "title": "KelyOS Main Experience / Home Surface",
+  "status": "COMPLETE",
+  "verdict": "A-COMPLETE / HOME RUNTIME-PROVEN / VISUAL VALIDATED",
+  "protocol": "AUDIT -> COMPREHENSION -> SPECIFICATION -> DESIGN IR -> MINIMAL IMPLEMENTATION -> TESTS -> VISUAL VALIDATION -> REPORT -> STOP",
+  "mission": "Replace the config-dashboard feel of F36/F37 with an immersive, full-screen KelyOS HOME centred on orb + clock + voice presence, while keeping real backend states honest and the historical design system, with no new authority, no fake runtime, no secret, no OS2 dependency.",
+  "home_runtime_proven": true,
+  "historical_design_system": {
+    "classification": "PROVEN",
+    "source_readonly": "legacy kelyos.css (.kelyos-orb 909-1006) + index.html + reference mockups",
+    "f37_tokens_kept": true,
+    "added": "hero-orb sizing/glow tokens only; no new identity colour",
+    "webgl_hero_recreated_in_css": true
+  },
+  "visual_validation": {
+    "method": "real server (PORT 4113, memory backend, zeroModelAtBoot) opened, rendered, screenshotted and inspected",
+    "screenshot_png": "CAPTURED_AND_INSPECTED",
+    "visual_capture": "PROVEN",
+    "composition_verified": "dominant centre-locked orb (46% viewport height) + large mono clock + near-invisible 3-slot chrome + circular MICRO + full-screen glass overlays",
+    "clock_real": true,
+    "console_errors": 0,
+    "responsive_420px_no_hscroll": true,
+    "reduced_motion_verified": true,
+    "defects_found_and_fixed": [
+      "orbital rings not concentric with orb (static 0x0 hero-rings) -> fixed, 0px delta",
+      "big clock ~52px below orb centre -> fixed, 0.5px delta",
+      "settings glyph was a sun -> replaced with a gear/cog",
+      "orb read as flat pastel balloon -> counter-rotating filament + bright rim + higher saturation + lifted ambient",
+      "motion toggle leaked into hero column -> relocated bottom-right",
+      "added datetime attribute to top-centre time"
+    ],
+    "residual_polish_limitation": "plasma fidelity still soft-pastel rather than a hot high-contrast fireball (MEASURED, acceptable)"
+  },
+  "audio_reactivity": "CONTRACT-ONLY",
+  "voice": "CONTRACT-ONLY",
+  "settings": "IMPLEMENTED (full-screen read-only glass surface; no new backend authority)",
+  "menu": "IMPLEMENTED (full-screen glass navigation surface; unimplemented surfaces shown as inert honest tiles)",
+  "visual_state_model": {
+    "states": ["HOME_IDLE", "HOME_TIME", "HOME_LISTENING", "HOME_THINKING", "HOME_SPEAKING", "HOME_MESSAGE"],
+    "derivation": "BACKEND STATE -> VISUAL STATE -> RENDERING",
+    "thinking_requires_real_active_run": true,
+    "listening_speaking_never_auto": true
+  },
+  "honesty": {
+    "ai_ready_only_from_real_ollama": true,
+    "persistence_memory_not_proven": true,
+    "voice_vision_development_contract_only": true,
+    "crm_erp_production_not_implemented": true,
+    "no_active_run_idle": true,
+    "mic_never_fakes_listening": true,
+    "waveform_hidden_without_real_audio": true
+  },
+  "architecture": {
+    "new_backend_authority": false,
+    "consumes": "/api/hud (unchanged read model)",
+    "single_loop_consumer_guard_preserved": true,
+    "frontend_framework_added": "none (vanilla HTML/CSS/ES modules)",
+    "heavy_3d_runtime_added": false,
+    "routing": {
+      "home": ["/", "/home"],
+      "control_surface_secondary": ["/hud", "/hud/", "/control"]
+    }
+  },
+  "os2_secrets_used": false,
+  "os2_modified": false,
+  "os2_readonly_guarantee": {
+    "env_sha256_before": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+    "env_sha256_after": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+    "unchanged": true,
+    "git_status": "NOT_APPLICABLE"
+  },
+  "code_change": {
+    "created": [
+      "services/api/public/home.html",
+      "services/api/public/home.css",
+      "services/api/public/home.js"
+    ],
+    "modified": [
+      "services/api/public/design-system.css (hero tokens + border-strong/shadow)",
+      "services/api/public/state.js (HOME_VISUAL_STATES, homeVisualState, buildHomeViewModel)",
+      "services/api/src/server.ts (allowlist routes only)",
+      "tests/e2e/foundation-36-hud.test.mjs (F36-E07 root path -> /hud/, substance unchanged)",
+      "tests/e2e/foundation-37-hud.test.mjs (F37-E02 root path -> /hud/, substance unchanged)"
+    ],
+    "tests_added": [
+      "tests/unit/foundation-38-home.test.mjs",
+      "tests/e2e/foundation-38-home.test.mjs"
+    ],
+    "dependencies_added": 0
+  },
+  "security": {
+    "secret_scan_new_files": "CLEAN",
+    "forbidden_markers_scanned": [
+      "postgresql://",
+      "postgres://",
+      "DATABASE_URL",
+      "sslmode=",
+      "channel_binding",
+      "generic long-token pattern"
+    ],
+    "marker_note": "only generic connection-string keywords are listed; no instance-identifying fragment appears anywhere",
+    "benign_matches_explained": "server.ts DATABASE_URL = pre-existing F03 prose comments; test-file matches = the FORBIDDEN keyword lists themselves",
+    "public_assets_contain_no_secret": true
+  },
+  "accessibility": {
+    "keyboard": true,
+    "focus_visible": true,
+    "dialog_focus_trap_and_esc": true,
+    "state_not_colour_only": true,
+    "reduced_motion_media_query": true,
+    "manual_motion_toggle": true,
+    "skip_link": true
+  },
+  "regression": {
+    "tsc_build_exit": 0,
+    "baseline_after_f37": { "tests": 1141, "suites": 511, "pass": 1096, "fail": 0, "skipped": 45 },
+    "after_f38": { "tests": 1157, "suites": 513, "pass": 1112, "fail": 0, "skipped": 45, "todo": 0 },
+    "new_tests": 16,
+    "new_failures": 0,
+    "tests_weakened": 0
+  },
+  "classification": {
+    "home_ui": "RUNTIME-PROVEN",
+    "historical_design_system": "PROVEN",
+    "home_honesty": "PROVEN",
+    "visual_render": "PROVEN",
+    "audio_reactivity": "CONTRACT-ONLY",
+    "voice": "CONTRACT-ONLY",
+    "vision": "CONTRACT-ONLY",
+    "development": "CONTRACT-ONLY",
+    "crm_erp": "NOT_IMPLEMENTED",
+    "production": "NOT_IMPLEMENTED",
+    "persistence_this_run": "NOT_PROVEN"
+  },
+  "success_criteria": {
+    "identifiable_as_home_not_config_dashboard": true,
+    "full_screen_immersive": true,
+    "retina_glassmorphism": true,
+    "historical_kelyos_identity": true,
+    "teal_indigo_present": true,
+    "dominant_orb": true,
+    "central_clock": true,
+    "discreet_peripheral_info": true,
+    "transcription_under_orb": true,
+    "mic_centre_bottom": true,
+    "no_dashboard_grid": true,
+    "no_permanent_panel": true,
+    "no_new_authority": true,
+    "no_fake_runtime": true,
+    "no_secret": true,
+    "no_os2_dependency": true,
+    "no_premature_crm_erp": true,
+    "f36_f37_not_regressed": true
+  },
+  "out_of_scope_respected": [
+    "CRM", "ERP", "production", "Figma", "Vision Runtime", "Voice Runtime",
+    "agents", "new model", "model download"
+  ],
+  "stop": {
+    "STOP": true,
+    "next_phase": "FOUNDATION-39 NOT STARTED"
+  }
+}

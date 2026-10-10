@@ -1,0 +1,128 @@
+{
+  "phase": "STATE-10",
+  "title": "ERP CORE / CRM-PROJECT INTEGRATION",
+  "role": "Lead Architect + Full-Stack Engineer + Verification Engineer",
+  "status": "COMPLETE",
+  "statusNote": "First transversal ERP flow LEAD->QUALIFIED->OPPORTUNITY->CLIENT->PROJECT built by INTEGRATING the already-proven CRM (STATE-07), PROJECT (F41) and DataStorePort authorities, NOT by rebuilding the CRM or abstracting a universal ERP. A CLIENT is the existing CRM record at stage CLIENT (stable id = content-addressed leadId); a PROJECT optionally associates to it via a fail-closed, tenant-bound, hash-bound (metadata.clientId) relation. Demonstrated over real HTTP and in a real browser from the single canonical STATE-09 cockpit.",
+  "verdict": "A",
+  "erpCoreStatus": "IMPLEMENTED / PROVEN",
+  "erpClaimBoundary": "ERP_CORE = IMPLEMENTED/PROVEN; explicitly NOT 'ERP = COMPLETE' (no invoicing/accounting/purchasing/stock/suppliers/payroll/HR/production)",
+  "erpCoreVersion": "0.1",
+  "guidingRule": "INTEGRER AVANT D'ABSTRAIRE",
+  "universalErpManagerCreated": "NOT created (forbidden)",
+  "allowedCapability": "CLIENT <-> PROJECT INTEGRATION (an integration, not a second independent business capability)",
+  "crmStatus": "RUNTIME-PROVEN (reused, not rebuilt)",
+  "clientStatus": "PROVEN as the CRM record at stage CLIENT (canonical id = leadId, deterministic contractRef); no new entity, no 40-field CRM",
+  "projectStatus": "RUNTIME-PROVEN (lifecycle unchanged; now carries an optional client association)",
+  "crmProjectIntegration": {
+    "relation": "explicit + typed (clientId) + hash-bound (metadata.clientId inside hashableProjectCore) + testable + verifiable",
+    "carriedAs": "service-layer clientId on ProjectCreateInput/ProjectRecord/ProjectView, embedded into the existing hash-bound PROJECT IR metadata channel (never a free-text client name)",
+    "validation": "fail-closed BEFORE governance via tenant-bound DataStorePort.findRun(tenantId, clientId): must be a crm-lead at stage CLIENT, else CLIENT_NOT_FOUND",
+    "clientToProjectQuery": "GET /api/crm/clients joins each client with its projects (by bound client id)",
+    "projectToClientQuery": "GET /api/projects/:id resolves and attaches its client when clientId is present and resolvable"
+  },
+  "endpointsAdded": {
+    "count": 2,
+    "new": ["GET /api/projects (tenant PROJECT list)", "GET /api/crm/clients (tenant CLIENTS joined with projects, crm:read)"],
+    "extended": ["GET /api/projects/:id (now resolves + attaches the associated client)"],
+    "alreadyExistedNowAcceptsClientId": ["POST /api/projects (routed through the existing spec passthrough)"]
+  },
+  "contractsAdded": 0,
+  "contractNote": "No new contract type/field; the association rides the existing, hash-bound ProjectMetadata channel",
+  "contentHashRegression": "NONE (a client-less project keeps byte-identical metadata)",
+  "eventTypesAdded": 0,
+  "authoritiesAdded": 0,
+  "authorityNote": "Integration logic confined to project-vertical.ts (the single sanctioned PROJECT consumer, guard 14af) + a read-only getClients projection in crm-vertical.ts; tool plane reached only via operator.execute; no second store/registry/gate/hash",
+  "guardsAdded": 0,
+  "guardsReused": ["14af (single PROJECT authority + one consumer; server.ts gained no PROJECT authority symbol)", "14ag (DOCUMENT slice stays PROJECT-free)"],
+  "datastoreChanges": 0,
+  "datastoreNote": "DataStorePort stays the only persistence abstraction (findRun/getRun/listRuns, all tenant-gated; RunRow.result is unknown). No ClientStore/CRMStore/ProjectStore/ERPStore",
+  "authorization": "Preserved. CRM/DOCUMENT routes keep the edge docGuard + crm/document scopes; PROJECT keeps declared-tenant; GET /api/crm/clients is crm:read (verified identity when the edge is ON). Frontend owns no authority.",
+  "tenantIsolation": {
+    "policy": "A mere client identifier can NEVER traverse a tenant boundary. The association is validated with the tenant-bound, non-throwing findRun; a client from another tenant is simply not found (CLIENT_NOT_FOUND).",
+    "tested": ["tenant A client A -> project A succeeds", "tenant B -> tenant A's client id refused with CLIENT_NOT_FOUND", "B's CLIENT list never shows A's client"]
+  },
+  "executionProof": {
+    "newProofTypes": 0,
+    "note": "The CLIENT->PROJECT link reuses the ExecutionProof the PROJECT materialization already produces; the CRM conversion proof is unchanged. No proof type invented."
+  },
+  "approval": "The CRM->Client conversion keeps its existing approval-gated workflow (crm.convert_to_client). The approval was NOT moved into PROJECT and no second approval mechanism was created.",
+  "interface": {
+    "noNewHtmlPage": true,
+    "singleCanonicalSurface": "GET / -> cockpit.html (STATE-09)",
+    "model": "ONE APP / ONE SHELL / MULTIPLE BUSINESS VIEWS (panels, no new HTML file)",
+    "addedViews": ["Clients view (clients-view)", "Associate-client control in the PROJECT drive (value = stable client id)", "Project detail 'Associated client' block", "This tenant's governed work (PROJECT list) with client association", "Dashboard ERP panel (live real counts)"],
+    "erpCapabilityRow": "UNCHANGED (NOT_IMPLEMENTED) and pinned by 3 tests; ERP core is a DATA read model, not a capability-state flip",
+    "publicDirFiles": ["cockpit.html", "cockpit.css", "cockpit.js", "cockpit-view-model.js", "design-system.css"],
+    "publicDirFileCount": 5,
+    "xssSafe": "All dynamic text via textContent; all links via setAttribute"
+  },
+  "dashboard": {
+    "realSources": ["GET /api/crm/clients", "GET /api/projects"],
+    "metrics": ["Clients", "Projects", "Projects linked to a client"],
+    "inventedNumbers": false,
+    "emptyReadModel": "renders 0"
+  },
+  "tests": {
+    "addedCount": 13,
+    "integration": { "file": "tests/integration/state10-erp-core.test.mjs", "count": 5, "covers": ["E2E1 full LEAD->CLIENT->associated PROJECT->artifact+proof traversal asserted from both sides", "E2E2 client-less project stays byte-clean", "E2E3 fail-closed unknown client id (400 CLIENT_NOT_FOUND)", "E2E4 fail-closed non-client CRM record", "E2E5 tenant isolation"] },
+    "unit": { "file": "tests/unit/state10-erp-view-model.test.mjs", "count": 6, "covers": ["pure ERP-core projections never invent a client/project/relation; stable-id option values; graceful degradation; real counts only"] },
+    "browser": { "file": "tests/e2e/state10-erp-core-browser.test.mjs", "count": 2, "engine": "Playwright on system Edge headless (channel msedge; real server on deterministic memory backend; NO page.route, NO mock)", "covers": ["ERP01 journey: sign in -> create+convert CLIENT -> Clients view -> associate via PROJECT drive -> approve -> client shown on project -> project shown on client -> dashboard real counts -> erp capability NOT flipped; errors==[]", "ERP02 in-browser fail-closed association (forged id -> 400 CLIENT_NOT_FOUND, honest error surfaced)"] }
+  },
+  "browserDemonstration": "ERP-core CRM->CLIENT->PROJECT journey proven in a real browser on the single canonical surface, plus the fail-closed path.",
+  "regression": {
+    "tscExit": 0,
+    "fullSuite": { "tests": 1372, "pass": 1320, "fail": 0, "skipped": 52, "concurrency": 1 },
+    "baseline": { "source": "STATE-09 end", "tests": 1359, "pass": 1307, "fail": 0, "skipped": 52 },
+    "netTests": 13,
+    "existingTestsWeakened": false,
+    "cockpitA11yFix": "BR15 (foundation-44-browser) initially collided with the new /Projects/i heading; resolved by renaming the added sub-heading to \"This tenant's governed work\" (no test weakened)",
+    "postgreSQLSuites": "remain skipped (52)"
+  },
+  "postgresql": "ENVIRONMENT-BLOCKED; memory runtime; durability not claimed.",
+  "netProgress": "The first transversal ERP flow (LEAD->QUALIFIED->OPPORTUNITY->CLIENT->PROJECT) is real, integrated on existing authorities, typed, tenant-safe, and demonstrated end to end.",
+  "limitations": [
+    "Memory-only durability (PostgreSQL blocked)",
+    "CLIENT is minimal (identity + contractRef); no invoicing/VAT/address/contacts",
+    "Association is one client per project (client-less or single-client)",
+    "The erp HUD capability row intentionally stays NOT_IMPLEMENTED",
+    "ERP domains beyond core are out of scope"
+  ],
+  "nextRecommendation": "STOP. Choose the next ERP domain only after observing what was actually built. A minimal candidate: bidirectional client->project creation from the Clients view, and persistence of the same projections onto PostgreSQL once the environment is unblocked.",
+  "stop": true,
+  "deferred": ["INVOICING", "ACCOUNTING", "PURCHASING", "STOCK", "SUPPLIERS", "PAYROLL", "HR", "PRODUCTION", "SECOND_BUSINESS_CAPABILITY", "VOICE", "AGENTS", "RAG", "FIGMA", "FRAMEWORK-MIGRATION", "POSTGRES-PROVISIONING"],
+  "guardrails": {
+    "didNotRebuildCrm": true,
+    "noUniversalErpManager": true,
+    "noNewEntityOrStore": true,
+    "noNewAuthority": true,
+    "noNewContract": true,
+    "noNewEventType": true,
+    "noNewGuard": true,
+    "noNewHtmlPage": true,
+    "noMockData": true,
+    "approvalPreserved": true,
+    "noNewProofType": true,
+    "backendSoleAuthority": true,
+    "erpNotClaimedComplete": true
+  },
+  "filesTouched": [
+    "services/api/src/project-vertical.ts (clientId on input/record/view; normalizeClientId + assertClientAssociable fail-closed; metadata.clientId binding; listProjects projection)",
+    "services/api/src/crm-vertical.ts (ClientSummary + read-only getClients projection)",
+    "services/api/src/server.ts (imports listProjects/getClients; GET /api/projects; GET /api/crm/clients; GET /api/projects/:id client resolution; CLIENT_NOT_FOUND -> 400)",
+    "services/api/public/cockpit.html (Clients view + associate-client control + project client block + tenant project list + dashboard ERP panel)",
+    "services/api/public/cockpit.css (STATE-10 view styles)",
+    "services/api/public/cockpit.js (loadClients/renderClients, loadClientOptions, renderProjectsList, renderProjectClient, loadErpCounts, submitProject clientId, showView dispatch, wiring)",
+    "services/api/public/cockpit-view-model.js (buildClientsViewModel, buildProjectsListViewModel, buildProjectClientViewModel, buildClientOptions, buildErpDashboardViewModel; CLIENT_NOT_FOUND hint)",
+    "tests/integration/state10-erp-core.test.mjs (new)",
+    "tests/unit/state10-erp-view-model.test.mjs (new)",
+    "tests/e2e/state10-erp-core-browser.test.mjs (new)",
+    "docs/architecture/STATE-10-REPORT.md (new)",
+    "docs/architecture/kelyos_vnext_state_10.json (new)"
+  ],
+  "finalQuestion": {
+    "asked": "Does KelyOS now possess a real first ERP core connecting its commercial relationship to its project execution?",
+    "answer": "YES",
+    "provenBy": "state10-erp-core integration 5/5 (full LEAD->CLIENT->PROJECT traversal + fail-closed association + tenant isolation) + state10-erp-view-model 6/6 + state10-erp-core-browser 2/2 (single canonical surface, real HTTP, real browser) + tsc -b exit 0 + full suite 1372/1320/0-fail/52-skipped at --test-concurrency=1."
+  }
+}

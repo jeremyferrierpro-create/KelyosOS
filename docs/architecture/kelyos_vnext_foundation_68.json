@@ -1,0 +1,163 @@
+{
+  "foundation": "FOUNDATION-68",
+  "title": "KelyOS vNext — Knowledge Lifecycle, Provenance & Versioning",
+  "workspace": "C:\\Users\\jerem\\Desktop\\OS2",
+  "date_basis": "2026-10-07",
+  "objective": "Make KelyOS know which source is current, which version is obsolete, which knowledge came from which source, and prevent default retrieval from using superseded/inactive/deleted knowledge — by EXTENDING, not rebuilding, the F62/F63/F67 document pipeline.",
+  "verdict": "A",
+  "verdict_label": "KNOWLEDGE VERSION LIFECYCLE / PROVENANCE / VERSIONING PROVEN (RUNTIME + DURABILITY)",
+  "complete": true,
+  "upstream": "FOUNDATION-67 = COMPLETE (VERDICT A, TXT/MD/PDF/DOCX DURABLE-PROVEN)",
+
+  "status_classification": {
+    "knowledge_version_lifecycle_machine": "CONTRACT-PROVEN -> RUNTIME-PROVEN -> DURABLE-PROVEN",
+    "version_number_supersedes": "DURABLE-PROVEN (live Neon column)",
+    "provenance_chain": "DURABLE-PROVEN (live Neon, valid)",
+    "retrieval_filtering_active_only": "RUNTIME-PROVEN + DURABLE-PROVEN (real RetrievalEngine + live lexical)",
+    "superseding": "DURABLE-PROVEN (chunk cascade STALE/ARCHIVED)",
+    "idempotency": "DURABLE-PROVEN (DUPLICATE across a real restart)",
+    "tenant_isolation": "DURABLE-PROVEN (RLS + tenant-gated lifecycle)",
+    "restart_proof": "DURABLE-PROVEN (fresh pool re-reads identical chain)",
+    "cognitive_context_evidence_exclusion": "RUNTIME-PROVEN (F56 seam returns only ACTIVE-version evidence)",
+    "semantic_vector_rerank_under_lifecycle": "GATED (nomic-embed-text availability; embedding column stays NULL, never fabricated)"
+  },
+
+  "reuse_first": {
+    "rebuilt_document_pipeline": false,
+    "reused_version_entity": "KnowledgeRecord (content-addressed record IS a version)",
+    "reused_source_entity": "KnowledgeSource / knowledge_sources (unchanged)",
+    "reused_retrieval_filter": "chunk.status='ACTIVE' (already in searchByVector + searchByTokenOverlap)",
+    "reused_ingestion_pipeline": "ingestKnowledgeDocument (the ONE pipeline; extended with optional versionNumber/supersedes)",
+    "reused_hash_authority": "hashContent (@kelyos/contracts, the ONE authority)",
+    "reused_object_storage_port": "ObjectStoragePort / NeonS3ObjectStorage (unchanged)",
+    "reused_embedding": "nomic-embed-text + pgvector (unchanged)",
+    "second_retrieval_engine": false,
+    "second_store": false,
+    "second_pipeline": false
+  },
+
+  "contracts": {
+    "file": "packages/contracts/src/knowledge.ts",
+    "validator_version": "f68.1",
+    "record_statuses": ["ACTIVE", "SUPERSEDED", "ARCHIVED", "INVALID", "DELETED"],
+    "version_lifecycle_statuses": ["ACTIVE", "SUPERSEDED", "INVALID", "DELETED"],
+    "archived_note": "ARCHIVED stays a RecordStatus (content withdrawal); it is deliberately NOT a node in the version machine (no unnecessary status).",
+    "version_transitions": {
+      "ACTIVE": ["SUPERSEDED", "INVALID", "DELETED"],
+      "SUPERSEDED": ["INVALID", "DELETED"],
+      "INVALID": ["DELETED"],
+      "DELETED": []
+    },
+    "self_transition": "idempotent no-op (never an error)",
+    "new_functions": ["canTransitionVersion", "validateVersionTransition", "validateKnowledgeProvenanceChain"],
+    "record_new_fields": ["versionNumber?: number", "supersedes?: string"],
+    "chunk_new_fields": ["version?: string", "versionNumber?: number"],
+    "provenance_chain_interface": "KnowledgeProvenanceChain { tenantId, sourceId, recordId, version, versionNumber, contentHash, lifecycleStatus, supersedes, objectRefId }"
+  },
+
+  "lifecycle_module": {
+    "file": "services/api/src/knowledge-lifecycle.ts",
+    "functions": ["ingestKnowledgeVersion", "transitionVersion", "listVersions", "getActiveVersion", "describeProvenance"],
+    "codes": ["INGESTED", "DUPLICATE", "EMBEDDING_BLOCKED", "TRANSITIONED", "TRANSITION_BLOCKED", "LIFECYCLE_UNSUPPORTED", "FAILED"],
+    "composition": "wraps ingestKnowledgeDocument; computes next ordinal = persisted max + 1; stamps supersedes = prior ACTIVE recordId; flips prior ACTIVE to SUPERSEDED after a genuinely new version is persisted",
+    "duplicate_behavior": "identical content returns DUPLICATE and never supersedes or renumbers",
+    "fail_closed": "illegal transition validated BEFORE any write; returns ok:false; BLOCKED never coerced to SUCCESS; store without lifecycle capability -> LIFECYCLE_UNSUPPORTED",
+    "clock_random_network": "none (deterministic logic; createdAt producer-supplied or store now())"
+  },
+
+  "chunk_cascade": {
+    "authority": "services/api/src/knowledge-store.ts :: chunkCascadeFor (single, shared by memory + pg)",
+    "map": { "ACTIVE": "no cascade", "SUPERSEDED": "STALE", "INVALID": "STALE", "DELETED": "ARCHIVED", "ARCHIVED": "ARCHIVED" },
+    "effect": "a non-ACTIVE version's chunks are excluded from default retrieval by the existing status='ACTIVE' filter"
+  },
+
+  "store_port": {
+    "interface": "KnowledgeStore",
+    "new_optional_methods": ["findVersionsBySource", "getActiveVersion", "maxVersionNumber", "setVersionStatus"],
+    "backward_compatible": true,
+    "implementers": ["createInMemoryKnowledgeStore", "PgKnowledgeStore"]
+  },
+
+  "database": {
+    "migration_file": "database/migrations/0009_knowledge_lifecycle.sql",
+    "applied_by": "connectDataPlane automatic checksummed chain",
+    "changes": [
+      "knowledge_documents.status CHECK widened to ACTIVE/SUPERSEDED/ARCHIVED/INVALID/DELETED",
+      "ADD COLUMN version_number INT (CHECK null-or->=1)",
+      "ADD COLUMN supersedes_record_id TEXT (nullable)",
+      "CREATE INDEX idx_kd_source_version (tenant_id, source_id, version_number)"
+    ],
+    "idempotent": true,
+    "transaction_safe": true,
+    "binary_in_postgres": false,
+    "one_active_per_source_enforcement": "write path (max+1 ordinal + flip prior ACTIVE); deliberately NOT a partial unique index to avoid failing on pre-existing shared-Neon rows",
+    "history_deleted_on_supersede": false
+  },
+
+  "runtime_path": "Object Storage -> Document Source -> Extraction -> Canonical Text -> Knowledge Chunk -> Embedding -> pgvector -> Retrieval -> Knowledge Evidence -> CognitiveContext (UNCHANGED; lifecycle composes over it)",
+
+  "proofs": {
+    "unit": { "file": "tests/unit/foundation-68-lifecycle.test.mjs", "pass": 16, "fail": 0, "covers": ["version machine", "validators", "provenance chain validator", "in-memory ordinal + supersede", "idempotency", "retrieval exclusion", "tenant isolation", "illegal transition fail-closed", "ARCHIVED rejected", "LIFECYCLE_UNSUPPORTED"] },
+    "integration": { "file": "tests/integration/foundation-68-lifecycle.test.mjs", "pass": 9, "fail": 0, "covers": ["v1/v2 creation", "supersede + supersedes link", "real RetrievalEngine ACTIVE-only", "idempotent DUPLICATE", "INVALID cascade excludes", "provenance chain", "cross-source ordinals independent", "CognitiveContext evidence excludes superseded"] },
+    "live_database": { "file": "tests/database/foundation-68-durable-lifecycle.test.mjs", "engine": "real Neon PostgreSQL + pgvector", "pass": 9, "fail": 0, "skipped": 0, "covers": ["source durable", "version durable", "supersede durable", "retrieval exclusion", "restart proof (fresh pool)", "post-restart retrieval exclusion", "idempotency across restart", "provenance survives restart", "tenant isolation"] }
+  },
+
+  "regression": {
+    "tsc_b": "exit 0",
+    "architecture_guards": { "pass": 37, "fail": 0 },
+    "full_unit": { "pass": 1125, "fail": 0, "note": "baseline 1109 + 16 F68" },
+    "integration_by_foundation": { "F62": "51/0", "F63": "29/0", "F64": "29/0", "F65": "36/0", "F66": "19/0", "F67": "20/0", "F68": "9/0" },
+    "database_glob_live": { "pass": 137, "fail": 0, "note": "baseline 128 + 9 F68; contract.test.mjs migration list re-scoped to include 0009" }
+  },
+
+  "guards": {
+    "guard_weakened": false,
+    "rescoped_allowlists": [
+      { "guard": "14u sanctioned context-plane consumers (architecture.test.mjs)", "added": "services/api/src/knowledge-lifecycle.ts" },
+      { "guard": "F18 context-plane consumer set (foundation-18.test.mjs)", "added": "services/api/src/knowledge-lifecycle.ts" },
+      { "guard": "database migration planning chain (contract.test.mjs)", "added": "0009_knowledge_lifecycle" }
+    ],
+    "justification": "the lifecycle wrapper is a legitimate knowledge-plane consumer reusing the existing contracts + ingestion; the migration chain legitimately grew by one additive file. No guard was loosened beyond the sanctioned new member.",
+    "document_plane_one_consumer": "still satisfied (F67 extractCanonicalText rename preserved)"
+  },
+
+  "secret_scan": {
+    "result": "CLEAN",
+    "real_leaks": 0,
+    "note": "repo-wide sweep over packages/services/database/tests/scripts/docs returned only synthetic sentinel fixtures and vendored node_modules/legacy OS2 docs; none in any F68 file",
+    "env_example": "placeholder only (postgresql://USER:PASSWORD@HOST/DATABASE)",
+    "historic_neon_credential_reintroduced": false
+  },
+
+  "authorities": { "new": 0, "note": "lifecycle is a data/provenance/retrieval capability; reuses single hash authority + single ingestion + single store port + existing retrieval filter; cannot execute/approve/bypass Governor/authorize AgentRun/change permissions" },
+  "execution_doors": { "new": 0, "note": "no HTTP route, tool, executor or runtime wiring added" },
+
+  "success_criteria": {
+    "SOURCE_IDENTITY": "PROVEN",
+    "VERSION_IDENTITY": "PROVEN",
+    "PROVENANCE": "PROVEN",
+    "LIFECYCLE": "PROVEN",
+    "VERSIONING": "PROVEN",
+    "RETRIEVAL_FILTERING": "PROVEN",
+    "IDEMPOTENCY": "PROVEN",
+    "TENANT_ISOLATION": "PROVEN",
+    "POSTGRES_DURABILITY": "PROVEN",
+    "RESTART_PROOF": "PROVEN",
+    "COGNITIVE_CONTEXT_PROVENANCE": "PROVEN",
+    "NO_NEW_AUTHORITY": "PROVEN",
+    "NO_NEW_EXECUTION_DOOR": "PROVEN"
+  },
+
+  "out_of_scope_not_touched": ["OCR", "Vision", "Figma", "GraphQL", "MCP runtime", "Voice", "multi-agent", "agent-to-agent", "autonomous execution", "self-learning", "fine-tuning", "new embedding model", "new vector database", "chatbot UI", "new execution authority", "new approval authority", "accounting", "legal interpretation", "workflow redesign"],
+
+  "remaining_blockers": "None for the scoped capability. Live semantic vector re-ranking remains GATED on nomic-embed-text availability; when absent the durable rows + lexical ACTIVE-only filter are still proven and the embedding column stays NULL (never fabricated). Pre-existing, honestly classified dependency — not a regression.",
+
+  "deliverables": {
+    "report": "docs/architecture/FOUNDATION-68-REPORT.md",
+    "json": "docs/architecture/kelyos_vnext_foundation_68.json"
+  },
+
+  "stop": true,
+  "next_foundation_started": false,
+  "note": "FOUNDATION-69 is NOT started. Wait for review before any further phase."
+}

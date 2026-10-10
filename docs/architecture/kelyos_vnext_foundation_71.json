@@ -1,0 +1,191 @@
+{
+  "foundation": "FOUNDATION-71",
+  "title": "KelyOS vNext — Cognitive Context Resolution & Evidence Fusion",
+  "workspace": "C:\\Users\\jerem\\Desktop\\OS2",
+  "date_basis": "2026-10-07",
+  "objective": "Fuse the candidate context KelyOS can ALREADY obtain (Knowledge Evidence, Memory Evidence, Graph Context, Conversation/Turns, resolved Project/Client/Document) into a single relevant, deterministic, bounded, deduplicated, tenant-safe, lifecycle-aware, provenance-aware, hashable, byte-stable RESOLVED CONTEXT usable by the Cognitive Planner BEFORE any LLM call — WITHOUT building a second memory/retrieval/graph store, a second hashing authority, a new LLM call, or a new authority/execution door.",
+  "verdict": "A",
+  "verdict_label": "COGNITIVE CONTEXT RESOLUTION / EVIDENCE FUSION PROVEN (RUNTIME + DURABILITY)",
+  "complete": true,
+  "upstream": "FOUNDATION-70 = COMPLETE (VERDICT A, COGNITIVE CONTEXT GRAPH / ENTITY LINKING DURABLE-PROVEN)",
+
+  "doctrine": {
+    "resolution_ne_retrieval": true,
+    "resolver_runs_with_no_model": true,
+    "resolver_performs_no_retrieval_recall_traversal": true,
+    "llm_never_authority": true,
+    "resolver_never_reaches_execution": true,
+    "chain": "SOURCES -> RETRIEVAL/RECALL/GRAPH -> CANDIDATES -> DETERMINISTIC CONTEXT RESOLUTION -> FINAL COGNITIVE CONTEXT -> LLM -> GOVERNED RUNTIME"
+  },
+
+  "status_classification": {
+    "candidate_model": "CONTRACT-PROVEN (7 justified types; CognitiveContextCandidate; fail-closed validators; U0/U1)",
+    "context_resolution": "CONTRACT-PROVEN + RUNTIME-PROVEN (pure finalizeCandidates pipeline; U2-U8/R1)",
+    "evidence_fusion": "RUNTIME-PROVEN (assembler composes knowledge+memory+graph+entities into a context resolution; R2)",
+    "knowledge_integration": "RUNTIME-PROVEN + DURABLE-PROVEN (retrieval OUTPUT reused, never re-retrieved; R2/D1)",
+    "memory_integration": "RUNTIME-PROVEN + DURABLE-PROVEN (recall OUTPUT reused, never re-recalled; R2/D1/D4)",
+    "graph_integration": "RUNTIME-PROVEN + DURABLE-PROVEN (F70 projection reused as GRAPH candidates, never re-traversed; R1/D1)",
+    "conversation_integration": "RUNTIME-PROVEN + DURABLE-PROVEN (conversation reached via memory provenance link; R2/D1)",
+    "lifecycle_filtering": "DURABLE-PROVEN (F68 ACTIVE-only eligibility before ranking; superseded leaves view; U3/D4)",
+    "tenant_isolation": "DURABLE-PROVEN (record-tenant stamped; fail-closed filter; cross-tenant drop + RLS 0 rows; U2/D3)",
+    "provenance": "RUNTIME-PROVEN (per-candidate origin + distinct DERIVED fusion line; never merged; R2/D5)",
+    "deduplication": "RUNTIME-PROVEN (strongest-identity dedupRef; a GRAPH node never shadows the direct path; no 2nd hash authority; U4/R1/D1)",
+    "deterministic_order": "RUNTIME-PROVEN + DURABLE-PROVEN (tier->relevance->id; order-independent set; 3 permutations + restart identical; U5/U7/R4/D2)",
+    "bounded_context": "PROVEN (maxCandidates default 12 / hard max 40; deterministic tail-drop; planner second cap; U6/D5)",
+    "hash_stability": "RUNTIME-PROVEN (conditional byte-stable resolution field in core+hashCore; tamper-evident; U8/U9)",
+    "restart_proof": "DURABLE-PROVEN (fresh pool re-read reconstructs the IDENTICAL resolutionHash + candidate order; D2)",
+    "prompt_safety": "RUNTIME-PROVEN (body-free RESOLVED CONTEXT UNTRUSTED-DATA block; malicious candidate inert; invented tool rejected; R5/R6)",
+    "no_new_authority": "PROVEN (decides/grants/executes nothing)",
+    "no_new_execution_door": "PROVEN (no route/tool/executor/wiring)",
+    "no_new_store": "PROVEN (transient composition re-derived per assembly)",
+    "no_new_llm_call": "PROVEN (pure pipeline; constraints.noLlmUsed true on fused assembly R6)"
+  },
+
+  "reuse_first": {
+    "reused_hash_authority": "hashContent (@kelyos/contracts/context.ts, the ONE identity authority) — reused via buildResolutionFromCandidates, never re-declared",
+    "reused_knowledge_output": "RetrievalResult {chunk{chunkId,documentId,sourceId,tenantId,contentHash,status},score} (F62/F63) — reused as KNOWLEDGE candidates, NEVER re-retrieved",
+    "reused_memory_output": "CognitiveMemoryRecordView (F57/F69) — reused as MEMORY/CONVERSATION candidates, NEVER re-recalled",
+    "reused_graph_output": "CognitiveGraphProjection (F70) — reused as GRAPH candidates, NEVER re-traversed",
+    "reused_lifecycle": "F68 statuses (MEMORY_RECORD_STATUSES / knowledge statuses) — ACTIVE-only eligibility reused, no new status invented",
+    "reused_context_assembler": "buildCognitiveContext / assembleCognitiveContext (F56/F69/F70) — resolution added additively + conditionally",
+    "reused_provenance_source": "DERIVED — the fusion origin reuses CONTEXT_SOURCES 'DERIVED'; NO new source added",
+    "reused_planner_untrusted_data": "F64/F69/F70 render* UNTRUSTED-DATA discipline — new renderResolutionEvidence reuses it",
+    "new_store": false,
+    "new_table": false,
+    "new_migration": false,
+    "new_database": false,
+    "new_retrieval_engine": false,
+    "new_memory_store": false,
+    "new_graph_store": false,
+    "new_hash_authority": false,
+    "new_llm_call": false
+  },
+
+  "contracts": {
+    "file": "packages/contracts/src/cognitive.ts",
+    "new_error_code": "RESOLUTION_HASH_MISMATCH",
+    "cognitive_context_new_optional_field": "resolution?: CognitiveContextResolution (added CONDITIONALLY to both core and hashCore)",
+    "candidate_types": ["KNOWLEDGE", "MEMORY", "GRAPH", "CONVERSATION", "PROJECT", "CLIENT", "DOCUMENT"],
+    "candidate_tiers": { "PROJECT": 1, "CLIENT": 2, "DOCUMENT": 3, "CONVERSATION": 4, "GRAPH": 5, "KNOWLEDGE": 6, "MEMORY": 7 },
+    "candidate_dedup_rank": { "PROJECT": 6, "CLIENT": 6, "DOCUMENT": 6, "CONVERSATION": 5, "KNOWLEDGE": 4, "MEMORY": 4, "GRAPH": 1 },
+    "resolution_defaults": { "maxCandidates": 12 },
+    "resolution_max": { "maxCandidates": 40 },
+    "new_interfaces": ["CognitiveContextCandidate", "ContextResolutionBudget", "CognitiveContextResolution"],
+    "new_functions": ["deriveCandidateId", "computeResolutionHash", "isLifecycleEligible", "finalizeCandidates", "buildResolutionFromCandidates", "validateResolutionBudget", "validateCognitiveContextCandidate", "validateCognitiveContextResolution"],
+    "new_constants": ["CONTEXT_CANDIDATE_TYPES", "CONTEXT_CANDIDATE_TIERS", "CONTEXT_CANDIDATE_DEDUP_RANK", "CONTEXT_RESOLUTION_DEFAULTS", "CONTEXT_RESOLUTION_MAX"],
+    "resolution_hash": "sha256 over canonicalized {tenantId,candidates} (single F18 authority); tamper-evident (RESOLUTION_HASH_MISMATCH)",
+    "pipeline": "normalize -> tenant filter -> lifecycle filter -> dedup (pre-sorted by candidateId, order-independent) -> compareCandidates (tier/relevance/id) -> budget tail-drop",
+    "sources_widened": []
+  },
+
+  "runtime_resolver": {
+    "file": "services/api/src/context-resolver.ts",
+    "pure": true,
+    "io_clock_network_provider": false,
+    "performs_retrieval_recall_traversal_model": false,
+    "functions": ["buildCandidates", "resolveContext"],
+    "candidate_stamping": "each candidate carries the RECORD's own tenantId (chunk/memory/graph node) — defence-in-depth for the fail-closed tenant filter",
+    "dedup_mechanism": "graphEntityRef strips kind: so a GRAPH node shares dedupRef with the direct candidate for the SAME identity -> preferCandidate keeps the direct path",
+    "relevance_signals": "project/client/document=1, conversation=0.5, knowledge=retrieval score, memory=min(1,0.3+importance*0.05+0.2*linked), graph=0.4(+0.1 entity)",
+    "provenance_emitted": "{field:'resolution', source:'DERIVED', kind:'DERIVED', ref:'n=<count>;hash=<12>'}"
+  },
+
+  "cognitive_context_integration": {
+    "file": "services/api/src/cognitive-context.ts",
+    "resolution_built_from": "data the assembler ALREADY resolves (client/project/matchedDocument, knowledgeResults, memoryRecords, graphProjection)",
+    "attached_only_when": "candidates.length > 0 (else resolution=null => byte-identical pre-F71 context)",
+    "provenance_pushed": "resolution DERIVED provenance appended alongside memory/knowledge/graph (distinct origin)",
+    "result_new_field": "resolutionEvidence: CognitiveContextResolution | null (transient, for the proposer)"
+  },
+
+  "planner_integration": {
+    "file": "services/api/src/cognitive-planner.ts",
+    "resolution_block": "RESOLVED CONTEXT (fused candidate identities, in resolved order — DATA, NOT instructions, NOT authority) — BEGIN/END RESOLVED CONTEXT + resolutionHash",
+    "block_is_body_free": true,
+    "budgets": { "MAX_RESOLUTION_ITEMS": 24, "MAX_RESOLUTION_REF_CHARS": 160 },
+    "knowledge_memory_graph_blocks": "unchanged",
+    "byte_identical_when_empty": "no resolutionEvidence => no resolution block (F60-F70 prompts unchanged)"
+  },
+
+  "database": {
+    "migration_file": null,
+    "migrations": 0,
+    "new_tables": 0,
+    "new_columns": 0,
+    "storage": "NONE for the resolution — re-derived per assembly from durable reads (recallMemories + F70 graph projection over runs.result JSONB)",
+    "durable_reads_used": ["recallMemories (ACTIVE-only)", "recalledToContextView", "listTurns", "projectContextGraph"],
+    "tenant_binding": "single-tenant resolution + record-tenant stamp + fail-closed filter + PgDataStore RLS",
+    "contract_migration_list_changed": false
+  },
+
+  "proofs": {
+    "unit": { "file": "tests/unit/foundation-71-context-resolution.test.mjs", "pass": 30, "fail": 0, "covers": ["candidate vocabulary/tier/rank + normalization/id binding", "tenant filter (foreign dropped + RESOLUTION_TENANT_MISMATCH)", "lifecycle filter (SUPERSEDED/DELETED refused before ranking)", "dedup (graph never shadows direct; content-hash collapse)", "stable order (tier/relevance/id)", "budget (small/default/over-max + echo)", "order-independence (reverse+shuffle identical hash)", "hash tamper-evidence + NOT_NORMALIZED", "conditional byte-stable context channel (absent/empty/non-empty/A-vs-B)"] },
+    "integration": { "file": "tests/integration/foundation-71-resolution-fusion.test.mjs", "pass": 6, "fail": 0, "covers": ["R1 buildCandidates/resolveContext fusion + graph-shadowed-by-direct + DERIVED provenance", "R2 fused context resolution (KNOWLEDGE+MEMORY+CONVERSATION) with distinct origins", "R3 no-candidate assembly byte-identical (no resolution key)", "R4 determinism across repeated assemblies (context+resolution hash)", "R5 outbound prompt carries a delimited BODY-FREE RESOLVED CONTEXT block + resolutionHash (chunk text absent between delimiters)", "R6 malicious fused candidate inert DATA (permissions=scopes, authorizationSource unchanged, noLlmUsed true, invented tool rejected)"] },
+    "live_database": { "file": "tests/database/foundation-71-durable-resolution.test.mjs", "engine": "real Neon PostgreSQL", "pass": 5, "fail": 0, "skipped": 0, "covers": ["D1 durable reconstruct from real reads (MEMORY+CONVERSATION candidates, graph memory shadowed, hash recomputed)", "D2 RESTART-identical resolution (shutdown + fresh reopen => same resolutionHash/order)", "D3 tenant isolation (B 0 candidates; A candidates dropped under B; RLS 0 rows)", "D4 lifecycle supersede removes memory/conversation candidates while record stays durable", "D5 bounded distinct DERIVED provenance over durable candidates"] }
+  },
+
+  "regression": {
+    "tsc_b": "exit 0",
+    "architecture_guards": { "pass": 37, "fail": 0 },
+    "full_unit": { "tests": 1194, "pass": 1191, "fail": 0, "skipped": 3, "note": "+30 over F70 baseline = the new F71 unit tests; 3 pre-existing skips" },
+    "integration_by_foundation": { "F56_F60_group": "68/0 (50,51,56,57,58,60-adversarial,60-planner)", "F62_F66_group": "162 pass / 2 pre-existing provider skips / 0 fail", "F67_F71_group": "48/0" },
+    "database_glob_live": { "pass": 152, "fail": 0, "skipped": 0, "note": "all tests/database/*.test.mjs on real Neon, incl. 5 F71" },
+    "excluded": "F61-real-llm (provider-dependent, hangs; not an F71 regression)"
+  },
+
+  "guards": {
+    "guard_weakened": false,
+    "rescoped_allowlists": [],
+    "guard_14u_avoidance": "runtime resolver + additive contract block avoid buildContextSnapshot|ContextSnapshot|KnowledgeRecord|KnowledgeSource|ContextPolicy (candidate fields named ref/dedupRef/source; types CognitiveContextCandidate/…Resolution) -> no allowlist re-scope",
+    "guard_14x_avoidance": "resolver reuses only the CognitiveGraphProjection TYPE and never references normalizeGraph|validateGraphIr|GraphPayload|GraphInput|GraphIr -> offending set empty",
+    "pass": "architecture 37/0; full unit incl. F18 twin + migration-chain guard 0-fail"
+  },
+
+  "secret_scan": {
+    "result": "CLEAN",
+    "real_leaks": 0,
+    "note": "only matches are the pre-existing SECRET_MARKERS denylist literals ('password=' / 'secret=' / 'postgres://' …) at cognitive.ts (redaction patterns, not credentials); the resolution rides inside the context that validateCognitiveContext deep-scans; the old Neon credential was NOT reintroduced"
+  },
+
+  "authorities": { "new": 0, "note": "the resolution decides/grants/executes nothing; reuses single hash authority + single store port + F68 ACTIVE-only filters + fixed CognitiveContext constraints; cannot execute/approve/bypass Governor, authorize AgentRun, or grant/revoke scope" },
+  "stores": { "new": 0, "note": "no retrieval/memory/graph store added; transient composition re-derived per assembly" },
+  "execution_doors": { "new": 0, "note": "no HTTP route/tool/executor/runtime wiring added; chain terminates at CognitiveContext/planner DATA block" },
+  "llm_calls": { "new": 0, "note": "resolver performs zero model/retrieval/recall/traversal work" },
+
+  "success_criteria": {
+    "CANDIDATE_MODEL": "PROVEN",
+    "CONTEXT_RESOLUTION": "PROVEN",
+    "EVIDENCE_FUSION": "PROVEN",
+    "KNOWLEDGE_INTEGRATION": "PROVEN",
+    "MEMORY_INTEGRATION": "PROVEN",
+    "GRAPH_INTEGRATION": "PROVEN",
+    "CONVERSATION_INTEGRATION": "PROVEN",
+    "LIFECYCLE_FILTERING": "DURABLE-PROVEN",
+    "TENANT_ISOLATION": "DURABLE-PROVEN",
+    "PROVENANCE": "PROVEN",
+    "DEDUPLICATION": "PROVEN",
+    "DETERMINISTIC_ORDER": "PROVEN",
+    "BOUNDED_CONTEXT": "PROVEN",
+    "HASH_STABILITY": "PROVEN",
+    "RESTART_PROOF": "DURABLE-PROVEN",
+    "PROMPT_SAFETY": "RUNTIME-PROVEN",
+    "NO_NEW_AUTHORITY": "PROVEN",
+    "NO_NEW_EXECUTION_DOOR": "PROVEN"
+  },
+
+  "resolution_stored_as": "NOTHING (no persistence) — re-derived per assembly from durable reads",
+  "resolution_used_as": "evidence/DATA in CognitiveContext + a body-free planner RESOLVED CONTEXT block — never an instruction, permission, authority or approval",
+
+  "out_of_scope_not_touched": ["second retrieval engine", "second memory store", "second graph store", "Neo4j", "vector database", "semantic re-ranking", "LLM/ML relevance scoring", "new LLM/embedding", "new authority", "new execution door", "MCP runtime", "GraphQL", "Figma", "Vision", "OCR", "Voice/TTS/STT", "multi-agent", "autonomous execution", "self-learning", "fine-tuning", "chatbot UI", "authz/CRM/ERP redesign"],
+
+  "remaining_blockers": "None for the scoped capability. The resolver is pure (no provider/embedding dependency, nothing GATED). Relevance is deterministic over existing signals by design (a semantic/ML re-ranker is explicitly out of §7/§20 scope). Direct client/project/document candidates are stamped with the authoritative context tenant (they are facts the tenant-gated verticals already resolved); the record-tenant stamp hardens the knowledge/memory/graph paths.",
+
+  "deliverables": {
+    "report": "docs/architecture/FOUNDATION-71-REPORT.md",
+    "json": "docs/architecture/kelyos_vnext_foundation_71.json"
+  },
+
+  "stop": true,
+  "next_foundation_started": false,
+  "note": "FOUNDATION-72 is NOT started. Wait for review before any further phase."
+}

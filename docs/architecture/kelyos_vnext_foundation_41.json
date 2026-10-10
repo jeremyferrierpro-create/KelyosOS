@@ -1,0 +1,134 @@
+{
+  "phase": "FOUNDATION-41",
+  "name": "KELYOS PROJECT VERTICAL SLICE — REQUIREMENT -> GOVERNED PROJECT -> SPECIFICATION -> DOCUMENT ARTIFACT",
+  "status": "COMPLETE",
+  "verdict": "A",
+  "code_change": {
+    "classification": "ADDITIVE",
+    "summary": "PROJECT irType/payload added to the ONE KelyosIr; one sanctioned runtime slice consumer; 4 HTTP routes; 32nd architecture guard.",
+    "created": [
+      "packages/contracts/src/project.ts",
+      "services/api/src/project-vertical.ts",
+      "tests/unit/foundation-41.test.mjs",
+      "tests/integration/foundation-41-http.test.mjs",
+      "tests/database/foundation-41.test.mjs"
+    ],
+    "modified": [
+      "packages/contracts/src/intelligence.ts",
+      "packages/contracts/src/index.ts",
+      "packages/contracts/src/artifact.ts",
+      "services/api/src/server.ts",
+      "tests/unit/architecture.test.mjs",
+      "tests/unit/foundation-17.test.mjs"
+    ]
+  },
+  "project_ir": {
+    "classification": "RUNTIME-PROVEN",
+    "authority": "PROJECT is an additive irType/payload of the single KelyosIr, validated THROUGH validateIr (never a parallel root).",
+    "contract": "packages/contracts/src/project.ts",
+    "statuses": ["PROPOSED", "VALIDATION_REQUIRED", "APPROVED", "DENIED", "EXECUTED"],
+    "validation": "validateProjectIr composes validateIr + payload invariants + contentHash recompute; buildProjectIr re-validates.",
+    "second_authority": "NONE (guard 14af asserts exactly one PROJECT authority source file)."
+  },
+  "governance": {
+    "classification": "RUNTIME-PROVEN",
+    "reused": ["RiskLevel", "classifyRisk", "ToolDefinition.requiresApproval", "ApprovalStore", "ToolExecutor gates", "Governor"],
+    "risk_level": "L3 (SENSITIVE tool project.materialize)",
+    "second_governor": "NONE (no ProjectGovernor created).",
+    "resource_governor": "NOT_EXERCISED by design — ZERO LLM slice performs no model admission."
+  },
+  "approval": {
+    "classification": "RUNTIME-PROVEN",
+    "authority": "ApprovalStore (ONE), request/resolve bound to the project runId.",
+    "tool": "project.materialize (approval-gated, requiresApproval=true, idempotencyPolicy=required)"
+  },
+  "human_validation": {
+    "classification": "RUNTIME-PROVEN",
+    "real_transition": "PENDING -> APPROVED/RESOLVED via ApprovalStore; state machine PROPOSED/VALIDATION_REQUIRED/APPROVED/DENIED/EXECUTED.",
+    "gate": "GET .../artifact returns 409 ARTIFACT_NOT_READY before a real validation transition (test H2); no approved artifact without transition.",
+    "actor_required": "validate route returns 403 ACTOR_MISSING when no actorId."
+  },
+  "specification": {
+    "classification": "RUNTIME-PROVEN",
+    "generation": "Deterministic draft derived from the PROJECT payload (no LLM, no mock).",
+    "traceability": ["projectId", "requirement", "generation", "validation", "version"],
+    "llm_enrichment": "DEFERRED / NOT-PROVEN (never simulated)."
+  },
+  "artifact": {
+    "classification": "RUNTIME-PROVEN",
+    "authority": "buildArtifact (F22) — the single Artifact contract.",
+    "artifactType": "DOCUMENT",
+    "sourceIrType": "PROJECT",
+    "fields": ["artifactId", "artifactType", "provenance", "sourceIrId/sourceIrType", "version", "payload.markdown", "status", "contentHash"],
+    "static_string": false,
+    "fail_closed": "buildSpecArtifact calls validateProjectIr first (tamper rejected — test ART2)."
+  },
+  "renderer": {
+    "classification": "CONTRACT-PROVEN / UNWIRED",
+    "note": "F23 renderArtifact stays descriptor-only and unwired (guard 14z); real Markdown/HTML is produced by a deterministic runtime serializer inside the slice.",
+    "decision": "Spec §9: respect the real contract over the description — the Renderer/Adapter contract plane remains single and unwired.",
+    "second_renderer": "NONE."
+  },
+  "serving": {
+    "classification": "RUNTIME-PROVEN",
+    "server": "The ONE existing vanilla-first server (services/api), memory backend.",
+    "routes": [
+      "POST /api/projects",
+      "POST /api/projects/:id/validate",
+      "GET /api/projects/:id",
+      "GET /api/projects/:id/artifact"
+    ],
+    "hardening": "artifact route sets content-type, x-content-type-options: nosniff, cache-control: no-store; JSON piped through sanitizeForLog.",
+    "ui_migration": "No React/Vite; Home (F38) untouched."
+  },
+  "execution_proof": {
+    "classification": "RUNTIME-PROVEN",
+    "authority": "Existing ExecutionProof reconstructed from RunRegistry + append-only EventStore.",
+    "non_null_proven": true,
+    "observed": "status=COMPLETED, finalized=true, toolId=project.materialize, eventTypes includes tool.completed (test H3).",
+    "denied_path": "no proof on failed/DENIED run (asserted).",
+    "fabrication": "NONE — proof reflects the actual governed execution."
+  },
+  "persistence": {
+    "memory": "RUNTIME-PROVEN via the ONE DataStorePort.",
+    "postgresql": "DURABLE-PROVEN = BLOCKED (DATABASE_NOT_CONFIGURED; DB suite skips honestly, never faked as PASS).",
+    "second_datastore": "NONE.",
+    "env": "OS2/.env not modified."
+  },
+  "security": {
+    "classification": "RUNTIME-PROVEN",
+    "cross_tenant": "rejected (404 PROJECT_NOT_FOUND).",
+    "unauthorized_validation": "rejected (403 ACTOR_MISSING / missing tenant).",
+    "xss": "HTML output escaped (no raw <script> persisted or served).",
+    "invalid_ir": "fail-closed at artifact boundary.",
+    "secrets": "no prompt/secret/connection-string persisted; deliverables scanned clean."
+  },
+  "tests": {
+    "classification": "GREEN",
+    "unit": 14,
+    "integration_http": 10,
+    "database_gated_skipped": 2,
+    "new_total": 26,
+    "coverage": ["PROJECT IR", "governance", "artifact", "human validation", "execution", "security", "HTTP"]
+  },
+  "regression": {
+    "classification": "CLEAN",
+    "tsc": "EXIT 0 (full monorepo incl. services/api + contracts).",
+    "full_suite": "1125 tests, 1097 pass, 0 fail, 28 skipped.",
+    "existing_tests": "none deleted/disabled/weakened/skipped to hide a problem.",
+    "precondition_fix": "foundation-17 validator.js import allowlist extended additively to project.ts (documented, invariant preserved)."
+  },
+  "guards": {
+    "classification": "32/32",
+    "added": "14af (32nd) — detects a potential SECOND PROJECT authority across the source tree, pins the PROJECT plane consumer to the single slice, asserts additive IR composition.",
+    "relaxed": "14y (artifact plane) narrowed to exactly one sanctioned consumer services/api/src/project-vertical.ts (mirrors 14u context-plane precedent).",
+    "unchanged": 31
+  },
+  "limitations": {
+    "not_proven": ["LLM-driven specification enrichment (deterministic draft only)"],
+    "blocked": ["PostgreSQL durable proof (DATABASE_NOT_CONFIGURED)"],
+    "deferred": ["browser UI slice", "CRM", "ERP", "Figma", "Voice runtime", "PC control", "autonomous agents", "self-evolution", "FOUNDATION-42"]
+  },
+  "next_phase": "NOT STARTED",
+  "stop": true
+}

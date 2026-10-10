@@ -1,0 +1,185 @@
+{
+  "foundation": "FOUNDATION-66",
+  "title": "KelyOS vNext — Real Neon Object Storage Adapter & Knowledge Ingestion",
+  "workspace": "C:\\Users\\jerem\\Desktop\\OS2",
+  "date_basis": "2026-10-07",
+  "objective": "Replace F65's missing real Object Storage transport with a genuine Neon S3-compatible adapter and prove the pipeline over real storage.",
+  "verdict": "A",
+  "verdict_label": "REAL OBJECT STORAGE RUNTIME PROVEN",
+  "complete": true,
+  "state_transition": {
+    "object_storage_from": "GATED-BLOCKED",
+    "object_storage_to": "DURABLE-PROVEN"
+  },
+  "neon_backend": {
+    "project_id": "lucky-sky-10503053",
+    "branch": "production",
+    "branch_id": "br-blue-night-b2zjrvsh",
+    "endpoint_present": true,
+    "endpoint_host": "REDACTED (*.storage.eu-central-1.aws.neon.tech)",
+    "region": "eu-central-1",
+    "addressing": "path-style (forcePathStyle=true; virtual-host fails Neon cert SAN)",
+    "head_bucket_supported": false,
+    "buckets_real_discovered": ["documents", "images", "uploads"],
+    "buckets_created_by_phase": 0,
+    "bucket_permissions_changed": false
+  },
+  "client": {
+    "name": "@aws-sdk/client-s3",
+    "version": "^3.1147.0",
+    "previously_installed": false,
+    "registry_reachable": true,
+    "hand_rolled_sigv4": false,
+    "bespoke_http_client": false,
+    "contract_depends_on_sdk": false
+  },
+  "neon_mcp": {
+    "available_in_environment": false,
+    "servers_present": ["browser-use", "genui"],
+    "neon_cli_on_path": false,
+    "used_as_runtime_transport": false,
+    "bucket_discovery_by": "runtime S3 ListBuckets (not MCP)"
+  },
+  "architecture": {
+    "port": "ObjectStoragePort (reused, unchanged)",
+    "transports": ["MemoryObjectStorage", "FilesystemObjectStorage", "NeonS3ObjectStorage"],
+    "adapter_file": "services/api/src/neon-object-storage.ts",
+    "sdk_isolation": "only the adapter imports @aws-sdk; knowledge plane and server depend on ObjectStoragePort only",
+    "server_imports": "factory createObjectStorageFromEnv only (never @aws-sdk)",
+    "fail_closed": "no env creds -> route 503 GATED-BLOCKED; never fabricated"
+  },
+  "tenant_isolation": {
+    "namespace_rule": "objectKey MUST start with `${tenantId}/`",
+    "tenant_source": "authenticated principal (never the body)",
+    "path_traversal_control": "reject leading '/' or a '..' segment -> 403 OBJECT_KEY_TRAVERSAL",
+    "proved_over_real_storage": true
+  },
+  "pipeline": {
+    "order": [
+      "Neon Object Storage (real)",
+      "ObjectStoragePort",
+      "ingestObjectAsKnowledge",
+      "document extraction (TXT/MD)",
+      "F62 chunking",
+      "F63 nomic-embed-text",
+      "PostgreSQL",
+      "pgvector",
+      "retrieval",
+      "CognitiveContext"
+    ],
+    "bytes_in_postgres": false,
+    "rebuilt_foundations": 0
+  },
+  "classification": {
+    "OBJECT_STORAGE_TRANSPORT": "DURABLE-PROVEN",
+    "OBJECT_STORAGE_RAW_PUT_GET_HEAD_DELETE": "RUNTIME-PROVEN",
+    "OBJECT_STORAGE_RESTART": "DURABLE-PROVEN",
+    "BUCKET_DISCOVERY": "RUNTIME-PROVEN",
+    "OBJECT_METADATA_knowledge_objects": "DURABLE-PROVEN",
+    "TENANT_NAMESPACE_AND_TRAVERSAL": "RUNTIME-PROVEN",
+    "DOCUMENT_EXTRACTION_TXT_MD": "RUNTIME-PROVEN",
+    "DOCUMENT_EXTRACTION_PDF_DOCX": "GATED-BLOCKED",
+    "KNOWLEDGE_INGESTION": "DURABLE-PROVEN",
+    "EMBEDDING": "DURABLE-PROVEN",
+    "POSTGRES": "DURABLE-PROVEN",
+    "PGVECTOR": "DURABLE-PROVEN",
+    "IDEMPOTENCY": "DURABLE-PROVEN",
+    "CONTENT_ADDRESSING": "DURABLE-PROVEN",
+    "RESTART_PROOF": "DURABLE-PROVEN",
+    "ORPHAN_DELETION_POLICY": "DOCUMENTED",
+    "COGNITIVE_CONTEXT": "RUNTIME-PROVEN",
+    "PROMPT_SAFETY_PROVENANCE": "RUNTIME-PROVEN",
+    "MCP_ISOLATION_GUARD": "RUNTIME-PROVEN",
+    "SECRET_SAFETY": "RUNTIME-PROVEN AFTER FIX (leak found in .env.example during re-audit, redacted; re-scan 0 leaks; DB password rotation outstanding)"
+  },
+  "schema_finding": {
+    "knowledge_objects_keying": "location-keyed: PK object_ref_id + UNIQUE (tenant_id, bucket, object_key); putObject ON CONFLICT (object_ref_id) DO NOTHING",
+    "implication": "one object metadata row per (tenant,bucket,key); content re-versioning at the same location is not modeled as a second row",
+    "migration_added": false,
+    "f63_store_modified": false
+  },
+  "limits": {
+    "MAX_OBJECT_BYTES": 5242880,
+    "MAX_EXTRACTED_CHARS": 200000,
+    "utf8_strict": true,
+    "images_vision_ocr": "NOT IN SCOPE"
+  },
+  "three_proofs": {
+    "OBJECT_STORAGE_PROOF": "DURABLE-PROVEN (live real PUT/GET/HEAD/DELETE + restart)",
+    "KNOWLEDGE_PROOF": "DURABLE-PROVEN (real nomic + pgvector + retrieval + idempotency)",
+    "LLM_PROOF": "PROVEN upstream (F61/F64 real Ollama+Qwen); F66 prompt-reach uses a capture stub, not claimed as a new LLM proof"
+  },
+  "tests": {
+    "tsc_b_errors": 0,
+    "unit": { "pass": 1106, "fail": 0, "skip": 3, "baseline_preserved": true },
+    "f66_integration": { "pass": 19, "fail": 0, "skip": 0 },
+    "f66_database_live": { "pass": 12, "fail": 0, "skip": 0 },
+    "full_database_glob_live": { "pass": 121, "fail": 0, "skip": 0, "note": "F65 baseline 109 + F66 12" },
+    "full_integration_glob": {
+      "mode": "per-suite ISOLATION (sequential, exclusive Ollama) is authoritative",
+      "isolated": {
+        "foundation_62": "51/51",
+        "foundation_63": "29/29",
+        "foundation_64": "29/29",
+        "foundation_65": "36/36",
+        "foundation_66": "19/19",
+        "boot": "1/2 (environmental: resident qwen3:1.7b breaks 'zero model loaded' precondition; not an F66 regression)"
+      },
+      "parallel_glob_observed": { "pass": 360, "fail": 60, "cause": "single-Ollama contention from spawning ~35 servers at once; harness artifact, not a code regression" },
+      "failures_are_regression": false
+    },
+    "architecture_guards_unit": { "pass": 37, "fail": 0 },
+    "secret_scan": "RE-AUDITED: original CLEAN claim DISPROVED — a live DATABASE_URL credential had been pasted into the committable .env.example (spec §6/§22 violation). FIXED (placeholder) and re-scanned: 0 leaks across 3477 files (values matched). Exposed DB password flagged for rotation.",
+    "migrations_added": 0
+  },
+  "files": {
+    "created": [
+      "services/api/src/neon-object-storage.ts",
+      "tests/integration/foundation-66-object-storage.test.mjs",
+      "tests/database/foundation-66-object-storage.test.mjs",
+      "docs/architecture/FOUNDATION-66-REPORT.md",
+      "docs/architecture/kelyos_vnext_foundation_66.json"
+    ],
+    "modified": [
+      "services/api/src/server.ts",
+      "services/api/package.json",
+      "package-lock.json",
+      ".env.example (re-audit fix: removed leaked live DATABASE_URL credential -> placeholder; added commented Object-Storage placeholders)"
+    ],
+    "reused_untouched": [
+      "services/api/src/object-storage-port.ts",
+      "services/api/src/document-extraction.ts",
+      "services/api/src/object-knowledge-ingestion.ts",
+      "services/api/src/knowledge-*.ts",
+      "packages/contracts/src/knowledge.ts",
+      "database/migrations/0001..0008"
+    ]
+  },
+  "security": {
+    "database_url": "PRESENT",
+    "database_host_redacted": true,
+    "credentials_in_report": false,
+    "credentials_in_tests": false,
+    "gitignore_protects_env": true,
+    "re_audit_finding": "leaked live DATABASE_URL in committable .env.example (spec §6/§22)",
+    "re_audit_fixed": true,
+    "re_scan_leaks": 0,
+    "re_scan_files": 3477,
+    "rotate_exposed_db_password": "REQUIRED (out-of-band; redaction does not undo prior commit)"
+  },
+  "new_authorities": 0,
+  "new_execution_doors": 0,
+  "out_of_scope_not_touched": [
+    "Vision/OCR",
+    "PDF/DOCX parsers",
+    "Figma",
+    "MCP-as-runtime",
+    "GraphQL",
+    "voice pipelines",
+    "multi-agent orchestration",
+    "new tools/authorities/execution doors",
+    "F61/F64 governance chain"
+  ],
+  "next_foundation_started": false,
+  "stop": true
+}

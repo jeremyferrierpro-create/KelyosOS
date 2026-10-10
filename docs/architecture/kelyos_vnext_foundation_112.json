@@ -1,0 +1,174 @@
+{
+  "foundation": "FOUNDATION-112",
+  "title": "Planner Timeout Configuration & Reliability Assessment",
+  "mode": "INSPECTION_AND_PROPOSITION",
+  "production_fix_applied": false,
+  "workspace": "C:\\Users\\jerem\\Desktop\\OS2",
+  "scope": "make the planner inference timeout configurable from the composition root WITHOUT weakening guards or changing the cognitive architecture",
+  "prior_validated": "FOUNDATION-111 (verdict PARTIAL; criterion C PARTIAL due to hard-coded 60s production timeout)",
+  "no_new_frontier": true,
+  "not_replaying_F76_F111": true,
+  "next_foundation_not_engaged": "FOUNDATION-113",
+
+  "initial_state": {
+    "ollama": "REACHABLE http://localhost:11434",
+    "model_installed": "qwen3:1.7b (1.27 GB); nomic-embed-text present",
+    "f111_criteria": { "A": "PASS", "B": "PASS", "C": "PARTIAL", "D": "PASS" },
+    "f111_verdict": "PARTIAL",
+    "f111_live_proof": "logs/p111_live_proof.json",
+    "f111_production_files_modified": 0,
+    "git": { "commits": 0, "tracked_files": 0, "untracked_entries": 48 }
+  },
+
+  "timeout_current_behavior": {
+    "location": "services/api/src/cognitive-planner.ts:801",
+    "literal": "timeoutMs: 60_000",
+    "hard_coded": true,
+    "consumed_by": "packages/governor/src/providers/ollama.ts infer() -> single AbortController around POST /api/chat (non-stream) via httpTransport",
+    "gateway_has_own_timer": false,
+    "what_60s_covers": "a single HTTP exchange; for a NON-resident (cold) model Ollama loads VRAM + generates within the SAME response, so the 60s covers load + generation",
+    "what_60s_does_not_cover": [
+      "a separate service-availability wait (planner calls infer directly, no prior status/discover/load)",
+      "OLLAMA_TIMEOUT_MS (OllamaConfig default 8000ms) which governs /api/tags, /api/ps, load/unload but NOT planner inference because req.timeoutMs takes precedence in infer()",
+      "governor admission DEFER/DENY (single GPU slot) which fails fast (e.g. F45-C ~31ms) and is NOT a timeout",
+      "profile.limits.maxDurationMs (agent plan budget, unrelated value coincidence)"
+    ],
+    "contract_bound_already_enforced": "validateAIRequest packages/contracts/src/index.ts:386 requires timeoutMs within 1000..300000",
+    "cancellation": "AbortController abort() on timeout -> OLLAMA_TIMEOUT (fail-closed); NO caller-driven AbortSignal is threaded to gateway.request/infer today"
+  },
+
+  "root_cause": {
+    "statement": "hard-coded 60s wall-clock envelope over the single /api/chat HTTP exchange that bundles VRAM load + generation of a cold model whose measured cold latency (~108-114s) exceeds 60s on this hardware",
+    "measured": [
+      "F111-C real suite: full traversal after 2 attempts, gateway_calls_delta=1, suite span ~114s (first cold attempt exceeded 60s, warm retry succeeded) [docs/_f111_c_real2.txt]",
+      "F45 real propose PASS ~108s [FOUNDATION-111-REPORT.md \u00a77]",
+      "first cold inference: OLLAMA_TIMEOUT at ~60s (fail-closed)"
+    ],
+    "hypothesis_not_directly_measured": "the dominant cold-latency portion is VRAM model load (1.27 GB) rather than token generation; the single HTTP call does not decompose load vs generation"
+  },
+
+  "proposed_configuration": {
+    "pattern": "mirror the existing KELYOS_PLANNER_MODEL precedent (composition-root reads env, passes an optional/additive field, planner stays pure)",
+    "injection_point": "new env KELYOS_PLANNER_TIMEOUT_MS read at the composition root where runCognitiveAgent params are built (services/api/src/server.ts ~1287-1301, same block as modelId)",
+    "additive_fields": [
+      "CognitivePlanParams.timeoutMs?: number (cognitive-planner.ts, next to modelId l.77)",
+      "ReasoningPlanParams.timeoutMs?: number (reasoning-input-planner.ts, next to modelId l.57), threaded into plannerParams exactly like modelId (l.158)"
+    ],
+    "core_change": "timeoutMs: params.timeoutMs ?? DEFAULT_PLANNER_TIMEOUT_MS at cognitive-planner.ts:801, with new export const DEFAULT_PLANNER_TIMEOUT_MS = 60_000 near DEFAULT_PLANNER_MODEL (l.99)",
+    "safe_parse": "const n = Number(env.KELYOS_PLANNER_TIMEOUT_MS ?? ''); timeoutMs: Number.isFinite(n) && n>=1000 && n<=300000 ? n : undefined  (mirrors resolveOllamaConfig; undefined -> planner default)",
+    "current_default": "60000 ms",
+    "current_default_origin": "engineering constant F60/F61, not derived from a param or env",
+    "proposed_default_timeout": "CODE default UNCHANGED at 60000 ms (no silent loosening); recommended ENV value for this hardware 120000 ms (2 min), justified by measured cold latency ~108-114s, safely below the 300000 contract ceiling",
+    "min_max": "1000..300000 ms (already enforced by validateAIRequest; no new validation authority; no unlimited timeout possible)",
+    "invalid_value_behavior": "env non-numeric/out-of-range -> helper falls back to undefined -> default 60000 (no crash, no absurd value); if an out-of-range value reached the gateway anyway -> validateAIRequest INVALID_REQUEST -> DENY -> LLM_UNAVAILABLE (fail-closed)",
+    "timeout_behavior": "UNCHANGED: abort -> OLLAMA_TIMEOUT -> gateway reason TIMEOUT -> planner LLM_TIMEOUT -> HTTP 503; proposal never validated/converted/accepted/executed after timeout",
+    "cancellation_propagation": "kept as-is; adding a caller AbortSignal would be a new abstraction, not necessary for the goal, therefore out of scope",
+    "regression_risk": "very low: optional/additive fields, default unchanged -> behavior identical unless operator sets env; governance paths untouched; existing real tests already accept LLM_TIMEOUT (f91/f102/f111)",
+    "proposed_files_to_modify": [
+      "services/api/src/cognitive-planner.ts",
+      "services/api/src/reasoning-input-planner.ts",
+      "services/api/src/server.ts",
+      ".env.example (documentation, non-production, optional)"
+    ],
+    "out_of_scope_flagged": "services/api/src/objective-proposal.ts:160 also hard-codes timeoutMs: 60_000 (F77 objective-proposal inference); separate consistency decision, not in the planner mandate"
+  },
+
+  "governance_guards_preserved": {
+    "bypass_validatePlanProposal": false,
+    "touches_acceptance_decisions": false,
+    "touches_execution_authorization": false,
+    "converts_proposal_to_plan": false,
+    "changes_actor_identity_or_tenant_isolation": false,
+    "turns_timeout_into_authorization_or_verified_result": false,
+    "masks_model_errors": false,
+    "replaces_real_inference_with_mock": false,
+    "reuses_single_gateway_and_single_AIRequest_and_validateAIRequest": true,
+    "summary": "the change affects only inference time reliability; a timeout remains fail-closed (LLM_TIMEOUT/503); it does not modify KelyOS governance"
+  },
+
+  "test_plan": {
+    "executed_in_this_phase": false,
+    "deterministic": [
+      "1 configurable timeoutMs transmitted to the planner AIRequest (param -> gateway -> provider via recording provider)",
+      "2 invalid value (non-numeric / <1000 / >300000) -> falls back to default at composition root; if injected directly -> INVALID_REQUEST/DENY",
+      "3 timeout respected: stub provider exceeds budget -> OLLAMA_TIMEOUT -> LLM_TIMEOUT (no fake success)",
+      "4 timeout error propagated correctly (status + proposal null)",
+      "5 no automatic validation of a proposal after timeout (proposal === null)",
+      "6 no unauthorized execution after timeout (F82/F83/F84 unreachable)",
+      "7 non-regression of existing deterministic suites (F103-F109 band + unit)"
+    ],
+    "real_ollama": [
+      "8 COLD: unload model, then a real planning inference; MEASURE latency; verify it EXCEEDS 60s (reproduce the phenomenon) and that KELYOS_PLANNER_TIMEOUT_MS=120000 yields a real LLM_PROPOSAL_ACCEPTED",
+      "9 WARM: resident model (keep_alive) -> real inference under limit -> LLM_PROPOSAL_ACCEPTED",
+      "10 full loop F76->F88 after the fix (reuse F111 continuous test) to move criterion C from PARTIAL to PASS reproducibly"
+    ],
+    "real_verdicts_to_distinguish": ["service_unreachable", "model_unavailable", "timeout", "generation_error", "invalid_proposal", "success"],
+    "hardware_limits_honest": "cold ~108-114s measured; depends on GPU (1.27GB VRAM), single slot, warm-up; if cold cannot be reliably produced (model already resident), declare the point NOT DEMONSTRATED rather than simulate it"
+  },
+
+  "real_model_observations_cited": {
+    "status": "NOT_REEXECUTED_IN_THIS_PHASE",
+    "cold_start_latency": "~108s (F45 propose PASS) / ~114s two-attempt span (F111-C); first cold inference > 60s -> OLLAMA_TIMEOUT (measured)",
+    "warm_start_latency": "resident model (keep_alive): generation under the 60s limit -> LLM_PROPOSAL_ACCEPTED observed on warm retry (measured)"
+  },
+
+  "git_diagnostic": {
+    "writes_performed": 0,
+    "toplevel": "C:/Users/jerem/Desktop/OS2",
+    "commit_count": 0,
+    "tracked_files": 0,
+    "untracked_entries": 48,
+    "categories": {
+      "source": ["packages/", "services/", "database/", "scripts/", "tsconfig*.json", "package.json", "package-lock.json"],
+      "tests": ["tests/"],
+      "reports_evidence": ["docs/", "logs/"],
+      "generated_transient": ["services/api/dist", "packages/*/dist", "logs/", "_f*_*.txt captures", "f29_baseline.txt", "_scratch_*.mjs probes", "OS2/ nested parallel copy (with its own .venv, node_modules)"],
+      "tooling": [".qoder/", "qoder-plugins/"]
+    },
+    "gitignore_current_coverage": [".env", "node_modules/"],
+    "not_ignored_risk": ["dist/", "logs/", ".venv*/", "OS2/ nested tree", "_scratch_*", "_f*_*.txt", "mcp_token.txt"],
+    "secret_exposure_risk": "a naive git add of a broad scope would include OS2/mcp_token.txt (a token, not covered by any ignore pattern) and OS2/.env (covered by the .env pattern at any level); flag for content check before any add (content not exposed here)",
+    "first_commit_strategy": [
+      "1. extend .gitignore FIRST (dist/, logs/, *.log, .venv*/, mcp_token.txt, and OS2/ if the nested copy must not be versioned)",
+      "2. define first-commit scope: source monorepo (packages/, services/, tests/, database/migrations/, scripts/, configs, docs/architecture/), excluding generated/transient",
+      "3. verify no secrets (git status --ignored, token-path check) BEFORE add",
+      "4. off-git archive backup as a rollback point while zero commits exist"
+    ],
+    "note": "restoring version control is a DISTINCT chantier requiring operator validation of the first-commit scope"
+  },
+
+  "interdictions_respected": {
+    "production_files_modified": 0,
+    "production_files_created": 0,
+    "test_files_modified": 0,
+    "dependencies_installed": 0,
+    "models_downloaded": 0,
+    "system_config_modified": 0,
+    "git_writes": 0,
+    "timeout_applied": 0,
+    "new_frontier_created": 0,
+    "inspection_non_mutative": true
+  },
+
+  "decisions_requiring_explicit_approval": [
+    "apply (or not) the \u00a75 proposal to the three production files (+ .env.example)",
+    "ENV default value for this hardware (recommended 120000 ms) - a production decision, not an improvised fix",
+    "align (or not) objective-proposal.ts:160 timeout outside the planner scope",
+    "distinct Git chantier: extend .gitignore + first-commit scope with secret control"
+  ],
+
+  "verdict": {
+    "status": "COMPLETE",
+    "definition": "COMPLETE here means inspection and proposition are done and deliverables verified; it does NOT mean the production fix is applied",
+    "critical_gaps": "fix NOT applied (awaiting approval); cold latency not decomposed (load vs generation) - hypothesis; real tests NOT re-executed this phase",
+    "explicit_approval_required": true,
+    "next_action": "validate the \u00a75 proposal (apply 3 files + .env.example, ENV 120000 ms) then execute the \u00a77 test plan (cold/warm + F76->F88); run the distinct Git chantier",
+    "next_foundation": "FOUNDATION-113 NOT ENGAGED",
+    "stop": true
+  },
+
+  "deliverables": {
+    "report_md": "docs/architecture/FOUNDATION-112-REPORT.md",
+    "json_manifest": "docs/architecture/kelyos_vnext_foundation_112.json"
+  }
+}

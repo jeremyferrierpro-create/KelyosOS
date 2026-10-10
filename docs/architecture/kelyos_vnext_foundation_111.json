@@ -1,0 +1,157 @@
+{
+  "foundation": "FOUNDATION-111",
+  "title": "Full-Loop Integration & Acceptance",
+  "mode": "INTEGRATION_ACCEPTANCE",
+  "not_new_frontier": true,
+  "workspace": "C:\\Users\\jerem\\Desktop\\OS2",
+  "audited_frontier": "accepted cognitive objective -> ... -> accepted continuation objective (COMPLETE LOOP)",
+  "prior_decision": "FOUNDATION-110 option E = pass to higher-level integration/acceptance phase",
+
+  "initial_state": {
+    "reports_f76_f110": "present",
+    "existing_full_loop_test_by_name": "NONE (foundation-68-lifecycle has no report)",
+    "ollama_endpoint": "http://localhost:11434",
+    "ollama_status": "REACHABLE (TcpTestSucceeded=True)",
+    "installed_models": ["qwen3:1.7b (1.27 GB)", "nomic-embed-text (0.26 GB)"],
+    "build": "tsc -b exit 0",
+    "git": {
+      "dot_git_present": true,
+      "commit_count": 0,
+      "tracked_files": 0,
+      "untracked_status_lines": 48,
+      "writes_performed": false
+    }
+  },
+
+  "reuse_before_create": {
+    "new_contracts": 0,
+    "new_authorities": 0,
+    "production_files_created": 0,
+    "production_files_modified": 0,
+    "test_files_created": 1,
+    "test_files_modified": 0,
+    "evidence_files_created": 1
+  },
+
+  "canonical_authorities_reused": {
+    "step1_objective_initial_accepted": "F77 proposeCognitiveObjective -> F76 acceptObjectiveProposal",
+    "step2_reasoning_reentry": "F89 reenterAcceptedObjectiveForReasoning -> F78 toReasoningRequest",
+    "step3_reasoning_input": "F90 materializeReentryReasoningInput -> F79 assembleReasoningInput",
+    "step4_5_planner": "F80 planFromReasoningInput -> proposeCognitivePlan",
+    "step6_plan_acceptance": "F81 acceptPlanFromReasoning / acceptPlanProposal (bound objectiveId)",
+    "step7_execution_candidate": "F82 materializeExecutionCandidate",
+    "step8_authorization_gate": "F83 authorizeExecutionCandidate (GATE)",
+    "step9_execution": "F84 executeAuthorizedExecution",
+    "step10_closure": "F85 closeVerifiedExecutionOutcome",
+    "step11_consumption_projection": "F86 consumeVerifiedExecutionOutcome",
+    "step12_continuation_proposal": "F87 proposeContinuationFromOutcome",
+    "step13_continuation_acceptance": "F88 acceptContinuationProposal",
+    "step14_final_state_traceability": "F88 accepted continuation objective + end-to-end provenance"
+  },
+
+  "key_insight_vs_f110": "prior full chains (F90/F99/F100/F102) bootstrapped from a SYNTHETIC accepted plan with objectiveId=null (circular). FOUNDATION-111 head is NON-CIRCULAR: initial accepted objective via F77->F76 gives a REAL objectiveId traceable through the whole loop.",
+
+  "continuous_full_loop_test": {
+    "file": "tests/integration/foundation-111-full-loop.test.mjs",
+    "deterministic_suites": ["F111-A full loop + provenance", "F111-B governance", "F111-D instrumentation"],
+    "deterministic_result": "3/3 PASS",
+    "real_suite": "F111-C (env-gated, real Ollama frontier, bounded retry)",
+    "real_result": "1 PASS (full real traversal observed on warm retry #2; criterion C PARTIAL)",
+    "mock_note": "deterministic planner uses a labeled MOCK recording provider returning READ-ONLY steps (clock.now, system.health). Mock NEVER satisfies criterion C."
+  },
+
+  "loop_flags_live_proof": {
+    "step2_reentered": true,
+    "step3_input_ready": true,
+    "step5_plan_proposal": true,
+    "step6_accepted_plan_objectiveId_bound": true,
+    "step7_candidate_materialized": true,
+    "step8_authorized": true,
+    "step9_executed": true,
+    "step10_verified_success": true,
+    "step11_consumed": true,
+    "step12_proposed_not_accepted": true,
+    "step13_continuation_accepted": true,
+    "continuation_is_new_objective": true
+  },
+
+  "provenance_end_to_end": {
+    "continuation_sourceRef_is_proposal": true,
+    "proposal_sourceOutcomeId_is_closure": true,
+    "authorization_carries_real_objectiveId": true,
+    "plan_binds_initial_objective": true
+  },
+
+  "counter_deltas": {
+    "agent_runs_delta": 5,
+    "gateway_calls_delta": 1,
+    "planner_inference_delta": 1,
+    "runs_after_stop_reproposal": 0,
+    "gateway_after_stop_reproposal": 0,
+    "interpretation": "gateway/planner delta = 1 (exactly one governed inference per loop); agent_runs delta > 0 is the single authorized execution's run rows; zero movement after STOP proves no implicit re-execution."
+  },
+
+  "real_model": {
+    "status": "REACHABLE_MODEL_INSTALLED",
+    "model": "qwen3:1.7b",
+    "loop_traversal_observed": "F81->F82->F83(L0 AUTHORIZED)->F84->F85(VERIFIED_SUCCESS)->F86->F87->F88(ACCEPTED continuation) via a REAL qwen3:1.7b proposal on warm retry #2; gateway_calls_delta=1; nothing mocked.",
+    "first_cold_inference": "exceeded the planner PRODUCTION timeoutMs=60000 -> LLM_UNAVAILABLE/OLLAMA_TIMEOUT (honest fail-closed, no fabricated proposal)",
+    "production_timeout_location": "services/api/src/cognitive-planner.ts:801",
+    "timeout_raised": false,
+    "timeout_raised_reason": "raising it is a production change, forbidden this phase; documented not applied",
+    "evidence_file": "docs/_f111_c_real2.txt",
+    "classification": "PARTIAL (real link proven functional once, not robust within the production 60s budget; depends on model warm-up + single GPU slot)"
+  },
+
+  "non_regression": {
+    "unit": "1726 tests / 1723 pass / 0 fail / 3 skip (unchanged vs F110 baseline)",
+    "deterministic_band_f103_f109": "16/16 pass / 0 fail",
+    "foundation_111_deterministic": "3/3 pass",
+    "foundation_111_real": "1 pass",
+    "new_architecture_failures": 0,
+    "inherited_ollama_failures_recharacterized": {
+      "foundation_45_ai": "3 pass / 1 fail (120s timeout) / 1 cancelled — real proposal PASS (~108s inference, aiGateway=CALLED, modelId=qwen3:1.7b); remaining failures are latency/single-GPU-slot, NOT ECONNREFUSED/AI_UNAVAILABLE",
+      "boot_test": "1 pass / 1 fail — cause CHANGED from ECONNREFUSED to VRAM-clean precondition (a model is resident in /api/ps from this session's real runs); environment-state, not architecture"
+    }
+  },
+
+  "git_traceability": {
+    "status": "BLOCKED",
+    "commit_count": 0,
+    "tracked_files": 0,
+    "untracked_status_lines": 48,
+    "writes_performed": false,
+    "recommendation": "run a distinct backup/version-control procedure to establish a reliable rollback point before continuing"
+  },
+
+  "residual_risks": [
+    "criterion C PARTIAL: real model traversal needs warm-up; cold first inference exceeds the 60s production timeout -> fail-closed. Raising timeout is a production decision to validate.",
+    "latency / single GPU slot: real suites slow, runner-timeout prone (F45-B/F45-C), VRAM state preconditions (boot).",
+    "Git BLOCKED: no commits/tracked files = loss risk, no rollback point.",
+    "multi-cycle loop: F111 proves ONE complete cycle (up to continuation acceptance); next-cycle re-injection (F88->F89) exists (F100) but is intentionally not replayed in the same test."
+  ],
+
+  "criteria": {
+    "A_full_loop": "PASS",
+    "B_governance": "PASS",
+    "C_real_model": "PARTIAL",
+    "D_instrumentation": "PASS"
+  },
+
+  "verdict": {
+    "status": "COMPLETE",
+    "overall": "PARTIAL",
+    "rationale": "COMPLETE requires all four criteria PASS AND no critical blockage; C=PARTIAL and Git=BLOCKED fail that bar.",
+    "primary_next_action": "make the planner timeout configurable via the composition root ( WITHOUT lowering guards ) to move C from PARTIAL to PASS reproducibly, THEN restore Git traceability; neither to be engaged without explicit authorization",
+    "next_foundation": "FOUNDATION-112 NOT ENGAGED",
+    "stop": true
+  },
+
+  "deliverables": {
+    "report_md": "docs/architecture/FOUNDATION-111-REPORT.md",
+    "json_manifest": "docs/architecture/kelyos_vnext_foundation_111.json",
+    "live_proof": "logs/p111_live_proof.json",
+    "test_file": "tests/integration/foundation-111-full-loop.test.mjs",
+    "captures": ["docs/_f111_base_tsc.txt", "docs/_f111_45ai_real.txt", "docs/_f111_det_run2.txt", "docs/_f111_c_real2.txt", "docs/_f111_unit_full.txt", "docs/_f111_boot_real.txt", "docs/_f111_int_band.txt", "docs/_f111_live.txt"]
+  }
+}

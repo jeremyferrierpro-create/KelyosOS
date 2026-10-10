@@ -1,0 +1,97 @@
+{
+  "mission": "KELYOS-VNEXT-FOUNDATION-06",
+  "titre": "TOOL PLANE + OPERATOR DÉTERMINISTE (NO LLM)",
+  "date": "2026-10-02",
+  "langue": "fr",
+  "nature": "IMPLÉMENTATION formalisant la porte d'entrée unique du plan outils, réutilisant l'autorité existante (F01→F05), sans système parallèle",
+  "echelle_affirmation": ["PROVEN", "MEASURED", "IMPLEMENTED", "BLOCKED", "UNKNOWN", "NOT_IN_SCOPE"],
+  "politique_honnetete": "Aucun stub/simulation présenté comme fonctionnalité réelle ; aucune fabrication de PASS ; aucun test existant affaibli. DATABASE_URL est un secret : jamais affiché, persisté, copié ni commité dans le vNext. OS2/OS2 traité comme LEGACY IMMUTABLE, non modifié.",
+  "workspace_reel": "c:\\Users\\jerem\\Desktop\\OS2",
+  "objectif": "Construire l'OPERATOR / TOOL PLANE déterministe (USER/API→NORMALIZER→INTENT ROUTER→APPLICATION ENGINE→TOOL REGISTRY→POLICY→APPROVAL GATE→TOOL EXECUTOR→RUN REGISTRY→EVENT STORE→EXECUTION PROOF), assez générique pour accueillir plus tard CRM/ERP/Production/Voice/Vision/RAG/Agents/UI sans les implémenter ici.",
+  "final_status": {
+    "implementation": "COMPLETE (périmètre déterministe)",
+    "build": "tsc -b = 0 erreur (PROVEN)",
+    "tests_sans_env": { "total": 179, "suites": 30, "pass": 166, "fail": 0, "skipped": 13 },
+    "tests_delta_vs_baseline": { "baseline": { "total": 144, "suites": 26, "pass": 131, "fail": 0, "skipped": 13 }, "nouveaux_pass": 35, "decomposition": { "unite_tool_plane_06": 20, "e2e_foundation_06": 12, "gardes_architecture": 3 } },
+    "tests_database_sans_env": { "total": 52, "suites": 10, "pass": 39, "fail": 0, "skipped": 13, "note": "DATABASE-REAL-01..13 auto-skip sans DATABASE_URL ; contractuels PASS" },
+    "probe_db": "BLOCKED — DATABASE_NOT_CONFIGURED (aucun DATABASE_URL dans l'environnement ; non simulé)",
+    "postgres_reel": "BLOCKED (honnête) — aucune donnée fabulée ; plan déterministe prouvé sur backend mémoire à parité contractuelle",
+    "no_llm": "PROVEN — gateway.calls === 0 ; witness externe Ollama /api/ps joint avec 0 modèle chargé (F06-12 PROVEN)",
+    "regression_f01_f05": "AUCUNE (131→166 PASS, 0 FAIL aux deux états, skipped 13 inchangés)"
+  },
+  "architecture": {
+    "chemin_obligatoire": "route fine → ToolPlaneOperator → ToolRegistry → ToolExecutor (seule voie d'exécution : tenant/policy/permission/approval/idempotency/timeout/run/events) → RunRegistry → EventStore → ExecutionProof",
+    "invariant": "OPERATOR != TOOL EXECUTOR ; ToolRegistry autorité unique des définitions ; EventStore/RunRegistry/ApprovalStore/DataStore chacun unique",
+    "operateur_ne_fait_pas": ["exécuter un handler", "écrire du SQL", "créer un Run/Event", "appeler un modèle/cloud", "contourner Registry/Policy/Approval", "créer un second EventStore/RunRegistry"]
+  },
+  "tool_definition": {
+    "fichier": "packages/tools/src/types.ts",
+    "champ_unique_autorite": "ToolRegistry",
+    "champs_existants": ["id", "version", "description", "inputSchema", "outputSchema", "riskLevel", "capabilities", "deterministic", "requiresApproval", "allowedTenants", "networkAccess", "filesystemAccess"],
+    "champs_ajoutes_additifs": ["requiredPermissions", "timeoutMs", "idempotencyPolicy", "riskClass"],
+    "aucune_duplication": true
+  },
+  "risk_engine": {
+    "fichier": "packages/tools/src/types.ts::classifyRisk",
+    "classes": ["L0", "L1", "L2", "L3", "L4"],
+    "semantique": { "L0": "lecture/navigation", "L1": "opération locale non destructive", "L2": "modification réversible", "L3": "opération sensible", "L4": "destructive/financière/externe critique" },
+    "determinisme": "dérivé des métadonnées ToolDefinition + override riskClass ; JAMAIS demandé à un LLM",
+    "combinaisons_testees": ["clock.now=L0", "WRITE=L1", "WRITE+fs=L2", "SENSITIVE/approval=L3", "EXTERNAL/network=L4", "capability financière=bill/invoice→L4", "override riskClass"]
+  },
+  "tool_discovery": {
+    "fichier": "packages/tools/src/registry.ts (listDescriptors/describe/schema) + operator.ts (discover/describe/schema)",
+    "capacites": ["tool.list", "tool.get", "tool.schema"],
+    "route_api": ["GET /api/tools", "GET /api/tools/:id", "GET /api/tools/:id/schema"],
+    "n_execue_jamais": true,
+    "informations_exclues": ["handler", "allowedTenants", "networkAccess", "filesystemAccess"],
+    "preuve": "F06-02 (aucun run créé) ; unité discovery (aucun run)"
+  },
+  "tool_validation": {
+    "etapes_fail_closed": ["toolId connu", "version compatible (isVersionCompatible)", "input présent", "input conforme au schéma", "tenant valide", "permission suffisante", "policy autorise (fs/net)", "approval nécessaire/valide", "idempotency key cohérente (idempotencyPolicy)", "timeout valide (>0)"],
+    "codes_structures_reutilises": "mapErrorCode (§13) enrichi : TOOL_VERSION_UNSUPPORTED→NOT_FOUND, PERMISSION_DENIED→FORBIDDEN, INVALID_TIMEOUT/IDEMPOTENCY_KEY_REQUIRED→INVALID_INPUT, TOOL_TIMEOUT→TOOL_FAILURE",
+    "second_systeme_erreurs": false
+  },
+  "approval": { "store": "ApprovalStore existant réutilisé", "parallele": false, "etats": ["PENDING", "APPROVED", "REJECTED", "EXPIRED"], "preuves": ["F06-06", "F06-07", "X4", "X5", "X6"] },
+  "operator": {
+    "fichier": "packages/tools/src/operator.ts",
+    "classe": "ToolPlaneOperator",
+    "entree_execution": "execute(ctx, toolId, input, opts) -> OperatorOutcome{...ToolOutcome, riskClass}",
+    "delegation": "executor.execute (seule voie d'exécution)",
+    "garde_statique": "14k (n'exécute ni handler ni SQL, délègue à ToolExecutor)"
+  },
+  "run_semantics": { "etat_ajoute": false, "etats_conserves": 7, "invariant": "STOP != CANCEL", "STOP": "commande/intention de contrôle (hors lifecycle)", "CANCEL": "transition d'autorité", "preuves": ["F06-11", "H7", "R3", "R4"] },
+  "event_model": { "source_unique": "EventStore", "types_ajoutes": [], "note": "vocabulaire §10 couvert par les types existants ; aucune multiplication de noms", "paralelle": false, "preuve": "F06-10 / F06-11" },
+  "execution_proof": { "fichier": "packages/contracts/src/index.ts + application-engine.ts::buildProof", "derive_de": "store.getRun + store.listEvents (persisté)", "fabriquee_jamais": true, "champs_elargis": ["toolId", "status", "result", "idempotencyKey", "createdAt", "startedAt", "finishedAt"], "absent": "null/UNKNOWN jamais inventé", "preuve": "F06-01 / F06-09" },
+  "idempotence": { "conservee": "reserveIdempotency (F05)", "nouveau": "idempotencyPolicy par outil ; 'required' sans clé → IDEMPOTENCY_KEY_REQUIRED", "preuves": ["F06-09", "F05-04", "F05-05", "F05-06", "F05-12", "unité idempotency-policy"] },
+  "timeout_recovery": { "enforce": "runWithTimeout dans ToolExecutor (race + timer unref)", "timeout_coherent": "tool.failed + run.failed + execution FAILED", "codes": ["TOOL_TIMEOUT", "INVALID_TIMEOUT"], "retry_auto_destructeur": false, "preuve": "unité timeout/invalid-timeout" },
+  "tool_set": { "fondation": ["clock.now", "system.health", "run.get", "run.list", "tool.list", "tool.get", "tool.schema", "math.evaluate", "system.echo", "system.identity"], "approval_gated": ["billing.void_draft"], "volume_artificiel": false },
+  "security": { "checks": ["tenant", "trace", "permissions", "policy", "risk", "approval", "input validation"], "fail_closed": true, "route_atteint_executor_directement": false, "secret_hardcode": false, "redaction_reutilisee": "sanitizeForLog (aucune seconde fonction)" },
+  "observability": { "champs": ["traceId", "runId", "toolId", "tenantId", "duration", "status", "errorCode"], "logs_redactes": true, "jamais_logges": ["DATABASE_URL", "password", "API keys", "tokens", "secrets"] },
+  "api": { "port": 4101, "nouveau_serveur": false, "routes_fines": true, "sql_dans_routes": false, "acces_provider_direct": false, "appel_llm": false, "ajouts": ["GET /api/tools/:id", "GET /api/tools/:id/schema", "route execute/runs via Operator"], "option": "permissionResolver" },
+  "architecture_scans": {
+    "gardes": {
+      "14j": "Operator = porte unique ; server/engine n'appellent pas executor.execute, appellent operator.execute",
+      "14k": "Operator n'exécute pas de handler / pas de SQL / délègue à ToolExecutor",
+      "14l": "RunRegistry/EventStore/ApprovalStore/ToolRegistry/ToolExecutor/Operator câblés exactement une fois",
+      "14c_14g": "operator.ts ajouté aux scans no-model/no-code-exec"
+    },
+    "echouent_si_bypass": true,
+    "statut": "PASS (12 tests d'architecture)"
+  },
+  "tests": {
+    "e2e": ["F06-01", "F06-02", "F06-03", "F06-04", "F06-05", "F06-06", "F06-07", "F06-08", "F06-09", "F06-10", "F06-11", "F06-12"],
+    "unite": "risk engine, discovery sans exécution, version/permission/idempotency-policy/timeout gates",
+    "affaibris": false
+  },
+  "postgres": { "statut": "BLOCKED", "raison": "DATABASE_NOT_CONFIGURED dans cet environnement", "simulation_fabulee": false, "migration_ajoutee": false, "migrations_touchées": [], "relever": "fournir DATABASE_URL autorisé puis relancer probe:db / test:database" },
+  "aria_hermes_tiers": { "integration": false, "clean_room": true, "dependance_tierce_pour_pattern": false },
+  "fichiers_crees": ["packages/tools/src/operator.ts", "tests/unit/tool-plane-06.test.mjs", "tests/e2e/foundation-06.test.mjs", "FOUNDATION-06-REPORT.md", "docs/architecture/kelyos_vnext_foundation_06.json"],
+  "fichiers_modifies": ["packages/contracts/src/index.ts", "packages/tools/src/types.ts", "packages/tools/src/registry.ts", "packages/tools/src/executor.ts", "packages/tools/src/builtin.ts", "packages/tools/src/index.ts", "services/api/src/application-engine.ts", "services/api/src/server.ts", "tests/unit/architecture.test.mjs"],
+  "dependances": { "ajoutees": [], "installees": [], "telechargees": [] },
+  "limites": ["backend applicatif mémoire pour la preuve live de la preuve élargie (parité contractuelle port unique)", "permission stricte seulement si permissionResolver injecté", "timeout non coercitif sur un handler ignorant l'annulation"],
+  "unknown": ["intégrité git OS2/OS2 par empreinte (dépôt absent ; aucune écriture effectuée)"],
+  "blocked": ["PostgreSQL réel / DATABASE-REAL-01..13 (DATABASE_URL absent)"],
+  "hors_perimetre": ["CRM", "ERP", "Production", "Voice", "Vision", "RAG", "Agents", "UI", "multi-agent LLM", "MCP", "Playwright", "navigateur autonome", "exécution arbitraire de code"],
+  "verdict": "FOUNDATION-06 : COMPLETE",
+  "stop": "STOP STRICT après FOUNDATION-06. Ne pas continuer vers FOUNDATION-07."
+}

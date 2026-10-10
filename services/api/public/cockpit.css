@@ -1,0 +1,348 @@
+/*
+ * cockpit.css — STATE-08 AGENCY COCKPIT layout (internal operator tool).
+ * Sober, dense, professional — NOT a marketing landing. It reuses the single
+ * design-system token authority (design-system.css); it invents NO new identity
+ * colours, only layout. Never colour-only for state (text + dot are paired).
+ */
+
+:root {
+  --ck-max-w: 1180px;
+  --ck-col-min: 190px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--kelyos-bg-1);
+  color: var(--kelyos-text);
+  font-family: var(--kelyos-font-body);
+  font-size: var(--kelyos-fs-body);
+  line-height: var(--kelyos-lh);
+}
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0;
+  background: var(--kelyos-surface-solid);
+  color: var(--kelyos-text-hi);
+  padding: 8px 14px;
+  border-radius: var(--kelyos-r-sm);
+  z-index: 10;
+}
+.skip-link:focus { left: 12px; }
+
+/* ---------- header ---------- */
+.ck-header {
+  display: flex;
+  align-items: center;
+  gap: var(--kelyos-space-4);
+  height: var(--kelyos-header-h);
+  padding: 0 var(--kelyos-space-4);
+  border-bottom: 1px solid var(--kelyos-border);
+  background: var(--kelyos-glass);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.ck-brand { display: flex; align-items: baseline; gap: 8px; }
+.ck-mark { color: var(--kelyos-teal); }
+.ck-title {
+  font-family: var(--kelyos-font-display);
+  font-weight: 700;
+  letter-spacing: var(--kelyos-track);
+}
+.ck-subtitle {
+  font-family: var(--kelyos-font-mono);
+  font-size: var(--kelyos-fs-label);
+  text-transform: uppercase;
+  letter-spacing: var(--kelyos-track);
+  color: var(--kelyos-text-faint);
+}
+.ck-nav { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
+.ck-navbtn {
+  font-family: var(--kelyos-font-body);
+  font-size: var(--kelyos-fs-mono);
+  color: var(--kelyos-text-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--kelyos-r-pill);
+  padding: 7px 14px;
+  cursor: pointer;
+}
+.ck-navbtn:hover { color: var(--kelyos-text-hi); background: var(--kelyos-surface-hover); }
+.ck-navbtn[aria-selected="true"] {
+  color: var(--kelyos-text-hi);
+  border-color: var(--kelyos-teal);
+  box-shadow: var(--kelyos-glow-teal);
+}
+.ck-identity { display: flex; align-items: center; gap: 10px; }
+.ck-signout { padding: 4px 10px; }
+
+/* ---------- main ---------- */
+.ck-main {
+  max-width: var(--ck-max-w);
+  margin: 0 auto;
+  padding: var(--kelyos-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--kelyos-space-3);
+}
+
+.ck-card {
+  background: var(--kelyos-surface);
+  border: 1px solid var(--kelyos-border);
+  border-radius: var(--kelyos-r-lg);
+  backdrop-filter: blur(var(--kelyos-blur));
+  -webkit-backdrop-filter: blur(var(--kelyos-blur));
+  padding: var(--kelyos-space-4);
+}
+
+.ck-h1 { font-family: var(--kelyos-font-display); font-size: var(--kelyos-fs-title); margin: 0 0 6px; }
+.ck-h2 { font-family: var(--kelyos-font-display); font-size: var(--kelyos-fs-title); margin: 0 0 10px; }
+.ck-h3 { font-size: 15px; margin: 0 0 8px; }
+.ck-h4 { font-size: 13px; margin: 12px 0 4px; color: var(--kelyos-text-hi); }
+.ck-lead { color: var(--kelyos-text-muted); margin: 0 0 12px; }
+.ck-help { color: var(--kelyos-text-faint); font-size: 12px; margin: 8px 0 0; }
+
+/* forms */
+.ck-form { display: flex; flex-wrap: wrap; gap: var(--kelyos-space-3); align-items: flex-end; }
+.ck-leadform { margin-bottom: var(--kelyos-space-3); }
+.ck-field { display: flex; flex-direction: column; gap: 4px; min-width: 180px; }
+.ck-field input, .ck-field textarea {
+  font-family: var(--kelyos-font-body);
+  font-size: var(--kelyos-fs-body);
+  color: var(--kelyos-text);
+  background: var(--kelyos-bg-0);
+  border: 1px solid var(--kelyos-border);
+  border-radius: var(--kelyos-r-sm);
+  padding: 8px 10px;
+}
+.ck-field input:focus { outline: none; border-color: var(--kelyos-teal); }
+.ck-submit { padding: 8px 16px; }
+
+/* status line */
+.ck-phase { display: flex; align-items: center; gap: 8px; margin: 0; }
+.ck-phase-text { font-weight: 600; }
+.ck-persist { color: var(--kelyos-text-faint); }
+#phase-dot.ok { background: var(--kelyos-teal); box-shadow: 0 0 8px var(--kelyos-teal); }
+#phase-dot.warn { background: var(--kelyos-amber); box-shadow: 0 0 8px var(--kelyos-amber); }
+#phase-dot.err { background: var(--kelyos-red); box-shadow: 0 0 8px var(--kelyos-red); }
+
+/* dashboard */
+.ck-caps { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--kelyos-space-3); }
+.ck-cap {
+  border: 1px solid var(--kelyos-border-soft);
+  border-radius: var(--kelyos-r-md);
+  padding: 12px 14px;
+  background: var(--kelyos-glass-deep);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ck-cap-top { display: flex; align-items: center; gap: 8px; }
+.ck-cap-label { font-weight: 600; }
+.ck-cap-state {
+  font-family: var(--kelyos-font-mono);
+  font-size: 11px;
+  letter-spacing: var(--kelyos-track);
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: var(--kelyos-r-pill);
+  border: 1px solid var(--kelyos-border);
+  margin-left: auto;
+}
+.ck-cap-detail { color: var(--kelyos-text-muted); font-size: 12px; }
+.ck-cap-source { color: var(--kelyos-text-faint); font-size: 11px; }
+
+/* state chips (semantic colors, always paired with the text label above) */
+.ck-cap-state[data-state="RUNTIME-PROVEN"], .ck-cap-state[data-state="PROVEN"] { color: var(--kelyos-teal); border-color: var(--kelyos-teal); }
+.ck-cap-state[data-state="CONNECTED"], .ck-cap-state[data-state="READY"], .ck-cap-state[data-state="RUNNING"] { color: var(--kelyos-cyan); border-color: var(--kelyos-cyan); }
+.ck-cap-state[data-state="CONTRACT-ONLY"], .ck-cap-state[data-state="CONTRACT-PROVEN"] { color: var(--kelyos-indigo); border-color: var(--kelyos-indigo); }
+.ck-cap-state[data-state="BLOCKED"], .ck-cap-state[data-state="ERROR"] { color: var(--kelyos-red); border-color: var(--kelyos-red); }
+.ck-cap-state[data-state="NOT_IMPLEMENTED"], .ck-cap-state[data-state="NOT_PROVEN"], .ck-cap-state[data-state="UNKNOWN"] { color: var(--kelyos-text-faint); }
+
+/* CRM pipeline */
+.ck-pipeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--ck-col-min), 1fr)); gap: var(--kelyos-space-3); }
+.ck-col {
+  border: 1px solid var(--kelyos-border-soft);
+  border-radius: var(--kelyos-r-md);
+  background: var(--kelyos-glass-deep);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 90px;
+}
+.ck-col-h { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.ck-col-count { margin-left: auto; color: var(--kelyos-text-faint); font-size: 12px; }
+.ck-lead-chip {
+  text-align: left;
+  width: 100%;
+  background: var(--kelyos-surface);
+  border: 1px solid var(--kelyos-border);
+  border-radius: var(--kelyos-r-sm);
+  padding: 8px 10px;
+  cursor: pointer;
+  color: var(--kelyos-text);
+}
+.ck-lead-chip:hover { border-color: var(--kelyos-teal); }
+.ck-lead-chip .co { font-weight: 600; }
+.ck-lead-chip .em { display: block; color: var(--kelyos-text-faint); font-size: 11px; }
+.ck-empty { color: var(--kelyos-text-faint); font-size: 12px; }
+
+/* detail + actions */
+.ck-detail { margin-top: var(--kelyos-space-3); }
+.ck-dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; }
+.ck-dl dt { color: var(--kelyos-text-faint); font-family: var(--kelyos-font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: var(--kelyos-track); }
+.ck-dl dd { margin: 0; word-break: break-word; }
+.ck-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ck-actions .kelyos-btn { }
+.ck-actions .advance { border-color: var(--kelyos-indigo); }
+.ck-actions .approve { border-color: var(--kelyos-success); color: var(--kelyos-success); }
+.ck-actions .deny { border-color: var(--kelyos-red); color: var(--kelyos-red); }
+
+/* inline input for advance fields */
+.ck-inline { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
+.ck-inline label { font-size: 11px; color: var(--kelyos-text-faint); font-family: var(--kelyos-font-mono); }
+.ck-inline input {
+  font-family: var(--kelyos-font-body); font-size: 13px; color: var(--kelyos-text);
+  background: var(--kelyos-bg-0); border: 1px solid var(--kelyos-border);
+  border-radius: var(--kelyos-r-sm); padding: 6px 8px; width: 120px;
+}
+
+/* error */
+.ck-error { border-color: var(--kelyos-red); background: var(--kelyos-red-dim); }
+.ck-error-text { color: var(--kelyos-text-hi); margin: 0; }
+
+/* PROJECT drive (STATE-09 absorbed operator flow) */
+.ck-drive { flex-direction: column; align-items: stretch; }
+.ck-field-wide { width: 100%; min-width: 0; }
+.ck-field textarea { resize: vertical; min-height: 64px; font-family: var(--kelyos-font-body); }
+.ck-drive-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ck-ai { border-color: var(--kelyos-indigo); color: var(--kelyos-indigo); }
+.ck-proposal, .ck-artifact { margin-top: var(--kelyos-space-3); }
+.ck-decision { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ck-decision .approve { border-color: var(--kelyos-success); color: var(--kelyos-success); }
+.ck-decision .deny { border-color: var(--kelyos-red); color: var(--kelyos-red); }
+.ck-decision .kelyos-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.ck-decision .ck-help { flex-basis: 100%; }
+.ck-artifact-links { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0; }
+.ck-artifact-links a { color: var(--kelyos-teal); text-decoration: underline; }
+.ck-md {
+  font-family: var(--kelyos-font-mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: var(--kelyos-bg-0);
+  border: 1px solid var(--kelyos-border);
+  border-radius: var(--kelyos-r-sm);
+  padding: 12px 14px;
+  max-height: 360px;
+  overflow: auto;
+  margin: 8px 0 0;
+}
+.ck-sep { border: none; border-top: 1px solid var(--kelyos-border); margin: var(--kelyos-space-4) 0; }
+
+/* footer */
+.ck-footer {
+  max-width: var(--ck-max-w);
+  margin: 0 auto;
+  padding: var(--kelyos-space-4);
+  border-top: 1px solid var(--kelyos-border);
+}
+.foot-note { color: var(--kelyos-text-faint); font-family: var(--kelyos-font-mono); font-size: 11px; }
+.ck-noscript { padding: var(--kelyos-space-4); color: var(--kelyos-red); }
+
+/* Settings / System (STATE-09) */
+#settings-identity, #settings-system { margin-bottom: var(--kelyos-space-3); }
+#settings-capabilities { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+
+/* STATE-10 ERP CORE (Clients view + PROJECT↔CLIENT link + live ERP counts) */
+.ck-field select {
+  font-family: var(--kelyos-font-body);
+  font-size: var(--kelyos-fs-body);
+  color: var(--kelyos-text);
+  background: var(--kelyos-bg-0);
+  border: 1px solid var(--kelyos-border);
+  border-radius: var(--kelyos-r-sm);
+  padding: 8px 10px;
+}
+.ck-field select:focus { outline: none; border-color: var(--kelyos-teal); }
+.ck-erp { margin-top: var(--kelyos-space-3); }
+.ck-clients { display: flex; flex-direction: column; gap: var(--kelyos-space-3); }
+.ck-client-card {
+  border: 1px solid var(--kelyos-border-soft);
+  border-radius: var(--kelyos-r-md);
+  background: var(--kelyos-glass-deep);
+  padding: 12px 14px;
+}
+.ck-client-h { display: flex; align-items: baseline; gap: 10px; }
+.ck-client-h .co { font-weight: 600; }
+.ck-client-h .cid { font-family: var(--kelyos-font-mono); font-size: 11px; color: var(--kelyos-text-faint); word-break: break-all; }
+.ck-client-projects { margin-top: 8px; }
+.ck-client-projects .t { color: var(--kelyos-text-faint); font-size: 11px; text-transform: uppercase; letter-spacing: var(--kelyos-track); }
+.ck-projects-list { display: flex; flex-direction: column; gap: 6px; }
+.ck-project-row {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  border: 1px solid var(--kelyos-border-soft); border-radius: var(--kelyos-r-sm);
+  background: var(--kelyos-surface); padding: 8px 12px;
+}
+.ck-project-row .pid { font-family: var(--kelyos-font-mono); font-size: 11px; color: var(--kelyos-text-faint); word-break: break-all; }
+.ck-project-row .goal { font-weight: 600; }
+.ck-project-row .vstate { margin-left: auto; color: var(--kelyos-text-muted); font-size: 12px; }
+.ck-project-row .clink { color: var(--kelyos-teal); font-size: 12px; }
+.ck-project-client { margin-top: var(--kelyos-space-3); }
+
+@media (max-width: 720px) {
+  .ck-header { flex-wrap: wrap; height: auto; padding: 10px var(--kelyos-space-3); }
+  .ck-nav { order: 3; width: 100%; margin-left: 0; }
+}
+
+/*
+ * STATE-13 — ERP list-row readability (presentation only, no logic).
+ * The quote / invoice / work / deliverable rows are projections of ENTITIES; each
+ * row groups several spans. Without layout they render as one concatenated run of
+ * text. This gives each row a real structure (flex + gap + wrap), a monospace
+ * faint id, a right-aligned amount, and a semantic status chip that is always
+ * paired with its text label (never colour-only).
+ */
+.ck-quotes-list, .ck-invoices-list { display: flex; flex-direction: column; gap: 8px; }
+.ck-work-list, .ck-deliverables-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+
+.ck-quote-row, .ck-invoice-row {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; width: 100%;
+  text-align: left; cursor: pointer; color: var(--kelyos-text);
+  font-family: var(--kelyos-font-body); font-size: var(--kelyos-fs-body);
+  background: var(--kelyos-surface); border: 1px solid var(--kelyos-border-soft);
+  border-radius: var(--kelyos-r-sm); padding: 10px 12px;
+}
+.ck-quote-row:hover, .ck-invoice-row:hover { border-color: var(--kelyos-teal); }
+.ck-quote-row .qid, .ck-invoice-row .iid { font-family: var(--kelyos-font-mono); font-size: 11px; color: var(--kelyos-text-faint); word-break: break-all; }
+.ck-quote-row .qcl, .ck-invoice-row .icl { color: var(--kelyos-text-muted); font-size: 13px; }
+.ck-quote-row .qtot, .ck-invoice-row .itot { margin-left: auto; font-weight: 600; white-space: nowrap; }
+.ck-invoice-row .iref { color: var(--kelyos-text-faint); font-size: 11px; font-family: var(--kelyos-font-mono); }
+
+.qstate, .istate, .wstate {
+  font-family: var(--kelyos-font-mono); font-size: 11px; letter-spacing: var(--kelyos-track);
+  text-transform: uppercase; padding: 2px 8px; border-radius: var(--kelyos-r-pill);
+  border: 1px solid var(--kelyos-border); white-space: nowrap;
+}
+.qstate[data-state="ACCEPTED"], .istate[data-state="ISSUED"], .wstate[data-state="DONE"] { color: var(--kelyos-teal); border-color: var(--kelyos-teal); }
+.qstate[data-state="SENT"], .wstate[data-state="IN_PROGRESS"] { color: var(--kelyos-cyan); border-color: var(--kelyos-cyan); }
+.qstate[data-state="DRAFT"], .wstate[data-state="TODO"] { color: var(--kelyos-text-muted); }
+.wstate[data-state="BLOCKED"], .qstate[data-state="REJECTED"], .qstate[data-state="EXPIRED"] { color: var(--kelyos-red); border-color: var(--kelyos-red); }
+
+.ck-work-row, .ck-deliverable-row {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  border: 1px solid var(--kelyos-border-soft); border-radius: var(--kelyos-r-sm);
+  background: var(--kelyos-surface); padding: 8px 12px;
+}
+.ck-work-row .wt { font-weight: 600; }
+.ck-work-row .wd { color: var(--kelyos-text-muted); font-size: 13px; }
+.ck-work-actions { display: flex; gap: 6px; margin-left: auto; }
+.ck-deliverable-row .dl { font-weight: 600; }
+.ck-deliverable-row .dk { font-family: var(--kelyos-font-mono); font-size: 11px; color: var(--kelyos-text-faint); text-transform: uppercase; }
+.ck-deliverable-row .dr { color: var(--kelyos-teal); font-size: 13px; word-break: break-all; }
+.ck-deliverable-row .dw { color: var(--kelyos-text-faint); font-size: 11px; font-family: var(--kelyos-font-mono); margin-left: auto; }

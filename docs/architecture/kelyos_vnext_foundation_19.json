@@ -1,0 +1,83 @@
+{
+  "phase": "FOUNDATION-19",
+  "title": "Document Engine Foundation",
+  "verdict": "A",
+  "mode": "STRICT/FORENSIC/EVIDENCE-FIRST",
+  "baseline_before_changes": { "tsc": "EXIT 0", "tests": 536, "suites": 148, "pass": 519, "fail": 0, "skipped": 17, "drift_vs_f18": "none" },
+  "audit": {
+    "preexisting_document_contracts": "NONE (grep DocumentIR|DocumentSource|DocumentParser|DocumentExtractor|pdfjs|pdf-parse|%PDF = 0 matches in packages/services/tests)",
+    "preexisting_pdf_libraries": "NONE (root devDeps = typescript/@types/node only; packages/core has zero dependencies; only runtime dep in monorepo is pg in packages/data)",
+    "reused_authorities": {
+      "ir_root": "KelyosIr F16 single root; DOCUMENT added as additive irType payload (doctrine: 'never a second IR authority')",
+      "validator": "validateDocumentIr COMPOSES validateIr (F17) — imports it, adds only payload-layer codes DOCUMENT_*",
+      "provenance": "F16 Provenance object required from caller; engine never calls makeProvenance, never aliases (structuredClone)",
+      "serializability": "single isSerializable walk (F16/F17)",
+      "hash": "createHash('sha256') over exact source bytes; content-derived irId doc_+hash[0..16]"
+    },
+    "governor_bypass_scan": "governor/gateway/runtime/orchestration untouched; no premature wiring (guard 14v)"
+  },
+  "format_decision": {
+    "chosen": "PDF",
+    "justification": "relevant KelyOS documentary format, technically supportable deterministically in the current runtime with ZERO new dependency (node:zlib FlateDecode + direct object scan)",
+    "new_external_dependencies_installed": 0
+  },
+  "contracts": {
+    "DocumentIr": { "nature": "type alias Omit<KelyosIr,...> narrowed to irType 'DOCUMENT' + DocumentPayload — NOT a new root", "proof": "CONTRACT-PROVEN" },
+    "DocumentPayload": { "fields": ["sourceFormat(PDF only, fail-closed list)", "sourceHash(sha256 of exact bytes)", "sourceSizeBytes", "pageCount(== pages.length enforced)", "pages(pageNumber 1..n ordered)", "blocks(blockIndex ordered)", "elements(kind TEXT, elementIndex ordered)", "metadata(only observed /Info values, ABSENT never invented)", "extractionWarnings(explicit traceability)"], "localization": "deliberately absent: coordinates not reliably extractable in F19 scope — NOT_PROVEN, not faked", "proof": "CONTRACT-PROVEN" },
+    "engine": { "entry": "extractDocument({bytes:Uint8Array, provenance, irId?, createdAt?, sourceId?, maxBytes?})", "fs_primitive": "impossible: string/path input refused DOC_INPUT_INVALID", "clock": "none: createdAt caller-provided else UNKNOWN", "identity": "content-derived when not supplied (§9/§10)", "coherence": "root provider/model/modelVersion ECHO provenance; engine self-identifies only on UNKNOWN fields", "proof": "PROVEN (F19-02..13)" },
+    "validators": ["validateDocumentIr (layer over the single validateIr authority)"],
+    "error_codes": { "document_layer": 10, "engine_layer": 10 }
+  },
+  "tests": {
+    "unit": "tests/unit/foundation-19.test.mjs",
+    "fixtures": "tests/fixtures/f19-fixtures.mjs (synthetic minimal deterministic PDFs: simple, multi-page with reversed /Kids, FlateDecode, /Info, truncated, no-root, count-incoherent, unresolved-refs, corrupt-stream)",
+    "groups": "F19-01..F19-16",
+    "count": 54,
+    "pass": 54,
+    "fail": 0,
+    "dynamic_proofs": ["poisoned fetch during successful extraction (F19-12)", "byte-for-byte repeatability of extraction (F19-08)", "post-extraction caller provenance mutation cannot touch the IR (F19-11)", "corrupt stream => explicit warning + empty page, never fabricated text (F19-10)", "content marker never echoed in structured errors (F19-16)"]
+  },
+  "guards": {
+    "added": ["14v document purity (both layers) + import whitelists {contracts: ./intelligence.js,./validator.js | core: @kelyos/contracts,node:crypto,node:zlib} + composition of validateIr + NO premature runtime wiring + barrel surface"],
+    "kept": ["14s", "14t", "14u"],
+    "adjusted_without_weakening": ["14s re-declaration scan now matches DEFINITION shape (interface|type|class X [{=]) — a 'type KelyosIr,' import is a consumer, not a competing authority", "F17-18 same definition-vs-import precision", "F17-20 validator.js importer allow-list = [index.ts barrel, document.ts] because mission §15 MANDATES composition"],
+    "architecture_suite": "21 -> 22"
+  },
+  "regression": { "tsc": "EXIT 0", "tests": 591, "suites": 164, "pass": 574, "fail": 0, "skipped": 17, "delta_vs_f18": "+55 tests (54 F19 + 1 guard 14v), +16 suites (F19 describes)", "removed_or_disabled_tests": 0 },
+  "security": {
+    "no_arbitrary_filesystem": "PROVEN (F19-09/16): bytes-only input; path strings refused; zero fs imports (14v)",
+    "no_network_no_provider": "PROVEN (F19-12/13): static import whitelist + poisoned fetch; no ollama/openai/cloud symbol in executable code",
+    "no_secrets_in_errors": "PROVEN (F19-16): issues cite ids/sizes only",
+    "oversize_guard": "refusal before parsing beyond maxBytes (default 8 MiB), never truncation",
+    "determinism": "no clock, no random, no UUID anywhere in the two F19 modules (14v + F19-06/08)"
+  },
+  "evidence_levels": {
+    "PROVEN": ["deterministic extraction (repeat byte-identical)", "stable page/block/element order incl. reversed /Kids", "content-bound hash + derived irId", "fail-closed invalid/malformed inputs", "explicit warnings instead of fabricated text", "provenance reuse without aliasing", "UNKNOWN preservation (metadata ABSENT, createdAt UNKNOWN)", "validator composition (bypass impossible, engine never self-certifies)", "absence of network/provider/fs/clock/random"],
+    "CONTRACT-PROVEN": ["DocumentPayload / DocumentIr field contracts and layer validators (DOCUMENT_* codes)"],
+    "MEASURED": ["baseline 536/148/519/0/17 before changes", "final 591/164/574/0/17", "legacy OS2/.env SHA256 unchanged C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C"],
+    "BLOCKED": ["real reuse of a DocumentIR in local inference (inherited: Ollama UP, 0 certified model; Document->Context->AIRequest->Governor NOT wired per section 14 — not bypassed)"],
+    "NOT_PROVEN": ["extraction fidelity on real-world commercial PDFs (fixtures are synthetic; xref tables, object streams, encryption, forms, fonts beyond Latin-1/UTF-16BE, tables, images, coordinates)", "large-scale performance", "DocumentIR->KnowledgeRecord derivation (out of F19 scope)"],
+    "UNKNOWN": []
+  },
+  "files_modified": [
+    "packages/contracts/src/intelligence.ts (additive irType 'DOCUMENT' ONLY)",
+    "packages/contracts/src/index.ts (+1 barrel export)",
+    "packages/core/src/index.ts (+1 export)",
+    "tests/unit/architecture.test.mjs (guard 14v + 14s definition-shape precision)",
+    "tests/unit/foundation-17.test.mjs (F17-18 definition-shape; F17-20 composition allow-list)"
+  ],
+  "files_created": [
+    "packages/contracts/src/document.ts",
+    "packages/core/src/document.ts",
+    "tests/fixtures/f19-fixtures.mjs",
+    "tests/unit/foundation-19.test.mjs",
+    "docs/architecture/FOUNDATION-19-REPORT.md",
+    "docs/architecture/kelyos_vnext_foundation_19.json"
+  ],
+  "files_deleted": [],
+  "untouched": ["OS2/OS2 legacy", "packages/governor", "packages/runtime", "services/api", "validator.ts", "intelligence.ts validators/fields", "knowledge.ts", "context.ts", "decideAdmission()", "AiResult->KelyosIr->Validator non-wiring decision", "package.json dependency sets (zero installs)"],
+  "interdictions_honoured": ["no RAG", "no embeddings", "no pgvector", "no knowledge persistence", "no Ollama call", "no cloud provider", "no agents/voice/vision/figma/graph", "no governor modification", "no second validator authority", "no second IR authority", "no AI runtime connection", "no OS2/OS2 modification", "no silent repair", "no invented metadata", "no mock presented as real extraction (synthetic fixtures declared synthetic)"],
+  "backlog_future": ["DocumentIR -> KnowledgeRecord/chunk derivation", "xref/object-stream/linearized parsing + encryption + more filters", "coordinates/trees/tables/images extraction + local OCR", "non-PDF formats", "runtime wiring under an explicit future contract", "documentary IR persistence"],
+  "stop": true,
+  "next_phase_started": false
+}

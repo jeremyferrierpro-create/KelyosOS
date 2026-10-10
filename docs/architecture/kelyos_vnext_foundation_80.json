@@ -1,0 +1,132 @@
+{
+  "foundation": "FOUNDATION-80",
+  "title": "COGNITIVE REASONING PLANNER BOUNDARY",
+  "workspace": "C:\\Users\\jerem\\Desktop\\OS2",
+  "verdict": "A",
+  "verdict_label": "RUNTIME PROVEN (real chain, real LLM)",
+  "complete": true,
+  "extends": ["F60", "F61", "F74", "F76", "F77", "F78", "F79"],
+  "mission": "Prove that the validated, READY ReasoningInput produced by FOUNDATION-79 can feed the EXISTING cognitive planner (F60/F61) and yield a contextualized PlanProposal, WITHOUT a new planner, authority, execution door, or acceptance mechanism; STOP at the PlanProposal.",
+  "doctrine": {
+    "inequality": "ReasoningInput != PlanProposal != Accepted Plan != Authorization != Execution",
+    "llm_not_authority": true,
+    "planner_not_governor": true,
+    "readiness_gate": {
+      "READY": "reaches the existing planner core",
+      "BLOCKED_CONFLICT": "planner NOT called (never upgraded)",
+      "INSUFFICIENT_EVIDENCE": "planner NOT called (never upgraded)",
+      "invalid/tampered/foreign": "REJECTED before the planner (0 LLM calls)"
+    }
+  },
+  "pipeline": "F77 LLM proposal -> F76 acceptance -> F74 objective -> F78 request -> F79 ReasoningInput (READY) -> F80 gate -> EXISTING planner core (proposeCognitivePlan) -> validated PlanProposal -> STOP",
+  "decision": {
+    "classification": "NEW CONTRACT = 0 (domain)",
+    "contract_reused": "PlanProposal (F60, PLANNER_VERSION f60.1)",
+    "refactor": "EXTRACTIVE: expose the already-present proposal core as proposeCognitivePlan; runCognitiveAgent delegates to it (single implementation)",
+    "proof": [
+      "ReasoningInput cannot feed the planner directly: the only exported planner (runCognitiveAgent) RE-ASSEMBLES the context AND EXECUTES via runAgent",
+      "CognitivePlanParams is not enough: no existing exported entry produced a proposal-only PlanProposal from PRE-ASSEMBLED evidence without re-assembly/execution",
+      "PlanProposal already represents this boundary output: no new output contract is warranted",
+      "the existing prompt builder / gateway / parser / validatePlanProposal were reused via refactor, not reimplemented"
+    ],
+    "service_dtos_added": ["PlannerAssembledEvidence", "CognitiveProposalResult", "ReasoningPlanParams", "ReasoningPlanResult"],
+    "validators_added": ["validateReasoningInput (pure; reuses F73/F74/F78/F79 authorities only)"],
+    "authorities_reused": ["F18 hashContent (via computeReasoningInputHash)", "F74 validateCognitiveObjective", "F74 computeObjectiveHash", "F78 computeReasoningRequestHash", "F78 deriveReasoningRequestId", "F79 deriveReasoningInputId", "F79 computeReasoningInputHash", "F56 validateCognitiveContext", "F73 validateCognitiveContextReadiness", "F60 validatePlanProposal", "F60 buildPlannerPrompt", "F60 parseLlmOutput"]
+  },
+  "contracts_surface": {
+    "file": "packages/contracts/src/cognitive.ts",
+    "added_lines": 116,
+    "exports": ["ReasoningInputValidation", "validateReasoningInput"],
+    "new_hash_authority": false,
+    "reuses_existing_validators_only": true
+  },
+  "runtime_surface": {
+    "planner_refactor_file": "services/api/src/cognitive-planner.ts",
+    "planner_refactor": "+157/-87",
+    "new_exports": ["PlannerAssembledEvidence", "CognitiveProposalResult", "proposeCognitivePlan"],
+    "run_cognitive_agent_delegates": true,
+    "compositor_file": "services/api/src/reasoning-input-planner.ts",
+    "compositor_added_lines": 171,
+    "compositor_exports": ["ReasoningPlanParams", "ReasoningPlanResult", "planFromReasoningInput"],
+    "compositor_imports_gateway": false,
+    "compositor_imports_agent_runtime": false,
+    "compositor_imports_context_assembler": false,
+    "compositor_imports_hash_primitive": false,
+    "http_route_added": false
+  },
+  "invariants": {
+    "NEW_TABLES": 0,
+    "NEW_STORES": 0,
+    "NEW_MIGRATIONS": 0,
+    "NEW_AUTHORITIES": 0,
+    "NEW_EXECUTION_DOORS": 0,
+    "NEW_HASH_AUTHORITIES": 0,
+    "NEW_PLANNERS": 0,
+    "NEW_LLM_PATHS": 0,
+    "NEW_CONTRACTS_DOMAIN": 0,
+    "NEW_MEMORY_TYPES": 0,
+    "NEW_GRAPH_TYPES": 0,
+    "NEW_PERMISSION_TYPES": 0
+  },
+  "governed_llm_paths": { "before": 1, "after": 1, "note": "runCognitiveAgent and planFromReasoningInput share the SAME proposeCognitivePlan core + the SAME single AIGateway frontier" },
+  "knowledge_evidence_note": "The inert ReasoningInput/CognitiveContext carries only reduced retrievedSources; raw knowledge RetrievalResult[] is transient (F64) and never hashed into the context. F80 forwards knowledgeEvidence=[] and does NOT re-retrieve (mission section 4). Documented limitation.",
+  "proof_matrix": [
+    { "row": "ReasoningInput -> PlanProposal", "status": "PROVEN (unit B + integration A + real-Ollama R1)" },
+    { "row": "READY gate -> planner called once", "status": "PROVEN (gateway.calls delta = 1; recording + real)" },
+    { "row": "BLOCKED_CONFLICT -> planner NOT called", "status": "PROVEN (unit C + integration C; 0 calls)" },
+    { "row": "INSUFFICIENT_EVIDENCE -> planner NOT called", "status": "PROVEN (unit D)" },
+    { "row": "tampered/invalid input -> REJECTED, 0 calls", "status": "PROVEN (unit E)" },
+    { "row": "foreign tenant -> REJECTED, 0 calls", "status": "PROVEN (unit F + integration F)" },
+    { "row": "context grounding reaches prompt as untrusted DATA", "status": "PROVEN (unit J/K + integration J)" },
+    { "row": "no hallucinated/unknown tool accepted", "status": "PROVEN (unit I -> LLM_SCHEMA_REJECTED)" },
+    { "row": "PlanProposal -> Execution", "status": "BLOCKED — OUT OF SCOPE (F80 stops at the proposal; no runAgent/AgentRun; unit L)" }
+  ],
+  "test_results": {
+    "tsc_b": "exit 0",
+    "architecture_guards": "41/41 (14ao added, none weakened)",
+    "f80_unit": "15/15 (0 skipped)",
+    "f80_integration": "7/7 (0 skipped; real Ollama live Suite 2 R1+R2)",
+    "planner_core_regression": "F60 unit+integration+adversarial + F75 + F76 = 69/69 (0 fail, 0 skipped)",
+    "f61_real_llm": "21/21 (0 skipped; real Ollama)",
+    "f68_lifecycle": "25/25 (unit+integration, 0 skipped)",
+    "f74_f77_f78_f79_integration": "28/28 (0 skipped)",
+    "durable_f78_f79_neon": "10/10 (0 skipped; live Neon)",
+    "full_unit": "1377 tests, 1374 pass, 0 fail, 3 pre-existing skips (F30/F31 PostgreSQL-connectivity, BLOCKED, unrelated to F80)"
+  },
+  "live_proofs": {
+    "ollama": { "backendReachable": true, "modelAvailable": true, "injections": 1, "status": "LLM_PROPOSAL_ACCEPTED", "has_proposal": true, "proposal_valid": true, "agent_run": false, "proof_file": "logs/p80_live_proof.txt" },
+    "neon": { "reasoning_input_durable_reconstruction": true, "f78_f79_durable_skipped": 0, "new_store_created": false }
+  },
+  "classification": {
+    "boundary": "RUNTIME-PROVEN (real chain, real LLM)",
+    "input_durability": "DURABLE-PROVEN via reused F79 Neon restart",
+    "execution": "NOT IN SCOPE",
+    "autonomy": "NOT PROVEN",
+    "reasoning_quality": "NOT PROVEN",
+    "planning_correctness": "NOT PROVEN"
+  },
+  "files_touched": [
+    "packages/contracts/src/cognitive.ts",
+    "services/api/src/cognitive-planner.ts",
+    "services/api/src/reasoning-input-planner.ts",
+    "tests/unit/architecture.test.mjs",
+    "tests/unit/foundation-80-planner-boundary.test.mjs",
+    "tests/integration/foundation-80-planner-boundary.test.mjs"
+  ],
+  "secret_scan": {
+    "files_scanned": 7,
+    "credential_shaped_hits": 0,
+    "database_url_inline": false
+  },
+  "not_in_scope": [
+    "executing the PlanProposal / producing an AgentRun / any tool use",
+    "plan acceptance or authorization",
+    "a second planner, gateway, governor, retrieval path, prompt-safety system, hash authority, or acceptance mechanism",
+    "raw knowledge re-retrieval inside the proposal path",
+    "changing the Agent Runtime",
+    "FOUNDATION-81"
+  ],
+  "next_foundation": "FOUNDATION-81",
+  "next_started": false,
+  "stop": true
+}

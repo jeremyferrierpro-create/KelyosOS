@@ -1,0 +1,116 @@
+{
+  "foundation": "FOUNDATION-57",
+  "title": "Durable Cognitive Memory & Postgres Activation",
+  "status": "COMPLETE",
+  "verdict": "A/COMPLETE",
+  "objective": "WRITE MEMORY -> PERSIST -> RESTART PROCESS -> READ -> REINJECT INTO COGNITIVE CONTEXT",
+  "postgres": {
+    "state": "LIVE",
+    "backend": "PgDataStore",
+    "connection": "DATABASE_URL injected (transient, never printed/persisted/committed)",
+    "neon_mcp": "NOT_USED",
+    "neon_mcp_role": "admin/discovery only; never a substitute for the runtime database connection"
+  },
+  "database_connection": "PROVEN",
+  "migrations": {
+    "added": 0,
+    "note": "memory persists as a governed run (recordType 'memory') in the existing runs table (tenant_id + RLS already present)"
+  },
+  "memory_model": {
+    "representation": "governed RUN record through the single DataStorePort + RunRegistry (STATE-12 PRODUCTION pattern)",
+    "fields": ["memoryId", "tenantId", "actorId", "type", "content", "source", "sourceRef", "createdAt", "updatedAt", "importance", "status", "contentHash", "metadata", "provenance"],
+    "types": ["EPISODIC", "FACT", "DECISION"],
+    "statuses": ["ACTIVE", "SUPERSEDED", "ARCHIVED"],
+    "memoryId": "content-addressed (idempotent replay -> same id)",
+    "contentHash": "hashContent over a core that excludes ids/timestamps (stable across restart)",
+    "provenance": ["actorId", "tenantId", "createdAt", "source", "sourceRef", "contextTraceId"],
+    "authority_rule": "memory informs/contextualizes/conserves; NEVER decides/authorizes/executes; an LLM output is never turned into a durable fact"
+  },
+  "cognitive_context_seam": {
+    "NOT_AVAILABLE": "emits exactly {status, note} (byte-stable with FOUNDATION-56 contextHashes)",
+    "AVAILABLE": "adds records[] + hash ONLY when backend === postgres",
+    "durability_gate": "AVAILABLE is honest-only: never on the in-memory backend (M11)",
+    "participation": "memory participates deterministically in contextHash (M9 identical across restart)"
+  },
+  "final_block": {
+    "STATUS": "COMPLETE",
+    "VERDICT": "A/COMPLETE",
+    "POSTGRES": "LIVE",
+    "NEON_MCP": "NOT_USED",
+    "DATABASE_CONNECTION": "PROVEN",
+    "MIGRATIONS": "NONE",
+    "MEMORY": "IMPLEMENTED+RUNTIME-PROVEN+DURABLE-PROVEN",
+    "MEMORY_WRITE": "PROVEN",
+    "MEMORY_READ": "PROVEN",
+    "MEMORY_DURABILITY": "PROVEN over PostgreSQL",
+    "RESTART_PROOF": "PROVEN",
+    "PROVENANCE": "PROVEN",
+    "TENANT_ISOLATION": "PROVEN",
+    "AUTHENTICATION": "PROVEN",
+    "AUTHORIZATION": "PROVEN",
+    "COGNITIVE_CONTEXT_MEMORY": "PROVEN",
+    "AUTHORITIES_ADDED": "NONE",
+    "NEW_EXECUTION_DOOR": "NONE",
+    "NEW_CONTRACTS": "memory view/provenance/hash extensions only (no new authority symbol, no new contract hierarchy)",
+    "NEW_EVENT_TYPES": 0,
+    "TESTS": "M1..M12 present; live PG 18/18; guards 61/0",
+    "FAILURES": 0,
+    "SKIPS": 60,
+    "TSC": 0,
+    "REGRESSION": "NONE",
+    "MOCK_SCAN": "CLEAN",
+    "FAKE_STATE_SCAN": "CLEAN",
+    "SECRET_SCAN": "CLEAN",
+    "CODE_CHANGE": "contracts/cognitive.ts; services/api/memory-vertical.ts (new); services/api/cognitive-context.ts; services/api/server.ts; tests M1-M12",
+    "BLOCKERS": "NONE",
+    "HUMAN_ACTION_REQUIRED": "NONE",
+    "NEXT_PHASE": "STOP",
+    "STOP": true
+  },
+  "separation": {
+    "IMPLEMENTED": [
+      "memory vertical (create/get/list/archive/projectMemoryForContext)",
+      "contracts memory view + provenance + computeMemoryHash",
+      "CognitiveContext memory seam",
+      "/api/memory routes (POST/GET/GET:id/DELETE)"
+    ],
+    "RUNTIME-PROVEN": [
+      "M1-M7, M10-M12 over the real HTTP server (edge ON)",
+      "memory seam NOT_AVAILABLE on in-memory backend (M11)",
+      "memory seam AVAILABLE on postgres (D1, M9)"
+    ],
+    "DURABLE-PROVEN": [
+      "M8 write -> restart -> identical memoryId/contentHash/provenance over live PostgreSQL (direct runs-table assertion)",
+      "M9 memory re-injected after restart with an identical contextHash"
+    ],
+    "CONTRACT-ONLY": [
+      "RAG / knowledge retrieval (knowledge seam stays NOT_AVAILABLE)",
+      "Agent / Planner / embeddings / vector DB / GraphQL / MCP / Voice / Vision (out of scope)"
+    ],
+    "BLOCKED": [],
+    "NOT_IMPLEMENTED": [
+      "memory consolidation / forgetting / dynamic importance / synthesis (deferred layer)"
+    ]
+  },
+  "tests": {
+    "M1": "create returns 201 with content-addressed memoryId + 64-hex contentHash + provenance",
+    "M2": "read returns the same durable record via tenant-gated get",
+    "M3": "tenant isolation: cross-tenant read 404; absent from other tenant list",
+    "M4": "authentication + scope fail-closed (no bearer 401; missing memory:write 403 SCOPE_DENIED)",
+    "M5": "provenance honesty (absent source -> UNKNOWN, never guessed)",
+    "M6": "determinism (identical semantic input -> identical memoryId + contentHash)",
+    "M7": "idempotence (replay creates no duplicate)",
+    "M8": "restart survival over PostgreSQL (identical durable memory + physical SQL row)",
+    "M9": "re-injection into CognitiveContext after restart (AVAILABLE, identical contextHash)",
+    "M10": "tamper evidence (corrupted content with stale hash -> 409 MEMORY_TAMPER_DETECTED)",
+    "M11": "honesty gate (in-memory backend keeps seam NOT_AVAILABLE even after a write)",
+    "M12": "no-LLM authority (deterministic, tenant-bound ids; constraints.noLlmUsed true)"
+  },
+  "verification": {
+    "tsc_b": 0,
+    "guards_architecture_foundation14": "61/0",
+    "live_pg_suite": "18/18",
+    "env_independent_suite": "1428 pass / 0 fail / 60 honest SKIP",
+    "environmental_flake": "boot.test.mjs depends on live local Ollama loaded-model state; unrelated to FOUNDATION-57"
+  }
+}

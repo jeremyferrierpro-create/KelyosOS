@@ -1,0 +1,303 @@
+{
+  "foundation": "FOUNDATION-100",
+  "frontier": "Accepted CognitiveObjective(F88/F76) -> Explicit F89 re-entry -> ReasoningRequest(F78) -> STOP",
+  "reference_chain": "F82 -> F83 -> F84 -> F85 -> F86 -> F87 -> F88 -> F76 -> Accepted CognitiveObjective -> EXPLICIT F89 -> ReasoningRequest -> STOP",
+  "mode": "deterministic, real authorities, real runtime, in-memory, ZERO-LLM (F89 conversion is LLM-independent)",
+  "model_available": false,
+  "verdict": "A",
+  "counts": {
+    "total": 43,
+    "passed": 43,
+    "failed": 0
+  },
+  "failed_checks": [],
+  "checks": [
+    {
+      "name": "F88_decision_ACCEPTED",
+      "pass": true,
+      "detail": "EXPLICIT_ACCEPTANCE_VIA_F76"
+    },
+    {
+      "name": "F88_reason_via_f76",
+      "pass": true,
+      "detail": "EXPLICIT_ACCEPTANCE_VIA_F76"
+    },
+    {
+      "name": "F76_acquisition_ACCEPTED",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "F74_objective_valid",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "F74_acquisition_valid",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "OBJECTIVE_tenant_is_principal",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "PROVENANCE_sourceRef_is_proposalId",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "F89_outcome_REENTERED",
+      "pass": true,
+      "detail": "REENTRY_VIA_F78"
+    },
+    {
+      "name": "F89_reentered_true",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "F89_request_present",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "F89_reason_via_f78",
+      "pass": true,
+      "detail": "REENTRY_VIA_F78"
+    },
+    {
+      "name": "F89_request_is_canonical_shape",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "F89_request_binds_objectiveId",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "F89_request_tenant_from_principal",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "F89_request_identity_reconstructs_F78",
+      "pass": true,
+      "detail": "single hashContent authority (no second hash)"
+    },
+    {
+      "name": "F89_objectiveHash_is_F74_fingerprint",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "F89_provenance_preserved_onto_request",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "DELTA_runs_0",
+      "pass": true,
+      "detail": {
+        "before": 5,
+        "after": 5
+      }
+    },
+    {
+      "name": "DELTA_executions_0",
+      "pass": true,
+      "detail": {
+        "before": 2,
+        "after": 2
+      }
+    },
+    {
+      "name": "DELTA_events_0",
+      "pass": true,
+      "detail": {
+        "before": 27,
+        "after": 27
+      }
+    },
+    {
+      "name": "DELTA_approvals_0",
+      "pass": true,
+      "detail": {
+        "before": 0,
+        "after": 0
+      }
+    },
+    {
+      "name": "DELTA_tenants_0",
+      "pass": true,
+      "detail": {
+        "before": 1,
+        "after": 1
+      }
+    },
+    {
+      "name": "DELTA_llm_0",
+      "pass": true,
+      "detail": {
+        "before": 0,
+        "after": 0
+      }
+    },
+    {
+      "name": "DTO_all_zero",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "STOP_no_reasoning_input",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "STOP_no_plan_proposal",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "STOP_no_execution_candidate",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "STOP_no_execution_authorization",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "DETERMINISTIC_same_request",
+      "pass": true,
+      "detail": "content-bound request identity is stable"
+    },
+    {
+      "name": "FAIL_raw_proposal_not_accepted",
+      "pass": true,
+      "detail": "OBJECTIVE_NOT_ACCEPTED"
+    },
+    {
+      "name": "FAIL_objective_absent",
+      "pass": true,
+      "detail": "OBJECTIVE_ABSENT"
+    },
+    {
+      "name": "FAIL_auth_required",
+      "pass": true,
+      "detail": "AUTH_REQUIRED"
+    },
+    {
+      "name": "FAIL_tenant_mismatch",
+      "pass": true,
+      "detail": "OBJECTIVE_TENANT_MISMATCH"
+    },
+    {
+      "name": "FAIL_integrity_mismatch",
+      "pass": true,
+      "detail": "OBJECTIVE_ID_MISMATCH"
+    },
+    {
+      "name": "STRUCT_reuses_toReasoningRequest",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "STRUCT_no_f90_reasoning_input",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "STRUCT_no_planner",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "STRUCT_no_execution",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "STRUCT_no_loop_back",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "STRUCT_no_second_hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "STRUCT_f88_does_not_wire_f89",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "FINAL_runs_still_flat",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "FINAL_llm_still_flat",
+      "pass": true,
+      "detail": null
+    }
+  ],
+  "existing_determinations": {
+    "EXISTING_ACCEPTED_OBJECTIVE_AUTHORITY": "YES",
+    "EXISTING_REASONING_REQUEST_AUTHORITY": "YES",
+    "EXISTING_F89_REENTRY_AUTHORITY": "YES",
+    "EXISTING_F76_TO_F89_COMPATIBILITY": "YES",
+    "EXISTING_PROVENANCE_PRESERVATION": "YES",
+    "EXISTING_TENANT_VALIDATION": "YES",
+    "EXISTING_FAIL_CLOSED_REENTRY": "YES",
+    "EXISTING_EXPLICIT_CALL_REQUIREMENT": "YES",
+    "EXISTING_NO_AUTOMATIC_PLANNER": "YES",
+    "EXISTING_NO_AUTOMATIC_EXECUTION": "YES",
+    "EXISTING_SINGLE_REASONING_REQUEST_AUTHORITY": "YES",
+    "EXISTING_LIVE_PROOF": "YES"
+  },
+  "reuse_targets": {
+    "NEW_CONTRACT": 0,
+    "NEW_REASONING_REQUEST_AUTHORITY": 0,
+    "NEW_REENTRY_ENGINE": 0,
+    "NEW_PARALLEL_OBJECTIVE_CONVERTER": 0,
+    "NEW_IMPLICIT_REASONING_TRIGGER": 0,
+    "NEW_AUTOMATIC_PLANNER_TRIGGER": 0,
+    "NEW_EXECUTION_DOOR": 0,
+    "NEW_LLM_DEPENDENCY": 0,
+    "NEW_DUPLICATE_HASH_AUTHORITY": 0,
+    "NEW_PRODUCTION_FILES": 0
+  },
+  "reentry_boundary_counters_delta_zero": [
+    "runs",
+    "executions",
+    "events",
+    "approvals",
+    "tenants",
+    "llm_calls"
+  ],
+  "unavailable_instruments": {
+    "f89_calls": "NOT INSTRUMENTED (proven structurally: single authority + zero src importers; behaviorally: runs/llm flat)",
+    "f90_calls": "NOT INSTRUMENTED (proven structurally: F89 imports no reasoning-input module; behaviorally: reasoningInputCreated=false)",
+    "planner_calls": "NOT INSTRUMENTED (proven structurally: no planner call in F89; behaviorally: llm/planner DTO=0 + gateway flat)"
+  },
+  "git_audit": {
+    "workspace_is_git_repo": true,
+    "toplevel": "C:/Users/jerem/Desktop/OS2",
+    "commits": 0,
+    "tracked_files": 0,
+    "has_committed_baseline": false,
+    "status": "BLOCKED",
+    "note": "a .git dir with 0 commits / 0 tracked files yields no diff-of-record baseline"
+  },
+  "limits": [
+    "F89 objective->ReasoningRequest conversion requires NO LLM inference (pure synchronous F78 compositor); the deterministic proof stands regardless of Ollama",
+    "a full real-LLM SOURCE chain (producing the upstream proposal via the real planner) would require a reachable model: model_available=false",
+    "planner/F89/F90 runtime counters are NOT INSTRUMENTED; proven structurally (dist import scan + single-entry/no-importer) + behaviorally (flat runs/llm) instead",
+    "the objective is REAL (accepted via F88->F76 in this run); the objective DRAFT is a caller-supplied structured fixture (documented F88 §6)"
+  ]
+}

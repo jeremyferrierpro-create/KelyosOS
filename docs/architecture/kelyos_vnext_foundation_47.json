@@ -1,0 +1,112 @@
+{
+  "foundation": 47,
+  "name": "END-TO-END PROJECT VERTICAL SLICE RECONCILIATION & PROOF CLOSURE",
+  "status": "COMPLETE",
+  "verdict": "A",
+  "central_answer": "YES — END-TO-END PROVEN (runtime scope; durable = BLOCKED)",
+  "nature": "AUDIT -> CARTOGRAPHY -> END-TO-END PROOF -> LINEAGE RECONCILIATION -> TEST -> REGRESSION -> REPORT -> VERDICT -> STOP. NO new capability, NO new authority.",
+  "code_change": 0,
+  "code_change_detail": "PRODUCTION CODE_CHANGE = 0 (preferred outcome). The chain was already complete and coherent after F41-F46. The only added file is an independent end-to-end lineage-reconciliation TEST.",
+  "purpose": "Determiner, par inspection et preuves reelles independantes (pas par heritage des verdicts F40-F46), si la chaine Requirement -> PROJECT IR -> validation humaine -> Artifact F22 -> Renderer F23 -> rendu servi -> ExecutionProof constitue un vertical slice PROJECT coherent, continu, tracable et reproductible de bout en bout, sans seconde autorite ni etat fabrique.",
+  "independence": "F47 re-executes the full chain and re-asserts the structural relations itself; it does not answer YES merely because prior phases were A.",
+  "baseline_f46": { "tsc": "EXIT 0", "guards": "32/32", "full_suite": { "tests": 1256, "suites": 539, "pass": 1209, "fail": 0, "skipped": 47 } },
+  "authorities_preserved_single": ["buildProjectIr/validateProjectIr/validateIr", "RiskLevel/classifyRisk + Governor admission", "ApprovalStore", "ToolPlaneOperator/ToolExecutor (only execution path)", "buildArtifact/validateArtifact (F22)", "renderArtifact/validateRenderedArtifact (F23)", "RunRegistry/EventStore/DataStorePort", "ExecutionProof/proofFrom", "existing HTTP server + routes", "existing AI gateway/provider"],
+  "second_authorities_introduced": 0,
+  "vertical_slice_map": {
+    "requirement": "verbatim input -> normalizeSpec (trim, echo as goal) -> projectId = run_<hash(tenant,trace,requirement)>; conserved in IR payload + served render",
+    "project_ir": "buildProjectIr(status PROPOSED) + validateProjectIr/validateIr; irType PROJECT, irId project_<hash>; fail-closed on empty (PROJECT_IR_INVALID)",
+    "governed_ai": "F45 path (model never an authority; content only; fail-closed 503/502). Deterministic slice path does not require the model — reused as prior evidence, not re-driven.",
+    "governance": "tool project.materialize riskLevel SENSITIVE (L3), requiresApproval true; approval bound to runId=projectId; decision authority = backend ApprovalStore (never frontend)",
+    "human_validation": "validateProject resolves APPROVED/DENIED on ApprovalStore; EXECUTED+proof only after real APPROVE; browser cannot fabricate",
+    "artifact_f22": "buildArtifact({ir, DOCUMENT}) inside the approval-gated tool handler -> materializes only after APPROVE; artifactId artifact_<hash>, sourceIrId=ir.irId; reject -> null",
+    "renderer_f23": "renderArtifact(build.artifact,{DOCUMENT, rendererId/version=kelyos-contract-renderer/f23.1, payload markdown+html}) + validateRenderedArtifact (both fail-closed); renderedArtifactId rendered_<hash>; single consumer (guard 14z)",
+    "serving": "GET /api/projects/:id/artifact?tenantId&format; REQUIRES rendered_ identity else 409 ARTIFACT_NOT_READY; text/markdown|text/html + nosniff + no-store; tenant-gated",
+    "execution_proof": "proofFrom reads the exec run (outcome.runId) + events; proof.runId===executionRunId (structural); proof.result IS the tool output {projectId, sourceIrId=ir.irId, artifactId, renderedArtifactId, renderedContentHash, rendererId, markdown, html}; created after runs.complete; reconstructible on reload"
+  },
+  "lineage_matrix": {
+    "requirement_to_projectId": "PROVEN",
+    "projectId_to_irId": "PROVEN",
+    "ir_to_approval": "PROVEN",
+    "approval_to_executionRun": "PROVEN",
+    "execution_to_artifactId": "PROVEN",
+    "artifact_to_renderedArtifactId": "PROVEN",
+    "rendered_to_servedBytes": "PROVEN",
+    "served_to_executionProof_result": "PROVEN",
+    "proof_reconstructible_on_reload": "PROVEN",
+    "reject_no_artifact_render_serve_proof": "PROVEN",
+    "cross_tenant_refused": "PROVEN",
+    "durable_postgres_reconstruction": "BLOCKED",
+    "note": "no arrow proven on field-similarity alone; each backed by an executed relation asserted in F47 E2E or by the guard-enforced single-authority structure"
+  },
+  "proof_runid_binding": "proof.runId === executionRunId is structurally guaranteed: validateProject sets record.executionRunId = outcome.runId AND derives the proof from the same outcome.runId (ToolExecutor persists the tool output as that run's result via runs.complete). Asserted live in E2E-1 and re-asserted on reload in E2E-2.",
+  "renderer_load_bearing": "getProjectArtifact refuses any run result lacking a rendered_ identity; the only producer of that identity is renderArtifact. So 'renderArtifact absent -> serving impossible' holds structurally (guard 14z single consumer + runtime 409 gate) and behaviorally (E2E-1 serve requires it; E2E-3/F46-S1 refuse without it).",
+  "e2e_test": {
+    "file": "tests/integration/foundation-47-e2e.test.mjs",
+    "scenarios": 4,
+    "E2E-1": "full chain in one flow: Requirement->IR->Approval->Artifact->Render->Serve->Proof; proof.runId===executionRunId; result.sourceIrId===irId; result.artifactId===artifact.artifactId; renderedArtifactId rendered_<hex16>; rendererId===RENDERER_ENGINE_ID; served markdown===renderSpecMarkdown(ir) AND contains the verbatim requirement",
+    "E2E-2": "state authority: reload reconstructs an equal ExecutionProof purely from persisted run+events; re-validating a completed run -> 400 INVALID_TRANSITION (UI cannot fabricate APPROVED)",
+    "E2E-3": "REJECT path: DENIED, artifact null, executionRunId null, proof null, serve 409 — no false COMPLETED chain",
+    "E2E-4": "tenant isolation: foreign tenant served render 404/409 and lineage read 404",
+    "mocks": "none of the tested chain; no page.route/fake/mock/stub/setTimeout/waitForTimeout in test code"
+  },
+  "tests_added": 4,
+  "regression": {
+    "tsc": "EXIT 0",
+    "guards": "32/32",
+    "full_suite": { "tests": 1260, "suites": 540, "pass": 1213, "fail": 0, "cancelled": 0, "skipped": 47, "todo": 0, "exit": 0 },
+    "delta_vs_f46": "+4 tests, +4 pass, +1 suite, 0 fail, skips unchanged (47 = PostgreSQL/durable set)",
+    "no_failure_converted_to_skip": true,
+    "browser_still_green": "F44 + F45-browser + F46-browser ran in the full suite with 0 failures -> F45/F46 did not invalidate the F44 browser proof"
+  },
+  "scans": {
+    "mock_fake_waitForTimeout": "F47 test: none in code (only prohibition header comment + the word 'fake' inside an assertion message)",
+    "secret": "0 DATABASE_URL/postgres/api key/11434/Bearer literal added",
+    "duplicate_authority": "case-sensitive: renderArtifact/validateRenderedArtifact runtime consumer is ONLY services/api/src/project-vertical.ts (loop.ts/renderer.ts/index.ts are the contract plane + barrel, guarded by 14z/14ac); F47 introduced no new consumer",
+    "git": "NOT_APPLICABLE (workspace root is not a git repository)"
+  },
+  "runtime_vs_durable": {
+    "PROJECT_IR": "RUNTIME-PROVEN",
+    "Governed_LLM": "RUNTIME-PROVEN (F45; slice path does not require it)",
+    "Human_Approval": "RUNTIME-PROVEN",
+    "Artifact": "RUNTIME-PROVEN",
+    "Renderer": "RUNTIME-PROVEN",
+    "Browser": "BROWSER-RUNTIME-PROVEN",
+    "Served_Artifact": "RUNTIME-PROVEN",
+    "ExecutionProof": "RUNTIME-PROVEN (memory)",
+    "PostgreSQL_durability": "BLOCKED",
+    "Durable_tenant_isolation": "BLOCKED",
+    "Durable_idempotency": "BLOCKED",
+    "Durable_ExecutionProof_reconstruction": "BLOCKED",
+    "rule": "END-TO-END RUNTIME PROVEN != DURABLE PROVEN"
+  },
+  "browser_runtime_proven": true,
+  "renderer_runtime_proven": true,
+  "ai_runtime_proven": true,
+  "project_runtime_proven": true,
+  "postgres": "BLOCKED",
+  "security": {
+    "tenant_isolation": "PROVEN (E2E-4)",
+    "unauthorized_validation": "PROVEN (no actor -> 403, F41 SEC2)",
+    "fail_closed_ir": "PROVEN (empty requirement -> 400)",
+    "llm_never_authority": "PROVEN (F45; runtime supplies tenant/requirement/decision)",
+    "xss_render_boundary": "PROVEN (F46 S5/BR-R2 escaped + inert)",
+    "artifact_and_render_access": "PROVEN (409 before ready)",
+    "secrets_in_proofs": "NONE (sanitizeForLog redacts hash/token-shaped values on the wire; asserted presence-only in F47)"
+  },
+  "known_limitations": [
+    "Durability is the only real gap: the entire chain including the ExecutionProof is proven on the memory backend; durable reconstruction/idempotency/tenant-isolation over PostgreSQL remains BLOCKED (F42).",
+    "Renderer scope honesty: F23 is descriptor-only by contract; the runtime encoder produces the representation and F23 binds/validates/serves/proofs it; the external-target adapter (Figma/upload) stays contract-only, NOT wired.",
+    "The governed-LLM proposal path is exercised via F45 evidence; the deterministic slice path proves the chain without a live model, which aids reproducibility."
+  ],
+  "files_modified": [],
+  "files_added": [
+    "tests/integration/foundation-47-e2e.test.mjs",
+    "docs/architecture/FOUNDATION-47-REPORT.md",
+    "docs/architecture/kelyos_vnext_foundation_47.json"
+  ],
+  "files_deleted": [],
+  "authorities_untouched": ["validateIr/KelyosIr", "buildArtifact/validateArtifact F22", "renderer.ts CONTRACT (pure, unchanged)", "RiskGovernor/AIGateway/OllamaProvider", "RunRegistry/EventStore/ApprovalStore", "ExecutionProof/proofFrom (mechanism unchanged)", "DataStorePort/PgDataStore", "server.ts routes (existing reused)"],
+  "out_of_scope": ["new business feature", "PostgreSQL durable proof", "CRM", "ERP", "Production", "Figma", "Voice", "STT", "TTS", "PC control", "autonomous agents", "self-evolution", "React/Vite/frontend migration", "Marketplace", "payment", "SaaS multi-tenant", "cloud infra"],
+  "next_phase": "NOT_STARTED",
+  "stop": true
+}

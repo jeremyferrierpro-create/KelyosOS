@@ -1,0 +1,113 @@
+{
+  "foundation": "63R",
+  "title": "Durable Knowledge Activation & Proof",
+  "kind": "validation_and_activation",
+  "supersedes": "63",
+  "verdict_letter": "A",
+  "verdict_label": "RUNTIME + DURABILITY PROVEN",
+  "stop": true,
+  "stop_note": "F63R complete; F64 NOT begun. Await human validation.",
+
+  "environment": {
+    "database_url": "PRESENT",
+    "database_url_value_shown": false,
+    "host_masked": true,
+    "database_masked": true,
+    "user_masked": true,
+    "ddl_role": "DDL-capable owner role used for migrations; the restricted application role correctly lacks CREATE (42501). Specific role names masked.",
+    "pgvector_extension": "INSTALLED",
+    "embedding_model": "nomic-embed-text",
+    "embedding_dimensions_verified_runtime": 768,
+    "migrations_applied": ["0001_foundation","0002_runtime_persistence","0003_application_idempotency","0004_ai_demand_events","0005_ai_inference_events","0006_orchestration_events","0007_knowledge","0008_knowledge_chunks"]
+  },
+
+  "previous_f63_verdict": {
+    "letter": "B",
+    "label": "RUNTIME PROVEN / DURABILITY PARTIAL",
+    "reason": "DATABASE_URL absent for the whole F63 phase; durable proofs honesty-gated-skipped, never faked."
+  },
+
+  "final_classification": {
+    "DATABASE": "RUNTIME-PROVEN",
+    "MIGRATIONS": "DURABLE-PROVEN",
+    "PGVECTOR": "RUNTIME-PROVEN",
+    "EMBEDDING": "RUNTIME-PROVEN",
+    "KNOWLEDGE_PERSISTENCE": "DURABLE-PROVEN",
+    "VECTOR_RETRIEVAL": "DURABLE-PROVEN",
+    "IDEMPOTENCY": "DURABLE-PROVEN",
+    "TENANT_ISOLATION": "DURABLE-PROVEN",
+    "RESTART_PROOF": "DURABLE-PROVEN",
+    "COGNITIVE_CONTEXT": "RUNTIME-PROVEN",
+    "OBJECT_STORAGE": "CONTRACT-PROVEN",
+    "OBJECT_STORAGE_BINARY_INTEGRATION": "GATED-BLOCKED (out of scope; no S3/bucket client exists)",
+    "END_TO_END_KNOWLEDGE": "DURABLE-PROVEN",
+    "END_TO_END_LLM_PLAN_STAGE": "F61 surface; not re-proven here (shared Ollama model frontier)"
+  },
+
+  "proofs": {
+    "connectivity": "connectDataPlane opened over Neon; SELECT 1 health + catalog introspection succeeded.",
+    "migration_idempotency": "db-migrate re-run applied=[] with all 0001-0008 alreadyApplied.",
+    "pgvector_schema": "pg_extension has vector; knowledge_chunks.embedding is vector(768); HNSW index vector_cosine_ops present; RLS enabled with tenant_isolation policy on knowledge_sources/_documents/_chunks; operator '<=>' executed (identical=1.0, orthogonal=0.0).",
+    "real_embedding": "nomic-embed-text produced a non-empty, all-finite 768-dim vector; persisted and served back via searchByVector.",
+    "durable_write": "source/document/chunk rows physically present (direct SELECT count); content hash, provenance, tenant, embedding metadata persisted. Tenant FK precondition satisfied via DataStorePort.ensureTenant.",
+    "durable_retrieval": "semantic query embedded and cosine-ranked persisted vectors; hits carry embedding.provider='postgres-pgvector', dims=768; tenant-scoped.",
+    "idempotency": "identical re-ingestion -> DUPLICATE, same content-addressed recordId, unchanged counts (ON CONFLICT DO NOTHING).",
+    "tenant_isolation": "A cannot read B and vice versa; vector query scoped to one tenant; unprovisioned-tenant write fails closed (FK). STATE-06-LIVE independently proves live RLS cross-tenant DENY enforced by PostgreSQL.",
+    "restart_proof": "F63 D1 tears down the whole connection, opens a fresh connectDataPlane + new PgKnowledgeStore and reads identical identities/hashes/provenance/tenant/counts; STATE-06-LIVE L3 repeats for the document vertical.",
+    "cognitive_context": "F63 integration W0: HTTP ingest -> /cognitive/context knowledge seam AVAILABLE with provenance-chunk count, over the durable store.",
+    "security": "absent DATABASE_URL -> not configured + readDatabaseConfig throws DATABASE_NOT_CONFIGURED; non-postgres URL -> INVALID_CONFIG; describeDatabaseTarget strips password; db-migrate degrades to BLOCKED (never fake PASS) when URL absent/unreachable."
+  },
+
+  "test_results": {
+    "tsc_b": { "errors": 0 },
+    "unit": { "tests": 1109, "pass": 1106, "fail": 0, "skip": 3 },
+    "architecture_and_f18_guards": { "pass": 77, "fail": 0 },
+    "f62_integration": { "pass": 51, "fail": 0 },
+    "f63_integration": { "pass": 29, "fail": 0, "skip": 0, "note": "was 27 pass / 2 skip in F63; now fully live" },
+    "f63_durable_knowledge_database": { "pass": 6, "fail": 0, "skip": 0, "note": "was 6 skipped in F63; now live" },
+    "f63r_durable_activation_and_security": { "pass": 16, "fail": 0 },
+    "database_full": { "pass": 96, "fail": 0, "skip": 0, "note": "was 41 pass / 42 skipped in F63; all live now" }
+  },
+
+  "environmental_limitations": [
+    "Full tests/integration/* glob (LLM-heavy F61/F62-E4/boot sharing one Ollama) exceeded a 240s wall-clock under model contention. This is the same shared-model constraint documented in F63, NOT a defect: F63/F62-relevant files pass in isolation and all durable claims are carried by the tests/database suite (96/96), which does not depend on the LLM frontier."
+  ],
+
+  "secret_scan": {
+    "result": "CLEAN",
+    "git_repo_at_vnext_root": false,
+    "gitignore_protects": [".env", ".env.*"],
+    "env_example_status": "placeholder only, committable, no real secret",
+    "real_credentials_present_only_in": ".env (gitignored)",
+    "notes": "Only '.neon.tech' strings found elsewhere are the public Neon MCP docs URL in pre-existing F55 files and the fake .env.example placeholder. No real DATABASE_URL/endpoint/role/password in any source/test/report/JSON."
+  },
+
+  "files_changed": [
+    "services/api/src/server.ts",
+    "tests/integration/foundation-63-knowledge.test.mjs",
+    "tests/database/foundation-63-durable-knowledge.test.mjs",
+    "tests/database/foundation-63r-durable-activation.test.mjs",
+    "docs/architecture/FOUNDATION-63R-REPORT.md",
+    "docs/architecture/kelyos_vnext_foundation_63r.json",
+    ".gitignore",
+    ".env.example",
+    "scripts/db-migrate.mjs",
+    "package.json"
+  ],
+
+  "database_changes": {
+    "schema_ddl_changed": false,
+    "migrations": "0001->0008 already applied; this phase issued no DDL",
+    "data_written": "test tenants provisioned via ensureTenant + durable knowledge rows (sources/documents/chunks with real 768-dim embeddings) under unique, tenant-isolated suffixes; all additive"
+  },
+
+  "governance": {
+    "new_authorities_added": 0,
+    "new_execution_doors_added": 0,
+    "governor_bypass": false,
+    "datastoreport_bypass": false,
+    "single_hash_authority_preserved": true,
+    "pgvector_primary_verified": true,
+    "guards": "all F63 guards (63a-63h) retained; architecture 77/77"
+  }
+}

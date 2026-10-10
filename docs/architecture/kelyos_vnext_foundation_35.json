@@ -1,0 +1,120 @@
+{
+  "phase": "FOUNDATION-35",
+  "title": "E2E ENVIRONMENT ISOLATION & FULL-SUITE ACTIVATION CLEANUP",
+  "status": "COMPLETE",
+  "verdict": "A",
+  "objective": "Isolate the PostgreSQL environment from infra-independent e2e suites and make each suite's real infrastructure needs explicit, without changing business/security invariants.",
+  "context": {
+    "foundation_34_status": "ACTIVATED / DURABLE-CERTIFIED",
+    "foundation_34_verdict": "A-DURABLE-CERTIFIED",
+    "f34_disclosed_finding": "global DATABASE_URL turned ~9 older e2e tests red"
+  },
+  "root_cause": {
+    "mechanism": "services/api resolveBackend auto-selects real PostgreSQL when isDatabaseConfigured(process.env) is true; e2e suites call startService(0) with no env override, so ambient DATABASE_URL silently flips them onto the shared live DB",
+    "genuine_pg_proofs": ["foundation-29-runtime", "foundation-30-runtime", "database suite foundation-12"],
+    "affected_suites_are_pg_proofs": false,
+    "control_evidence": "same e2e files WITHOUT DATABASE_URL are green (F05/F08/F09 = 25/25 PASS)",
+    "nature": "ENVIRONMENT_CAUSED_FALSE_NEGATIVES"
+  },
+  "dependency_matrix": {
+    "F02": { "postgresql": false, "ollama": false, "specific_model": false, "shared_state": true, "order": "partial", "nature": "DETERMINISTIC_BUSINESS" },
+    "F03": { "postgresql": false, "ollama": false, "specific_model": false, "shared_state": true, "order": "partial", "nature": "DETERMINISTIC_SLICE" },
+    "F05": { "postgresql": false, "ollama": false, "specific_model": false, "shared_state": true, "order": true, "nature": "DETERMINISTIC_BUSINESS" },
+    "F06": { "postgresql": false, "ollama": false, "specific_model": false, "shared_state": true, "order": true, "nature": "DETERMINISTIC_TOOL_PLANE" },
+    "F07": { "postgresql": false, "ollama": "read-only", "specific_model": false, "shared_state": true, "order": true, "nature": "DETERMINISTIC_NO_LLM_FIRST" },
+    "F08": { "postgresql": false, "ollama": true, "specific_model": "historical", "shared_state": false, "order": false, "nature": "INFERENCE_HONESTY" },
+    "F09": { "postgresql": false, "ollama": true, "specific_model": "historical", "shared_state": false, "order": false, "nature": "OLLAMA_INTEGRATION" },
+    "F10": { "postgresql": false, "ollama": false, "specific_model": false, "shared_state": true, "order": true, "nature": "DETERMINISTIC_ORCHESTRATION" },
+    "F11": { "postgresql": false, "ollama": true, "specific_model": "gate-F", "shared_state": true, "order": true, "nature": "E2E_GOVERNED_BACKEND_AGNOSTIC" }
+  },
+  "problems_found": [
+    "P1 implicit PostgreSQL flip of infra-independent e2e suites via ambient DATABASE_URL -> shared-DB false negatives (polluted counts, unseeded-tenant FK 23503, replay/order coupling)",
+    "P2 stale historical certified-model reference lfm2.5-2.6b-q4_k_m in F08/F09/F11 (case C, not failure-causing)"
+  ],
+  "corrections": {
+    "count": 1,
+    "scope": "test-only boot isolation; production code unchanged",
+    "mechanism": "reuse existing StartOptions.env capacity",
+    "helper": "tests/helpers/e2e-env.mjs :: deterministicEnv() (drops the DATABASE_URL key, keeps other vars, no mutation of process.env)",
+    "pinned_suites": ["foundation-02", "foundation-03", "foundation-05", "foundation-06", "foundation-07", "foundation-08", "foundation-09", "foundation-10", "foundation-11"],
+    "model_p2_action": "LEFT INTACT deliberately (would add Ollama/real-inference coupling; not failure-causing); documented as limitation L1"
+  },
+  "files_modified": [
+    "tests/helpers/e2e-env.mjs (new)",
+    "tests/unit/foundation-35-isolation.test.mjs (new)",
+    "tests/e2e/foundation-02.test.mjs",
+    "tests/e2e/foundation-03.test.mjs",
+    "tests/e2e/foundation-05.test.mjs",
+    "tests/e2e/foundation-06.test.mjs",
+    "tests/e2e/foundation-07.test.mjs",
+    "tests/e2e/foundation-08.test.mjs",
+    "tests/e2e/foundation-09.test.mjs",
+    "tests/e2e/foundation-10.test.mjs",
+    "tests/e2e/foundation-11.test.mjs"
+  ],
+  "files_not_modified": [
+    "all production code (services/api, packages/*)",
+    "foundation-29-runtime / foundation-30-runtime / database suite (F29/F30/F12)",
+    "foundation-15 / e2e-01 / e2e-02 (already explicit new DataStore)",
+    "migrations 0001..0006",
+    "OS2/.env"
+  ],
+  "tests_added": { "file": "tests/unit/foundation-35-isolation.test.mjs", "count": 7, "pass": 7, "fail": 0, "network_used": false, "secrets_used": false },
+  "non_regression": {
+    "tsc_exit": 0,
+    "default_mode": {
+      "before": { "tests": 1106, "suites": 507, "pass": 1061, "fail": 0, "skipped": 45, "todo": 0 },
+      "after": { "tests": 1113, "suites": 507, "pass": 1068, "fail": 0, "skipped": 45, "todo": 0 },
+      "delta": "+7 tests / +7 pass (new F35 separation tests); zero regression"
+    },
+    "global_db_activation": {
+      "before_f34": { "pass": 1097, "fail": 9 },
+      "after_f35": { "tests": 1113, "pass": 1113, "fail": 0, "skipped": 0 },
+      "result": "FULL SUITE GREEN under real PostgreSQL activation"
+    },
+    "architecture_guards": { "tests": 31, "pass": 31, "fail": 0 }
+  },
+  "f34_integrity": {
+    "durable_proof_rewritten": false,
+    "foundation_29_runtime": { "tests": 6, "pass": 6, "on": "real PostgreSQL" },
+    "foundation_30_runtime": { "tests": 22, "pass": 22, "on": "real PostgreSQL" },
+    "chain": ["WRITE", "COMMIT", "FRESH_CONNECTION", "READ_BACK", "EXECUTION_PROOF_OK", "TENANT_ISOLATION_RLS", "IDEMPOTENCY", "FAIL_CLOSED"],
+    "no_secret_persisted": true
+  },
+  "model_certified": { "id": "qwen3:1.7b", "changed": false, "recognized": true },
+  "ollama": { "real_provider_wired": true, "mocked": false, "blocked_never_pass": true },
+  "postgresql": { "single_authority": "PgDataStore via DataStorePort", "second_datastore_created": false, "migrations_modified": false },
+  "discipline": {
+    "assertions_weakened": false,
+    "tests_deleted_or_disabled": false,
+    "skip_promoted_to_pass": false,
+    "real_pg_simulated_by_memory_for_a_proof": false,
+    "ollama_replaced_by_mock_for_real_inference": false,
+    "new_authority_or_datastore_or_provider": false
+  },
+  "secrets": {
+    "database_url_written": false,
+    "database_url_printed": false,
+    "os2_secrets_used": false,
+    "os2_modified": false,
+    "os2_env_sha256": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+    "connection_string_literal_scan": 0
+  },
+  "limitations": [
+    "L1 stale lfm2.5-2.6b-q4_k_m certified-model reference identified but not rewritten (deferred; not failure-causing)",
+    "L2 default e2e no longer exercises HTTP against a live PostgreSQL (intended isolation; PG durability certified by F29/F30 at store+engine level)"
+  ],
+  "classification": {
+    "proven": ["root_cause", "control_green_without_db", "guards_31", "os2_unchanged", "tsc_exit_0"],
+    "runtime_proven": ["e2e_92_of_92_green_with_ambient_db", "full_1113_green_under_activation", "f29_6_of_6_and_f30_22_of_22_durable_still_pass"],
+    "contract_proven": ["F35-01..07 separation contract"],
+    "blocked": [],
+    "not_proven": ["live-DB HTTP e2e (intentionally out of scope)"],
+    "unknown": []
+  },
+  "git_status": "NOT_APPLICABLE",
+  "code_change": "test-only boot isolation (1 targeted correction); production code unchanged",
+  "new_authority": false,
+  "stop": true,
+  "next_phase_started": false
+}

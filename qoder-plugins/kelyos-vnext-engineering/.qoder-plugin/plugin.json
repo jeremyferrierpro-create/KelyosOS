@@ -1,0 +1,12 @@
+{
+  "name": "kelyos-vnext-engineering",
+  "displayName": "KelyOS vNext Engineering",
+  "version": "0.1.0",
+  "description": "Curated engineering skills for the KelyOS vNext governed TypeScript foundation (architecture, frontend/UI, accessibility, testing, security, codebase analysis).",
+  "author": { "name": "KelyOS vNext" },
+  "logo": "./assets/avatar.svg",
+  "keywords": ["qoder-plugin", "skill", "kelyos-vnext", "architecture", "frontend", "accessibility", "testing", "security"],
+  "category": "developer-tools",
+  "tags": ["skill"],
+  "skills": "./skills/"
+}

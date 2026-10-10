@@ -1,0 +1,188 @@
+{
+  "mission": "FOUNDATION-14",
+  "titre": "Resource & Model Governor — Phase CODE (phases 0 a 6)",
+  "date": "2026-10-02",
+  "statut": "PREMIERE PHASE CODE DU GOVERNOR - PHASES 0 A 6 IMPLANTEES ET PROUVEES - PHASES 7+ NON FOURNIES (SPEC TRONQUEE)",
+  "verdict_global": "P14-CODE : ADMIS AVEC LIMITES",
+  "verdict_echelle": "Phases fournies (0-6) : PROUVEES. Phases 7+ : NON EVALUEES (texte absent).",
+  "perimetre": {
+    "inclus": [
+      "ResourceBudget compose (contrat)",
+      "ContextBudget + mesure/reduction + CONTEXT_TOO_LARGE",
+      "Caps VRAM en source de configuration unique",
+      "Model Registry additif (cout + gate <3,5 GiB + modeles exemples)",
+      "Admission decideAdmission ADMIT/DEFER/DENY/FAIL_CLOSED"
+    ],
+    "exclus": [
+      "Aucune feature metier",
+      "Aucun chargement de modele au demarrage",
+      "Aucun telechargement de modele",
+      "Aucune mesure inventee",
+      "Branchage de decideAdmission sur le chemin vivant du gateway (etape suivante)",
+      "Axes CPU/tache/audio mesures (spec tronquee)",
+      "Provider externe nouvelle generation (spec tronquee)"
+    ]
+  },
+  "contrainte_hardware": {
+    "machine": "HP Z4 G4",
+    "cpu": "Xeon W-2125 4C/8T",
+    "ram_go": 34,
+    "gpu": "NVIDIA Quadro P2000",
+    "vram_mib": 5120,
+    "os": "Windows 11 Pro",
+    "ollama": "natif Windows",
+    "wsl2": "ABANDONNE",
+    "ollama_num_parallel": 1,
+    "ollama_max_loaded_models": 1,
+    "budget_local_admissible_mib": 3584,
+    "regle": "Tout depassement du budget local est NON ADMISSIBLE ; jamais de fallback RAM/swap."
+  },
+  "phase_0_baseline": {
+    "verdict": "PROUVEE",
+    "git": "La racine vNext C:\\Users\\jerem\\Desktop\\OS2 n'est PAS un depot Git autonome. Aucun depot cree arbitrairement. git status/HEAD/diff NON DISPONIBLES pour le vNext.",
+    "legacy_immuable": "Dossier legacy C:\\Users\\jerem\\Desktop\\OS2\\OS2 ; SHA256 .env = C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C (identique baseline F12).",
+    "tsc_b_exit": 0,
+    "tests_baseline": { "tests": 337, "pass": 320, "fail": 0, "skipped": 17 },
+    "database_url": "ABSENT du processus ; non requis.",
+    "flakiness": "Connu : timing sous concurrence ; un run propre redonne le compte vert."
+  },
+  "phase_1_cartographie": {
+    "verdict": "PROUVEE",
+    "lecture": ["FOUNDATION-13-RESOURCE-MODEL-GOVERNOR.md", "kelyos_vnext_foundation_13.json"],
+    "constat": "Le Governor existe deja (packages/governor). F14 ne reconstruit pas ce qui existe ; elle comble les manques F13.",
+    "table": [
+      { "composant": "ResourceBudget compose", "existe": false, "conforme_f13": null, "a_modifier": false, "a_creer": true },
+      { "composant": "ContextBudget + reduction", "existe": false, "conforme_f13": null, "a_modifier": false, "a_creer": true },
+      { "composant": "Caps VRAM source unique", "existe": "epars (constantes registry)", "conforme_f13": "partiel", "a_modifier": true, "a_creer": true },
+      { "composant": "Model Registry cout/admissible", "existe": "oui (F07)", "conforme_f13": "partiel", "a_modifier": true, "a_creer": "modeles exemples" },
+      { "composant": "Admission mesuree", "existe": "partiel (governor)", "conforme_f13": null, "a_modifier": false, "a_creer": true },
+      { "composant": "ResourceGovernor porte unique", "existe": true, "conforme_f13": true, "a_modifier": false, "a_creer": false },
+      { "composant": "Classifier sans modele", "existe": true, "conforme_f13": true, "a_modifier": false, "a_creer": false },
+      { "composant": "Axes CPU/tache/audio mesures", "existe": false, "conforme_f13": null, "a_modifier": false, "a_creer": "NON FAIT (tronque)" },
+      { "composant": "Provider externe nouvelle gen", "existe": false, "conforme_f13": null, "a_modifier": false, "a_creer": "NON FAIT (tronque)" }
+    ]
+  },
+  "phase_2_resource_budget": {
+    "verdict": "PROUVEE",
+    "fichier": "packages/contracts/src/index.ts",
+    "types": ["VramBreakdown", "ContextBudget", "ConcurrencyBudget", "ResourceBudget", "AdmissionResult", "ADMISSION_VERDICTS", "ADMISSION_REASONS"],
+    "fonctions": ["validateResourceBudget (fail-closed, pure)"],
+    "determinisme": "Aucune estimation opaque par LLM ; dimension inconnue = null (UNKNOWN).",
+    "correction_design": "minRequiredTokens > maxContextTokens n'est PAS une erreur structurelle ; devient CONTEXT_TOO_LARGE distinct a l'admission.",
+    "tests": ["G1-1", "G1-2", "G1-3"]
+  },
+  "phase_3_context_budget": {
+    "verdict": "PROUVEE",
+    "fichier": "packages/governor/src/context-budget.ts",
+    "constantes": { "CHARS_PER_TOKEN": 4 },
+    "fonctions": ["estimateTokensApprox", "reduceToTokenBudget (tronque, ne gonfle jamais)", "evaluateContextBudget"],
+    "outcomes": ["CONTEXT_FIT", "CONTEXT_TOO_LARGE", "INVALID_BUDGET"],
+    "distinction": "CONTEXT_TOO_LARGE != MODEL_TOO_LARGE != RESOURCE_UNAVAILABLE/GPU_BUSY.",
+    "escalade": "AUCUNE escalade automatique (ni fenetre plus grande, ni modele plus lourd).",
+    "tests": ["G4-1", "G4-2", "G5-1", "G5-2", "G5-3", "G7-3"]
+  },
+  "phase_4_vram_config": {
+    "verdict": "PROUVEE",
+    "fichier": "packages/governor/src/config.ts",
+    "source_unique": true,
+    "default_governor_config": {
+      "vramTotalMiB": 5120,
+      "vramCapMiB": 4600,
+      "localModelBudgetMiB": 3584,
+      "maxLoadedModels": 1,
+      "maxConcurrency": 1,
+      "queueMax": 20
+    },
+    "env_vars": ["KELYOS_VRAM_TOTAL_MIB", "KELYOS_VRAM_CAP_MIB", "KELYOS_LOCAL_MODEL_BUDGET_MIB", "KELYOS_MAX_LOADED_MODELS", "KELYOS_MAX_AI_CONCURRENCY", "KELYOS_GOVERNOR_QUEUE_MAX"],
+    "fail_closed": "GovernorConfigError code GOVERNOR_CONFIG_INVALID si malforme/hors-plage ; budget local > plafond dur refuse.",
+    "registry_importe_config": true,
+    "constantes_preservees": ["VRAM_TOTAL_MIB", "VRAM_CAP_MIB", "MAX_LOCAL_AI_CONCURRENCY", "MAX_LOADED_MODELS", "QUEUE_MAX"],
+    "gate_strict": "isLocalAllowed/localDenyReason rejettent estimation >= localModelBudgetMiB ; raison MODEL_EXCEEDS_LOCAL_BUDGET.",
+    "chemin_interdit": "lourd -> VRAM saturee -> RAM -> swap : non concevable par construction.",
+    "ne_lit_jamais": "DATABASE_URL",
+    "tests": ["G2-1", "G2-2", "G2-3", "G2-4", "G3-3"]
+  },
+  "phase_5_model_registry": {
+    "verdict": "PROUVEE_ADDITIVE",
+    "fichier": "packages/governor/src/registry.ts",
+    "champ_additif": "ModelEntry.cost?: number | null (cout de planification, jamais une mesure, jamais une borne de securite)",
+    "modeles_exemples_declares": [
+      { "modelId": "qwen3:0.6b", "estimatedVramMiB": 500, "status": "CANDIDATE", "availability": "UNKNOWN" },
+      { "modelId": "qwen2.5:3b", "estimatedVramMiB": 2200, "status": "CANDIDATE", "availability": "UNKNOWN" },
+      { "modelId": "llama3.2:3b", "estimatedVramMiB": 2100, "status": "CANDIDATE", "availability": "UNKNOWN" },
+      { "modelId": "phi3:mini", "estimatedVramMiB": 2300, "status": "CANDIDATE", "availability": "UNKNOWN" }
+    ],
+    "honnetete": "Aucun telechargement ; aucune mesure inventee ; inconnu reste UNKNOWN ; certification CANDIDATE non promue.",
+    "non_regression": ["4 entrees d'origine inchangees", "llama3.1:8b toujours EXTERNAL_ONLY", "certifyModel exige une preuve reelle", "listModels().length >= 3"],
+    "tests": ["G3-1", "G3-2"]
+  },
+  "phase_6_admission": {
+    "verdict": "PROUVEE",
+    "fichier": "packages/governor/src/admission.ts",
+    "fonction": "decideAdmission(input): AdmissionResult",
+    "pure": true,
+    "deterministe": true,
+    "verdicts": ["ADMIT", "DEFER", "DENY", "FAIL_CLOSED"],
+    "ordre": [
+      "budget invalide -> FAIL_CLOSED",
+      "modele non admissible -> DENY (MODEL_UNKNOWN / MODEL_FORBIDDEN_LOCAL / MODEL_TOO_LARGE), avant disponibilite",
+      "contexte > plafond -> DENY CONTEXT_TOO_LARGE (sans escalade)",
+      "GPU occupe -> DEFER GPU_BUSY",
+      "file pleine -> DENY QUEUE_FULL",
+      "second modele resident -> DEFER MODEL_SWAP_EXCLUSIVE_BUSY",
+      "sinon -> ADMIT"
+    ],
+    "exemple_mission": "qwen3:0.6b (slot libre, budget OK) -> ADMIT",
+    "tests": ["G6-1", "G7-1", "G7-2", "G7-3", "G8-1", "G8-2", "G8-3", "G9-1", "G9-2", "G10-1", "G10-2"]
+  },
+  "exports": {
+    "fichier": "packages/governor/src/index.ts",
+    "ajoutes": ["./config.js", "./context-budget.js", "./admission.js"],
+    "aucun_reference_reseau": true
+  },
+  "limites": [
+    "Spec tronquee a la fin de la phase 6 : phases 7+ (axes CPU/tache/audio mesures, provider externe nouvelle gen, wording exact tests G1..G10/verdict) NON fournies donc NON implantees au-dela de l'exposition contrat.",
+    "decideAdmission est un module pur, nouveau, teste, mais NON branche sur le chemin vivant du gateway. ResourceGovernor.decide reste la porte unique en production (non-regression volontaire)."
+  ],
+  "preuves_execution": {
+    "tsc_b_exit": 0,
+    "foundation_14_tests": { "tests": 26, "pass": 26, "fail": 0 },
+    "architecture_tests": { "tests": 18, "pass": 18, "fail": 0 },
+    "suite_complete": { "tests": 365, "pass": 348, "fail": 0, "skipped": 17 },
+    "legacy_sha256": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C (INCHANGEE)",
+    "scan_secrets_nouveaux_fichiers": "AUCUNE occurrence DATABASE_URL/endpoint/cle/secret/mot de passe"
+  },
+  "invariants_preserves": [
+    "porte unique vers l'IA couteuse",
+    "frontiere reseau unique",
+    "classification deterministe L0->L4",
+    "NO-LLM-FIRST (aucune action L0/L1 convertie en LLM)",
+    "creneau GPU exclusif = 1",
+    "MAX_LOADED_MODELS = 1",
+    "file d'attente + DEFER",
+    "fallback sans escalade GPU",
+    "fail-closed",
+    "autorite orthogonal a permission",
+    "observabilite redacted",
+    "legacy OS2 immuable",
+    "vNext non-Git (constate, non force)"
+  ],
+  "prochaines_etapes_hors_perimetre": [
+    "Brancher decideAdmission sur le chemin vivant du gateway + tests d'integration.",
+    "Fournir la suite de la mission (phases 7+) : axes CPU/tache/audio mesures, provider externe controle, strategie de test exacte, verdict, STOP."
+  ],
+  "fichiers_modifies": [
+    "packages/contracts/src/index.ts (ajout types + validateResourceBudget)",
+    "packages/governor/src/registry.ts (config importee, cout, modeles exemples, gate <3,5 GiB)",
+    "packages/governor/src/index.ts (exports)"
+  ],
+  "fichiers_creates": [
+    "packages/governor/src/config.ts",
+    "packages/governor/src/context-budget.ts",
+    "packages/governor/src/admission.ts",
+    "tests/unit/foundation-14.test.mjs",
+    "docs/architecture/FOUNDATION-14-RESOURCE-MODEL-GOVERNOR-CODE.md",
+    "docs/architecture/kelyos_vnext_foundation_14.json"
+  ],
+  "stop": true
+}

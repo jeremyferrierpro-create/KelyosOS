@@ -1,0 +1,318 @@
+{
+  "foundation": "FOUNDATION-94",
+  "frontier": "ExecutionCandidate -> ExecutionAuthorization",
+  "determination": {
+    "EXISTING_CANDIDATE_AUTHORITY": "YES",
+    "EXISTING_AUTHORIZATION_AUTHORITY": "YES",
+    "EXISTING_CANDIDATE_INTEGRITY_GATE": "YES",
+    "EXISTING_TENANT_BINDING": "YES",
+    "EXISTING_APPROVAL_GATE": "YES",
+    "EXISTING_EXECUTION_SEPARATION": "YES",
+    "EXISTING_SINGLE_AUTHORIZATION_PATH": "YES",
+    "EXISTING_LIVE_PROOF": "YES (logs/p83_live_proof.json + this p94 proof)",
+    "canonical_authority_files": [
+      "packages/contracts/src/execution-authorization.ts",
+      "services/api/src/execution-authorization-boundary.ts"
+    ],
+    "input_contract": "ExecutionCandidate (f82.1, representation EXECUTION_CANDIDATE)",
+    "output_contract": "ExecutionAuthorization (f83.1, representation EXECUTION_AUTHORIZATION)",
+    "NEW_CONTRACT": 0,
+    "NEW_AUTHORITY": 0,
+    "NEW_AUTHORIZATION_ENGINE": 0,
+    "NEW_EXECUTION_DOOR": 0,
+    "NEW_PARALLEL_AUTHORIZATION_PATH": 0,
+    "NEW_IMPLICIT_APPROVAL_PATH": 0,
+    "NEW_LLM_DEPENDENCY": 0,
+    "NEW_DUPLICATE_HASH_AUTHORITY": 0,
+    "NEW_PRODUCTION_FILES": 0
+  },
+  "chain_ids": {
+    "f88_objective_id": "objective_f5a61f2d5e374c2e2e1e5cf3492b66d315ccc9add2381102ee24ec2ca6c867a8",
+    "f89_reasoning_request_id": "reasoning_request_13027074904fb3d177bf4aa4606dbe490d1f7fd1007452c8fd3690fe38b5e7fb",
+    "f91_proposal_id": "prop_cb2627605f47ab1ad668aa9f",
+    "f92_accepted_plan_id": "accepted_plan_ec8123ebef35a1717d179787",
+    "f92_accepted_plan_hash": "ec8123ebef35a1717d179787168297413a7faaf0ac25a2b934d9693dbaca030c",
+    "f93_candidate_id": "execution_candidate_668c48155abbb6690958172d",
+    "f93_candidate_hash": "668c48155abbb6690958172d7a3237d58a98f5ab4b1670e0f4bb897a40f1a633",
+    "f93_candidate_readiness": "READY",
+    "f94_authorization_id": "execution_authorization_3664bb002c027a32a3913971",
+    "f94_authorization_hash": "3664bb002c027a32a3913971012bad287bbf69b061c6c3182f11f3848656e5d8",
+    "f94_decision": "AUTHORIZED",
+    "stopped_at_execution_authorization": true,
+    "f84_started_after_f94": false
+  },
+  "deltas_during_authorization_only": {
+    "llm_calls_delta": 0,
+    "planner_calls_delta": 0,
+    "agent_runs_delta": 0,
+    "tool_exec_delta": 0,
+    "approvals_delta": 0,
+    "events_delta": 0,
+    "tenants_delta": 0
+  },
+  "delta_basis": "snapshots taken AFTER the legitimate upstream chain (F82..F93 incl. one upstream execution) and around ONLY the F94 authorizeCandidate operation; store.counts = {tenants, runs, events, approvals, executions}; outcomes/candidates have no counters (F83 persists nothing).",
+  "decisions_matrix": {
+    "AUTHORIZED": {
+      "over_real_candidate": "execution_candidate_668c48155abbb6690958172d",
+      "readiness": "READY",
+      "reasons": []
+    },
+    "REQUIRES_APPROVAL": {
+      "candidate": "execution_candidate_eb885157d1b79fb77b7ef649",
+      "readiness": "READY",
+      "reasons": [
+        "APPROVAL_REQUIRED:s1"
+      ]
+    },
+    "DENIED": {
+      "candidate": "execution_candidate_7e47735b0e1e0baa843a637f",
+      "readiness": "NOT_READY",
+      "reasons": [
+        "READINESS_NOT_READY:NOT_READY",
+        "STEP_NOT_READY:s1:NOT_READY",
+        "RISK_UNKNOWN:s1"
+      ]
+    }
+  },
+  "refusals": {
+    "NO_EXECUTION_CANDIDATE": "NO_EXECUTION_CANDIDATE: F82 produced no candidate to authorize",
+    "AUTH_REQUIRED": "AUTH_REQUIRED: an authenticated principal is required",
+    "NOT_AN_EXECUTION_CANDIDATE": "NOT_AN_EXECUTION_CANDIDATE: only an F82 ExecutionCandidate may be authorized (a proposed/accepted plan is never authorized directly)",
+    "CANDIDATE_HASH_MISMATCH": "CANDIDATE_HASH_MISMATCH: candidateHash does not reconstruct from the canonical content (tampered)",
+    "CANDIDATE_TENANT_MISMATCH": "CANDIDATE_TENANT_MISMATCH: candidate tenant \"f94-live-3d7bf3b2\" differs from the authoritative tenant",
+    "POLICY_INVALID_PROFILE": "POLICY_INVALID_PROFILE: riskPolicy.maxRiskClass must be one of L0,L1,L2,L3,L4",
+    "BINDING_PLAN_MISMATCH": "BINDING_PLAN_MISMATCH: the candidate is not bound to this accepted plan"
+  },
+  "cross_validation": {
+    "seam_equals_contract_gate": true,
+    "identity_reconstructs_via_existing_authorities": true,
+    "fresh_process_decision_reconstruction": true,
+    "no_production_auto_authorization": true,
+    "single_authorization_path": true
+  },
+  "side_effect_distinction": {
+    "computed_in_memory": true,
+    "persisted_by_f83": false,
+    "persistence_evidence": "approvals/tenants/runs/events counters all flat across every authorization call",
+    "execution_started": false
+  },
+  "documented_gap": "a bare-marker object {representation:'EXECUTION_CANDIDATE'} without steps/blockers crashes (TypeError) inside the REUSED F82 integrity recomputation instead of returning a structured CANDIDATE_HASH_MISMATCH — fail-closed by abnormal termination, never a positive authorization. No fix applied in F94 (not strictly necessary); candidate for a future hardening foundation.",
+  "model_availability": {
+    "backendReachable": true,
+    "modelAvailable": false,
+    "note": "live Ollama/qwen3:1.7b unavailable at proof time — the real-LLM continuity test is an honest SKIP; the deterministic proof uses a LABELLED RECORDING provider for the upstream proposal ONLY; the F83 decision itself is model-free and was REALLY executed."
+  },
+  "guard_registry": {
+    "total_guards": 55,
+    "last_guard": "14bc",
+    "new_guard": "14bc"
+  },
+  "assertions": [
+    {
+      "name": "f92_accepted_plan_produced",
+      "pass": true,
+      "detail": {
+        "acceptedPlanId": "accepted_plan_ec8123ebef35a1717d179787",
+        "errors": []
+      }
+    },
+    {
+      "name": "f93_candidate_materialized",
+      "pass": true,
+      "detail": {
+        "candidateId": "execution_candidate_668c48155abbb6690958172d",
+        "readiness": "READY",
+        "errors": []
+      }
+    },
+    {
+      "name": "f94_authorization_decision_produced",
+      "pass": true,
+      "detail": {
+        "decision": "AUTHORIZED",
+        "authorizationId": "execution_authorization_3664bb002c027a32a3913971",
+        "errors": []
+      }
+    },
+    {
+      "name": "f94_decision_bound_to_exact_f82_candidate",
+      "pass": true,
+      "detail": {
+        "candidateId": "execution_candidate_668c48155abbb6690958172d"
+      }
+    },
+    {
+      "name": "f94_decision_carries_accepted_plan_provenance",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "f94_authorized_decision_for_ready_read_only_chain",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "f94_decision_tenant_is_principal_authority",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "f94_all_deltas_zero_including_persistence",
+      "pass": true,
+      "detail": {
+        "llm_calls_delta": 0,
+        "planner_calls_delta": 0,
+        "agent_runs_delta": 0,
+        "tool_exec_delta": 0,
+        "approvals_delta": 0,
+        "events_delta": 0,
+        "tenants_delta": 0
+      }
+    },
+    {
+      "name": "f94_stops_at_authorization_no_f84_start",
+      "pass": true,
+      "detail": {
+        "llm_calls_delta": 0,
+        "planner_calls_delta": 0,
+        "agent_runs_delta": 0,
+        "tool_exec_delta": 0,
+        "approvals_delta": 0,
+        "events_delta": 0,
+        "tenants_delta": 0
+      }
+    },
+    {
+      "name": "f94_decision_inert_no_execution_fields",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "f94_decision_never_prejudges_outcome",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "f94_requires_approval_distinct_from_authorized",
+      "pass": true,
+      "detail": {
+        "readiness": "READY",
+        "decision": "REQUIRES_APPROVAL",
+        "reasons": [
+          "APPROVAL_REQUIRED:s1"
+        ]
+      }
+    },
+    {
+      "name": "f94_denied_stays_a_denial_never_promoted",
+      "pass": true,
+      "detail": {
+        "readiness": "NOT_READY",
+        "decision": "DENIED",
+        "reasons": [
+          "READINESS_NOT_READY:NOT_READY",
+          "STEP_NOT_READY:s1:NOT_READY",
+          "RISK_UNKNOWN:s1"
+        ]
+      }
+    },
+    {
+      "name": "f94_decision_matrix_side_effect_free",
+      "pass": true,
+      "detail": {
+        "tenants": 1,
+        "runs": 5,
+        "events": 27,
+        "approvals": 0,
+        "executions": 2
+      }
+    },
+    {
+      "name": "f94_refusals_all_canonical_and_fail_closed",
+      "pass": true,
+      "detail": {
+        "NO_EXECUTION_CANDIDATE": "NO_EXECUTION_CANDIDATE: F82 produced no candidate to authorize",
+        "AUTH_REQUIRED": "AUTH_REQUIRED: an authenticated principal is required",
+        "NOT_AN_EXECUTION_CANDIDATE": "NOT_AN_EXECUTION_CANDIDATE: only an F82 ExecutionCandidate may be authorized (a proposed/accepted plan is never authorized directly)",
+        "CANDIDATE_HASH_MISMATCH": "CANDIDATE_HASH_MISMATCH: candidateHash does not reconstruct from the canonical content (tampered)",
+        "CANDIDATE_TENANT_MISMATCH": "CANDIDATE_TENANT_MISMATCH: candidate tenant \"f94-live-3d7bf3b2\" differs from the authoritative tenant",
+        "POLICY_INVALID_PROFILE": "POLICY_INVALID_PROFILE: riskPolicy.maxRiskClass must be one of L0,L1,L2,L3,L4",
+        "BINDING_PLAN_MISMATCH": "BINDING_PLAN_MISMATCH: the candidate is not bound to this accepted plan"
+      }
+    },
+    {
+      "name": "f94_refusals_zero_counter_movement",
+      "pass": true,
+      "detail": {
+        "tenants": 1,
+        "runs": 5,
+        "events": 27,
+        "approvals": 0,
+        "executions": 2
+      }
+    },
+    {
+      "name": "f94_seam_equals_contract_gate",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "f94_identity_reconstructs_via_existing_authorities",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "f94_fresh_process_decision_reconstruction",
+      "pass": true,
+      "detail": {
+        "id": "execution_authorization_3664bb002c027a32a3913971",
+        "hash": "3664bb002c027a32a3913971012bad287bbf69b061c6c3182f11f3848656e5d8",
+        "decision": "AUTHORIZED"
+      }
+    },
+    {
+      "name": "f94_single_authorization_path",
+      "pass": true,
+      "detail": {
+        "gateExporters": [
+          "execution-authorization.ts"
+        ],
+        "seamExporters": [
+          "execution-authorization-boundary.ts"
+        ]
+      }
+    },
+    {
+      "name": "f94_no_production_auto_authorization",
+      "pass": true,
+      "detail": {
+        "seamConsumers": []
+      }
+    },
+    {
+      "name": "f94_no_f94_named_artifacts",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "f94_guard_14bc_present_last",
+      "pass": true,
+      "detail": {
+        "total": 55,
+        "last": "14bc"
+      }
+    }
+  ],
+  "assertion_totals": {
+    "total": 23,
+    "pass": 23,
+    "fail": 0
+  },
+  "git_audit": {
+    "probe_exit": 128,
+    "inside_work_tree": null,
+    "status": "BLOCKED"
+  },
+  "GIT_AUDIT": "BLOCKED (not a git repository — never reported as PASS)",
+  "verdict": "A"
+}

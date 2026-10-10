@@ -1,0 +1,130 @@
+{
+  "foundation": 65,
+  "title": "Object Storage & Document Knowledge Ingestion Foundation",
+  "phase_status": "COMPLETE",
+  "verdict": "C",
+  "verdict_label": "CONTRACT-PROVEN / GATED-BLOCKED",
+  "database_url": "PRESENT",
+  "database_target": {
+    "reachable": true,
+    "host": "REDACTED",
+    "database": "REDACTED",
+    "user": "REDACTED",
+    "note": "connection string and identity never emitted; only PRESENT/REDACTED"
+  },
+  "object_storage": {
+    "advertised_buckets": ["uploads", "images", "documents"],
+    "sdk_installed": false,
+    "credentials_present": false,
+    "endpoint_present": false,
+    "real_backend_reachable": false,
+    "resolution": "GATED-BLOCKED",
+    "transports_used_for_proof": ["in-memory", "filesystem"],
+    "non_fabrication": "No S3/Neon-Store client is implemented; resolveObjectStorage() returns a null port and GATED-BLOCKED unless a transport is injected."
+  },
+  "starting_truth": {
+    "f63_f63r_knowledge": "DURABLE-PROVEN",
+    "f64_evidence_grounded_planning": "COMPLETE",
+    "prior_object_storage_classification": "CONTRACT-PROVEN / GATED-BLOCKED"
+  },
+  "pipeline_proven": {
+    "sequence": [
+      "Object Storage bytes (injected transport)",
+      "content hash (raw bytes, hashContent)",
+      "KnowledgeObjectRef metadata (objectRefIdFor/validate)",
+      "text extraction (TXT/Markdown; PDF/DOCX GATED-BLOCKED)",
+      "F62 ingestion (normalize -> chunk -> embed -> persist)",
+      "F63 real nomic-embed-text (768) + pgvector",
+      "retrieval (searchByVector cosine)",
+      "CognitiveContext / transient knowledgeEvidence (F64 seam)"
+    ],
+    "retrieval_reused_not_rebuilt": true,
+    "binary_never_stored_in_postgres": true,
+    "context_hash_byte_stability_preserved": true
+  },
+  "formats": {
+    "plain_text": "RUNTIME-PROVEN",
+    "markdown": "RUNTIME-PROVEN",
+    "pdf_textual": "GATED-BLOCKED",
+    "pdf_scanned_ocr": "NOT IN SCOPE",
+    "docx": "GATED-BLOCKED"
+  },
+  "classification": {
+    "object_storage_connectivity": "GATED-BLOCKED",
+    "object_storage_read_port": "IMPLEMENTED",
+    "object_metadata_persistence_runtime": "RUNTIME-PROVEN",
+    "object_metadata_persistence_durable": "DURABLE-PROVEN",
+    "document_extraction": "RUNTIME-PROVEN",
+    "object_to_knowledge_ingestion": "RUNTIME-PROVEN",
+    "embedding_over_object_bytes": "DURABLE-PROVEN",
+    "pgvector_retrieval_of_object_chunks": "DURABLE-PROVEN",
+    "idempotency": "DURABLE-PROVEN",
+    "restart_proof": "DURABLE-PROVEN",
+    "tenant_isolation": "DURABLE-PROVEN",
+    "cognitive_context_seam": "RUNTIME-PROVEN",
+    "prompt_safety": "RUNTIME-PROVEN",
+    "full_cycle_over_injected_transport": "DURABLE-PROVEN"
+  },
+  "failure_modes_fail_closed": [
+    "OBJECT_NOT_FOUND", "EMPTY_DOCUMENT", "TOO_LARGE", "CORRUPTED",
+    "UNSUPPORTED_FORMAT->NOT_KNOWLEDGE", "GATED_BLOCKED (PDF/DOCX)",
+    "TENANT_MISSING", "MIME_UNKNOWN", "OBJECT_REF_INVALID",
+    "DUPLICATE (idempotent)", "EMBEDDING_BLOCKED",
+    "route: 503 OBJECT_STORAGE_UNAVAILABLE / 401 / 403 / 404 / 400"
+  ],
+  "security": {
+    "tenant_from_authenticated_principal_only": true,
+    "object_key_tenant_namespace_guard": true,
+    "no_secret_read_or_logged": true,
+    "env_gitignored": true,
+    "secret_scan": "CLEAN (single self-referential match is the guard's own regex literal, not a credential)"
+  },
+  "tests": {
+    "integration_foundation_65": { "pass": 36, "fail": 0, "skipped": 0 },
+    "database_foundation_65_durable": { "pass": 5, "fail": 0, "skipped": 0, "live": true },
+    "regression": {
+      "tsc_b_errors": 0,
+      "unit": { "pass": 1106, "fail": 0, "skip": 3 },
+      "integration_f60_f65_batch": { "pass": 185, "fail": 1, "skip": 2, "fail_reason": "foundation-63 semantic hits under single-Ollama contention (OLLAMA_TIMEOUT)" },
+      "foundation_63_isolated": { "pass": 27, "fail": 0, "skip": 2 },
+      "database_glob": { "pass": 109, "fail": 0, "skip": 0, "live": true },
+      "architecture_guards": "PASS"
+    }
+  },
+  "files": {
+    "new_source": [
+      "services/api/src/object-storage-port.ts",
+      "services/api/src/document-extraction.ts",
+      "services/api/src/object-knowledge-ingestion.ts"
+    ],
+    "edited_source": ["services/api/src/server.ts"],
+    "edited_tests": [
+      "tests/unit/architecture.test.mjs",
+      "tests/unit/foundation-18.test.mjs"
+    ],
+    "new_tests": [
+      "tests/integration/foundation-65-object-storage.test.mjs",
+      "tests/database/foundation-65-document-knowledge.test.mjs"
+    ],
+    "reports": [
+      "docs/architecture/FOUNDATION-65-REPORT.md",
+      "docs/architecture/kelyos_vnext_foundation_65.json"
+    ]
+  },
+  "migrations": "none (knowledge_objects already exists from F63/F63R)",
+  "new_authorities": 0,
+  "new_execution_doors": 0,
+  "remaining_blockers": [
+    "Provide an Object Storage SDK + bucket endpoint/credentials and implement a real ObjectStoragePort adapter to promote Object Storage connectivity from GATED-BLOCKED to RUNTIME/DURABLE-PROVEN and the verdict to A.",
+    "PDF/DOCX require a reliable parser dependency (OCR/Vision explicitly out of scope)."
+  ],
+  "concurrency_note": "Single local Ollama; embedding/LLM checks honestly time out and fail-closed/skip under contention rather than faking a pass.",
+  "out_of_scope_confirmed": [
+    "Vision", "OCR", "Figma", "MCP", "GraphQL", "voice", "multi-agent",
+    "autonomous loop", "chatbot", "document UI", "semantic reranking LLM",
+    "new vector store", "new authority", "new auth/permission system",
+    "complete Object Storage document manager"
+  ],
+  "stop": true,
+  "next": "Do NOT begin FOUNDATION-66. Await human validation."
+}

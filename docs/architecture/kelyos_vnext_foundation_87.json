@@ -1,0 +1,179 @@
+{
+  "foundation": "FOUNDATION-87",
+  "phase": "OUTCOME -> CONTINUATION PROPOSAL BOUNDARY",
+  "status": "COMPLETE",
+  "verdict": "A",
+  "stop": true,
+  "next_foundation": "FOUNDATION-88",
+  "next_foundation_started": false,
+  "mission": "Governed boundary for a higher-level KelyOS component to obtain a deterministic continuation PROPOSAL from an already-closed, verified F85 ExecutionOutcome (consumed through F86), WITHOUT automatically accepting an objective, authorizing an execution, planning, calling an LLM, or starting an autonomous loop.",
+  "core_doctrine": {
+    "proposed_neq_accepted": true,
+    "accepted_neq_authorized": true,
+    "authorized_neq_executed": true,
+    "executed_neq_verified": true,
+    "verified_neq_autonomous": true,
+    "continuation_neq_objective_neq_authorization_neq_execution": true,
+    "chain": "F85 OUTCOME -> F86 CONSUMPTION -> F87 CONTINUATION PROPOSAL (NO_CONTINUATION | PROPOSED_CONTINUATION) -> STOP (NOT -> ACCEPTED OBJECTIVE -> PLAN -> EXECUTION)"
+  },
+  "existing_continuation_authority": {
+    "answer": "NO",
+    "rationale": "No existing representation expresses an outcome-derived, non-objective, non-accepting continuation proposal seam. A proposal boundary was ABSENT after F86's derived projection.",
+    "inspected": {
+      "objective_proposal": "CognitiveObjectiveProposal (F76/F77) — EXISTS/INSUFFICIENT: it is an OBJECTIVE-shaped draft bound to acceptObjectiveProposal / the F76 acceptance boundary; reusing it would conflate a continuation proposal with an objective and risk crossing F76, which F87 must not do",
+      "outcome_consumption": "consumeVerifiedExecutionOutcome + ExecutionOutcomeProjection (F86) — EXISTS/REUSABLE (F87 COMPOSES this seam)",
+      "outcome_integrity": "validateExecutionOutcome + tenant-gated findRun (F85) — EXISTS/REUSABLE (reached transitively through F86)",
+      "execution_authorization": "authorizeExecutionCandidate / executeAuthorizedExecution — EXIST, deliberately NOT reached"
+    }
+  },
+  "new_contract": 0,
+  "new_contract_rationale": "The source of truth stays the F85 ExecutionOutcome. F87 is a services-local, deterministic, non-persisting derivation boundary (precedent: F84 AuthorizedExecutionResult, F85 ExecutionClosureResult, F86 ExecutionOutcomeProjection). The ContinuationProposal is non-persisted, carries no hash of its own, and is marked derived/notASourceOfTruth/notAccepted/notExecutable/notAuthorizing — not a domain contract, not a new authority. No file/export was added to packages/contracts.",
+  "implemented_files": {
+    "boundary": "services/api/src/continuation-proposal.ts",
+    "guard": "tests/unit/architecture.test.mjs#14av",
+    "tests_unit": "tests/unit/foundation-87-continuation-proposal.test.mjs",
+    "tests_integration": "tests/integration/foundation-87-continuation-proposal.test.mjs",
+    "tests_database": "tests/database/foundation-87-durable-continuation-proposal.test.mjs",
+    "live_probe": "_scratch_f87_probe.mjs",
+    "live_proof": "logs/p87_live_proof.json",
+    "report_md": "docs/architecture/FOUNDATION-87-REPORT.md"
+  },
+  "boundary_entry_point": "proposeContinuationFromOutcome(deps: Pick<AgentRuntimeDeps,'store'> via OutcomeConsumptionDeps, { outcomeId, principal, traceId, intent? }) -> { admitted, proposalState: NO_CONTINUATION|PROPOSED_CONTINUATION, proposal|null, reason, executionCalls:0, plannerCalls:0, llmCalls:0, agentRuns:0, toolExecutions:0, outcomeDelta:0, errors[] }",
+  "deterministic_policy": [
+    "consume the F85 outcome THROUGH the F86 seam (auth + tenant-gated read + validateExecutionOutcome); any non-admission => fail-closed NO_CONTINUATION with propagated errors",
+    "source state !== VERIFIED_SUCCESS (or not verified) => NO_CONTINUATION (SOURCE_NOT_VERIFIED_SUCCESS) — the source proof level is NEVER upgraded",
+    "no explicit caller-supplied intent => NO_CONTINUATION (NO_CONTINUATION_INTENT) — F87 never fabricates a continuation (no autonomy)",
+    "otherwise => PROPOSED_CONTINUATION, a derived, non-accepted, non-executable, non-authorizing view with identity derived from the already content-addressed outcomeId"
+  ],
+  "source_of_truth": "F85 ExecutionOutcome (unique; the F87 proposal is derived + notASourceOfTruth + notAccepted)",
+  "proposal_vs_objective": "a ContinuationProposal is a PROPOSITION only — distinct from CognitiveObjective / AcceptedCognitiveObjective / ExecutionCandidate / ExecutionAuthorization / Execution; it never crosses F76 and never carries an objective/authorization identity",
+  "guards": {
+    "architecture_total": 48,
+    "architecture_pass": 48,
+    "last_prior_guard": "14au (FOUNDATION-86, unchanged)",
+    "new_guard": "14av",
+    "new_guard_assertions": 12,
+    "new_guard_bans": "acceptCognitiveObjective/acceptObjectiveProposal, CognitiveObjective/CognitiveObjectiveProposal construction, planner/LLM/gateway, runAgent/ToolExecutor, ExecutionAuthorization/Candidate, close/re-validate/re-hash, autonomous loop, second hash authority, second source of truth, persistence, new domain contract"
+  },
+  "tests": {
+    "unit": { "pass": 10, "fail": 0 },
+    "integration": { "pass": 5, "fail": 0, "real_ollama": true, "modelAvailable": true },
+    "database": { "pass": 2, "fail": 0, "backend": "real PostgreSQL / Neon" },
+    "regression": {
+      "tsc_exit": 0,
+      "guards": "48/48",
+      "guards_plus_f80_f87_unit_combined": "168/168",
+      "f84_f86_integration": "13/13 (real Ollama)",
+      "f87_integration": "5/5 (real Ollama)",
+      "f84_f87_database": "8/8 (real Neon)",
+      "full_unit_dir": { "tests": 1489, "pass": 1486, "fail": 0, "skipped": 3 },
+      "skipped_note": "3 pre-existing environment skips; never converted to PASS"
+    }
+  },
+  "live_proof": {
+    "path": "logs/p87_live_proof.json",
+    "backend": "real PostgreSQL / Neon (data plane)",
+    "verdict_inputs_all_true": true,
+    "verdict_inputs": {
+      "RUNTIME_PROVEN": true,
+      "REAL_TOOL_EXECUTION_UPSTREAM": true,
+      "VERIFIED_OUTCOME_SUCCESS": true,
+      "F86_CONSUMED_INTO_F87": true,
+      "F87_PROPOSED": true,
+      "F87_ZERO_EXECUTION": true,
+      "F87_ZERO_NEW_RUN_ROWS": true,
+      "F87_ZERO_LLM": true,
+      "F87_ZERO_PLANNER": true,
+      "F87_NO_ACCEPTANCE": true,
+      "F87_NO_CONTINUATION_WITHOUT_INTENT": true,
+      "F87_IDEMPOTENT_SAME_PROPOSAL": true,
+      "F87_NO_PERSISTENCE": true,
+      "F87_FOREIGN_TENANT_REFUSED": true,
+      "F87_TAMPERED_REFUSED": true,
+      "F87_DURABILITY_RECONSTRUCTION": true,
+      "F87_SOURCE_OF_TRUTH_INTACT": true,
+      "INTEGRITY_ALL": true
+    },
+    "measured_delta_across_propose": { "runs": 0, "agentRuns": 0, "outcomes": 0, "toolExec": 0, "llm": 0 },
+    "upstream_deltas": { "execution_count_delta_f84": 1, "tool_executions_delta_f84": 2, "outcome_run_delta_f85": 1, "agent_run_delta_f85": 0, "tool_executions_delta_f85": 0, "llm_calls_delta_upstream": 0 }
+  },
+  "execution_delta": 0,
+  "agent_run_delta": 0,
+  "tool_execution_delta": 0,
+  "llm_call_delta": 0,
+  "planner_call_delta": 0,
+  "outcome_delta": 0,
+  "durability": {
+    "persists_anything": false,
+    "restarted_process": true,
+    "outcome_reloaded_from_sql": true,
+    "fresh_proposal_identical": true,
+    "fresh_propose_runs_delta": 0,
+    "fresh_propose_tool_exec_delta": 0,
+    "fresh_propose_llm_delta": 0,
+    "no_new_durable_f87_source_of_truth": true
+  },
+  "tenant_isolation": {
+    "same_tenant": "admitted -> PROPOSED_CONTINUATION (with explicit intent)",
+    "foreign_tenant": "OUTCOME_NOT_FOUND (tenant-scoped read via F86)",
+    "missing_principal": "AUTH_REQUIRED",
+    "verified_in": ["unit", "integration", "live_neon"]
+  },
+  "integrity": {
+    "fail_closed": true,
+    "authority_reused": "validateExecutionOutcome via F86 consumption (no second validator/hash/proof)",
+    "tampered_outcome": "OUTCOME_INTEGRITY_FAILED (propagated from F86; proposal null)",
+    "semantic_floor": "NOT_VERIFIED never upgraded; a proposal is only ever considered from a VERIFIED_SUCCESS source and carries proofLevel verbatim (never higher)",
+    "source_outcome_still_valid_after_proposal": true
+  },
+  "invariants": {
+    "NEW_CONTRACTS": 0,
+    "NEW_TABLES": 0,
+    "NEW_STORES": 0,
+    "NEW_MIGRATIONS": 0,
+    "NEW_AUTHORITIES": 0,
+    "NEW_PROOF_AUTHORITIES": 0,
+    "NEW_HASH_AUTHORITIES": 0,
+    "NEW_GOVERNORS": 0,
+    "NEW_PLANNERS": 0,
+    "NEW_LLM_PATHS": 0,
+    "NEW_EXECUTION_DOORS": 0,
+    "NEW_AGENT_RUNTIMES": 0,
+    "NEW_AGENT_RUNS": 0,
+    "NEW_TOOL_EXECUTORS": 0,
+    "NEW_AUTONOMOUS_LOOPS": 0,
+    "NEW_BUSINESS_CAPABILITIES": 0,
+    "PROOF_AUTHORITIES_before_after": [1, 1],
+    "HASH_AUTHORITIES_before_after": [1, 1],
+    "SOURCE_OF_TRUTH_before_after": [1, 1]
+  },
+  "git_audit": {
+    "status": "BLOCKED",
+    "reason": "workspace root is not a git repository (git rev-parse exit 128); not converted to PASS, no repository created",
+    "substitute": "filesystem change-surface audit",
+    "change_surface": [
+      "services/api/src/continuation-proposal.ts (NEW)",
+      "services/api/dist/continuation-proposal.js (BUILD)",
+      "tests/unit/architecture.test.mjs (EDIT +guard 14av)",
+      "tests/unit/foundation-87-continuation-proposal.test.mjs (NEW)",
+      "tests/integration/foundation-87-continuation-proposal.test.mjs (NEW)",
+      "tests/database/foundation-87-durable-continuation-proposal.test.mjs (NEW)",
+      "_scratch_f87_probe.mjs (NEW)",
+      "logs/p87_live_proof.json (NEW)",
+      "docs/architecture/FOUNDATION-87-REPORT.md (NEW)",
+      "docs/architecture/kelyos_vnext_foundation_87.json (NEW)"
+    ],
+    "f85_f86_files_modified": false
+  },
+  "secret_scan": { "hits": 0, "patterns": ["connection-uri", "password-literal", "api-key", "secret-literal", "private-key", "cloud-access-key"] },
+  "limitations": [
+    "no HTTP route / network surface added (deliberate)",
+    "F87 never generates a continuation intent; it only formalizes an explicitly caller-supplied consideration as a non-accepted PROPOSAL (a future, explicit acceptance boundary is required to act on it)",
+    "no interpretation beyond the deterministic VERIFIED_SUCCESS + explicit-intent rule; if richer semantic continuation judgement is ever required it would need its own governed boundary (not a hidden LLM call here)"
+  ],
+  "out_of_scope_not_started": [
+    "objective acceptance (F76 crossing)", "autonomy", "self-healing", "retry", "replanning",
+    "recursive agents", "multi-agent delegation", "continuous execution", "autonomous objectives",
+    "self-generated tasks", "new execution doors", "automatic continuation chaining"
+  ]
+}

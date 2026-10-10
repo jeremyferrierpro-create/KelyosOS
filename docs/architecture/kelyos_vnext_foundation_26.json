@@ -1,0 +1,178 @@
+{
+  "phase": "FOUNDATION-26",
+  "title": "FULL DEVELOPMENT LOOP INTEGRATION",
+  "verdict": "A",
+  "verdict_qualification": "A is awarded ONLY for the precise claim of \u00a733: the F16..F25 contracts COMPOSE into one coherent, governed, traceable, validated, deterministic development chain at the CONTRACT level, with NO parallel authority and WITHOUT falsifying which external capability actually ran. It is NOT an A for real end-to-end capability: real AI inference / Figma / STT / TTS / Vision / business persistence remain BLOCKED/NOT_PROVEN (\u00a727/\u00a731). Tests PASS and real infrastructure is NOT_PROVEN \u2014 the report preserves that distinction.",
+  "mode": "STRICT/FORENSIC/EVIDENCE-FIRST",
+  "stop": true,
+  "foundation_27": "NOT STARTED",
+  "next_phase_started": false,
+
+  "1_objectif": "Establish the FIRST deterministic, contract-level Full Development Loop that COMPOSES the F16..F25 authorities into ONE traceable chain \u2014 INPUT -> CONTEXT -> AI_REQUEST -> AI_RESULT -> SPECIALIZED IR -> VALIDATE IR -> ARTIFACT -> VALIDATE ARTIFACT -> RENDERED -> OBSERVATION -> PROOF \u2014 WITHOUT a second orchestrator/Governor/Validator/IR-root/Artifact/Context authority, WITHOUT bypassing AIGateway/permissions and WITHOUT running any real model/provider/Figma/STT/TTS/Vision (\u00a73/\u00a76/\u00a77). The loop is a COMPOSITOR, never a new source of truth.",
+
+  "2_etat_avant_f26": {
+    "tsc": "EXIT 0",
+    "tests": 926, "suites": 383, "pass": 909, "fail": 0, "skipped": 17,
+    "os2_env_sha256": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+    "drift": "baseline re-measured identical to the F25 final BEFORE any F26 edit",
+    "preexisting_loop": "NONE. No runDevelopmentLoop / DevelopmentLoop / LOOP_* / composition-chain compositor existed anywhere in packages (the F10 orchestration is a runtime STEP/Plan/PlanStep machine, structurally distinct from this contract-level compositor)."
+  },
+
+  "3_audit_initial": {
+    "hierarchy_of_truth": "real code > real tests > real guards > reports > hypotheses (\u00a75).",
+    "authorities_reused_not_duplicated": {
+      "context": "context.ts (F18) buildContextSnapshot + hashContent + canonicalize \u2014 snapshotId cs_<hash16>, key-sorted sha256, no second context/hash authority.",
+      "ai_result": "intelligence.ts (F16) validateAiResult + UNKNOWN + the single Provenance \u2014 a present AiResult is honored as a CONTRACT, never as real inference.",
+      "ir": "validator.ts (F17) validateIr \u2014 the ONE IR validation root (KelyosIr / IR_TYPES), no second IR root, no BusinessIR.",
+      "artifact": "artifact.ts (F22) buildArtifact + validateArtifact + ARTIFACT_TYPES \u2014 sourceIrId/sourceIrType are READ FROM the validated IR, never trusted from the request.",
+      "renderer": "renderer.ts (F23) renderArtifact + validateRenderedArtifact + RenderedArtifact \u2014 the reference renderer produces a representation, NOT real Figma/HTML/SVG/Mermaid bytes.",
+      "orchestration": "index.ts (F10) STOP/CANCEL, STEP_STATES, ExecutionProof vocabulary \u2014 aligned to, never re-declared: STOP/CANCEL are loop CONTROL OUTCOMES, never a step state and never a CANCELLED conversion."
+    },
+    "feeders_not_in_chain": "voice.ts (F24) buildVoiceInput/buildVoiceTranscription/buildVoiceResponse and business.ts (F25) buildBusinessParty/buildBusinessItem/buildCommercialDocument are exercised as FEEDERS producing opaque ids that become IR sourceIds \u2014 they are not re-orchestrated inside the loop.",
+    "barrel": "index.ts export * order ...voice.js/business.js; a FOUNDATION-26 comment block + export * from ./loop.js added after business.js; LOOP_*/DevelopmentLoop*/LoopIssue/LoopStageRecord/runDevelopmentLoop verified to be globally unique (0 export-name collisions)."
+  },
+
+  "4_architecture_reellement_trouvee": "Twelve contracts modules under packages/contracts/src (intelligence/validator/knowledge/context/document/design/graph/artifact/renderer/voice/business/index) plus the runtime packages (governor/tools/data/routing/runtime/security/core) and services/api. The F16..F25 single authorities are real, deterministic, IO-free and re-usable in-process; nothing previously composed them into an ordered, traceable chain. This is exactly the gap F26 fills.",
+
+  "5_modifications": {
+    "created": ["packages/contracts/src/loop.ts (458 lines, the F26 compositor)", "tests/unit/foundation-26.test.mjs (52 tests / 46 suites)", "docs/architecture/FOUNDATION-26-REPORT.md", "docs/architecture/kelyos_vnext_foundation_26.json"],
+    "modified": [
+      "packages/contracts/src/index.ts (+1 additive barrel export ./loop.js with a FOUNDATION-26 comment block; no other export altered)",
+      "tests/unit/architecture.test.mjs (+guard 14ac, additive; 14a..14ab and all earlier guards unchanged)",
+      "tests/unit/foundation-17.test.mjs (validator.js importer ALLOW-LIST extended from [artifact,design,document,graph,index] to include loop.ts \u2014 see 12_guards.allowlist_adjustment; NOT a weakening)"
+    ],
+    "deleted": []
+  },
+
+  "6_chaine_development_loop": {
+    "stages_ordered": ["INPUT", "CONTEXT", "AI_REQUEST", "AI_RESULT", "IR", "ARTIFACT", "RENDERED", "OBSERVATION", "PROOF"],
+    "per_stage_status": ["EXECUTED", "NOT_PROVIDED", "REFUSED", "SKIPPED"],
+    "fail_closed": "each stage runs THROUGH the reused authority and halts the chain on failure (ok:false) with NO downstream execution and NO silent repair; a REFUSED stage returns immediately.",
+    "input_to_proof": "INPUT validates control+correlation+tenant+artifactType -> CONTEXT via buildContextSnapshot (+ tenant cross-check) -> AI_REQUEST correlation only (tenant/requestId match, never re-validated/re-admitted) -> AI_RESULT via validateAiResult -> IR via validateIr (the single root) -> ARTIFACT via buildArtifact then trace re-check via validateArtifact(artifact, ir) -> RENDERED via renderArtifact then validateRenderedArtifact -> OBSERVATION/PROOF loop-local envelope (proof_<hash16>).",
+    "cancel": "control CANCEL (distinct from STOP) aborts composition, marks downstream stages SKIPPED, produces no artifact, and is still ok:true (an honest, valid outcome)."
+  },
+
+  "7_authorites_reutilisees": "buildContextSnapshot + hashContent (F18), validateAiResult + UNKNOWN + Provenance (F16), validateIr (F17), buildArtifact + validateArtifact + ARTIFACT_TYPES (F22), renderArtifact + validateRenderedArtifact + RenderedArtifact (F23), the existing tenantId convention, and the STOP/CANCEL + ExecutionProof vocabulary (F10/index.ts). loop.ts imports EXACTLY the five deterministic single-authority modules {context.js, intelligence.js, validator.js, artifact.js, renderer.js} and NOTHING else (not the runtime-bearing barrel index.js, not knowledge.js).",
+
+  "8_nouvelles_authorites": {
+    "count": 0,
+    "declarations": "loop.ts adds ONLY the compositor's own vocabulary: LOOP_VALIDATOR_VERSION 'f26.1', inert LOOP_ENGINE_ID 'kelyos-contract-loop', LOOP_SCHEMA_VERSION '1' / SUPPORTED_LOOP_SCHEMA_VERSIONS, LOOP_STAGES, LOOP_STAGE_STATUS, LOOP_CONTROL_ACTIONS, LOOP_EXECUTION_NATURES, LOOP_ERROR_CODES (14 codes), the DevelopmentLoopInput / LoopStageRecord / DevelopmentLoopResult / LoopIssue interfaces, and the single pure function runDevelopmentLoop.",
+    "not_declared": ["no second orchestrator/Governor/Gateway/Validator/EventStore/ToolRegistry/Context/Artifact/Provenance/hashing/AIRequest/AiResult/IR-root/BusinessIR/parallel proof engine", "no re-declared KelyosIr/Provenance/AiResult/AIRequest/Artifact/RenderedArtifact/ContextSnapshot/DocumentIr/DesignIr/GraphIr/IR_TYPES", "no *Validator class, no loopHash/developmentHash/hashContent re-definition", "no scheduler/worker/queue"]
+  },
+
+  "9_developpement_loop_contrat": {
+    "nature": "always the compile-time literal \"CONTRACT_EXECUTED\"; the string \"REAL_EXTERNAL_EXECUTION\" exists in the vocabulary so a FUTURE governed phase could set it after a real measurement, but NOTHING in loop.ts can ever emit it.",
+    "real_inference_proven": "compile-time literal false on every returned envelope.",
+    "external": "provider/figma/stt/tts/vision/filesystem/network are compile-time literal false (frozen EXTERNAL_NEVER) \u2014 the loop makes NO claim to have driven real infrastructure.",
+    "identity": "loopId = loop_<hashContent(core)[0..16]> derived from the deterministic stage core (schema/validator/control/tenant/correlation/trace/per-stage id+hash); proofId = proof_<hashContent({trace,control})[0..16]>. No clock, no random, no implicit timestamp."
+  },
+
+  "10_validation": "hierarchical and composed, never a second global logic (\u00a718): validateIr -> (branch) -> validateArtifact -> validateRenderedArtifact are each called in canonical order; runDevelopmentLoop does NOT declare validateDevelopmentLoop() and does NOT re-implement any of those checks \u2014 it only sequences their existing results and adds loop-level correlation/tenant/traceability gates that no single authority owns.",
+
+  "11_provenance": "the SINGLE F16 Provenance is conserved through every stage that carries one (IR -> Artifact -> Rendered -> Proof); createdAt stays UNKNOWN unless the caller supplied it, provider/model are never invented, the clock is never read. Per-stage provenance is recorded in LoopStageRecord and conserved across artifact->rendered (F26-22).",
+
+  "12_guards": {
+    "added": ["14ac FOUNDATION-26 Development-Loop-compositor purity: loop.ts must contain no network/fs/env/clock/random/code-exec, no provider/UI/scheduler call, must NOT re-declare any authority (KelyosIr/Provenance/AiResult/AIRequest/Artifact/RenderedArtifact/ContextSnapshot/Document/Design/Graph IRs/IR_TYPES) or define a *Validator class or loopHash/developmentHash/hashContent, must NOT declare BusinessIR or a parallel runtime, MUST import the reused authorities (buildContextSnapshot+hashContent from context.js, validateAiResult from intelligence.js, validateIr from validator.js, buildArtifact+validateArtifact from artifact.js, renderArtifact+validateRenderedArtifact from renderer.js), must NOT import ./index.js, must match the EXACT import whitelist [artifact.js, context.js, intelligence.js, renderer.js, validator.js], must assert realInferenceProven:false and nature:\"CONTRACT_EXECUTED\", zero runtime consumers across all roots, barrel re-export of loop.js."],
+    "kept": ["14a..14ab (incl. 14aa voice, 14ab business) \u2014 none weakened"],
+    "allowlist_adjustment": {
+      "file": "tests/unit/foundation-17.test.mjs (\"validator.ts is reachable ONLY through the contracts barrel\")",
+      "import": "loop.ts -> ./validator.js (validateIr)",
+      "raison": "the Development Loop is a COMPOSITOR that must gate the IR stage through the SINGLE validateIr root (\u00a718); the same barrel-only invariant already permits the F19/F20/F21/F22 composition layers (document/design/graph/artifact) to import validator.js \u2014 loop.ts is the F26 composition layer, structurally identical.",
+      "invariant_preserved": "validator.ts remains reachable ONLY through the contracts barrel externally; the added entry is a same-package sibling composition layer, NOT a new package and NOT a bypass. The guard is neither removed nor loosened in strength; only the exact expected set is extended by one documented member.",
+      "weakened": false
+    },
+    "architecture_suite": "28 -> 29 (guard 14ac added)"
+  },
+
+  "13_tests": {
+    "unit": "tests/unit/foundation-26.test.mjs",
+    "groups": "F26-01..F26-46 (\u00a723 asks F26-01..F26-45; one extra integrity group added, none removed)",
+    "count": 52, "suites": 46, "pass": 52, "fail": 0, "skipped": 0,
+    "never_reduced_to_force_pass": true,
+    "dynamic_proofs": [
+      "full-chain composition DOCUMENT/DESIGN/GRAPH branches with one IR root (F26-08..13)",
+      "traceability: artifact.sourceIrId READ from the validated IR, rendered.artifactId preserved, reconstructable trace (F26-10/17/21)",
+      "idempotence: same input -> identical loopId and byte-identical result JSON (F26-14/15/16)",
+      "fail-closed CONTEXT tenant cross-check LOOP_TENANT_MISMATCH halts before ARTIFACT; artifact null (F26-05/39/40)",
+      "AI_RESULT refused by validateAiResult LOOP_AI_RESULT_INVALID (F26-07); IR refused by validateIr LOOP_IR_INVALID no artifact (F26-09/10)",
+      "RENDERED refused by renderArtifact/validateRenderedArtifact LOOP_RENDERED_INVALID (F26-20)",
+      "STOP normal bounded termination vs CANCEL distinct (F26-37/38)",
+      "fixture honesty: realInferenceProven false even with an AiResult present; external.figma/stt/tts/vision false even for a DESIGN branch; nature CONTRACT_EXECUTED (F26-41..44)",
+      "poisoned Date.now/performance.now/Math.random/fetch are inert and do not change the deterministic loop (F26-28/29/30)",
+      "immutability: returned envelope deep-frozen, writes throw (F26-24/25)",
+      "no runtime package imports/calls the loop (contracts-only) (F26-45); reused authorities remain exported/unchanged (F26-46)"
+    ]
+  },
+
+  "14_regression": { "tsc": "EXIT 0 (tsc -b --force)", "tests": 979, "suites": 429, "pass": 962, "fail": 0, "skipped": 17, "delta_vs_f25": "+53 tests (52 F26 file + 1 guard 14ac), +46 suites (F26 describes), +53 pass, fail 0 unchanged, skipped 17 unchanged", "removed_or_disabled_or_weakened_tests": 0, "fail_closed_target": "FAIL = 0 (met)", "one_transient_failure_resolved": "foundation-17 validator.js importer allow-list initially rejected the new loop.ts consumer; fixed by DOCUMENTING loop.ts in the allow-list (see 12_guards.allowlist_adjustment), never by weakening the guard." },
+
+  "15_determinisme": "PROVEN (F26-14/15/16/28/29/30): pure CPU over plain data; ids derived from hashContent of deterministic cores; no Date/random/UUID/env/hidden state; poisoned global clock/random/fetch leave the loop byte-identical.",
+
+  "16_idempotence": "PROVEN (F26-14/15): same input + same contract versions -> identical loopId and deep-equal result; the envelope is rebuilt via structuredClone + deepFreeze so repeated calls are stable and non-aliasing.",
+
+  "17_securite": {
+    "no_network": "PROVEN (guard 14ac + F26-28): exact import whitelist has no net; poisoned fetch inert.",
+    "no_filesystem_db_env": "PROVEN (guard 14ac): no fs/path/os/env/require/pg reference in loop.ts.",
+    "no_clock_random": "PROVEN (F26-29/30, guard 14ac): no Date/random/performance; poisoned globals leave output unchanged.",
+    "no_code_exec": "PROVEN (guard 14ac): no new Function/eval/child_process.",
+    "no_provider_gateway": "PROVEN (guard 14ac): no ollama/openai/11434/api_key/URL; LOOP_ENGINE_ID inert; the loop never re-admits or re-runs the gateway \u2014 AI_REQUEST is correlated only.",
+    "no_new_authority": "PROVEN (guard 14ac + F26-46): no second orchestrator/Governor/Validator/Context/Artifact/IR-root/proof engine; all authorities reused.",
+    "no_runtime_wiring": "PROVEN (F26-45, guard 14ac): zero consumers of runDevelopmentLoop/DevelopmentLoop*/LOOP_* across governor/runtime/routing/tools/core/services-api/data/security.",
+    "fail_closed": "PROVEN (F26-05/09/10/20/39/40): every stage failure returns ok:false with structured LOOP_* codes, halting downstream progression; no silent pass, no throw escaping to caller."
+  },
+
+  "18_fail_closed": "PROVEN. Each reused authority's refusal is surfaced with a distinct LOOP_* code at the correct path and the chain returns immediately with artifact:null/rendered:null for that failure position. There is NO silent progression after a validation failure (F26-40).",
+
+  "19_infrastructure_reellement_mesuree": "NONE executed. F26 exercises only the deterministic in-process composition of contracts. No provider/model/Figma/STT/TTS/Vision/filesystem/network was invoked; no external measurement taken.",
+
+  "20_blocked": ["real AI inference (a genuine AiResult produced by a real model behind AIGateway/Governor) \u2014 out of F26 scope, remains BLOCKED (\u00a727); nothing BLOCKED was converted to PASS"],
+
+  "21_not_proven": ["real Figma / renderer output bytes", "real STT / TTS / voice audio", "real Vision", "real business persistence (CRM/ERP/Production writes)", "real end-to-end governed execution driving provider + tools + observation"],
+
+  "22_unknown": ["provider/model/createdAt/confidence fields of any fixture AiResult/IR stay UNKNOWN/null \u2014 never invented; the CONTEXT/AI_REQUEST/AI_RESULT stages are NOT_PROVIDED when the caller supplies none (honest absence, never a fabricated run)"],
+
+  "23_legacy_integrity": "OS2/OS2 untouched. Legacy OS2/.env SHA256 re-measured AFTER all F26 edits = C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C (identical to the pre-F26 baseline).",
+
+  "24_fichiers_modifies_ou_creates": {
+    "created": ["packages/contracts/src/loop.ts", "tests/unit/foundation-26.test.mjs", "docs/architecture/FOUNDATION-26-REPORT.md", "docs/architecture/kelyos_vnext_foundation_26.json"],
+    "modified": ["packages/contracts/src/index.ts (barrel +export ./loop.js)", "tests/unit/architecture.test.mjs (+guard 14ac)", "tests/unit/foundation-17.test.mjs (validator.js importer allow-list +loop.ts, documented)"],
+    "untouched": ["OS2/OS2 legacy", "packages/governor", "packages/runtime", "packages/routing", "packages/tools", "packages/core", "packages/data", "packages/security", "services/api", "intelligence.ts", "validator.ts", "context.ts", "knowledge.ts", "document.ts", "design.ts", "graph.ts", "artifact.ts", "renderer.ts", "voice.ts", "business.ts", "package.json dependency sets (zero installs)"]
+  },
+
+  "25_dependances": "ZERO new npm dependency. loop.ts imports only the five sibling contracts modules; node:crypto is reached transitively through the reused context.ts hashContent, never directly by loop.ts.",
+
+  "26_limites": "The loop is a COMPOSITOR at the CONTRACT level only. It correlates an AI request but does not validate/admit/execute it; it consumes a fixture AiResult without proving inference; it produces a reference RenderedArtifact, not real Figma/HTML/SVG/Mermaid output. buildArtifact does not restrict sourceIrType to ARTIFACT_SOURCE_IR_TYPES, so a valid-IR/valid-type chain will not fail at ARTIFACT \u2014 the reliable mid-chain fail-closed demonstration is a cross-tenant CONTEXT (LOOP_TENANT_MISMATCH), which F26-39 uses honestly.",
+
+  "27_risques_residuals": [
+    "a future phase could be tempted to promote a CONTRACT_EXECUTED fixture into a claimed REAL_EXTERNAL_EXECUTION \u2014 mitigated by the compile-time literal false fields and guard 14ac",
+    "the loop correlates but does not authorize: real permission/governor gating remains the runtime's job and is NOT_PROVEN here",
+    "allow-list of validator.js importers grows with each composition layer \u2014 acceptable and documented, still barrel-only externally"
+  ],
+
+  "28_exit_criteria": {
+    "audit_done": true, "no_existing_authority_ignored": true, "no_parallel_authority_created": true, "loop_is_compositor_not_executor": true,
+    "chain_input_to_proof_composed": true, "ir_via_single_validateIr": true, "artifact_via_f22_only": true, "renderer_via_f23_only": true, "ai_request_correlated_not_revalidated": true,
+    "determinisme_prove": true, "idempotence_prove": true, "fail_closed_prove": true, "immutability_prove": true, "provenance_conserved": true,
+    "stop_cancel_distinct": true, "nature_contract_executed": true, "real_inference_proven_false": true, "external_all_false": true,
+    "no_network": true, "no_filesystem": true, "no_clock": true, "no_random": true, "no_provider": true, "no_code_exec": true, "no_runtime_wiring": true,
+    "architecture_guard_added": true, "guard_not_weakened": true, "f26_tests_green": true, "historical_tests_green": true, "tsc_b_force_exit_0": true, "regression_fail_0": true,
+    "no_unnecessary_dependency": true, "os2_os2_intact": true, "reports_delivered": true, "blocked_not_proven_unknown_declared": true, "fixture_never_promoted_to_real": true, "stop": true
+  },
+
+  "29_conclusion": "FOUNDATION-26 proves the precise \u00a733 claim: the F16..F25 foundations compose, through ONE deterministic compositor named runDevelopmentLoop, into a coherent, governed, traceable, validated development chain at the CONTRACT level, WITHOUT any parallel authority and WITHOUT falsifying real infrastructure capability. STOP = TRUE; FOUNDATION-27 = NOT STARTED.",
+
+  "evidence_classification": {
+    "PROVEN": ["ordered composition INPUT->CONTEXT->AI_REQUEST->AI_RESULT->IR->ARTIFACT->RENDERED->OBSERVATION->PROOF through the reused authorities", "IR gated by the single validateIr, artifact sourceIrId read from the validated IR", "fail-closed mid-chain refusal (LOOP_TENANT_MISMATCH / LOOP_IR_INVALID / LOOP_AI_RESULT_INVALID / LOOP_RENDERED_INVALID) halting downstream progression with null artifact/rendered", "determinism + idempotence (identical loopId, byte-identical result, poisoned clock/random/fetch inert)", "deep-frozen non-aliasing envelope", "provenance conserved IR->Artifact->Rendered->Proof", "STOP vs CANCEL distinct", "nature literal CONTRACT_EXECUTED, realInferenceProven + external literal false", "absence of network/fs/clock/random/provider/code-exec and zero runtime consumers"],
+    "CONTRACT-PROVEN": ["the DevelopmentLoopInput / LoopStageRecord / DevelopmentLoopResult / LoopIssue shapes + the LOOP_* discriminants (9 stages, 4 statuses, 2 controls, 2 natures, 14 codes)"],
+    "MEASURED": ["baseline 926/383/909/0/17 before changes", "final 979/429/962/0/17", "F26 file 52/46/52 pass/0 fail", "architecture 28->29", "tsc -b --force EXIT 0", "legacy OS2/.env SHA256 unchanged C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C"],
+    "BLOCKED": ["real AI inference behind the governed gateway/provider: out of F26 by construction; nothing BLOCKED converted to PASS"],
+    "NOT_PROVEN": ["real Figma / renderer bytes", "real STT/TTS audio", "real Vision", "real business persistence", "real end-to-end governed execution"],
+    "UNKNOWN": ["fixture provider/model/createdAt/confidence (never invented)", "absent CONTEXT/AI_REQUEST/AI_RESULT stages (NOT_PROVIDED, honest absence)"]
+  },
+
+  "interdictions_honoured": ["no second orchestrator/Governor/Gateway/Validator/IR-root/Context/Artifact/Provenance/hash/AIRequest/AiResult/BusinessIR/EventStore/ToolRegistry", "no parallel proof engine or parallel runtime", "no direct Ollama/Figma/provider/filesystem/network", "no new Function/eval", "no scheduler/worker/queue", "no bypass of AIGateway/permissions (AI request only correlated)", "no fixture promoted to a real-infrastructure proof", "no unjustified dependency (0 installs)", "no OS2/OS2 modification", "no secret handling", "no existing guard weakened (14ac additive; F17 allow-list extended, not loosened)"],
+
+  "backlog_future": ["a FUTURE explicitly authorized phase could drive REAL inference behind the AIGateway/Governor and set nature=REAL_EXTERNAL_EXECUTION after a measurement \u2014 never F26", "wire the loop to a real governed ExecutionProof/observation plane without a parallel proof engine", "real Figma/renderer/STT/TTS/Vision adapters behind the F23/F24 contracts once infrastructure access is authorized"],
+
+  "next_phase": "FOUNDATION-27 \u2014 NOT STARTED"
+}

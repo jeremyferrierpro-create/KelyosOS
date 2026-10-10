@@ -1,0 +1,150 @@
+{
+  "phase": "FOUNDATION-45",
+  "name": "GOVERNED LLM PROJECT SPECIFICATION — vrai LLM local gouverné comme moteur de PROPOSITION",
+  "status": "COMPLETE",
+  "verdict": "A",
+  "central_question": "OUI — PROVEN (LLM local gouverné = proposition; autorité = code/gouverneur/humain/backend)",
+  "code_change": "PRODUCTION ADDITIVE (nouveau module pur + 1 route gouvernée + UI /operator minimale) ; autorités F22/F23/F27/F28/F41 inchangées ; aucune autorité parallèle créée",
+  "purpose": "Intégrer le VRAI LLM local certifié (qwen3:1.7b, F28) comme moteur de PROPOSITION dans le vertical slice PROJECT, en conservant strictement : le Gateway/Governor (frontière unique AI), l'ApprovalStore, l'Artifact F22, le Renderer F23 (descriptor-only), l'ExecutionProof, l'autorité tenant, le Human-in-the-Loop et l'honnêteté des états. Le LLM ne devient JAMAIS une autorité.",
+  "environment_gate": {
+    "decision": "CAS A (LLM local disponible et modèle certifié utilisable)",
+    "engine_reachable": true,
+    "endpoint": "http://localhost:11434 (fixed loopback, single frontier)",
+    "certified_model_installed": "qwen3:1.7b",
+    "provider_status": "available:true / reason OK (GET /api/tags via OllamaProvider.status — lecture seule, aucune inférence)",
+    "real_inference_probe": "POST /api/ai/infer (chemin gouverné) → status OK, aiGateway CALLED, provider ollama, durationMs ~14.7s, tokens mesurés, sortie JSON structurée RÉELLE",
+    "no_mock_ollama": true,
+    "no_external_fallback": true,
+    "no_static_llm_response": true,
+    "no_secret_required": true
+  },
+  "governed_path": {
+    "single_frontier_reused": "runControlledInference (F08) -> ResourceGovernor (decideAdmission) -> AIGateway (unique IO frontier, guard 14a/14n/14p) -> OllamaProvider -> qwen3:1.7b",
+    "no_bypass": "aucun fetch Ollama hors gateway/provider (guard 14a repassé : project-proposal.ts = 0 fetch/endpoint literal)",
+    "fail_closed_gates": "Gate0 shape/tenant ; Gate1 certification+localAllow ; Gate2 idempotence ; Gate3 availability ; Gate4 reservation ; load ; gateway.request ; release",
+    "concurrency": "MAX_AI_CONCURRENCY=1 conservée (non augmentée, §16) ; la contention produit DEFERRED (re-drivé par les tests via un VRAI appel, jamais un fake)"
+  },
+  "llm_authority_boundary": {
+    "model_may_propose": ["goal", "requirements", "personas", "scope", "constraints", "ambiguities", "deliverables", "acceptanceCriteria"],
+    "model_may_never_decide": ["tenantId", "projectId", "status", "decision", "approvalId", "riskLevel", "artifactId", "runId", "traceId", "actorId", "permissions", "role", "persist", "durable"],
+    "enforcement": "interpretProposal REJETTE (PROPOSAL_FORBIDDEN_FIELD) toute sortie portant un champ d'autorité ; le tenant + la requirement verbatim sont fournis par le RUNTIME ; l'humain valide ; le backend matérialise",
+    "invariant": "LLM output != PROJECT truth ; LLM output -> validated proposal -> human validation -> PROJECT truth"
+  },
+  "structured_output_contract": {
+    "module": "services/api/src/project-proposal.ts (PUR : no IO, no fetch, no clock/random/env, no endpoint literal)",
+    "pipeline": "raw LLM text -> extractJsonObject (tolérant fence/prose, fail-closed si absent) -> JSON.parse (fail-closed) -> forbidden-field guard -> goal obligatoire -> coercion/normalisation bornée -> ProjectCreateInput",
+    "observed_model_quirk_handled": "qwen3 a rendu deliverables/acceptanceCriteria en STRING ; le contrat coerce string->array (déterministe)",
+    "bounds": "prompt <= 7800 (< bound contrat 8000) ; requirement <= 1200 ; items <= 20 ; item <= 400 chars ; spec sérialisée <= 7800 sinon PROPOSAL_TOO_LARGE",
+    "fail_closed_errors": ["PROPOSAL_EMPTY", "PROPOSAL_UNPARSEABLE", "PROPOSAL_NOT_OBJECT", "PROPOSAL_FORBIDDEN_FIELD", "PROPOSAL_GOAL_MISSING", "PROPOSAL_TOO_LARGE"],
+    "prompt": "PROPOSITION-ONLY ; interdit au modèle de se déclarer autorité ; <BESOIN_UTILISATEUR> traité comme DONNÉE NON FIABLE (§14 boundary documentée, non revendiquée résolue globalement)"
+  },
+  "route": {
+    "added": "POST /api/projects/propose (server.ts)",
+    "orchestration": "valide tenant/requirement (fail-closed AVANT modèle) -> buildProposalPrompt -> runControlledInference (LE seul appel gouverné) -> interpretProposal -> createProject (Autorités F41 inchangées)",
+    "honest_status": "modèle indispo/non-CALLED -> 503 AI_UNAVAILABLE (aucune proposition fabriquée) ; sortie rejetée -> 502 PROPOSAL_INVALID ; succès -> 201 {ok, view VALIDATION_REQUIRED, proposal provenance}",
+    "provenance_returned": ["source", "modelId", "provider", "aiGateway", "inferenceRunId", "durationMs", "usage", "status"],
+    "no_new_authority": true,
+    "no_second_server": true
+  },
+  "ui_operator": {
+    "reuse": "surface /operator F43/F44 RÉUTILISÉE ; aucun nouveau fichier statique (déjà allowlisté) ; AUCUN React/Vite ; Home F38 intact",
+    "added_affordance": "bouton OPT-IN 'Propose with local AI (governed)' (#ai-submit) -> submitRequirementWithAI() -> POST /api/projects/propose ; état aiProvenance lu UNIQUEMENT depuis la réponse backend",
+    "honest_render": "rows 'Proposal source: governed local LLM', 'Model', 'Provider' affichées SEULEMENT si aiGateway CALLED ; generationNote d'état (awaiting your validation / validated by the human) ; persistence 'NOT durable (PostgreSQL BLOCKED)' conservée",
+    "deterministic_path_preserved": "le bouton 'Submit requirement' (déterministe, zero-LLM) est INCHANGÉ ; note par défaut 'deterministic (no LLM was called)' préservée",
+    "security": "textContent only ; 0 innerHTML/setTimeout/localStorage ; approve/reject inchangés (vrai ApprovalStore)"
+  },
+  "classification": {
+    "PROJECT_OPERATOR": "BROWSER-RUNTIME-PROVEN + GOVERNED-LLM-PROVEN",
+    "LOCAL_LLM_INVOCATION": "PROVEN (vrai appel gouverné, aiGateway CALLED, provider ollama, durée/tokens mesurés)",
+    "STRUCTURED_PROPOSAL": "PROVEN (sortie JSON réelle validée par contrat déterministe)",
+    "GOVERNOR_ADMISSION": "PROVEN (runControlledInference : certification/availability/reservation/gateway)",
+    "HUMAN_APPROVAL": "PROVEN (ApprovalStore PENDING -> APPROVED ; navigateur + HTTP)",
+    "HUMAN_REJECTION": "PROVEN (DENIED, matérialisation bloquée)",
+    "ARTIFACT": "BROWSER-RUNTIME-PROVEN (matérialisé SEULEMENT après APPROVE humain)",
+    "EXECUTION_PROOF": "BROWSER-RUNTIME-PROVEN (runId == executionRunId, statut COMPLETED, tool project.materialize)",
+    "LLM_IS_NOT_AUTHORITY": "PROVEN (tenant verbatim runtime ; rejet fail-closed des champs d'autorité ; injection testée)",
+    "PROMPT_INJECTION_BOUNDARY": "TESTED (requirement hostile = donnée ; aucune autorité transférée — frontière documentée, pas revendiquée globalement résolue)",
+    "XSS": "BROWSER-PROVEN-INERT (hérité F43/F44 ; artifact HTML échappé côté serveur)",
+    "TENANT_ISOLATION": "HTTP-PROVEN (F41/F43) ; browser non-ré-exercé (pas d'UI tenant à inventer, §19) ; tenant préserve contre tentative d'injection = PROVEN (F45-C)",
+    "BROWSER_RUNTIME": "PROVEN",
+    "POSTGRES": "BLOCKED (F42 inchangé ; AI RUNTIME PROVEN != DURABLE PROVEN)",
+    "LLM_EXTERNAL": "NOT IN SCOPE / forbidden (aucun fallback externe)",
+    "RENDERER_F23": "CONTRACT-PROVEN / UNWIRED (inchangé ; artifact = sérialiseur déterministe F41)",
+    "GUARDS": "PROVEN 32/32",
+    "TESTS": "PROVEN (unit + integration réelle + browser réel)",
+    "REGRESSION": "PASS (1238/1191/0 fail/47 skip)"
+  },
+  "postgres": "BLOCKED — inchangé depuis F42 ; aucune demande de secret, aucun DATABASE_URL inventé. Le AI runtime proof est explicitement SÉPARÉ du durable proof (§17).",
+  "durable_proven": "BLOCKED (inchangé)",
+  "renderer_f23": "CONTRACT-PROVEN / UNWIRED — non promu",
+  "ai_vs_durable_separation": "AI RUNTIME PROVEN (mémoire) ≠ DURABLE PROVEN (PostgreSQL BLOCKED) — documenté dans generationNote + persistenceNote UI et le rapport",
+  "test_files": {
+    "unit": "tests/unit/foundation-45.test.mjs (14 tests, PUR — 0 modèle, parser/validateur/injection/tenant)",
+    "integration": "tests/integration/foundation-45-ai.test.mjs (5 tests, VRAI modèle : propose réel->VALIDATION_REQUIRED, approve->EXECUTED+artifact+proof(runId==executionRunId), reject->DENIED, gate0 fail-closed, tenant-authority contre injection)",
+    "browser": "tests/e2e/foundation-45-browser.test.mjs (3 tests, Edge réel + vrai modèle : BR-AI-1 proposition AI rendue + aiGateway CALLE correlé DOM, BR-AI-2 Approve->artifact+proof, BR-AI-3 Reject->DENIED)"
+  },
+  "tests_added": 22,
+  "model_call_note": "Slot AI concurrent=1 : les deux fichiers à appel modèle réel (integration + browser) peuvent DEFER quand parallèles ; les helpers re-drivent un VRAI appel (traceId unique) et ÉCHOUENT honnêtement plutôt que de skiper — 0 fail au run complet.",
+  "test_hygiene": {
+    "mock_scan": "0 page.route/mockApi/mock(/vi.mock/sinon/fakeLLM/fakeProof/fakeArtifact dans les tests F45 (uniquement en commentaires)",
+    "fake_state_scan": "operator.js : 0 innerHTML=/setTimeout(/localStorage/sessionStorage",
+    "waitForTimeout_used": false,
+    "waits_are": "waitForResponse/waitForSelector (browser) ; await fetch (integration) — timeout serveur gouverné 60s",
+    "selectors": "role/label stables (getByRole textbox Requirement / button Propose with local AI / Approve / Reject)",
+    "frontier_scan": "project-proposal.ts : 0 fetch/11434/LOCAL_MODEL_ENDPOINT//api/(chat|generate) — guard 14a OK",
+    "secret_scan": "0 DATABASE_URL/postgres secret literal ajouté ; FORBIDDEN array literal dans le test = scan attendu",
+    "no_f43_f44_test_deleted_or_weakened": true,
+    "no_failure_converted_to_skip": true
+  },
+  "baseline": { "tsc": "EXIT 0", "guards": "32/32", "full_suite": { "tests": 1216, "suites": 525, "pass": 1169, "fail": 0, "skipped": 47 } },
+  "regression": {
+    "tsc": "EXIT 0",
+    "guards": "32/32",
+    "full_suite": { "tests": 1238, "suites": 532, "pass": 1191, "fail": 0, "cancelled": 0, "skipped": 47, "todo": 0, "exit": 0 },
+    "delta": "+22 tests (14 unit + 5 integration + 3 browser), +22 pass, 0 fail, skips inchangés (47)",
+    "f41_f43_f44_green": true
+  },
+  "files_added": [
+    "services/api/src/project-proposal.ts",
+    "tests/unit/foundation-45.test.mjs",
+    "tests/integration/foundation-45-ai.test.mjs",
+    "tests/e2e/foundation-45-browser.test.mjs",
+    "docs/architecture/FOUNDATION-45-REPORT.md",
+    "docs/architecture/kelyos_vnext_foundation_45.json"
+  ],
+  "files_modified": [
+    "services/api/src/server.ts (import module + 1 route gouvernée POST /api/projects/propose)",
+    "services/api/public/project-operator.js (buildProposalViewModel + 4e param aiProvenance optionnel ; défaut déterministe préservé)",
+    "services/api/public/operator.js (submitRequirementWithAI + état aiProvenance + rows provenance)",
+    "services/api/public/operator.html (bouton #ai-submit + help + footer honnête)",
+    "services/api/public/operator.css (.op-ai)"
+  ],
+  "files_deleted": [],
+  "authorities_untouched": ["KelyosIr/validateIr", "Artifact F22", "Renderer F23 (descriptor-only)", "RunRegistry/EventStore/ApprovalStore", "ExecutionProof/verifyDurableExecution", "ResourceGovernor/AIGateway/OllamaProvider", "DataStorePort/PgDataStore"],
+  "git_status": "NOT_APPLICABLE (racine du workspace non-dépôt git)",
+  "verdict_a_gate": {
+    "real_local_llm": true,
+    "real_governed_admission": true,
+    "real_structured_output_validation": true,
+    "real_project_proposal": true,
+    "real_human_validation": true,
+    "real_artifact": true,
+    "real_execution_proof": true,
+    "llm_never_authority": true,
+    "browser_runtime_proven": true,
+    "no_mock_no_fake": true,
+    "tsc_pass": true,
+    "guards_100": true,
+    "full_suite_pass": true
+  },
+  "limitations": [
+    "Prompt-injection : la frontière (USER INPUT != SYSTEM INSTRUCTION) est TESTÉE et le tenant/statut structurellement protégés, mais F45 ne prétend pas résoudre toute la prompt-injection (§14).",
+    "Sortie du modèle probabiliste : un run réel peut produire une sortie invalide -> traitée fail-closed (502). Les tests re-drivent un VRAI appel jusqu'à validité ou échec honnête.",
+    "DURABILITÉ : PostgreSQL reste BLOCKED ; AI runtime proof (mémoire) != durable proof.",
+    "RENDERER F23 : toujours CONTRACT-PROVEN/UNWIRED.",
+    "Tenant cross-browser : non ré-exercé dans le navigateur (aucune UI tenant, §19)."
+  ],
+  "out_of_scope": ["PostgreSQL durable", "CRM", "ERP", "Production", "Figma", "Voice", "STT", "TTS", "PC control", "autonomous agents", "self-evolution", "React/Vite/migration frontend", "Marketplace", "paiement", "SaaS multi-tenant complet", "déploiement", "fine-tuning"],
+  "next_phase": "NOT STARTED",
+  "stop": true
+}

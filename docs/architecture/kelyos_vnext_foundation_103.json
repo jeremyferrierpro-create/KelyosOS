@@ -1,0 +1,173 @@
+{
+  "foundation": "FOUNDATION-103",
+  "phase_name": "FOUNDATION-103",
+  "frontier": "PlanProposal (F91) -> Explicit decision -> accepted/refused plan (F92) -> STOP",
+  "workspace": "C:\\Users\\jerem\\Desktop\\OS2",
+  "verdict": "COMPLETE",
+  "verdict_grade": "A",
+  "decision": "REUSE",
+  "baseline_ref": "FOUNDATION-102 (COMPLETE, A, REUSE) re-verified as baseline, not as proof of F92",
+  "authorities": {
+    "contract_gate": {
+      "symbol": "acceptPlanProposal",
+      "file": "packages/contracts/src/plan-acceptance.ts",
+      "line": 155,
+      "role": "the SINGLE F81 acceptance gate — validate + bind a PlanProposal into an inert AcceptedCognitivePlan; reuses F60 validatePlanProposal/computeProposalHash/planProposalIdFor, F79 validateReasoningInput, F74 validateCognitiveObjective/computeObjectiveHash, F78 reasoningRequestObjectiveStatement, F18 hashContent",
+      "fail_closed": ["TENANT_INVALID", "PLAN_PROPOSAL_ABSENT", "PLAN_TENANT_MISMATCH", "PLANNER_* (reused F60)", "PLAN_PROPOSAL_HASH_MISMATCH", "PLAN_PROPOSAL_ID_MISMATCH", "PLAN_CONTEXT_HASH_MISMATCH", "PLAN_OBJECTIVE_STATEMENT_MISMATCH", "PLAN_OBJECTIVE_BINDING_MISMATCH"]
+    },
+    "runtime_seam": {
+      "symbol": "acceptPlanFromReasoning",
+      "file": "services/api/src/plan-acceptance-boundary.ts",
+      "line": 46,
+      "role": "thin zero-LLM/zero-execution wiring; authoritative tenant ONLY from the authenticated principal; delegates the entire gate + binding to acceptPlanProposal",
+      "fail_closed": ["AUTH_REQUIRED", "PLAN_PROPOSAL_ABSENT"]
+    },
+    "accepted_plan_contract": {
+      "symbol": "AcceptedCognitivePlan",
+      "file": "packages/contracts/src/plan-acceptance.ts",
+      "line": 46,
+      "version": "f81.1",
+      "representation": "ACCEPTED_PLAN",
+      "inert": true,
+      "carries_no": ["goalId", "limits", "authorization", "approval", "permission", "scopeGrant", "executionToken", "agentRunId", "executionCandidate"],
+      "optional_bindings": { "objectiveId": "§11 (null when none supplied)", "objectiveHash": "§11", "reasoningInputId": "§12", "requestId": "§12" }
+    },
+    "upstream": {
+      "symbol": "planFromReasoningInput -> proposeCognitivePlan",
+      "foundation": "F91 / F80",
+      "role": "produces the PlanProposal consumed by F92"
+    }
+  },
+  "productions_files_created": 0,
+  "productions_files_modified": 0,
+  "reuse": {
+    "new_authority": 0,
+    "new_contract": 0,
+    "new_decision_engine": 0,
+    "new_hash_authority": 0,
+    "new_guard": 0
+  },
+  "existing_determinations": {
+    "EXISTING_PLAN_PROPOSAL_CONTRACT": "YES",
+    "EXISTING_SINGLE_PLAN_ACCEPTANCE_AUTHORITY": "YES",
+    "EXISTING_EXPLICIT_ACCEPTANCE_DECISION": "YES",
+    "EXISTING_EXPLICIT_REJECTION_DECISION": "YES (qualified — refusal is the fail-closed {ok:false,plan:null} result and non-submission, not a separate REJECT enum)",
+    "EXISTING_NO_AUTOMATIC_ACCEPTANCE": "YES",
+    "EXISTING_PROPOSAL_VALIDATION": "YES",
+    "EXISTING_PLAN_OBJECTIVE_CONSISTENCY": "YES",
+    "EXISTING_PLAN_IDENTITY_PRESERVATION": "YES",
+    "EXISTING_PROVENANCE_PRESERVATION": "YES",
+    "EXISTING_TENANT_BOUNDARY": "YES",
+    "EXISTING_FAIL_CLOSED_INVALID_PROPOSAL": "YES",
+    "EXISTING_FAIL_CLOSED_MISSING_DECISION": "YES",
+    "EXISTING_REFUSAL_SEMANTICS": "YES",
+    "EXISTING_ACCEPTED_PLAN_CONTRACT": "YES",
+    "EXISTING_NO_PARALLEL_ACCEPTANCE_AUTHORITY": "YES",
+    "EXISTING_NO_IMPLICIT_CANDIDATE_MATERIALIZATION": "YES",
+    "EXISTING_NO_IMPLICIT_AUTHORIZATION": "YES",
+    "EXISTING_NO_IMPLICIT_EXECUTION": "YES",
+    "EXISTING_F91_TO_F92_COMPATIBILITY": "YES",
+    "EXISTING_F92_TEST_COVERAGE": "YES",
+    "EXISTING_ARCHITECTURE_GUARD": "YES",
+    "EXISTING_LIVE_PROOF_CAPABILITY": "YES (partial — real-LLM generation NOT_INSTRUMENTED, Ollama unavailable)"
+  },
+  "files_by_category": {
+    "production_created": [],
+    "production_modified": [],
+    "tests_created": [
+      "tests/unit/foundation-103-proposal-to-acceptance.test.mjs",
+      "tests/integration/foundation-103-proposal-to-acceptance.test.mjs"
+    ],
+    "tests_modified": [],
+    "guards_created": [],
+    "guards_modified": [],
+    "reports_and_proofs": [
+      "docs/architecture/FOUNDATION-103-REPORT.md",
+      "docs/architecture/kelyos_vnext_foundation_103.json",
+      "logs/p103_live_proof.json"
+    ]
+  },
+  "targeted_tests": {
+    "baseline_before_change": {
+      "f81_unit_plus_f92_unit": "32 tests / 32 pass / 0 fail",
+      "f92_integration": "7 tests / 6 pass / 0 fail / 1 skipped (modelAvailable=false)",
+      "architecture": "62 / 62 pass"
+    },
+    "f103_unit": "4 tests / 4 pass / 0 fail / 0 skipped",
+    "f103_integration": "2 tests / 2 pass / 0 fail / 0 skipped",
+    "f103_unit_increments": [
+      "unbound branch: valid proposal with NO objective and NO reasoning input -> inert accepted plan, all binding identities null, no authorization/exec surface",
+      "bound-vs-unbound identity delta: §11/§12 identities feed the accepted fingerprint (different acceptedPlanId, same proposalId + contextHash)",
+      "explicit-decision-only: foreign tenant safe refusal (plan=null) + proposal byte-identical before/after",
+      "unbound determinism/replay: identical acceptedPlanId + acceptedPlanHash (no clock/random)"
+    ]
+  },
+  "architecture_guard": {
+    "result": "no new guard added",
+    "covering_guards": [
+      "14ap (FOUNDATION-81 plan-acceptance internals — non-executable, non-authorizing, no runtime/tools/gateway/2nd planner/LLM/hash, never converts a proposal to a Plan)",
+      "14ba (FOUNDATION-92 F91->F92 frontier link — single acceptance authority gate+seam, no new authority/engine/contract, never implicit/automatic, no production consumer besides the seam, no HTTP route, inert non-authorizing accepted plan, no F82/F83/F84 door, no 2nd hash/approval)"
+    ],
+    "registry": "62 guards, last id 14bj",
+    "suite_result": "62 / 62 pass"
+  },
+  "tsc_build": "exit 0 (no errors), before and after",
+  "regression": {
+    "full_unit": "1709 tests / 1706 pass / 0 fail / 0 cancelled / 3 skipped (+4 = F103 unit)",
+    "full_integration": "675 tests / 611 pass / 5 fail / 59 skipped (+2 = F103 integration, both pass)",
+    "inherited_failures": [
+      "boot.test.mjs:15 (ECONNREFUSED :11434)",
+      "foundation-45-ai.test.mjs (OLLAMA_UNAVAILABLE / fetch failed) x4"
+    ],
+    "new_failures": 0
+  },
+  "live_proof": {
+    "file": "logs/p103_live_proof.json",
+    "verdict": "PASS",
+    "chain": "real PlanProposal (F90->F79->F91/F80) -> explicit decision -> AcceptedCognitivePlan bound (seam) + unbound (gate) -> safe refusal (foreign tenant) -> STOP",
+    "acceptance_only_deltas": {
+      "agent_runs": 0,
+      "tool_executions": 0,
+      "approvals": 0,
+      "tenants": 0,
+      "events": 0,
+      "llm_inferences": 0,
+      "governed_gateway_calls": 0
+    },
+    "no_execution_surface_escapes": true,
+    "real_model_available": false,
+    "classification": {
+      "agent_runs/tool_executions/approvals/llm/gateway_deltas": "OBSERVED_ZERO",
+      "no_implicit_or_automatic_acceptance": "STRUCTURALLY_PROVEN (guard 14ba) + BEHAVIORALLY_PROVEN (refusal/non-submission yield no accepted plan)",
+      "no_materialization_no_authorization_no_execution": "BEHAVIORALLY_PROVEN (zero deltas + STOP field scan) + STRUCTURALLY_PROVEN (guard 14ba)",
+      "real_llm_generated_proposal_accepted": "NOT_INSTRUMENTED (Ollama unavailable; decision is model-independent, proven against a real proposal via a labelled recording provider; skip != PASS)",
+      "runtime_counter_for_acceptance": "NOT_INSTRUMENTED (compensated by store/gateway zero-delta + structural inspection)"
+    }
+  },
+  "git_audit": {
+    "result": "BLOCKED",
+    "git_dir_exists": true,
+    "commits": 0,
+    "tracked_files": 0,
+    "untracked_working_tree_entries": 39,
+    "artificial_commit_created": false
+  },
+  "invariants": [
+    "single canonical plan-acceptance authority",
+    "explicit decision required",
+    "no automatic acceptance",
+    "no invalid proposal accepted",
+    "identity and provenance preserved",
+    "tenant validation by the existing authority",
+    "no canonical-contract bypass",
+    "no automatic execution candidate (F82)",
+    "no automatic authorization (F83) or execution (F84)",
+    "no unexpected persistent effect",
+    "no mock presented as live proof",
+    "no masked failure",
+    "no production change without demonstrated non-conformity",
+    "no scope expansion"
+  ],
+  "next_foundation": "FOUNDATION-104 (accepted plan -> execution-candidate materialization F82/F93) — NOT ENGAGED",
+  "stop": true
+}

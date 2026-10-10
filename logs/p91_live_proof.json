@@ -1,0 +1,161 @@
+{
+  "foundation": "FOUNDATION-91",
+  "concern": "REASONING INPUT -> PLANNER BOUNDARY (reuses the EXISTING F80 boundary)",
+  "captured_at": "2026-10-09T07:04:51.702Z",
+  "environment": {
+    "model": "qwen3:1.7b",
+    "provider_injected": "labelled RECORDING mock (deterministic); real frontier probed separately"
+  },
+  "determination": {
+    "EXISTING_PLANNER_AUTHORITY": "YES",
+    "EXISTING_REASONING_INPUT_CONSUMER": "YES",
+    "EXISTING_PLAN_PROPOSAL_CONTRACT": "YES",
+    "EXISTING_READINESS_GATE": "YES",
+    "canonical_boundary": "services/api/src/reasoning-input-planner.ts :: planFromReasoningInput -> cognitive-planner.ts :: proposeCognitivePlan (F80)",
+    "output_contract": "packages/contracts/src/planner.ts :: PlanProposal (F60)",
+    "NEW_CONTRACT": 0,
+    "NEW_AUTHORITY": 0,
+    "NEW_PLANNER": 0,
+    "NEW_EXECUTION_DOOR": 0
+  },
+  "chain": {
+    "f88_objective_id": "objective_067b6d1d46f0c59efc8f3c7cb0e0f2acdfd3a1f9532e6e081c8b1d7630fe559a",
+    "f89_request_id": "reasoning_request_97d4e1a94cb89d150e99344076ca6fb3c3552a80b74e4bb739018d1c7f878b7e",
+    "f90_input_id": "reasoning_input_0401ece20f387fa6eca4fff11f0573eae17f1b89d4cd33a1d02cd7bc1dba6b5b",
+    "f90_reasoning_input_hash": "0401ece20f387fa6eca4fff11f0573eae17f1b89d4cd33a1d02cd7bc1dba6b5b",
+    "f90_readiness_state": "READY",
+    "f91_status": "LLM_PROPOSAL_ACCEPTED",
+    "f91_proposal_id": "prop_40f508d4ef40efa5d7db7d90",
+    "f91_proposal_context_hash": "7a9f0d8449720d6156a144eda36bb36f32fece3ea48a27f25c4cacbb8979b366",
+    "f91_proposal_tenant": "f91-live-e55a1cdc",
+    "stopped_at_proposal": true
+  },
+  "deltas": {
+    "planner_calls_delta": 1,
+    "llm_calls_delta": 1,
+    "runs_delta": 0,
+    "executions_delta": 0,
+    "events_delta": 0,
+    "approvals_delta": 0
+  },
+  "delta_basis": "store.counts() = {tenants,runs,events,approvals,executions}; outcomes are not a store counter and F91 invokes no outcome-producing authority, so all measurable business-execution deltas are 0",
+  "cross_validation": {
+    "f90_equals_direct_f79": true,
+    "fresh_process_reconstruction": true
+  },
+  "model_availability": {
+    "backendReachable": true,
+    "modelAvailable": false,
+    "real_planner_inference_executed": false,
+    "real_inference_note": "SKIPPED/PARTIAL — no installed model; the deterministic recording provider proves the boundary mechanics, the REAL model inference was NOT executed and is never presented as a real proposal"
+  },
+  "assertions": [
+    {
+      "name": "f88_accepted_objective",
+      "pass": true,
+      "detail": {
+        "objectiveId": "objective_067b6d1d46f0c59efc8f3c7cb0e0f2acdfd3a1f9532e6e081c8b1d7630fe559a"
+      }
+    },
+    {
+      "name": "f89_reasoning_request",
+      "pass": true,
+      "detail": {
+        "requestId": "reasoning_request_97d4e1a94cb89d150e99344076ca6fb3c3552a80b74e4bb739018d1c7f878b7e"
+      }
+    },
+    {
+      "name": "f90_reasoning_input_admitted",
+      "pass": true,
+      "detail": {
+        "inputId": "reasoning_input_0401ece20f387fa6eca4fff11f0573eae17f1b89d4cd33a1d02cd7bc1dba6b5b",
+        "reasoningInputHash": "0401ece20f387fa6eca4fff11f0573eae17f1b89d4cd33a1d02cd7bc1dba6b5b"
+      }
+    },
+    {
+      "name": "f91_boundary_returns_proposal",
+      "pass": true,
+      "detail": {
+        "status": "LLM_PROPOSAL_ACCEPTED",
+        "proposalId": "prop_40f508d4ef40efa5d7db7d90"
+      }
+    },
+    {
+      "name": "f91_proposal_bound_to_f90_context",
+      "pass": true,
+      "detail": {
+        "proposalContextHash": "7a9f0d8449720d6156a144eda36bb36f32fece3ea48a27f25c4cacbb8979b366"
+      }
+    },
+    {
+      "name": "f91_proposal_validated_by_f60",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "f91_no_execution_door",
+      "pass": true,
+      "detail": {
+        "resultKeys": [
+          "contextHash",
+          "errors",
+          "ok",
+          "proposal",
+          "status"
+        ]
+      }
+    },
+    {
+      "name": "f91_deltas_planner_one_llm_one",
+      "pass": true,
+      "detail": {
+        "planner_calls_delta": 1,
+        "llm_calls_delta": 1,
+        "runs_delta": 0,
+        "executions_delta": 0,
+        "events_delta": 0,
+        "approvals_delta": 0
+      }
+    },
+    {
+      "name": "f91_deltas_zero_execution",
+      "pass": true,
+      "detail": {
+        "planner_calls_delta": 1,
+        "llm_calls_delta": 1,
+        "runs_delta": 0,
+        "executions_delta": 0,
+        "events_delta": 0,
+        "approvals_delta": 0
+      }
+    },
+    {
+      "name": "f90_equals_direct_f79",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "f90_fresh_process_reconstruction",
+      "pass": true,
+      "detail": {
+        "parent": "0401ece20f387fa6eca4fff11f0573eae17f1b89d4cd33a1d02cd7bc1dba6b5b",
+        "child": "0401ece20f387fa6eca4fff11f0573eae17f1b89d4cd33a1d02cd7bc1dba6b5b"
+      }
+    },
+    {
+      "name": "model_availability_recorded_honestly",
+      "pass": true,
+      "detail": {
+        "backendReachable": true,
+        "modelAvailable": false
+      }
+    }
+  ],
+  "assertions_all_pass": true,
+  "git": {
+    "GIT_AUDIT": "BLOCKED",
+    "reason": "git rev-parse --is-inside-work-tree exit 128 — workspace is not a git repository; never declared PASS",
+    "change_surface_substitute": true
+  },
+  "verdict": "A"
+}

@@ -1,0 +1,161 @@
+{
+  "state": "STATE-03",
+  "title": "Architectural Decision & Target-State Reconciliation",
+  "status": "COMPLETE",
+  "level": "READ_ONLY_STRICT",
+  "code_change": 0,
+  "based_on": ["STATE-01", "STATE-02", "FOUNDATION-49", "FOUNDATION-50", "FOUNDATION-51", "FOUNDATION-40-ROADMAP"],
+  "central_question": "From the real state confirmed by STATE-02, what architectural trajectory moves KelyOS vNext from the proven foundation to a real product, in what order, without breaking the governed spine, creating a second authority, or over-abstracting?",
+  "verdict": {
+    "A_foundation": "SOLID_CONFIRMED",
+    "B_architecture": "EXTENSIBLE_WITHOUT_REFONTE",
+    "C_product": "NOT_A_PRODUCT",
+    "D_production": "NOT_PRODUCTION_READY",
+    "E_next_step_decision": "LOCK_ORDER: durability + authenticated identity first, then BUSINESS 3rd vertical, then product/UI"
+  },
+  "current_architecture": {
+    "serving": { "server": "services/api/src/server.ts", "createServer": "UNIQUE", "port": 4101 },
+    "single_doors": ["validateIr", "hashContent", "Risk/classifyRisk", "Governor.decideAdmission", "ApprovalStore", "ToolRegistry", "ToolPlaneOperator", "ToolExecutor", "discoverModels", "AIGateway+providers/ollama", "ModelReservationLedger", "buildArtifact", "renderArtifact", "deriveExecutionProof", "DataStorePort", "pg(pool.ts)", "createServer"],
+    "layers": ["CLIENT/UI(bridge)", "HTTP/SERVING", "ROUTING", "APPLICATION(orchestration/application)", "GOVERNANCE", "TOOL_PLANE", "AI_FRONTIER", "VERTICAL_CAPS", "ARTIFACT", "RENDERER", "EXECUTION_PROOF", "DATASTORE_PORT", "MEMORY/POSTGRES"],
+    "guards": { "count": 34, "range": "14a->14ah", "nature": "closed allowlists that admit new capabilities without weakening" },
+    "postgres_dir": ["config.ts", "index.ts", "migrate.ts", "pg-store.ts", "pool.ts", "repositories.ts"]
+  },
+  "capabilities": {
+    "PROJECT": { "code": true, "contract": true, "runtime": true, "browser": true, "persistence": "memory runtime-proven; pg ready", "status": "RUNTIME-PROVEN" },
+    "DOCUMENT": { "code": true, "contract": true, "runtime": true, "browser": false, "persistence": "memory; pg ready", "status": "RUNTIME-PROVEN" },
+    "DESIGN": { "code": false, "contract": true, "runtime": false, "browser": false, "persistence": false, "status": "CONTRACT-ONLY" },
+    "GRAPH": { "code": false, "contract": true, "runtime": false, "browser": false, "persistence": false, "status": "CONTRACT-ONLY" },
+    "VOICE": { "code": false, "contract": true, "runtime": false, "browser": false, "persistence": false, "status": "CONTRACT-ONLY", "note": "depends on frozen external servers 4104/4102" },
+    "BUSINESS": { "code": false, "contract": true, "runtime": false, "browser": false, "persistence": false, "status": "CONTRACT-ONLY", "note": "party/item/quote/order/invoice/production/workitem = CRM/ERP semantics" },
+    "KNOWLEDGE": { "code": false, "contract": true, "runtime": false, "browser": false, "persistence": false, "status": "CONTRACT-ONLY", "note": "RAG, depends on certified embedding model" },
+    "LOOP": { "code": true, "contract": true, "runtime": false, "browser": false, "persistence": false, "status": "CONTRACT/CODE - NOT SERVED", "note": "runGovernedDevelopmentLoop defined but not HTTP-routed" },
+    "CRM": { "code": false, "contract": "via BUSINESS", "runtime": false, "status": "MISSING (out of scope)" },
+    "ERP": { "code": false, "contract": "via BUSINESS", "runtime": false, "status": "MISSING (out of scope)" },
+    "AGENTS": { "code": false, "contract": false, "runtime": false, "status": "MISSING (Tool/LLM/Orchestration != Agent)" }
+  },
+  "spine_vs_product": {
+    "generic_kernel": ["KelyosIr/validateIr", "hashContent", "Risk/Governor", "ApprovalStore", "ToolRegistry/Operator/Executor", "AIGateway/ollama/ModelRegistry/Ledger", "buildArtifact", "renderArtifact", "deriveExecutionProof", "DataStorePort", "orchestration/application", "server/routing", "security", "guards"],
+    "capability_specific": ["project-vertical.ts", "document-vertical.ts"],
+    "product_application_layer": "MOSTLY ABSENT - authN, authenticated tenant identity, durable cockpit, end-user workflows, env provisioning"
+  },
+  "initial_vision": {
+    "source": ["OS2/README.md", "OS2/IDEA.md"],
+    "summary": "Cockpit 'poste de pilotage' of a web development agency end-to-end, driven by AI/agents: CRM, ERP, price estimation, requirement->design->code->deploy, Voice, Figma, PC-operator, self-diagnosis/evolution",
+    "governance_status": "governance is a REQUIREMENT of the vision, not an accident"
+  },
+  "initial_plan": {
+    "source": "FOUNDATION-40-ROADMAP.md",
+    "dependency_order": ["PROJECT", "DESIGN/GRAPH", "ENGINEERING(FS gated)", "KNOWLEDGE", "VOICE", "AGENTS", "PC OPERATOR", "BUSINESS(CRM/ERP)", "COMMUNICATION", "DIAGNOSIS", "GOVERNED EVOLUTION"],
+    "ui_policy": "React @4150 opened ONLY if ADR trigger met",
+    "cross_cutting_prerequisites": ["reproducible authorized PG + resident model in CI", "STOP-via-HTTP", "permission resolver injection (fail-closed strict)"]
+  },
+  "reconciliation": {
+    "table": [
+      { "planned": "F41 PROJECT first vertical", "done": "F41->F46 PROJECT runtime + browser", "delta": "conform" },
+      { "planned": "F42 PG durable", "done": "BLOCKED (env), never made concrete", "delta": "MAJOR DEVIATION: durability prerequisite unmet" },
+      { "planned": "F44 UI React @4150 trigger", "done": "React not opened; HUD/index static", "delta": "conform (trigger not met)" },
+      { "planned": "F45+ DESIGN/GRAPH runtime", "done": "CONTRACT-ONLY", "delta": "deferred" },
+      { "planned": "F47 KNOWLEDGE / F48 VOICE", "done": "CONTRACT-ONLY", "delta": "deferred" },
+      { "planned": "F49 AGENTS/SKILLS runtime", "done": "not realized (F54 = D)", "delta": "deferred" },
+      { "planned": "(not in F40 numbering)", "done": "F50 DOCUMENT 2nd vertical", "delta": "ADDED: generality reinforced before business" },
+      { "planned": "(not in F40 numbering)", "done": "F51 generic spine refactor", "delta": "CONSOLIDATION" }
+    ],
+    "diagnosis": "Project over-invested in generality/consolidation (F50 2nd vertical, F51 refactor, 34 guards) instead of cashing in durability (F42) and business capabilities that F40 deemed next."
+  },
+  "target_architecture": {
+    "stack": ["Product/App layer (authN, authenticated tenant, minimal durable cockpit) - TO CREATE", "Capabilities (generic kernel unchanged + PROJECT + DOCUMENT + BUSINESS 3rd vertical) - kernel PROVEN, business NEXT", "Infrastructure (DataStorePort -> Memory dev, PgDataStore durable + TLS + authenticated RLS) - Pg READY, TO ACTIVATE"],
+    "abstraction_rule": "no new generic abstraction without >=2 real consumers or demonstrable necessity"
+  },
+  "options": {
+    "A_durability_first": { "pros": ["converts the single honest boundary into strength", "activates real spine value (durable proof/approval/lineage)", "near-zero spine risk (PgDataStore already written)"], "cons": ["infra-without-product risk", "no visible business value alone", "external env dependency"], "risk_regression": "low", "complexity": "low code / medium ops", "verdict": "PREREQUISITE, not an end; couple with identity + proof on an existing vertical" },
+    "B_capability_first": { "pros": ["closest to initial product", "tests generality on 3rd domain", "valuable demo"], "cons": ["built on volatile memory -> durability debt deferred", "risk of multiplying verticals before a coherent product", "Agent-before-base premature (F54=D)"], "verdict": "correct SECOND step, not first" },
+    "C_product_first": { "pros": ["materializes product early", "surfaces auth/tenant early"], "cons": ["cockpit on non-durable non-authenticated backend = house of cards", "premature UI freezes contracts", "contradicts F40 ADR trigger"], "verdict": "REJECTED as first" }
+  },
+  "recommended_path": {
+    "primary": "Make an EXISTING vertical (PROJECT or DOCUMENT) durable + authenticated: provision PostgreSQL, replace X-Tenant assertion with authenticated tenant identity, add TLS/channel-binding, prove a full run->approval->artifact->proof cycle surviving a restart, WITHOUT any new authority.",
+    "why": "durability + identity are the real prerequisites that make the spine's value meaningful and unblock production; doing them on an existing vertical forces a visible outcome and avoids infra-without-product.",
+    "what_not_to_do": ["no 3rd vertical now", "no cockpit/React now", "no Agent", "no skills/.qoder changes", "no guard weakening", "no abstraction without >=2 consumers", "no implementation in STATE-03"],
+    "success_criteria": ["ExecutionProof conserved verified after process restart on authenticated tenant", "cross-tenant denied by authN (not header)", "0 suite regression", "0 new authority", "guards green"]
+  },
+  "roadmap": {
+    "NOW": ["PREREQ-1 provision PostgreSQL (env+migrations+harness F12/F34/F42)", "PREREQ-2 authenticated tenant identity", "TLS/channel-binding on remote instance", "prove durable PROJECT/DOCUMENT on existing vertical"],
+    "NEXT": ["3rd vertical BUSINESS/CRM on the spine (durable, pattern validated, product value)"],
+    "INTEGRATION": ["minimal vanilla cockpit consuming served API after stability"],
+    "LATER_CONDITIONAL": ["Agent runtime", "Voice/Knowledge/Design/Graph runtime", "React@4150 (ADR trigger)", "PC-operator", "recorded skills", "full CRM/ERP", "self-evolution"],
+    "categories": { "DONE": ["kernel", "PROJECT", "DOCUMENT", "Artifact/Renderer/Proof", "DataStorePort"], "PROVEN": ["governance", "tool plane", "AI frontier"], "BLOCKED": ["PostgreSQL durable (env)"], "PREREQUISITE": ["provision PG", "authN", "TLS"], "NEXT": ["durable+auth existing vertical", "3rd vertical BUSINESS"], "LATER": ["cockpit", "Graph/Design", "Knowledge/Voice"], "DEFERRED": ["Agent", "self-evolution", "PC-operator", "React"], "CONDITIONAL": ["React ADR trigger", "external Voice/Knowledge"], "OUT_OF_SCOPE": ["implementation in STATE-03"] }
+  },
+  "technical_debt": [
+    { "debt": "durability not activated (PG BLOCKED)", "impact": "proof/lineage do not survive restart; no production", "severity": "high", "evidence": "F42/STATE-02; DATABASE_URL absent", "trigger": "before real multi-user use", "timing": "NOW" },
+    { "debt": "unauthenticated identity (X-Tenant asserted)", "impact": "RLS bypassable by spoofing; effectively single-tenant", "severity": "high", "evidence": "grep: no login/jwt/session; assertTenantContext only", "trigger": "before prod / before 2nd tenant", "timing": "NOW" },
+    { "debt": "no TLS/channel-binding in pool", "impact": "cleartext secret on network", "severity": "medium-high", "evidence": "pool.ts: no ssl option", "trigger": "when a remote PG instance exists", "timing": "with NOW" },
+    { "debt": "LOOP bridge written but not served", "impact": "dead contractual capability; confusion", "severity": "low", "evidence": "runGovernedDevelopmentLoop not routed", "trigger": "when Agent/evolution (deferred)", "timing": "LATER" },
+    { "debt": "skills present not registered", "impact": "skills declared but not invocable", "severity": "low", "evidence": "qodercli not found", "trigger": "if relying on skills", "timing": "with Agent (deferred)" }
+  ],
+  "third_vertical": {
+    "necessary": true,
+    "when": "after durability (else debt)",
+    "candidates": [
+      { "name": "BUSINESS (CRM/ERP)", "distance": "far", "new_constraints": "financial => VALIDATION; possible external send", "new_authorities": "none", "demo_value": "high", "product_value": "high (core vision)", "tests_generality": "strong", "cost": "medium", "recommendation": "PRIMARY" },
+      { "name": "GRAPH (arch/MCD/UML)", "distance": "medium", "new_constraints": "deterministic renderer", "new_authorities": "none", "demo_value": "high", "product_value": "medium", "tests_generality": "yes", "cost": "medium", "recommendation": "ALTERNATE (pure architecture test, no external dep)" },
+      { "name": "DESIGN (Figma-like)", "distance": "medium", "external_dependency": "Figma source", "recommendation": "conditional" },
+      { "name": "VOICE", "external_dependency": "frozen servers 4104/4102", "recommendation": "later" },
+      { "name": "KNOWLEDGE (RAG)", "external_dependency": "certified embedding model", "recommendation": "later" }
+    ]
+  },
+  "over_engineering_risks": {
+    "UniversalVerticalManager": "REJECT",
+    "extra_generic_serving_or_proof_abstraction": "REJECT",
+    "Agent_framework_now": "DEFER",
+    "self_evolution": "DEFER",
+    "universal_orchestration": "KEEP_EXISTING",
+    "new_separate_frontend_platform": "REJECT_NOW",
+    "multiplying_FOUNDATION_5x_6x": "REJECT",
+    "new_authorities": "REJECT",
+    "abstraction_without_consumer": "REQUIRES_EVIDENCE"
+  },
+  "postgres_decision": { "architecture": "READY", "environment": "BLOCKED", "nature": "environmental/operational (not architectural, not technical)", "action": "PROVISION (priority 1)", "possible_without_pg": "all capability logic, verticals, UI, memory-runtime tests", "cannot_honestly_prove_without_pg": "durability across restart, durable proof, multi-process idempotency, RLS under real load, production" },
+  "ui_decision": { "current": "/operator static, HUD read-model, index.html bridge, artifact serving; NO product cockpit", "option1_vanilla": "zero architectural cost; enough for minimal cockpit; recommended now", "option2_react_integrated": "medium cost; must stay a view not a state authority; ADR trigger NOT met", "option3_separate_frontend": "highest cost + serving-fork risk; NOT justified", "recommendation": "do NOT choose React merely because a future UI is needed; vanilla after durability+capability" },
+  "agent_decision": { "has": ["Tool", "LLM(gateway)", "Orchestration"], "missing": ["Agent", "AgentProfile", "runtime", "execution", "memory", "agent tools", "agent governance", "lifecycle"], "build_now": false, "reason": "F54 = D NOT JUSTIFIED; real prerequisite is base (durability+identity+>=1 stable business capability)" },
+  "skills_qoder_decision": { "active": ".qoder/rules (applied)", "on_disk_not_registered": "qoder-plugins/kelyos-vnext-engineering (~15 SKILL.md) + .agents/skills/typesafe-ai", "invocable": "UNKNOWN (qodercli not found)", "action": "DO NOT MODIFY (out of scope); not the product bottleneck; relevant after Agent" },
+  "unknowns": [
+    { "id": "UNKNOWN-01", "claim": "PG durability under a real authorized env today", "why": "no DATABASE_URL; F04B/F12/F34 historical", "impact": "blocks production", "resolve": "provision + replay harness" },
+    { "id": "UNKNOWN-02", "claim": "TLS/channel-binding transit behaviour", "why": "not configured in pool.ts, untested", "impact": "network security", "resolve": "ssl config + remote instance test" },
+    { "id": "UNKNOWN-03", "claim": "upstream authN exists at deploy (reverse-proxy)?", "why": "code asserts, does not authenticate", "impact": "real isolation", "resolve": "decide authN scope (internal vs edge)" },
+    { "id": "UNKNOWN-04", "claim": "Qoder skills invocable", "why": "present not registered (qodercli absent)", "impact": "low (deferred)", "resolve": "register when product base exists" },
+    { "id": "UNKNOWN-05", "claim": "current suite state (1283/0/47 = F50)", "why": "not replayed in STATE-03 (read-only)", "impact": "medium (cleanliness)", "resolve": "npm test before implementation" },
+    { "id": "UNKNOWN-06", "claim": "definitive target product capability (BUSINESS vs GRAPH)", "why": "business/market decision, not code-deducible", "impact": "orients 3rd vertical", "resolve": "human arbitration" }
+  ],
+  "maturity_matrix": {
+    "Spine": { "implemented": true, "runtime": true, "contract": true, "browser": null, "durable": false, "production": false },
+    "Governance": { "implemented": true, "runtime": true, "contract": true, "durable": false, "production": false },
+    "AI": { "implemented": true, "runtime": true, "contract": true, "durable": false, "production": false },
+    "PROJECT": { "implemented": true, "runtime": true, "contract": true, "browser": true, "durable": false, "production": false },
+    "DOCUMENT": { "implemented": true, "runtime": true, "contract": true, "browser": false, "durable": false, "production": false },
+    "Artifact": { "implemented": true, "runtime": true, "contract": true, "durable": false, "production": false },
+    "Renderer": { "implemented": true, "runtime": true, "contract": true, "durable": false, "production": false },
+    "Proof": { "implemented": true, "runtime": true, "contract": true, "durable": false, "production": false },
+    "PostgreSQL": { "implemented": true, "runtime": "harness", "contract": true, "durable": "BLOCKED", "production": false },
+    "Auth": { "implemented": false, "runtime": false, "contract": false, "durable": false, "production": false },
+    "Multi-tenant": { "implemented": "data", "runtime": "asserted", "contract": true, "durable": false, "production": false },
+    "UI": { "implemented": "partial", "runtime": "bridge", "contract": false, "durable": false, "production": false },
+    "Agent": { "implemented": false, "runtime": false, "contract": false, "durable": false, "production": false },
+    "CRM": { "implemented": false, "runtime": false, "contract": "business", "durable": false, "production": false },
+    "ERP": { "implemented": false, "runtime": false, "contract": "business", "durable": false, "production": false }
+  },
+  "evidence": {
+    "code_verified": ["server.ts createServer UNIQUE @4101", "execution-spine.ts deriveExecutionProof single door + guard 14ah", "project-vertical.ts/document-vertical.ts full chains", "pg only in postgres/pool.ts", "Rls set_config('app.tenant_id', $1, true)", "34 guards 14a->14ah", "no login/jwt/session (only assertTenantContext + UNAUTHORIZED case)", "postgres dir {config,index,migrate,pg-store,pool,repositories}", "contract builders design/graph/voice/business/knowledge present", "runGovernedDevelopmentLoop defined but not routed"],
+    "secondary_reports": ["STATE-01", "STATE-02", "FOUNDATION-49", "FOUNDATION-50", "FOUNDATION-51", "FOUNDATION-40-ROADMAP"],
+    "not_replayed": ["npm test suite (read-only phase)"],
+    "confidence": "HIGH on spine/verticals/pg-readiness; MEDIUM on current suite state and edge authN"
+  },
+  "summary_counts": {
+    "current_verticals_runtime_proven": 2,
+    "contract_only": 6,
+    "hard_blockers": 0,
+    "environment_blocked": 1,
+    "missing": ["authN", "durable cockpit", "Agent", "business capability runtime", "TLS", "skill registration"],
+    "unknown_count": 6
+  },
+  "stop": true,
+  "next_phase": "NOT_STARTED"
+}

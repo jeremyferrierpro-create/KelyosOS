@@ -1,0 +1,88 @@
+{
+  "phase": "FOUNDATION-20",
+  "title": "Vision / Design Engine Foundation",
+  "verdict": "A",
+  "mode": "STRICT/FORENSIC/EVIDENCE-FIRST",
+  "baseline_before_changes": { "tsc": "EXIT 0", "tests": 591, "suites": 164, "pass": 574, "fail": 0, "skipped": 17, "drift_vs_f19": "none" },
+  "audit": {
+    "preexisting_design_contracts": "NONE (grep VisualAnalysis|DesignIR|DesignPayload|BoundingBox|Viewport|Typography|designToken|normalizeVisual across packages/services/tests = 0 matches)",
+    "preexisting_vision_infrastructure": "DECLARED but UNCONNECTED to any DesignIR: AI_TASKS includes 'vision' (contracts/index.ts); runtime defaultModelFor('vision')='moondream:1.8b'; routing L2 keyword /\\bvision\\b|image|screenshot|capture/; governor registry + ollama capabilities list 'vision'. This is the pre-F20 GOVERNED text/vision inference surface (produces AiResult/KelyosIr), NOT a model->DesignIR path.",
+    "bypass_scan_section_5_3": "NO bypass of the forbidden kinds (model->Figma / model->HTML / model->filesystem / model->artifact / vision-provider->renderer / HTTP->vision-provider). The 'vision' task routes only through the single Governor->Gateway->Ollama frontier that predates F20; it never touched a Design contract because none existed.",
+    "reused_authorities": {
+      "ir_root": "KelyosIr F16 single root; DESIGN added as additive irType payload (doctrine: 'never a second IR authority'); DesignIr is a type alias Omit<KelyosIr,...>",
+      "validator": "validateDesignIr + validateVisualAnalysis COMPOSE validateIr (F17) — import it, add only DESIGN_*/VA_*/NORMALIZE_* codes",
+      "provenance": "F16 Provenance required from caller (validateProvenance); normalizer never invents, never aliases (structuredClone)",
+      "serializability": "single isSerializable walk (F16/F17) reused for the analysis + payload",
+      "canonical_hash": "hashContent F18 (key-sorted sha256) reused for contentHash — no second hash authority"
+    },
+    "shared_reference_strictness": "F16 isSerializable treats a shared (non-tree) object reference as a cycle because one seen-set is threaded across siblings. Pre-existing, defensible fail-closed behavior for a canonical-hashable IR; NOT modified. Normalizer deep-clones (structuredClone); tests use independent copies. Logged in backlog for documentation only."
+  },
+  "contract_decision": {
+    "chosen": "DesignIR as KelyosIr payload irType 'DESIGN' + VisualAnalysis flat input contract + deterministic normalizer",
+    "justification": "required to receive a future visual analysis without letting the model/provider become the structural authority; pure deterministic CPU on plain data, ZERO new dependency",
+    "new_external_dependencies_installed": 0,
+    "core_engine_module": "NONE — F20 does no bytes/IO parsing (unlike F19); the deterministic normalizer + validators are pure data transformation and live in @kelyos/contracts alongside the F17 authority they compose"
+  },
+  "contracts": {
+    "DesignIr": { "nature": "type alias Omit<KelyosIr,...> narrowed to irType 'DESIGN' + DesignPayload — NOT a new root", "proof": "CONTRACT-PROVEN" },
+    "DesignPayload": { "fields": ["viewport(width>0,height>0,unit PX only)", "orientation(ABSENT unless declared; must COHERE with viewport, never derived)", "roots(ordered nested DesignElement[], NON-EMPTY)", "contentHash(hashContent over {viewport,orientation??null,roots})"], "element_fields": ["elementId(stable)", "category(FRAME/TEXT/IMAGE/SHAPE/GROUP/ICON/CONTROL — COMPONENT excluded: no system yet)", "geometry?(x,y,width,height finite; ABSENT when unobserved)", "style?(fill/stroke hex, opacity 0..1, fontSize>0, fontWeight int, cornerRadius/padding >=0)", "text?(observed only)", "children(nested — multiple-parent/cycle impossible BY CONSTRUCTION)"], "localization": "confidence estimates stay in the analysis layer, NOT copied into the IR (an estimate is not an observed structural fact)", "proof": "CONTRACT-PROVEN" },
+    "VisualAnalysis": { "nature": "FLAT, id-referenced, probabilistic-shaped input a future model/tool may emit; VisualAnalysis != DesignIR (§12); CAN be cyclic/incoherent — which is why normalization fails closed", "provenance": "single F16 authority REQUIRED", "proof": "CONTRACT-PROVEN" },
+    "normalizer": { "entry": "normalizeVisualAnalysis(analysis, {irId?,createdAt?})", "steps": "validate structure -> unique ids -> parent refs exist -> cycle walk -> ceilings -> build nested tree with code-point sibling order -> orientation coherence check -> canonical frozen assembly", "input_mutation": "IMPOSSIBLE: input never touched; output deep-frozen end-to-end", "identity": "content-derived design_+contentHash[0..16] unless supplied", "clock": "none: createdAt caller-provided else UNKNOWN", "coherence": "root provider/model/modelVersion ECHO provenance; normalizer self-identifies only on UNKNOWN (F19 lesson applied proactively — no IR_INCOHERENT_* rejection occurred this cycle)", "fail_closed": "duplicate-id/unknown-parent/cycle/no-elements/over-ceiling/incoherent-orientation are structured refusals, never silent repair", "proof": "PROVEN (F20-01..14,22,23)" },
+    "validators": ["validateDesignIr (DESIGN payload layer over the single validateIr authority)", "validateVisualAnalysis (input-shape layer, same authority)"],
+    "error_codes": { "design_layer": 14, "visual_analysis_layer": 10, "normalize_layer": 5 }
+  },
+  "tests": {
+    "unit": "tests/unit/foundation-20.test.mjs",
+    "fixtures": "inline minimal deterministic synthetic VisualAnalysis objects (a phone-header layout: FRAME root + TEXT/ICON children + a CONTROL root). Synthetic by declaration — proves the CONTRACT and normalizer, NOT visual understanding of a real image (§23).",
+    "groups": "F20-01..F20-24 (24 suites)",
+    "count": 77,
+    "pass": 77,
+    "fail": 0,
+    "dynamic_proofs": ["poisoned fetch during normalize+validate (F20-17)", "poisoned Date.now cannot change byte-identical output (F20-19)", "no clock access observed when createdAt absent (F20-14)", "detached clone tamper caught by hash binding while frozen original keeps validating (F20-03/11)", "shared-reference input refused as non-serializable (F20-04)", "input analysis byte-identical after normalization (F20-12)", "provenance deep-cloned, not aliased (F20-13)", "offending values never echoed into error text (F20-21)"]
+  },
+  "guards": {
+    "added": ["14w design purity + import whitelist {./context.js,./intelligence.js,./validator.js} + composition of validateIr + reuse of F18 hashContent + explicit no-vision-provider/no-Figma/no-HTML-CSS-renderer checks + NO premature runtime wiring (0 consumers incl. core) + barrel surface"],
+    "kept": ["14s", "14t", "14u", "14v"],
+    "adjusted_without_weakening": ["F17-20 validator.js importer allow-list = [index.ts barrel, document.ts, design.ts] because mission §14 MANDATES design.ts compose validateIr (same justification already accepted for F19 document.ts); outside-contracts invariant retained"],
+    "architecture_suite": "22 -> 23"
+  },
+  "regression": { "tsc": "EXIT 0", "tests": 669, "suites": 188, "pass": 652, "fail": 0, "skipped": 17, "delta_vs_f19": "+78 tests (77 F20 + 1 guard 14w), +24 suites (F20 describes)", "removed_or_disabled_tests": 0 },
+  "security": {
+    "no_vision_provider": "PROVEN (F20-20, guard 14w): no ollama/openai/anthropic/gemini/gateway/governor symbol in design.ts; a caller-declared provider name is inert echoed data",
+    "no_figma": "PROVEN (guard 14w): no figma/FigJam token/import anywhere",
+    "no_html_css_renderer": "PROVEN (guard 14w): no renderHtml/innerHTML/<html/toCss/createElement/React/Vue/Tailwind",
+    "no_network": "PROVEN (F20-17): static import whitelist + poisoned fetch",
+    "no_filesystem": "PROVEN (F20-18): zero fs/path/os/env imports; path-like ids are inert strings",
+    "no_clock_random": "PROVEN (F20-19): no Date/random/UUID/performance; poisoned Date.now output unchanged",
+    "no_secrets_in_errors": "PROVEN (F20-21): offending values echoed only as bounded codes, never raw payload; no DATABASE_URL/token interpolation",
+    "fail_closed": "PROVEN (F20-03..08,16,23): malformed/incoherent/cyclic/oversize/non-serializable refused with structured code, never truncated or repaired",
+    "determinism": "PROVEN (F20-09/10/22): input order irrelevant, code-point stable sibling order, canonical key-sorted hash, byte-identical repeat"
+  },
+  "evidence_levels": {
+    "PROVEN": ["deterministic VisualAnalysis->DesignIR normalization (byte-identical repeat)", "canonical content-bound hash + derived design_ irId", "single IR/validator authority with composition-proven bypass impossibility", "fail-closed duplicate-id/unknown-parent/cycle/geometry/NaN/Infinity/version/empty/over-ceiling refusals", "provenance reuse without aliasing, UNKNOWN preservation, no clock", "input immutability + deep-frozen output", "deterministic code-point ordering independent of insertion order", "absence of network/provider/fs/clock/random/Figma/renderer"],
+    "CONTRACT-PROVEN": ["DesignPayload / DesignElement / VisualAnalysis field contracts and the DESIGN_*/VA_*/NORMALIZE_* layer validators"],
+    "MEASURED": ["baseline 591/164/574/0/17 before changes", "final 669/188/652/0/17", "tsc -b EXIT 0", "legacy OS2/.env SHA256 unchanged C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C"],
+    "BLOCKED": ["reuse of a real model visual analysis (a real image->VisualAnalysis by a certified vision model): the vision capability routes only through the pre-F20 Ollama frontier, produces AiResult, and is NOT wired to DesignIR by F20 (§14 no premature wiring); no certified vision model proven"],
+    "NOT_PROVEN": ["that any vision model correctly understands a real interface (fixtures are synthetic structural examples, never images)", "fidelity of normalized DesignIR against real design-tool output (Figma/component libraries not integrated by §17/§18)", "renderer/adapter correctness (no renderer exists — out of F20 scope)", "large-scale element-count performance beyond the deterministic ceilings", "coordinate/spacing inference from pixels (no image IO in F20)"],
+    "UNKNOWN": []
+  },
+  "files_modified": [
+    "packages/contracts/src/intelligence.ts (additive irType 'DESIGN' ONLY)",
+    "packages/contracts/src/index.ts (+1 barrel export ./design.js)",
+    "tests/unit/architecture.test.mjs (guard 14w)",
+    "tests/unit/foundation-17.test.mjs (F17-20 composition allow-list + design.ts)"
+  ],
+  "files_created": [
+    "packages/contracts/src/design.ts",
+    "tests/unit/foundation-20.test.mjs",
+    "docs/architecture/FOUNDATION-20-REPORT.md",
+    "docs/architecture/kelyos_vnext_foundation_20.json"
+  ],
+  "files_deleted": [],
+  "untouched": ["OS2/OS2 legacy", "packages/governor", "packages/runtime", "packages/routing", "services/api", "validator.ts", "document.ts (F19)", "intelligence.ts validators/fields", "knowledge.ts", "context.ts", "decideAdmission()", "OllamaProvider", "package.json dependency sets (zero installs)"],
+  "interdictions_honoured": ["no vision model installed", "no cloud provider call", "no Ollama call", "no Figma access/token/adapter/renderer", "no HTML/CSS/React/Vue/Tailwind renderer", "no second KelyosIr", "no second root validator", "no agent/scheduler", "no new Governor/Gateway", "no parallel Vision backend", "no new Function/eval/arbitrary execution", "no npm dependency added (0 installs)", "no invented evidence", "no BLOCKED->PASS conversion", "no NOT_PROVEN->PROVEN conversion", "no OS2/OS2 modification", "no silent repair", "no invented metadata", "no synthetic fixture presented as real visual understanding"],
+  "backlog_future": ["wire VisualAnalysis(from a real certified vision model)->DesignIR under an explicit future contract", "DesignIR -> Artifact/Execution + renderer adapters (HTML/CSS/Figma) behind the Validator", "spacing/typography/color token systems once a component model is justified", "component library category once a real system exists (COMPONENT deliberately excluded today)", "image ingest + coordinate/OCR fidelity (BLOCKED/NOT_PROVEN in F20)", "documentation of the F16 isSerializable shared-reference strictness (no code change, decision only)", "DesignIR persistence + KnowledgeBridge"],
+  "stop": true,
+  "next_phase_started": false,
+  "foundation_21": "NOT STARTED"
+}

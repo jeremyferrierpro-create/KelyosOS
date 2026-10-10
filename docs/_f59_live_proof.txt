@@ -1,0 +1,14 @@
+﻿ÔûÂ FOUNDATION-59 ÔÇö durable governed agent run + restart proof over real PostgreSQL
+  Ô£ö D1 ÔÇö run -> RESTART -> read yields the IDENTICAL durable AgentRun (physically in SQL, all F58 invariants intact) (13894.5415ms)
+  Ô£ö D2 ÔÇö tenant isolation over PG: B cannot read A's durable agent run (404) (11989.8888ms)
+  Ô£ö D3 ÔÇö ┬º7 security matrix: forged/missing/wrong-scope/phantom all fail-closed over PG (13081.3188ms)
+  Ô£ö D4 ÔÇö ┬º9 governance state preservation: WAITING_APPROVAL survives restart with frozen plan (5599.6326ms)
+Ô£ö FOUNDATION-59 ÔÇö durable governed agent run + restart proof over real PostgreSQL (44569.1048ms)
+Ôä╣ tests 4
+Ôä╣ suites 1
+Ôä╣ pass 4
+Ôä╣ fail 0
+Ôä╣ cancelled 0
+Ôä╣ skipped 0
+Ôä╣ todo 0
+Ôä╣ duration_ms 45448.5095

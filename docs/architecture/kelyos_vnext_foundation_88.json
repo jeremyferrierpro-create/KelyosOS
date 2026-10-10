@@ -1,0 +1,190 @@
+{
+  "foundation": "FOUNDATION-88",
+  "phase": "CONTINUATION PROPOSAL ACCEPTANCE BOUNDARY",
+  "generatedAt": "2026-10-08T00:00:00.000Z",
+  "verdict": "A",
+  "status": "COMPLETE",
+  "stop": true,
+  "next_foundation": "FOUNDATION-89",
+  "next_started": false,
+  "repository": "C:\\Users\\jerem\\Desktop\\OS2",
+  "mission": "Let an explicitly-produced F87 ContinuationProposal be REJECTED or ACCEPTED; on ACCEPT, produce a CognitiveObjective reusing the existing F74/F76 authorities. No planning, no authorization, no execution, no LLM, no AgentRun, no tool, no loop.",
+  "architectural_question": "Under what necessary and sufficient conditions may an F87 ContinuationProposal be accepted as a new CognitiveObjective WITHOUT creating a second objective-acceptance authority?",
+  "answer": "An explicit ACCEPT decision + authenticated principal (tenant) + F87 proposal-shape validation + source-outcome re-integrity via the existing F86 seam + a caller-supplied structured objective draft + routing through the canonical F76 authority (proposeCognitiveObjective + acceptObjectiveProposal). No second authority is required.",
+  "chain": ["F87 ContinuationProposal", "F88 Acceptance Boundary", "REJECTED | ACCEPTED CognitiveObjective", "STOP"],
+  "existing_continuation_authority": {
+    "objective_acceptance_authority": "F76",
+    "answer": "YES",
+    "canonical_functions": ["proposeCognitiveObjective", "acceptObjectiveProposal", "validateCognitiveObjectiveAcquisition"],
+    "f74_objective_authority": ["buildCognitiveObjective", "validateCognitiveObjective", "computeObjectiveHash", "deriveObjectiveId"],
+    "f75_provenance_authority": ["CognitiveObjectiveProvenance", "acquireCognitiveObjective"]
+  },
+  "reuse_decision": {
+    "new_authority": 0,
+    "new_contract": 0,
+    "forbidden_classes_not_created": ["ContinuationAcceptanceAuthority", "ContinuationGovernor", "ObjectiveAcceptanceGovernor", "SecondObjectiveAcceptance"],
+    "composes": ["consumeVerifiedExecutionOutcome (F86)", "proposeCognitiveObjective (F76)", "acceptObjectiveProposal (F76)", "validateCognitiveObjective (F74)", "validateCognitiveObjectiveAcquisition (F76)"],
+    "boundary_entry_point": "services/api/src/continuation-acceptance.ts :: acceptContinuationProposal(deps, params)",
+    "intermediate_object": "CognitiveObjectiveProposal (existing F76 contract), accepted via acceptObjectiveProposal -> CognitiveObjectiveAcquisition (origin PROPOSED) -> canonical CognitiveObjective"
+  },
+  "acceptance_decision": {
+    "explicit_required": true,
+    "validity_nequals_acceptance": true,
+    "no_explicit_acceptance_yields": "REJECTED (NO_EXPLICIT_ACCEPTANCE)",
+    "decisions": ["ACCEPT", "REJECT"],
+    "outcomes": ["ACCEPTED", "REJECTED"]
+  },
+  "deterministic_admission_policy": [
+    "decision must be explicit 'ACCEPT' else REJECTED (no auto-acceptance §9)",
+    "authenticated principal required; tenant from principal only (AUTH_REQUIRED)",
+    "F87 proposal shape validated (representation/version/PROPOSED/notAccepted/notExecutable/notAuthorizing/notASourceOfTruth) else PROPOSAL_INVALID",
+    "proposal.tenantId must equal principal tenant else TENANT_MISMATCH",
+    "source outcome re-verified via F86 consumeVerifiedExecutionOutcome else SOURCE_INTEGRITY_FAILED",
+    "proposal.integrity.sourceOutcomeHash must match the durable outcome else SOURCE_HASH_MISMATCH",
+    "source must be VERIFIED_SUCCESS + verified + proofLevel VERIFIED else SOURCE_NOT_VERIFIED_SUCCESS (never upgraded §15)",
+    "continuation intent must be present (proposedSubject) else NO_CONTINUATION_INTENT",
+    "caller must supply a structured objective draft else OBJECTIVE_DRAFT_REQUIRED (a proposal does not force into F76 §6)",
+    "F76 proposeCognitiveObjective + acceptObjectiveProposal produce the objective; F76 INVALID -> REJECTED",
+    "accepted objective re-validated with validateCognitiveObjective + validateCognitiveObjectiveAcquisition"
+  ],
+  "provenance": {
+    "reused_existing_fields": true,
+    "source_after_f76": "PROPOSAL",
+    "sourceRef": "F87 proposal.proposalId (traceable to the F85 outcome via derived identity)",
+    "conversationId": null,
+    "turnId": null,
+    "actorId_tenantId_from": "authenticated principal",
+    "no_new_provenance_system": true
+  },
+  "identity_hash": {
+    "new_hash_authority": 0,
+    "objectiveId_produced_by": "F74 via F76 (content-bound, hashContent)",
+    "outcome_hash_reused_via": "F86 (validateExecutionOutcome)",
+    "module_calls_createHash_or_hashContent": false
+  },
+  "tenant_isolation_matrix": {
+    "same_tenant": "admissible -> ACCEPTED",
+    "foreign_tenant": "REJECTED (TENANT_MISMATCH)",
+    "missing_principal": "REJECTED (AUTH_REQUIRED)",
+    "foreign_source_outcome": "REJECTED (via F86 OUTCOME_NOT_FOUND / SOURCE_INTEGRITY_FAILED)"
+  },
+  "semantic_floor": {
+    "not_verified": "REJECTED (SOURCE_NOT_VERIFIED_SUCCESS); never upgraded to an accepted objective",
+    "verified_success": "carried verbatim into the accepted objective"
+  },
+  "persistence": {
+    "f76_has_objective_persistence": false,
+    "f88_persists": "nothing",
+    "new_tables": 0,
+    "new_stores": 0,
+    "new_migrations": 0,
+    "durability": "deterministic reconstruction: the accepted objective identity is content-bound and reproducible from the durable F85 outcome + proposal + explicit draft across a fresh process"
+  },
+  "source_of_truth": {
+    "canonical_after_acceptance": "F74 CognitiveObjective produced by the existing F76 authority",
+    "f88_result": "services-local DTO, derived, notASourceOfTruth, f76Canonical, noNewObjectiveAuthority",
+    "second_source_of_truth_created": false
+  },
+  "no_autonomous_loop": {
+    "chain_stops_at": "Accepted CognitiveObjective",
+    "reconnects_to_F78_F84": false,
+    "recursion_retry_replan_selfheal_multicycle": false
+  },
+  "guards": {
+    "file": "tests/unit/architecture.test.mjs",
+    "total": 49,
+    "pass": 49,
+    "fail": 0,
+    "highest_before": "14av",
+    "added": "14aw (FOUNDATION-88 continuation proposal acceptance)"
+  },
+  "tests": {
+    "unit": { "file": "tests/unit/foundation-88-continuation-acceptance.test.mjs", "pass": 11, "total": 11, "matrix": ["A accept", "B no-acceptance REJECT", "C invalid", "D tamper", "E foreign", "F missing auth", "G NOT_VERIFIED", "H deterministic replay", "I no planner", "J no execution", "K no LLM", "draft-required", "L no loop"] },
+    "integration": { "file": "tests/integration/foundation-88-continuation-acceptance.test.mjs", "suite1_deterministic_pass": 6, "suite1_deterministic_total": 6, "suite2_real_ollama": "modelAvailable=true; intermittent honest skip when the planner yields no admissible proposal (never faked as PASS); passed in the batched F84->F88 regression (25/25)" },
+    "database": { "file": "tests/database/foundation-88-durable-continuation-acceptance.test.mjs", "pass": 2, "total": 2, "backend": "real Neon", "proves": ["fresh-process identical accepted objective", "foreign refusal with zero deltas"] },
+    "regression": {
+      "tsc_b_exit": 0,
+      "architecture_guards": "49/49",
+      "full_unit_dir": { "tests": 1501, "pass": 1498, "fail": 0, "skipped": 3, "note": "the 3 skips are pre-existing" },
+      "integration_f84_f88": { "pass": 25, "total": 25, "backend": "real Ollama qwen3:1.7b modelAvailable=true" },
+      "database_f84_f88": { "pass": 10, "total": 10, "backend": "real Neon" },
+      "scans": { "secret": 0, "raw_hash_in_code": 0, "network_llm_in_code": 0, "execution_door_in_code": 0, "note": "3 pattern hits are JSDoc comment lines, neutralized by the guard's comment-strip" }
+    }
+  },
+  "live_proof": {
+    "file": "logs/p88_live_proof.json",
+    "backend": "real PostgreSQL / Neon (data plane)",
+    "status": "OK",
+    "verdict_inputs_all_true": true,
+    "verdict_inputs": {
+      "PROPOSAL_VALIDATED": true,
+      "EXPLICIT_ACCEPTANCE": true,
+      "OBJECTIVE_ACCEPTED": true,
+      "F76_CANONICAL": true,
+      "TENANT_ISOLATED": true,
+      "INTEGRITY_VERIFIED": true,
+      "OBJECTIVE_SATISFIES_F74": true,
+      "LLM_CALLS_DELTA_ZERO": true,
+      "PLANNER_CALLS_DELTA_ZERO": true,
+      "AGENT_RUN_DELTA_ZERO": true,
+      "EXECUTION_DELTA_ZERO": true,
+      "TOOL_EXECUTION_DELTA_ZERO": true,
+      "APPROVAL_DELTA_ZERO": true,
+      "NO_OBJECTIVE_ON_REJECT": true,
+      "NO_AUTOMATIC_LOOP": true,
+      "IDEMPOTENT_ACCEPTANCE": true,
+      "DURABILITY_RECONSTRUCTION": true,
+      "NOT_SECOND_SOURCE_OF_TRUTH": true
+    },
+    "measured_delta_across_accept": { "runs": 0, "agentRuns": 0, "outcomes": 0, "toolExec": 0, "approvals": 0, "llm": 0 },
+    "upstream_deltas_note": "F84 execution + F85 closure produce the ONLY legitimate ledger movement; F86/F87/F88 read/derive/accept from it and move nothing"
+  },
+  "invariants": {
+    "NEW_CONTRACTS": 0,
+    "NEW_TABLES": 0,
+    "NEW_STORES": 0,
+    "NEW_MIGRATIONS": 0,
+    "NEW_AUTHORITIES": 0,
+    "NEW_PROOF_AUTHORITIES": 0,
+    "NEW_HASH_AUTHORITIES": 0,
+    "NEW_GOVERNORS": 0,
+    "NEW_PLANNERS": 0,
+    "NEW_LLM_PATHS": 0,
+    "NEW_EXECUTION_DOORS": 0,
+    "NEW_AGENT_RUNTIMES": 0,
+    "NEW_AGENT_RUNS": 0,
+    "NEW_TOOL_EXECUTORS": 0,
+    "NEW_AUTONOMOUS_LOOPS": 0,
+    "NEW_BUSINESS_CAPABILITIES": 0,
+    "existing_objective_acceptance_authority_count": 1,
+    "existing_objective_hash_authority_count": 1
+  },
+  "limitations": [
+    "A ContinuationProposal carries only a proposedSubject (not a full governed objective); F88 does NOT force the F87 type into F76 - acceptance requires a caller-supplied structured objective draft (else OBJECTIVE_DRAFT_REQUIRED, fail-closed, doctrine F75 free-text-never-an-objective)",
+    "F76 offers no objective persistence, so F88 adds none; durability is deterministic reconstruction of the content-bound objective identity",
+    "CognitiveObjectiveProposal provenance source is normalized to PROPOSAL by F76; the continuation link is carried by sourceRef = proposalId",
+    "The real-LLM integration suite is intermittent: it skips honestly when the planner produces no admissible proposal and is never counted as PASS"
+  ],
+  "git_audit": {
+    "git_rev_parse_exit": 128,
+    "is_git_repository": false,
+    "GIT_AUDIT": "BLOCKED",
+    "note": "workspace is not a git repository; no repository was created; never converted to PASS",
+    "filesystem_change_surface": {
+      "created": [
+        "services/api/src/continuation-acceptance.ts",
+        "tests/unit/foundation-88-continuation-acceptance.test.mjs",
+        "tests/integration/foundation-88-continuation-acceptance.test.mjs",
+        "tests/database/foundation-88-durable-continuation-acceptance.test.mjs",
+        "_scratch_f88_probe.mjs",
+        "logs/p88_live_proof.json",
+        "docs/architecture/FOUNDATION-88-REPORT.md",
+        "docs/architecture/kelyos_vnext_foundation_88.json"
+      ],
+      "modified": ["tests/unit/architecture.test.mjs"],
+      "unchanged_authorities": ["packages/contracts/src/cognitive.ts (F74/F75/F76)", "services/api/src/continuation-proposal.ts (F87)", "services/api/src/outcome-consumption.ts (F86)", "services/api/src/execution-outcome-boundary.ts (F85)", "services/api/src/authorized-execution-boundary.ts (F84)"]
+    }
+  },
+  "out_of_scope_not_started": ["FOUNDATION-89", "autonomous loop", "automatic planner", "automatic runtime", "retry/replan/self-healing", "multi-agent", "automatic F88->F78 reconnection"],
+  "doctrine": "PROPOSED != ACCEPTED; ACCEPTED != AUTHORIZED; AUTHORIZED != EXECUTED; EXECUTED != VERIFIED; VERIFIED != AUTONOMOUS"
+}

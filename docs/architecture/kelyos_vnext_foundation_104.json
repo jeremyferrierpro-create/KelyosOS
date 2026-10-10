@@ -1,0 +1,185 @@
+{
+  "foundation": "FOUNDATION-104",
+  "phase_name": "FOUNDATION-104",
+  "frontier": "AcceptedCognitivePlan (F92) -> Explicit F82 invocation -> ExecutionCandidate -> STOP",
+  "workspace": "C:\\Users\\jerem\\Desktop\\OS2",
+  "verdict": "COMPLETE",
+  "verdict_grade": "A",
+  "decision": "REUSE",
+  "baseline_ref": "FOUNDATION-103 (COMPLETE, A, REUSE) re-verified as baseline context, not as proof of F92/F82",
+  "authorities": {
+    "contract_gate": {
+      "symbol": "materializeExecutionCandidate",
+      "file": "packages/contracts/src/plan-materialization.ts",
+      "line": 211,
+      "role": "the SINGLE F82 materialization gate — validates an F81 AcceptedCognitivePlan and folds it into an inert ExecutionCandidate with a readiness/blocker report; reuses F81 computeAcceptedPlanHash/deriveAcceptedPlanId, F60 validatePlannerStep, F74 validateCognitiveObjective/computeObjectiveHash, F79 validateReasoningInput, F58 riskRank/AGENT_RISK_BANDS, F18 hashContent; never discovers capabilities for execution (refs supplied by the caller)",
+      "fail_closed": ["TENANT_INVALID", "ACCEPTED_PLAN_ABSENT", "NOT_AN_ACCEPTED_PLAN", "ACCEPTED_PLAN_HASH_MISMATCH", "ACCEPTED_PLAN_ID_MISMATCH", "PLAN_TENANT_MISMATCH", "EMPTY_PLAN", "STEP_MALFORMED", "OBJECTIVE_BINDING_MISMATCH", "CONTEXT_HASH_MISMATCH", "REQUEST_ID_MISMATCH"],
+      "readiness_fold_blockers": ["STEP_DEPENDENCY_UNRESOLVED:<stepId> (NOT_READY)", "STEP_CAPABILITY_UNAVAILABLE:<stepId>:<toolId> (NOT_READY)", "STEP_CAPABILITY_UNKNOWN:<stepId> (UNKNOWN, never promoted to a permission)", "MUTATION_AUTHORIZATION_REQUIRED:<stepId> (informational blocker, never a grant)"]
+    },
+    "runtime_seam": {
+      "symbol": "materializePlanFromAccepted",
+      "file": "services/api/src/plan-materialization-boundary.ts",
+      "line": 52,
+      "role": "thin zero-LLM/zero-planner/zero-execution wiring; imports ONLY materializeExecutionCandidate + the Principal type; delegates the entire fold to the contract gate",
+      "fail_closed": ["AUTH_REQUIRED", "NO_ACCEPTED_PLAN"]
+    },
+    "execution_candidate_contract": {
+      "symbol": "ExecutionCandidate",
+      "file": "packages/contracts/src/plan-materialization.ts",
+      "line": 85,
+      "version": "f82.1",
+      "representation": "EXECUTION_CANDIDATE",
+      "inert": true,
+      "carries_upstream_identity": ["acceptedPlanId", "acceptedPlanHash", "proposalId", "proposalHash", "contextHash", "objectiveId", "objectiveHash", "reasoningInputId", "requestId"],
+      "binding_identity_semantics": "objectiveId/objectiveHash/reasoningInputId/requestId are copied with `p.x ?? null` — null when the accepted plan is unbound (FOUNDATION-103 branch)",
+      "carries_no": ["goalId", "limits", "authorization", "permission", "scopeGrant", "executionToken", "approval", "agentRunId", "run", "response"]
+    },
+    "upstream": {
+      "symbol": "acceptPlanFromReasoning -> acceptPlanProposal",
+      "foundation": "F92 / F81",
+      "role": "produces the AcceptedCognitivePlan consumed by F82/F104"
+    }
+  },
+  "productions_files_created": 0,
+  "productions_files_modified": 0,
+  "reuse": {
+    "new_authority": 0,
+    "new_contract": 0,
+    "new_materialization_engine": 0,
+    "new_hash_authority": 0,
+    "new_guard": 0
+  },
+  "existing_determinations": {
+    "EXISTING_ACCEPTED_PLAN_CONTRACT": "CONTRACT-PROVEN (AcceptedCognitivePlan, plan-acceptance.ts L46, version f81.1)",
+    "EXISTING_EXECUTION_CANDIDATE_CONTRACT": "CONTRACT-PROVEN (ExecutionCandidate, plan-materialization.ts L85, version f82.1)",
+    "EXISTING_SINGLE_F82_MATERIALIZATION_AUTHORITY": "PROVEN (guard 14bb: exactly one gate exporter + one seam exporter; seam==gate candidate identity equal in F93-P / F104-2)",
+    "EXISTING_EXPLICIT_MATERIALIZATION_ENTRY": "PROVEN (only invoked explicitly; grep confirms no production module imports the gate except the seam; guard 14bb: no production consumer, no HTTP route)",
+    "EXISTING_NO_PARALLEL_MATERIALIZATION_AUTHORITY": "PROVEN (guard 14bb newSeams=[] / newContracts=[] / dupSymbols=[])",
+    "EXISTING_ACCEPTED_PLAN_VALIDATION": "PROVEN (gate steps 2-5: representation gate + reused F81 hash/id integrity + F60 per-step structural validation)",
+    "EXISTING_PLAN_IDENTITY_PRESERVATION": "PROVEN (candidate copies acceptedPlanId/Hash + proposalId/Hash + contextHash from the exact plan; F82-A / F93-J / F104-1)",
+    "EXISTING_OBJECTIVE_CONSISTENCY": "TESTED (F82-C OBJECTIVE_BINDING_MISMATCH; F104-1 null-unbound; contract only enforces a binding when one is supplied)",
+    "EXISTING_PROVENANCE_PRESERVATION": "PROVEN (F93-I: provenance is integrity-bound to the accepted hash — a tamper breaks ACCEPTED_PLAN_HASH_MISMATCH, a re-hash forger still loses the proposal binding)",
+    "EXISTING_TENANT_BOUNDARY": "PROVEN (gate step4 PLAN_TENANT_MISMATCH + step1 TENANT_INVALID; F82-F / F93-G)",
+    "EXISTING_FAIL_CLOSED_INVALID_PLAN": "PROVEN (tampered hash E / tampered id F / malformed step G; F104 integration B3 tamper -> candidate=null)",
+    "EXISTING_FAIL_CLOSED_MISSING_PLAN": "PROVEN (ACCEPTED_PLAN_ABSENT at the gate / NO_ACCEPTED_PLAN at the seam; F93-B / F82-N)",
+    "EXISTING_FAIL_CLOSED_MISSING_REQUIRED_IDENTITY": "PROVEN (AUTH_REQUIRED at the seam requires an authenticated principal; a raw PlanProposal is refused by the representation gate; F93-H / F82-N)",
+    "EXISTING_FAIL_CLOSED_FOREIGN_OR_INCONSISTENT_CONTEXT": "PROVEN (F82-D CONTEXT_HASH_MISMATCH, F82-C objective mismatch, F93-G foreign tenant)",
+    "EXISTING_NO_AUTOMATIC_CANDIDATE_MATERIALIZATION": "PROVEN (guard 14bb: the F81/F92 acceptance seam + contract never call the materializer; representation gate rejects a raw proposal; no production auto-invoke)",
+    "EXISTING_NO_IMPLICIT_AUTHORIZATION": "PROVEN (the candidate carries no authorization/grant field; F82-M / F93-M; guards 14aq + 14bb)",
+    "EXISTING_NO_IMPLICIT_EXECUTION": "PROVEN (result shape is only {ok,candidate,errors}; no AgentRun/ToolExecution; store executions/runs delta = 0 in p104; F93-N)",
+    "EXISTING_F82_TO_F83_BOUNDARY": "NOT IN SCOPE (auditing F83 authorization would cross the F104 frontier; F104 confirms materialization opens NO F83 door, and the candidate carries no authorization surface — guards 14bb + 14ar/14bc keep F83 separate)",
+    "EXISTING_F83_TO_F84_BOUNDARY": "NOT IN SCOPE (beyond the F104 frontier; never engaged)",
+    "EXISTING_F92_TO_F82_COMPATIBILITY": "PROVEN (the F92 seam output AcceptedCognitivePlan feeds UNMODIFIED into the F82 gate/seam — F93-A real chain + F104 integration B1)",
+    "EXISTING_F82_TEST_COVERAGE": "PROVEN (F82 unit A-O + integration chain; F93 unit A-P + integration real chain; + F104 targeted increments)",
+    "EXISTING_ARCHITECTURE_GUARD": "PROVEN (14aq F82 internals + 14bb F93 frontier link; 62/62 pass)",
+    "EXISTING_LIVE_PROOF_CAPABILITY": "TESTED (logs/p104_live_proof.json generated against the real runtime service; real-model generation NOT_INSTRUMENTED — Ollama unavailable)"
+  },
+  "files_by_category": {
+    "production_created": [],
+    "production_modified": [],
+    "tests_created": [
+      "tests/unit/foundation-104-accepted-plan-to-candidate.test.mjs",
+      "tests/integration/foundation-104-accepted-plan-to-candidate.test.mjs"
+    ],
+    "tests_modified": [],
+    "guards_created": [],
+    "guards_modified": [],
+    "reports_and_proofs": [
+      "docs/architecture/FOUNDATION-104-REPORT.md",
+      "docs/architecture/kelyos_vnext_foundation_104.json",
+      "logs/p104_live_proof.json"
+    ]
+  },
+  "targeted_tests": {
+    "baseline_before_change": {
+      "f82_unit_plus_f93_unit_plus_f81_unit_plus_f92_unit": "63 tests / 63 pass / 0 fail / 0 skipped",
+      "f82_integration_plus_f93_integration": "15 tests / 12 pass / 0 fail / 3 skipped (modelAvailable=false)",
+      "architecture": "62 / 62 pass",
+      "tsc_build": "exit 0"
+    },
+    "f104_unit": "3 tests / 3 pass / 0 fail / 0 skipped",
+    "f104_integration": "3 tests / 3 pass / 0 fail / 0 skipped",
+    "combined_frontier_band": "146 tests / 143 pass / 0 fail / 3 skipped",
+    "f104_unit_increments": [
+      "F104-1 UNBOUND accepted plan (F103 branch) -> explicit F82 seam -> candidate with objectiveId/objectiveHash/reasoningInputId/requestId = null, acceptedPlan/proposal/context identity preserved, readiness READY, inert/non-authorizing",
+      "F104-2 seam == contract gate for the UNBOUND plan (one authority, identical candidateId, null binding identities preserved)",
+      "F104-3 UNRESOLVED-dependency readiness fold: a step with a dangling dependsOn fails closed to NOT_READY + STEP_DEPENDENCY_UNRESOLVED:<stepId> even when hash integrity + per-step validation pass, while the well-formed step stays READY and the candidate remains inert"
+    ],
+    "no_redundancy_note": "the ordinary BOUND materialization, tamper/tenant/binding gates, capability UNKNOWN/NOT_READY, mutation blocker, determinism, and no-auth/no-exec guarantees are already covered by FOUNDATION-82 (A-O) and FOUNDATION-93 (A-P); F104 adds ONLY the two genuinely-missing increments above."
+  },
+  "architecture_guard": {
+    "result": "no new guard added",
+    "covering_guards": [
+      "14aq (FOUNDATION-82 plan-materialization internals — non-executable, non-authorizing boundary, no runtime/AgentRun/tools/governor/approval, no gateway/LLM, no F76/F81 bypass, no 2nd hash/risk authority, ExecutionCandidate != Plan != authorization)",
+      "14bb (FOUNDATION-93 ACCEPTED PLAN -> EXECUTION CANDIDATE frontier link — single F82 materialization authority gate+seam, no new authority/engine/contract, never implicit/automatic, no production consumer besides the seam, no HTTP route, representation gate rejects a raw proposal, ZERO-LLM/zero-planner, opens NO F83 authorization or F84 execution door)"
+    ],
+    "registry": "62 guards, last id 14bj, next free 14bk",
+    "suite_result": "62 / 62 pass"
+  },
+  "tsc_build": "exit 0 (no errors), before and after (no production TypeScript changed)",
+  "regression": {
+    "full_unit": "1712 tests / 1709 pass / 0 fail / 0 cancelled / 3 skipped (+3 = F104 unit; F103 was 1706 pass)",
+    "full_integration": "678 tests / 614 pass / 5 fail / 59 skipped (+3 = F104 integration, all pass; F103 was 611 pass; failures still exactly 5 inherited)",
+    "inherited_failures": [
+      "boot.test.mjs (ECONNREFUSED ::1:11434 / 127.0.0.1:11434 — Ollama unreachable) x1",
+      "foundation-45-ai.test.mjs (OLLAMA_UNAVAILABLE / 'a real call was still attempted', expected 201) x4"
+    ],
+    "inherited_failure_cause_verified": true,
+    "new_failures": 0
+  },
+  "live_proof": {
+    "file": "logs/p104_live_proof.json",
+    "verdict": "PASS",
+    "chain": "real AcceptedCognitivePlan via the F92 seam -> EXPLICIT F82 seam invocation -> inert ExecutionCandidate (READY) + UNBOUND accepted plan (F103) -> candidate with null upstream identities + tamper refusal -> STOP",
+    "materialization_only_deltas": {
+      "agent_runs": 0,
+      "tool_executions": 0,
+      "approvals": 0,
+      "tenants": 0,
+      "events": 0,
+      "llm_inferences": 0,
+      "governed_gateway_calls": 0
+    },
+    "no_execution_or_authorization_surface_escapes": true,
+    "real_model_available": false,
+    "classification": {
+      "runs/executions/approvals/llm/gateway_deltas": "OBSERVED_ZERO",
+      "single_explicit_authority_no_parallel_engine": "STRUCTURALLY_PROVEN (guard 14bb) + BEHAVIORALLY_PROVEN (seam==gate candidate identity)",
+      "no_automatic_candidate_materialization": "STRUCTURALLY_PROVEN (guard 14bb: acceptance never calls the materializer; representation gate) + OBSERVED (no production auto-invoke)",
+      "candidate_is_not_authorization_not_execution": "BEHAVIORALLY_PROVEN (zero deltas + STOP field scan) + STRUCTURALLY_PROVEN (guards 14aq/14bb)",
+      "fail_closed_refusal_yields_no_usable_candidate": "OBSERVED (tampered accepted plan -> candidate=null, ACCEPTED_PLAN_HASH_MISMATCH)",
+      "unbound_plan_links_to_null_identity_candidate": "OBSERVED (candidate objectiveId/reasoningInputId/requestId = null)",
+      "real_llm_generated_plan_materialized": "NOT_INSTRUMENTED (Ollama unavailable; materialization is model-independent and takes no gateway/provider argument; skip != PASS)",
+      "runtime_counter_for_materialization": "NOT_INSTRUMENTED (no dedicated F82/F93 counter; compensated by store/gateway/llm zero-delta + structural inspection)"
+    }
+  },
+  "git_audit": {
+    "result": "BLOCKED",
+    "git_dir_exists": true,
+    "commits": 0,
+    "tracked_files": 0,
+    "untracked_working_tree_entries": 41,
+    "artificial_commit_created": false
+  },
+  "invariants": [
+    "single canonical materialization authority (F82)",
+    "materialization is explicit, never automatic",
+    "no candidate from a non-accepted plan (representation gate)",
+    "accepted-plan identity and provenance preserved",
+    "tenant validation by the existing authority",
+    "materialization is NOT authorization",
+    "materialization is NOT execution",
+    "no F83 authorization door opened",
+    "no F84 execution door opened",
+    "no unexpected persistent effect (pure, zero store deltas)",
+    "readiness fold never promotes UNKNOWN to a permission",
+    "no mock presented as live proof",
+    "no masked failure",
+    "no production change without demonstrated non-conformity",
+    "no scope expansion"
+  ],
+  "f83_engaged": false,
+  "f84_engaged": false,
+  "next_foundation": "FOUNDATION-105 (execution-candidate -> execution-authorization F83/F94) — NOT ENGAGED",
+  "stop": true
+}

@@ -1,0 +1,155 @@
+{
+  "foundation": "FOUNDATION-99",
+  "title": "F87 Continuation Proposal -> F88 Explicit Acceptance -> F76 Accepted CognitiveObjective Boundary (F88/F76 EXISTING, unique, draft-required, non-persisted, no reasoning re-entry, proven, guarded)",
+  "date": "2026-10-09",
+  "workspace": "C:\\Users\\jerem\\Desktop\\OS2",
+  "status": "COMPLETE",
+  "verdict": "A",
+  "frontier_context": {
+    "question": "Can a continuation proposal become an accepted CognitiveObjective ONLY through the existing explicit-acceptance mechanism (F88 -> canonical F76), without creating a second acceptance authority and without auto-starting a reasoning/execution chain?",
+    "resolution_case": 1,
+    "resolution": "The frontier ALREADY EXISTS and is CONFORMING. F88 (services/api/src/continuation-acceptance.ts :: acceptContinuationProposal) is a thin, inert compositor that requires an explicit decision==='ACCEPT' plus a caller-supplied structured objective draft, re-verifies the source outcome through the existing F86 seam, and produces the accepted objective ONLY through the canonical F76 authority (proposeCognitiveObjective + acceptObjectiveProposal). It never wires F78/F89 nor any execution boundary. F99 is a conformity proof (tests + guard + live proof), NOT a new implementation.",
+    "evidence": [
+      "services/api/src/continuation-acceptance.ts (371 lines): acceptContinuationProposal, fail-closed ladder, imports proposeCognitiveObjective/acceptObjectiveProposal/validateCognitiveObjective/validateCognitiveObjectiveAcquisition + consumeVerifiedExecutionOutcome; imports NO toReasoningRequest/reasoning-reentry/execution boundary",
+      "packages/contracts/src/cognitive.ts:2742 proposeCognitiveObjective, :2765 acceptObjectiveProposal (canonical F76; INVALID proposal => status INVALID, objective null, never accepted)",
+      "packages/contracts/src/cognitive.ts:3388 toReasoningRequest (F78) refuses any non-accepted shape with OBJECTIVE_NOT_ACCEPTED -> the F76 acceptance is a mandatory gate before reasoning can (only if explicitly called) re-enter",
+      "exactly ONE acceptContinuationProposal export across services/api/src and NOTHING in src imports it (no implicit acceptance chain); server.ts exposes no continuation/acceptance/reentry route",
+      "guards 14aw (F88 internals) + 14ax (F89 reentry) + 14bg (F86->F87 link) already exist; 14bh adds only the F87->F88->F76 acceptance frontier-link increments",
+      "tests/{unit,integration}/foundation-88-continuation-acceptance.* + foundation-76/74/78 exist and pass (reused as the band)"
+    ]
+  },
+  "target_chain": "F82 -> F83 -> F84 -> F85 ExecutionOutcome -> F86 consumption/projection -> F87 ContinuationProposal -> F88 explicit ACCEPT -> F76 acceptObjectiveProposal -> Accepted CognitiveObjective -> STOP (F78/F89/F90/F91/F82..F84 NOT auto-triggered)",
+  "architectural_decision": "REUSE. The frontier already exists as the F88 acceptance authority composing the canonical F76 authority; production code is unchanged (NEW_PRODUCTION_FILES=0).",
+  "existing_determinations": {
+    "EXISTING_CONTINUATION_PROPOSAL_AUTHORITY": "YES - proposeContinuationFromOutcome (services/api/src/continuation-proposal.ts); the real F87 proposal is consumed by F88 (unit A, integration 1, live proof; guarded by 14av/14bg)",
+    "EXISTING_EXPLICIT_ACCEPTANCE_AUTHORITY": "YES - acceptContinuationProposal (services/api/src/continuation-acceptance.ts); decision!=='ACCEPT' => NO_EXPLICIT_ACCEPTANCE; single export; guarded by 14aw/14bh",
+    "EXISTING_F76_ACCEPTANCE_REUSE": "YES - F88 calls proposeCognitiveObjective + acceptObjectiveProposal (canonical F76); result acquisition.status='ACCEPTED', origin='PROPOSED' (unit B, integration 1, guard 14aw; live proof F76_acquisition_ACCEPTED/origin_PROPOSED)",
+    "EXISTING_OBJECTIVE_CONTRACT_VALIDATION": "YES - F76 acceptObjectiveProposal re-normalizes through the F74 validator; F88 defensively re-checks validateCognitiveObjective + validateCognitiveObjectiveAcquisition (unit I, live proof F74_objective_valid/F74_acquisition_valid)",
+    "EXISTING_PROPOSAL_TO_OBJECTIVE_PROVENANCE": "YES - F88 passes sourceRef = proposal.proposalId into F76; the accepted objective provenance links back to the F87 proposal, which is bound to the F85 outcome (sourceOutcomeId). No new provenance system (unit B, integration 1, guard 14bh, live proof PROVENANCE_sourceRef_is_proposalId)",
+    "EXISTING_FAIL_CLOSED_ACCEPTANCE": "YES - PROPOSAL_MISSING / PROPOSAL_INVALID / TENANT_MISMATCH / AUTH_REQUIRED / SOURCE_INTEGRITY_FAILED / SOURCE_HASH_MISMATCH / SOURCE_NOT_VERIFIED_SUCCESS / NO_CONTINUATION_INTENT / OBJECTIVE_DRAFT_REQUIRED / F76_<INVALID|...> / OBJECTIVE_F74_INVALID all reject with objective=null (unit D/E/F/G/H/J/K, live proof)",
+    "EXISTING_NO_IMPLICIT_ACCEPTANCE": "YES - acceptance requires an explicit decision==='ACCEPT'; a valid proposal without it stays REJECTED; nothing in src auto-imports F88 and no HTTP route reaches it (unit C, integration 4, guard 14bh, live proof FAIL_no_explicit_acceptance)",
+    "EXISTING_NO_AUTOMATIC_REASONING_REENTRY": "YES - F88 imports/calls neither F78 toReasoningRequest nor the F89 reasoning-reentry module (reenterAcceptedObjectiveForReasoning); F78 itself refuses the raw proposal shape (OBJECTIVE_NOT_ACCEPTED); runs/gateway counters flat across acceptance (unit O, integration 2/3, guard 14bh, live proof STRUCT_no_toReasoningRequest/STRUCT_no_f89_reentry/F78_rejects_raw_proposal)",
+    "EXISTING_NO_AUTOMATIC_EXECUTION": "YES - F88 references no materialize/authorize/execute function and never re-proposes; runs/executions/events/approvals/tenants deltas all 0; DTO hard-zeros the counters (unit P, integration 1/2, guard 14aw/14bh, live proof DELTA_*_0)",
+    "EXISTING_SINGLE_ACCEPTANCE_PATH": "YES - exactly ONE acceptContinuationProposal authority + ONE canonical F76 acceptObjectiveProposal; no parallel/second acceptance path or contract (guard 14bh, live proof STRUCT_reuses_f76_authority)",
+    "EXISTING_LIVE_PROOF": "YES - logs/p99_live_proof.json (37/37, verdict A): real F82->F87 chain -> F88 ACCEPT -> F76 objective, all acceptance-boundary counters 0, no reasoning re-entry, no second hash; Ollama Suite-2 honestly skipped (model_available=false)"
+  },
+  "reuse_targets_all_zero": {
+    "NEW_CONTRACT": 0,
+    "NEW_ACCEPTANCE_AUTHORITY": 0,
+    "NEW_ACCEPTANCE_ENGINE": 0,
+    "NEW_OBJECTIVE_IDENTITY_AUTHORITY": 0,
+    "NEW_PARALLEL_ACCEPTANCE_PATH": 0,
+    "NEW_IMPLICIT_ACCEPTANCE_PATH": 0,
+    "NEW_REASONING_REENTRY_DOOR": 0,
+    "NEW_EXECUTION_DOOR": 0,
+    "NEW_LLM_DEPENDENCY": 0,
+    "NEW_DUPLICATE_HASH_AUTHORITY": 0,
+    "NEW_PRODUCTION_FILES": 0
+  },
+  "invariants": {
+    "6_1_valid_proposition": "The live proof uses a REAL F87 proposal from a genuine F85/F86 chain; a bare 'PROPOSED' string is never treated as provenance (sourceRef is the real proposalId).",
+    "6_2_explicit_acceptance": "Acceptance results ONLY from an explicit decision==='ACCEPT'; never inferred from proposal existence, a successful execution, a draft, absence of error, a READY status, a timeout, or a permissive default.",
+    "6_3_objective_draft": "F87 does not invent a structured objective from a bare subject; F88 requires an explicit structured draft (OBJECTIVE_DRAFT_REQUIRED); missing/invalid draft => canonical F76 fail-closed (F76_INVALID), never a forced objective.",
+    "6_4_identity_provenance": "The accepted objective is content-bound through F76/F74 (objectiveId derived by F76, tenant from the authenticated principal); no identity/tenant/hash substitution; a proposal whose source hash no longer matches is refused (SOURCE_HASH_MISMATCH).",
+    "6_5_fail_closed": "Absence of proposal, absence of draft, invalid proposal, refused acceptance and a successful accepted objective remain distinct codes; never merged or defaulted to acceptance.",
+    "9_no_chain": "After the accepted objective the chain STOPS: no automatic call to F78/F89/F90/F91/F92/F82/F83/F84/F85/F86/F87; explicit re-entry is a separate caller decision the F78 gate guards."
+  },
+  "unit_tests": {
+    "file": "tests/unit/foundation-99-proposal-to-objective-acceptance.test.mjs",
+    "count": 16,
+    "result": "16/16 pass",
+    "coverage_map": {
+      "A": "real F87 proposal reaches F88 -> accepted objective",
+      "B": "explicit acceptance runs through canonical F76 (origin PROPOSED, provenance reused)",
+      "C": "valid proposal without an ACCEPT decision yields no objective (NO_EXPLICIT_ACCEPTANCE for REJECT/undefined/MAYBE)",
+      "D": "absent proposal -> PROPOSAL_MISSING (distinct from invalid)",
+      "E": "absent structured draft -> OBJECTIVE_DRAFT_REQUIRED",
+      "F": "malformed/incomplete draft -> no accepted objective (F76 fail-closed)",
+      "G": "altered proposal rejected by shape validation (PROPOSAL_INVALID), never bypassed",
+      "H": "proposal/source hash incoherence -> SOURCE_HASH_MISMATCH",
+      "I": "identity + tenant bound to existing F76/F74 authorities",
+      "J": "foreign-tenant principal refused (TENANT_MISMATCH)",
+      "K": "no validation failure ever yields an objective by default",
+      "L": "no second identity/hash mechanism (reuses F76; no local createHash)",
+      "M": "deterministic replay -> identical objective, writes nothing",
+      "N": "no LLM/planner call triggered (gateway flat, counters 0)",
+      "O": "no automatic reasoning re-entry (F78/F89 absent in dist; runs flat)",
+      "P": "no materialization/authorization/execution/loop (structural + counters flat)"
+    },
+    "mocks_fixtures": "NONE on the authority path; the proposal is the real F87 output; only the structured objective DRAFT is a caller-supplied fixture (documented F88 §6)."
+  },
+  "integration": {
+    "file": "tests/integration/foundation-99-proposal-to-objective-acceptance.test.mjs",
+    "count": 5,
+    "result": "5 tests / 4 pass / 0 fail / 1 honest SKIP (real-Ollama chain Suite 2; model_available=false)",
+    "suite1_deterministic": [
+      "1 full real chain F82->F87 -> F88 explicit ACCEPT -> F76 objective; provenance sourceRef=proposalId, proposal.sourceOutcomeId=F85 outcome; runs/executions/events/approvals/llm deltas all 0 across acceptance",
+      "2 STOP: acceptance auto-invokes no reasoning re-entry (dist has no toReasoningRequest/ReasoningRequest/materialize/authorize/execute/re-propose; runs/executions flat)",
+      "3 the F76 boundary is the gatekeeper: F78 rejects the raw proposal (OBJECTIVE_NOT_ACCEPTED) and accepts ONLY the post-F76 objective (re-entry is an explicit caller action, never automatic)",
+      "4 foreign tenant / missing principal / missing decision all refuse fail-closed with zero deltas"
+    ],
+    "suite2_real_ollama": "SKIP (never faked as PASS) - qwen3:1.7b unreachable (:11434 ECONNREFUSED this session)."
+  },
+  "architecture_guard": {
+    "registry_last_loaded_before": "14bg (FOUNDATION-98)",
+    "registry_total_guards_after": 60,
+    "new_guard": "14bh",
+    "new_guard_scope": "F87->F88->F76 acceptance frontier-LINK increments absent from 14aw (F88 internals)/14ax (F89)/14bg (F86->F87): structured-draft requirement (OBJECTIVE_DRAFT_REQUIRED + params.objectiveDraft), provenance continuity (sourceRef===proposal.proposalId), single acceptContinuationProposal export with NO src importer (no implicit acceptance chain), no reasoning re-entry wiring (no reasoning-reentry/reenterAcceptedObjectiveForReasoning/toReasoningRequest), NEW_*_for_f99=0, no HTTP route to F88/F89.",
+    "loaded_and_executed": true,
+    "result": "60/60 guards pass (architecture.test.mjs)"
+  },
+  "regression": {
+    "tsc_build": "exit 0",
+    "f99_unit": "16/16",
+    "f99_integration": "5 / 4 pass / 0 fail / 1 skip",
+    "guards": "60/60",
+    "band_unit_F74_F76_F78_F87_F88_F98_F99": "102/102 pass / 0 fail",
+    "band_integration_F76_F78_F87_F88_F98_F99": "35 tests / 31 pass / 0 fail / 4 honest skip",
+    "full_unit": "1670 / 1667 pass / 0 fail / 3 skip (F98 1653 +16 unit +1 guard = 1670)",
+    "full_integration": "662 / 600 pass / 5 fail / 57 skip (F98 657 +5 = 4 pass + 1 skip)",
+    "inherited_failures_identified": "boot.test.mjs (1x connect ECONNREFUSED :11434) + foundation-45-ai.test.mjs (4x OLLAMA_UNAVAILABLE) - verified identical to the F98 baseline set by re-running the two files in isolation (5 fails); NO new failure introduced.",
+    "environment_limits": "Ollama :11434 unreachable this session; all real-LLM suites SKIP/BLOCK honestly (never presented as PASS)."
+  },
+  "counters": {
+    "instrumented": ["runs", "executions", "events", "approvals", "tenants (svc.agent.store.counts)", "llm_calls (svc.runtime.gateway.calls)"],
+    "observed_across_f88_acceptance_boundary": "all deltas === 0 (live proof + integration 1)",
+    "unavailable_instruments": {
+      "planner_calls": "NOT INSTRUMENTED - proven structurally (F88 references no planner) + behaviorally (llm/runs flat)",
+      "f88_calls": "NOT INSTRUMENTED - proven by explicit invocation + single-export/zero-importer registry scan",
+      "f89_reentry_calls": "NOT INSTRUMENTED - proven structurally (no reasoning-reentry import in F88 dist) + behaviorally (runs flat)"
+    }
+  },
+  "git_audit": {
+    "workspace_is_git_repo": true,
+    "toplevel": "C:/Users/jerem/Desktop/OS2",
+    "commits": 0,
+    "tracked_files": 0,
+    "has_committed_baseline": false,
+    "status": "BLOCKED",
+    "note": "A .git directory exists but holds zero commits and zero tracked files, so no reliable diff-of-record baseline can be produced. An existing .git does not by itself make the Git audit conclusive.",
+    "limited_complement": "mtime + inventory audit: all production frontier files retain 10-08 mtimes (continuation-acceptance.ts 19:39, continuation-proposal.ts 18:57, reasoning-reentry.ts 20:12, server.ts 15:17, cognitive.ts 13:07); no *f99* production file exists; only test/probe/docs/guard files were touched."
+  },
+  "change_surface": {
+    "production_files_created": 0,
+    "production_files_modified": 0,
+    "test_files_created": [
+      "tests/unit/foundation-99-proposal-to-objective-acceptance.test.mjs",
+      "tests/integration/foundation-99-proposal-to-objective-acceptance.test.mjs"
+    ],
+    "test_files_modified": ["tests/unit/architecture.test.mjs (added guard 14bh, +40 lines)"],
+    "probes_created": ["_scratch_f99_probe.mjs"],
+    "deliverables": [
+      "logs/p99_live_proof.json",
+      "docs/architecture/kelyos_vnext_foundation_99.json",
+      "docs/architecture/FOUNDATION-99-REPORT.md"
+    ]
+  },
+  "out_of_scope": [
+    "F89 reasoning re-entry (only proven NOT auto-triggered from F88)",
+    "F90/F91/F92 downstream reasoning/planning/plan-acceptance",
+    "F82/F83/F84/F85/F86 re-execution (upstream steps run only to produce a genuine F87 source)",
+    "any HTTP route or orchestration wiring for F87/F88/F89",
+    "FOUNDATION-100 (NOT ENGAGED)"
+  ],
+  "next_foundation": "FOUNDATION-100 (NOT ENGAGED)"
+}

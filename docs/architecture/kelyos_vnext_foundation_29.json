@@ -1,0 +1,157 @@
+{
+  "phase": "FOUNDATION-29",
+  "foundation": "FOUNDATION-29",
+  "title": "DURABLE EXECUTION & PROOF PERSISTENCE INTEGRATION",
+  "verdict": "B",
+  "verdict_qualification": "B — PARTIAL. The §7 READ-BACK + INTEGRITY-VERIFICATION node is added as a strictly read-only adapter over the SINGLE existing DataStorePort and is CONTRACT-PROVEN (16 deterministic unit tests exercise the happy read-back and every fail-closed cause); the SAME code is wired to prove WRITE -> COMMIT -> FRESH-CONNECTION READ-BACK -> VERIFY over a live PostgreSQL. No reachable, AUTHORIZED PostgreSQL exists in this environment (port 5432 closed; the only DATABASE_URL is an out-of-bounds legacy Neon credential in the read-only OS2/OS2/.env), so the §12 real-infrastructure proof stays honestly BLOCKED. Per §32 a green in-memory verification is never promoted to verdict A.",
+  "mode": "STRICT/FORENSIC/EVIDENCE-FIRST",
+  "real_world_validation": "CONTRACT-PROVEN (integration + verification) / BLOCKED (real PostgreSQL durability)",
+  "stop": true,
+  "foundation_30": "NOT STARTED",
+  "next_phase_started": false,
+
+  "objective_single": "Allow the F27/F28 governed execution path to durably persist its execution state and proof reusing EXCLUSIVELY the persistence mechanisms already present, then prove write->commit->fresh-read-back->verify over real PostgreSQL when available, and classify honestly. Nothing more.",
+
+  "baseline": {
+    "command_note": "Scoped harness only: node --test tests/{unit,integration,e2e,database}/*.test.mjs. Bare 'node --test' from root descends into legacy OS2/OS2/*.test.js and fails — never used.",
+    "tsc": "EXIT 0 (re-measured before any F29 edit against the real tree)",
+    "tests": 1043, "suites": 484, "pass": 1026, "fail": 0, "skipped": 17,
+    "architecture_guards": "30/30/0",
+    "os2_env_sha256": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+    "os2_env_sha256_unchanged_after_phase": true
+  },
+
+  "audit": {
+    "substrate": "DataStorePort (packages/data/src/port.ts) is the SINGLE persistence contract; two interchangeable backends: in-memory DataStore (mirrors every DDL invariant) and real PgDataStore (RLS + per-call tenant transactions). RunRegistry/EventStore/ApprovalStore/ToolExecutor are backend-agnostic managers over the port. PostgresPool.withTenant sets app.tenant_id (is_local). connectDataPlane opens pool + health + idempotent migrations.",
+    "governed_path_finding": "runControlledInference (F08) ALREADY persists the Run (create/queue/start/complete|fail), the append-only events (ai.inference.* + run.* lifecycle) and the derived ExecutionProof (buildInferProof = store.getRun + store.listEvents) through the injected DataStorePort; server.ts resolveBackend wires the real PgDataStore when postgres.isDatabaseConfigured(env). The persisted run id is the deterministic inferRunId(tenantId,key); InferenceResult.runId IS that id.",
+    "hierarchy_of_truth": "real code > real tests > real guards > measured infrastructure > reports > hypotheses."
+  },
+
+  "gap": {
+    "gap_a_delivered_in_bounds": "No durable READ-BACK + INTEGRITY-VERIFICATION node existed — the §7 chain ended at 'persist'; nothing re-read the trace and asserted coherence.",
+    "gap_b_blocked": "The governed path had never been exercised end-to-end over a real PgDataStore with a fresh-connection read-back (F27/F28 runtime suites use the in-memory store). Closable only against a live server -> BLOCKED here.",
+    "schema_gap": "NONE. Migrations 0002/0005/0006 already carry runs.result/idempotency_key and the ai.inference.*/orchestration.observation event vocabulary."
+  },
+
+  "infrastructure": {
+    "postgres_probe": "node scripts/probe-postgres.mjs -> {\"status\":\"BLOCKED\",\"reason\":\"DATABASE_NOT_CONFIGURED: no DATABASE_URL in the environment\"}",
+    "port_5432": "not reachable",
+    "legacy_credential": "The only DATABASE_URL is a Neon cloud credential inside the read-only legacy OS2/OS2/.env — out-of-bounds per §16/§28, NOT used.",
+    "decision": "Real PostgreSQL = BLOCKED. Kept BLOCKED, never faked as PASS, never simulated."
+  },
+
+  "contract": {
+    "one_authority_each_reused": ["DataStorePort (the single port)", "RunRegistry", "EventStore", "DataError", "TenantContext", "RunRow", "RunEventRow", "isTerminal", "isKnownEventType/RUN_EVENT_TYPES", "ExecutionProof (contracts)"],
+    "added_node": "verifyDurableExecution(store: DataStorePort, ctx: TenantContext, runId): reads back via getRun/listEvents ONLY, rebuilds the reused ExecutionProof shape, asserts six coherence checks, fails closed with a structured code.",
+    "forbidden_and_absent": ["new PostgreSQL engine", "new DataStore/EventStore/RunRegistry/ApprovalStore/ProofStore", "ORM/repo framework", "schema refactor", "a second ExecutionProof contract", "any write/decision in the verifier"]
+  },
+
+  "changes": {
+    "files_added": [
+      "services/api/src/execution-persistence.ts (230 lines) — the single read-back + durable-verification adapter",
+      "tests/unit/foundation-29.test.mjs (F29-01..F29-24)",
+      "tests/integration/foundation-29-runtime.test.mjs (F29-RT-01..05, honest BLOCKED-skip)",
+      "docs/architecture/FOUNDATION-29-REPORT.md",
+      "docs/architecture/kelyos_vnext_foundation_29.json"
+    ],
+    "files_modified": ["tests/unit/architecture.test.mjs (+1 guard 14ae, +32 lines)"],
+    "files_removed": [],
+    "source_change_line_count": "+230 (one new file); no existing source file edited",
+    "minimum_change": "1 source file + 2 test files + 1 guard. No schema, authority or contract modified."
+  },
+
+  "implementation": {
+    "durable_verify_codes": ["OK", "RUN_NOT_FOUND", "TENANT_DENY", "TENANT_MISSING", "READ_BACK_MISMATCH", "PROOF_INCOHERENT", "STORE_UNAVAILABLE"],
+    "checks": ["tenantMatches", "tracePresent", "eventSeqContiguous", "eventTypesKnown", "finalizedCoherent", "noSecretLeak"],
+    "fail_closed_mapping": "getRun/listEvents DataError -> TENANT_DENY / RUN_NOT_FOUND / TENANT_MISSING(from TENANT_MISSING|TRACE_MISSING) / else STORE_UNAVAILABLE; generic error -> STORE_UNAVAILABLE; read-back tenant != ctx tenant -> READ_BACK_MISMATCH; event/seq/type incoherence -> PROOF_INCOHERENT (failed check names in detail); OK only when every check holds.",
+    "no_secret_leak_scan": "Defensive read-back scan of persisted event payloads for keys [prompt,database_url,databaseurl,password,secret,apikey,api_key,authorization] and value markers [postgresql://,postgres://,://,sk-]."
+  },
+
+  "evidence": {
+    "unit_suite": "tests/unit/foundation-29.test.mjs — 16 tests / 16 pass / 0 fail (deterministic, seam-based, no real infra required)",
+    "happy_read_back": "F29-01: governed run -> verifyDurableExecution OK, all six checks true, per-run eventSeq contiguous from 1 (11 events incl. run.created/queued/started, ai.inference.*, run.completed), finalized true",
+    "proof_reuse": "F29-03: read-back proof deep-equals the ExecutionProof the governed path already returned (executionId null, toolId null)",
+    "identity": "F29-02: tenant + trace + run carry through write -> read-back",
+    "read_only_determinism": "F29-06: two verifies identical; event count unchanged (read-back appended nothing)",
+    "no_secret_durable": "F29-05: raw prompt / postgresql:// / sk- absent from every persisted payload",
+    "fail_closed": "F29-07 RUN_NOT_FOUND, F29-08 TENANT_DENY, F29-09 TENANT_MISSING, F29-10 READ_BACK_MISMATCH, F29-11 PROOF_INCOHERENT, F29-12/12b STORE_UNAVAILABLE",
+    "blocked_run": "F29-14: a fail-closed (model absent) run is still durably persisted and finalizes coherently",
+    "idempotent_replay": "F29-15: one idempotency key -> one persisted run, replay never re-infers",
+    "honesty_shape": "F29-23 closed code surface; F29-24 result exposes no fabricated durability/backend flag"
+  },
+
+  "runtimeEvidence": {
+    "suite": "tests/integration/foundation-29-runtime.test.mjs — 6 tests / 1 pass / 5 skipped / 0 fail",
+    "designed_proof": "F29-RT-01 drives the governed path through a live PgDataStore, then reopens a BRAND-NEW independent data-plane connection (postgres.connectDataPlane) and calls verifyDurableExecution on it — the strongest §12 durability assertion. F29-RT-02 confirms the run row + contiguous per-run run_seq via physical SELECT. F29-RT-03 asserts no secret persisted on real PG. F29-RT-04 verifies real-RLS cross-tenant durable refusal. F29-RT-05 confirms idempotent replay -> one physical run.",
+    "status": "SKIPPED (BLOCKED) — DATABASE_NOT_CONFIGURED. The code exists and will run unchanged once an authorized server is provided; an in-memory/mock store is never presented as a PostgreSQL proof.",
+    "classification_test_passes_either_branch": true
+  },
+
+  "blocked": [
+    "Fresh-connection durable read-back over REAL PostgreSQL (F29-RT-01) = BLOCKED",
+    "Physical run row + contiguous per-run run_seq on REAL PostgreSQL (F29-RT-02) = BLOCKED",
+    "No-secret durable assertion against REAL persisted payloads (F29-RT-03) = BLOCKED",
+    "Real-RLS cross-tenant durable refusal on REAL PostgreSQL (F29-RT-04) = BLOCKED",
+    "Idempotent replay -> one physical run on REAL PostgreSQL (F29-RT-05) = BLOCKED"
+  ],
+
+  "notProven": [
+    "Vision Engine", "Voice / STT / TTS", "Figma / Mermaid / HTML export",
+    "CRM / ERP / Production runtime", "cryptographic tamper-evidence of the database (the verifier proves coherence, not tamper-proofness)"
+  ],
+
+  "unknown": [
+    "How the identical runtime suite behaves against a specific authorized PostgreSQL version (it is written to run, but has not been executed here — no server was available to measure)"
+  ],
+
+  "security": {
+    "fail_closed": true,
+    "read_only": "The verifier writes nothing and decides nothing; persistence stays a conservation mechanism (§14).",
+    "no_secrets_in_output": "No DATABASE_URL/password/connection string appears in the report, code, or any test output — only AVAILABLE/UNAVAILABLE/BLOCKED. The runtime BLOCKED string is asserted to contain no connection string.",
+    "durable_trace_secret_free": "The governed path already omits the raw prompt from persisted event payloads and the idempotency hash; the verifier re-asserts this on read-back (§16)."
+  },
+
+  "architecture": {
+    "guard_added": "14ae — execution-persistence.ts is a strictly READ-ONLY node on the ONE persistence authority: reuses getRun/listEvents, calls NO write method, constructs NO authority/pool, contains NO SQL/network/env/fs/clock/random/exec, REUSES ExecutionProof + isKnownEventType, re-declares NO persistence row/contract, EXPOSES ONLY the read-back surface (exports asserted to the exact 5-symbol read-only API). Comment-stripping used (F28 pitfall).",
+    "guard_warrant": "§20 — a genuinely NEW invariant: a new source surface in services/api/src that the existing inference/loop guards (14o/14r/14ad) do not scan.",
+    "no_guard_weakened": true,
+    "existing_guards_preserved": ["14a", "14h", "14n", "14o", "14p", "14q", "14r", "14s", "14ad"],
+    "suite": "architecture guards 30 -> 31, all green (31/31/0)"
+  },
+
+  "regression": {
+    "tsc": "EXIT 0",
+    "command": "node --test tests/unit/*.test.mjs tests/integration/*.test.mjs tests/e2e/*.test.mjs tests/database/*.test.mjs",
+    "tests": 1066, "suites": 502, "pass": 1044, "fail": 0, "skipped": 22,
+    "delta_vs_baseline": "+23 tests (16 unit + 6 runtime + 1 guard), +18 pass, +5 skipped (honest BLOCKED runtime skips), fail unchanged at 0",
+    "f28_preserved": "qwen3:1.7b certification (F28-01..13 + F28-RT) still green; nothing removed, disabled or weakened (§25).",
+    "no_test_added_to_inflate": true
+  },
+
+  "acceptance_criteria": {
+    "AC1_only_existing_authorities_reused": "PASS (guard 14ae + code audit)",
+    "AC2_run_events_proof_persisted_by_governed_path": "PASS (by code/contract; already true before F29)",
+    "AC3_fresh_read_back_and_verify_over_real_pg": "BLOCKED (code written, honestly skipped)",
+    "AC4_no_secrets_durable": "PASS (unit) / gated (runtime SELECT skip)",
+    "AC5_no_new_schema_authority_contract": "PASS",
+    "AC6_regression_clean_f28_preserved": "PASS"
+  },
+
+  "honesty": {
+    "no_mock_promoted_to_postgres": true,
+    "in_memory_object_is_not_persistence_proof": true,
+    "unit_test_is_not_infrastructure_proof": true,
+    "blocked_stays_blocked": true,
+    "verdict_not_A": "§32 — A requires the real-infrastructure proof; it is BLOCKED, so the verdict is B/PARTIAL."
+  },
+
+  "recommendation": "Provide an authorized, reachable PostgreSQL via DATABASE_URL and re-run npm run probe:db + the scoped suite; the SAME foundation-29-runtime.test.mjs then converts the 5 BLOCKED skips into 5 real PASS assertions — the precondition to re-consider a higher verdict. No further code change is needed for that upgrade.",
+
+  "stop_summary": {
+    "phase": "FOUNDATION-29",
+    "state": "COMPLETE (contract-proven integration; real-PostgreSQL durability BLOCKED)",
+    "verdict": "B / PARTIAL (never A — §32)",
+    "STOP": true,
+    "FOUNDATION-30": "NOT STARTED"
+  }
+}

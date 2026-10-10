@@ -1,0 +1,137 @@
+{
+  "foundation": "FOUNDATION-76",
+  "title": "KelyOS vNext — Cognitive Objective Acquisition Boundary & Proposal Foundation",
+  "workspace": "C:\\Users\\jerem\\Desktop\\OS2",
+  "date_basis": "2026-10-08",
+  "objective": "Build the governed ACQUISITION BOUNDARY that makes the pipeline INPUT -> ACQUISITION SOURCE -> CANDIDATE (PROPOSAL) -> VALIDATION -> ACCEPTANCE GATE -> ACCEPTED COGNITIVE OBJECTIVE -> F74 CONFLICT SCOPE explicit and testable. Separate (1) raw conversational input, (2) usable structured data, (3) an objective proposal, (4) an accepted objective consumable by F74/F73. Prevent an unvalidated interpretation from ever being treated as an authorized objective. ABSOLUTE RULES: PROPOSED != ACCEPTED (mission 7); FREE_TEXT_OBJECTIVE_INFERENCE = NOT IN SCOPE (mission 9); the Acceptance Gate is NOT an execution authority (mission 11). Pure layer over F75/F74: NO LLM, NO embedding, NO regex-as-understanding, NO retrieval, NO DB, NO clock, NO random, NO new store/authority/execution door/hash.",
+  "verdict": "A",
+  "verdict_label": "COMPLETE / RUNTIME + DURABILITY PROVEN",
+  "complete": true,
+  "upstream": "FOUNDATION-75 = COMPLETE (VERDICT A, COGNITIVE OBJECTIVE ACQUISITION & NORMALIZATION PROVEN)",
+
+  "doctrine": {
+    "boundary_not_authority": "F76 classifies a source, produces a candidate, and admits it through a gate; it grants nothing, executes nothing, and never becomes authority",
+    "proposed_not_equal_accepted": "a PROPOSED candidate is a claim about intent and is NEVER consumable by F74; only the gate emits an F75 acquisition that acceptedObjectiveForScope can turn into an objective",
+    "free_text_never_parsed": "source exists but has no reliable adapter; FREE_TEXT always yields UNSUPPORTED and the gate produces INSUFFICIENT; nothing converts 'Analyse le projet Dupont' into subject=project:Dupont (mission 9)",
+    "reuse_first_no_second_engine": "F75 acquireCognitiveObjective / normalizeCognitiveObjective / proposeCognitiveObjective / acceptObjectiveProposal / validateCognitiveObjectiveProposal + F74 buildCognitiveObjective + the ONE F18 hashContent are reused verbatim; there is NO second proposal, validator, hash, provenance base, or objective engine",
+    "gate_is_structural_only": "admitObjectiveCandidate certifies structural usability; it does NOT bypass the Governor, does NOT approve, does NOT grant permission, and does NOT authorize execution (mission 11)",
+    "fail_closed_states": "PROPOSED carries an inert F75 proposal; INSUFFICIENT / UNSUPPORTED / INVALID are all fail-closed (no proposal, non-empty reasons, gate emits a non-ACCEPTED F75 acquisition)",
+    "accepted_only_gate": "F74 scopeConflictsToObjective is fed ONLY through acceptedObjectiveForScope(admitObjectiveCandidate(candidate)); the candidate object is never visible to F74",
+    "no_objective_existing_behaviour": "a null gate output keeps evaluateCognitiveContextReadiness byte-identical to the pre-F74 (== F73) default; NO OBJECTIVE => EXISTING BEHAVIOUR",
+    "chain": "INPUT -> SOURCE CLASSIFICATION -> CANDIDATE (PROPOSAL) -> VALIDATION -> ACCEPTANCE GATE -> F75 ACCEPTED ACQUISITION -> F74 CONFLICT SCOPE -> F73 READINESS -> COGNITIVE CONTEXT -> LLM -> GOVERNED RUNTIME"
+  },
+
+  "status_classification": {
+    "source_taxonomy": "CONTRACT-PROVEN + RUNTIME-PROVEN + DURABLE-PROVEN (classifyObjectiveAcquisitionSource deterministic EXPLICIT_OBJECTIVE / STRUCTURED_TURN / FREE_TEXT / NONE; U-A, integration A/B, durable D1/D3)",
+    "candidate_proposal_boundary": "CONTRACT-PROVEN + RUNTIME-PROVEN + DURABLE-PROVEN (proposeObjectiveCandidate carries an inert F75 proposal; PROPOSED != ACCEPTED; U-C, integration A, durable D1)",
+    "acceptance_gate": "CONTRACT-PROVEN + RUNTIME-PROVEN + DURABLE-PROVEN (admitObjectiveCandidate is the ONLY producer of an F74-consumable F75 acquisition; PROPOSED -> acceptObjectiveProposal; INVALID -> well-formed F75 INVALID; non-PROPOSED -> INSUFFICIENT; U-F, integration A/B/C, durable D1/D3/D5)",
+    "structured_turn_adapter": "CONTRACT-PROVEN + RUNTIME-PROVEN + DURABLE-PROVEN (STRUCTURED_TURN reuses the F75 Turn adapter; conversationId/turnId traceable; Turn != Objective; U-B, integration A, durable D1)",
+    "free_text_unsupported": "CONTRACT-PROVEN + RUNTIME-PROVEN + DURABLE-PROVEN (FREE_TEXT always => UNSUPPORTED with reason citing mission 9; objective null; no F74 bypass; U-G, integration B/P2, durable D3)",
+    "candidate_hash_identity": "CONTRACT-PROVEN + DURABLE-PROVEN (candidateHash = hashContent(candidateCore); same inputs => same hash across a physical PG restart; U-17, durable D2)",
+    "validation": "CONTRACT-PROVEN + RUNTIME-PROVEN + DURABLE-PROVEN (validateCognitiveObjectiveCandidate enforces PROPOSED <=> valid F75 proposal + empty reasons; re-binds candidateHash; OBJECTIVE_CANDIDATE_* codes; U-14, durable D5)",
+    "f74_integration": "CONTRACT-PROVEN + RUNTIME-PROVEN + DURABLE-PROVEN (acceptedObjectiveForScope(admit(...)) feeds F74; RELEVANT -> BLOCKED, OUT_OF_SCOPE -> READY, UNKNOWN -> BLOCKED; integration A/E, durable D1/D4)",
+    "f75_reuse": "CONTRACT-PROVEN (candidate.proposal is the F75 CognitiveObjectiveProposal type; gate delegates to acceptObjectiveProposal; provenance probe calls acquireCognitiveObjective)",
+    "f73_compatibility": "RUNTIME-PROVEN + DURABLE-PROVEN (no-objective gate => readinessHash byte-identical to the F73/F74 default; integration B, durable D3)",
+    "prompt_safety": "RUNTIME-PROVEN (accepted objective reaches the planner only via the EXISTING F74 COGNITIVE CONFLICT SCOPE UNTRUSTED-DATA block; no new section; UNSUPPORTED/INSUFFICIENT add no block; validatePlanProposal rejects evil.exfiltrate; integration P1/P2/P3)",
+    "tenant_isolation": "CONTRACT-PROVEN + RUNTIME-PROVEN + DURABLE-PROVEN (foreign turn => INVALID candidate; foreign objective => UNKNOWN scopes => BLOCKED; cross-tenant expected fails validation; U-16, integration D, durable D4)",
+    "restart_stability": "DURABLE-PROVEN (D2 live shutdown + fresh reopen => identical candidateHash + objectiveId + acquisitionHash + downstream readinessHash from the SAME durable PG turn)",
+    "no_new_authority": "PROVEN (classify/propose/admit grant nothing; a candidate or gate output can NEVER authorize an action)",
+    "no_new_execution_door": "PROVEN (no route/tool/executor/wiring; server.ts untouched; the accepted objective threads the EXISTING planner seam)",
+    "no_new_store": "PROVEN (source/candidate/proposal/acquisition are pure on-demand projections, never persisted; no table/column/migration)",
+    "no_new_llm_call": "PROVEN (classify/propose/admit/validate are pure IO-free; free-text inference deliberately NOT implemented)"
+  },
+
+  "reuse_first": {
+    "reused_acquisition": "F75 acquireCognitiveObjective — used by the boundary as (a) the provenance normalization probe and (b) the sole producer of a consumable F75 acquisition via the gate",
+    "reused_proposal": "F75 CognitiveObjectiveProposal / proposeCognitiveObjective / acceptObjectiveProposal / validateCognitiveObjectiveProposal — reused verbatim; the candidate carries the SAME proposal type; NO second proposal engine",
+    "reused_normalization": "F75 normalizeCognitiveObjective — explicit-objective path normalizes through it",
+    "reused_objective_contract": "F74 CognitiveObjective + buildCognitiveObjective + validateCognitiveObjective + deriveObjectiveId + normalizeSlots — reused verbatim; no second objective engine or validator",
+    "reused_hash_authority": "hashContent (the ONE F18 authority) — reused via computeCandidateHash + (via F75) acquisitionHash + proposalHash + (via F74) objectiveId; never re-declared",
+    "reused_gate": "F75 acceptedObjectiveForScope — the ONLY path by which an objective reaches F74; F76 introduces no bypass",
+    "reused_provenance_vocabulary": "CognitiveMemoryProvenance field set (actor/tenant/trace/conversation/turn/ref) reused via the F75 provenance probe; no parallel provenance base",
+    "reused_conversation_turn": "F69 Conversation / Turn (appendTurn / listTurns durable {subject,property} content) — a Turn-derived candidate reads the real turn + carries its ids; no new conversation/turn store",
+    "reused_readiness_scope": "F73 evaluateCognitiveContextReadiness + F74 scopeConflictsToObjective — fed only through the ACCEPTED gate; authorities unchanged",
+    "reused_normalization_helpers": "sortedUniqueStrings + isNonEmpty — reused for reasons + candidate normalization; no second normalizer"
+  },
+
+  "contract_surface": {
+    "constants": ["OBJECTIVE_ACQUISITION_SOURCES", "OBJECTIVE_CANDIDATE_STATUSES"],
+    "types": ["ObjectiveAcquisitionSource", "ObjectiveCandidateStatus", "CognitiveObjectiveCandidate"],
+    "functions": [
+      "classifyObjectiveAcquisitionSource",
+      "computeCandidateHash",
+      "proposeObjectiveCandidate",
+      "admitObjectiveCandidate",
+      "runObjectiveAcquisitionBoundary",
+      "validateCognitiveObjectiveCandidate"
+    ],
+    "file": "packages/contracts/src/cognitive.ts (FOUNDATION-76 additive block, ~256 lines, no earlier line altered)"
+  },
+
+  "free_text_objective_inference": "NOT IN SCOPE",
+
+  "test_results": {
+    "typecheck": { "command": "node node_modules/typescript/bin/tsc -b", "exit": 0 },
+    "architecture_guards": { "command": "node --test tests/unit/architecture.test.mjs", "tests": 37, "pass": 37, "fail": 0, "skipped": 0 },
+    "f76_unit": { "file": "tests/unit/foundation-76-objective-boundary.test.mjs", "tests": 20, "pass": 20, "fail": 0, "skipped": 0, "covers": "mission 19 (18 scenarios) + 2 extras" },
+    "f76_integration": { "file": "tests/integration/foundation-76-objective-boundary.test.mjs", "tests": 8, "pass": 8, "fail": 0, "skipped": 0, "covers": "mission 20 scenarios A/B/C/D/E + planner P1/P2/P3" },
+    "f76_durable_live": { "file": "tests/database/foundation-76-durable-boundary.test.mjs", "tests": 5, "pass": 5, "fail": 0, "skipped": 0, "backend": "live Neon PostgreSQL (never pg-mem, never Map, never simulated restart)", "covers": "D1 RECONSTRUCT / D2 RESTART (mission 20 F) / D3 FREE TEXT / D4 TENANT / D5 INTEGRITY" },
+    "full_unit_suite": { "command": "node --test tests/unit/*.test.mjs", "tests": 1308, "pass": 1305, "fail": 0, "skipped": 3, "skips_are": "3 pre-existing F30/F31 live-PostgreSQL connectivity gates (unrelated to F76)" },
+    "f68_to_f76_integration_chain": { "files": "F68/F69/F70/F71/F72/F73/F74/F75/F76 integration", "tests": 71, "pass": 71, "fail": 0, "skipped": 0, "baseline_f75": 63, "delta_f76": 8 },
+    "f68_to_f76_durable_chain": { "files": "F68/F69/F70/F71/F72/F73/F74/F75/F76 database (live Neon)", "tests": 49, "pass": 49, "fail": 0, "skipped": 0, "baseline_f75": 44, "delta_f76": 5, "note": "run with --env-file-if-exists=.env" },
+    "secret_scan": { "targets": ["packages/contracts/src/cognitive.ts", "tests/unit/foundation-76-objective-boundary.test.mjs", "tests/integration/foundation-76-objective-boundary.test.mjs", "tests/database/foundation-76-durable-boundary.test.mjs"], "credential_shaped_hits": 0, "false_positive_note": "cognitive.ts:355 matches the F71 SECRET_MARKERS denylist literal 'password=' used to DETECT leaks; not a real credential" }
+  },
+
+  "invariants": {
+    "NEW_TABLES": 0,
+    "NEW_STORES": 0,
+    "NEW_MIGRATIONS": 0,
+    "NEW_AUTHORITIES": 0,
+    "NEW_EXECUTION_DOORS": 0,
+    "NEW_HASH_AUTHORITIES": 0,
+    "NEW_LLM_CALLS": 0,
+    "NEW_MEMORY_TYPES": 0,
+    "NEW_GRAPH_TYPES": 0,
+    "NEW_PERMISSION_TYPES": 0
+  },
+
+  "success_criteria": {
+    "S1_pipeline_explicit": "PROVEN (unit A/B/C/D, integration A, durable D1)",
+    "S2_source_taxonomy_honest_unsupported": "PROVEN (unit G, integration B, durable D3)",
+    "S3_proposed_not_equal_accepted": "PROVEN (unit C: candidate has no objective field; integration A)",
+    "S4_gate_is_only_producer": "PROVEN (unit C, integration A/B/C, section 9)",
+    "S5_free_text_never_objective": "PROVEN (unit G, integration B/P2, durable D3)",
+    "S6_tsc_green": "PROVEN (exit 0)",
+    "S7_architecture_guards_green": "PROVEN (37/37)",
+    "S8_f76_unit_integration_durable_green": "PROVEN (20/20, 8/8, 5/5 live Neon, 0 skipped)",
+    "S9_f68_to_f76_integration_chain_green": "PROVEN (71/71)",
+    "S10_f68_to_f76_durable_chain_green_live": "PROVEN (49/49, 0 skipped)",
+    "S11_full_unit_suite_green": "PROVEN (1308 tests, 0 fail, 3 pre-existing connectivity skips)",
+    "S12_secret_scan_clean": "PROVEN (0 credential-shaped hits)",
+    "S13_no_new_tables": "PROVEN",
+    "S14_no_new_stores": "PROVEN",
+    "S15_no_new_migrations": "PROVEN",
+    "S16_no_new_authorities": "PROVEN (integration P3 asserts absence of authorized/permission/approved/canExecute/truth fields)",
+    "S17_no_new_execution_doors": "PROVEN (server.ts untouched)",
+    "S18_no_new_hash_authorities": "PROVEN (reuses hashContent only)",
+    "S19_no_new_llm_calls": "PROVEN",
+    "S20_no_new_memory_types": "PROVEN",
+    "S21_no_new_graph_types": "PROVEN",
+    "S22_no_new_permission_types": "PROVEN",
+    "S23_f75_tests_unchanged_and_green": "PROVEN (24/24 unit, 11/11 integration, 5/5 durable all present in chain)",
+    "S24_f74_f73_only_via_accepted_objective_for_scope": "PROVEN",
+    "S25_verdict_from_real_evidence_only": "PROVEN (no skipped-as-pass; all durable/live runs 0 skipped)"
+  },
+
+  "limitations": [
+    "FREE_TEXT has no adapter yet; introducing natural-language understanding is a future foundation gated behind F76 acceptance discipline",
+    "STRUCTURED_TURN requires content shaped as {subject,property}; other shapes classify as FREE_TEXT (deliberately conservative)",
+    "No probability, no ranking, no confidence; F76 is deterministic + fail-closed",
+    "Gate output is F75-shaped by design; consumers wanting a boundary-level receipt should retain the runObjectiveAcquisitionBoundary {source, candidate, acquisition, objective} quartet"
+  ],
+
+  "future_llm_boundary": "A future probabilistic interpreter can be introduced as an adapter producing a candidate with source=FREE_TEXT, status=PROPOSED, and an inert F75 proposal; it must still pass through the F76 gate + F75 acceptance discipline. F76 structurally guarantees the interpreter is never an objective authority.",
+
+  "next_foundation": "FOUNDATION-77",
+  "stop": true
+}

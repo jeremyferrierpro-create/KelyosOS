@@ -1,0 +1,178 @@
+{
+  "phase": "FOUNDATION-36",
+  "title": "KELYOS HUD / CONTROL SURFACE FOUNDATION",
+  "status": "COMPLETE",
+  "verdict": "A",
+  "date": "2026-10-04",
+  "objective": "First real KelyOS vNext UI: a dynamic Control Surface / HUD bound only to genuinely available backend capabilities; no fabricated state.",
+  "audit_before_modify": {
+    "vnext_frontend_present": false,
+    "framework": "none (vanilla HTML/CSS/ES modules)",
+    "build_system": "tsc -b (TypeScript composite); no frontend bundler",
+    "runtime_stack": "Node>=22 ESM + raw node:http single server (services/api, port 4101, zeroModelAtBoot)",
+    "test_harness": "node:test (no jsdom/playwright in vNext)",
+    "root_dev_dependencies": ["typescript", "@types/node"],
+    "legacy_os2_html": "present but OUT OF BOUNDS and disconnected from vNext; not used",
+    "existing_html_files_scanned": 18,
+    "existing_html_in_vnext": 0
+  },
+  "data_sources_reused": {
+    "existing_endpoints": ["/api/health", "/vnext/governor/state", "/api/ai/state", "/api/ai/models", "/api/runs/:id", "/api/runs/:id/events", "/api/approvals/:id"],
+    "authorities_projected": ["ResourceGovernor.getState", "gateway.providerId", "gateway.discoverModels", "registry.isCertified(qwen3:1.7b)", "store.backend", "store.counts", "development-loop bridge (F27) stage vocabulary"],
+    "new_readonly_endpoint": "GET /api/hud",
+    "priority_chain": "existing source -> existing service -> existing contract -> minimal read-only endpoint"
+  },
+  "architecture_invariant_respected": {
+    "guards": ["14ac", "F26-45", "F27-33"],
+    "rule": "development-loop.ts is the single sanctioned runtime consumer of the loop contract",
+    "violation_encountered": "importing LOOP_STAGES into server.ts made it a 2nd consumer -> 3 tests failed",
+    "resolution": "development-loop.ts exposes read-only developmentLoopStages(); server.ts reads stages through the bridge; server.ts contains 0 guarded loop tokens (verified by grep)",
+    "tests_weakened": 0
+  },
+  "files_modified": [
+    "services/api/src/server.ts",
+    "services/api/src/development-loop.ts"
+  ],
+  "files_created": [
+    "services/api/public/index.html",
+    "services/api/public/hud.css",
+    "services/api/public/state.js",
+    "services/api/public/hud.js",
+    "tests/unit/foundation-36-state.test.mjs",
+    "tests/e2e/foundation-36-hud.test.mjs",
+    "docs/architecture/FOUNDATION-36-REPORT.md",
+    "docs/architecture/kelyos_vnext_foundation_36.json"
+  ],
+  "hud_states_live_measured": {
+    "backend": "memory",
+    "core": "IDLE",
+    "ai": "READY",
+    "persistence": "NOT_PROVEN",
+    "capabilities": {
+      "governor": "RUNTIME-PROVEN",
+      "ai-core": "READY",
+      "data": "NOT_PROVEN",
+      "development": "CONTRACT-ONLY",
+      "vision": "CONTRACT-ONLY",
+      "voice": "CONTRACT-ONLY",
+      "crm-erp": "NOT_IMPLEMENTED",
+      "production": "NOT_IMPLEMENTED"
+    },
+    "ai_ready_reason": "gateway.discoverModels() genuinely discovered qwen3:1.7b on the local Ollama (F28 certified); READY = discovered, not resident. Would be UNKNOWN without a real signal; RUNNING only if governor.residentModel is set.",
+    "development_loop": "NO ACTIVE RUN (9 F26 stages listed, none marked done)"
+  },
+  "state_taxonomies": {
+    "capability": ["PROVEN", "RUNTIME-PROVEN", "CONNECTED", "READY", "RUNNING", "BLOCKED", "NOT_PROVEN", "CONTRACT-ONLY", "CONTRACT-PROVEN", "UNKNOWN", "ERROR", "NOT_IMPLEMENTED"],
+    "core": ["IDLE", "READY", "PROCESSING", "EXECUTING", "BLOCKED", "DEGRADED", "ERROR", "UNKNOWN"]
+  },
+  "honesty": {
+    "no_false_activity": true,
+    "decorative_vs_semantic_animation": "activity pulse/connector dash gated by isSemanticActive(RUNNING/EXECUTING/PROCESSING) only; idle glow is decorative",
+    "contract_existence_distinct_from_runtime_availability": true,
+    "client_never_upgrades_state": "state.js safeState coerces unknown tokens to UNKNOWN",
+    "frontend_is_read_model_only": true
+  },
+  "accessibility": {
+    "keyboard": "orbs are native buttons, Tab-navigable with focus-visible (verified via real key input)",
+    "text_equivalent": "state never encoded by colour alone; System Status text list mirrors all states (verified)",
+    "aria_live": true,
+    "prefers_reduced_motion": "CSS + JS matchMedia + manual toggle; OS preference honoured by default",
+    "skip_link": true
+  },
+  "responsive": {
+    "desktop": "full radial HUD with SVG connectors",
+    "tablet": "<=900px side panel stacks below the map",
+    "mobile": "<=720px connectors hidden, orbs become a stacked tile grid (structured adaptation)"
+  },
+  "performance": {
+    "polling_ms": 4000,
+    "paused_when_hidden": true,
+    "timer_cleanup_pagehide": true,
+    "canvas_webgl_added": false,
+    "heavyweight_library_added": false
+  },
+  "security": {
+    "secrets_in_api_hud": 0,
+    "secrets_in_index_html": 0,
+    "reads_process_env": false,
+    "prompt_projected": false,
+    "static_serving": "exact-path allowlist (no directory walk)",
+    "traversal_refused": ["/hud/nope.css", "/hud/../package.json", "/api/hud/../../schema.sql", "/.env", "/public/state.js"],
+    "forbidden_markers_scanned": ["postgresql://", "postgres://", "DATABASE_URL", "sslmode=", "channel_binding"],
+    "marker_note": "generic connection-string keywords only; no instance-identifying credential fragment is written to any file",
+    "connection_string_literal_scan": 0
+  },
+  "dependencies_added": 0,
+  "new_authority_created": 0,
+  "tests": {
+    "unit_new": 6,
+    "e2e_new": 8,
+    "f36_total_new": 14,
+    "targeted_run": "135/135/0 (architecture 14ac/14ad + F26 + F27 + F36 after the bridge fix)",
+    "f36_run": "14/14/0"
+  },
+  "regression": {
+    "tsc_exit": 0,
+    "full_suite_default_mode": { "tests": 1127, "suites": 509, "pass": 1082, "fail": 0, "skipped": 45, "todo": 0 },
+    "baseline_pre_f36": { "tests": 1113, "suites": 507, "pass": 1068, "fail": 0, "skipped": 45 },
+    "delta": "+14 tests / +2 suites / 0 regression",
+    "f34_durable_integrity": "F29-RT/F30-RT code paths unchanged (no inference/durability edit); BLOCKED/skipped in default mode as before",
+    "os2_env_sha256": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+    "os2_env_unchanged": true
+  },
+  "visual_validation": {
+    "server_started_real": true,
+    "port": 4101,
+    "hud_opened": true,
+    "console_errors": 0,
+    "api_hud_polled_ok": true,
+    "proof_method": "browser a11y snapshot + DOM geometry + computed styles + real keyboard input",
+    "screenshot_png": "NOT_CAPTURED",
+    "screenshot_blocker": "NATIVE_BROWSER_VIEWPORT_UNAVAILABLE (IDE browser view not visible/focused; window resize blocked)",
+    "preview_exposed_to_user": true
+  },
+  "classification": {
+    "hud_rendered_and_served": "RUNTIME-PROVEN",
+    "governor_state": "RUNTIME-PROVEN",
+    "ai_model_certified": "PROVEN",
+    "ai_model_ready": "RUNTIME-PROVEN",
+    "ai_currently_executing": "NOT_PROVEN",
+    "persistence_connected": "NOT_PROVEN",
+    "orbs_interactive": "MEASURED",
+    "visual_png_capture": "NOT_PROVEN",
+    "development_vision_voice": "CONTRACT-ONLY",
+    "crm_erp_production": "NOT_IMPLEMENTED",
+    "reduced_motion": "PROVEN",
+    "no_secrets_exposed": "MEASURED"
+  },
+  "limitations": [
+    "L1: PNG screenshot not produced (hidden IDE viewport + blocked resize); visual proof via a11y/DOM/CSS + user preview",
+    "L2: PostgreSQL CONNECTED state not execution-proven in F36 (DB not re-authorized for this UI phase); memory rendered honestly as NOT_PROVEN",
+    "L3: CRM/ERP/Production/Agents are declared NOT_IMPLEMENTED placeholders; no simulated buttons"
+  ],
+  "out_of_bounds": {
+    "legacy_os2_subtree": "untouched",
+    "no_new_model_install": true,
+    "no_crm_erp_figma_voice_runtime": true
+  },
+  "git_status": "NOT_APPLICABLE (vNext root is not a git repository)",
+  "verdict_criteria_met": {
+    "real_hud": true,
+    "actually_executed": true,
+    "orbs_really_interactive": true,
+    "states_bound_to_real_data": true,
+    "no_fictional_state_as_real": true,
+    "no_backend_authority_duplicated": true,
+    "no_secret_exposed": true,
+    "existing_suite_stays_green": true
+  },
+  "deliverables": [
+    "docs/architecture/FOUNDATION-36-REPORT.md",
+    "docs/architecture/kelyos_vnext_foundation_36.json"
+  ],
+  "stop": {
+    "FOUNDATION-36": "COMPLETE",
+    "STOP": true,
+    "FOUNDATION-37": "NOT_STARTED"
+  }
+}

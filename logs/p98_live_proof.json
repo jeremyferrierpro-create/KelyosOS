@@ -1,0 +1,200 @@
+{
+  "foundation": "FOUNDATION-98",
+  "title": "Execution Outcome Projection -> Continuation Proposal Boundary",
+  "frontier": "F86 ExecutionOutcomeProjection -> F87 ContinuationProposal -> STOP",
+  "chain": "F82 materialize -> F83 GATE authorize -> F84 runAgent -> F85 close -> F86 consume -> F87 propose (real production functions)",
+  "recordedAt": "2026-10-09T11:39:06.738Z",
+  "tenant": "f98-probe-A-d19025a2",
+  "provider": "startService(0,{env:{}}) deterministic in-memory; ZERO-LLM proposal; real F83 gate + real F84 runAgent + real F85 closure consumed via F86",
+  "environment_limits": {
+    "ollama_model_available": false,
+    "real_llm_chain": "BLOCKED — qwen3:1.7b unreachable; the F86->F87 proposal is ZERO-LLM and does not require a model; the real-LLM integration test SKIPS (skip != PASS)",
+    "git_audit": "BLOCKED for diff-of-record — repo at C:/Users/jerem/Desktop/OS2 but commits=0 tracked_files=0 -> no committed baseline for a diff-of-record; change surface audited by mtime/inventory instead",
+    "database": "BLOCKED for durability — DATABASE_NOT_CONFIGURED; F87 persists nothing (a proposal is derived/non-persisted), so no durable write is expected at this frontier"
+  },
+  "counters_before": {
+    "tenants": 1,
+    "runs": 5,
+    "events": 27,
+    "approvals": 0,
+    "executions": 2
+  },
+  "counters_after": {
+    "tenants": 1,
+    "runs": 5,
+    "events": 27,
+    "approvals": 0,
+    "executions": 2
+  },
+  "deltas": {
+    "runs": 0,
+    "executions": 0,
+    "events": 0,
+    "approvals": 0,
+    "tenants": 0,
+    "llm_calls": 0
+  },
+  "counters_unavailable": {
+    "planner_calls": "NOT INSTRUMENTED — no dedicated runtime planner counter at this frontier; proven structurally (F87 dist references no planner symbol) + behaviourally (plannerCalls DTO field is hard-zero, all store counters flat after propose).",
+    "f88_calls": "NOT INSTRUMENTED — no runtime counter of F88 invocations; proven structurally (F87 dist imports neither continuation-acceptance nor acceptContinuationProposal nor F76 accept*) + behaviourally (proposal.accepted=false, no objective field, all counters flat).",
+    "execution_calls": "OBSERVABLE proxy: store.counts().executions stays flat across the F87 boundary (0 delta); F87 dist opens no execution door."
+  },
+  "frontier_link": {
+    "sourceOutcomeId": "execution_outcome_f4f7b1e930bc097f9a4423ed",
+    "sourceAgentRunId": "ar_9b76e7ab3feda62e0214cce2",
+    "sourceOutcomeHash": "f4f7b1e930bc097f9a4423ed5b1702cb9f85a64098c937d5025f8f1608cb93c6",
+    "sourceState": "VERIFIED_SUCCESS",
+    "proofLevel": "VERIFIED"
+  },
+  "dto": {
+    "executionCalls": 0,
+    "plannerCalls": 0,
+    "llmCalls": 0,
+    "agentRuns": 0,
+    "toolExecutions": 0,
+    "outcomeDelta": 0
+  },
+  "checks": [
+    {
+      "name": "F85 closure is a genuine VERIFIED_SUCCESS",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "consumed source outcome validates via the existing F85 authority",
+      "pass": true,
+      "detail": "validateExecutionOutcome ok"
+    },
+    {
+      "name": "F86 admitted + projected VERIFIED_SUCCESS",
+      "pass": true,
+      "detail": "state=VERIFIED_SUCCESS"
+    },
+    {
+      "name": "F87 proposal admitted + PROPOSED_CONTINUATION",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "F87 proposal is PROPOSED, never ACCEPTED/executable/authorizing",
+      "pass": true,
+      "detail": "proposal flags"
+    },
+    {
+      "name": "F87 proposal carries no objective/authorization identity",
+      "pass": true,
+      "detail": "no objective field"
+    },
+    {
+      "name": "f87_runs_delta = 0 (F87 persists nothing)",
+      "pass": true,
+      "detail": "before=5 after=5"
+    },
+    {
+      "name": "f87_executions_delta = 0 (a proposal is not an execution)",
+      "pass": true,
+      "detail": "before=2 after=2"
+    },
+    {
+      "name": "f87_events_delta = 0",
+      "pass": true,
+      "detail": "before=27 after=27"
+    },
+    {
+      "name": "f87_approvals_delta = 0 (no re-authorization)",
+      "pass": true,
+      "detail": "before=0 after=0"
+    },
+    {
+      "name": "f87_tenants_delta = 0 (no tenant change)",
+      "pass": true,
+      "detail": "before=1 after=1"
+    },
+    {
+      "name": "f87_llm_calls_delta = 0",
+      "pass": true,
+      "detail": "before=0 after=0"
+    },
+    {
+      "name": "F87 DTO hard-zeros execution/planner/llm/agentRun/tool/outcomeDelta",
+      "pass": true,
+      "detail": "{\"e\":0,\"p\":0,\"l\":0,\"r\":0,\"t\":0,\"o\":0}"
+    },
+    {
+      "name": "proposal.sourceOutcomeId references the projection outcomeId",
+      "pass": true,
+      "detail": "execution_outcome_f4f7b1e930bc097f9a4423ed"
+    },
+    {
+      "name": "proposal.sourceAgentRunId references the projection agentRunId",
+      "pass": true,
+      "detail": "ar_9b76e7ab3feda62e0214cce2"
+    },
+    {
+      "name": "proposal.sourceOutcomeHash === projection.outcomeHash (carried verbatim, not recomputed)",
+      "pass": true,
+      "detail": "f4f7b1e930bc097f9a4423ed5b1702cb9f85a64098c937d5025f8f1608cb93c6"
+    },
+    {
+      "name": "proposal.sourceOutcomeHash === durable outcome hash (still reconstructs via the ONE authority)",
+      "pass": true,
+      "detail": "reconstructs"
+    },
+    {
+      "name": "proposal.sourceState mirrors projection.state (semantic floor)",
+      "pass": true,
+      "detail": "sourceState=VERIFIED_SUCCESS"
+    },
+    {
+      "name": "no-intent proposal => NO_CONTINUATION (never self-generated)",
+      "pass": true,
+      "detail": "reason=NO_CONTINUATION_INTENT"
+    },
+    {
+      "name": "foreign tenant proposal refused fail-closed",
+      "pass": true,
+      "detail": "[\"OUTCOME_NOT_FOUND: no execution outcome exists for this tenant + id\"]"
+    },
+    {
+      "name": "proposal does NOT mutate the source outcome",
+      "pass": true,
+      "detail": "byte-identical"
+    },
+    {
+      "name": "F87 imports NO F88 acceptance boundary",
+      "pass": true,
+      "detail": "no F88 auto-call"
+    },
+    {
+      "name": "F87 never crosses F76 / creates an objective",
+      "pass": true,
+      "detail": "no F76 crossing"
+    },
+    {
+      "name": "F87 opens no execution/planner/LLM door",
+      "pass": true,
+      "detail": "no exec/planner/llm"
+    },
+    {
+      "name": "F87 reuses the F86 consumer as its ONLY admission gate",
+      "pass": true,
+      "detail": "admits via F86 only, no 2nd validator/hash"
+    }
+  ],
+  "checks_total": 25,
+  "checks_passed": 25,
+  "new_contract": 0,
+  "new_authority": 0,
+  "new_projection_engine": 0,
+  "new_continuation_engine": 0,
+  "new_acceptance_engine": 0,
+  "new_execution_door": 0,
+  "new_parallel_continuation_path": 0,
+  "new_implicit_continuation": 0,
+  "new_implicit_acceptance": 0,
+  "new_llm_dependency": 0,
+  "new_production_files": 0,
+  "production_files_created": 0,
+  "production_files_modified": 0,
+  "verdict": "A"
+}

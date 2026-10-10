@@ -1,0 +1,184 @@
+{
+  "phase": "FOUNDATION-53",
+  "type": "QODER_AGENT_ENVIRONMENT_INTEGRATION",
+  "date": "2026-10-05",
+  "runtime_code_change": 0,
+  "read_only_legacy_source": true,
+  "decision_applied": {
+    "install_modified": false,
+    "files_outside_workspace_touched": [],
+    "qodercli": "NOT FOUND / UNKNOWN",
+    "qoder_launcher_note": "only a VS-Code-style 'qoder' launcher (v1.32.2) exists; manages files + VS Code extensions; no skills/plugin subcommand; not a skills CLI",
+    "native_skill_registration_claimed_available": false,
+    "skills_registered_because_files_exist": false,
+    "durable_deliverable": ".qoder/rules/kelyos-vnext-operating-rules.md",
+    "slash_activation": "UNKNOWN (not observable; live '/' not claimed from filesystem)",
+    "home_refactor_started": false,
+    "no_runtime_skill_framework_created": true
+  },
+  "qoder_mechanism": {
+    "discovery_basis": "read real install artifacts under C:/Users/jerem/.qoder + official Qoder docs; nothing invented",
+    "plugins": {
+      "exists": true,
+      "registry_file": "C:\\Users\\jerem\\.qoder\\plugins\\installed_plugins_v2.json",
+      "registry_fields": ["enabled", "installPath", "scope", "source", "version"],
+      "install_dir_pattern": "~/.qoder/plugins/cache/<marketplace>/<plugin-name>",
+      "manifest_path": ".qoder-plugin/plugin.json",
+      "manifest_required_fields": ["name", "version"],
+      "manifest_optional_fields": ["displayName", "description", "author", "logo", "skills", "rules", "agents", "commands", "hooks", "mcpServers"],
+      "skill_unit": "skills/<name>/SKILL.md with YAML frontmatter name+description"
+    },
+    "installed_observed": ["better-harness", "computer-use", "qoder-create-plugin", "security-scan"],
+    "active_session_skills": ["better-harness", "canvas", "create-plugin", "create-skill", "create-subagent", "vercel-deploy"],
+    "create_plugin": {
+      "is_native_conversion_mechanism": true,
+      "class": "PROVEN",
+      "emits": [".qoder-plugin/plugin.json", "README.md", "skills/"],
+      "offline_validator": "skills/create-plugin/scripts/validate_qoder_plugin.py"
+    },
+    "slash_commands": {
+      "capability_for_registered_skills": "PROVEN (active skills are invoke-only-via-slash)",
+      "live_discovery_of_new_project_plugin": "UNKNOWN (not observable this session)"
+    },
+    "qodercli": { "available": false, "class": "NOT_AVAILABLE", "impact": "cannot run plugin install / skills list from this environment" },
+    "python_for_offline_validator": { "available": true, "path": "C:\\Python314\\python.exe" }
+  },
+  "project_instructions": {
+    "mechanism": ".qoder/rules",
+    "class": "PROVEN",
+    "proof_source": "https://docs.qoder.com/user-guide/rules",
+    "agents_md_compatible": true,
+    "precedence": "rules take precedence over AGENTS.md on conflict",
+    "active_char_limit": 100000,
+    "format": "natural language only",
+    "rule_types": ["Apply Manually (@rule)", "Model Decision", "Always Apply", "Specific Files (glob)"],
+    "shared_via_git": true,
+    "created_file": ".qoder/rules/kelyos-vnext-operating-rules.md",
+    "status": "IMPLEMENTED",
+    "content_sections": ["two-tree invariant (vNext != legacy OS2, legacy read-only)", "inspect before modify", "evidence-first truth order", "classification vocabulary + no fake state/persistence/AI/proof", "one authority per concern + explicit no-duplicate list (Governor/ApprovalStore/Artifact/Renderer/ExecutionProof/DataStore/IR root)", "deterministic authoritative over probabilistic LLM", "preserve contracts + PROJECT/DOCUMENT verticals", "no architectural expansion without evidence (no runtime SkillFramework)", "FOUNDATION workflow INSPECT->...->STOP (mandatory stop after report+verdict)", "non-regression gate"]
+  },
+  "skill_inventory": {
+    "legacy_corpus_path": "OS2/OS2/.agent/skills",
+    "total_dirs": 430,
+    "skill_md_files": 430,
+    "kelyos_family": 100,
+    "generic_family": 330,
+    "conversion_ready": true,
+    "forensic_correction_from_f52": "literal legacy-file-path references appear in only 1 SKILL.md; kelyos-* coupling is conceptual/product-domain (CRM/facture/devis/TVA/Neon/Figma/vocal), confirmed across all 100 bodies"
+  },
+  "tier1": ["contract-first", "hexagonal-architecture", "backend-architect", "architecture-decision-records", "repo-scan", "typescript-pro", "frontend-patterns", "frontend-design-direction", "ui-ux-designer", "design-system", "make-interfaces-feel-better", "accessibility", "browser-qa", "verification-loop", "security-owasp"],
+  "tier2": ["e2e-testing", "e2e-testing-patterns", "tdd-workflow", "windows-desktop-e2e", "frontend-a11y", "wcag-audit-patterns", "rgaa-accessibility", "screen-reader-testing", "security-auditor", "security-review", "security-scanning-security-sast", "frontend-security-coder", "backend-security-coder", "creative-ux-engineer", "design-system-selector", "backend-patterns", "api-design", "agent-architecture-audit", "ai-first-engineering", "agentic-engineering", "agent-harness-construction", "agent-self-evaluation", "autonomous-agent-harness", "foundation-models-on-device", "context-budget", "javascript-pro", "nodejs-backend-patterns", "vite-patterns", "frontend-developer", "postgres-patterns", "postgresql", "database-migrations", "sql-pro", "code-tour", "codebase-onboarding", "documentation-lookup", "living-docs-governance", "error-handling", "git-workflow", "github-ops"],
+  "tier3": ["knowledge-ops", "iterative-retrieval", "unified-memory", "claude-devfleet", "dev-team", "team-agent-orchestration", "autonomous-loops", "mcp-server-patterns", "mermaid-expert", "prompt-optimizer"],
+  "tier4": ["ALL ~100 kelyos-* (legacy cockpit product domains)", "django-*", "rails-patterns", "laravel-*", "kotlin-*", "swift-*", "rust-*", "perl-*", "dotnet-*", "quarkus-*", "nestjs-*", "blender-*", "cisco-*", "homelab-*", "healthcare-*", "defi-*", "evm-*", "manim-video", "marketing-*", "prediction-market-*"],
+  "tier_counts": { "tier1": 15, "tier2": 40, "tier3": 10, "tier4_note": "tier4 is a category (all kelyos-* + unused/unrelated), not an exhaustive enumeration" },
+  "converted_skills": ["contract-first", "hexagonal-architecture", "backend-architect", "architecture-decision-records", "repo-scan", "typescript-pro", "frontend-patterns", "frontend-design-direction", "ui-ux-designer", "design-system", "make-interfaces-feel-better", "accessibility", "browser-qa", "verification-loop", "security-owasp"],
+  "conversion_plugin": {
+    "path": "qoder-plugins/kelyos-vnext-engineering",
+    "name": "kelyos-vnext-engineering",
+    "version": "0.1.0",
+    "manifest": ".qoder-plugin/plugin.json",
+    "skill_count": 15,
+    "support_files_preserved": ["security-owasp/references/owasp-criteres.json"],
+    "offline_validation": "create-plugin validate_qoder_plugin.py -> 'OK: no issues found' (exit 0)",
+    "class": "PROVEN (structurally valid Qoder-native plugin)"
+  },
+  "registered_skills": {
+    "status": "NOT_REGISTERED_IN_LIVE_INSTALL",
+    "class": "UNKNOWN",
+    "reason": "qodercli not available; no IDE reload possible in this session; active-skill registry still lists only the 6 pre-installed plugins",
+    "human_next_step": "qodercli plugin install --scope user ./qoder-plugins/kelyos-vnext-engineering  THEN  qodercli skills list  (or reload Qoder and check '/')"
+  },
+  "discovery_tests": [
+    { "skill": "contract-first", "category": "architecture", "conversion": "PROVEN", "content_loads": "PROVEN", "slash_discovery": "UNKNOWN" },
+    { "skill": "frontend-design-direction", "category": "frontend-ui", "conversion": "PROVEN", "content_loads": "PROVEN", "slash_discovery": "UNKNOWN" },
+    { "skill": "accessibility", "category": "accessibility", "conversion": "PROVEN", "content_loads": "PROVEN", "slash_discovery": "UNKNOWN" }
+  ],
+  "invocation_tests": { "status": "UNKNOWN", "reason": "cannot observe live '/' panel or Skill-tool reload from this environment" },
+  "legacy_protection": {
+    "guard_script": "qoder-plugins/kelyos-vnext-engineering/scripts/check-legacy-coupling.mjs",
+    "scans": "only activated vNext skills",
+    "patterns": ["js/30-engine", "server.js", "index.html", "MODULES", "TOOL_EXECUTORS", "schema_v16", "SPEC_AUTOCODE", "OS2/OS2"],
+    "result": "PASS (checked=15 failures=0)",
+    "kelyos_family_excluded": true,
+    "class": "PROVEN",
+    "is_runtime_authority": false
+  },
+  "kelyos_context_test": {
+    "two_trees_distinct": true,
+    "vnext_root_vs_legacy_os2": "explicit invariant in .qoder/rules",
+    "generic_skill_false_reference_to_legacy": "none observed (guard 0/15)",
+    "class": "PROVEN"
+  },
+  "home_skill_stack": ["frontend-design-direction", "ui-ux-designer", "design-system", "make-interfaces-feel-better", "frontend-patterns", "accessibility", "browser-qa", "creative-ux-engineer(deferred-React)", "design-system-selector", "rgaa-accessibility"],
+  "home_skill_audit": [
+    { "skill": "frontend-design-direction", "vnext_compatible": true, "legacy_coupled": false, "useful_now_vanilla": true, "genuinely_discoverable": "UNKNOWN", "react_refs": 0, "legacy_refs": 0 },
+    { "skill": "creative-ux-engineer", "vnext_compatible": "partial (opinionated Retina-Glassmorphism style, RGAA)", "legacy_coupled": false, "useful_now_vanilla": "style-gated", "genuinely_discoverable": "UNKNOWN", "react_refs": 2, "legacy_refs": 0 },
+    { "skill": "ui-ux-designer", "vnext_compatible": true, "legacy_coupled": false, "useful_now_vanilla": true, "genuinely_discoverable": "UNKNOWN", "react_refs": 0, "legacy_refs": 0, "note": "references Figma tooling (contract-only in vNext)" },
+    { "skill": "design-system", "vnext_compatible": true, "legacy_coupled": false, "useful_now_vanilla": true, "genuinely_discoverable": "UNKNOWN", "react_refs": 0, "legacy_refs": 0 },
+    { "skill": "design-system-selector", "vnext_compatible": true, "legacy_coupled": false, "useful_now_vanilla": true, "genuinely_discoverable": "UNKNOWN", "react_refs": 0, "legacy_refs": 0 },
+    { "skill": "make-interfaces-feel-better", "vnext_compatible": true, "legacy_coupled": false, "useful_now_vanilla": true, "genuinely_discoverable": "UNKNOWN", "react_refs": 0, "legacy_refs": 0 },
+    { "skill": "frontend-developer", "vnext_compatible": false, "legacy_coupled": "1 ref", "useful_now_vanilla": false, "genuinely_discoverable": "UNKNOWN", "react_refs": 23, "reason": "React 19/Next 15; deferred to ADR OPTION C React@4150" },
+    { "skill": "frontend-patterns", "vnext_compatible": false, "legacy_coupled": false, "useful_now_vanilla": false, "genuinely_discoverable": "UNKNOWN", "react_refs": 21, "reason": "React/Next-specific; React-gated future (correction from initial TIER-1 draft)" },
+    { "skill": "accessibility", "vnext_compatible": true, "legacy_coupled": false, "useful_now_vanilla": true, "genuinely_discoverable": "UNKNOWN", "react_refs": 0, "legacy_refs": 0 },
+    { "skill": "kelyos-a11y-wcag", "vnext_compatible": "rewrite needed", "legacy_coupled": true, "useful_now_vanilla": false, "genuinely_discoverable": "UNKNOWN", "react_refs": 0, "legacy_refs": 1, "reason": "author Kelyos + legacy ref; do NOT migrate as-is" },
+    { "skill": "rgaa-accessibility", "vnext_compatible": true, "legacy_coupled": false, "useful_now_vanilla": true, "genuinely_discoverable": "UNKNOWN", "react_refs": 0, "legacy_refs": 0 },
+    { "skill": "browser-qa", "vnext_compatible": true, "legacy_coupled": false, "useful_now_vanilla": true, "genuinely_discoverable": "UNKNOWN", "react_refs": 0, "legacy_refs": 0 }
+  ],
+  "home_modified": false,
+  "home_redesign_sequence": ["brand/design direction", "design system", "UX architecture", "frontend implementation", "accessibility audit", "responsive QA", "browser QA", "visual refinement"],
+  "tier1_stack_gated": ["frontend-patterns"],
+  "tier1_correction_note": "frontend-patterns is React/Next-specific (evidence: 21 refs) and is React-gated for the future Home/React phase, not an activate-against-current-vanilla skill; kept in the offline-validated candidate bundle for continuity",
+  "runtime_regression": {
+    "tsc_b": "exit 0",
+    "architecture_guards": "34 tests / 34 pass / 0 fail / 0 skipped (matches FOUNDATION-52 baseline)",
+    "full_suite": "NOT re-run (browser/DB heavy); carried from F52 since no runtime path changed",
+    "authority_change": 0,
+    "business_behavior_change": 0,
+    "class": "PROVEN (0 regression)"
+  },
+  "security": {
+    "secrets_copied": false,
+    "tokens_copied": false,
+    "credentials_exposed": false,
+    "env_vars_embedded": false,
+    "implicit_data_access_granted": false,
+    "runtime_access_rules_modified": false,
+    "scan_note": "keyword 'token' matches are generic prose (OAuth/JWT/design-token/token-bucket) and a repo-scan shell var name; no real secret values",
+    "class": "PASS"
+  },
+  "files_created": [
+    ".qoder/rules/kelyos-vnext-operating-rules.md",
+    "qoder-plugins/kelyos-vnext-engineering/.qoder-plugin/plugin.json",
+    "qoder-plugins/kelyos-vnext-engineering/README.md",
+    "qoder-plugins/kelyos-vnext-engineering/assets/avatar.svg",
+    "qoder-plugins/kelyos-vnext-engineering/scripts/check-legacy-coupling.mjs",
+    "qoder-plugins/kelyos-vnext-engineering/skills/<15>/SKILL.md",
+    "docs/architecture/FOUNDATION-53-QODER-SKILLS-REPORT.md",
+    "docs/architecture/kelyos_vnext_qoder_skills.json"
+  ],
+  "files_not_touched": ["packages/*", "services/api/*", "database/*", "public/*", "home.html", "OS2/OS2/.agent/skills/** (source read-only)"],
+  "blocked": [],
+  "unknown": [
+    "live qodercli-based registration + slash discovery/invocation of the new project plugin in the running Qoder (no qodercli, no IDE reload this session)",
+    "exact native auto-discovery path for project-local (non-installed) skill plugins",
+    "completeness of any formal pre-F0 roadmap (carried from FOUNDATION-52)"
+  ],
+  "verdict": "B",
+  "verdict_label": "PARTIALLY PROVEN",
+  "verdict_rationale": "Mechanism + project rules + curated conversion (offline-validated) + legacy isolation + 0 runtime regression are PROVEN/IMPLEMENTED; live discovery/invocation of the newly added plugin is not observable here, so it is UNKNOWN and the verdict is not upgraded to A",
+  "answers_to_user_questions": {
+    "how_qoder_handles_skills": "plugins: .qoder-plugin/plugin.json + skills/<name>/SKILL.md, registered under ~/.qoder/plugins; slash-invocable",
+    "persistent_project_instructions": ".qoder/rules (AGENTS.md-compatible; rules win on conflict)",
+    "slash_expose_skills": "yes for registered plugins (PROVEN); newly-added project plugin needs register/reload (UNKNOWN here)",
+    "convert_agent_skills": "create-plugin (corpus already SKILL.md) + offline validator + qodercli install",
+    "migrate_now": "15 TIER-1",
+    "do_not_migrate": "~100 kelyos-* + unused stacks",
+    "protect_vnext_from_legacy": ".qoder/rules invariant + check-legacy-coupling.mjs guard (0/15)",
+    "prepare_home": "skill stack + sequence in report §8 (Home untouched)",
+    "cannot_prove": "live registration/discovery/invocation without qodercli/reload"
+  },
+  "deliverables": ["docs/architecture/FOUNDATION-53-QODER-SKILLS-REPORT.md", "docs/architecture/kelyos_vnext_qoder_skills.json"],
+  "stop": true,
+  "foundation_54_started": false,
+  "next_phase": "NONE"
+}

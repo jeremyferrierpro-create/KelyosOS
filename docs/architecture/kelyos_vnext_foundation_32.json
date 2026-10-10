@@ -1,0 +1,95 @@
+{
+  "foundation": "32",
+  "title": "PostgreSQL Activation Gate & Durable Execution Certification",
+  "mission": "Determine if an explicitly authorized, reachable PostgreSQL now exists; only then replay F29/F30 durable certification.",
+  "case": "C",
+  "status": "BLOCKED",
+  "verdict": "B / PARTIAL",
+  "baseline_revalidated": true,
+  "environment": {
+    "database_url": "ABSENT",
+    "pghost": "ABSENT",
+    "pgport": "ABSENT",
+    "pgdatabase": "ABSENT",
+    "pguser": "ABSENT",
+    "pgpassword": "ABSENT",
+    "binaries_not_found": ["docker", "podman", "psql", "postgres", "pg_ctl", "initdb"],
+    "ports_closed": [5432, 5433, 5434]
+  },
+  "authorization": "NOT_PROVIDED",
+  "postgresql_authorized": false,
+  "postgresql_reachable": false,
+  "postgresql_authenticated": false,
+  "migrations_ready": true,
+  "migrations_executed": false,
+  "destructive_operation": false,
+  "pgdatastore_real": false,
+  "pgdatastore_single_backend": true,
+  "new_authority_created": false,
+  "real_write": "NOT_PROVEN",
+  "real_commit": "NOT_PROVEN",
+  "fresh_connection_readback": "NOT_PROVEN",
+  "readback": "NOT_PROVEN",
+  "execution_proof": {
+    "durable_postgres": "NOT_PROVEN",
+    "contract": "CONTRACT-PROVEN"
+  },
+  "integrity_verification": {
+    "durable_postgres": "NOT_PROVEN",
+    "contract": "CONTRACT-PROVEN"
+  },
+  "tenant_isolation": {
+    "durable_postgres": "NOT_PROVEN",
+    "contract": "CONTRACT-PROVEN"
+  },
+  "idempotency": {
+    "durable_postgres": "NOT_PROVEN",
+    "contract": "CONTRACT-PROVEN"
+  },
+  "fail_closed": "MEASURED (probe BLOCKED; readDatabaseConfig DATABASE_NOT_CONFIGURED)",
+  "qwen3_certified": true,
+  "model_registry_changed": false,
+  "secret_hygiene": {
+    "database_url_exposed": false,
+    "password_exposed": false,
+    "token_exposed": false,
+    "credential_exposed": false,
+    "connection_string_in_report": false
+  },
+  "probe": {
+    "status": "BLOCKED",
+    "reason": "DATABASE_NOT_CONFIGURED",
+    "exit_code": 1
+  },
+  "regression": {
+    "tsc_exit": 0,
+    "tests": 1106,
+    "suites": 507,
+    "pass": 1061,
+    "fail": 0,
+    "skipped": 45,
+    "todo": 0,
+    "delta_vs_baseline": 0,
+    "architecture_guards": "31 / 31 / 0"
+  },
+  "git_status": "NOT_APPLICABLE",
+  "git_init_performed": false,
+  "files_created": [
+    "docs/architecture/FOUNDATION-32-REPORT.md",
+    "docs/architecture/kelyos_vnext_foundation_32.json"
+  ],
+  "files_modified": [],
+  "files_deleted": [],
+  "code_change": 0,
+  "infrastructure_installed": false,
+  "os2_secrets_used": false,
+  "os2_modified": false,
+  "os2_env_sha256_before": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+  "os2_env_sha256_after": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+  "os2_env_state": "UNCHANGED",
+  "blocked_reason": "POSTGRESQL_NOT_AUTHORIZED_OR_UNREACHABLE",
+  "next_required_action": "Provide an explicitly authorized PostgreSQL instance and DATABASE_URL in the vNext execution environment (the same env that runs node --test), then replay the durable certification (FOUNDATION-30/32).",
+  "next_phase": "NOT_STARTED",
+  "foundation_33": "NOT_STARTED",
+  "stop": true
+}

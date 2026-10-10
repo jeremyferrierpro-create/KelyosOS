@@ -1,0 +1,173 @@
+{
+  "foundation": "FOUNDATION-82",
+  "title": "Cognitive Plan Materialization & Execution Readiness Boundary",
+  "status": "COMPLETE",
+  "verdict": "A",
+  "mission": "Establish and prove the frontier between the FOUNDATION-81 AcceptedCognitivePlan and KelyOS's existing operational/executable model, WITHOUT creating any authorization and WITHOUT executing anything. Chain: F81 AcceptedCognitivePlan -> F82 materialization / execution-readiness -> inert ExecutionCandidate -> STOP.",
+  "doctrine": {
+    "inequalities": [
+      "ACCEPTED COGNITIVE PLAN != EXECUTION CANDIDATE",
+      "EXECUTION CANDIDATE != AUTHORIZED EXECUTION",
+      "AUTHORIZED EXECUTION != AGENT RUN",
+      "AGENT RUN != EXECUTION",
+      "LLM != AUTHORITY",
+      "ACCEPTANCE != AUTHORIZATION",
+      "MATERIALIZATION != AUTHORIZATION",
+      "READINESS != AUTHORIZATION"
+    ],
+    "materialization_is_not_authorization": true,
+    "readiness_is_not_authorization": true
+  },
+  "inspect_first": {
+    "f81_accepted_plan_type": "AcceptedCognitivePlan (packages/contracts/src/plan-acceptance.ts)",
+    "f81_integrity_authorities": ["computeAcceptedPlanHash", "deriveAcceptedPlanId"],
+    "execution_coupling_confirmed": [
+      "Plan/Goal/PlanStep are execution-coupled (PlanStep.dependsOn are execution deps; Goal.limits are OrchestrationLimits consumed by runOrchestration)",
+      "AgentRun is an authorized lifecycle (proposedPlan/governedPlan/executionProof/approvalId/verification)",
+      "AgentPlanStepTemplate is a profile template intent with no readiness/status",
+      "proposalToPlan converts authority into an executable Goal/Plan",
+      "runAgent is the single write entrypoint"
+    ],
+    "existing_capability_model": "CognitiveCapability (F56) {toolId, version, riskClass, capabilities[], deterministic, requiresApproval}",
+    "existing_risk_taxonomy": "AGENT_RISK_BANDS [L0..L4] + riskRank (F58)",
+    "no_existing_materialization_readiness_execution_candidate_type": true
+  },
+  "contract_decision": {
+    "new_contract_count": 1,
+    "new_contract": "ExecutionCandidate",
+    "justification": "No existing type represents an accepted->candidate materialization with per-step readiness without merging the accepted-cognitive representation into the executable/authorized model. Plan/Goal/PlanStep are executable; AgentRun is authorized; AgentPlanStepTemplate has no readiness; CognitiveCapability is a reference.",
+    "inert": true,
+    "non_executable": true,
+    "non_authorizing": true,
+    "tenant_bound": true,
+    "hashable_via_existing_authority_only": true,
+    "new_store": false,
+    "new_permission": false,
+    "new_authority": false,
+    "reused_authorities": [
+      "computeAcceptedPlanHash + deriveAcceptedPlanId (F81)",
+      "validatePlannerStep (F60)",
+      "validateCognitiveObjective + computeObjectiveHash (F74)",
+      "validateReasoningInput (F79)",
+      "AGENT_RISK_BANDS + riskRank (F58)",
+      "CognitiveCapability (F56)",
+      "hashContent (F18)"
+    ],
+    "reuses_existing_capability_model": true,
+    "reuses_existing_risk_taxonomy": true,
+    "new_hash_authority": false,
+    "new_risk_taxonomy": false,
+    "calls_proposal_to_plan": false,
+    "import_cycle": false
+  },
+  "artifacts": {
+    "contract": "packages/contracts/src/plan-materialization.ts",
+    "barrel_export": "packages/contracts/src/index.ts",
+    "compositor": "services/api/src/plan-materialization-boundary.ts",
+    "unit_test": "tests/unit/foundation-82-plan-materialization.test.mjs",
+    "integration_test": "tests/integration/foundation-82-plan-materialization.test.mjs",
+    "live_proof": "logs/p82_live_proof.txt",
+    "report": "docs/architecture/FOUNDATION-82-REPORT.md"
+  },
+  "execution_candidate_fields": ["candidateId", "version", "tenantId", "acceptedPlanId", "acceptedPlanHash", "proposalId", "proposalHash", "contextHash", "objectiveId", "objectiveHash", "reasoningInputId", "requestId", "objective", "steps", "readiness", "blockers", "representation", "candidateHash"],
+  "materialized_step_fields": ["stepId", "stepType", "requiredTool", "requiredCapabilities", "inputs", "dependencies", "dataRefs", "riskClass", "mutationPotential", "materializationStatus"],
+  "forbidden_fields_on_candidate": ["goalId", "limits", "authorization", "permission", "executionToken", "approval", "agentRunId", "scopeGrant", "grant"],
+  "representation_marker": "EXECUTION_CANDIDATE",
+  "step_materialization_statuses": ["READY", "UNKNOWN", "NOT_READY"],
+  "execution_readiness_values": ["READY", "PARTIAL", "NOT_READY"],
+  "mutation_potential_values": ["MUTATION_BEARING", "READ_ONLY", "UNKNOWN"],
+  "unknown_never_promoted": true,
+  "fail_closed_order": [
+    "TENANT_INVALID (authoritative runtime tenant required)",
+    "ACCEPTED_PLAN_ABSENT",
+    "NOT_AN_ACCEPTED_PLAN (representation must be ACCEPTED_PLAN; proposal != accepted plan)",
+    "ACCEPTED_PLAN_HASH_MISMATCH (recompute with F81 authority)",
+    "ACCEPTED_PLAN_ID_MISMATCH (recompute with F81 authority)",
+    "PLAN_TENANT_MISMATCH",
+    "EMPTY_PLAN",
+    "STEP_MALFORMED (F60 validatePlannerStep)",
+    "OBJECTIVE_BINDING_MISMATCH (F74 validate + computeObjectiveHash)",
+    "CONTEXT_HASH_MISMATCH (F79 validateReasoningInput)",
+    "REQUEST_ID_MISMATCH"
+  ],
+  "readiness_rules": {
+    "no_reference_for_tool": "NOT_READY + blocker STEP_CAPABILITY_UNAVAILABLE",
+    "unresolved_dependency": "NOT_READY + blocker STEP_DEPENDENCY_UNRESOLVED",
+    "unresolvable_risk_or_empty_capabilities": "UNKNOWN + blocker STEP_CAPABILITY_UNKNOWN (never promoted to permission)",
+    "known_risk_and_nonempty_capabilities": "READY",
+    "requires_approval": "mutationPotential=MUTATION_BEARING + informational blocker MUTATION_AUTHORIZATION_REQUIRED (never granted)",
+    "aggregate": "anyNotReady=>NOT_READY; else anyUnknown=>PARTIAL; else READY"
+  },
+  "tests": {
+    "unit": { "file": "tests/unit/foundation-82-plan-materialization.test.mjs", "tests": 15, "pass": 15, "fail": 0, "skipped": 0, "cases": "A-O" },
+    "integration": { "file": "tests/integration/foundation-82-plan-materialization.test.mjs", "tests": 9, "pass": 9, "fail": 0, "skipped": 0, "real_ollama": true, "chain": "F77(real)->F76->F74->F78->F79->F80->F81->F82" }
+  },
+  "live_proof": {
+    "model": "qwen3:1.7b",
+    "backendReachable": true,
+    "modelAvailable": true,
+    "chain_status": "MATERIALIZED_CANDIDATE",
+    "f77_status": "PROPOSED",
+    "f80_status": "LLM_PROPOSAL_ACCEPTED",
+    "f80_ok": true,
+    "f81_ok": true,
+    "f82_ok": true,
+    "f82_representation": "EXECUTION_CANDIDATE",
+    "f82_readiness": "READY",
+    "f82_bound_acceptedPlanId": true,
+    "f82_bound_contextHash": true,
+    "f82_hash_recompute_stable": true,
+    "f82_id_recompute_stable": true,
+    "f82_no_agentRun": true,
+    "f82_no_goalId_limits": true,
+    "planner_calls_delta": 1,
+    "f82_llm_calls_delta": 0,
+    "distinguish_llm_live_from_f82_structural": true
+  },
+  "proof_matrix": {
+    "CONTRACT-PROVEN": "PROVEN",
+    "RUNTIME-PROVEN": "PROVEN",
+    "INTEGRATION-PROVEN": "PROVEN",
+    "DURABILITY-PROVEN": "PROVEN (deterministic reconstruction, no store)",
+    "EXECUTION-PROVEN": "NOT IN SCOPE / NOT PROVEN"
+  },
+  "regression": {
+    "tsc_build_exit": 0,
+    "architecture_guards": { "total": 43, "pass": 43, "fail": 0, "added_guard": "14aq", "weakened_guards": 0 },
+    "full_unit": { "tests": 1410, "pass": 1407, "fail": 0, "skipped": 3, "skips_are_environmental_postgres_f30_f31": true, "f82_introduced_skips": 0 },
+    "chain_integration": { "files": "F74..F82", "tests": 102, "pass": 102, "fail": 0, "skipped": 0, "real_ollama": true },
+    "secret_scan_hits": 0,
+    "raw_hash_hits": 0,
+    "code_level_execution_door_hits": 0
+  },
+  "invariants": {
+    "AGENT_RUNS": 0,
+    "EXECUTIONS": 0,
+    "TOOL_INVOCATIONS": 0,
+    "BUSINESS_MUTATIONS": 0,
+    "AUTHORIZATIONS_GRANTED": 0,
+    "APPROVALS": 0,
+    "NEW_LLM_CALLS_BY_F82": 0,
+    "NEW_STORES": 0,
+    "NEW_TABLES": 0,
+    "NEW_MIGRATIONS": 0,
+    "NEW_HASH_AUTHORITIES": 0,
+    "NEW_RISK_TAXONOMIES": 0,
+    "WEAKENED_GUARDS": 0
+  },
+  "durability": {
+    "model": "deterministic reconstruction",
+    "store_added": false,
+    "byte_identical_on_repeat": true
+  },
+  "limitations": [
+    "Readiness is assessed only against caller-supplied capability references; no LLM resolution of missing information, no dynamic discovery-to-execute.",
+    "READY reflects structural materializability, not runtime feasibility.",
+    "Objective/reasoning binding enforced only when the caller supplies objective/reasoningInput.",
+    "Live proof depends on a reachable governed Ollama model; when unreachable the live suite skips cleanly (never faked as PASS)."
+  ],
+  "not_in_scope": ["execution", "runAgent", "AgentRun", "ToolPlane/ToolExecutor invocation", "Governor admission", "approval", "autonomy", "business mutation", "new HTTP surface", "FOUNDATION-83"],
+  "next_foundation": "FOUNDATION-83",
+  "next_foundation_started": false,
+  "stop": true
+}

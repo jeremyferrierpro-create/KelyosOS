@@ -1,0 +1,135 @@
+{
+  "foundation": "FOUNDATION-79",
+  "title": "COGNITIVE REASONING INPUT ASSEMBLY & READINESS GATE",
+  "workspace": "C:\\Users\\jerem\\Desktop\\OS2",
+  "verdict": "A",
+  "verdict_label": "RUNTIME + DURABILITY PROVEN",
+  "complete": true,
+  "extends": ["F56", "F69", "F70", "F71", "F72", "F73", "F74", "F75", "F76", "F77", "F78"],
+  "mission": "Establish the deterministic, non-authoritative boundary between an accepted F78 ReasoningRequest and the complete, validated, readiness-safe input the EXISTING cognitive planner (F60/F61) consumes.",
+  "doctrine": {
+    "inequality": "CognitiveObjective != ReasoningRequest != ReasoningInput != PlanProposal != Plan != AgentRun != Authorization != Execution",
+    "readiness_gate": {
+      "READY": "ADMITTED",
+      "BLOCKED_CONFLICT": "REJECTED/BLOCKED (never admitted, never upgraded)",
+      "INSUFFICIENT_EVIDENCE": "REJECTED/BLOCKED (never admitted, never upgraded)"
+    }
+  },
+  "pipeline": "F74 accepted objective -> F78 reasoning request + F56 context (memory/knowledge/graph/resolution/conflicts + contextHash) + F73 readiness + evidence -> F79 ReasoningInput (READY-gated) -> existing planner boundary",
+  "decision": {
+    "classification": "NEW CONTRACT JUSTIFIED",
+    "contract": "ReasoningInput",
+    "version": "f79.1",
+    "proof": [
+      "CognitiveContext (F56) bundles context+evidence+contextHash but references no ReasoningRequest and applies no READY gate",
+      "ReasoningRequest (F78) is the WHAT-to-solve projection only; it carries no context/evidence/readiness",
+      "PlanProposal (F60) is the LLM output; fusing ReasoningInput into it violates doctrine",
+      "Goal/Plan (F10) are execution-coupled (forbidden)"
+    ],
+    "authorities_reused": ["F18 hashContent", "F74 validateCognitiveObjective", "F74 computeObjectiveHash", "F78 computeReasoningRequestHash", "F78 deriveReasoningRequestId", "F56 validateCognitiveContext", "F73 validateCognitiveContextReadiness", "F73 evaluateCognitiveContextReadiness", "CONTEXT_READINESS_STATES", "F75 CognitiveObjectiveProvenance"]
+  },
+  "contract_surface": {
+    "file": "packages/contracts/src/cognitive.ts",
+    "added_lines": 249,
+    "exports": ["REASONING_INPUT_VERSION", "ReasoningInput", "computeReasoningInputHash", "deriveReasoningInputId", "ReasoningInputStatus", "ReasoningInputResult", "buildReasoningInput"],
+    "fields": ["inputId", "tenantId", "reasoningRequest", "cognitiveContext", "readiness", "reasoningInputHash"],
+    "banned_fields_present": false,
+    "hash_composition": "hashContent({version, tenantId, requestHash, contextHash, readinessHash, readinessState}) — composed of EXISTING sub-hashes only"
+  },
+  "runtime_surface": {
+    "file": "services/api/src/reasoning-input.ts",
+    "added_lines": 80,
+    "exports": ["assembleReasoningInput", "plannerInputFromReasoningInput"],
+    "http_route_added": false,
+    "planner_modified": false,
+    "gateway_imported": false,
+    "agent_runtime_imported": false
+  },
+  "invariants": {
+    "NEW_TABLES": 0,
+    "NEW_STORES": 0,
+    "NEW_MIGRATIONS": 0,
+    "NEW_AUTHORITIES": 0,
+    "NEW_EXECUTION_DOORS": 0,
+    "NEW_HASH_AUTHORITIES": 0,
+    "NEW_LLM_CALLS": 0,
+    "NEW_MEMORY_TYPES": 0,
+    "NEW_GRAPH_TYPES": 0,
+    "NEW_PERMISSION_TYPES": 0
+  },
+  "test_results": {
+    "tsc_b": "exit 0",
+    "architecture_guards": "40/40 (14an added, none weakened)",
+    "f79_unit": "17/17 (0 skipped)",
+    "f79_integration": "4/4 (0 skipped)",
+    "f79_durable_neon": "5/5 (0 skipped)",
+    "f73_f79_unit_and_guards": "173/173 (0 fail, 0 skipped)",
+    "full_unit": "1361 tests, 1358 pass, 0 fail, 3 pre-existing skips",
+    "f68_to_f79_integration_chain": "93/93 (0 skipped, real Ollama live)",
+    "durable_f70_to_f79_chain": "50/50 (0 skipped, live Neon)",
+    "full_integration_memory_runtime": "540 tests, 513 pass, 0 fail, 27 pre-existing skips (concurrency 1, no env-file)",
+    "foundation_60_planner_note": "pre-existing real-Ollama timing sensitivity unrelated to F79; passed this run; guard 14an proves F79 touches neither planner nor gateway"
+  },
+  "live_proofs": {
+    "ollama": { "backendReachable": true, "modelAvailable": true, "f79_llm_calls": 0 },
+    "neon": { "cold_connect": true, "physical_shutdown_reopen": true, "identical_objectiveId": true, "identical_contextHash": true, "identical_reasoningInputHash": true, "identical_inputId": true, "new_store_created": false }
+  },
+  "classification": {
+    "boundary": "RUNTIME-PROVEN + DURABLE-PROVEN",
+    "planner_consumption": "CONTRACT-PROVEN + RUNTIME-PROVEN",
+    "autonomy": "NOT IN SCOPE",
+    "reasoning_quality": "NOT PROVEN",
+    "planning_correctness": "NOT PROVEN"
+  },
+  "success_criteria": {
+    "1_distinct_responsibility": true,
+    "2_does_not_merge_objective_and_task": true,
+    "3_does_not_merge_reasoning_input_and_plan_proposal": true,
+    "4_reuses_reasoning_request_f78": true,
+    "5_reuses_cognitive_context_f56": true,
+    "6_reuses_readiness_f73": true,
+    "7_ready_only_admissible": true,
+    "8_blocked_conflict_stays_blocked": true,
+    "9_insufficient_evidence_stays_blocked": true,
+    "10_tenant_isolation_proven": true,
+    "11_objective_integrity_proven": true,
+    "12_context_integrity_proven": true,
+    "13_evidence_integrity_proven": true,
+    "14_deterministic_hash_proven": true,
+    "15_restart_reconstruction_proven": true,
+    "16_no_new_llm_call": true,
+    "17_no_new_execution_door": true,
+    "18_no_f76_bypass": true,
+    "19_no_f73_bypass": true,
+    "20_planner_remains_llm_boundary": true,
+    "21_architecture_guards_green": true,
+    "22_regression_green_except_documented_pre_existing": true
+  },
+  "files_touched": [
+    "packages/contracts/src/cognitive.ts",
+    "services/api/src/reasoning-input.ts",
+    "tests/unit/architecture.test.mjs",
+    "tests/unit/foundation-79-reasoning-input.test.mjs",
+    "tests/integration/foundation-79-reasoning-input.test.mjs",
+    "tests/database/foundation-79-durable-reasoning-input.test.mjs"
+  ],
+  "secret_scan": {
+    "files_scanned": 6,
+    "credential_shaped_hits": 0,
+    "note": "only matches are the pre-existing SECRET_MARKERS redaction denylist literals in cognitive.ts (not secrets)",
+    "database_url_inline": false
+  },
+  "not_in_scope": [
+    "autonomous reasoning engine or loop",
+    "execution or tool use",
+    "new memory system / RAG engine / graph / planner / authority",
+    "deciding on behalf of the Governor",
+    "turning an LLM conclusion into truth",
+    "complete semantic verification of reasoning",
+    "the actual planner LLM invocation (F60/F61)",
+    "FOUNDATION-80"
+  ],
+  "next_foundation": "FOUNDATION-80",
+  "next_started": false,
+  "stop": true
+}

@@ -1,0 +1,171 @@
+{
+  "foundation": "FOUNDATION-98",
+  "title": "F86 Execution Outcome Projection -> F87 Continuation Proposal Boundary (F87 EXISTING, unique, explicit-intent-gated, proposal-only, non-persisted, proven, guarded)",
+  "date": "2026-10-09",
+  "workspace": "C:\\Users\\jerem\\Desktop\\OS2",
+  "status": "COMPLETE",
+  "verdict": "A",
+  "frontier_context": {
+    "question": "F97 stopped at the F86 projection and reported F87 as the existing downstream proposal authority. Is the F86 -> F87 frontier absent, mismatched, duplicated, or already present and conforming?",
+    "resolution_case": 1,
+    "resolution": "F87 EXISTS (services/api/src/continuation-proposal.ts), is fully implemented, and is EXACTLY the FOUNDATION-98 target authority. It COMPOSES the F86 consumer (consumeVerifiedExecutionOutcome) as its sole admission gate and applies a pure deterministic proposal policy. F97's 'F87 not started' was an audit-scope STOP at the projection, NOT an absence of F87.",
+    "evidence": [
+      "services/api/src/continuation-proposal.ts (287 lines): proposeContinuationFromOutcome, 12-step fail-closed, imports consumeVerifiedExecutionOutcome",
+      "ContinuationProposal is a services-local derived, NON-persisted object (not a domain contract, not hashed) marked notASourceOfTruth/notAccepted/notExecutable/notAuthorizing",
+      "tests/{unit,integration,database}/foundation-87-continuation-proposal.* + foundation-88-continuation-acceptance.* exist and pass",
+      "architecture guards 14av (F87 internals) + 14aw (F88 acceptance) already cover the internal surface",
+      "exactly ONE proposeContinuationFromOutcome export across services/api/src; the ONLY importer of the proposal is F88 (continuation-acceptance imports the proposal TYPE -> downstream direction, never F87->F88)"
+    ]
+  },
+  "target_chain": "F82 -> F83 -> F84 -> F85 ExecutionOutcome -> F86 consumption/projection -> F87 ContinuationProposal -> STOP (F88/F89/execution NOT started)",
+  "architectural_decision": "REUSE. The frontier already exists as the F87 proposal authority composing the F86 seam; production code is unchanged. F98 is a conformity proof reinforced by tests, a guard and a live proof, not a new implementation.",
+  "existing_determinations": {
+    "EXISTING_OUTCOME_AUTHORITY": "YES - F85 ExecutionOutcome contract + closeVerifiedExecutionOutcome + validateExecutionOutcome (upstream source of truth, reused unchanged)",
+    "EXISTING_PROJECTION_AUTHORITY": "YES - F86 consumeVerifiedExecutionOutcome / ExecutionOutcomeProjection (services/api/src/outcome-consumption.ts); F87 reuses it verbatim, no re-projection",
+    "EXISTING_CONTINUATION_PROPOSAL_AUTHORITY": "YES - proposeContinuationFromOutcome (services/api/src/continuation-proposal.ts), single export; proven by guard 14av + 14bg + live proof",
+    "EXISTING_PROJECTION_TO_PROPOSAL_PATH": "YES - F87 admits its source ONLY through consumeVerifiedExecutionOutcome (imported from ./outcome-consumption.js); the proposal's integrity.sourceOutcomeHash / sourceOutcomeId / sourceAgentRunId / sourceState are carried FORWARD from the consumed projection VERBATIM (unit A, integration 1, guard 14bg, live proof)",
+    "EXISTING_VERIFIED_OUTCOME_REQUIREMENT": "YES - a proposal is emitted ONLY from a VERIFIED_SUCCESS + verified===true projection (SOURCE_NOT_VERIFIED_SUCCESS otherwise); NOT_VERIFIED / PROOF_MISSING / VERIFICATION_MISSING never yield a proposal (unit C/D/E/F, guard 14av/14bg)",
+    "EXISTING_EXPLICIT_INTENT_GATE": "YES - F87 never fabricates intent; absent / empty / whitespace / malformed subject => NO_CONTINUATION (NO_CONTINUATION_INTENT); the subject is read ONLY from the caller-supplied intent (unit C/H, integration 3, guard 14bg, live proof)",
+    "EXISTING_NO_CONTINUATION_BEHAVIOR": "YES - NO_CONTINUATION is the contract's real absence representation (proposalState='NO_CONTINUATION', proposal=null, ok=true admitted=true); it is genuinely exercised (unit C/D/H, integration 3, live proof)",
+    "EXISTING_PROVENANCE_AND_TENANT_VALIDATION": "YES - provenance/tenant/integrity are validated ONLY through the reused F86 seam (validateExecutionOutcome + tenant-scoped findRun); no second validator/hash/tenant mechanism; foreign tenant fail-closed OUTCOME_NOT_FOUND (unit I/J, integration 4, guard 14av/14bg)",
+    "EXISTING_NO_IMPLICIT_ACCEPTANCE": "YES - the proposal is always PROPOSED (accepted/executable/authorizing=false); F87 imports/invokes neither the F88 acceptance boundary (continuation-acceptance / acceptContinuationProposal) nor F76 accept*; F88 is a distinct authority requiring an explicit decision==='ACCEPT' + a structured objective draft (unit K/O/P, integration 2, guard 14av/14aw/14bg)",
+    "EXISTING_NO_IMPLICIT_EXECUTION": "YES - F87 opens no execution door / planner / LLM / agent-run / tool; DTO hard-zeros executionCalls/plannerCalls/llmCalls/agentRuns/toolExecutions/outcomeDelta; all store counters flat across the proposal; no autonomous loop; no HTTP route reaches F87 (unit N/O, integration 1/2, guard 14av/14bg, live proof deltas 0)",
+    "EXISTING_LIVE_PROOF": "YES - logs/p98_live_proof.json (25/25 assertions, verdict A, all proposal deltas 0, frontier-link passthrough verified, no-F88/no-execution structural proof); plus inherited F86/F87 live proofs"
+  },
+  "reuse_targets_all_zero": {
+    "NEW_CONTRACT": 0,
+    "NEW_AUTHORITY": 0,
+    "NEW_PROJECTION_ENGINE": 0,
+    "NEW_CONTINUATION_ENGINE": 0,
+    "NEW_ACCEPTANCE_ENGINE": 0,
+    "NEW_EXECUTION_DOOR": 0,
+    "NEW_PARALLEL_CONTINUATION_PATH": 0,
+    "NEW_IMPLICIT_CONTINUATION": 0,
+    "NEW_IMPLICIT_ACCEPTANCE": 0,
+    "NEW_LLM_DEPENDENCY": 0,
+    "NEW_PRODUCTION_FILES": 0
+  },
+  "production_code_changed": {
+    "created": 0,
+    "modified": 0,
+    "frontier_files_unchanged_mtime": {
+      "services/api/src/continuation-proposal.ts": "2026-10-08T18:57",
+      "services/api/src/continuation-acceptance.ts": "2026-10-08T19:39",
+      "services/api/src/outcome-consumption.ts": "2026-10-08T18:32",
+      "services/api/src/execution-outcome-boundary.ts": "2026-10-08T16:29",
+      "services/api/src/authorized-execution-boundary.ts": "2026-10-08T15:17",
+      "services/api/src/server.ts": "2026-10-08T15:17",
+      "packages/contracts/src/execution-outcome.ts": "2026-10-08T16:29"
+    }
+  },
+  "invariants": {
+    "7.1_authoritative_input": "The proposal rests on a REAL F85 outcome consumed through the EXISTING F86 seam (materializeExecutionCandidate -> authorizeExecutionCandidate GATE -> executeAuthorizedExecution -> closeVerifiedExecutionOutcome -> consumeVerifiedExecutionOutcome -> proposeContinuationFromOutcome). Integration and live proof use the real chain; an ExecutionOutcomeProjection is never fabricated from arbitrary data for the primary proof. Isolated unit halt fixtures are used only to prove the fail-closed refusals (PROOF_MISSING / VERIFICATION_MISSING emit NO outcome so F87 can only REFUSE).",
+    "7.2_explicit_intent": "The intent is caller-supplied ONLY. Absent, empty (''), whitespace ('   '), non-string (123), null, and {} are all treated as NO intent => NO_CONTINUATION (NO_CONTINUATION_INTENT). F87 never infers intent from result text, model assumption, or global state; it respects the exact ContinuationIntent shape (subject + optional reason) defined by the real contract; it does NOT build a full objective from proposedSubject alone.",
+    "7.3_provenance_and_identity": "The proposal carries the consumed projection references FORWARD VERBATIM (sourceOutcomeId, sourceAgentRunId, sourceState, integrity.sourceOutcomeHash, integrity.objectiveHash) and fabricates NO new execution/proposal identity: proposalId is a deterministic prefix (continuation_<outcomeId-tail>) of the already content-addressed outcomeId; the outcome hash is REFERENCED not recomputed and still reconstructs via the single existing computeExecutionOutcomeHash. No second hash/identity authority is introduced. The proposal stays coherent with its durable source (F88 re-verifies this at acceptance via the same seam).",
+    "7.4_tenant_isolation": "The authoritative tenant comes only from the authenticated principal; the source is loaded through the F86 tenant-scoped findRun; a foreign tenant cannot propose from another tenant's outcome (fail-closed OUTCOME_NOT_FOUND / TENANT_MISMATCH). No new authentication/tenant mechanism is invented.",
+    "7.5_read_only_and_effects": "Purity is DEMONSTRATED, not assumed: before/after store.counts() {tenants, runs, events, approvals, executions} and gateway LLM calls are all FLAT across a genuine proposal; the source outcome is byte-identical. F87 persists NOTHING (the proposal is reconstructible from the durable outcome); there is NO contractually-anticipated persistence at this frontier and none occurs.",
+    "7.6_no_auto_continuation_or_acceptance": "F87 STOPS at the proposal: it invokes neither the F88 acceptance boundary, nor F76 accept*/propose*, nor F89 reasoning re-entry, nor a planner, nor an LLM, nor F82/F83/F84/F85, nor an agent/tool, nor an autonomous loop. A proposal is always PROPOSED (accepted/executable/authorizing=false), never an accepted objective. The result DTO hard-zeroes executionCalls/plannerCalls/llmCalls/agentRuns/toolExecutions/outcomeDelta."
+  },
+  "unit_tests": {
+    "file": "tests/unit/foundation-98-projection-to-proposal-boundary.test.mjs",
+    "matrix": "A-P (15 tests)",
+    "result": "15 pass / 0 fail / 0 skip",
+    "coverage_map": {
+      "A_valid_projection_transmitted_to_F87": "A/B (real chain -> consume -> propose; integrity refs carried from the projection)",
+      "B_explicit_valid_intent_proposes": "A/B",
+      "C_absent_intent_NO_CONTINUATION": "C (NO_CONTINUATION_INTENT)",
+      "D_non_verified_never_false_success": "D (NOT_VERIFIED -> SOURCE_NOT_VERIFIED_SUCCESS)",
+      "E_PROOF_MISSING_halt_preserved": "E (F85 halt emits no outcome -> F87 CONSUMPTION_REFUSED, distinct reason)",
+      "F_VERIFICATION_MISSING_distinct": "F (halt distinct from PROOF_MISSING -> refused)",
+      "G_absent_or_malformed_projection_no_bypass": "G (non-outcome run id -> NOT_AN_OUTCOME refusal) + E/F empty-id refusal",
+      "H_empty_or_invalid_intent_per_contract": "H (empty/whitespace/non-string/null/{} all NO_CONTINUATION)",
+      "I_provenance_incoherence_refused": "I (tampered stale hash -> OUTCOME_INTEGRITY_FAILED via F86)",
+      "J_tenant_incoherence_no_bypass": "J (foreign principal -> OUTCOME_NOT_FOUND)",
+      "K_proposal_distinct_from_accepted": "K (accepted/executable/authorizing=false, no objective/authorization identity)",
+      "L_no_second_hash_or_identity": "L (sourceOutcomeHash reused, proposalId derived, no createHash in dist)",
+      "M_deterministic": "M (identical proposal, zero writes)",
+      "N_no_extra_planner_or_llm": "N (DTO zero + no ollama/planner/gateway tokens in dist)",
+      "O_no_acceptance_reentry_execution": "O (dist imports no continuation-acceptance / acceptContinuationProposal / F76; counters flat) + P",
+      "P_no_second_engine_or_auto_accept": "P (single canonical F87 entry; proposal not auto-accepted; counters flat)"
+    },
+    "increments_over_f87_unit": "(i) explicit FRONTIER-LINK proof that the proposal rests on the SAME consumed F86 projection (sourceOutcomeId/sourceAgentRunId/integrity.sourceOutcomeHash carried forward, A); (ii) DISTINCT PROOF_MISSING vs VERIFICATION_MISSING halt refusals (E/F); (iii) broadened malformed-intent matrix (H); (iv) explicit no-F88-auto-call + no-second-hash dist analysis (L/N/O/P); (v) flat-counter termination including tenants. The pre-existing F87 unit suite remains the reused policy baseline."
+  },
+  "integration_tests": {
+    "file": "tests/integration/foundation-98-projection-to-proposal-boundary.test.mjs",
+    "chain": "F82 materialize -> F83 authorize (real gate) -> F84 executeAuthorizedExecution -> F85 closeVerifiedExecutionOutcome -> F86 consumeVerifiedExecutionOutcome -> F87 proposeContinuationFromOutcome -> STOP",
+    "result": "5 tests: 4 pass / 0 fail / 1 skip (real-Ollama Suite 2, modelAvailable=false, never faked as PASS)",
+    "increments": "(1) full real chain to an F87 proposal with the frontier-link integrity passthrough asserted against the consumed F86 projection (7.3); (2) NO-F88/NO-EXECUTION termination: static import analysis of the F87 module (no continuation-acceptance / F76 / execution / LLM) + proposal.accepted=false + no objective field + all counters flat (7.6); (3) explicit-intent requirement proven on the real chain (no-intent => NO_CONTINUATION) (7.2); (4) foreign/missing refused + source immutability reused (7.4/7.5).",
+    "multi_status_note": "The live chain deterministically yields VERIFIED_SUCCESS (read-only L0 tools). An established-failure / halt outcome cannot be produced through a genuine execution without fabricating the run, so those refusals are exercised in isolated unit tests (as §9 permits) rather than manufactured as a live positive."
+  },
+  "architecture_guard": {
+    "registry_inspected": "REAL registry inspected: F97's 14bf was the last label before F98; 58 total guards; next available id = 14bg (confirmed by reading the last it() labels ...14bd/14be/14bf).",
+    "reused_guards": "14au (F86 internal purity, from F86/F97), 14av (F87 INTERNAL purity: F86-seam reuse, no execution/LLM/planner, semantic floor, PROPOSED!=ACCEPTED, no loop, no persistence, narrow deps, hard-zero DTO, NEW_CONTRACT=0), 14aw (F88 acceptance authority + no auto-acceptance + F76 reuse), 14bf (F85->F86 frontier link).",
+    "new_guard": "14bg",
+    "increment_covered": "The F86->F87 frontier LINK integrity-passthrough (proposal references the consumed projection hash/state/outcomeId, no re-derivation), the NO-F87->F88-AUTO-CALL property (continuation-proposal.ts imports neither continuation-acceptance nor acceptContinuationProposal nor F76 accept*), single-canonical-F87-entry uniqueness, the LINK-DIRECTION (the only importer of the proposal is F88 downstream), NO-F87-HTTP-ROUTE (no implicit chain), and NEW_*=0 — properties NOT asserted by 14av/14aw.",
+    "coverage_vs_increment": "14av/14aw cover the F87/F88 internal surfaces; 14bg documents that coverage and adds ONLY the frontier link + no-auto-F88 + direction/uniqueness increments.",
+    "loaded_and_executed": "yes (node --test --test-name-pattern=14(av|aw|bf|bg) architecture.test.mjs -> 4/4 pass; full unit suite includes it, 0 fail)",
+    "result": "all 59 architecture guards pass"
+  },
+  "regression": {
+    "tsc_build": "exit 0",
+    "unit_full": "1653 tests / 1650 pass / 0 fail / 3 skipped (base F97 1637 -> +16: 15 F98 unit + 1 guard 14bg)",
+    "integration_full": "657 tests / 596 pass / 5 fail / 56 skipped (base F97 652 -> +5: 4 F98 int pass + 1 skip)",
+    "band_f85_to_f98_unit": "55 tests / 55 pass / 0 fail (F95+F96+F97+F98 frontier unit)",
+    "band_f85_to_f98_integration": "80 tests / 66 pass / 0 fail / 14 skipped (F85..F98 real-LLM suites)",
+    "band_f87_to_f98_baseline_unit": "21 tests / 21 pass / 0 fail (F87+F88 unit, pre and post unchanged)",
+    "band_f87_to_f98_baseline_integration": "12 tests / 10 pass / 0 fail / 2 skipped (F87+F88 integration real-LLM skips)",
+    "inherited_integration_failures": {
+      "count": 5,
+      "identical_to_baseline": true,
+      "files": ["tests/integration/boot.test.mjs:15 (ECONNREFUSED :11434)", "tests/integration/foundation-45-ai.test.mjs:66/100/122/136 (OLLAMA_UNAVAILABLE / AI_UNAVAILABLE)"],
+      "note": "Environment-blocked (no reachable Ollama model on :11434). Confirmed pre-existing against the F97 baseline; NOT caused by F98; reported without concealment."
+    },
+    "database_tests": "NOT REQUIRED at this frontier (§11.8): F87 persists nothing (a proposal is derived/non-persisted), so no durable write is expected. The inherited foundation-87/88 durable suites prove reconstructibility and honestly skip under DATABASE_NOT_CONFIGURED.",
+    "live_proof": "logs/p98_live_proof.json 25/25 assertions, verdict A, deltas runs/executions/events/approvals/tenants/llm_calls all 0, frontier-link passthrough verified (sourceOutcomeId/agentRunId/outcomeHash/state), no-intent NO_CONTINUATION, foreign tenant refused, source immutable, no-F88/no-execution structural proof."
+  },
+  "counters": {
+    "proposal_deltas": { "agent_runs": 0, "tool_executions": 0, "events": 0, "approvals": 0, "tenants": 0, "llm_calls": 0 },
+    "dto_hard_zeroes": { "executionCalls": 0, "plannerCalls": 0, "llmCalls": 0, "agentRuns": 0, "toolExecutions": 0, "outcomeDelta": 0 },
+    "unavailable_instruments": {
+      "planner_calls": "NOT INSTRUMENTED - no dedicated runtime planner counter at this frontier; proven structurally (F87 dist references no planner symbol) + behaviourally (DTO plannerCalls hard-zero, all counters flat)",
+      "f88_calls": "NOT INSTRUMENTED - no runtime counter of F88 invocations; proven structurally (F87 imports neither continuation-acceptance nor acceptContinuationProposal nor F76 accept*) + behaviourally (proposal.accepted=false, no objective field, all counters flat)",
+      "execution_calls": "OBSERVABLE proxy - store.counts().executions stays flat (0 delta) across the F87 boundary; F87 dist opens no execution door"
+    },
+    "refusal_matrix": { "no_principal": "AUTH_REQUIRED (via F86)", "empty_outcome_id": "OUTCOME_ID_MISSING -> CONSUMPTION_REFUSED", "missing_outcome": "OUTCOME_NOT_FOUND -> CONSUMPTION_REFUSED_OUTCOME_NOT_FOUND", "wrong_representation": "NOT_AN_OUTCOME -> CONSUMPTION_REFUSED", "cross_tenant": "OUTCOME_NOT_FOUND / TENANT_MISMATCH", "tampered_or_forged": "OUTCOME_INTEGRITY_FAILED:<reason>", "no_verified_success_source": "NO_CONTINUATION (SOURCE_NOT_VERIFIED_SUCCESS)", "no_explicit_intent": "NO_CONTINUATION (NO_CONTINUATION_INTENT)" }
+  },
+  "git_audit": {
+    "workspace_is_git_repo": true,
+    "has_committed_baseline": false,
+    "status": "BLOCKED",
+    "note": "CORRECTION vs inherited assumption: a .git repo EXISTS at C:/Users/jerem/Desktop/OS2 (branch master), but it has 0 commits and 0 tracked files (git ls-files empty). There is therefore NO committed baseline to diff against, so a git diff-based change audit is unavailable and is honestly marked BLOCKED (not transformed into PASS). mtime inventory is used as a limited complement: all frontier production files retain 2026-10-08 mtimes; F98 test/guard/proof files are 2026-10-09."
+  },
+  "out_of_scope": [
+    "F88 continuation acceptance / F89 reasoning re-entry / F90+ (NOT engaged - the chain STOPS at the F87 proposal)",
+    "separate corrections to F82/F83/F84/F85/F86 (none needed; none made)",
+    "the five inherited environment-blocked integration failures (documented, not fixed here)"
+  ],
+  "files": {
+    "created": [
+      "tests/unit/foundation-98-projection-to-proposal-boundary.test.mjs",
+      "tests/integration/foundation-98-projection-to-proposal-boundary.test.mjs",
+      "_scratch_f98_probe.mjs",
+      "logs/p98_live_proof.json",
+      "docs/architecture/FOUNDATION-98-REPORT.md",
+      "docs/architecture/kelyos_vnext_foundation_98.json"
+    ],
+    "modified": [
+      "tests/unit/architecture.test.mjs (added guard 14bg)"
+    ],
+    "unchanged_production": [
+      "services/api/src/continuation-proposal.ts",
+      "services/api/src/continuation-acceptance.ts",
+      "services/api/src/outcome-consumption.ts",
+      "services/api/src/execution-outcome-boundary.ts",
+      "services/api/src/authorized-execution-boundary.ts",
+      "services/api/src/server.ts",
+      "packages/contracts/src/execution-outcome.ts"
+    ]
+  },
+  "verdict_rationale": "VERDICT=A: F87 is identified as the single existing continuation-proposal authority composing the F86 seam; the integration and live proofs build a proposal from a result genuinely produced by F85 through F82->F83->F84->F85->F86; the frontier link carries the projection references verbatim (no second hash/identity); the explicit-intent gate and the VERIFIED_SUCCESS semantic floor are enforced (NOT_VERIFIED / halts never propose); a proposal stays distinct from an accepted objective and F87 never auto-invokes F88 or crosses F76; provenance/tenant are controlled via the reused authorities; effects are measured and conform (all proposal counters flat, source immutable, nothing persisted); no execution/planner/LLM/acceptance starts; the phase tests (15 unit + 4 int pass + 1 honest skip), guard 14bg and all 59 guards pass; global failures and environment limits (Ollama down, git 0 commits) are reported without concealment.",
+  "next_foundation": "FOUNDATION-99 (NON ENGAGEE)"
+}

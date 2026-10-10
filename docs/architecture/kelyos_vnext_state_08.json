@@ -1,0 +1,196 @@
+{
+  "phase": "STATE-08",
+  "title": "First Product Surface / Agency Cockpit",
+  "role": "Lead Product Architect + Full-Stack Engineer (minimal vanilla frontend) + Verification Engineer",
+  "status": "COMPLETE",
+  "statusNote": "The already-proven CRM (STATE-07) / PROJECT (F41) / DOCUMENT (F50) capabilities are turned into ONE operator-usable vanilla cockpit wired to the REAL backend, with real env-driven edge authentication and an honest system-status projection. No new business capability, no new authority.",
+  "verdict": "A",
+  "verdictRationale": "STATUS=COMPLETE with NONZERO product change: PRODUCT_SURFACE delivered, DEMONSTRATION=PASS (real HTTP 15/15 + browser 3/3), TESTS=26 new all pass, REGRESSION=NONE (0 fail), AUTHORITIES/CONTRACTS/EVENT_TYPES/GUARDS_ADDED=0, PostgreSQL honestly ENVIRONMENT-BLOCKED (out of the critical path).",
+  "notAnotherAudit": {
+    "wasAnotherZeroCodeAudit": false,
+    "evidence": "4 new vanilla static files + server.ts auth/HUD/allowlist wiring + 3 test files (26 tests) + a real HTTP demonstration script; the cockpit drives the existing governed routes end-to-end."
+  },
+  "authentication": {
+    "approach": "Env-driven real login, backend-only",
+    "wiring": "services/api/src/server.ts isMain entrypoint imports hashCredential from ./identity.js and calls buildBootAuthFromEnv(process.env); when KELYOS_AUTH_SECRET is set, KELYOS_AUTH_USERS (JSON array of {tenantId, actorId, password, scopes[]}) is parsed into AuthUser[] with passwordHash=hashCredential(password) and startService boots with { auth: { secret, users } }.",
+    "failClosed": "Secret set but users absent/empty/malformed -> throw -> {ok:false,error:'AUTH_MISCONFIGURED'} -> process.exitCode=1. Never boots an auth server with an inline default secret or zero principals. No secret when the secret is unset: boot is byte-for-byte the prior auth-off behavior.",
+    "hardcodedSecretsOrUsers": false,
+    "frontendFakeLogin": false,
+    "docGuardBypass": false,
+    "sessionTokenStorage": "module memory only (never DOM / localStorage / logs)",
+    "edgeOffFallback": "When /api/auth/token returns 404 (auth off) the cockpit falls back to declared-tenant mode exactly like /operator.",
+    "exampleEnvFile": "scripts/cockpit-auth-env.example.json (placeholders only, no real credentials)"
+  },
+  "productSurface": {
+    "name": "Agency Cockpit",
+    "stack": "Vanilla HTML/CSS/ES modules only (no React/Vue/framework)",
+    "servedVia": "Existing exact-path static allowlist (HUD_ASSETS + HUD_MIME), no directory walk, no traversal",
+    "routes": ["/cockpit", "/hud/cockpit.css", "/hud/cockpit.js", "/hud/cockpit-view-model.js"],
+    "files": [
+      "services/api/public/cockpit.html",
+      "services/api/public/cockpit.css",
+      "services/api/public/cockpit.js",
+      "services/api/public/cockpit-view-model.js"
+    ],
+    "sections": ["Dashboard (real HUD read model)", "CRM (list/create/advance/convert with real approval + proof)", "Projects (consult by id)", "Documents (consult by id)"],
+    "viewModel": "cockpit-view-model.js is pure/DOM-free: reflects backend CRM legality (NEW->QUALIFIED->OPPORTUNITY, any non-terminal ->LOST, CLIENT only via convert) and maps HTTP status -> UI state; it never invents a transition or state.",
+    "xssSafe": "All dynamic text via textContent; all links via setAttribute."
+  },
+  "routesUsed": [
+    "POST /api/auth/token (real credential -> bearer)",
+    "GET /api/hud (dashboard read model)",
+    "GET /api/crm/pipeline (scope crm:read)",
+    "POST /api/crm/leads (scope crm:write; real LeadCreateInput company/email/source)",
+    "POST /api/crm/leads/:id/advance (scope crm:write; owner|value+currency)",
+    "POST /api/crm/leads/:id/convert (scope crm:write; decision APPROVED|DENIED)",
+    "GET /api/crm/leads/:id (scope crm:read)",
+    "GET /api/projects/:id (consult; declared tenantId query)",
+    "GET /api/documents/:id (consult; document:read)"
+  ],
+  "capabilitiesExposed": ["CRM pipeline (create/advance/convert through the real ApprovalStore + ExecutionProof)", "PROJECT (governed read by id)", "DOCUMENT (governed read by id)", "System status (HUD read model)"],
+  "hudProjection": {
+    "noNewAuthority": true,
+    "rowsAdded": [
+      { "id": "project", "state": "RUNTIME-PROVEN", "source": "project-vertical + DataStorePort + ExecutionProof" },
+      { "id": "document", "state": "RUNTIME-PROVEN", "source": "document-vertical + DataStorePort + ExecutionProof" },
+      { "id": "knowledge", "state": "CONTRACT-ONLY", "source": "contracts (no runtime consumer)" },
+      { "id": "postgres", "state": "BLOCKED", "source": "selectPersistencePlan + store.backend", "detail": "ENVIRONMENT-BLOCKED - cockpit runs on the memory runtime; durable-on-demand NOT claimed" },
+      { "id": "agents", "state": "NOT_IMPLEMENTED", "source": "none" }
+    ],
+    "existingRowsUnchanged": ["crm", "erp", "data", "voice", "governor", "ai-core", "development", "vision"],
+    "taxonomyClosed": true,
+    "testsNotWeakened": true,
+    "reconciliation": "tests/e2e/foundation-36-hud.test.mjs reads the real /api/hud and selects rows by id; adding honest rows does not upgrade any NOT_IMPLEMENTED assertion nor weaken the closed taxonomy. tests/unit/foundation-36-state.test.mjs (pure projection, synthetic snapshot) is unchanged."
+  },
+  "implementation": {
+    "serverFilesEdited": ["services/api/src/server.ts"],
+    "staticFilesAdded": ["services/api/public/cockpit.html", "services/api/public/cockpit.css", "services/api/public/cockpit.js", "services/api/public/cockpit-view-model.js"],
+    "helpersAdded": ["buildBootAuthFromEnv (fail-closed env auth boot; feeds the existing createAuthRuntime, introduces no new authority)"],
+    "newAuthorities": 0,
+    "newEventTypes": 0,
+    "newContracts": 0,
+    "newGuards": 0,
+    "newEndpoints": 0,
+    "universalVerticalManager": "NOT created (forbidden)",
+    "backendRemainsSoleAuthority": true
+  },
+  "demonstration": {
+    "http": {
+      "script": "scripts/cockpit-demo.mjs",
+      "note": "Boots the real server with env-driven auth ON (scrypt-hashed ephemeral demo user), drives a genuine CRM flow over fetch, reads every value back from the backend.",
+      "checksPassed": 15,
+      "checksTotal": 15,
+      "highlights": ["wrong credential -> 401 CREDENTIAL_INVALID", "real bearer issued", "pipeline without bearer -> 401", "create -> 201 lead_", "NEW->QUALIFIED->OPPORTUNITY", "convert APPROVED -> CLIENT with real ExecutionProof (finalized:true, contract_)", "read-back CLIENT", "tenant spoof -> 403 TENANT_MISMATCH", "HUD rows honest (project/document RUNTIME-PROVEN, postgres BLOCKED, agents NOT_IMPLEMENTED)"],
+      "result": "PASS"
+    },
+    "browser": {
+      "file": "tests/e2e/state08-cockpit-browser.test.mjs",
+      "engine": "Playwright on system Edge headless (reuses foundation-46-browser.test.mjs boot/launch pattern)",
+      "pass": 3,
+      "total": 3,
+      "asserts": "real rendered text (login fallback + dashboard, full CRM to CLIENT with visible proof, honest PROJECT consult 404) — no fixtures",
+      "result": "PASS"
+    }
+  },
+  "tests": {
+    "unitFile": "tests/unit/state08-cockpit-view-model.test.mjs",
+    "unitCount": 15,
+    "integrationFile": "tests/integration/state08-cockpit-http.test.mjs",
+    "integrationCount": 8,
+    "browserFile": "tests/e2e/state08-cockpit-browser.test.mjs",
+    "browserCount": 3,
+    "newTests": 26,
+    "securityCoverage": ["missing bearer -> 401 AUTH_REQUIRED", "forged token -> 401 AUTH_INVALID", "read-only scope cannot write -> 403 SCOPE_DENIED", "tenant spoof -> 403 TENANT_MISMATCH", "static allowlist refuses non-listed /hud paths (no traversal)", "secret-free responses", "no hardcoded principal/fake login"]
+  },
+  "beforeAfter": {
+    "before": { "source": "STATE-07 end baseline", "tests": 1351, "pass": 1299, "fail": 0, "skipped": 52, "operatorProductSurfaces": 0 },
+    "after": { "source": "STATE-08 full suite (TAP)", "tests": 1377, "pass": 1325, "fail": 0, "skipped": 52, "operatorProductSurfaces": 1 },
+    "tscExit": 0
+  },
+  "netMetrics": {
+    "NET_NEW_PRODUCT_SURFACE": 1,
+    "NET_NEW_TESTS": 26,
+    "NET_NEW_ENDPOINTS": 0,
+    "NET_NEW_AUTHORITIES": 0,
+    "NET_NEW_EVENT_TYPES": 0,
+    "NET_NEW_CONTRACTS": 0,
+    "NET_NEW_GUARDS": 0,
+    "NET_NEW_REGRESSIONS": 0,
+    "NET_NEW_RUNTIME_BEHAVIOR": "The already-proven CRM/PROJECT/DOCUMENT capabilities become operator-pilotable through one vanilla cockpit authenticated by the existing edge identity, with an honest system-status HUD projection — no new authority."
+  },
+  "visionMatrix": [
+    { "capability": "Operator product surface (cockpit)", "before": "absent", "after": "present (vanilla, wired to the real backend)", "note": "presentation only; owns no authority" },
+    { "capability": "Edge identity / authN / authZ", "before": "PROVEN (routes)", "after": "PROVEN + usable (login screen)", "note": "env-driven, fail-closed" },
+    { "capability": "CRM pipeline", "before": "RUNTIME-PROVEN", "after": "RUNTIME-PROVEN (now operator-pilotable)" },
+    { "capability": "PROJECT / DOCUMENT", "before": "RUNTIME-PROVEN", "after": "RUNTIME-PROVEN + consultable in UI" },
+    { "capability": "Knowledge / RAG", "before": "not projected", "after": "CONTRACT-ONLY (honest)" },
+    { "capability": "Agents", "before": "not projected", "after": "NOT_IMPLEMENTED (honest)" },
+    { "capability": "PostgreSQL durability", "before": "ENVIRONMENT-BLOCKED", "after": "ENVIRONMENT-BLOCKED (BLOCKED in HUD; durability not claimed)" }
+  ],
+  "successCriteria": {
+    "firstProductSurface": "MET (Agency Cockpit)",
+    "realAuthentication": "MET (env-driven edge identity, no fake login, fail-closed)",
+    "noFakeData": "MET (every value read back from real HTTP)",
+    "capabilitiesExposed": "MET (CRM/PROJECT/DOCUMENT/status via existing routes)",
+    "honestStatus": "MET (RUNTIME-PROVEN vs CONTRACT-ONLY vs NOT_IMPLEMENTED vs BLOCKED)",
+    "noNewAuthority": "MET (AUTHORITIES_ADDED=0)",
+    "tested": "MET (26 new tests, all pass)",
+    "demonstrable": "MET (HTTP 15/15 + browser 3/3)",
+    "noRegression": "MET (0 fail; no existing test weakened)",
+    "notAZeroCodeAudit": "MET"
+  },
+  "regression": { "architectureRegression": "NONE", "existingTestsWeakened": false, "skipsConvertedToPass": false, "guardCountDelta": 0 },
+  "scans": {
+    "mock": "CLEAN (no mock/fake data in the cockpit)",
+    "fakeAuth": "CLEAN (no hardcoded isAuthenticated/user/token; login is the real /api/auth/token or an explicit declared-tenant fallback)",
+    "fakeState": "CLEAN (HUD rows backed by real state; PG stays BLOCKED)",
+    "secret": "CLEAN (no committed secret/password; example file uses placeholders; bearer lives in memory only; responses secret-free)",
+    "xss": "CLEAN (textContent / setAttribute only)"
+  },
+  "knownLimitations": [
+    "Persistence is memory-only (PostgreSQL ENVIRONMENT-BLOCKED); the cockpit states this honestly and claims no durability.",
+    "PROJECT/DOCUMENT are exposed as consult-by-id only (no create/list in the cockpit) — a deliberate no-authority-broadening choice.",
+    "In edge-OFF mode (no env provisioning) the cockpit runs in declared-tenant mode like /operator; real login requires KELYOS_AUTH_SECRET + KELYOS_AUTH_USERS."
+  ],
+  "environment": {
+    "postgreSQL": "ENVIRONMENT-BLOCKED; correctly OUT of the critical path — the cockpit runs on the memory runtime and does not claim durability.",
+    "durabilityClaimed": false
+  },
+  "deferred": ["SECOND_BUSINESS_CAPABILITY", "AGENT", "VOICE", "FIGMA", "RAG", "ERP", "PC-CONTROL", "SELF-EVOLUTION", "FRAMEWORK-MIGRATION", "STATE-09"],
+  "executed": {
+    "tsc": "exit 0",
+    "unitCockpit": { "pass": 15, "fail": 0 },
+    "integrationCockpit": { "pass": 8, "fail": 0 },
+    "browserCockpit": { "pass": 3, "fail": 0 },
+    "httpDemonstration": { "checksPassed": 15, "checksTotal": 15, "exit": 0 },
+    "fullSuite": { "tests": 1377, "pass": 1325, "fail": 0, "skipped": 52 }
+  },
+  "git": {
+    "isRepo": false,
+    "commitCreated": false,
+    "diffStat": "N/A (vNext root is not a git repository)",
+    "secretScan": "CLEAN",
+    "filesTouched": [
+      "services/api/src/server.ts (edited: hashCredential import; buildBootAuthFromEnv + fail-closed isMain boot; HUD_ASSETS/HUD_MIME cockpit entries; HUD rows project/document/knowledge/postgres/agents)",
+      "services/api/public/cockpit.html (new)",
+      "services/api/public/cockpit.css (new)",
+      "services/api/public/cockpit.js (new)",
+      "services/api/public/cockpit-view-model.js (new)",
+      "tests/unit/state08-cockpit-view-model.test.mjs (new)",
+      "tests/integration/state08-cockpit-http.test.mjs (new)",
+      "tests/e2e/state08-cockpit-browser.test.mjs (new)",
+      "scripts/cockpit-auth-env.example.json (new, non-secret)",
+      "scripts/cockpit-demo.mjs (new, real HTTP demonstration)",
+      "docs/architecture/STATE-08-REPORT.md (new)",
+      "docs/architecture/kelyos_vnext_state_08.json (new)"
+    ]
+  },
+  "finalQuestion": {
+    "asked": "Is the cockpit a real, usable product surface wired to the real backend without fake data or fake authentication?",
+    "answer": "YES",
+    "provenBy": "Real HTTP demonstration (15/15, login -> CRM to CLIENT with a genuine ExecutionProof) + browser e2e (3/3 rendering real backend responses)."
+  },
+  "nextPhase": null,
+  "stop": true,
+  "stopRule": "STATE-08 STOP. No STATE-09, no second business capability, no Agent/Voice/Figma/RAG/ERP, no framework migration, no audit loop started."
+}

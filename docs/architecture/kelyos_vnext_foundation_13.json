@@ -1,0 +1,351 @@
+{
+  "metadata": {
+    "phase": "FOUNDATION-13",
+    "titre": "RESOURCE & MODEL GOVERNOR — Specification forensique (READ-ONLY)",
+    "mode": "STRICT / FORENSIC / EVIDENCE-FIRST / READ-ONLY",
+    "langue": "fr",
+    "agent": "Qoder",
+    "stop_global_leve_pour_cette_mission": true,
+    "aucune_feature_metier": true,
+    "aucun_code": true,
+    "aucune_installation": true,
+    "aucun_modele_telecharge": true,
+    "source_de_verite": "code reel vNext (packages/governor, services/api, packages/contracts, packages/runtime) + gardes d'architecture",
+    "date": "2026-10-02"
+  },
+
+  "niveaux_preuve": {
+    "echelle": ["PROVEN", "OBSERVED", "INFERRED", "UNKNOWN"],
+    "registre_modele": ["DECLARED", "MEASURED", "ALLOWED", "BLOCKED", "UNKNOWN"]
+  },
+
+  "constat_structurant": {
+    "governor_deja_implmente": true,
+    "note": "Le Governor n'est pas a concevoir ex nihilo. Un plan Governor existe deja (packages/governor + services/api/ai-engine.ts + services/api/inference-engine.ts + contrats + gardes) depuis FOUNDATION-01..09. Cette mission audite le reel, formalise les invariants PROVEN et specifie les lacunes.",
+    "modules_audites": [
+      "packages/governor/src/registry.ts",
+      "packages/governor/src/governor.ts",
+      "packages/governor/src/gateway.ts",
+      "packages/governor/src/classifier.ts",
+      "packages/governor/src/lifecycle.ts",
+      "packages/governor/src/reservation.ts",
+      "packages/governor/src/providers/ollama.ts",
+      "packages/governor/src/index.ts",
+      "packages/contracts/src/index.ts",
+      "packages/security/src/index.ts",
+      "packages/runtime/src/index.ts",
+      "services/api/src/server.ts",
+      "services/api/src/ai-engine.ts",
+      "services/api/src/inference-engine.ts",
+      "tests/unit/architecture.test.mjs"
+    ]
+  },
+
+  "contexte_valide": {
+    "FOUNDATION-05": "Application Execution Core, NO-LLM-first, execution deterministe, ApplicationCommand, ExecutionProof, idempotence, ApprovalStore, EventStore, RunRegistry, DataStorePort — PROVEN",
+    "FOUNDATION-12": "PostgreSQL reel, runs/events durables, ExecutionProof reconstructible, idempotence/approvals persistantes, isolation tenant, transition MEMORY->POSTGRESQL PROVEN",
+    "regle": "ne pas modifier F05/F12 sauf anomalie directement necessaire ; mission lecture seule, aucune modification"
+  },
+
+  "contrainte_materielle": {
+    "machine": "HP Z4 G4 / Xeon W-2125 / ~34 Go RAM / NVIDIA Quadro P2000 / 5120 MiB VRAM / Windows 11 Pro / Ollama Windows natif / WSL2 abandonne",
+    "politique_env": ["OLLAMA_NUM_PARALLEL=1", "OLLAMA_MAX_LOADED_MODELS=1"],
+    "ancrage_code_PROVEN": {
+      "VRAM_TOTAL_MIB": 5120,
+      "VRAM_CAP_MIB": 4600,
+      "MAX_LOCAL_AI_CONCURRENCY": 1,
+      "MAX_LOADED_MODELS": 1,
+      "QUEUE_MAX": 20,
+      "source": "packages/governor/src/registry.ts:7-11"
+    },
+    "objectif": "KelyOS ne doit jamais provoquer volontairement une concurrence GPU incompatible avec la machine",
+    "invariant_respecte": "creneau GPU exclusif = 1 par construction"
+  },
+
+  "principe_NO_LLM_FIRST": {
+    "classification_prealable": true,
+    "TASK_CLASSES": ["L0_DIRECT", "L0_DATA", "L1_LOCAL", "L2_LOCAL_AI", "L3_EXTERNAL_AI", "L4_HUMAN_APPROVAL"],
+    "DEMAND_LEVELS": ["L0_DIRECT", "L1_DETERMINISTIC_TOOL", "L2_LOCAL_AI", "L3_EXTERNAL_AI", "L4_DENIED"],
+    "projection_unique_sans_parallélisme": "classifier.ts:51-57 LEVEL_TO_TASK_CLASS — PROVEN",
+    "classifyAiDemand": "deterministe, sans modele, ne reference jamais l'endpoint, fail-closed — PROVEN (classifier.ts)",
+    "exemples": {
+      "Quelle heure est-il": "L0_DIRECT aiRequired=false (DIRECT_CAPABILITIES) — PROVEN",
+      "Cree le client Jean Dupont": "L0/L1 deterministe si structure claire sinon L2 — PROVEN(mécanisme)/INFERRED(route)",
+      "Analyse causes baisse de marge": "analyze dans AI_CAPABILITIES => L2_LOCAL_AI, Governor obligatoire — PROVEN"
+    }
+  },
+
+  "objectif_porte_unique": {
+    "governor_unique_entree_ressources_IA_couteuses": true,
+    "interdits": ["charger directement un modele", "choisir directement un modele GPU", "lancer une inference concurrente", "ignorer les budgets", "contourner le Governor"],
+    "galettes_architecture_PROVEN": {
+      "14n": "seuls gateway.ts + providers/ollama.ts peuvent appeler fetch()",
+      "14a": "litteral endpoint (11434/LOCAL_MODEL_ENDPOINT) autorise uniquement en constante gateway/provider + allowlist security",
+      "14m": "classifier/lifecycle/reservation/registry/governor/ai-engine ne reference jamais l'endpoint, aucun IO",
+      "14g": "plan outils/data n'importe jamais governor/gateway/ollama, jamais fetch",
+      "14f": "endpoint arbitraire utilisateur rejete (ENDPOINT_NOT_ALLOWLISTED)"
+    },
+    "independance_domaine_metier": "PROVEN"
+  },
+
+  "cartographie_existante": {
+    "appels_llm": {
+      "AIGateway_request_seul_chemin_infer": "PROVEN (gateway.ts:101-161)",
+      "gateway_calls_incrmente_uniquement_sur_ALLOW_infer": "PROVEN (gateway.ts:57,146)",
+      "OllamaProvider_infer_POST_api_chat": "PROVEN(code) / OBSERVED unavailable (F11: Ollama joignable, 0 modele installe => MODEL_NOT_INSTALLED)"
+    },
+    "appels_ollama": {
+      "OLLAMA_DEFAULT_BASE_URL": "http://localhost:11434 — PROVEN (source unique)",
+      "endpoints": ["/api/tags discover", "/api/ps residents", "/api/generate load/unload keep_alive", "/api/chat infer"],
+      "queryLoadedModels_boot_lecture_seule": "PROVEN (runtime/index.ts:66-76)",
+      "validation_endpoint_fail_closed": "PROVEN (providers/ollama.ts:73-85)"
+    },
+    "references_modeles": {
+      "MODEL_REGISTRY_declare": ["lfm2.5-2.6b-q4_k_m", "nomic-embed-text", "moondream:1.8b", "llama3.1:8b"],
+      "FORBIDDEN_LOCAL_MODELS": ["hermes3:8b", "deepseek-r1:8b", "deepseek-coder-v2:16b", "ornith:9b", "qwen3-embedding:4b", "llama3.1:8b"],
+      "estimatedVramMiB_sont_estimations_jamais_mesures": "PROVEN (measuredVramMiB => UNKNOWN)",
+      "certification_promotion_exige_evidence": "PROVEN (certifyModel refuse sans preuve)"
+    },
+    "gpu_vram": {
+      "caps": "VRAM_TOTAL_MIB=5120, VRAM_CAP_MIB=4600 — PROVEN",
+      "vramUsedMiB": "estimation du modele resident — INFERRED",
+      "distinction_model_size_KV_context_overhead_alloc_concurrence": "UNKNOWN / NON IMPLÉMENTÉ (seul estimatedVramMiB global existe)"
+    },
+    "timeouts": {
+      "OLLAMA_DEFAULT_TIMEOUT_MS": "8000 — PROVEN",
+      "OLLAMA_TIMEOUT_MS_env": "borne 1000..300000 — PROVEN",
+      "AIRequest_timeoutMs_valide": "1000..300000 + AbortController dur — PROVEN"
+    },
+    "tailles_contexte": {
+      "ModelEntry_contextSizeTokens": "nullable, UNKNOWN si non documente — PROVEN(champ)",
+      "ContextBudget_par_requete_et_reduction": "UNKNOWN / NON IMPLÉMENTÉ (grep negatif dans packages/*)"
+    },
+    "concurrence": {
+      "MAX_LOCAL_AI_CONCURRENCY_1_creneau_exclusif": "PROVEN",
+      "axes_task_inference_residency_audio_cpu": "UNKNOWN (seule concurrence GPU=1 modélisée)"
+    },
+    "queues": {
+      "governor_queue_FILE_memoire_QUEUE_MAX_20_DEFER_retryAfterMs": "PROVEN (en memoire uniquement, non durable)",
+      "reservation_ledger_DEFERRED": "PROVEN"
+    },
+    "appels_externes_ai": {
+      "ExternalAIProvider_contrat": "PROVEN (contracts:236-240)",
+      "FALLBACK_EXTERNAL_conditionne_opt_in": "PROVEN (governor.ts:96-108)",
+      "sans_provider_EXTERNALE_PROVIDER_NOT_CONFIGURED_fail_closed": "PROVEN (aucun appel cloud reel)",
+      "prompt_toujours_redacted_vers_externe": "PROVEN (gateway.ts:130)"
+    },
+    "acces_direct_provider_interdit": "PROVEN par gardes 14a/14n/14m/14g/14f",
+    "surface_entree_ai": {
+      "POST_/api/ai/demand": "evaluateAiDemand — classification+reservation, JAMAIS infer — PROVEN",
+      "POST_/api/ai/infer": "runControlledInference — chaine gouvernee gateway — PROVEN",
+      "GET_/api/ai/state": "governor.getState() — PROVEN",
+      "GET_/api/ai/models": "gateway.discoverModels() — PROVEN",
+      "POST_/api/orchestration/run_et_/api/runs": "aiGateway NOT_CALLED deterministe — PROVEN"
+    }
+  },
+
+  "capacites_sans_ia": {
+    "DIRECT_CAPABILITIES": ["clock", "time", "date", "system.health", "health", "status", "run.get", "run.list", "tool.list"],
+    "DETERMINISTIC_TOOL_CAPABILITIES": ["math", "calculate", "convert", "evaluate", "echo", "identity"],
+    "inconnu_hors_ensembles": "UNKNOWN_CAPABILITY_DENY (L4), jamais d'escalade silencieuse vers un LLM — PROVEN",
+    "regle": "ne jamais remplacer une capacite deterministe par un LLM ; le classifier descend a L0/L1 si un outil deterministe sert deja la capacite"
+  },
+
+  "modele_AIRequest_contrat_specifie": {
+    "code_dans_cette_phase": false,
+    "existant_PROVEN": ["requestId", "task:AITask", "modelId", "priority", "timeoutMs", "idempotencyKey", "dataClass", "prompt transient", "allowCloudFallback", "explicitOptIn", "redacted", "tenant/run/trace via ExecutionContext"],
+    "a_ajouter_phase_code": {
+      "capability": "propager AiDemand.capability dans AIRequest",
+      "contextBudget": "ajouter contextBudget (§8/§14)",
+      "maxOutputTokens": "ajouter budget de sortie",
+      "resourceBudget": "VRAM/RAM decomposes",
+      "runId": "propager run dans AIRequest",
+      "latence_effective": "relier latencyClass -> timeout effectif"
+    }
+  },
+
+  "resource_budget": {
+    "existant_PROVEN": ["timeoutMs borne", "priority (3 niveaux)", "concurrency=1", "residency=1", "fallback policy", "VRAM globale via estimatedVramMiB/VRAM_CAP_MIB"],
+    "regle_absolue": "ne pas utiliser uniquement la taille du fichier modele comme mesure de securite",
+    "dimensions_a_distiguer": ["model size", "KV cache", "context", "runtime overhead", "GPU allocation", "concurrency"],
+    "statut": "UNKNOWN / NON IMPLÉMENTÉ (seul estimatedVramMiB agrege existe)",
+    "structure_specifiee_ResourceBudget": {
+      "vram": ["residentModelWeightMiB", "kvCacheMiB", "contextMiB", "runtimeOverheadMiB", "gpuAllocationMiB"],
+      "ram": ["hostMiB"],
+      "context": ["maxContextTokens"],
+      "output": ["maxOutputTokens"],
+      "timeout": ["inferenceMs"],
+      "concurrency": {"gpu": 1, "task": "a definir", "cpu": "a definir", "audio": "NOT IN SCOPE"},
+      "residency": {"maxLoadedModels": 1},
+      "priority": "present",
+      "fallbackPolicy": "present"
+    }
+  },
+
+  "politique_P2000": {
+    "existant_PROVEN": ["VRAM_TOTAL_MIB=5120", "VRAM_CAP_MIB=4600 (marge WDDM)", "MAX_LOADED_MODELS=1", "MAX_LOCAL_AI_CONCURRENCY=1", "estimatedVramMiB>cap => DENY", "isLocalAllowed fail-closed modele inconnu", "aucune paire de modeles GPU (swap exclusif)"],
+    "exigence": "parametrible ; ne pas hardcoder 3.5 GiB (ni 4600) comme verite universelle",
+    "limitation_OBSERVED": "caps actuellement constantes exportees en dur => a extraire en configuration parametrible avec marge de securite et validation bornee (a l'image de resolveOllamaConfig)"
+  },
+
+  "model_registry": {
+    "ModelEntry_champs_PROVEN": ["modelId", "task", "estimatedVramMiB", "status", "localAllowed", "provider", "capabilities", "contextSizeTokens", "licenseClass", "certification", "availability", "allowedTenants"],
+    "etats": {"DECLARED": "au registre avec estimation", "MEASURED": "AUCUN aujourd'hui (measuredVramMiB=>UNKNOWN ; 0 modele installe F11)", "ALLOWED": "isLocalAllowed=true", "BLOCKED": "FORBIDDEN / EXTERNAL_ONLY / depasse cap", "UNKNOWN": "absent du registre => fail-closed DENY (MODEL_UNKNOWN_DENY)"},
+    "exemples_mission": ["qwen3:0.6b", "qwen2.5:3b", "llama3.2:3b", "phi3:mini"],
+    "constat_honnete": "aucun de ces 4 ids n'est present dans MODEL_REGISTRY ni FORBIDDEN aujourd'hui => statut UNKNOWN (non declares) => DENIED fail-closed",
+    "interdiction": "ne jamais installer/telecharger un modele ; ne jamais affirmer qu'un modele respecte la P2000 sans mesure reelle",
+    "action_future": "les ajouter en DECLARED (estimation seulement) puis promus ALLOWED qu'apres MEASURED (evidence VRAM)"
+  },
+
+  "provider_strategy": {
+    "abstractions_PROVEN": ["LocalModelProvider (infer + discover?/status?/load?/unload?)", "ExternalAIProvider"],
+    "decisions": {
+      "NO_AI": "L0/L1, aucun provider (aiGateway NOT_CALLED) — PROVEN",
+      "LOCAL_OLLAMA": "L2 via OllamaProvider derriere AIGateway — PROVEN",
+      "EXTERNAL_PROVIDER": "L3 FALLBACK_EXTERNAL conditionne a allowCloudFallback && explicitOptIn && redacted && dataClass in {PUBLIC,INTERNAL} — PROVEN ; aucun cloud reel si non câble (EXTERNAL_PROVIDER_NOT_CONFIGURED fail-closed)"
+    }
+  },
+
+  "fallback": {
+    "regles_PROVEN": ["LOCAL->EXTERNAL uniquement si opt-in explicite sinon DENY", "PRIVACY_GATE_DENY pour CONFIDENTIAL/SENSITIVE", "LOCAL->NO_AI/CLARIFY assure en amont par classifier (L0/L1/L4)"],
+    "interdiction_absolue": "LOCAL -> chargement automatique d'un modele plus lourd",
+    "PROVEN_par_construction": "isLocalAllowed ne promeut jamais ; depassement cap => MODEL_EXCEEDS_VRAM_CAP => DENY/DEFER ; loadModel ne pull jamais (only-installed)"
+  },
+
+  "concurrence": {
+    "GPU_concurrency_1": "PROVEN (creneau exclusif, file QUEUE_MAX=20, DEFER + retryAfterMs)",
+    "axes_a_separer_UNKNOWN": ["task concurrency", "inference concurrency (seul PROVEN)", "model residency (PROVEN=1)", "audio concurrency (NOT IN SCOPE)", "CPU concurrency (UNKNOWN)"],
+    "regle": "ne pas confondre plusieurs taches simultanées avec plusieurs inférences GPU simultanées",
+    "cas_E": "2 demandes IA => 2 taches reservables/queue, une seule infer(), la 2e recoit DEFER/SLOT_BUSY — PROVEN"
+  },
+
+  "context_management": {
+    "statut": "LACUNE REELLE — NON IMPLÉMENTÉ (aucun ContextBudget dans packages/*, grep negatif OBSERVED)",
+    "sources_a_identifier": ["historique conversationnel", "RAG (NOT IN SCOPE F13)", "documents", "tool results", "system prompt", "instructions agent"],
+    "strategie_reduction_ordonnee": ["selectionner", "compresser", "tronquer (fenetre bornee maxContextTokens)", "resumer (niveau gouverne)", "refuser si budget depasse (CONTEXT_BUDGET_EXCEEDED)"],
+    "invariant": "le contexte ne doit jamais croitre sans limite"
+  },
+
+  "cas_concrets": [
+    {"cas": "A Quelle heure est-il", "attendu": "NO_AI", "verdict": "L0_DIRECT aiRequired=false", "niveau": "PROVEN"},
+    {"cas": "B Cree un client", "attendu": "deterministe si assez d'infos", "verdict": "L0/L1 via outil, L2 seulement si extraction impossible", "niveau": "PROVEN(mécanisme)/INFERRED(route)"},
+    {"cas": "C Analyse donnees commerciales", "attendu": "AI possible", "verdict": "analyze => L2_LOCAL_AI, Governor obligatoire", "niveau": "PROVEN"},
+    {"cas": "D Document 100 pages", "attendu": "context budgeting obligatoire", "verdict": "LACUNE ContextBudget non implémenté => a coder", "niveau": "UNKNOWN"},
+    {"cas": "E Deux demandes IA simultanees", "attendu": "2 taches, 1 inférence GPU", "verdict": "2e => DEFER/SLOT_BUSY, une seule infer()", "niveau": "PROVEN"},
+    {"cas": "F Depassement budget local", "attendu": "EXTERNAL ou CLARIFY, jamais chargement sauvage", "verdict": "MODEL_EXCEEDS_VRAM_CAP DENY ; external si opt-in ; jamais escalate GPU", "niveau": "PROVEN"}
+  ],
+
+  "autorite": {
+    "governor_n_est_pas_une_couche_dautorisation": true,
+    "separation": "PresentationIdentity != AuthorityContext (perpendiculaires)",
+    "governor_decide": "quelle ressource IA est techniquement autorisee (puits, VRAM, concurrence)",
+    "governor_ne_decide_pas": "ce que l'utilisateur a le droit de faire",
+    "permissions_restant_dans": ["Execution Core", "Operator", "Security layers (F05/F12)"],
+    "approbations_dans_ApprovalStore": "PROVEN (pas absorbees par le Governor)",
+    "statut": "PROVEN"
+  },
+
+  "observabilite": {
+    "evenements_deja_PROVEN": ["ai.demand.created", "ai.demand.decided", "ai.demand.denied", "ai.demand.deferred", "ai.model.loading", "ai.model.ready", "ai.resource.reserved", "ai.model.released"],
+    "vocabulaire_mission": ["AI_REQUESTED", "AI_SKIPPED", "AI_DENIED_RESOURCE", "AI_QUEUED", "AI_STARTED", "AI_COMPLETED", "AI_TIMEOUT", "AI_FALLBACK", "AI_PROVIDER_FAILED", "MODEL_LOAD", "MODEL_UNLOAD"],
+    "a_ajouter_phase_code": ["AI_TIMEOUT", "AI_PROVIDER_FAILED", "MODEL_UNLOAD"],
+    "secrets": "AUCUN secret dans les logs ; sanitizeForLog masque les cle ; prompt transient jamais persiste/journalise/hache/renvoye ; jamais journaliser API keys / DATABASE_URL / tokens / prompts sensibles en clair — PROVEN"
+  },
+
+  "failure_modes": {
+    "regle": "FAIL-CLOSED pour ressources et permissions ; aucun catch=>fakeSuccess ; codes d'erreur structures (OLLAMA_ERROR_CODES)",
+    "table": {
+      "Ollama indisponible": {"resultat": "OLLAMA_UNAVAILABLE", "niveau": "PROVEN"},
+      "modele absent": {"resultat": "MODEL_NOT_INSTALLED", "niveau": "PROVEN"},
+      "modele trop lourd": {"resultat": "MODEL_EXCEEDS_VRAM_CAP => DENY", "niveau": "PROVEN"},
+      "VRAM insuffisante": {"resultat": "DENY", "niveau": "PROVEN"},
+      "timeout": {"resultat": "OLLAMA_TIMEOUT (AbortController)", "niveau": "PROVEN"},
+      "provider externe indisponible": {"resultat": "EXTERNAL_PROVIDER_NOT_CONFIGURED", "niveau": "PROVEN"},
+      "contexte trop grand": {"resultat": "CONTEXT_BUDGET_EXCEEDED", "niveau": "NON IMPLÉMENTÉ (§14)"},
+      "file saturée": {"resultat": "QUEUE_FULL_RETRY_LATER", "niveau": "PROVEN"},
+      "tache annulee": {"resultat": "STOP != CANCEL ; liberation creneau", "niveau": "PROVEN"},
+      "tenant invalide": {"resultat": "TENANT_MISSING => DENY (aucun run)", "niveau": "PROVEN"}
+    }
+  },
+
+  "audit_architectures_existantes": {
+    "D_ALL_JARVIS_present": "OBSERVED (lecture seule, arborescence superficielle)",
+    "projets_constates": ["aria", "hermes-agent-main", "jarvis", "jarvis-ai-assistant", "jarvis-assistant-vocal", "jarvis_ai", "JARVIS_V10.2", "openclaw-vocal-assistants", "project-jarvis"],
+    "licences": {
+      "aria": "Apache-2.0 VERIFIEE (docs/architecture/KELYOS-ARIA-FORENSIC.md, echelle KEEP/ADAPT/REBUILD/REJECT/UNKNOWN/LICENSE_BLOCKED)",
+      "autres_projets": "fichier LICENSE present (OBSERVED) mais NON LU ici => statut UNKNOWN tant que FORENSIC-01 n'est pas re-verifie projet par projet"
+    },
+    "regles_licence_heritees": {"MIT": "code potentiellement reutilisable apres verification", "GPL": "clean-room / concepts uniquement sauf decision juridique explicite", "sans_licence_ou_personnelle": "concepts uniquement"},
+    "aucune_copie_de_code": true,
+    "comparaison_conceptuelle": [
+      "aria Brain(simulated|api|local) ~ LocalModelProvider/ExternalAIProvider : deja satisfait, concept only",
+      "aria REJETE pour execution sans approbation (new Function) : incompatible fail-closed",
+      "openclaw/jarvis-assistant-vocal : voix => NOT IN SCOPE",
+      "hermes-agent-main/JARVIS_V10.2/jarvis* : agents/planification => NOT IN SCOPE (concepts residency/queue seulement)"
+    ],
+    "lecon_governor": "les systemes audités tendent a charger/appeler un modele implicitement ; KelyOS exige (1) classification deterministe (2) sanction Governor (3) creneau exclusif (4) frontiere unique (garde 14n) — PROVEN"
+  },
+
+  "test_strategy": {
+    "objectif": "tester les invariants, pas chaque permutation ; pas de centaines de tests",
+    "invariants": {
+      "G1_NO_AI_path": "L0/L1 => aiGateway NOT_CALLED, aucun provider (deja couvert par gardes + E2E F05/F10/F11)",
+      "G2_resource_denial": "modele inconnu/trop lourd => DENY fail-closed",
+      "G3_single_GPU_inference": "2 demandes => 1 infer(), 2e DEFER",
+      "G4_model_admission": "CANDIDATE/UNLISTED jamais promu sans CertificationEvidence",
+      "G5_context_budget": "depassement => CONTEXT_BUDGET_EXCEEDED (depend §14, a coder)",
+      "G6_external_fallback": "opt-in requis ; sans provider => EXTERNAL_PROVIDER_NOT_CONFIGURED, jamais d'appel cloud",
+      "G7_cancellation": "STOP != CANCEL ; libere creneau sans convertir en CANCELLED",
+      "G8_tenant_propagation": "tenant/run/trace obligatoires ; manquant => DENY",
+      "G9_authority_separation": "verdict ressource != autorisation utilisateur",
+      "G10_deterministic_without_AI": "mission deterministe reste executable Governor en place, aiGateway NOT_CALLED (non-regression)"
+    },
+    "e2e_representatifs": ["A", "B", "C", "E", "F de §15"]
+  },
+
+  "criteres_de_simplicité": {
+    "governor_unique_non_duplique_PROVEN": {
+      "frontiere_reseau": "gateway.ts + providers/ollama.ts (garde 14n)",
+      "ResourceGovernor": "une seule instance (runtime/index.ts:53-54)",
+      "ModelReservationLedger": "partage entre plan demand et plan inference (server.ts:211)",
+      "lifecycle": "une seule machine a etats",
+      "taxonomie": "levels -> TaskClass par projection unique"
+    },
+    "interdictions_tenues": ["pas d'architecture parallele", "pas de multi AI gateways", "pas de multi model managers", "pas de multi queues non justifiees", "pas de tests historiques inutiles", "pas de wrappers temporaires", "pas de patch machine-specifique", "pas de chemin absolu utilisateur dans le code (endpoint loopback fixe uniquement)"]
+  },
+
+  "git_integrite": {
+    "vNext_racine_est_un_depot_git": false,
+    "git_status_HEAD_diff": "NOT AVAILABLE pour le vNext (racine non-deposee) ; ce n'est PAS un echec",
+    "constat_OBSERVED": "git rev-parse => fatal: not a git repository ; dossier legacy immuable = C:\\Users\\jerem\\Desktop\\OS2\\OS2 ; seuls .git presents = C:\\Users\\jerem\\Desktop\\OS2\\OS2\\.git et C:\\Users\\jerem\\Desktop\\OS2\\OS2\\thinking-orbs\\.git ; .env herite = C:\\Users\\jerem\\Desktop\\OS2\\OS2\\.env",
+    "integrite_alternative": "mission lecture seule => immutabilite preservee par construction ; verification par SHA256 du .env herite avant = apres",
+    "legacy_OS2_IMMUTABLE": true,
+    "env_legacy_sha256_avant": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+    "env_legacy_sha256_apres": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+    "sha256_egaux": true,
+    "git_reset_clean_commit_push": false,
+    "ecriture_dans_OS2_OS2": false,
+    "npm_install": false
+  },
+
+  "verdict": {
+    "niveau": "B",
+    "intitule": "SPECIFICATION READY WITH LIMITATIONS",
+    "justification": "les invariants centraux (porte unique, NO-LLM-first, classification deterministe, creneau GPU exclusif=1, fallback sans escalate, fail-closed, frontiere reseau unique, observabilite redigee, autorite != permission) sont DEJA PROVEN dans le code.",
+    "limitations_necessitant_mesures_futures": [
+      "§8/§14 : ResourceBudget compose et ContextBudget + reduction non implémentes (a coder)",
+      "§9 : caps VRAM hardcodés => a rendre paramétrables",
+      "§10 : admission MEASURED exige de reelles mesures runtime (interdites en F13)",
+      "§11 : provider externe non câble (fail-closed)",
+      "§13 : axes de concurrence non-GPU (task/cpu/audio) non separes",
+      "§19 : licences des projets D:/ALL_JARVIS autres qu'aria = UNKNOWN tant que FORENSIC-01 n'est pas re-verifie"
+    ],
+    "pourquoi_pas_A": "des items requis sont non implémentés/non mesures",
+    "pourquoi_pas_C": "pas de contradiction de responsabilites ; plan Governor unique et coherent",
+    "pourquoi_pas_D": "les contraintes sont etablies par le code reel"
+  },
+
+  "not_in_scope": ["Voice", "STT", "TTS", "Vision", "RAG", "Agents", "CRM", "ERP", "Production", "UI", "WebGPU", "nouveaux modeles", "nouveau planificateur/orchestrateur", "ARIA : conceptuel uniquement"],
+
+  "stop": true
+}

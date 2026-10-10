@@ -1,0 +1,193 @@
+{
+  "foundation": "FOUNDATION-58",
+  "title": "KelyOS Agent Runtime Foundation (governed actor: CognitiveContext -> Agent -> Plan -> Steps -> Governed Execution -> Observation -> Verification)",
+  "status": "COMPLETE",
+  "verdict": "A/COMPLETE (runtime-proven on the governed spine; durable-over-PostgreSQL proof honestly GATED-BLOCKED)",
+  "objective": "Build the missing governed actor substrate CognitiveContext -> Agent -> Plan -> Plan Steps -> Governed Execution -> Observation -> Verification as a COMPOSITOR over the single existing authorities (NOT a chatbot, NOT a new authority).",
+  "nature": "COMPOSITOR / ORCHESTRATOR (governed actor). It adds NO new execution authority, NO executor, NO governor, NO gateway, NO approval store, NO run/event store, NO second plan/step taxonomy, NO LLM.",
+  "authorities_reused": [
+    "FOUNDATION-10 runOrchestration (the single bounded governed loop) — composed, never reimplemented",
+    "packages/tools ToolPlaneOperator.discover (the single tool-discovery door)",
+    "FOUNDATION-56 assembleCognitiveContext (the single CognitiveContext read-model assembler)",
+    "@kelyos/data single tenant-gated DataStorePort + RunRegistry + EventStore + ApprovalStore",
+    "FOUNDATION-10 Goal + Plan + PlanStep + validateGoal/validatePlan + ExecutionProof + STEP_STATES (reused by type, never re-declared)",
+    "STATE-05 edge identity + principal.ts resolvePrincipal (tenant/actor authority)",
+    "FOUNDATION-18 hashContent + F16 UNKNOWN/isSerializable (content-addressed determinism)"
+  ],
+  "separation_probability_determinism": {
+    "principle": "probabilistic layer (a future LLM) may PROPOSE; the deterministic runtime decides whether a proposal may become an ACTION",
+    "no_llm_first": true,
+    "llm_calls_in_this_foundation": 0,
+    "provenance_noLlmUsed": "always true on the AgentRun provenance"
+  },
+  "agent_model": {
+    "agent": "AgentProfile (capability ceiling) + AgentRun (governed run, recordType 'agentRun')",
+    "narrowing_rule": "effective set = profile.allowedTools INTERSECT discovered INTERSECT risk-ceiling INTERSECT profile.capabilities INTERSECT principal.scopes INTERSECT profile.allowedScopes; an Agent can only NARROW, never grant",
+    "run_persistence": "governed RUN record through the single DataStorePort + RunRegistry (vertical-as-run pattern, no new table/migration)",
+    "agentRunId": "content-addressed (tenant+profileId+objective+contextHash+idempotencyKey) -> idempotent replay resolves to the SAME id",
+    "contextAssembledAt": "caller-stamped or null (null excludes the clock from the hash core so contextHash -> agentRunId is stable across a replay); record timestamps use a separate runtime clock never hashed"
+  },
+  "state_machine": {
+    "statuses": ["CREATED", "PLANNING", "WAITING_APPROVAL", "EXECUTING", "VERIFYING", "SUCCEEDED", "FAILED", "BLOCKED", "CANCELLED"],
+    "terminals": ["SUCCEEDED", "FAILED", "BLOCKED", "CANCELLED"],
+    "transition_guard": "transitionAgentRun refuses an illegal edge with ILLEGAL_AGENT_TRANSITION (never a throw, never a silent transition, never in-place resurrection of a terminal run)",
+    "distinct_from": "the @kelyos/data run lifecycle and the FOUNDATION-10 STEP_STATES machine (a higher-level actor lifecycle over a governed run)"
+  },
+  "autonomy": {
+    "levels": ["NONE", "PROPOSE", "APPROVED", "BOUNDED"],
+    "NONE_PROPOSE": "planning succeeds but execution is autonomously forbidden -> BLOCKED with terminationReason USER_REQUIRED (evidence-bearing halt, never silent)",
+    "APPROVED": "human approval gate via the single ApprovalStore (WAITING_APPROVAL -> resume frozen governed plan on APPROVED; FAILED on REJECTED/EXPIRED)",
+    "BOUNDED": "executes within the profile hard limits via runOrchestration"
+  },
+  "planner": {
+    "kind": "deterministic, template-driven (profile.planTemplate -> Goal + Plan)",
+    "ids": "plannerGoalIdFor / plannerPlanIdFor (content-addressed, no clock/random)",
+    "output_status": "PROPOSED — never directly executed; governance is the separate deterministic gate",
+    "llm": "NOT_USED (a future LLM planner would replace only proposePlan and remain subject to the SAME governance gate)"
+  },
+  "governance": {
+    "codes": ["INVALID_GOAL", "INVALID_PLAN", "TOOL_NOT_ALLOWED", "TOOL_NOT_AVAILABLE", "RISK_EXCEEDED", "CAPABILITY_EXCEEDED", "PROFILE_SCOPE_EXCEEDED", "SCOPE_DENIED"],
+    "behavior": "fail-closed: any issue BLOCKS the whole plan (never partially executed, never widens a grant); loop limits CLAMPED to the profile ceiling (a plan never raises its own limits)"
+  },
+  "verification": {
+    "kind": "deterministic, evidence-based over the reused ExecutionProof + orchestration outcome (never 'the model says it worked')",
+    "checks": ["proofPresent", "tenantMatch", "finalized", "statusCompleted", "allStepsCompleted", "contextHashMatch"],
+    "success_rule": "SUCCEEDED only if every check holds; any unproven check -> FAILED with VERIFICATION_FAILED:<check>"
+  },
+  "memory_seam": "memory is a CognitiveContext source through the reused F56 assembler only; on the volatile backend the seam is honestly NOT_AVAILABLE (never faked durable). No new memory plane added.",
+  "api": {
+    "routes": [
+      "POST /api/agents/runs (edge 'agent:run' + resolvePrincipal -> runAgent)",
+      "GET /api/agents/runs/:id (tenant-gated getAgentRun)",
+      "POST /api/agents/runs/:id/approve (approveAgentRun, decision APPROVED/REJECTED)",
+      "POST /api/agents/runs/:id/cancel (cancelAgentRun through the AUTHORITY cancel path)"
+    ],
+    "http_map": "SUCCEEDED->200, WAITING_APPROVAL->202, CANCELLED->200, BLOCKED->409, FAILED->422, no-run+AUTH_REQUIRED->401, no-run->400",
+    "response_shape": "conversation-shaped AgentResponse envelope (no chatbot semantics)"
+  },
+  "postgres": {
+    "state": "NOT_CONFIGURED_IN_THIS_ENVIRONMENT",
+    "durable_agent_run_proof": "GATED-BLOCKED (honest SKIP)",
+    "honesty_gate": "the durable restart-survival tests (D1/D2) probe DATABASE_URL; with no reachable authorized server they SKIP with a BLOCKED reason — never pg-mem, never a simulated restart, never a Map presented as durable, never a BLOCKED reported as PASS",
+    "functional_durability": "the AgentRun is persisted/read through the single tenant-gated DataStorePort exactly like memory/project/document, so it inherits PostgreSQL durability when a DATABASE_URL is injected; the code path is RUNTIME-PROVEN over the in-memory governed store"
+  },
+  "contract_symbols_added": [
+    "AGENT_RISK_BANDS / riskRank / isRiskWithin",
+    "AUTONOMY_LEVELS",
+    "AGENT_TERMINATION_REASONS",
+    "AGENT_RUN_STATUSES / AGENT_RUN_TERMINAL_STATUSES / ALLOWED_AGENT_RUN_TRANSITIONS / isTerminalAgentRunStatus / allowedAgentRunTransitions / transitionAgentRun",
+    "AGENT_RUN_RECORD_TYPE ('agentRun')",
+    "AgentRiskPolicy / AgentProfileLimits / AgentPlanStepTemplate / AgentProfile",
+    "AgentStepView / AgentVerification / AgentRunProvenance / AgentRun",
+    "AgentProposedAction / AgentResponse / validateAgentResponse",
+    "validateAgentRiskPolicy / validateAgentProfile",
+    "agentRunIdFor / plannerGoalIdFor / plannerPlanIdFor"
+  ],
+  "final_block": {
+    "STATUS": "COMPLETE",
+    "VERDICT": "A/COMPLETE",
+    "AUTHORITIES_ADDED": "NONE",
+    "NEW_EXECUTION_DOOR": "NONE",
+    "NEW_STORE": "NONE (AgentRun is a governed run, recordType 'agentRun')",
+    "NEW_MIGRATION": "NONE",
+    "NEW_EVENT_TYPES": 0,
+    "NEW_CONTRACTS": "S3 additive agent.ts (no re-declared F10 Goal/Plan/PlanStep, no second hash/validator)",
+    "LLM_CALLS": 0,
+    "NO_LLM_FIRST": "PROVEN",
+    "COMPOSES_RUNORCHESTRATION": "PROVEN (guard 14aj)",
+    "AUTONOMY_GATE": "PROVEN (A3/A4/A8)",
+    "PLAN_GOVERNANCE": "PROVEN (A5/A6/A7)",
+    "TOOL_DISCOVERY_REUSE": "PROVEN (Operator.discover, no registry bypass)",
+    "AGENT_STATE_MACHINE": "PROVEN (C1/C2)",
+    "IDEMPOTENCE": "PROVEN (A2/E3, content-addressed agentRunId)",
+    "AUTHENTICATION": "PROVEN (A9: no bearer 401)",
+    "AUTHORIZATION": "PROVEN (A9: missing agent:run scope 403)",
+    "TENANT_ISOLATION": "PROVEN (A10 cross-read 404; A11 TENANT_MISMATCH declared)",
+    "APPROVAL": "PROVEN (A3 WAITING->approve->SUCCEEDED; A4 REJECTED->FAILED)",
+    "EXECUTION": "PROVEN (A1 happy path + E2 multi-step data dependency)",
+    "PROOF": "PROVEN (ExecutionProof from the reused governed loop)",
+    "VERIFICATION": "PROVEN (evidence-based 6 checks; A1/E2)",
+    "FULL_E2E_PIPELINE": "PROVEN (E1/E2/E3)",
+    "MEMORY_SEAM_HONESTY": "PROVEN (E1 NOT_AVAILABLE on volatile backend)",
+    "AGENT_RUN_DURABILITY_OVER_POSTGRES": "GATED-BLOCKED (honest SKIP; DATABASE_URL not configured)",
+    "TSC": 0,
+    "GUARDS": "36/0 (added 14aj)",
+    "REGRESSION": "NONE (1454 pass vs baseline 1429; +25 = 24 F58 tests + 1 guard)",
+    "FAILURES": "1 (boot.test.mjs environmental Ollama flake, unrelated to F58)",
+    "SKIPS": "62 (+2 = F58 durable D1/D2 honest BLOCKED)",
+    "MOCK_SCAN": "CLEAN",
+    "FAKE_STATE_SCAN": "CLEAN",
+    "SECRET_SCAN": "CLEAN (sanitizeForLog on every agent response)",
+    "CODE_CHANGE_RUNTIME": "1 (net new runtime-proven component: the governed Agent composer)",
+    "BLOCKERS": "PostgreSQL durable proof requires an authorized DATABASE_URL (honestly gated, not a defect)",
+    "HUMAN_ACTION_REQUIRED": "NONE",
+    "NEXT_PHASE": "STOP",
+    "STOP": true
+  },
+  "separation": {
+    "IMPLEMENTED": [
+      "packages/contracts/src/agent.ts (S3 actor vocabulary: profile/run/state machine/validators/ids/response)",
+      "services/api/src/agent-runtime.ts (S4 governed actor composer: runAgent/approveAgentRun/getAgentRun/cancelAgentRun)",
+      "/api/agents/runs routes (POST/GET/:id/approve/cancel)"
+    ],
+    "RUNTIME-PROVEN": [
+      "A1 BOUNDED happy path SUCCEEDED (verified proof, 2 COMPLETED steps, noLlmUsed)",
+      "A2 idempotent replay (same key -> same agentRunId)",
+      "A3 APPROVED autonomy WAITING 202 -> approve -> SUCCEEDED",
+      "A4 REJECTED -> FAILED, no steps",
+      "A5 TOOL_NOT_ALLOWED -> BLOCKED 409",
+      "A6 RISK_EXCEEDED + SCOPE_DENIED governance",
+      "A7 TOOL_NOT_AVAILABLE (ghost tool)",
+      "A8 PROPOSE/NONE -> BLOCKED USER_REQUIRED",
+      "A9 auth fail-closed (401/403)",
+      "A10 tenant isolation (404 cross-read)",
+      "A11 TENANT_MISMATCH declared",
+      "A12 cancel unsettled -> CANCELLED + terminal replay",
+      "A13 malformed profile -> 400",
+      "A14 GET read-back recordType 'agentRun'",
+      "E1 memory seam honestly NOT_AVAILABLE on volatile backend",
+      "E2 multi-step DATA DEPENDENCY resolved end-to-end (system.identity -> system.echo via $steps.step_1.output.tenantId = 'tenant-A')",
+      "E3 idempotent replay of E2"
+    ],
+    "DURABLE-PROVEN": [
+      "(gated) D1 run -> restart -> identical durable AgentRun over PostgreSQL; D2 tenant isolation over PG — WRITTEN and honest-BLOCKED (no DATABASE_URL), PASS only when an authorized server is injected"
+    ],
+    "CONTRACT-ONLY": [
+      "LLM planner (future consumer of proposePlan, subject to the same governance gate)",
+      "RAG / knowledge retrieval / embeddings / vector DB",
+      "chatbot UI (explicitly out of scope)"
+    ],
+    "BLOCKED": [
+      "live-PostgreSQL restart-survival proof of the AgentRun (DATABASE_NOT_CONFIGURED in this environment; gated test present, never faked)"
+    ],
+    "NOT_IMPLEMENTED": [
+      "multi-agent orchestration / agent-to-agent messaging",
+      "dynamic/LLM planning",
+      "memory consolidation feeding the agent beyond the reused F56 seam"
+    ]
+  },
+  "tests": {
+    "unit_contract": [
+      "C1 mandated AgentRun state machine exists with exact status set + terminals",
+      "C2 guarded transitions accept legal edges and refuse illegal ones (never a throw)",
+      "C3 risk band ordering + fail-closed ceiling comparison",
+      "C4 profile validator fail-closed and complete",
+      "C5 content-addressed ids deterministic, tenant-bound, never random",
+      "C6 response envelope conversation-shaped + validated",
+      "C7 taxonomy constants canonical + run discriminator stable"
+    ],
+    "integration": "A1..A14 over the real HTTP server (edge ON, in-memory backend pinned volatile)",
+    "e2e": "E1..E3 full pipeline (memory seam honesty, multi-step data dependency, idempotent replay)",
+    "database_gated": "D1..D2 durable AgentRun survival + tenant isolation over real PostgreSQL (honest BLOCKED/SKIP when DATABASE_URL absent)",
+    "architecture_guard": "14aj enforces agent.ts pure/NO-LLM/type-only barrel, agent-runtime.ts NO-LLM + no parallel authority + composes runOrchestration + reuses Operator.discover + assembleCognitiveContext + server-controlled tenant + single runAgent entry, server routes delegate to the composer with edge auth"
+  },
+  "verification": {
+    "tsc_b": 0,
+    "guards_architecture": "36/0 (was 35; +14aj)",
+    "f58_targeted_suite": "24/24 pass (7 unit + 14 integration + 3 e2e)",
+    "full_env_independent_suite": "1454 pass / 1 fail (boot.test.mjs env Ollama flake) / 62 honest SKIP (PG-gated)",
+    "baseline_comparison": "1429 pass / 1 fail / 60 skip -> +25 pass (24 F58 tests + 1 guard), +2 skip (F58 durable D1/D2)",
+    "environmental_flake": "boot.test.mjs depends on live local Ollama loaded-model state; unrelated to FOUNDATION-58",
+    "postgres": "NOT_CONFIGURED in this environment; durable proof GATED-BLOCKED (never faked as PASS)"
+  }
+}

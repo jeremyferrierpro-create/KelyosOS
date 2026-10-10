@@ -1,0 +1,173 @@
+{
+  "phase": "STATE-12",
+  "title": "ERP PRODUCTION CORE / PROJET -> TRAVAIL -> LIVRABLES",
+  "role": "Lead Architect + Full-Stack Engineer + Verification Engineer",
+  "status": "COMPLETE",
+  "verdict": "A",
+  "statusNote": "First real production cycle PROJET -> TRAVAIL(TODO->IN_PROGRESS->DONE) -> LIVRABLE built by REUSING the already-proven PROJECT (F41), the CRM/CLIENT chain (STATE-07/10), DataStorePort and RunRegistry — NOT a new ERP/authority/store/project-model. A WORK ITEM is a governed run-record (recordType 'work') with a content-addressed stable id, belonging to exactly one tenant-bound project; the status machine is deterministic and backend-enforced with DONE terminal (DONE->IN_PROGRESS refused). A DELIVERABLE is a structured REFERENCE (not a file store) with the extended CLIENT->PROJECT->WORK->DELIVERABLE coherence. Simple ops are deterministic and NOT approval-gated. Demonstrated over real HTTP and in a real browser from the single canonical cockpit.",
+  "erpProductionCoreStatus": "IMPLEMENTED / RUNTIME-PROVEN",
+  "erpClaimBoundary": "ERP_PRODUCTION_CORE = IMPLEMENTED/RUNTIME-PROVEN; explicitly NOT 'ERP = COMPLETE', NOT PRODUCTION_READY, NOT PAYMENT_READY, NOT ACCOUNTING_READY, NOT a file store / DAM / CI-CD",
+  "guidingRule": "REUSE AVANT D'ABSTRAIRE (the 'production project' is the already-existing PROJECT; no parallel project abstraction, storage or authority)",
+  "forbiddenConstructsNotCreated": ["ProductionManager", "UniversalERPManager", "UniversalProductionManager", "TaskAuthority", "GenericDomainManager", "WorkItemStore", "DeliverableStore", "ProductionStore", "second project model", "new approval system", "new event type", "new proof system", "production.html / tasks.html / erp.html"],
+  "inspectionDecision": {
+    "f25BusinessEnvelope": "packages/contracts/src/business.ts ships a PRODUCTION_ORDER/WORK_ITEM-adjacent contract envelope but it is a pure contract plane with ZERO runtime consumers, NO state machine and NO persistence.",
+    "conclusion": "Inspected and consciously NOT reused for runtime. The F25 business plane stays pure and UNWIRED (guard 14ab remains green; architecture suite 35/35).",
+    "runtimeRecordsLiveIn": "services/api/src/production-vertical.ts only (governed run-records), never in the contracts package"
+  },
+  "workItem": {
+    "model": "governed run-record: content-addressed workId = work_<hash24> (hash of tenantId + traceId + projectId + title), durable record in RunRow.result discriminated by recordType 'work'",
+    "shape": ["recordType:'work'", "workId", "tenantId", "projectId (single)", "status", "title", "detail|null", "createdAt", "updatedAt"],
+    "statuses": ["TODO", "IN_PROGRESS", "DONE", "BLOCKED"],
+    "transitions": "TODO->IN_PROGRESS|BLOCKED; IN_PROGRESS->DONE|BLOCKED; BLOCKED->IN_PROGRESS|TODO; DONE terminal. isLegalWorkTransition is the ONLY writer; illegal -> WORK_ILLEGAL_TRANSITION (409), record unchanged",
+    "doneIsTerminal": "DONE->IN_PROGRESS / TODO->DONE / IN_PROGRESS->TODO / BLOCKED->DONE / self-moves are all REFUSED and never mutate the durable record",
+    "belongsTo": "exactly one project (work.projectId bound at creation, validated fail-closed against an existing same-tenant governed PROJECT)",
+    "idempotence": "a same-request replay (same tenant+trace+project+title) resolves to the SAME workId; no double create (proven unit W05, HTTP P7)",
+    "editFields": "backend-defined fields only (title, optional detail); the UI form exposes nothing else"
+  },
+  "deliverable": {
+    "model": "governed run-record: deliverableId = deliv_<hash24> deterministic (tenantId + projectId + label + kind + reference), recordType 'deliverable'",
+    "shape": ["recordType:'deliverable'", "deliverableId", "tenantId", "projectId", "workId|null", "label", "kind (default ARTIFACT)", "reference|null", "createdAt", "updatedAt"],
+    "isAReference": "a structured REFERENCE to a real result (label + kind + reference); NOT a file store / DAM / S3 / CDN / versioning / signature / CI-CD pipeline",
+    "coherence": "when workId is present, the work must exist IN THE SAME TENANT and belong to the SAME project, else WORK_NOT_FOUND / DELIVERABLE_WORK_MISMATCH (the extended 29 chain)",
+    "idempotence": "deterministic id -> a replay of the same creation yields ONE deliverable (proven unit D05)",
+    "ui": "create (label/kind/reference/optional from-work select populated ONLY from real project work) + list; read-only otherwise"
+  },
+  "projectIntegration": {
+    "projectIs": "the existing STATE-10/11 governed PROJECT (unchanged lifecycle); NO second project abstraction or storage",
+    "validation": "assertProjectValid reads the durable PROJECT record SHAPE via tenant-bound, non-throwing DataStorePort.findRun (projectId present + projectIr.irType === 'PROJECT'), else WORK_PROJECT_INVALID (409)",
+    "referencesNoProjectAuthoritySymbol": "reads the shape via a lowercase cast, so guard 14af (single sanctioned PROJECT consumer = project-vertical.ts) is UNTOUCHED",
+    "failClosedAnchor": "an unknown / foreign / non-project identifier can never anchor a work or deliverable"
+  },
+  "clientIntegration": {
+    "reusedNotRebuilt": "the CLIENT <-> PROJECT chain from STATE-10 (and the STATE-11 commercial chain) is fully reused, never re-implemented",
+    "extendedCoherence": "CLIENT -> PROJECT -> WORK -> DELIVERABLE: a work/deliverable is reachable only through a project already bound to a client in the same tenant (29)"
+  },
+  "routesAdded": {
+    "count": 7,
+    "new": [
+      "POST /api/projects/:projectId/work-items (create TODO on an existing same-tenant project)",
+      "GET /api/projects/:projectId/work-items (tenant-gated project work list)",
+      "POST /api/work-items/:id/transition (deterministic machine; backend sole authority)",
+      "GET /api/work-items/:id (read-only projection, tenant-gated)",
+      "POST /api/projects/:projectId/deliverables (structured reference; optional same-project work link)",
+      "GET /api/projects/:projectId/deliverables (tenant-gated project deliverable list)",
+      "GET /api/production/summary (REAL tenant-gated production counters for the dashboard)"
+    ],
+    "guarding": "follows the PROJECT parent convention: declared tenant + actor on mutations; NO new scope; tenant isolation enforced by the tenant-gated DataStorePort (findRun/getRun/listRuns)"
+  },
+  "routesChanged": { "count": 0, "changed": [] },
+  "contractsAdded": 0,
+  "eventTypesAdded": 0,
+  "eventTypesNote": "standard run lifecycle vocabulary reused; no WORK_ITEM_* / DELIVERABLE_* style type introduced (13)",
+  "authoritiesAdded": 0,
+  "authorityNote": "reuses ONLY the injected DataStorePort + RunRegistry; deterministic operations, so it builds no tool/proof/approval of its own; the LLM is never used and never an authority",
+  "guardsAdded": 0,
+  "guardsReused": ["14af (single PROJECT consumer untouched — production-vertical.ts declares no PROJECT authority symbol)", "14ab (F25 business plane stays unwired; no forbidden business-plane token introduced into the runtime)"],
+  "datastoreChanges": 0,
+  "datastoreNote": "DataStorePort stays the only persistence abstraction (getRun / findRun / listRuns, all tenant-gated; RunRow.result unknown). No WorkItemStore / DeliverableStore / ProductionStore (17)",
+  "approvalModel": "Simple production operations (create work, transition, read) are DETERMINISTIC and NOT approval-gated (15); a real deployment (genuinely sensitive) is OUT OF SCOPE for STATE-12",
+  "executionProof": {
+    "newProofTypes": 0,
+    "note": "No new proof system and no governed tool of its own; STATE-11 already proved the governed-tool + ExecutionProof machinery the ERP reuses (13)"
+  },
+  "authorization": "Preserved and REUSED. No new scope/authority; the frontend owns NO authority — every work/deliverable/counter is read back from a real HTTP response.",
+  "tenantIsolation": {
+    "policy": "The project anchor and every work/deliverable read is validated with the tenant-bound DataStorePort; a foreign id is simply not found (WORK_PROJECT_INVALID / WORK_NOT_FOUND / DELIVERABLE_NOT_FOUND). A bare identifier can never traverse a boundary. listRuns + the summary are tenant-scoped.",
+    "tested": ["unit A02 tenant B cannot create a work on tenant A's project", "unit A03 tenant B cannot read/transition tenant A's work", "HTTP P5 B cannot create/read/transition/list A's work + B's summary is zero"]
+  },
+  "crossClientCoherence": {
+    "policy": "CLIENT <-> PROJECT (STATE-10/11) is reused and extended: a deliverable referencing a work must target a work in the SAME project (and same tenant); the whole chain CLIENT->PROJECT->WORK->DELIVERABLE is coherent by construction.",
+    "tested": ["unit D03 deliverable referencing another project's work -> DELIVERABLE_WORK_MISMATCH", "unit D04 deliverable referencing a foreign/unknown work -> WORK_NOT_FOUND", "HTTP P6 cross-project deliverable refused 409"]
+  },
+  "interface": {
+    "noNewHtmlPage": true,
+    "singleCanonicalSurface": "GET / -> cockpit.html (STATE-09/10/11)",
+    "model": "ONE APP / ONE SHELL / MULTIPLE BUSINESS VIEWS (production integrated into the Projects panel, no new HTML file)",
+    "integratedInto": "the existing Projects view (chosen because a work belongs to exactly one project — fits the existing UX, 19/37)",
+    "addedRegions": ["Production region inside the consulted project: per-project real counters, add-work form (title + optional detail), work list with backend-legal transition buttons, deliverable form (label/kind/reference/optional from-work select), deliverable list"],
+    "extendedPanels": ["Dashboard ERP panel gained REAL production counters (active projects / work items by status / deliverables) from GET /api/production/summary"],
+    "erpCapabilityRow": "UNCHANGED (NOT_IMPLEMENTED) and pinned by F36-E04 + re-asserted in HTTP P8; a production read model is a DATA capability, not a global posture flip (25)",
+    "viewModelAdditions": ["WORK_STATUSES / WORK_STATUS_LABEL", "legalWorkActionsFor (a faithful PROJECTION of the backend machine, NOT a second browser-only machine, 22)", "buildProductionCounters", "buildWorkListViewModel", "buildDeliverablesListViewModel", "buildProductionSummaryViewModel"],
+    "publicDirFiles": ["cockpit.html", "cockpit.js", "cockpit-view-model.js"],
+    "xssSafe": "All dynamic text via textContent; bearer kept in memory only"
+  },
+  "tests": {
+    "addedCount": 33,
+    "unit": { "file": "tests/unit/state12-production-vertical.test.mjs", "count": 22, "covers": ["P01-P03 pure machine table (legal + illegal + closed vocabulary)", "W01 create->TODO->IN_PROGRESS->DONE on a REAL governed PROJECT, read back", "W02 DONE->IN_PROGRESS refused & record unchanged", "W03 unknown status / missing work", "W04 empty title", "W05 content-addressed idempotence", "W06 BLOCKED park + BLOCKED->DONE refused", "A01-A04 fail-closed project anchor + tenant isolation + non-project shape", "D01-D06 deliverable reference, cross-project/foreign-work coherence, deterministic id, non-project anchor", "S01-S03 real tenant-gated counters + all-DONE not active + tenant-scoped"] },
+    "integration": { "file": "tests/integration/state12-erp-production.test.mjs", "count": 8, "covers": ["P1 full project->work TODO->IN_PROGRESS->DONE->deliverable cycle read back + real summary", "P2 illegal transition 409 + unchanged", "P3 missing/foreign anchor 409 WORK_PROJECT_INVALID", "P4 empty title 400 / missing tenant 403 / missing actor 403", "P5 tenant isolation", "P6 cross-project deliverable coherence", "P7 HTTP idempotence", "P8 /api/hud erp stays NOT_IMPLEMENTED"] },
+    "browser": { "file": "tests/e2e/state12-production-browser.test.mjs", "count": 3, "engine": "Playwright on system Edge headless (channel msedge; real server on deterministic memory backend; NO page.route, NO mock)", "covers": ["PR-1 full journey from the single cockpit DOM: sign in -> create client + approved project over real HTTP -> open project (Production region appears) -> create work (TODO) -> click Start work (IN_PROGRESS) -> click Mark done (DONE, no action exposed) -> add deliverable linked to the work -> per-project counters -> dashboard real counters '1 (0 / 0 / 1 / 0)'; errors == []", "PR-2 illegal DONE->IN_PROGRESS refused 409 and the DONE work shows no reopen button", "PR-3 work on a ghost project refused 409 WORK_PROJECT_INVALID"] }
+  },
+  "httpDemonstration": "state12-erp-production.test.mjs P1-P8 (real HTTP, memory runtime): 8/8 green.",
+  "browserDemonstration": "state12-production-browser.test.mjs PR-1..PR-3: the full PROJET->TRAVAIL->LIVRABLE journey driven from the single canonical cockpit, DONE terminal (no reopen action), real per-project + dashboard counters, plus fail-closed paths; 3/3 green, page errors == [].",
+  "regression": {
+    "tscExit": 0,
+    "fullSuite": { "tests": 1423, "suites": 581, "pass": 1370, "fail": 1, "skipped": 52 },
+    "baseline": { "source": "STATE-11 end", "tests": 1390, "suites": 574, "pass": 1338, "fail": 0, "skipped": 52 },
+    "netTests": 33,
+    "state12TestsAllGreen": true,
+    "existingTestsWeakened": false,
+    "soleFailure": "tests/integration/boot.test.mjs asserts the LIVE Ollama endpoint (/api/ps) reports zero resident models; a qwen3:1.7b model was loaded in the ambient daemon at run time — a pre-existing ENVIRONMENT condition, NOT a STATE-12 code change (STATE-12 touches no model/governor/boot path). Arithmetic 1338 + 33 - 1(env) = 1370 proves zero STATE-12 regression.",
+    "environmentNote": "Per brief 41, PostgreSQL / ambient-backend conditions must NOT drive a BLOCKED verdict."
+  },
+  "postgresql": "ENVIRONMENT-BLOCKED; memory runtime; PRODUCTION_DATA_DURABILITY = NOT_PROVEN (did not block STATE-12 per 18/41).",
+  "productionDataDurability": "NOT_PROVEN",
+  "moneyTouched": false,
+  "moneyNote": "STATE-12 changed NO STATE-11 money logic (30): no minor-unit, quote-calculation, invoice-derivation or quote-acceptance change.",
+  "paymentStatus": "NOT_IMPLEMENTED (out of scope, 31)",
+  "accountingStatus": "NOT_IMPLEMENTED (out of scope, 32)",
+  "netProgress": "KelyOS now transforms a SOLD PROJECT into PILOTABLE PRODUCTION — real work items on a deterministic backend-enforced status machine (DONE terminal), anchored fail-closed to an existing same-tenant governed project, with structured deliverables and the extended CLIENT->PROJECT->WORK->DELIVERABLE coherence, from the ONE cockpit, on existing authorities, demonstrated in a real browser.",
+  "knownLimitations": [
+    "Memory-only durability (PostgreSQL blocked) — PRODUCTION_DATA_DURABILITY = NOT_PROVEN",
+    "No automatic QUOTE-LINE -> WORK-ITEM generation (11 — consciously out of scope)",
+    "A deliverable is a structured REFERENCE, not a file store / DAM / S3 / CDN / versioning / signature / CI-CD pipeline (23)",
+    "No assignees / time tracking / cost / real deployment on a work item",
+    "Simple production operations are deterministic and intentionally NOT approval-gated (15)",
+    "The global erp HUD capability row intentionally stays NOT_IMPLEMENTED (25)"
+  ],
+  "nextRecommendation": "STOP. Choose the next domain only after observing what was actually built. Minimal candidate: persist the same production run-records onto PostgreSQL once the environment is unblocked (turning PRODUCTION_DATA_DURABILITY from NOT_PROVEN into proven). Do NOT pre-plan STATE-13 / accounting / payment / a second vertical.",
+  "stop": true,
+  "deferred": ["STATE-13", "ACCOUNTING", "PAYMENT", "PURCHASING", "STOCK", "SUPPLIERS", "HR", "PAYROLL", "REAL_DEPLOYMENT", "QUOTE_LINE_TO_WORK_AUTOGATION", "FILE_STORE_DAM_S3", "CI_CD_PIPELINE", "VOICE", "AGENTS", "RAG", "POSTGRES-PROVISIONING"],
+  "guardrails": {
+    "didNotRebuildProject": true,
+    "didNotRebuildCrm": true,
+    "didNotCreateSecondProjectAbstraction": true,
+    "noProductionManager": true,
+    "noUniversalErpManager": true,
+    "noNewAuthority": true,
+    "noNewStore": true,
+    "noNewContract": true,
+    "noNewEventType": true,
+    "noNewGuard": true,
+    "noNewScope": true,
+    "noNewApprovalSystem": true,
+    "noNewProofSystem": true,
+    "noNewHtmlPage": true,
+    "noMockData": true,
+    "stateMachineBackendAuthoritative": true,
+    "uiIsProjectionNotSecondMachine": true,
+    "doneIsTerminal": true,
+    "projectAnchorFailClosed": true,
+    "tenantIsolationFailClosed": true,
+    "erpNotClaimedComplete": true,
+    "moneyUntouched": true,
+    "f25BusinessPlaneStaysUnwired": true,
+    "projectSingleConsumerGuardUntouched": true
+  },
+  "filesTouched": [
+    "services/api/src/production-vertical.ts (new: work + deliverable run-record vertical; content-addressed ids; deterministic TODO->IN_PROGRESS->DONE(+BLOCKED) machine with DONE terminal; fail-closed tenant-bound project shape-anchor; structured deliverable reference with same-project work coherence; real tenant-gated counters)",
+    "services/api/src/server.ts (imports + productionDeps {store, runs} + productionSliceStatus; 7 production routes)",
+    "services/api/public/cockpit.html (Production region integrated into the Projects view: counters + add-work form + work list + deliverable form + deliverable list)",
+    "services/api/public/cockpit.js (loadProduction/renderWorkList/renderDeliverablesList/loadDeliverableWorkOptions; addWorkItem/transitionWorkItem/addDeliverable sent to the real governed routes; loadProject opens the production region; dashboard real production counters; init wiring; selectedProductionProjectId lifecycle)",
+    "services/api/public/cockpit-view-model.js (WORK_STATUSES/WORK_STATUS_LABEL; legalWorkActionsFor projection; buildProductionCounters/buildWorkListViewModel/buildDeliverablesListViewModel/buildProductionSummaryViewModel)",
+    "tests/unit/state12-production-vertical.test.mjs (new)",
+    "tests/integration/state12-erp-production.test.mjs (new)",
+    "tests/e2e/state12-production-browser.test.mjs (new)",
+    "docs/architecture/STATE-12-REPORT.md (new)",
+    "docs/architecture/kelyos_vnext_state_12.json (new)"
+  ],
+  "finalQuestion": {
+    "asked": "Does KelyOS now possess a real first operational ERP core able to turn a sold project into production work pilotable from its single interface?",
+    "answer": "YES",
+    "provenBy": "state12-production-vertical unit 22/22 (real governed-project anchor + deterministic machine with DONE terminal + fail-closed tenant-bound anchor + deliverable coherence + real counters) + state12-erp-production integration 8/8 (full cycle + illegal transition 409 + missing anchor + tenant isolation + cross-project coherence + idempotence + erp posture) + state12-production-browser 3/3 (full DOM journey, DONE exposes no action, real counters, errors == []) + tsc -b exit 0 + architecture suite 35/35 (guards 14ab/14af green). Full suite 1423/581/1370/1-fail/52-skipped where the sole fail is the ambient live-Ollama boot model-resident ENVIRONMENT check, NOT a STATE-12 regression (1338 + 33 - 1 = 1370). Honest boundaries: durability NOT_PROVEN, no file store, no QUOTE->WORK auto-generation, erp posture intentionally NOT_IMPLEMENTED."
+  }
+}

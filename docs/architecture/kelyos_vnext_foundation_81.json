@@ -1,0 +1,110 @@
+{
+  "foundation": "FOUNDATION-81",
+  "title": "Cognitive Plan Proposal Acceptance Boundary",
+  "status": "COMPLETE",
+  "verdict": "A",
+  "mission": "Build an explicit, fail-closed, non-executable frontier between the FOUNDATION-80 PlanProposal and an Accepted Cognitive Plan (structured representation of the reasoning). Chain: F80 PlanProposal -> F81 validation -> F81 acceptance -> Accepted Cognitive Plan -> STOP.",
+  "doctrine": {
+    "inequalities": [
+      "PLAN PROPOSAL != ACCEPTED COGNITIVE PLAN",
+      "ACCEPTED COGNITIVE PLAN != EXECUTABLE PLAN",
+      "EXECUTABLE PLAN != AUTHORIZATION",
+      "AUTHORIZATION != EXECUTION",
+      "LLM != AUTHORITY",
+      "AUTHORITY != GOVERNOR",
+      "GOVERNOR != EXECUTION AUTHORITY"
+    ],
+    "acceptance_is_not_authorization": true
+  },
+  "inspect_first": {
+    "plan_proposal_fields": ["proposalId", "plannerId", "provider", "model", "modelVersion", "contextHash", "tenantId", "objective", "steps", "uncertainty", "missingInfo", "status", "provenance", "proposalHash"],
+    "plan_proposal_has_objective_id": false,
+    "execution_coupling_confirmed": ["PlanStep.dependsOn are execution dependencies", "Goal.limits are OrchestrationLimits loop guards", "proposalToPlan feeds runOrchestration"],
+    "no_existing_accepted_non_executable_type": true
+  },
+  "contract_decision": {
+    "new_contract": "AcceptedCognitivePlan",
+    "justification": "No existing type represents an accepted-but-non-executable plan; Plan/Goal/PlanStep are execution-coupled and forbidden by section 18.",
+    "reuses_inert_planner_step": true,
+    "reuses_executable_plan_step": false,
+    "calls_proposal_to_plan": false,
+    "reused_authorities": ["validatePlanProposal (F60)", "validateReasoningInput (F79)", "validateCognitiveObjective + computeObjectiveHash (F74)", "reasoningRequestObjectiveStatement (F78)", "hashContent (F18)"],
+    "new_hash_authority": false,
+    "import_cycle": false
+  },
+  "artifacts": {
+    "contract": "packages/contracts/src/plan-acceptance.ts",
+    "barrel_export": "packages/contracts/src/index.ts",
+    "compositor": "services/api/src/plan-acceptance-boundary.ts",
+    "unit_test": "tests/unit/foundation-81-plan-acceptance.test.mjs",
+    "integration_test": "tests/integration/foundation-81-plan-acceptance.test.mjs",
+    "live_proof": "logs/p81_live_proof.txt",
+    "report": "docs/architecture/FOUNDATION-81-REPORT.md"
+  },
+  "accepted_plan_fields": ["acceptedPlanId", "version", "tenantId", "proposalId", "proposalHash", "contextHash", "objectiveId", "objectiveHash", "reasoningInputId", "requestId", "objective", "steps", "uncertainty", "missingInfo", "provenance", "representation", "acceptedPlanHash"],
+  "forbidden_fields_on_accepted_plan": ["goalId", "limits", "authorization", "permission", "executionToken", "approval", "scopeGrant", "agentRunId"],
+  "representation_marker": "ACCEPTED_PLAN",
+  "fail_closed_order": [
+    "TENANT_INVALID (authoritative runtime tenant required)",
+    "PLAN_PROPOSAL_ABSENT",
+    "PLAN_TENANT_MISMATCH",
+    "validatePlanProposal (PLANNER_EMPTY_PLAN / PLANNER_UNKNOWN_TOOL / deps / cycle / provenance / hash)",
+    "PLAN_PROPOSAL_HASH_MISMATCH",
+    "PLAN_PROPOSAL_ID_MISMATCH",
+    "PLAN_CONTEXT_HASH_MISMATCH (reasoning binding)",
+    "PLAN_OBJECTIVE_STATEMENT_MISMATCH (reasoning binding)",
+    "PLAN_OBJECTIVE_BINDING_MISMATCH (objective binding)"
+  ],
+  "bindings": {
+    "objective_binding": "validateCognitiveObjective + computeObjectiveHash vs reasoning request",
+    "reasoning_binding": "validateReasoningInput + contextHash equality + objective-statement equality",
+    "tenant_isolation_cases": ["T1 accept", "T2 foreign proposal tenant reject", "T3 absent authoritative tenant reject", "T4 forged proposal tenant reject", "T5 foreign objective reject", "T6 foreign reasoning input reject"]
+  },
+  "tests": {
+    "unit": { "file": "tests/unit/foundation-81-plan-acceptance.test.mjs", "tests": 16, "pass": 16, "fail": 0, "skipped": 0 },
+    "integration": { "file": "tests/integration/foundation-81-plan-acceptance.test.mjs", "tests": 8, "pass": 8, "fail": 0, "skipped": 0, "real_ollama": true }
+  },
+  "live_proof": {
+    "model": "qwen3:1.7b",
+    "backendReachable": true,
+    "modelAvailable": true,
+    "f80_status": "LLM_PROPOSAL_ACCEPTED",
+    "proposal_valid": true,
+    "f81_ok": true,
+    "f81_representation": "ACCEPTED_PLAN",
+    "f81_proposalId_match": true,
+    "f81_contextHash_match": true,
+    "f81_objectiveId_match": true,
+    "f81_objective_statement": true,
+    "planner_calls_delta": 1,
+    "f81_llm_calls_delta": 0
+  },
+  "regression": {
+    "tsc_build_exit": 0,
+    "architecture_guards": { "total": 42, "pass": 42, "fail": 0, "added_guard": "14ap", "weakened_guards": 0 },
+    "full_unit": { "tests": 1394, "pass": 1391, "fail": 0, "skipped": 3, "skips_are_environmental_postgres": true },
+    "chain_integration": { "files": "F61/F76/F77/F77-real/F78/F79/F80/F81", "tests": 66, "pass": 66, "fail": 0, "skipped": 0, "real_ollama": true },
+    "secret_scan_hits": 0
+  },
+  "invariants": {
+    "NEW_LLM_CALLS": 0,
+    "NEW_PLANNERS": 0,
+    "NEW_EXECUTION_DOORS": 0,
+    "NEW_STORES": 0,
+    "NEW_TABLES": 0,
+    "NEW_MIGRATIONS": 0,
+    "NEW_HASH_AUTHORITIES": 0,
+    "AGENT_RUNS": 0,
+    "EXECUTIONS": 0,
+    "CRM_ERP_PRODUCTION_MUTATIONS": 0,
+    "WEAKENED_GUARDS": 0
+  },
+  "limitations": [
+    "The accepted plan certifies structural admissibility only; no governance decision.",
+    "Objective/reasoning binding is enforced only when the caller supplies objective/reasoningInput."
+  ],
+  "not_in_scope": ["execution", "orchestration", "authorization", "tool invocation", "persistence of accepted plans", "second LLM path", "FOUNDATION-82"],
+  "next_foundation": "FOUNDATION-82",
+  "next_foundation_started": false,
+  "stop": true
+}

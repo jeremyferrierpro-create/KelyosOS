@@ -1,0 +1,15 @@
+{
+  "provider": "smtp",
+  "configured": false,
+  "missingVars": [
+    "SMTP_HOST",
+    "SMTP_USER",
+    "SMTP_PASS",
+    "SMTP_FROM"
+  ],
+  "transport": "smtp",
+  "connection": "RUNTIME-UNAVAILABLE",
+  "authentication": "RUNTIME-UNAVAILABLE",
+  "secretValuesLogged": false,
+  "note": "Aucun credential relayant dans l'environnement (vérifié présence seule) — action humaine requise."
+}

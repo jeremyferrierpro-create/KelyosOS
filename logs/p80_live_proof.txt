@@ -1,0 +1,7 @@
+F80 live proof — real governed Ollama (qwen3:1.7b), real frontier (no provider injected)
+Command: node _scratch_f80_probe.mjs (deterministic READY ReasoningInput -> existing planner core)
+Result: ADMITTED=ADMITTED OK=true STATUS=LLM_PROPOSAL_ACCEPTED HAS_PROPOSAL=true STEPS=1 VALID=true CALLS=1
+Integration suite (tests/integration/foundation-80-planner-boundary.test.mjs): tests 7 pass 7 fail 0 skipped 0
+[F80 real-llm probe] backendReachable=true, modelAvailable=true
+R1 (real planner inference on the F80 boundary): PASS, real proposal validated by the reused F60 validator.
+R2 (full F77->F76->F78->F79->F80 chain): PASS, exactly one real governed planner inference, no AgentRun.

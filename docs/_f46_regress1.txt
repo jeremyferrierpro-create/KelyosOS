@@ -1,0 +1,54 @@
+﻿ÔûÂ F43-E ÔÇö operator assets are served from the allowlist
+  Ô£ö GET /operator serves the vanilla page, token layer loads before the sheet (10.2933ms)
+  Ô£ö operator.js + project-operator.js are served as ESM JavaScript (8.4294ms)
+  Ô£ö the controller renders user data only via textContent (no innerHTML) and never a timer-faked state (0.8761ms)
+  Ô£ö static serving cannot traverse the filesystem (10.5033ms)
+Ô£ö F43-E ÔÇö operator assets are served from the allowlist (68.1297ms)
+ÔûÂ F43-F ÔÇö operator flow drives the real backend (no frontend authority)
+  Ô£ö submit -> VALIDATION_REQUIRED; artifact refused before a real human decision (11.6417ms)
+  Ô£ö approve -> EXECUTED + served Markdown + a REAL ExecutionProof (the exact reads operator.js performs) (15.4638ms)
+  Ô£ö reject -> DENIED with no artifact and no proof (the UI shows an honest rejection) (4.0113ms)
+  Ô£ö a decision without an actor is denied (the UI must forward a real operator) (3.424ms)
+  Ô£ö XSS: user input in the requirement is HTML-escaped in the served artifact view (7.474ms)
+  Ô£ö multi-tenant: tenant-B cannot read tenant-A's project through the same route (4.8571ms)
+Ô£ö F43-F ÔÇö operator flow drives the real backend (no frontend authority) (47.6735ms)
+ÔûÂ F41 ÔÇö governed PROJECT vertical slice over HTTP
+  Ô£ö H1. create -> VALIDATION_REQUIRED, PENDING approval, NO artifact yet (20.3052ms)
+  Ô£ö H2. artifact is NOT served before a real validation transition (fail-closed) (9.2541ms)
+  Ô£ö H3. approve -> EXECUTED + served Markdown/HTML + non-null ExecutionProof (21.7181ms)
+  Ô£ö H4. deny -> DENIED, run FAILED, no artifact (10.5193ms)
+  Ô£ö SEC1. cross-tenant read is refused (tenant gate, 404 not-found) (3.6547ms)
+  Ô£ö SEC2. validation without an actor is denied (403 ACTOR_MISSING) (4.3028ms)
+  Ô£ö SEC3. missing tenant on create is denied (403) (2.0993ms)
+  Ô£ö SEC4. an empty requirement is refused through the contract (400 PROJECT_IR_INVALID) (1.7246ms)
+  Ô£ö SEC5. a re-validation after EXECUTED is an illegal transition (400) (7.296ms)
+  Ô£ö H5. the governed project tool is discoverable through the single tool plane (2.2459ms)
+Ô£ö F41 ÔÇö governed PROJECT vertical slice over HTTP (125.9408ms)
+ÔûÂ F41 ÔÇö PROJECT IR is an additive payload on the single authority
+  Ô£ö IR1. PROJECT joins the one IR_TYPES enum (no second root) (0.9ms)
+  Ô£ö IR2. buildProjectIr derives a deterministic content hash + content-bound irId (2.0584ms)
+  Ô£ö IR3. a built PROJECT IR validates THROUGH the single validateIr (composed, not bypassed) (0.4904ms)
+  Ô£ö IR4. missing tenant is refused (fail-closed, tenant invariant) (0.3861ms)
+  Ô£ö IR5. missing requirement (the verbatim source) is refused (0.4961ms)
+  Ô£ö IR6. an unsupported status is refused (closed lifecycle vocabulary) (0.979ms)
+  Ô£ö IR7. a tampered payload content is caught by the content-hash recompute (0.4854ms)
+  Ô£ö IR8. the irType mismatch guard rejects a non-PROJECT root through validateProjectIr (0.3206ms)
+Ô£ö F41 ÔÇö PROJECT IR is an additive payload on the single authority (7.5833ms)
+ÔûÂ F41 ÔÇö GOVERNANCE reuses the single risk/approval plane
+  Ô£ö GOV1. the project tool is registered on the standard registry (no second plane) (0.3718ms)
+  Ô£ö GOV2. classifyRisk bands the governed project tool deterministically (SENSITIVE+approval => L3) (0.3418ms)
+Ô£ö F41 ÔÇö GOVERNANCE reuses the single risk/approval plane (0.9582ms)
+ÔûÂ F41 ÔÇö ARTIFACT + RENDER use the single F22 authority
+  Ô£ö ART1. buildSpecArtifact yields a DOCUMENT artifact sourced from the PROJECT IR (4.4642ms)
+  Ô£ö ART2. an invalid PROJECT IR never yields an artifact (fail-closed) (0.398ms)
+  Ô£ö ART3. Markdown rendering is deterministic (byte-stable, no clock/random) (0.3411ms)
+  Ô£ö SEC1. HTML projection escapes injected markup (no raw XSS in served artifact) (0.3423ms)
+Ô£ö F41 ÔÇö ARTIFACT + RENDER use the single F22 authority (5.7547ms)
+Ôä╣ tests 34
+Ôä╣ suites 6
+Ôä╣ pass 34
+Ôä╣ fail 0
+Ôä╣ cancelled 0
+Ôä╣ skipped 0
+Ôä╣ todo 0
+Ôä╣ duration_ms 340.3573

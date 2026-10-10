@@ -1,0 +1,199 @@
+{
+  "foundation": "FOUNDATION-89",
+  "phase": "ACCEPTED OBJECTIVE -> REASONING RE-ENTRY BOUNDARY",
+  "generatedAt": "2026-10-08T00:00:00.000Z",
+  "verdict": "A",
+  "status": "COMPLETE",
+  "stop": true,
+  "next_foundation": "FOUNDATION-90",
+  "next_started": false,
+  "repository": "C:\\Users\\jerem\\Desktop\\OS2",
+  "mission": "Let an F88 ACCEPTED CognitiveObjective cleanly re-enter the EXISTING reasoning pipeline via F78 into a ReasoningRequest, WITHOUT launching the planner, LLM, authorization, or execution, and STOP.",
+  "architectural_question": "May an F88 accepted CognitiveObjective be reintroduced into the EXISTING F78 authority WITHOUT creating a new authority, contract, persistence, or second reasoning path?",
+  "answer": "YES. toReasoningRequest (F78) is already generic over any post-F76 accepted CognitiveObjective: it validates via F74, binds the tenant, preserves provenance/readiness verbatim, and produces the ReasoningRequest via the single hashContent. F89 is a thin services-local compositor of F78; no new authority/contract/persistence is required.",
+  "chain": ["F88 Accepted CognitiveObjective", "F89 Re-entry Boundary", "existing F78 ReasoningRequest", "STOP"],
+  "existing_reasoning_reentry_authority": {
+    "reasoning_reentry_authority": "F78",
+    "answer": "YES",
+    "canonical_function": "toReasoningRequest(objective, {tenantId, readiness?, provenance?})",
+    "reasoning_request_contract": "ReasoningRequest (packages/contracts/src/cognitive.ts:3300)",
+    "f74_objective_validation_reused": ["validateCognitiveObjective", "computeObjectiveHash", "deriveObjectiveId"],
+    "f78_request_identity": ["deriveReasoningRequestId", "computeReasoningRequestHash"],
+    "generic_over_any_accepted_objective": true
+  },
+  "reuse_decision": {
+    "new_authority": 0,
+    "new_contract": 0,
+    "forbidden_classes_not_created": ["ContinuationReasoningRequest", "ReentryObjective", "ContinuationReasoningAuthority", "ObjectiveReentryStore", "SecondReasoningAuthority"],
+    "composes": ["toReasoningRequest (F78, existing, generic)"],
+    "boundary_entry_point": "services/api/src/reasoning-reentry.ts :: reenterAcceptedObjectiveForReasoning(params) -> ReasoningReentryResult",
+    "produces_only": "ReasoningRequest (existing F78 contract); never ReasoningInput (F79) / PlanProposal / AcceptedCognitivePlan / ExecutionCandidate / ExecutionAuthorization / ExecutionProof / ExecutionOutcome",
+    "pure_function_no_io": true
+  },
+  "reentry_not_planning": {
+    "reentry": "accepted objective -> ReasoningRequest only",
+    "planning": "F79 ReasoningInput / F80 planner - NEVER called",
+    "reasoning_input_created": false,
+    "plan_proposal_created": false,
+    "execution_candidate_created": false,
+    "execution_authorization_created": false
+  },
+  "deterministic_admission_policy": [
+    "authenticated principal required; tenant from principal only (AUTH_REQUIRED when missing)",
+    "objective must be present (OBJECTIVE_ABSENT when null/non-object)",
+    "delegation is ENTIRE to F78 toReasoningRequest; F89 adds no validation of its own",
+    "F78 refuses a non-accepted shape (OBJECTIVE_NOT_ACCEPTED), absent tenant (TENANT_INVALID), unknown readiness (READINESS_INVALID)",
+    "F78 reuses validateCognitiveObjective (F74): foreign tenant -> OBJECTIVE_TENANT_MISMATCH, tampered -> OBJECTIVE_ID_MISMATCH",
+    "no request -> REJECTED (reason = first F78 error code); request -> REENTERED (reason REENTRY_VIA_F78)",
+    "objective identity is NEVER rebuilt (no computeObjectiveHash/deriveObjectiveId/buildCognitiveObjective/normalizeCognitiveObjective in the module)"
+  ],
+  "provenance": {
+    "reused_existing_fields": true,
+    "source_after_f76": "PROPOSAL",
+    "sourceRef": "F87 proposal.proposalId (carried from the F88 acquisition.provenance into F78 opts.provenance)",
+    "preserved_on_request": true,
+    "silently_destroyed": false,
+    "no_new_provenance_system": true
+  },
+  "identity_hash": {
+    "new_hash_authority": 0,
+    "objectiveHash_produced_by": "F74 (single hashContent, reused via F78)",
+    "requestId_requestHash_produced_by": "F78 (deriveReasoningRequestId / computeReasoningRequestHash)",
+    "module_calls_createHash_or_hashContent": false,
+    "request_hash_reconstructs": true
+  },
+  "tenant_isolation_matrix": {
+    "same_tenant": "REENTERED",
+    "foreign_tenant": "REJECTED (OBJECTIVE_TENANT_MISMATCH), no request",
+    "missing_principal": "REJECTED (AUTH_REQUIRED), no request",
+    "tampered_objective": "REJECTED (OBJECTIVE_ID_MISMATCH), no request",
+    "non_accepted_shape": "REJECTED (OBJECTIVE_NOT_ACCEPTED), no request"
+  },
+  "objective_integrity": {
+    "validated_by": "existing authority (F78 -> F74 validateCognitiveObjective)",
+    "valid_yields": "ReasoningRequest",
+    "tampered_yields": "REJECTED",
+    "identity_never_rebuilt": true
+  },
+  "persistence": {
+    "f78_has_request_persistence": false,
+    "f89_persists": "nothing",
+    "new_tables": 0,
+    "new_stores": 0,
+    "new_migrations": 0,
+    "durability": "deterministic content-bound reconstruction: same objective + principal + tenant -> identical ReasoningRequest across a fresh process (proven on real Neon)"
+  },
+  "source_of_truth": {
+    "canonical_reasoning_request": "F78 ReasoningRequest produced by the existing, generic F78 authority",
+    "f89_result": "services-local DTO, derived, notASourceOfTruth, f78Canonical",
+    "second_source_of_truth_created": false
+  },
+  "no_autonomous_loop": {
+    "chain_stops_at": "ReasoningRequest",
+    "reconnects_F78_F79_F80_F84_F85_F87_F88_F89": false,
+    "recalls_F87_F88": false,
+    "recursion_retry_replan_selfheal_multicycle": false,
+    "never_calls_f79_f80": true
+  },
+  "guards": {
+    "file": "tests/unit/architecture.test.mjs",
+    "total": 50,
+    "pass": 50,
+    "fail": 0,
+    "highest_before": "14aw",
+    "added": "14ax (FOUNDATION-89 accepted objective -> reasoning re-entry)"
+  },
+  "tests": {
+    "unit": { "file": "tests/unit/foundation-89-reasoning-reentry.test.mjs", "pass": 9, "total": 9, "matrix": ["A accepted->ReasoningRequest", "B tampered->OBJECTIVE_ID_MISMATCH", "C foreign->OBJECTIVE_TENANT_MISMATCH", "D missing->AUTH_REQUIRED", "E provenance preserved", "F deterministic replay", "G no planner", "H no LLM", "I no execution", "J no automatic loop", "extra non-accepted->OBJECTIVE_NOT_ACCEPTED"] },
+    "integration": { "file": "tests/integration/foundation-89-reasoning-reentry.test.mjs", "suite1_deterministic_pass": 6, "suite1_deterministic_total": 6, "suite2_real_ollama": "modelAvailable=true; honest skip when the planner yields no admissible proposal (never faked as PASS); passed in the batched F84->F89 regression (32/31 pass, 0 fail, 1 skip)" },
+    "database": { "file": "tests/database/foundation-89-durable-reasoning-reentry.test.mjs", "pass": 2, "total": 2, "backend": "real Neon", "proves": ["fresh-process identical ReasoningRequest from the SAME durable outcome", "foreign/missing refusal with zero deltas"] },
+    "regression": {
+      "tsc_b_exit": 0,
+      "architecture_guards": "50/50",
+      "full_unit_dir": { "tests": 1511, "pass": 1508, "fail": 0, "skipped": 3, "note": "the 3 skips are pre-existing" },
+      "integration_f84_f89": { "pass": 31, "total": 32, "fail": 0, "skipped": 1, "backend": "real Ollama qwen3:1.7b modelAvailable=true" },
+      "database_f84_f89": { "pass": 12, "total": 12, "backend": "real Neon" },
+      "scans": { "secret": 0, "raw_hash_in_code": 0, "network_llm_in_code": 0, "execution_door_in_code": 0, "loop_in_code": 0, "note": "6 pattern hits are JSDoc/comment lines only, neutralized by the guard's comment-strip" }
+    }
+  },
+  "live_proof": {
+    "file": "logs/p89_live_proof.json",
+    "backend": "real PostgreSQL / Neon (data plane)",
+    "status": "OK",
+    "verdict_inputs_all_true": true,
+    "verdict_inputs": {
+      "REASONING_REQUEST_CREATED": true,
+      "F88_ACCEPTED_OBJECTIVE_REAL": true,
+      "F78_CANONICAL_REUSED": true,
+      "TENANT_ISOLATED": true,
+      "INTEGRITY_VERIFIED": true,
+      "MISSING_AUTH_REQUIRED": true,
+      "PROVENANCE_PRESERVED": true,
+      "OBJECTIVE_IDENTITY_NOT_REBUILT": true,
+      "REQUEST_HASH_UNIQUE": true,
+      "REENTRY_NOT_PLANNING": true,
+      "LLM_CALLS_DELTA_ZERO": true,
+      "PLANNER_CALLS_DELTA_ZERO": true,
+      "AGENT_RUN_DELTA_ZERO": true,
+      "EXECUTION_DELTA_ZERO": true,
+      "TOOL_EXECUTION_DELTA_ZERO": true,
+      "APPROVAL_DELTA_ZERO": true,
+      "OUTCOME_DELTA_ZERO": true,
+      "NO_AUTOMATIC_LOOP": true,
+      "IDEMPOTENT_REENTRY": true,
+      "DURABILITY_RECONSTRUCTION": true,
+      "NOT_SECOND_SOURCE_OF_TRUTH": true
+    },
+    "measured_delta_across_reentry": { "runs": 0, "agentRuns": 0, "outcomes": 0, "toolExec": 0, "approvals": 0, "llm": 0 },
+    "f89_equals_direct_f78": true,
+    "upstream_deltas_note": "F84 execution + F85 closure produce the ONLY legitimate ledger movement; F86/F87/F88/F89 read/derive/accept/re-enter from it and move nothing"
+  },
+  "invariants": {
+    "NEW_CONTRACTS": 0,
+    "NEW_TABLES": 0,
+    "NEW_STORES": 0,
+    "NEW_MIGRATIONS": 0,
+    "NEW_AUTHORITIES": 0,
+    "NEW_PROOF_AUTHORITIES": 0,
+    "NEW_HASH_AUTHORITIES": 0,
+    "NEW_GOVERNORS": 0,
+    "NEW_PLANNERS": 0,
+    "NEW_LLM_PATHS": 0,
+    "NEW_EXECUTION_DOORS": 0,
+    "NEW_AGENT_RUNTIMES": 0,
+    "NEW_AGENT_RUNS": 0,
+    "NEW_TOOL_EXECUTORS": 0,
+    "NEW_AUTONOMOUS_LOOPS": 0,
+    "NEW_BUSINESS_CAPABILITIES": 0,
+    "existing_reasoning_reentry_authority_count": 1,
+    "existing_request_hash_authority_count": 1
+  },
+  "limitations": [
+    "F89 is intentionally INERT: it produces only a ReasoningRequest; it never plans, authorizes, or executes, and never reconnects F78 to F79/F80 - the re-entry is a boundary, not a pipeline driver",
+    "F78 offers no ReasoningRequest persistence, so F89 adds none; durability is deterministic content-bound reconstruction of the request identity across a fresh process",
+    "To be deterministic under a fresh process, the F88 accept trace id must be fixed (ACCEPT_TRACE) so the provenance contextTraceId - part of the request core - is stable; sourceRef = proposalId keeps the continuation link stable",
+    "The real-LLM integration suite is intermittent: it skips honestly when the planner produces no admissible proposal and is never counted as PASS"
+  ],
+  "git_audit": {
+    "git_rev_parse_exit": 128,
+    "is_git_repository": false,
+    "GIT_AUDIT": "BLOCKED",
+    "note": "workspace is not a git repository; no repository was created; never converted to PASS",
+    "filesystem_change_surface": {
+      "created": [
+        "services/api/src/reasoning-reentry.ts",
+        "tests/unit/foundation-89-reasoning-reentry.test.mjs",
+        "tests/integration/foundation-89-reasoning-reentry.test.mjs",
+        "tests/database/foundation-89-durable-reasoning-reentry.test.mjs",
+        "_scratch_f89_probe.mjs",
+        "logs/p89_live_proof.json",
+        "docs/architecture/FOUNDATION-89-REPORT.md",
+        "docs/architecture/kelyos_vnext_foundation_89.json"
+      ],
+      "modified": ["tests/unit/architecture.test.mjs"],
+      "unchanged_authorities": ["packages/contracts/src/cognitive.ts (F74/F75/F76/F78)", "services/api/src/reasoning-request.ts (F78)", "services/api/src/continuation-acceptance.ts (F88)", "services/api/src/continuation-proposal.ts (F87)", "services/api/src/outcome-consumption.ts (F86)", "services/api/src/execution-outcome-boundary.ts (F85)", "services/api/src/authorized-execution-boundary.ts (F84)"]
+    }
+  },
+  "out_of_scope_not_started": ["FOUNDATION-90", "F78->F79 reconnection", "planner invocation", "ReasoningInput assembly", "automatic loop", "retry/replan/self-healing", "multi-agent", "LLM path"],
+  "doctrine": "ACCEPTED != RE-ENTERED->PLANNED; a ReasoningRequest is NOT a ReasoningInput, NOT a plan, NOT an authorization, NOT an execution; RE-ENTRY != PLANNING; the chain STOPS at the ReasoningRequest."
+}

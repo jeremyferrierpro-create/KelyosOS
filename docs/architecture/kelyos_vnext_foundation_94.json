@@ -1,0 +1,221 @@
+{
+  "foundation": "FOUNDATION-94",
+  "title": "ExecutionCandidate -> ExecutionAuthorization Boundary",
+  "date": "2026-10-09",
+  "workspace": "C:/Users/jerem/Desktop/OS2",
+  "status": "COMPLETE",
+  "verdict": "A",
+  "production_code_changed": false,
+  "determination": {
+    "EXISTING_CANDIDATE_AUTHORITY": "YES",
+    "EXISTING_AUTHORIZATION_AUTHORITY": "YES",
+    "EXISTING_CANDIDATE_INTEGRITY_GATE": "YES",
+    "EXISTING_TENANT_BINDING": "YES",
+    "EXISTING_APPROVAL_GATE": "YES",
+    "EXISTING_EXECUTION_SEPARATION": "YES",
+    "EXISTING_SINGLE_AUTHORIZATION_PATH": "YES",
+    "EXISTING_LIVE_PROOF": "YES",
+    "canonical_authority_files": [
+      "packages/contracts/src/execution-authorization.ts",
+      "services/api/src/execution-authorization-boundary.ts"
+    ],
+    "input_contract": "ExecutionCandidate (f82.1, representation EXECUTION_CANDIDATE)",
+    "output_contract": "ExecutionAuthorization (f83.1, representation EXECUTION_AUTHORIZATION, decisions DENIED|REQUIRES_APPROVAL|AUTHORIZED)",
+    "evidence": {
+      "candidate_integrity": "gate steps 2-3: representation gate NOT_AN_EXECUTION_CANDIDATE + recompute via computeExecutionCandidateHash/deriveExecutionCandidateId (F82 authorities)",
+      "tenant_binding": "seam takes expectedTenantId/actorId exclusively from authenticated principal; step 4 CANDIDATE_TENANT_MISMATCH; decision tenant = opts.expectedTenantId",
+      "approval_gate": "step 9 reuses candidate MUTATION_BEARING/MUTATION_AUTHORIZATION_REQUIRED signal + F58 requireApprovalAboveRisk -> REQUIRES_APPROVAL, no second ApprovalStore",
+      "execution_separation": "F83 references no runAgent/AgentRun/ToolExecutor (guard 14ar); F84 requires decision===AUTHORIZED and re-verifies F83 fingerprint (guard 14as); zero production consumers of executeAuthorizedExecution",
+      "single_path": "exactly one contract exporter + one seam exporter; zero production seam consumers; no HTTP authorization route in server.ts"
+    }
+  },
+  "reuse_decision": {
+    "decision": "REUSE the existing F83 pair; NO new adapter/service/contract/engine/entry point",
+    "NEW_CONTRACT": 0,
+    "NEW_AUTHORITY": 0,
+    "NEW_AUTHORIZATION_ENGINE": 0,
+    "NEW_EXECUTION_DOOR": 0,
+    "NEW_PARALLEL_AUTHORIZATION_PATH": 0,
+    "NEW_IMPLICIT_APPROVAL_PATH": 0,
+    "NEW_LLM_DEPENDENCY": 0,
+    "NEW_DUPLICATE_HASH_AUTHORITY": 0,
+    "NEW_PRODUCTION_FILES": 0,
+    "PRODUCTION_FILES_CREATED": 0,
+    "PRODUCTION_FILES_MODIFIED": 0,
+    "justification": "F83 gate+seam already consume the real F82 candidate, revalidate integrity via F82/F81 authorities, decide the three governed outcomes fail-closed, persist nothing, and are guarded (14ar) and tested (F83 unit/integration matrices). Creating an F94 function would duplicate the single authorization authority."
+  },
+  "refusal_codes_observed": [
+    "AUTH_REQUIRED",
+    "NO_EXECUTION_CANDIDATE",
+    "TENANT_INVALID",
+    "ACTOR_INVALID",
+    "NOT_AN_EXECUTION_CANDIDATE",
+    "CANDIDATE_HASH_MISMATCH",
+    "CANDIDATE_ID_MISMATCH",
+    "CANDIDATE_TENANT_MISMATCH",
+    "POLICY_INVALID_PROFILE",
+    "BINDING_NOT_AN_ACCEPTED_PLAN",
+    "BINDING_PLAN_INTEGRITY_MISMATCH",
+    "BINDING_PLAN_MISMATCH",
+    "BINDING_OBJECTIVE_MISMATCH",
+    "CANDIDATE_EMPTY"
+  ],
+  "decision_reason_codes_observed": [
+    "READINESS_NOT_READY",
+    "STEP_NOT_READY",
+    "RISK_UNKNOWN",
+    "RISK_EXCEEDED",
+    "APPROVAL_REQUIRED"
+  ],
+  "files": {
+    "created": [
+      "tests/unit/foundation-94-candidate-authorization-boundary.test.mjs",
+      "tests/integration/foundation-94-candidate-authorization-boundary.test.mjs",
+      "logs/p94_live_proof.json",
+      "_scratch_f94_probe.mjs",
+      "docs/_f94_full_int.txt",
+      "docs/architecture/FOUNDATION-94-REPORT.md",
+      "docs/architecture/kelyos_vnext_foundation_94.json"
+    ],
+    "modified": [
+      "tests/unit/architecture.test.mjs (guard 14bc added, +87 lines)"
+    ],
+    "production_untouched": [
+      "packages/contracts/src/execution-authorization.ts",
+      "services/api/src/execution-authorization-boundary.ts",
+      "packages/contracts/src/plan-materialization.ts",
+      "services/api/src/plan-materialization-boundary.ts",
+      "services/api/src/authorized-execution-boundary.ts",
+      "services/api/src/server.ts"
+    ]
+  },
+  "tests": {
+    "baseline_before_change": { "suite": "guards+F82+F83 unit", "tests": 88, "pass": 88, "fail": 0 },
+    "guards": { "total": 55, "pass": 55, "fail": 0, "new_guard": "14bc" },
+    "unit_f94": { "tests": 16, "pass": 16, "fail": 0, "matrix": "A-P", "increment_over_f83_tests": "F94 exercises the real seam-to-seam handoff (F92 acceptance seam -> F82 materialization seam -> F83 seam) which F83 unit tests built via the contract gate directly, plus the malformed-policy fail-closed case (K) and the documented bare-marker gap (F); duplicates avoided per prompt §7" },
+    "integration_f94": { "tests": 6, "pass": 5, "fail": 0, "skipped": 1, "skip_reason": "real-Ollama continuity test; modelAvailable=false; never faked as PASS" },
+    "bands": { "F82_to_F94_unit": "0 fail", "F83_to_F94_unit": "0 fail", "F82_to_F94_integration": "0 fail", "F83_to_F94_integration": "0 fail" }
+  },
+  "side_effects": {
+    "purity_not_assumed_verified": "prompt F94 §6.E: signatures inspected (no store/agent/gateway parameter in authorizeExecutionCandidate or authorizeCandidate), counters measured flat before/after EVERY authorization call, decision reconstructed in a fresh process from inputs alone; the F83 contract requires no persistence — the content-bound decision is re-verified by F84/F85 consumers",
+    "f83_computes_in_memory": true,
+    "f83_persists": false,
+    "persistence_evidence": "no store/agent parameter in gate or seam signatures; approvals/tenants/runs/events/executions counters flat across every authorization call in integration + live proof; decision reconstructable in a fresh process from inputs alone",
+    "execution_started_after_authorized_decision": false,
+    "deltas_during_authorization_only": {
+      "llm_calls_delta": 0,
+      "planner_calls_delta": 0,
+      "agent_runs_delta": 0,
+      "tool_exec_delta": 0,
+      "approvals_delta": 0,
+      "events_delta": 0,
+      "tenants_delta": 0
+    }
+  },
+  "guard": {
+    "label": "14bc",
+    "coverage_vs_increment": "14ar already guards internal F83 purity/authority reuse; 14as already guards F84 consumption preconditions; 14bc adds ONLY the uncovered increment: exporter uniqueness scans, zero production seam consumers + no HTTP authorization route, no implicit F82->F83->F84 chain, no F94-named artifacts or duplicate decision enum, zero persistence at the seam",
+    "registry_before": { "total": 54, "last": "14bb" },
+    "registry_after": { "total": 55, "last": "14bc" },
+    "really_executed": true,
+    "protects": [
+      "single F83 contract gate + single runtime seam (exporter scans)",
+      "no F94-named artifacts / duplicate authorization symbols / unique decision enum",
+      "gate consumes only a real F82 ExecutionCandidate (representation + reused F82/F81 integrity, no second hash authority)",
+      "tenant+actor exclusively from authenticated principal",
+      "no production auto-authorization, no HTTP authorization route, F82 never authorizes",
+      "zero LLM/planner and zero persistence at the seam",
+      "no automatic door to F84; three distinct decisions; no EXECUTED/COMPLETED/SUCCESS vocabulary"
+    ]
+  },
+  "regression": {
+    "tsc_b_exit": 0,
+    "unit_full": { "tests": 1594, "pass": 1591, "fail": 0, "skipped": 3 },
+    "integration_full_sequential": {
+      "file": "docs/_f94_full_int.txt",
+      "tests": 635,
+      "pass": 578,
+      "fail": 5,
+      "skipped": 52,
+      "failing_files": ["boot.test.mjs (fail=1)", "foundation-45-ai.test.mjs (fail=4)"],
+      "causes_verified": "ECONNREFUSED ::1:11434 / 127.0.0.1:11434 and AI_UNAVAILABLE / OLLAMA_UNAVAILABLE assertions — pre-existing environment failures identical to the F93 baseline, reported without masking, never converted to PASS"
+    },
+    "database_tests": "NOT APPLICABLE — F83 persists nothing (see side_effects); zero production files touched",
+    "scans": {
+      "single_exporters": true,
+      "f94_named_production_files": 0,
+      "duplicate_authorization_symbols": 0,
+      "seam_purity_clean": true,
+      "secret_hits": "only the pre-existing guard-14d negative-control fixture in tests/unit/architecture.test.mjs (sk-abcdef...); nothing introduced by F94"
+    },
+    "change_surface": {
+      "newest_production_src_mtime": "2026-10-09T06:20:40Z (services/api/src/reasoning-input-reentry.ts)",
+      "f94_work_window": "2026-10-09T08:54-09:03Z",
+      "conclusion": "no production file created or modified"
+    }
+  },
+  "live_proof": {
+    "file": "logs/p94_live_proof.json",
+    "assertions": { "total": 23, "pass": 23, "fail": 0 },
+    "verdict": "A",
+    "chain_ids": {
+      "f91_proposal_id": "prop_cb2627605f47ab1ad668aa9f",
+      "f92_accepted_plan_id": "accepted_plan_ec8123ebef35a1717d179787",
+      "f93_candidate_id": "execution_candidate_668c48155abbb6690958172d",
+      "f94_authorization_id": "execution_authorization_3664bb002c027a32a3913971",
+      "f94_decision": "AUTHORIZED",
+      "stopped_at_execution_authorization": true,
+      "f84_started_after_f94": false
+    },
+    "provenance": {
+      "upstream_proposal": "labelled RECORDING provider (mock) — honestly declared",
+      "acceptance_materialization_authorization": "real F81/F82/F83 authorities executed",
+      "f83_decision_model_free": true,
+      "real_llm_end_to_end": "NOT claimed — skipped"
+    },
+    "decisions_matrix_proved_live": ["AUTHORIZED", "REQUIRES_APPROVAL", "DENIED"],
+    "cross_validation": {
+      "seam_equals_contract_gate": true,
+      "identity_reconstructs_via_existing_authorities": true,
+      "fresh_process_decision_reconstruction": true,
+      "no_production_auto_authorization": true,
+      "single_authorization_path": true
+    }
+  },
+  "model_availability": {
+    "backendReachable": true,
+    "modelAvailable": false,
+    "handling": "real-Ollama integration test recorded as honest SKIP; deterministic proofs executed with real authorities + labelled recording provider upstream"
+  },
+  "documented_gap_not_fixed": {
+    "summary": "a bare-marker object {representation:'EXECUTION_CANDIDATE'} without steps/blockers raises a TypeError inside the REUSED F82 integrity recomputation instead of returning a structured CANDIDATE_HASH_MISMATCH",
+    "safety": "fail-closed by abnormal termination — never yields a positive authorization; unreachable from real F82 output; zero production consumers",
+    "decision": "documented per §3; no production modification (not strictly necessary); candidate for a future hardening foundation — NOT ENGAGED",
+    "test_evidence": "tests/unit/foundation-94-candidate-authorization-boundary.test.mjs test F"
+  },
+  "git_audit": {
+    "probe": "git rev-parse --is-inside-work-tree",
+    "probe_exit": 128,
+    "GIT_AUDIT": "BLOCKED",
+    "note": "workspace is not a git repository; never reported as PASS; declared limited substitute = mtime inventory + scans + executed-test evidence"
+  },
+  "limits": [
+    "modelAvailable=false — real-LLM continuity F91->...->F83 is a SKIP, never presented as PASS",
+    "authorization identity is bound to the exact candidate/accepted-plan instance (F92/F93 limit preserved; no new identity authority; no provenance stripping)",
+    "GIT_AUDIT=BLOCKED (exit 128)",
+    "F94 success does NOT mean end-to-end execution is operational with a real AI model"
+  ],
+  "verdict_criteria_A": {
+    "existing_f83_authority_identified_and_used": true,
+    "candidate_really_from_f82_in_integration_proof": true,
+    "decisions_respect_existing_contracts": true,
+    "integrity_tenant_approval_not_bypassed": true,
+    "no_execution_started": true,
+    "phase_tests_pass": true,
+    "guards_really_executed": true,
+    "regressions_reported_without_masking": true,
+    "environment_limits_declared": true
+  },
+  "next_foundation": "FOUNDATION-95 (NON ENGAGEE)",
+  "stop": true
+}

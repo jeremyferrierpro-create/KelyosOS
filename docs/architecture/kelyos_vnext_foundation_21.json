@@ -1,0 +1,90 @@
+{
+  "phase": "FOUNDATION-21",
+  "title": "Graph / Diagram Engine Foundation",
+  "verdict": "A",
+  "mode": "STRICT/FORENSIC/EVIDENCE-FIRST",
+  "also_fixed": "Stale TS-language-server diagnostic 'Cannot find module ./intelligence.js' — composite build (tsc -b) regenerates dist/*.d.ts (intelligence.js/d.ts present, build EXIT 0); graph.ts compiles and resolves ./intelligence.js against the fresh declarations.",
+  "baseline_before_changes": { "tsc": "EXIT 0", "tests": 669, "suites": 188, "pass": 652, "fail": 0, "skipped": 17, "drift_vs_f20": "none" },
+  "audit": {
+    "preexisting_graph_contracts": "NONE (grep GraphIR|GraphPayload|GraphNode|GraphEdge|validateGraphIr|normalizeGraph|Diagram|Mermaid|PlantUML|UML|ERD|Flowchart|Gantt across packages/services/tests = 0 matches)",
+    "unrelated_term_collisions": "governor/lifecycle.ts + reservation.ts use 'edge' to mean a state-machine transition edge (a different domain concept, not a graph IR) — INCOMPATIBLE/unrelated, UNTOUCHED per §27. design.ts 'cyclic/acyclic' is F20's own tree logic. contracts 'sequence' is an event-sequence value.",
+    "authorities_section_5": {
+      "KelyosIr": "1 definition (intelligence.ts) — imported, never redeclared",
+      "validateIr": "1 definition (validator.ts) — composed via import, never forked",
+      "DesignIr/DocumentIr": "Omit-narrowed aliases (F20/F19) — GraphIr follows the identical pattern",
+      "provenance": "F16 Provenance + validateProvenance + makeProvenance reused; no second mechanism",
+      "canonical_hash": "hashContent F18 (key-sorted sha256) reused for contentHash and for derived edge ids — no second hash authority"
+    },
+    "no_second_root_proven": "F21-26/F21-27 + guard 14x: exactly one interface KelyosIr, one export function validateIr across the vNext tree; GraphIr is an Omit alias, not a root."
+  },
+  "contract_decision": {
+    "chosen": "GraphIR as KelyosIr payload irType 'GRAPH' + GraphInput flat id-referenced input contract + deterministic normalizer",
+    "justification": "required to receive a future graph/diagram description without letting a model/provider become the structural authority; pure deterministic CPU on plain data, ZERO new dependency",
+    "new_external_dependencies_installed": 0,
+    "core_engine_module": "NONE — F21 does no bytes/IO/render parsing (unlike F19); the deterministic normalizer + validators are pure data transformation and live in @kelyos/contracts alongside the F17 authority they compose (same placement as F20 design.ts)."
+  },
+  "contracts": {
+    "GraphIr": { "nature": "type alias Omit<KelyosIr,'irType'|'payload'> narrowed to irType 'GRAPH' + GraphPayload — NOT a new root", "proof": "CONTRACT-PROVEN" },
+    "GraphPayload": { "fields": ["kind (one of 8 supported kinds, labels intent + selects cycle policy only)", "nodes (NON-EMPTY, canonical order sorted by nodeId)", "edges (may be empty for isolated-node graphs, canonical order sorted by edgeId)", "contentHash (hashContent over {kind,nodes,edges})"], "node_fields": ["nodeId (stable)", "nodeType (ENTITY/ACTION/STATE/EVENT/GROUP — minimal taxonomy §7)", "label? (string)", "attributes? (JSON-primitive map: finite number/string/boolean/null)"], "edge_fields": ["edgeId (stable OR content-derived edge_+hash[0..16])", "sourceId (MUST reference an existing node)", "targetId (MUST reference an existing node)", "relationType (ASSOCIATION/DEPENDENCY/CONTAINMENT/TRANSITION/SEQUENCE)", "attributes?"], "localization": "lineage lives ONLY on the single root Provenance; no per-node invented provenance/confidence", "proof": "CONTRACT-PROVEN" },
+    "GraphInput": { "nature": "FLAT, id-referenced, unordered input a future model/tool may emit; GraphInput != GraphIR; edges may omit ids and MAY reference unknown nodes / form cycles — which is why normalization fails closed", "provenance": "single F16 authority REQUIRED", "proof": "CONTRACT-PROVEN" },
+    "kinds": ["UML", "ERD", "SEQUENCE", "STATE", "ARCHITECTURE", "FLOWCHART", "WORKFLOW", "GANTT"],
+    "cycle_policy_section_9": { "rule": "NO global DAG. Cycles are ALLOWED by default; acyclicity is enforced ONLY for a kind whose contract makes a cycle a contradiction.", "acyclic_kinds": ["GANTT"], "rationale": "a Gantt precedence cycle is unschedulable (genuine contradiction, §16 temporal constraints); dependency/workflow/state/architecture graphs legitimately loop.", "proof": "PROVEN (F21-24 cycle accepted for WORKFLOW/STATE; F21-25 cycle refused for GANTT, both at normalize + validate; F21-25 an acyclic GANTT is still accepted — not a blanket ban)" },
+    "normalizer": { "entry": "normalizeGraph(input, {irId?,createdAt?})", "steps": "validate shape (validateGraphInput) -> unique node ids -> ceilings -> resolve+check edges (referential integrity, deterministic edge identity) -> per-kind cycle policy -> canonical assembly (nodes/edges sorted by id) -> frozen content-bound IR", "input_mutation": "IMPOSSIBLE: input never touched (structuredClone on output); output deep-frozen end-to-end", "identity": "content-derived graph_+contentHash[0..16] unless supplied; edge ids content-derived when absent", "clock": "none: createdAt caller-provided else UNKNOWN", "coherence": "root provider/model/modelVersion ECHO provenance; normalizer self-identifies only on UNKNOWN (F19/F20 lesson applied proactively — no IR_INCOHERENT_* rejection occurred)", "fail_closed": "duplicate-node/unknown-source/unknown-target/no-nodes/over-ceiling/incoherent-kind/cycle-when-forbidden are structured refusals, never silent repair", "proof": "PROVEN (F21-01..17,24,25)" },
+    "validators": ["validateGraphIr (GRAPH payload layer over the single validateIr authority)", "validateGraphInput (input-shape layer, same authority)"],
+    "error_codes": { "graph_layer": 17, "input_layer": 9, "normalize_layer": 6 }
+  },
+  "tests": {
+    "unit": "tests/unit/foundation-21.test.mjs",
+    "fixtures": "inline minimal deterministic synthetic GraphInput objects (a 3-node WORKFLOW + cyclic WORKFLOW/STATE + cyclic/acyclic GANTT). Synthetic by declaration — proves the CONTRACT and the normalizer, NOT real diagram generation (§24).",
+    "groups": "F21-01..F21-27 (27 suites)",
+    "count": 55,
+    "pass": 55,
+    "fail": 0,
+    "dynamic_proofs": ["poisoned fetch during normalize+validate (F21-20)", "poisoned Date.now cannot change byte-identical output (F21-22)", "no clock access when createdAt absent (F21-17)", "detached clone tamper caught by hash while frozen original stays validating (F21-15)", "input byte-identical after normalization (F21-14)", "provenance deep-cloned not aliased (F21-14/16)", "independent canonical sha256 equals contentHash (F21-12)"]
+  },
+  "guards": {
+    "added": ["14x graph purity + import whitelist {./context.js,./intelligence.js,./validator.js} + composition of validateIr + reuse of F18 hashContent + explicit no-provider/no-Figma/no-Mermaid/no-PlantUML/no-HTML-CSS-SVG-renderer checks + NO premature runtime wiring (0 consumers incl. core) + barrel surface"],
+    "kept": ["14s", "14t", "14u", "14v", "14w"],
+    "adjusted_without_weakening": ["F17-20 validator.js importer allow-list = [index.ts barrel, document.ts, design.ts, graph.ts] because mission §13 MANDATES graph.ts compose validateIr (same justification already accepted for document.ts F19 and design.ts F20); the outside-contracts invariant is retained"],
+    "architecture_suite": "23 -> 24"
+  },
+  "regression": { "tsc": "EXIT 0", "tests": 725, "suites": 215, "pass": 708, "fail": 0, "skipped": 17, "delta_vs_f20": "+56 tests (55 F21 + 1 guard 14x), +27 suites (F21 describes)", "removed_or_disabled_tests": 0 },
+  "security": {
+    "no_ai_provider": "PROVEN (F21-23, guard 14x): no ollama/gateway/governor symbol in graph.ts; a caller-declared provider name is inert echoed data",
+    "no_renderer_or_diagram_tool": "PROVEN (guard 14x): no figma/FigJam/Mermaid/PlantUML/SVG/HTML/CSS/React/Vue/Tailwind token anywhere (§18)",
+    "no_network": "PROVEN (F21-20): static import whitelist + poisoned fetch",
+    "no_filesystem": "PROVEN (F21-21): zero fs/path/os/env imports",
+    "no_clock_random": "PROVEN (F21-22): no Date/random/UUID/performance; poisoned Date.now output unchanged",
+    "no_secrets_in_errors": "PROVEN: errors cite codes/paths only; no value interpolation, no DATABASE_URL/token read",
+    "fail_closed": "PROVEN (F21-03..10,19,24,25): malformed/dangling-ref/duplicate/unknown-type/non-serializable/unsupported-version/forbidden-cycle refused with structured code, never truncated or repaired",
+    "determinism": "PROVEN (F21-11/12/13): input order irrelevant, code-point stable ordering, canonical key-sorted hash, byte-identical repeat",
+    "no_arbitrary_execution": "PROVEN (guard 14x): no eval/new Function/child_process"
+  },
+  "evidence_levels": {
+    "PROVEN": ["deterministic GraphInput->GraphIR normalization (byte-identical repeat)", "canonical content-bound hash + derived graph_ irId + content-derived edge ids", "single IR/validator authority with composition-proven bypass impossibility", "per-kind cycle policy (accept WORKFLOW/STATE cycles, refuse GANTT cycles)", "fail-closed duplicate/unknown-source/unknown-target/unknown-type/empty/over-ceiling/non-serializable/version refusals", "provenance reuse without aliasing, UNKNOWN preservation, no clock", "input immutability + deep-frozen output", "deterministic code-point ordering independent of insertion order", "absence of network/provider/fs/clock/random/Figma/Mermaid/renderer"],
+    "CONTRACT-PROVEN": ["GraphPayload / GraphNode / GraphEdge / GraphInput field contracts and the GRAPH_*/GI_*/GRAPH_NORMALIZE_* layer validators"],
+    "MEASURED": ["baseline 669/188/652/0/17 before changes", "final 725/215/708/0/17", "tsc -b EXIT 0", "legacy OS2/.env SHA256 unchanged C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C"],
+    "BLOCKED": ["reuse of a real model graph/diagram output (a real requirement->GraphInput by a certified model): the graph plane is NOT wired to any provider by F21 (§18/§19 no premature wiring); no certified model proven producing a valid GraphInput"],
+    "NOT_PROVEN": ["that any model correctly generates a diagram from real requirements (fixtures are synthetic structural examples)", "fidelity of GraphIR against real Mermaid/Figma/PlantUML output (no adapters integrated §18)", "renderer/adapter correctness (no renderer exists — out of F21 scope)", "large-scale node/edge performance beyond the deterministic ceilings", "automatic layout/geometry (no coordinates, no rendering in F21)", "Gantt scheduling/date arithmetic (temporal primitives are representation only; no scheduler/engine §16)"],
+    "UNKNOWN": []
+  },
+  "files_modified": [
+    "packages/contracts/src/intelligence.ts (additive irType 'GRAPH' ONLY)",
+    "packages/contracts/src/index.ts (+1 barrel export ./graph.js)",
+    "tests/unit/architecture.test.mjs (guard 14x)",
+    "tests/unit/foundation-17.test.mjs (F17-20 composition allow-list + graph.ts)"
+  ],
+  "files_created": [
+    "packages/contracts/src/graph.ts",
+    "tests/unit/foundation-21.test.mjs",
+    "docs/architecture/FOUNDATION-21-REPORT.md",
+    "docs/architecture/kelyos_vnext_foundation_21.json"
+  ],
+  "files_deleted": [],
+  "untouched": ["OS2/OS2 legacy", "packages/governor", "packages/runtime", "packages/routing", "services/api", "packages/core", "validator.ts", "document.ts (F19)", "design.ts (F20)", "intelligence.ts validators/fields", "knowledge.ts", "context.ts", "decideAdmission()", "OllamaProvider", "package.json dependency sets (zero installs)"],
+  "interdictions_honoured": ["no AI model installed", "no cloud provider call", "no Ollama call", "no Mermaid/PlantUML/SVG/HTML/CSS renderer", "no Figma/FigJam adapter", "no second KelyosIr", "no second root validator", "no agent/scheduler/workflow runtime", "no new Governor/Gateway", "no parallel Graph backend", "no new Function/eval/arbitrary execution", "no npm dependency added (0 installs)", "no invented evidence", "no BLOCKED->PASS conversion", "no NOT_PROVEN->PROVEN conversion", "no OS2/OS2 modification", "no silent repair", "no invented metadata", "no synthetic fixture presented as real diagram generation", "no global DAG imposed on GraphIR (cycle policy is per-kind)"],
+  "backlog_future": ["wire a real certified model graph output -> GraphInput -> GraphIR under an explicit future contract", "GraphIR -> Artifact/Execution + diagram renderers (Mermaid/SVG/Figma) behind the Validator", "additional node/relation taxonomy types only when a concrete diagram need justifies them", "Gantt temporal primitives beyond representation (dates, milestones) under an explicit scheduling contract — no scheduler in F21", "GraphIR persistence + KnowledgeBridge", "layout/geometry derivation (belongs to a renderer phase)"],
+  "stop": true,
+  "next_phase_started": false,
+  "foundation_22": "NOT STARTED"
+}

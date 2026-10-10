@@ -1,0 +1,12 @@
+﻿ÔûÂ F46 ÔÇö the wired F23 renderer proven in a real browser (render bytes correlated to the DOM)
+  Ô£ö BR-R1 after APPROVE the browser shows EXACTLY the F23-served rendered Markdown (wire==DOM) (1082.1042ms)
+  Ô£ö BR-R2 a hostile requirement is served ESCAPED and stays inert in the real DOM (469.4922ms)
+Ô£ö F46 ÔÇö the wired F23 renderer proven in a real browser (render bytes correlated to the DOM) (1852.4062ms)
+Ôä╣ tests 2
+Ôä╣ suites 1
+Ôä╣ pass 2
+Ôä╣ fail 0
+Ôä╣ cancelled 0
+Ôä╣ skipped 0
+Ôä╣ todo 0
+Ôä╣ duration_ms 2646.7545

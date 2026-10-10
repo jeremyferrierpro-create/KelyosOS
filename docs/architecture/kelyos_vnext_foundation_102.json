@@ -1,0 +1,166 @@
+{
+  "foundation": "FOUNDATION-102",
+  "phase_name": "FOUNDATION-102",
+  "frontier": "ReasoningInput (F90) -> Explicit planner invocation (F91) -> PlanProposal -> STOP",
+  "workspace": "C:\\Users\\jerem\\Desktop\\OS2",
+  "verdict": "COMPLETE",
+  "verdict_grade": "A",
+  "decision": "REUSE",
+  "baseline_ref": "FOUNDATION-101 (COMPLETE, A, REUSE) re-verified as baseline, not as proof of F91",
+  "authorities": {
+    "f91_boundary": {
+      "symbol": "planFromReasoningInput",
+      "file": "services/api/src/reasoning-input-planner.ts",
+      "line": 94,
+      "role": "the SINGLE ReasoningInput -> planner boundary (F80 module)"
+    },
+    "single_planner_core": {
+      "symbol": "proposeCognitivePlan",
+      "file": "services/api/src/cognitive-planner.ts",
+      "line": 752,
+      "role": "the SINGLE planner proposal core (extracted verbatim from runCognitiveAgent; one planning implementation)"
+    },
+    "reused_input_validator": {
+      "symbol": "validateReasoningInput",
+      "file": "packages/contracts/src/cognitive.ts",
+      "line": 3719,
+      "role": "F90 integrity validator reused at the boundary"
+    },
+    "output_contract": {
+      "symbol": "PlanProposal",
+      "origin": "F60 existing",
+      "role": "the plan result contract; no new contract introduced"
+    },
+    "upstream_producer": {
+      "symbol": "materializeReentryReasoningInput",
+      "file": "services/api/src/reasoning-input-reentry.ts",
+      "role": "F90 compositor producing the admissible ReasoningInput"
+    },
+    "fail_closed_ladder": [
+      "AUTH_REQUIRED",
+      "validateReasoningInput (REJECTED: absent/tampered/foreign)",
+      "READINESS gate (BLOCKED_CONFLICT / INSUFFICIENT_EVIDENCE / REJECTED, never upgraded)",
+      "objective fidelity (OBJECTIVE_MISMATCH / OBJECTIVE_HASH_MISMATCH)",
+      "proposeCognitivePlan (LLM) -> LLM_PROPOSAL_ACCEPTED -> STOP"
+    ]
+  },
+  "existing_determinations": {
+    "REASONING_INPUT_CONTRACT": "YES",
+    "SINGLE_PLANNER_AUTHORITY": "YES",
+    "CANONICAL_PLANNER_ENTRYPOINT": "YES",
+    "EXPLICIT_PLANNER_INVOCATION": "YES",
+    "INPUT_VALIDATION": "YES",
+    "FAIL_CLOSED_INVALID_INPUT": "YES",
+    "OBJECTIVE_ID_PRESERVATION": "YES",
+    "PROVENANCE_PRESERVATION": "YES",
+    "TENANT_BOUNDARY": "YES",
+    "CONTEXT_AND_CONSTRAINT_PRESERVATION": "YES",
+    "PLANNER_RESULT_CONTRACT": "YES",
+    "PLANNER_ERROR_CONTRACT": "YES",
+    "NO_PARALLEL_PLANNER": "YES",
+    "NO_IMPLICIT_PLAN_ACCEPTANCE": "YES",
+    "NO_EXECUTION_SIDE_EFFECT": "YES",
+    "NO_UNAUTHORIZED_LLM_CALL": "YES",
+    "F90_TO_F91_COMPATIBILITY": "YES",
+    "F91_TEST_COVERAGE": "YES",
+    "ARCHITECTURE_GUARD": "YES",
+    "LIVE_PROOF_CAPABILITY": "YES_PARTIAL"
+  },
+  "reuse": {
+    "production_files_created": 0,
+    "production_files_modified": 0,
+    "new_authorities": 0,
+    "new_contracts": 0,
+    "new_guards": 0,
+    "rationale": "Case 1 REUSE: the existing F80/F91 boundary is conforming and already guarded by 14ao + 14az"
+  },
+  "files": {
+    "production": [],
+    "tests_created": [
+      "tests/unit/foundation-102-input-to-planner.test.mjs",
+      "tests/integration/foundation-102-input-to-planner.test.mjs"
+    ],
+    "guards_created_or_modified": [],
+    "proofs_and_reports": [
+      "logs/p102_live_proof.json",
+      "docs/architecture/FOUNDATION-102-REPORT.md",
+      "docs/architecture/kelyos_vnext_foundation_102.json",
+      "_scratch_f102_probe.mjs"
+    ]
+  },
+  "targeted_tests": {
+    "existing_f91_unit_before_change": "14 tests / 14 pass / 0 fail / 0 skipped",
+    "existing_f91_integration_before_change": "5 tests / 4 pass / 0 fail / 1 skipped (real-LLM gated, modelAvailable=false)",
+    "f102_unit": "4 tests / 4 pass / 0 fail / 0 skipped",
+    "f102_unit_cases": ["A positive control (own objective -> 1 inference)", "D OBJECTIVE_MISMATCH (foreign valid objective -> REJECTED, 0 calls)", "C INSUFFICIENT_EVIDENCE (never upgraded, 0 calls)", "H BLOCKED_CONFLICT vs INSUFFICIENT_EVIDENCE stay distinct (Set size 2, 0 calls)"],
+    "f102_integration": "3 tests / 2 pass / 0 fail / 1 skipped (real-LLM gated)",
+    "f102_integration_cases": ["D real-authority objective-mismatch (0 inference, execution deltas 0)", "A/O positive control + STOP (1 inference, execution deltas 0)", "R1 real governed Ollama frontier (skipped, model unavailable)"]
+  },
+  "architecture_guard": {
+    "new_guard_added": false,
+    "covering_guards": ["14ao (F80 planner boundary internals)", "14az (F91 ReasoningInput->planner frontier link)"],
+    "reason_for_no_new_guard": "14ao and 14az already assert: single boundary + single core, F90 never auto-chains, boundary stops at PlanProposal (no F81 acceptance / F82 materialization / F83 authorization / F84 execution), no parallel LLM/gateway, no new plan contract. Adding 14bk would be redundant (spec 5.StepE).",
+    "architecture_suite": "62 tests / 62 pass / 0 fail / 0 skipped"
+  },
+  "regression": {
+    "tsc_build": "exit 0",
+    "full_unit": { "tests": 1705, "pass": 1702, "fail": 0, "cancelled": 0, "skipped": 3 },
+    "full_integration": { "tests": 673, "pass": 609, "fail": 5, "cancelled": 0, "skipped": 59 },
+    "inherited_failures": [
+      "tests/integration/boot.test.mjs:15 (ECONNREFUSED localhost:11434)",
+      "tests/integration/foundation-45-ai.test.mjs:66 (OLLAMA_UNAVAILABLE)",
+      "tests/integration/foundation-45-ai.test.mjs:100 (OLLAMA_UNAVAILABLE)",
+      "tests/integration/foundation-45-ai.test.mjs:122 (OLLAMA_UNAVAILABLE)",
+      "tests/integration/foundation-45-ai.test.mjs:136 (OLLAMA_UNAVAILABLE)"
+    ],
+    "new_failures": 0,
+    "f102_files_among_failures": false
+  },
+  "live_proof": {
+    "file": "logs/p102_live_proof.json",
+    "verdict": "PASS",
+    "real_model_available": false,
+    "admissible": { "runs_delta": 0, "executions_delta": 0, "approvals_delta": 0, "tenants_delta": 0, "events_delta": 0, "llm_inference_delta": 1 },
+    "objective_mismatch": { "status": "REJECTED", "error": "OBJECTIVE_MISMATCH", "llm_inference_delta": 0, "execution_deltas": 0 },
+    "tampered_input": { "status": "REJECTED", "llm_inference_delta": 0, "execution_deltas": 0 },
+    "classification": {
+      "run_rows_delta": "OBSERVED_ZERO",
+      "tool_executions_delta": "OBSERVED_ZERO",
+      "approvals_delta": "OBSERVED_ZERO",
+      "events_delta": "OBSERVED_ZERO",
+      "planner_inference_count": "BEHAVIORALLY_PROVEN",
+      "no_auto_plan_acceptance_f81": "STRUCTURALLY_PROVEN + BEHAVIORALLY_PROVEN",
+      "no_execution_f84": "STRUCTURALLY_PROVEN + BEHAVIORALLY_PROVEN",
+      "real_model_plan_generation": "NOT_INSTRUMENTED (Ollama unreachable; never faked as PASS)"
+    }
+  },
+  "environment_limits": {
+    "ollama_endpoint": "localhost:11434",
+    "ollama_reachable": false,
+    "note": "The deterministic pre-gates and the inference COUNT are proven; the probabilistic plan GENERATION quality cannot be observed in this environment and is documented as NOT_INSTRUMENTED, kept separate from the deterministic contract result."
+  },
+  "git_audit": {
+    "status": "BLOCKED",
+    "git_dir_present": true,
+    "commits": 0,
+    "tracked_files": 0,
+    "artificial_commit_created": false
+  },
+  "invariants": [
+    "single canonical planner authority",
+    "validated ReasoningInput entry",
+    "provenance and identity preserved",
+    "tenant validation respected",
+    "no implicit planner trigger",
+    "no automatic plan acceptance",
+    "no automatic execution",
+    "no unplanned LLM call",
+    "no mock presented as live proof",
+    "no hidden regression failure",
+    "no production change without demonstrated non-conformity",
+    "no scope expansion beyond F91"
+  ],
+  "stop_frontier": "ReasoningInput -> Planner -> PlanProposal -> STOP; F92 not engaged; no candidate materialized; no authorization/execution triggered",
+  "next_foundation": "FOUNDATION-103 (NOT ENGAGED)",
+  "stop": true
+}

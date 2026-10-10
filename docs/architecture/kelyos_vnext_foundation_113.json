@@ -1,0 +1,182 @@
+{
+  "foundation": "FOUNDATION-113",
+  "title": "Configurable Planner Timeout & Real-Model Validation",
+  "status": "COMPLETE",
+  "verdict": "COMPLETE",
+  "scope": "Introduce KELYOS_PLANNER_TIMEOUT_MS read at the composition root, transmitted to the planner, validated by existing contracts. No refactor, no extension to other inference paths.",
+  "doctrine": {
+    "reuse_before_create": true,
+    "fail_closed_preserved": true,
+    "evidence_before_claim": true,
+    "no_new_abstraction": true,
+    "additive_backward_compatible": true
+  },
+  "initial_state": {
+    "hardcoded_timeout_location": "services/api/src/cognitive-planner.ts:~801 (single literal timeoutMs: 60_000 in the AIRequest built by proposeCognitivePlan)",
+    "runCognitiveAgent_reuses_same_params": "services/api/src/cognitive-planner.ts:~921",
+    "modelId_precedent": "server.ts:~1301 reads process.env.KELYOS_PLANNER_MODEL -> CognitivePlanParams.modelId",
+    "numeric_env_convention": "server.ts:~3094 Number(process.env.PORT ?? API_PORT)",
+    "validateAIRequest_bounds_ms": [1000, 300000],
+    "gateway_has_no_own_timer": true,
+    "ollama_infer_uses_req_timeoutMs_over_config": true,
+    "OLLAMA_TIMEOUT_MS_governs_planner": false,
+    "baseline_tsc_exit": 0,
+    "ollama_reachable": true,
+    "model_installed": "qwen3:1.7b",
+    "api_ps_at_baseline": "empty => model genuinely COLD"
+  },
+  "parameter_resolution": {
+    "env_var": "KELYOS_PLANNER_TIMEOUT_MS",
+    "flow": "env -> server.ts strict integer parse + bounds [1000,300000] else undefined -> CognitivePlanParams.timeoutMs -> AIRequest.timeoutMs = params.timeoutMs ?? DEFAULT_PLANNER_TIMEOUT_MS -> validateAIRequest -> provider.infer",
+    "invalid_value_behavior": "empty / non-integer / non-numeric / out-of-range => undefined => code default 60000 applies",
+    "unlimited_timeout_possible": false,
+    "synthetic_success_on_timeout": false,
+    "authority": "single: validateAIRequest (1000..300000); composition root pre-filters with the same bounds, no competing contract"
+  },
+  "effective_values": {
+    "code_default_ms": 60000,
+    "code_default_changed": false,
+    "env_recommended_ms": 120000,
+    "contract_bounds_ms": [1000, 300000]
+  },
+  "production_files_modified": [
+    "services/api/src/cognitive-planner.ts",
+    "services/api/src/reasoning-input-planner.ts",
+    "services/api/src/server.ts",
+    ".env.example"
+  ],
+  "production_files_modified_count": 4,
+  "out_of_scope_untouched": {
+    "objective_proposal_ts": true,
+    "OLLAMA_TIMEOUT_MS_changed": false,
+    "other_provider_defaults_changed": false,
+    "acceptance_authorization_execution_closure_changed": false
+  },
+  "tsc_after_fix": { "command": "node node_modules/typescript/bin/tsc -b", "exit_code": 0 },
+  "test_files_created": ["tests/integration/foundation-113-planner-timeout.test.mjs"],
+  "test_files_modified": [],
+  "deterministic_tests": {
+    "suite": "tests/integration/foundation-113-planner-timeout.test.mjs",
+    "provider": "MOCK recording provider (captures AIRequest.timeoutMs at the single governed gateway frontier)",
+    "result": { "tests": 5, "pass": 5, "fail": 0, "skipped": 0 },
+    "cases": [
+      "1 no timeoutMs => outgoing AIRequest uses unchanged 60000 default (backward compatible)",
+      "2 configured timeoutMs 120000 transmitted through F80 boundary into the AIRequest",
+      "3 below-bound 999 refused FAIL-CLOSED at gateway: provider NOT called, no proposal",
+      "4 above-bound 300001 refused FAIL-CLOSED: never a silent unlimited timeout",
+      "5 failed/timeout inference fail-closed: no proposal + exactly one governed attempt + ZERO execution-side movement"
+    ],
+    "mock_satisfies_real_model_criterion": false
+  },
+  "real_model_validation": {
+    "probe": "_scratch_f113_probe.mjs",
+    "frontier": "REAL (startService(0,{env:{},model}) with NO provider injected => real OllamaProvider)",
+    "system_mutations": "none (no download, no force-unload, no restart, no reconfiguration)",
+    "residency_verified_not_assumed": true,
+    "cold": {
+      "capture": "docs/_f113_real.txt",
+      "cold_at_start": true,
+      "residence_check": "/api/ps empty verified before call",
+      "configured_timeout_ms": 120000,
+      "latency_ms": 33476,
+      "status": "LLM_PROPOSAL_ACCEPTED",
+      "gateway_inference_delta": 1,
+      "traversal": "F88-accepted-continuation (FULL REAL LOOP)",
+      "mock": false
+    },
+    "warm": {
+      "captures": ["docs/_f113_real_warm.txt", "logs/p113_live_proof.json", "logs/p113_live_proof_warm.json"],
+      "cold_at_start": false,
+      "residence_check": "qwen3:1.7b present in /api/ps",
+      "configured_timeout_ms": 120000,
+      "latency_ms": 14044,
+      "status": "LLM_PROPOSAL_ACCEPTED",
+      "gateway_inference_delta": 1,
+      "traversal": "F88-accepted-continuation (FULL REAL LOOP)",
+      "mock": false
+    },
+    "proof_integrity_note": "p113_live_proof.json detail is the WARM rerun (superseded the cold JSON on the same path); the COLD run is fully preserved via stdout docs/_f113_real.txt. Both stdout captures are consistent with their JSON.",
+    "root_cause_refinement": "Isolated COLD completed in 33.5s, under both 60s and 120s. The ~108-114s timeouts reported in FOUNDATION-111 were most likely GPU contention (concurrent real AI suites on the single slot, MAX_AI_CONCURRENCY=1), not cold-load-alone. The fix is a legitimate reliability/headroom lever, not a cure for a cold-alone >60s.",
+    "previously_timeout_integration_tests": "foundation-45-ai now PASS 5/5 warm/isolated"
+  },
+  "non_regression": {
+    "unit_full": { "tests": 1726, "pass": 1723, "fail": 0, "skipped": 3, "changed_vs_baseline": false, "architecture_guards": "green" },
+    "f111_deterministic": { "pass": 3, "total": 3, "default_not_loosened": true },
+    "f113_deterministic": { "pass": 5, "total": 5 },
+    "foundation_45_ai": { "pass": 5, "fail": 0, "cancelled": 0, "previously": "timeout-failing", "real_latencies_ms": { "F45-A_propose": 12766, "F45-B_approve": 17204, "F45-B_reject": 16577, "F45-C_tenant_boundary": 16596 }, "capture": "docs/_f113_45ai.txt" },
+    "boot_test": { "pass": 2, "total": 2, "capture": "docs/_f113_boot.txt" },
+    "band_f103_f109": { "tests": 16, "suites": 7, "pass": 16, "fail": 0, "skipped": 0, "capture": "docs/_f113_band.txt" },
+    "new_regressions": 0,
+    "ignored_counted_as_success": false
+  },
+  "governance_confirmation": {
+    "acceptance_rules_changed": false,
+    "authorization_rules_changed": false,
+    "tenant_isolation_changed": false,
+    "authenticated_actor_identity_changed": false,
+    "proposal_vs_accepted_plan_changed": false,
+    "authorization_vs_execution_changed": false,
+    "verification_and_closure_changed": false,
+    "result_consumption_and_continuation_changed": false,
+    "timeout_stays_fail_closed": true,
+    "bypass": "none"
+  },
+  "criteria": {
+    "A_configuration": "PASS",
+    "B_governance": "PASS",
+    "C_real_model": "PASS",
+    "C_honest_caveat": "isolated cold completed under 60s; fix is a contention/headroom lever, not a cure for cold-alone >60s",
+    "D_non_regression": "PASS"
+  },
+  "limitations": {
+    "gpu_single_slot": true,
+    "max_ai_concurrency": 1,
+    "cold_demonstrated_once": true,
+    "no_model_download": true,
+    "no_system_state_change": true
+  },
+  "git": {
+    "writes": 0,
+    "read_only_diagnostic": true,
+    "toplevel": "C:/Users/jerem/Desktop/OS2",
+    "commits": 0,
+    "tracked_files": 0,
+    "untracked_entries": 49,
+    "gitignore_modified_this_phase": false,
+    "risks_untreated_out_of_scope": ["OS2/mcp_token.txt (exposed)", "logs/", "dist/", ".venv*/", "nested OS2/ copy", "_scratch_*", "_f*_*.txt"]
+  },
+  "deliverables": {
+    "report": "docs/architecture/FOUNDATION-113-REPORT.md",
+    "manifest": "docs/architecture/kelyos_vnext_foundation_113.json",
+    "evidence_preserved_without_overwriting_prior": ["docs/_f113_real.txt", "docs/_f113_real_warm.txt", "logs/p113_live_proof.json", "logs/p113_live_proof_warm.json", "docs/_f113_45ai.txt", "docs/_f113_boot.txt", "docs/_f113_band.txt"],
+    "prior_foundation_proofs_intact": ["FOUNDATION-111", "FOUNDATION-112"]
+  },
+  "final_block": {
+    "FOUNDATION": "FOUNDATION-113",
+    "STATUS": "COMPLETE",
+    "VERDICT": "COMPLETE",
+    "TIMEOUT_CONFIGURATION": "KELYOS_PLANNER_TIMEOUT_MS (composition root -> CognitivePlanParams.timeoutMs -> AIRequest.timeoutMs)",
+    "CODE_DEFAULT_MS": 60000,
+    "ENV_RECOMMENDED_MS": 120000,
+    "CONTRACT_BOUNDS_MS": "1000..300000",
+    "PRODUCTION_FILES_MODIFIED": 4,
+    "TEST_FILES_CREATED": 1,
+    "TEST_FILES_MODIFIED": 0,
+    "CRITERION_A_CONFIGURATION": "PASS",
+    "CRITERION_B_GOVERNANCE": "PASS",
+    "CRITERION_C_REAL_MODEL": "PASS",
+    "CRITERION_D_NON_REGRESSION": "PASS",
+    "COLD_START_TEST": "PASS (33476ms, LLM_PROPOSAL_ACCEPTED, FULL REAL LOOP, verified cold residency)",
+    "WARM_START_TEST": "PASS (14044ms, LLM_PROPOSAL_ACCEPTED, FULL REAL LOOP)",
+    "FULL_LOOP_TEST": "PASS (F76 -> F88, continuation is a new objectiveId, no mock)",
+    "UNIT_TEST_STATUS": "1726 tests / 1723 pass / 0 fail / 3 skipped (unchanged)",
+    "INTEGRATION_TEST_STATUS": "F113 5/5; F45-ai 5/5; boot 2/2; band 16/16; F111 det 3/3",
+    "ARCHITECTURE_GUARDS_STATUS": "GREEN (unchanged)",
+    "REGRESSIONS": 0,
+    "GIT_WRITES": 0,
+    "CRITICAL_GAPS": "Git still blocked (0 commit / 0 tracked / 49 untracked, OS2/mcp_token.txt exposed) - out of scope; p113_live_proof.json JSON = warm (cold preserved via stdout)",
+    "NEXT_ACTION": "Distinct Git chantier (read-only audit, .gitignore secrets/artifacts with explicit review of OS2/mcp_token.txt and logs/, controlled first commit) - NOT ENGAGED",
+    "NEXT_FOUNDATION": "NOT ENGAGED",
+    "STOP": "YES"
+  }
+}

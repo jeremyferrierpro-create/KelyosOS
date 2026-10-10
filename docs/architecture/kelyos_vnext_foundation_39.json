@@ -1,0 +1,235 @@
+{
+  "phase": "FOUNDATION-39",
+  "title": "KELYOS PROJECT CARTOGRAPHY & ROADMAP RECONCILIATION",
+  "nature": "READ_ONLY_FORENSIC_CARTOGRAPHY",
+  "status": "COMPLETE",
+  "verdict": "GOVERNANCE_SPINE_PROVEN_RUNTIME_PROVEN / DOMAIN_PLANES_CONTRACT_ONLY / PRODUCT_FEATURES_NOT_IMPLEMENTED",
+  "date": "2026-10-04",
+  "code_change": 0,
+  "stop": true,
+  "next_phase_started": false,
+  "method": "evidence-first; truth order CODE > TESTS/EXECUTION > FOUNDATION_REPORTS > DOCUMENTATION > MASTER_CONTEXT > HYPOTHESIS",
+  "hierarchy_of_truth_respected": true,
+  "secrets": {
+    "database_url_present": false,
+    "connection_string_literal_scan": 0,
+    "token_or_credential_written": false,
+    "os2_secrets_used": false,
+    "os2_modified": false,
+    "os2_env_sha256": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+    "os2_env_unchanged": true
+  },
+
+  "roadmap": {
+    "reference_document": "docs/architecture/KELYOS-VNEXT-IMPLEMENTATION-PLAN.md",
+    "principles": ["NO-LLM-FIRST", "ZERO-MODEL-AT-BOOT", "SWAP_EXCLUSIF", "GOVERNOR_SINGLE_DOOR", "FAIL_CLOSED"],
+    "frozen_ports": { "API": 4101, "WEB": 4150, "STT": 4104, "TTS": 4102, "OLLAMA": 11434 },
+    "governor_config": { "MAX_LOCAL_AI_CONCURRENCY": 1, "MAX_LOADED_MODELS": 1, "QUEUE_MAX": 20, "VRAM_TOTAL_MIB": 5120, "VRAM_CAP_MIB": 4600, "LOCAL_MODEL_BUDGET_MIB": 3584 },
+    "target_ui": "Vite/React/TS @ port 4150 (section 16)",
+    "build_order_sections": { "build_order": "section 20 (18 gated steps)", "gates": "section 21", "dod": "section 26" }
+  },
+
+  "actual_phases": [
+    { "id": "F01", "report": false, "json": false, "note": "implicit bootstrap: packages + AIRequest/TaskClass/DataClass + ResourceGovernor sole door + single gateway frontier", "status": "PROVEN" },
+    { "id": "F02", "report": true, "json": false, "objective": "Data Plane + Tool Plane + Aria forensic", "status": "PROVEN" },
+    { "id": "F03", "report": true, "json": true, "objective": "Real PostgreSQL Data Plane + deterministic vertical slice (NO LLM)", "status": "PROVEN (slice NO-LLM) / BLOCKED (live PG that run)" },
+    { "id": "F04", "report": true, "json": true, "objective": "Postgres gate hardening + DATABASE-REAL authoring", "status": "PROVEN / BLOCKED (no server)" },
+    { "id": "F04B", "report": true, "json": true, "objective": "Neon activation, close G7/G8", "status": "RUNTIME-PROVEN (DATABASE-REAL-01..12 PASS on real Neon)" },
+    { "id": "F05", "report": true, "json": true, "objective": "Application Execution Core", "status": "PROVEN (NO-LLM) + RUNTIME idempotency (Neon DATABASE-REAL-13)" },
+    { "id": "F06", "report": true, "json": true, "objective": "Tool Plane + deterministic Operator", "status": "PROVEN" },
+    { "id": "F07", "report": true, "json": true, "objective": "AI Demand + Resource Governor (classifier/lifecycle/reservation)", "status": "PROVEN" },
+    { "id": "F08", "report": true, "json": true, "objective": "Model lifecycle + controlled local inference", "status": "CONTRACT-PROVEN (real inference BLOCKED, 0 model)" },
+    { "id": "F09", "report": true, "json": true, "objective": "Real Ollama provider behind single frontier", "status": "RUNTIME-PROVEN provider / BLOCKED inference (0 model)" },
+    { "id": "F10", "report": true, "json": true, "objective": "Deterministic multi-step orchestration", "status": "PROVEN / PG BLOCKED" },
+    { "id": "F11", "report": true, "json": true, "objective": "Runtime validation + local-inference gate", "status": "PROVEN" },
+    { "id": "F12", "report": true, "json": true, "objective": "Durable persistence + tenant isolation gate (real Neon)", "status": "RUNTIME-PROVEN (DATABASE-REAL-01..13 PASS)" },
+    { "id": "F13", "report": true, "json": true, "objective": "Resource/Model Governor forensic SPEC", "status": "SPEC-READY (verdict B)" },
+    { "id": "F14", "report": true, "json": true, "objective": "Governor CODE phases 0-6 (spec truncated past 6)", "status": "PROVEN (decideAdmission pure, not on live path)" },
+    { "id": "F15", "report": true, "json": true, "objective": "Live Resource Governor integration", "status": "RUNTIME-PROVEN (stub) / external CONTRACT-ONLY" },
+    { "id": "F16", "report": true, "json": true, "objective": "Governor certified + intelligence contracts (KelyosIr/AiResult/Provenance)", "status": "CONTRACT-PROVEN / Ollama 0 models BLOCKED" },
+    { "id": "F17", "report": true, "json": true, "objective": "IR + single validateIr", "status": "CONTRACT-PROVEN" },
+    { "id": "F18", "report": true, "json": true, "objective": "Context/Knowledge foundation (hashContent/buildContextSnapshot)", "status": "CONTRACT-PROVEN" },
+    { "id": "F19", "report": true, "json": true, "objective": "Document engine (PDF, node:zlib)", "status": "CONTRACT-PROVEN (un-wired)" },
+    { "id": "F20", "report": true, "json": true, "objective": "Vision/Design IR normalizer", "status": "CONTRACT-PROVEN (un-wired)" },
+    { "id": "F21", "report": true, "json": true, "objective": "Graph/Diagram IR normalizer", "status": "CONTRACT-PROVEN (un-wired)" },
+    { "id": "F22", "report": true, "json": true, "objective": "Artifact contract (FIGMA/MERMAID discriminants)", "status": "CONTRACT-PROVEN (un-wired)" },
+    { "id": "F23", "report": true, "json": true, "objective": "Renderer/Adapter descriptor", "status": "CONTRACT-PROVEN / Figma NOT_IMPLEMENTED" },
+    { "id": "F24", "report": true, "json": true, "objective": "Voice contracts", "status": "CONTRACT-PROVEN / STT/TTS NOT_PROVEN" },
+    { "id": "F25", "report": true, "json": true, "objective": "Business domain contracts (Party/Item/Document/Order/WorkItem)", "status": "CONTRACT-PROVEN / runtime NOT_IMPLEMENTED" },
+    { "id": "F26", "report": true, "json": true, "objective": "Full Development Loop compositor (CONTRACT_EXECUTED)", "status": "CONTRACT-EXECUTED" },
+    { "id": "F27", "report": true, "json": true, "objective": "Governed loop runtime bridge (single consumer)", "status": "PROVEN (bridge) / real-world BLOCKED" },
+    { "id": "F28", "report": true, "json": true, "objective": "Local model certification qwen3:1.7b", "status": "RUNTIME-PROVEN (real governed inference on Quadro P2000)" },
+    { "id": "F29", "report": true, "json": true, "objective": "Durable read-back verifier (verifyDurableExecution)", "status": "CONTRACT-PROVEN / PG BLOCKED that run" },
+    { "id": "F30", "report": true, "json": true, "objective": "PostgreSQL infrastructure certification", "status": "BLOCKED (POSTGRESQL_UNAVAILABLE, CODE_CHANGE 0)" },
+    { "id": "F30R", "report": true, "json": true, "objective": "PostgreSQL replay", "status": "BLOCKED" },
+    { "id": "F31", "report": true, "json": true, "objective": "PG enablement + environment binding", "status": "BLOCKED (CASE_C NOT_AUTHORIZED)" },
+    { "id": "F32", "report": true, "json": true, "objective": "PG activation gate", "status": "BLOCKED (CASE_C)" },
+    { "id": "F33", "report": true, "json": true, "objective": "PG activation gate", "status": "BLOCKED (CASE_C)" },
+    { "id": "F34", "report": true, "json": true, "objective": "Authorized Neon durable certification", "status": "RUNTIME-PROVEN (A-DURABLE-CERTIFIED)" },
+    { "id": "F35", "report": true, "json": true, "objective": "E2E environment isolation (deterministicEnv)", "status": "PROVEN (full 1113/1113 under activation)" },
+    { "id": "F36", "report": true, "json": true, "objective": "HUD/Control Surface foundation (GET /api/hud read model)", "status": "RUNTIME-PROVEN (served)" },
+    { "id": "F37", "report": true, "json": true, "objective": "Design system bridge (tokens from legacy kelyos.css read-only)", "status": "RUNTIME-PROVEN (served) / VISUAL-PENDING-HUMAN" },
+    { "id": "F38", "report": true, "json": true, "objective": "Main Experience / Home surface", "status": "RUNTIME-PROVEN (served) / VISUAL-VALIDATED" }
+  ],
+
+  "architecture_current": {
+    "runtime_entry": "services/api/src/server.ts (raw node:http, port 4101, bound 127.0.0.1, zeroModelAtBoot)",
+    "packages": ["contracts", "core", "data", "governor", "routing", "runtime", "security", "tools"],
+    "single_authorities": ["ResourceGovernor", "AIGateway", "providers/ollama.ts", "ModelReservationLedger", "ToolRegistry", "ToolPlaneOperator", "ToolExecutor", "RunRegistry", "EventStore", "ApprovalStore", "DataStorePort", "PgDataStore", "validateIr", "hashContent", "Provenance", "verifyDurableExecution", "runControlledInference", "runOrchestration", "development-loop.ts (single loop/context consumer)"],
+    "network_frontier": "gateway.ts + providers/ollama.ts only (guards 14n/14p)",
+    "pg_driver_owner": "packages/data/src/postgres/pool.ts only (guard 14h)",
+    "migrations": ["0001_foundation", "0002_runtime_persistence", "0003_application_idempotency", "0004_ai_demand_events", "0005_ai_inference_events", "0006_orchestration_events"],
+    "ui_stack": "vanilla HTML/CSS/ES modules served by the API (no framework, no bundler, no DOM test harness)",
+    "mermaid": "see FOUNDATION-39-PROJECT-MAP.md section 7.1"
+  },
+
+  "architecture_target": {
+    "ui": "Vite/React/TS @ port 4150",
+    "future_or_not_implemented": ["Knowledge/RAG runtime", "Vision provider runtime", "STT @ 4104", "TTS @ 4102", "Figma import + real adapters", "real Document/Design/Graph/Artifact renderers", "CRM runtime", "ERP runtime", "Production runtime", "autonomous agents", "development-loop real-world runtime", "external/cloud AI provider"],
+    "mermaid": "see FOUNDATION-39-PROJECT-MAP.md section 7.2"
+  },
+
+  "capabilities": [
+    { "name": "governance-spine", "status": "RUNTIME-PROVEN" },
+    { "name": "governed-local-inference-qwen3-1-7b", "status": "RUNTIME-PROVEN" },
+    { "name": "durable-postgres-persistence", "status": "RUNTIME-PROVEN", "caveat": "proven on Neon when authorized; BLOCKED when not; owner-role RLS engine bypass documented, isolation guaranteed by parameterized tenant gate" },
+    { "name": "execution-proof-reconstruction", "status": "RUNTIME-PROVEN" },
+    { "name": "idempotency", "status": "RUNTIME-PROVEN" },
+    { "name": "event-store-run-registry", "status": "RUNTIME-PROVEN" },
+    { "name": "stop-cancel-semantics", "status": "PROVEN" },
+    { "name": "ir-root-validator-hash-provenance", "status": "CONTRACT-PROVEN" },
+    { "name": "document-engine", "status": "PARTIAL (contract + pure PDF extractor, un-wired)" },
+    { "name": "design-vision", "status": "PARTIAL (contract, un-wired)" },
+    { "name": "graph", "status": "PARTIAL (contract, un-wired)" },
+    { "name": "artifact-renderer", "status": "PARTIAL (descriptor only)" },
+    { "name": "voice-stt-tts", "status": "NOT_IMPLEMENTED" },
+    { "name": "crm-erp-production", "status": "NOT_IMPLEMENTED" },
+    { "name": "knowledge-rag", "status": "NOT_IMPLEMENTED" },
+    { "name": "autonomous-agents", "status": "NOT_IMPLEMENTED" },
+    { "name": "external-provider", "status": "CONTRACT-ONLY / NOT_PROVEN" },
+    { "name": "development-loop-runtime", "status": "CONTRACT-EXECUTED / real-world BLOCKED" },
+    { "name": "ui-home-hud-control", "status": "RUNTIME-PROVEN (served)" }
+  ],
+
+  "single_authority_audit": {
+    "duplicates_found": [],
+    "bypasses_found": [],
+    "guards_enforcing": "tests/unit/architecture.test.mjs (31 guards 14a..14ae), 31/31/0",
+    "verified": ["governor", "gateway", "reservation-ledger", "tool-registry", "eventstore", "datastore", "orchestration", "ir-authority", "validation", "network-frontier", "pg-driver", "loop-single-consumer", "read-only-verifier"]
+  },
+
+  "proof_matrix": [
+    { "capability": "AI governance", "contract": "yes (F14/F15)", "runtime": "yes (F15 P4-P7)", "infra": "Ollama", "durable": "n/a", "status": "RUNTIME-PROVEN" },
+    { "capability": "Ollama provider", "contract": "yes (F09 18)", "runtime": "yes (F09/F28)", "infra": "real (qwen3:1.7b)", "durable": "n/a", "status": "RUNTIME-PROVEN" },
+    { "capability": "PostgreSQL", "contract": "yes (F03 21)", "runtime": "yes (F04B/F12/F34)", "infra": "real Neon", "durable": "write+commit+fresh read-back", "status": "RUNTIME-PROVEN" },
+    { "capability": "commit / fresh connection", "contract": "F29", "runtime": "F12/F34", "infra": "real Neon", "durable": "yes", "status": "RUNTIME-PROVEN" },
+    { "capability": "read-back (verifyDurableExecution)", "contract": "F29 unit 16", "runtime": "F34-RT 6/6", "infra": "real Neon", "durable": "yes", "status": "RUNTIME-PROVEN" },
+    { "capability": "ExecutionProof", "contract": "F12/F29", "runtime": "F12-E/F34", "infra": "real Neon", "durable": "yes", "status": "RUNTIME-PROVEN" },
+    { "capability": "RLS / tenant isolation", "contract": "F03/F04", "runtime": "F12/F34", "infra": "real Neon (owner-role caveat)", "durable": "yes", "status": "PROVEN / PARTIAL (RLS engine caveat)" },
+    { "capability": "idempotency", "contract": "F03/F05", "runtime": "F12/F34", "infra": "real Neon", "durable": "one physical run", "status": "RUNTIME-PROVEN" },
+    { "capability": "STOP / CANCEL", "contract": "F11", "runtime": "integration", "infra": "memory", "durable": "no", "status": "PROVEN" },
+    { "capability": "IR / validators", "contract": "F16/F17/F18", "runtime": "none", "infra": "none", "durable": "none", "status": "CONTRACT-PROVEN" },
+    { "capability": "UI runtime (HUD/Home)", "contract": "F36/F37/F38 e2e", "runtime": "served + a11y measured", "infra": "none", "durable": "none", "status": "RUNTIME-PROVEN" },
+    { "capability": "accessibility", "contract": "yes", "runtime": "measured (real key input, a11y snapshot)", "infra": "none", "durable": "none", "status": "PROVEN" },
+    { "capability": "reduced motion", "contract": "yes (CSS+JS matchMedia+toggle)", "runtime": "verified", "infra": "none", "durable": "none", "status": "PROVEN" }
+  ],
+
+  "ui_surfaces": [
+    { "role": "Home", "routes": ["/", "/home"], "files": ["home.html", "home.css", "home.js", "state.js", "design-system.css"], "backend": "GET /api/hud", "real_state": "orb + real clock + honest buckets", "proof": "RUNTIME-PROVEN (F38 screenshot inspected)" },
+    { "role": "HUD / Control", "routes": ["/hud", "/hud/", "/control"], "files": ["index.html", "hud.css", "hud.js", "state.js"], "backend": "GET /api/hud", "real_state": "radial capability orbs", "proof": "RUNTIME-PROVEN served (visual sign-off PENDING in F37, satisfied in F38)" },
+    { "role": "Read model", "routes": ["GET /api/hud"], "files": ["server.ts hudSnapshot()"], "backend": "derived authorities", "real_state": "READ MODEL ONLY (never a business/state authority)", "proof": "PROVEN" }
+  ],
+
+  "skills_inventory": {
+    "path_inspected": "OS2/OS2/.agent/skills",
+    "read_only": true,
+    "copied": false,
+    "created_qoder_skills": false,
+    "modified_agent_skills": false,
+    "top_level_skill_dirs": 430,
+    "skill_md_at_depth_1": 430,
+    "kelyos_family_count": 100,
+    "spec_named_skills_present": ["kelyos-code-read", "kelyos-code-propose", "kelyos-code-apply", "kelyos-front-ui", "kelyos-a11y-wcag", "kelyos-figma-import", "kelyos-vocal-stt-tts", "kelyos-vocal-bargein", "kelyos-orchestration", "kelyos-db-migrate", "kelyos-security-owasp", "kelyos-test-unit", "kelyos-run-e2e", "design-system", "liquid-glass-design", "frontend-design-direction", "ui-ux-designer", "browser-qa", "accessibility", "verification-loop", "architecture-decision-records", "agent-architecture-audit"],
+    "spec_named_skills_all_present": true
+  },
+
+  "skills_migration_assessment": {
+    "generic_skills": { "frontmatter": "Qoder-compatible (name/description/metadata)", "portability": "high", "examples": ["design-system", "frontend-design-direction", "liquid-glass-design", "ui-ux-designer", "browser-qa", "accessibility", "verification-loop", "architecture-decision-records", "agent-architecture-audit"] },
+    "kelyos_family": { "frontmatter": "valid (name/description + non-standard version/author/tags/category)", "portability": "low", "issue": "bodies are legacy-coupled: reference js/30-engine.js, database/schema.sql, SPEC_AUTOCODE.md, Neon FS, Hermes->SOC, tool code_read — none exist in vNext", "required_action": "rewrite every body against real vNext authorities/paths (Governor/Gateway/DataStorePort/guards//api/hud) before use" },
+    "format_conversion_trivial": true,
+    "semantic_migration_required": true,
+    "no_migration_performed_this_phase": true
+  },
+
+  "gaps": [
+    { "id": "G1", "gap": "No product-level vertical feature (all business capabilities contract-only or not implemented)", "severity": "CRITICAL" },
+    { "id": "G2", "gap": "UI stack divergence: roadmap Vite/React @ 4150 vs shipped vanilla static @ 4101", "severity": "HIGH" },
+    { "id": "G3", "gap": "IR planes not wired to any runtime/renderer/provider", "severity": "HIGH" },
+    { "id": "G4", "gap": "No Knowledge/RAG runtime (embeddings/vector never run)", "severity": "HIGH" },
+    { "id": "G5", "gap": "Development loop real-world runtime BLOCKED", "severity": "MEDIUM" },
+    { "id": "G6", "gap": "Voice STT/TTS not implemented; audio reactivity CONTRACT-ONLY", "severity": "MEDIUM" },
+    { "id": "G7", "gap": "Figma import + real adapters NOT_IMPLEMENTED", "severity": "MEDIUM" },
+    { "id": "G8", "gap": "External/cloud provider CONTRACT-ONLY (no real external inference)", "severity": "LOW" },
+    { "id": "G9", "gap": "Durability environment-dependent (proven when authorized, BLOCKED otherwise); owner-role RLS caveat", "severity": "MEDIUM" },
+    { "id": "G10", "gap": "Historical roadmap drift; F01 undocumented, F02 no JSON, F30/F32/F33 duplicate BLOCKED records", "severity": "LOW" }
+  ],
+
+  "risks": [
+    { "type": "architectural", "level": "LOW", "note": "single-authority spine is clean and guard-enforced; growing proven-contract-but-unwired surface" },
+    { "type": "test", "level": "MEDIUM", "note": "45 permanent infra skips mean durability proof is not continuously regression-covered in the default sandbox lane" },
+    { "type": "ui", "level": "MEDIUM", "note": "vanilla UI cannot express the roadmap componentized React app" },
+    { "type": "infrastructure", "level": "MEDIUM", "note": "PG + model availability are external preconditions repeatedly blocking phases" },
+    { "type": "documentation", "level": "LOW", "note": "durability story spread across contradictory-status phases (BLOCKED F30-F33 vs PROVEN F04B/F12/F34)" },
+    { "type": "legacy_coupling", "level": "LOW", "note": "design-system.css visual lineage from legacy kelyos.css (extracted read-only); kelyos-* skills describe legacy paths" },
+    { "type": "duplication", "level": "LOW", "note": "no runtime duplication; real risk is ~38 kelyos-* business skills vs un-built CRM/ERP contracts (two parallel future-domain representations)" },
+    { "type": "bypass", "level": "NONE", "note": "no bypass detected" },
+    { "type": "product_drift", "level": "HIGH", "note": "38 immaculate foundation phases risk becoming an end in itself; vision still has no runnable vertical feature" }
+  ],
+
+  "contradictions": [
+    { "id": "C1", "claim": "roadmap section 16 mandates Vite/React UI @ 4150", "reality": "shipped vanilla static UI served from API @ 4101", "classification": "INCOMPATIBLE (roadmap-vs-code)", "resolution": "documented, not corrected" },
+    { "id": "C2", "claim": "F30/F30R/F31/F32/F33 record PostgreSQL BLOCKED / NOT_AUTHORIZED", "reality": "F04B/F05/F12 already executed DATABASE-REAL-01..13 PASS on real Neon; F34 re-certified (A-DURABLE-CERTIFIED)", "classification": "co-exist: BLOCKED phases ran credential-less and correctly refused to install/fabricate; PROVEN phases had authorized access (F04B/F12 injected transient credential read read-only from legacy .env; F34 human-authorized)", "net_fact": "PgDataStore durability IS RUNTIME-PROVEN", "resolution": "both truths documented faithfully" }
+  ],
+
+  "top_5_gaps": ["G1", "G2", "G3", "G4", "G5"],
+
+  "next_candidates": [
+    { "rank": 1, "candidate": "foundation-first vertical slice: wire ONE IR plane (Document or Knowledge) IR-contract -> real artifact output -> served in UI, no new authority", "reduces": "G1 (CRITICAL)" },
+    { "rank": 2, "candidate": "reconcile the UI decision (commit vanilla OR stand up React @ 4150 per roadmap section 16)", "reduces": "G2" },
+    { "rank": 3, "candidate": "make durability continuously provable (authorized persistent PG in CI, converting the 45 skips to green without weakening)", "reduces": "G9" },
+    { "rank": 4, "candidate": "Knowledge/RAG runtime on a certified embedding model", "reduces": "G4" },
+    { "rank": 5, "candidate": "Voice (STT/TTS) runtime behind the frozen ports 4104/4102", "reduces": "G6" }
+  ],
+
+  "regression": {
+    "before": { "tests": 1157, "suites": 513, "pass": 1112, "fail": 0, "skipped": 45, "todo": 0, "architecture_guards": "31/31/0", "tsc_exit": 0, "os2_env_sha256": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C" },
+    "after": { "tests": 1157, "suites": 513, "pass": 1112, "fail": 0, "skipped": 45, "todo": 0, "architecture_guards": "31/31/0", "tsc_exit": 0, "os2_env_sha256": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C" },
+    "identical": true,
+    "code_change": 0,
+    "skips_honesty": "the 45 skips are DATABASE-REAL / F12 / F29-RT / F30-RT infra blocks that self-skip without a live server; never promoted to PASS",
+    "command": "node --test tests/unit/*.test.mjs tests/integration/*.test.mjs tests/e2e/*.test.mjs tests/database/*.test.mjs (never bare node --test from root — descends into legacy OS2/OS2/*.test.js)"
+  },
+
+  "deliverables": [
+    "docs/architecture/FOUNDATION-39-PROJECT-MAP.md",
+    "docs/architecture/kelyos_vnext_foundation_39.json"
+  ],
+
+  "verdict_answers": {
+    "q1_vs_initial": "a rigorously governed foundation spine, not yet the full product",
+    "q2_really_built": "core spine + IR/domain contracts + honest vanilla UI + 6 migrations + 59 tests + 31 guards",
+    "q3_really_proven": "governed qwen3:1.7b inference + durable Neon persistence (write/commit/fresh read-back/ExecutionProof/RLS/idempotency/fail-closed) + single frontier + served UI",
+    "q4_only_contractual": "Document/Design/Graph/Artifact/Renderer/Voice/Business/Loop IR planes + external provider",
+    "q5_missing": "any runnable vertical product feature; Vision/Voice/Figma runtimes; Knowledge/RAG; CRM/ERP/Production; agents; React UI",
+    "q6_abandoned_or_reoriented": "Vite/React @ 4150 reoriented to vanilla static @ 4101; RAG/external deferred to contracts; phase order interleaved",
+    "q7_f16_f26_done": "as contracts all done; as runtime features none wired (by design)",
+    "q8_f38_position": "UI apex of the F16->F38 domain-contract/UI arc; adds no new runtime capability beyond the read-model UI",
+    "q9_top5_gaps": "no vertical feature / UI stack divergence / unwired IR planes / no RAG runtime / dev-loop runtime blocked",
+    "q10_next5_candidates": ["one vertical IR slice", "reconcile UI stack", "continuous durability proof", "Knowledge/RAG runtime", "Voice runtime"],
+    "q11_reorder_roadmap": "history stays factual; forward plan should be re-sequenced (infra/auth gates + UI decision before further contract breadth)",
+    "q12_logically_next": "candidate a: foundation-first vertical slice (proposed only; NOT started)"
+  },
+
+  "next_phase": "NOT_STARTED",
+  "stop": true
+}

@@ -1,0 +1,236 @@
+{
+  "phase": "FOUNDATION-54",
+  "title": "KelyOS Skill & Agent Capability Architecture",
+  "nature": "AUDIT + CARTOGRAPHY + CONCEPTION + contract-PoC-evaluation",
+  "status": "COMPLETE",
+  "verdict": "D — NOT JUSTIFIED",
+  "code_change_runtime": 0,
+  "stop": true,
+  "next_phase": "NONE",
+
+  "central_finding": "KelyOS is a capability-governed runtime, not an agent runtime. No Agent/AgentProfile/Skill/Instruction/Workflow primitive exists in executed code; the security-critical role a Skill would play is already implemented and tested by the capability model (classifier + Governor + Approval + Tool Plane + ExecutionProof). A native Skill abstraction is therefore premature: it has no host and would duplicate existing authorities.",
+
+  "three_level_distinction": {
+    "A_qoder_skills": {
+      "layer": "development/authoring (build-time)",
+      "artifact": "SKILL.md markdown consumed by Qoder",
+      "instance": "qoder-plugins/kelyos-vnext-engineering (15 curated, F53)",
+      "runtime_component": false
+    },
+    "B_kelyos_skills": {
+      "layer": "hypothetical runtime agent competence",
+      "exists_in_code": false,
+      "grep_skill_count_runtime": 0,
+      "status": "CONCEPT ONLY - not implemented, not declared implemented"
+    },
+    "C_tools_capabilities": {
+      "layer": "governed executable actions",
+      "exists_in_code": true,
+      "authority": "capability tokens + classifier + Tool Plane",
+      "evidence": "tools/builtin.ts capabilities[]; executor.ts enforces capability+risk; classifier UNKNOWN_CAPABILITY_DENY",
+      "rule": "Skill != Tool; Skill must never bypass Governor to reach a Tool"
+    }
+  },
+
+  "existing_architecture_audit": {
+    "agent": "absent (intelligence.ts L4/L127 comment declares an unimplemented seam)",
+    "agent_profile": "absent",
+    "instruction": "absent",
+    "skill_runtime": "absent",
+    "capability": "IMPLEMENTED/PROVEN/TESTED (classifier.ts, AiDemand.capability, tool capabilities[], registry capabilities)",
+    "tool": "IMPLEMENTED/TESTED (tools/registry,executor,builtin)",
+    "tool_plane": "IMPLEMENTED/TESTED (ToolPlaneOperator)",
+    "policy": "IMPLEMENTED/TESTED (classifier POLICY_DENIED, decideAdmission, security)",
+    "risk": "IMPLEMENTED/TESTED (classifyAiDemand L0-L4, deriveRisk)",
+    "governor": "IMPLEMENTED/TESTED (ResourceGovernor.decideAdmission single policy fn)",
+    "approval": "IMPLEMENTED/TESTED (ApprovalStore, admin-only)",
+    "ai_gateway": "IMPLEMENTED/TESTED (gateway + ollama single frontier)",
+    "execution_proof": "IMPLEMENTED/TESTED (deriveExecutionProof; binds runId/tenant/trace/eventSeq/eventTypes/executionId/toolId/status/result)",
+    "artifact": "IMPLEMENTED/TESTED (build/render F22/F23)",
+    "veto_layer": "IMPLEMENTED (deny-bias folded into classifier/governor *_DENY paths)"
+  },
+
+  "grep_evidence_runtime_only": {
+    "scope": "packages/* + services/api/src, excluding node_modules/dist",
+    "Skill": 0,
+    "Instruction": 0,
+    "Workflow": 0,
+    "Profile": 0,
+    "AgentProfile": 0,
+    "Agent": 2,
+    "agent_note": "both hits are comments in contracts/intelligence.ts",
+    "Capability": ">=3 enforced",
+    "Policy": 17,
+    "Role": "16 = business PARTY_ROLES only (not agent roles)"
+  },
+
+  "skill_model": {
+    "corpus_path": "OS2\\OS2\\.agent\\skills",
+    "corpus_count": 430,
+    "observed_common_properties": ["id", "name", "description", "domain", "free-text instructions/knowledge", "implicit when-applies"],
+    "properties_absent_from_corpus": ["allowedTools", "forbiddenTools", "riskProfile", "inputContract", "outputContract", "dependencies", "compatibility", "integrity"],
+    "conclusion": "Corpus supports only a thin descriptive object; a rich governed contract would require inventing machine-readable governance data that does not exist."
+  },
+
+  "skill_equals_prompt": false,
+  "skill_equals_prompt_reason": "A prompt-injected skill would let the LLM self-authorize. The codebase forbids this: 'an LLM is never its own validator' (intelligence.ts); the classifier is deterministic and 'denies, never guesses' (classifier.ts). Skill must be an annotation/narrowing, never a permission or a raw prompt.",
+  "skill_prompt_risks": ["prompt_injection", "privilege_escalation", "tool_escalation", "skill_conflict", "malicious_skill", "obsolete_skill", "incompatible_skill", "contradictory_skill", "ungoverned_skill", "skill_edits_security_rules", "skill_bypasses_approval", "skill_acts_without_proof"],
+
+  "agent_model": {
+    "concrete_agents_present": 0,
+    "note": "Closest analogues: ToolPlaneOperator (executes governed tools) and AiDemand (per-call actor-agnostic request). Neither has instructions, specialized competences, or a skill set. Governance path: AiDemand -> classifyAiDemand -> decideAdmission -> gateway|toolplane -> deriveExecutionProof.",
+    "forbidden_frameworks_not_created": ["UniversalAgentFramework", "SkillEngine", "CapabilityEngine", "UniversalSkillManager", "AgentOrchestrator"]
+  },
+
+  "skill_resolution": {
+    "existing_capability_resolution": "classifyAiDemand (L0-L4, deterministic, deny-never-guess)",
+    "proposed_chain_status": "consistent with code except Skill/AgentProfile nodes are absent; Capability Resolution node already exists",
+    "authority_invariant": "A Skill is never a new authority; it may only NARROW an actor's effective capability set, never grant",
+    "composition_rule": "effective_caps = profile_ceiling INTERSECT each skill_subset; most-restrictive-wins; deterministic, not LLM",
+    "implementation": "not built (no host)"
+  },
+
+  "governance": {
+    "skill_never_replaces": ["Governor", "Veto Layer", "ApprovalStore", "ToolPlaneOperator", "ExecutionProof", "AI Gateway", "datastore"],
+    "skill_never_self_declares_authorized": true,
+    "sole_grant_authority": "ResourceGovernor.decideAdmission + classifier"
+  },
+
+  "security": {
+    "threat_model_routes_to_existing_authorities": true,
+    "threats": ["Malicious Skill", "Conflicting Skill", "Prompt Injection Skill", "Privilege Escalation Skill", "Tool Escalation", "Policy Override", "Dependency Poisoning", "Legacy Skill Leakage", "Untrusted Skill", "Skill Version Drift"],
+    "trust_levels_proposed": ["CORE", "TRUSTED", "PROJECT", "THIRD_PARTY", "UNTRUSTED"],
+    "who_decides_trusted": "never the skill itself; = build/code-review (CORE) + repo/.qoder/rules vetting (PROJECT) + ApprovalStore(admin)+decideAdmission (anything that acts)",
+    "default_posture_already": "deny/never-guess (classifier UNKNOWN_CAPABILITY_DENY)"
+  },
+
+  "provenance": {
+    "execution_proof_current_fields": ["runId","tenantId","traceId","eventSeq[]","eventTypes[]","executionId","toolId","finalized","status","result","idempotencyKey","timestamps"],
+    "skill_field_present": false,
+    "must_active_skill_be_traceable": "in principle yes, via an ADDITIVE event (skillId/version/hash in eventTypes) so Agent+SkillV1 != Agent+SkillV2 proofs",
+    "execution_proof_modified": false,
+    "reason_not_modified": "no runtime skill exists; §13 forbids modifying without architectural justification"
+  },
+
+  "versioning": {
+    "skill_id_version_hash_map_onto": "Provenance (promptVersion/irVersion/validatorVersion/modelVersion) + hashContent + fingerprint",
+    "skill_hash_in_fingerprint": "yes in principle, deferred; via additive-event route, not by editing fingerprint inputs now",
+    "implemented": false
+  },
+
+  "registry": {
+    "options_compared": ["A static-code","B versioned-files","C registry","D db-persisted","E hybrid"],
+    "chosen": "none",
+    "reason": "no runtime consumer; need not demonstrated; C/D would create new authority surfaces (D needs a 2nd datastore - forbidden)",
+    "implemented": false
+  },
+
+  "qoder_relationship": {
+    "plugin_not_copied_into_runtime": true,
+    "plugin_path": "qoder-plugins/kelyos-vnext-engineering",
+    "plugin_skills": 15,
+    "level": "A (authoring/Qoder only)",
+    "single_source_hypothesis": "NOT justified now - premature; risks build/runtime mixing + Qoder dependency in a KelyOS authority",
+    "recommendation": "keep Qoder (Level A) and KelyOS runtime (Level B) separated"
+  },
+
+  "legacy_relationship": {
+    "corpus_430_runtime_ready": false,
+    "usable_as": "knowledge/authoring source at Level A only",
+    "runtime_unsafe_examples": ["browser-qa (Level C tool)", "tool/workflow families"],
+    "legacy_excluded": ["kelyos-a11y-wcag (legacy-coupled)", "the ~100 kelyos-* (CRM/facture/devis/TVA/Neon/vocal)", "frontend-developer/frontend-patterns (React-gated vs vanilla vNext)"],
+    "legacy_source_modified": false
+  },
+
+  "home_skill_audit_reference": "FOUNDATION-53 (12 Home-relevant skills audited; frontend-developer 23 React refs, frontend-patterns 21 React refs => React-gated; kelyos-a11y-wcag => do-not-migrate)",
+
+  "relation_to_home": {
+    "home_touched": false,
+    "future_home_benefit_from_skills": "yes but at Level A (Qoder helps the developer build Home), NOT Level B (no KelyOS runtime agent involved)"
+  },
+
+  "poc": {
+    "contract_created": false,
+    "poC_run": false,
+    "reason": "SkillDefinition host (Agent/AgentProfile) does not exist; a contract would have zero runtime consumers -> premature abstraction -> CODE_CHANGE=0 preferred (§23)"
+  },
+
+  "non_regression": {
+    "tsc_b_exit": 0,
+    "architecture_guards": {"files": ["architecture.test.mjs","foundation-14.test.mjs"], "tests": 60, "pass": 60, "fail": 0, "skipped": 0},
+    "baseline_note": "spec §25 cites the narrower F53 34/34 subset; the fuller suite run here (60/60) is strictly larger and equally green; runtime untouched so full browser/DB/e2e (~1291, F52) carried forward",
+    "legacy_corpus_count_after": 430,
+    "runtime_regression": 0
+  },
+
+  "git_boundary": {
+    "changes": [
+      {"file": "docs/architecture/FOUNDATION-54-KELYOS-SKILL-AGENT-ARCHITECTURE.md", "class": "DOCUMENTATION"},
+      {"file": "docs/architecture/kelyos_skill_agent_architecture.json", "class": "DOCUMENTATION"}
+    ],
+    "runtime_files_written": 0,
+    "workspace_root_is_git_repo": false,
+    "legacy_git_tree_touched": false
+  },
+
+  "answers": {
+    "Q1_native_primitive": "NOT yet - no Agent host; capability model already covers the security-critical role",
+    "Q2_form": "when justified: formalized combination of knowledge + behavioral constraints + a SUBSET of existing capabilities; never new policy/capability/workflow/tool",
+    "Q3_authority": "none autonomous; enriches context/capability ceiling, only NARROWS; subject to classifier->Governor->Approval->ToolPlane->Proof",
+    "Q4_agent_gets_skills": "via a future governed AgentProfile resolved deterministically at admission (intersection), never chosen by LLM/skill",
+    "Q5_activation_authorizer": "build/review (CORE) + repo/.qoder/rules (PROJECT) + ApprovalStore admin + decideAdmission; never the skill",
+    "Q6_prevent_privilege_increase": "skills monotonically restrictive; effective_caps = ceiling INTERSECT subsets; everything funnels through deny-never-escalate classifier",
+    "Q7_traceable_in_proof": "in principle yes via additive event; ExecutionProof unchanged this phase",
+    "Q8_430_source": "authoring source at Level A yes; runtime source no",
+    "Q9_canonical_shared_representation": "no - premature; keep levels separated",
+    "Q10_smallest_next_step": "NOT SkillDefinition; it is the Agent/AgentProfile foundation (real prerequisite). FOUNDATION-55 = minimal capability-scoped Agent contract"
+  },
+
+  "maturity_matrix": {
+    "qoder_skill_mechanism": "CONTRACT-PROVEN (live activation UNKNOWN per F53)",
+    "kelyos_skill_concept": "UNKNOWN",
+    "skilldefinition": "NOT IN SCOPE (not created)",
+    "agent_profile": "absent",
+    "skill_resolution": "CONTRACT-PROVEN via existing capability resolution",
+    "skill_composition": "UNKNOWN (rule designed, not built)",
+    "skill_governance": "PROVEN (existing authorities can host; none to govern yet)",
+    "skill_security": "CONTRACT-PROVEN (routes to existing authorities)",
+    "skill_provenance": "UNKNOWN/deferred",
+    "skill_versioning": "UNKNOWN/deferred",
+    "skill_to_execution_proof": "NOT IN SCOPE (unchanged)",
+    "skill_registry": "NOT IN SCOPE",
+    "qoder_adapter": "NOT IN SCOPE",
+    "runtime_adapter": "NOT IN SCOPE",
+    "legacy_skill_reuse": "knowledge-source only; runtime-unsafe as-is",
+    "future_agent_specialization": "UNKNOWN (no agents implemented)"
+  },
+
+  "roadmap_revised": {
+    "decision": "original F55=SkillDefinition roadmap is INVERTED; a Skill needs a host Agent first",
+    "foundation_55": "Minimal Agent / AgentProfile contract (real prerequisite)",
+    "foundation_56": "Governed capability-scoped actor (reuse existing authorities, no new engine)",
+    "foundation_57": "Only if 56 shows a gap: minimal narrowing-only SkillDefinition",
+    "foundation_58": "Skill activation as additive ExecutionProof event",
+    "foundation_59": "First real governed agent consuming a skill",
+    "future": "registry/shared-source/marketplace only when a runtime consumer proves the need",
+    "auto_created": false
+  },
+
+  "open_questions": [
+    "Does a real Agent/AgentProfile abstraction become justified by an actual execution need? (gate for any Skill work)",
+    "Which machine-readable governance fields would a governed skill need, given the corpus lacks them?",
+    "Is an additive ExecutionProof event sufficient for skill traceability, or is a schema extension needed later?",
+    "Should a knowledge-source be curated from the legacy corpus for future skill authoring, kept strictly build-time?",
+    "Live Qoder skill activation/slash-discovery remains UNKNOWN (no verifiable mechanism in 1.32.2 per F53)."
+  ],
+
+  "next_step": "None started. Recommend FOUNDATION-55 = minimal capability-scoped Agent/AgentProfile contract (NOT SkillDefinition). STOP per §33; no phase auto-created.",
+
+  "verdict_block": {
+    "STATUS": "COMPLETE",
+    "VERDICT": "D — NOT JUSTIFIED",
+    "CODE_CHANGE_RUNTIME": 0,
+    "STOP": true,
+    "NEXT_PHASE": "NONE"
+  }
+}

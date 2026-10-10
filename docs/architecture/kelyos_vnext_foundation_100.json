@@ -1,0 +1,154 @@
+{
+  "foundation": "FOUNDATION-100",
+  "title": "Accepted CognitiveObjective (F88/F76) -> Explicit Reasoning Re-entry (F89) -> ReasoningRequest (F78) -> STOP",
+  "date": "2026-10-09",
+  "verdict": "A",
+  "status": "COMPLETE",
+  "decision": "REUSE — the existing F89 boundary (reasoning-reentry.ts) is present, conforming, and is the single explicit reasoning re-entry authority; NO production file was created or modified.",
+  "frontier": "Accepted CognitiveObjective -> explicit caller invocation -> F89 (reenterAcceptedObjectiveForReasoning) -> ReasoningRequest (F78 toReasoningRequest) -> STOP",
+  "reference_chain": "F82 -> F83 -> F84 -> F85 -> F86 -> F87 -> F88 -> F76 -> Accepted CognitiveObjective -> EXPLICIT F89 -> ReasoningRequest -> STOP",
+
+  "existing_determinations": {
+    "EXISTING_ACCEPTED_OBJECTIVE_AUTHORITY": "YES",
+    "EXISTING_REASONING_REQUEST_AUTHORITY": "YES",
+    "EXISTING_F89_REENTRY_AUTHORITY": "YES",
+    "EXISTING_F76_TO_F89_COMPATIBILITY": "YES",
+    "EXISTING_PROVENANCE_PRESERVATION": "YES",
+    "EXISTING_TENANT_VALIDATION": "YES",
+    "EXISTING_FAIL_CLOSED_REENTRY": "YES",
+    "EXISTING_EXPLICIT_CALL_REQUIREMENT": "YES",
+    "EXISTING_NO_AUTOMATIC_PLANNER": "YES",
+    "EXISTING_NO_AUTOMATIC_EXECUTION": "YES",
+    "EXISTING_SINGLE_REASONING_REQUEST_AUTHORITY": "YES",
+    "EXISTING_LIVE_PROOF": "YES"
+  },
+  "existing_determinations_evidence": {
+    "EXISTING_ACCEPTED_OBJECTIVE_AUTHORITY": "packages/contracts/src/cognitive.ts acceptObjectiveProposal (F76, L2765) produces the ACCEPTED acquisition + canonical objective; F88 acceptContinuationProposal delegates to it (reason EXPLICIT_ACCEPTANCE_VIA_F76). Live: F88_decision_ACCEPTED, F76_acquisition_ACCEPTED, F74_objective_valid.",
+    "EXISTING_REASONING_REQUEST_AUTHORITY": "packages/contracts/src/cognitive.ts toReasoningRequest (F78, L3388) is the single canonical converter; it refuses any non-accepted shape (OBJECTIVE_NOT_ACCEPTED) and re-validates via F74. Live: F89_request_is_canonical_shape + STRUCT_reuses_toReasoningRequest.",
+    "EXISTING_F89_REENTRY_AUTHORITY": "services/api/src/reasoning-reentry.ts reenterAcceptedObjectiveForReasoning — a thin, synchronous F78 compositor with a fail-closed ladder (AUTH_REQUIRED -> OBJECTIVE_ABSENT -> toReasoningRequest). Live: F89_outcome_REENTERED, F89_reason_via_f78.",
+    "EXISTING_F76_TO_F89_COMPATIBILITY": "the objective REALLY accepted by F88->F76 in-run is accepted by F89 (no adapter, no shape change); integration test3 cross-checks that F89 produces a request deep-equal to a direct toReasoningRequest call. Live: F89_request_binds_objectiveId.",
+    "EXISTING_PROVENANCE_PRESERVATION": "F89 forwards params.provenance VERBATIM into toReasoningRequest; the F88 continuation link (sourceRef = proposalId) survives onto the request. Live: F89_provenance_preserved_onto_request; unit test J.",
+    "EXISTING_TENANT_VALIDATION": "F89 takes tenant ONLY from the authenticated principal and lets F78 confront it (foreign -> OBJECTIVE_TENANT_MISMATCH). Live: FAIL_tenant_mismatch; unit test H.",
+    "EXISTING_FAIL_CLOSED_REENTRY": "raw proposal -> OBJECTIVE_NOT_ACCEPTED, absent objective -> OBJECTIVE_ABSENT, missing principal -> AUTH_REQUIRED, tampered objective -> OBJECTIVE_ID_MISMATCH; no invalid input ever yields a request. Live: FAIL_* checks; unit tests D/E/F/K.",
+    "EXISTING_EXPLICIT_CALL_REQUIREMENT": "no src file imports reasoning-reentry and no HTTP route reaches F89; F89 only runs on an explicit external call. Guard 14bi(b) f89Importers===[]; unit test C; integration test4.",
+    "EXISTING_NO_AUTOMATIC_PLANNER": "reasoning-reentry.ts imports no planner module and calls no planner function; plannerCalls DTO is a literal 0 and the gateway counter is flat. Guard 14ax + live STRUCT_no_planner + DELTA_llm_0.",
+    "EXISTING_NO_AUTOMATIC_EXECUTION": "no materialize/authorize/execute call in F89; executionCalls/agentRuns/toolExecutions literal 0; runs/executions flat across the boundary. Live: DELTA_runs_0/DELTA_executions_0; unit test P.",
+    "EXISTING_SINGLE_REASONING_REQUEST_AUTHORITY": "exactly one reenterAcceptedObjectiveForReasoning exporter and one toReasoningRequest converter; F89 does not re-derive request identity (deriveReasoningRequestId/computeReasoningRequestHash reconstruct from the F78 core). Guard 14bi(a); live F89_request_identity_reconstructs_F78.",
+    "EXISTING_LIVE_PROOF": "logs/p100_live_proof.json 43/43 passed, verdict A, over the real continuous chain (F82->F88->F76 objective -> explicit F89 -> ReasoningRequest)."
+  },
+
+  "reuse_targets_all_zero": {
+    "NEW_CONTRACT": 0,
+    "NEW_REASONING_REQUEST_AUTHORITY": 0,
+    "NEW_REENTRY_ENGINE": 0,
+    "NEW_PARALLEL_OBJECTIVE_CONVERTER": 0,
+    "NEW_IMPLICIT_REASONING_TRIGGER": 0,
+    "NEW_AUTOMATIC_PLANNER_TRIGGER": 0,
+    "NEW_EXECUTION_DOOR": 0,
+    "NEW_LLM_DEPENDENCY": 0,
+    "NEW_DUPLICATE_HASH_AUTHORITY": 0,
+    "NEW_PRODUCTION_FILES": 0
+  },
+
+  "invariants": {
+    "6.1_real_accepted_objective": "the F89 source is an objective genuinely accepted by F88->F76 in-run (not a fabricated Accepted objective); integration suite chains F82->F87 then F88 ACCEPT before re-entry.",
+    "6.2_explicit_invocation": "F89 is invoked only by an explicit caller/test; F88 acceptance never triggers it (no src importer, no route, acceptance result carries no request). unit C + integration test4.",
+    "6.3_canonical_conversion": "conversion reuses F78 toReasoningRequest; F89 adds no parallel converter, no new ReasoningRequest contract, no second hash. guard 14bi(c)(d) + live STRUCT_reuses_toReasoningRequest/STRUCT_no_second_hash.",
+    "6.4_fail_closed_refusal": "absent objective (OBJECTIVE_ABSENT), raw proposal (OBJECTIVE_NOT_ACCEPTED), un-accepted/non-canonical objective, tampered (OBJECTIVE_ID_MISMATCH), foreign tenant (OBJECTIVE_TENANT_MISMATCH), missing principal (AUTH_REQUIRED) all refuse with request=null and zero effects.",
+    "6.5_functional_limit": "F100 STOPS immediately after producing + validating the ReasoningRequest: no ReasoningInput (F90), no planner (F91), no plan acceptance (F92), no candidate/authorization/execution (F82-F84), no loop back to F86/F87/F88. reasoningInputCreated/planProposalCreated/execution* = false; downstream counters flat.",
+    "9_no_chain": "after an accepted objective exists, producing a ReasoningRequest requires a separate explicit F89 call; nothing auto-invokes F90 or later; a ReasoningRequest existing does NOT mean reasoning/planning/execution ran."
+  },
+
+  "unit_tests": {
+    "file": "tests/unit/foundation-100-objective-to-reasoning-reentry.test.mjs",
+    "result": "16/16 pass",
+    "coverage_map": {
+      "A": "valid accepted objective re-entered by F89 -> ReasoningRequest (REENTRY_VIA_F78)",
+      "B": "objective REALLY accepted by F88/F76 (acquisition ACCEPTED) drives a conformant request binding the objective identity",
+      "C": "F88 acceptance alone auto-triggers NO F89 (no request field; continuation-acceptance never imports reasoning-reentry; no run/llm moved)",
+      "D": "raw F87 proposal cannot replace an accepted objective (OBJECTIVE_NOT_ACCEPTED)",
+      "E": "absent objective fails closed (OBJECTIVE_ABSENT)",
+      "F": "tampered/malformed objective refused (OBJECTIVE_ID_MISMATCH)",
+      "G": "provenance preserved verbatim but never overrides identity/tenant (identity from objective, tenant from principal)",
+      "H": "foreign-tenant principal refused (OBJECTIVE_TENANT_MISMATCH)",
+      "I": "conversion reuses toReasoningRequest; no local re-derivation of request identity/hash",
+      "J": "requestId/objectiveId/objectiveHash reconstruct from the F78 core (single authority)",
+      "K": "no failure path yields a ReasoningRequest by default (batch)",
+      "L": "no second hash/identity mechanism (dist scan)",
+      "M": "deterministic replay -> identical request, writes nothing",
+      "N": "F89 does not trigger F90 ReasoningInput (no reasoning-input import; reasoningInputCreated false)",
+      "O": "F89 triggers no planner and no LLM/gateway call",
+      "P": "F89 triggers no plan-acceptance/authorization/execution/loop and never recalls F87/F88"
+    },
+    "fixtures_mocks": "NONE on the authority path — every accepted objective is produced by the real F82->F83->F84->F85->F86->F87->F88->F76 chain; only the caller objective DRAFT (F88 §6) is a structured fixture."
+  },
+
+  "integration_tests": {
+    "file": "tests/integration/foundation-100-objective-to-reasoning-reentry.test.mjs",
+    "result": "5 tests / 4 pass / 0 fail / 1 honest skip",
+    "suite1_deterministic_real_runtime_zero_llm": {
+      "1_continuous_chain": "F87->F88->F76->objective->EXPLICIT F89->ReasoningRequest; request binds objectiveId + preserves sourceRef=proposalId + identity reconstructs from F78 core; deltas runs/executions/events/approvals/tenants/llm all 0.",
+      "2_STOP": "structural dist scan (no reasoning-input/planner/execution/loop-back) + behavioral (runs/executions flat, reasoningInputCreated/planProposalCreated/execution* false).",
+      "3_gatekeeper": "raw proposal -> OBJECTIVE_NOT_ACCEPTED; the accepted objective -> REENTERED; F89 request deep-equals a direct toReasoningRequest call (thin compositor).",
+      "4_explicit_only": "acceptance result carries no request; snapshot AFTER the source chain; explicit re-entry adds no run/execution/llm."
+    },
+    "suite2_real_llm": "SKIPPED honestly — the objective->ReasoningRequest conversion is LLM-independent (F89 is a pure synchronous F78 compositor); a full real-LLM SOURCE chain would need a reachable model (model_available=false)."
+  },
+
+  "architecture_guard": {
+    "registry_last_before": "14bh (FOUNDATION-99, 60 total)",
+    "added": "14bi",
+    "total_after": 61,
+    "coverage": "F88/F76 ACCEPTED OBJECTIVE -> EXPLICIT F89 RE-ENTRY frontier LINK at registry level: (a) single reenterAcceptedObjectiveForReasoning authority, (b) zero src importers of reasoning-reentry (explicit-call-only), (c) no F90 reasoning-input import + no F87/F88 loop-back, (d) provenance forwarded into toReasoningRequest, (e) NEW_*_for_f100=0 and no HTTP route to F89.",
+    "non_duplication": "14ax already covers F89 internals (F78 reuse, tenant-from-principal, no planner/LLM/execution, no loop, no persistence, hard-zero DTO); 14ay covers F90; 14bh covers the F88->F89 non-wiring. 14bi adds ONLY the genuinely-new registry single-entry/zero-importer/no-F90-module/no-route/NEW_* link increments.",
+    "result": "61/61 architecture guards pass"
+  },
+
+  "regression": {
+    "tsc_b": 0,
+    "full_unit": { "tests": 1687, "pass": 1684, "fail": 0, "skipped": 3, "delta_from_f99": "+16 F100 unit +1 guard (14bi)" },
+    "full_integration": { "tests": 667, "pass": 604, "fail": 5, "skipped": 58, "delta_from_f99": "+5 F100 (4 pass +1 skip); fail 5 unchanged" },
+    "band_unit_F76_F78_F88_F89_F90_F98_F99_F100": "118/118 pass (baseline 102 + 16 F100)",
+    "band_integration_F88_F89_F90_F99_F100": "30 tests / 25 pass / 0 fail / 5 skip (baseline 25 + 5 F100)",
+    "inherited_failures": "boot.test.mjs (1) + foundation-45-ai.test.mjs (4) = 5, Ollama :11434 unreachable; re-confirmed in isolation, byte-identical to the F99 inherited set; no new failure introduced by F100."
+  },
+
+  "counters": {
+    "reentry_boundary_delta_zero": ["runs", "executions", "events", "approvals", "tenants", "llm_calls"],
+    "instrumented": "svc.agent.store.counts() (tenants/runs/events/approvals/executions) + svc.runtime.gateway.calls (LLM)",
+    "unavailable_instruments": {
+      "f89_calls": "NOT INSTRUMENTED (proven structurally: single authority + zero src importers; behaviorally: runs/llm flat)",
+      "f90_calls": "NOT INSTRUMENTED (proven structurally: F89 imports no reasoning-input module; behaviorally: reasoningInputCreated=false)",
+      "planner_calls": "NOT INSTRUMENTED (proven structurally: no planner call in F89; behaviorally: planner/LLM DTO=0 + gateway flat)"
+    }
+  },
+
+  "git_audit": {
+    "workspace_is_git_repo": true,
+    "commits": 0,
+    "tracked_files": 0,
+    "has_committed_baseline": false,
+    "status": "BLOCKED",
+    "note": "a .git dir exists but has 0 commits and 0 tracked files, so no diff-of-record baseline is available; re-verified this session (not reused from prior conclusions).",
+    "limited_complement": "mtime + inventory audit: all frontier production files retain their 10-08 timestamps (reasoning-reentry.ts, continuation-acceptance.ts, continuation-proposal.ts, server.ts, cognitive.ts); no *f100* production source file exists."
+  },
+
+  "change_surface": {
+    "production_created": [],
+    "production_modified": [],
+    "tests_created": [
+      "tests/unit/foundation-100-objective-to-reasoning-reentry.test.mjs",
+      "tests/integration/foundation-100-objective-to-reasoning-reentry.test.mjs"
+    ],
+    "tests_modified": ["tests/unit/architecture.test.mjs (added guard 14bi)"],
+    "proof_created": ["_scratch_f100_probe.mjs", "logs/p100_live_proof.json"],
+    "reports_created": ["docs/architecture/FOUNDATION-100-REPORT.md", "docs/architecture/kelyos_vnext_foundation_100.json"]
+  },
+
+  "out_of_scope": [
+    "F90 ReasoningInput assembly, F91 planner, F92 plan acceptance, F82-F84 execution: only their ABSENCE across the F100 frontier is proven; none was implemented or exercised.",
+    "A real-LLM source chain producing the upstream proposal: env-blocked (Ollama unreachable); not required for the objective->ReasoningRequest frontier."
+  ],
+
+  "next_foundation": "FOUNDATION-101 (NOT ENGAGED)"
+}

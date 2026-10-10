@@ -1,0 +1,97 @@
+{
+  "foundation": 49,
+  "name": "GENERIC CAPABILITY / SECOND-SLICE READINESS",
+  "status": "COMPLETE",
+  "verdict": "A",
+  "central_question": "La fondation KelyOS est-elle reellement generique au point d'accueillir une DEUXIEME capability verticale gouvernee, independante de PROJECT, sans creer une seconde autorite, sans dupliquer les mecanismes existants et sans contaminer les contrats generiques avec des concepts PROJECT-specific ?",
+  "central_answer": "YES - SECOND-SLICE READY (proven by driving the shared authorities with a real non-PROJECT capability, DOCUMENT/F19, end-to-end at the contract plane; + zero-hit PROJECT-symbol scan of the generic runtime)",
+  "nature": "AUDIT + CARTOGRAPHY + SECOND-SLICE READINESS PROOF. No new capability. No fake second slice. Precision prioritized over verdict A.",
+  "code_change": 0,
+  "code_change_detail": "PRODUCTION CODE_CHANGE = 0. W1 (proofFrom is a generic, capability-agnostic helper that is module-private inside project-vertical.ts) and W2 (specFingerprint raw sha256, carried from F48) were evaluated and DELIBERATELY NOT modified: neither violates an invariant, and promoting/extracting now would abstract for a hypothetical second consumer that does not yet exist (forbidden by spec 3/14 and criterion R14). Only new file is the readiness TEST.",
+  "second_authorities_introduced": 0,
+  "new_authority_required_for_second_slice": 0,
+  "independence": "F49 re-derived genericity from source + an actual non-PROJECT capability walkthrough, not from prior A verdicts.",
+  "baseline_f48": { "tsc": "EXIT 0", "guards": "32/32", "full_suite": { "tests": 1267, "suites": 541, "pass": 1220, "fail": 0, "skipped": 47 } },
+  "second_slice_ready": "YES",
+  "second_slice_ready_evidence": "The IR root already carries FOUR concrete additive payloads (DOCUMENT F19, DESIGN F20, GRAPH F21, PROJECT F41), all validating THROUGH the single validateIr; ARTIFACT_SOURCE_IR_TYPES already lists DOCUMENT/DESIGN/GRAPH/PROJECT. S1-S8 exercise validateIr -> validateDocumentIr -> buildArtifact -> renderArtifact -> validateRenderedArtifact with irType DOCUMENT and assert sourceIrType=DOCUMENT conserved, ids artifact_/rendered_ deterministic, and a word-boundary PROJECT-symbol scan of the generic runtime packages returns zero.",
+  "second_capability_candidate": {
+    "chosen": "DOCUMENT (F19)",
+    "why": "minimizes new domain/authorities/contracts/deps/routes/abstractions; it is a REAL shipped additive payload (already in IR_TYPES and ARTIFACT_SOURCE_IR_TYPES), so the readiness proof is functional, not a fabricated slice (spec 3 prohibition).",
+    "alternates": ["DESIGN (F20)", "GRAPH (F21)"]
+  },
+  "paper_second_slice": {
+    "chain": "DocumentInput -> DocumentIr(root,F19) -> validateDocumentIr(composes validateIr) -> governed run(RunRegistry) -> ApprovalStore -> ToolPlaneOperator.execute(capability tool) -> buildArtifact(F22, sourceIrType DOCUMENT) -> renderArtifact(F23)+validateRenderedArtifact -> serving glue -> proofFrom(generic ExecutionProof + DataStorePort) -> DataStorePort persistence",
+    "existing_authority_steps": ["IR root", "validateIr", "Governor/Risk/ApprovalStore", "ToolRegistry/Executor/Operator", "Artifact F22", "Renderer F23", "ExecutionProof", "DataStorePort"],
+    "new_code_but_not_authority": ["capability payload/normalizer (like project.ts/normalizeSpec)", "capability serving glue (route + own encoder, like renderSpecMarkdown)"],
+    "new_authority_required": 0
+  },
+  "generic_runtime_project_symbol_scan": {
+    "packages_scanned": ["core", "data", "governor", "routing", "runtime", "security", "tools"],
+    "pattern": "\\bPROJECT\\b|ProjectIr|ProjectPayload|PROJECT_TOOL_ID|project-vertical|PROJECT_STATUSES|normalizeSpec|renderSpecMarkdown (word-boundary, comments stripped)",
+    "hits": 0,
+    "note": "the only textual 'project' in tools is the word 'projection' in a doc comment",
+    "classification": "PROVEN - zero PROJECT leakage into the generic runtime"
+  },
+  "leakage_audit": {
+    "A_project_leakage": "NONE (0-hit scan; PROJECT refs confined to contracts project.ts + additive enumerations)",
+    "B_false_genericity": "NONE (payload unknown; sourceIrType read from IR; functional proof via DOCUMENT)",
+    "C_hidden_authority": "NONE (capability payloads compose validateIr; single owner per plane)",
+    "D_llm_leakage": "NONE (LLM=proposer; FORBIDDEN_FIELDS fail-closed; single frontier runControlledInference)",
+    "E_frontend_authority": "NONE (public/*.js import no @kelyos/*; proof is read-back view-model)"
+  },
+  "reuse_classification": {
+    "reusable_now": ["KelyosIr root (9 irTypes) + validateIr", "capability-payload validator pattern", "RiskLevel/classifyRisk/approvalRequired", "ResourceGovernor admission", "ApprovalStore", "ToolRegistry/ToolExecutor/ToolPlaneOperator", "Artifact F22 buildArtifact/validateArtifact", "Renderer F23 renderArtifact/validateRenderedArtifact", "ExecutionProof + proofFrom mapping", "DataStorePort + Memory/Pg impls", "AI Gateway frontier", "the governed vertical-slice pattern"],
+    "after_additive_extension": [{ "need": "a brand-new irType not yet in ARTIFACT_SOURCE_IR_TYPES", "action": "add one member + register a capability tool + capability payload/glue", "authority_change": false }, { "need": "claim DURABLE proof", "action": "provide a real authorized PostgreSQL environment (PgDataStore already implements the port)", "authority_change": false }],
+    "capability_specific": ["renderSpecMarkdown (Cahier des charges template)", "markdownToHtml minimal projection", "normalizeSpec PROJECT defaults", "markdown+html payload encoding choice", "/api/projects/... HTTP route paths", "PROJECT_TOOL_ID = project.materialize tool definition"]
+  },
+  "weaknesses": [
+    { "id": "W1", "what": "proofFrom is a generic, capability-agnostic proof-derivation helper that lives module-private inside project-vertical.ts", "impact": "NONE on authority; a second capability reuses the generic ExecutionProof TYPE + DataStorePort and re-derives the same ~15-line mapping; only a small duplication risk", "classification": "IMPLEMENTED / non-load-bearing / NOT corrected", "why_not_fixed": "promoting it now abstracts for a hypothetical second consumer (R14 / spec 3 forbid premature abstraction); revisit when a real second slice lands" },
+    { "id": "W2", "what": "specFingerprint uses raw createHash('sha256') (node:crypto) instead of hashContent", "impact": "PROJECT glue only; not on any generic path; non-load-bearing; guard-permitted", "classification": "IMPLEMENTED / carried from F48 / no change" }
+  ],
+  "tests": { "unit_f49": 8, "scenarios": ["S1 validateIr accepts non-PROJECT DOCUMENT root", "S2 validateDocumentIr composes validateIr (no parallel root validator, imports no project)", "S3 buildArtifact->renderArtifact->validateRenderedArtifact serve DOCUMENT, conserve sourceIrType=DOCUMENT, deterministic artifact_/rendered_ ids", "S4 artifact authority already declares 3 non-PROJECT sources; renderer target has no PROJECT/CRM/ERP", "S5 generic runtime packages carry zero PROJECT symbol", "S6 tool execution registration-based + executor capability-agnostic", "S7 ExecutionProof capability-agnostic + proofFrom is generic glue over the port", "S8 generic contracts import no project; PROJECT surface stays in identifiable files"], "reused_as_prior": ["F41", "F42", "F43", "F44", "F45", "F46", "F47", "F48"], "all_green": true },
+  "regression": {
+    "tsc": "EXIT 0",
+    "guards": "32/32",
+    "full_suite": { "tests": 1275, "suites": 542, "pass": 1228, "fail": 0, "cancelled": 0, "skipped": 47, "todo": 0, "exit": 0 },
+    "delta_vs_f48": "+8 tests, +8 pass, +1 suite, 0 fail, skips unchanged (47 = PostgreSQL/durable set)",
+    "no_existing_test_weakened_or_converted_to_skip": true
+  },
+  "security_hygiene": {
+    "secret_scan": "clean (0 hits; no key/token/Bearer/endpoint literals)",
+    "mock_fake_waitForTimeout_pageRoute": "none in code (only a comment states the test does NOT build a fake slice)",
+    "renderer_consumers": "only project-vertical.ts (case-sensitive; guard 14z singularity intact)",
+    "provider_outside_frontier": "none",
+    "duplicate_authority": "0 second authorities",
+    "circular_dependency": "none in the generic plane"
+  },
+  "postgres": "BLOCKED",
+  "postgres_dimensions": { "runtime_proof": "BLOCKED (no authorized real DB env)", "persistence_architecture": "READY (a second capability talks only to DataStorePort; PgDataStore already implements the port; future PG needs NO business-logic change)" },
+  "git_status": "NOT_APPLICABLE (workspace root is not a git repository)",
+  "files_modified": [],
+  "files_added": [
+    "tests/unit/foundation-49-second-slice.test.mjs",
+    "docs/architecture/FOUNDATION-49-REPORT.md",
+    "docs/architecture/kelyos_vnext_foundation_49.json"
+  ],
+  "files_deleted": [],
+  "authorities_untouched": ["validateIr/KelyosIr", "RiskLevel/classifyRisk/Governor/ApprovalStore", "ToolExecutor/ToolPlaneOperator/ToolRegistry", "buildArtifact/validateArtifact F22", "renderArtifact/validateRenderedArtifact F23", "ExecutionProof/proofFrom", "DataStorePort/Memory/PgDataStore", "AI gateway frontier", "server routes", "DOCUMENT/DESIGN/GRAPH payloads"],
+  "out_of_scope": ["new capability", "CRM", "ERP", "Voice", "STT", "TTS", "PC control", "autonomous agents", "self-evolution", "Figma", "React/Vite migration", "new database/datastore", "new server", "new governor/approvalstore/renderer/artifact/proof/IR root", "PostgreSQL resolution", "a fake second capability built only to earn an A"],
+  "success_criteria_R1_R14": {
+    "R1_single_ir_root": "PROVEN",
+    "R2_validation_generic": "PROVEN",
+    "R3_governor_risk_approval_generic": "PROVEN",
+    "R4_tool_execution_generic": "PROVEN",
+    "R5_artifact_generic": "PROVEN",
+    "R6_renderer_generic": "PROVEN",
+    "R7_execution_proof_generic": "PROVEN",
+    "R8_persistence_behind_port": "PROVEN",
+    "R9_single_ai_frontier": "PROVEN",
+    "R10_frontend_not_authority": "PROVEN",
+    "R11_project_specific_bounded": "PROVEN",
+    "R12_no_second_authority": "PROVEN",
+    "R13_second_slice_without_structural_duplication": "PROVEN",
+    "R14_no_premature_abstraction_needed": "PROVEN"
+  },
+  "next_phase": "NOT_STARTED",
+  "stop": true
+}

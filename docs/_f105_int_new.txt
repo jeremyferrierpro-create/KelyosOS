@@ -1,0 +1,13 @@
+﻿ÔûÂ FOUNDATION-105 - ExecutionCandidate -> explicit F83 invocation -> AuthorizationDecision -> STOP
+  Ô£ö B1 an EXPLICIT F83 seam call on a real F82 candidate yields an inert AUTHORIZED decision and moves ZERO downstream counters (no F84) (9.4312ms)
+  Ô£ö B2 the UNBOUND candidate (F104 branch) authorizes to a decision carrying null objective identity ÔÇö still ZERO downstream, still no F84 (1.0134ms)
+  Ô£ö B3 a refusal (foreign tenant / tampered candidate) yields NO authorization and ZERO downstream movement; a halted chain (null candidate) is refused (1.9466ms)
+Ô£ö FOUNDATION-105 - ExecutionCandidate -> explicit F83 invocation -> AuthorizationDecision -> STOP (53.0344ms)
+Ôä╣ tests 3
+Ôä╣ suites 1
+Ôä╣ pass 3
+Ôä╣ fail 0
+Ôä╣ cancelled 0
+Ôä╣ skipped 0
+Ôä╣ todo 0
+Ôä╣ duration_ms 357.5521

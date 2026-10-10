@@ -1,0 +1,22 @@
+﻿
+  F84-DURABLE-AUTHZ-EXEC: BLOCKED ÔÇö live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). The durable authorized-execution proof requires an authorized, reachable server; skipped, never faked as PASS.
+
+ÔûÂ FOUNDATION-84 ÔÇö durable authorized execution + restart reconstruction over real PostgreSQL
+  ´╣ú D1 ÔÇö authorized run -> RESTART -> the identical durable AgentRun + verified ExecutionProof read back from SQL (0.6411ms) # BLOCKED ÔÇö live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). The durable authorized-execution proof requires an authorized, reachable server; skipped, never faked as PASS.
+  ´╣ú D2 ÔÇö a DENIED authorization creates NO durable run (zero rows, no execution door consumed) (0.1155ms) # BLOCKED ÔÇö live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). The durable authorized-execution proof requires an authorized, reachable server; skipped, never faked as PASS.
+Ô£ö FOUNDATION-84 ÔÇö durable authorized execution + restart reconstruction over real PostgreSQL (1.7951ms)
+
+  F85-DURABLE-OUTCOME: BLOCKED ÔÇö live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). The durable outcome-reconstruction proof requires an authorized, reachable server; skipped, never faked as PASS.
+
+ÔûÂ FOUNDATION-85 ÔÇö durable execution outcome + fresh-process reconstruction over real PostgreSQL
+  ´╣ú D1 ÔÇö F84 verified exec -> F85 outcome -> RESTART -> the identical durable outcome reconstructed from SQL ONLY (0.6268ms) # BLOCKED ÔÇö live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). The durable outcome-reconstruction proof requires an authorized, reachable server; skipped, never faked as PASS.
+  ´╣ú D2 ÔÇö F85 closure adds ZERO new AgentRun rows and ZERO tool executions (no execution door consumed) (0.1105ms) # BLOCKED ÔÇö live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). The durable outcome-reconstruction proof requires an authorized, reachable server; skipped, never faked as PASS.
+Ô£ö FOUNDATION-85 ÔÇö durable execution outcome + fresh-process reconstruction over real PostgreSQL (1.7741ms)
+Ôä╣ tests 4
+Ôä╣ suites 2
+Ôä╣ pass 0
+Ôä╣ fail 0
+Ôä╣ cancelled 0
+Ôä╣ skipped 4
+Ôä╣ todo 0
+Ôä╣ duration_ms 342.4403

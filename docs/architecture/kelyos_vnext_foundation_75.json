@@ -1,0 +1,204 @@
+{
+  "foundation": "FOUNDATION-75",
+  "title": "KelyOS vNext — Cognitive Objective Acquisition & Normalization Foundation",
+  "workspace": "C:\\Users\\jerem\\Desktop\\OS2",
+  "date_basis": "2026-10-08",
+  "objective": "Build the governed architectural FRONTIER that ACQUIRES + NORMALIZES a CognitiveObjective from a real cognitive request, so a request produces EITHER a valid canonical CognitiveObjective (F74) OR an explicit INSUFFICIENT / AMBIGUOUS / INVALID state, always with a traceable objective provenance kept DISTINCT from content. It closes the last F74 gap (a structured objective existed, but no governed way to acquire + normalize one). ABSOLUTE RULE (mission 6): free text is NEVER an objective just because it contains words matching known properties; nothing parses 'Analyse le projet Dupont' into subject=project:Dupont. It is a PURE contract layer with NO LLM, NO embedding, NO retrieval, NO DB, NO clock, NO random, NO new store/authority/execution door/hash; it NEVER calls F74 as if an objective existed when acquisition is not ACCEPTED (mission 12).",
+  "verdict": "A",
+  "verdict_label": "COMPLETE / RUNTIME + DURABILITY PROVEN",
+  "complete": true,
+  "upstream": "FOUNDATION-74 = COMPLETE (VERDICT A, STRUCTURED COGNITIVE OBJECTIVE / DETERMINISTIC CONFLICT SCOPE PROVEN)",
+
+  "doctrine": {
+    "acquisition_is_a_frontier_not_an_authority": "F75 decides whether an objective CAN be established from structured evidence; it grants nothing, executes nothing, and never becomes authority",
+    "free_text_never_an_objective": "requestText is READ but NEVER converted into an objective; an absent/unstructured source yields the honest INSUFFICIENT, never a fabricated subject (mission 6)",
+    "reuse_first_no_second_engine": "the F74 buildCognitiveObjective / validateCognitiveObjective / deriveObjectiveId / normalizeSlots + the ONE F18 hashContent are reused verbatim; there is NO second objective engine, validator, hash, or provenance base",
+    "fail_closed_states": "ACCEPTED carries a validated canonical objective; INSUFFICIENT / AMBIGUOUS / INVALID are all fail-closed (no objective, non-empty reasons, F74 gate returns null)",
+    "accepted_only_gate": "F74 scopeConflictsToObjective is fed ONLY via acceptedObjectiveForScope(a) = (a.status==ACCEPTED ? a.objective : null); never 'as if an objective existed'",
+    "no_objective_existing_behaviour": "a null gate keeps evaluateCognitiveContextReadiness byte-identical to the pre-F74 (== F73) default; NO OBJECTIVE => EXISTING BEHAVIOUR (mission 13)",
+    "proposal_not_authority": "a future probabilistic proposal is INERT: PROPOSAL -> VALIDATION -> GOVERNED OBJECTIVE, never LLM -> AUTHORITY; an invalid proposal is rejected (mission 10/11)",
+    "turn_not_objective": "a Turn-derived objective carries conversationId/turnId provenance DISTINCT from the objective identity; no new conversation/turn store (mission 14)",
+    "chain": "REQUEST -> OBJECTIVE ACQUISITION -> OBJECTIVE NORMALIZATION -> VALIDATED COGNITIVE OBJECTIVE -> F74 CONFLICT SCOPE -> F73 READINESS -> COGNITIVE CONTEXT -> LLM -> GOVERNED RUNTIME"
+  },
+
+  "status_classification": {
+    "acquisition_boundary": "CONTRACT-PROVEN + RUNTIME-PROVEN + DURABLE-PROVEN (acquireCognitiveObjective deterministic EXPLICIT/DERIVED/absent; ACCEPTED/INSUFFICIENT/AMBIGUOUS/INVALID; U1-U4, S1-S4, D1-D4)",
+    "objective_normalization": "CONTRACT-PROVEN + RUNTIME-PROVEN + DURABLE-PROVEN (normalizeCognitiveObjective pure IO-free reuses F74 canonicalization+validation; byte-identical at equal inputs; U5/U6, S6/S7, D2)",
+    "objective_identity": "CONTRACT-PROVEN (reuses F74 objectiveId = objective_<hashContent(core)>; same->same, modified subject/property/tenant->different; U5, S6, D5)",
+    "acquisition_provenance": "CONTRACT-PROVEN + RUNTIME-PROVEN + DURABLE-PROVEN (CognitiveObjectiveProvenance distinct from content, reuses memory-provenance vocabulary; turn-origin traceable; U6, S5, D1)",
+    "ambiguity_handling": "CONTRACT-PROVEN + RUNTIME-PROVEN (two distinct valid structured sources => AMBIGUOUS, objective null, both ids cited, never silently resolved; U4, S3)",
+    "fail_closed": "CONTRACT-PROVEN + RUNTIME-PROVEN + DURABLE-PROVEN (empty tenant / incoherent provenance / invalid source => INVALID; unstructured => INSUFFICIENT; F74 gate null; U1-U4, S2-S4, D3/D4)",
+    "validation": "CONTRACT-PROVEN + RUNTIME-PROVEN + DURABLE-PROVEN (validateCognitiveObjectiveAcquisition enforces ACCEPTED<=>objective+empty reasons, non-ACCEPTED<=>no objective+reasons, re-binds acquisitionHash; U9, D5)",
+    "f74_integration": "CONTRACT-PROVEN + RUNTIME-PROVEN + DURABLE-PROVEN (acceptedObjectiveForScope feeds F74 only when ACCEPTED; P1 SCOPE block with objectiveId; D1 durable BLOCKED; S1/S9/S10/S11)",
+    "f73_compatibility": "RUNTIME-PROVEN + DURABLE-PROVEN (no-objective gate => readinessHash byte-identical to the F73/F74 default; S2, D3)",
+    "prompt_safety": "RUNTIME-PROVEN (objective reaches the planner only through the EXISTING F74 COGNITIVE CONFLICT SCOPE UNTRUSTED-DATA block; no new section; INSUFFICIENT adds no block; validatePlanProposal rejects evil.exfiltrate; P1/P2/P3)",
+    "tenant_isolation": "CONTRACT-PROVEN + RUNTIME-PROVEN + DURABLE-PROVEN (provenance/turn/proposal/objective cross-tenant rejected; foreign objective => UNKNOWN=>BLOCKED; U9, S8, D4)",
+    "proposal_separation": "CONTRACT-PROVEN (CognitiveObjectiveProposal in a separate objective_proposal_<hash> id namespace; a proposal is NOT an accepted objective; acceptObjectiveProposal re-validates, rejects invalid => INVALID; U7)",
+    "restart_stability": "DURABLE-PROVEN (D2 live shutdown + fresh reopen => identical objectiveId + acquisitionHash from the same durable PG turn; fed readinessHash identical)",
+    "no_new_authority": "PROVEN (decides/grants/executes/approves nothing; an acquisition/proposal can NEVER authorize an action)",
+    "no_new_execution_door": "PROVEN (no route/tool/executor/wiring; server.ts untouched; the accepted objective threads the EXISTING planner seam)",
+    "no_new_store": "PROVEN (acquisition + proposal are pure on-demand projections, never persisted; no table/column/migration)",
+    "no_new_llm_call": "PROVEN (acquisition/normalization/proposal wrap are pure IO-free; free-text inference deliberately NOT implemented)"
+  },
+
+  "reuse_first": {
+    "reused_objective_contract": "F74 CognitiveObjective + buildCognitiveObjective + validateCognitiveObjective + deriveObjectiveId + normalizeSlots — reused verbatim; no second objective engine or validator",
+    "reused_hash_authority": "hashContent (the ONE F18 authority) — reused via computeAcquisitionHash + proposalHash + (via F74) objectiveId; never re-declared",
+    "reused_provenance_vocabulary": "CognitiveMemoryProvenance field set (actor/tenant/trace/conversation/turn/ref) reused for CognitiveObjectiveProvenance; no parallel provenance base",
+    "reused_conversation_turn": "F69 Conversation / Turn (appendTurn / listTurns durable {subject,property} content) — a Turn-derived objective reads the real turn + carries its ids; no new conversation/turn store",
+    "reused_readiness_scope": "F73 evaluateCognitiveContextReadiness + F74 scopeConflictsToObjective — fed only through the ACCEPTED gate; authorities unchanged",
+    "reused_normalization": "sortedUniqueStrings + isNonEmpty — reused for reasons + provenance normalization; no second normalizer",
+    "reused_planner_seam": "CognitivePlanParams.cognitiveObjective (already present from F74) + renderConflictScopeEvidence UNTRUSTED-DATA block — no new prompt section",
+    "new_contract_justification": "no existing contract carries acquisition/normalization-of-objective semantics or objective-origin provenance (Goal/CognitiveRequestRef are free text; CognitiveObjective has no acquisition outcome/origin record), so a MINIMAL additive contract block was required while reusing everything else (mission 4)",
+    "new_store": false,
+    "new_table": false,
+    "new_migration": false,
+    "new_database": false,
+    "new_hash_authority": false,
+    "new_llm_call": false,
+    "new_authority": false,
+    "new_execution_door": false,
+    "new_stored_context_field": false,
+    "new_memory_type": false,
+    "new_graph_type": false,
+    "new_permission_type": false
+  },
+
+  "contracts": {
+    "file": "packages/contracts/src/cognitive.ts",
+    "block": "FOUNDATION-75 additive block appended at lines ~2411-2848 after verifyReadinessForObjective; purely additive — no pre-existing behaviour altered on the no-objective path",
+    "cognitive_context_new_field": "NONE (acquisition + proposal are NOT stored context fields — deliberate, for byte-stability + mission 13)",
+    "new_constants": ["OBJECTIVE_ORIGINS = [EXPLICIT, DERIVED, PROPOSED, UNKNOWN]", "OBJECTIVE_ACQUISITION_STATUSES = [ACCEPTED, INSUFFICIENT, AMBIGUOUS, INVALID]"],
+    "new_types": ["ObjectiveOrigin", "ObjectiveAcquisitionStatus"],
+    "new_interfaces": ["CognitiveObjectiveProvenance {actorId, tenantId, contextTraceId, source, sourceRef, conversationId, turnId}", "CognitiveObjectiveDerivedSource {taskType, subject, properties, scopeIsExhaustive}", "CognitiveObjectiveAcquisition {tenantId, status, origin, objective|null, objectiveId|null, provenance, reasons, acquisitionHash}", "CognitiveObjectiveProposal {tenantId, proposalId, draft, provenance, proposalHash}"],
+    "new_functions": ["normalizeCognitiveObjective (pure F74 reuse)", "computeAcquisitionHash", "acquireCognitiveObjective (THE deterministic frontier)", "acquireObjectiveFromTurn (Turn-derived, free-text=>INSUFFICIENT)", "acceptedObjectiveForScope (THE F74 gate)", "proposeCognitiveObjective (inert proposal)", "acceptObjectiveProposal (PROPOSAL->VALIDATION->GOVERNED)", "validateCognitiveObjectiveProvenance", "validateCognitiveObjectiveAcquisition", "validateCognitiveObjectiveProposal"],
+    "private_helpers": ["normalizeProvenanceInput", "acquisitionCore", "finalizeAcquisition", "proposalCore", "turnProvenance"],
+    "new_error_codes": ["OBJECTIVE_ACQUISITION_INVALID", "OBJECTIVE_ACQUISITION_INSUFFICIENT", "OBJECTIVE_ACQUISITION_AMBIGUOUS", "OBJECTIVE_ACQUISITION_TENANT_MISMATCH", "OBJECTIVE_ACQUISITION_STATE_INCONSISTENT", "OBJECTIVE_ACQUISITION_NOT_NORMALIZED", "OBJECTIVE_ACQUISITION_HASH_MISMATCH", "OBJECTIVE_PROVENANCE_INVALID", "OBJECTIVE_PROVENANCE_TENANT_MISMATCH", "OBJECTIVE_PROPOSAL_INVALID", "OBJECTIVE_PROPOSAL_TENANT_MISMATCH", "OBJECTIVE_PROPOSAL_HASH_MISMATCH", "OBJECTIVE_PROPOSAL_ID_MISMATCH"],
+    "acquisition_rule": "empty tenant => INVALID; incoherent provenance / provenance.tenant!=tenant => INVALID; no explicit & no derived => INSUFFICIENT (requestText never fabricates); any present-but-invalid source => INVALID; both valid & same objectiveId => ACCEPTED(EXPLICIT); both valid & different => AMBIGUOUS; single valid => ACCEPTED (EXPLICIT else DERIVED)",
+    "acquisition_hash": "hashContent({tenantId, status, origin, objectiveId, provenance, reasons-sorted-unique}) — the objective itself is NOT in the hash core (only its content-bound objectiveId); one F18 authority",
+    "proposal_id": "objective_proposal_<hashContent({tenantId, draft-core, provenance})> — a DISTINCT namespace from objective_<hash>; a proposal is inert until acceptObjectiveProposal re-runs F74 validation",
+    "gate": "acceptedObjectiveForScope(a) = (a && a.status===\"ACCEPTED\") ? a.objective : null — F74 is fed ONLY through this"
+  },
+
+  "planner_integration": {
+    "file": "services/api/src/cognitive-planner.ts",
+    "changed": false,
+    "note": "F75 does NOT modify the planner or server.ts; the ACCEPTED objective is fed to the EXISTING CognitivePlanParams.cognitiveObjective seam (introduced in F74). The route leaves cognitiveObjective unset => fail-closed default (all conflicts block).",
+    "param": "CognitivePlanParams.cognitiveObjective?: CognitiveObjective | null (unchanged; populated only by an ACCEPTED acquisition)",
+    "render": "the existing renderConflictScopeEvidence COGNITIVE CONFLICT SCOPE UNTRUSTED-DATA block carries objectiveId + scopeHash; empty when no ACCEPTED objective => byte-identical common prompt",
+    "guard_14ak": "still green — server.ts untouched; TYPE-only gateway import; delegates to runAgent; reuses assembleCognitiveContext; no clock/random/executor/SQL introduced"
+  },
+
+  "database": {
+    "migration_file": null,
+    "migrations": 0,
+    "new_tables": 0,
+    "new_columns": 0,
+    "storage": "NONE for acquisition/proposal/normalization — the objective is NOT persisted; the durable proof is that the canonical objective identity + acquisitionHash RECONSTRUCT identically from existing durable PG reads (a structured {subject,property} F69 turn) via acquireObjectiveFromTurn; never a process Map presented as durable",
+    "durable_reads_used": ["createConversation", "appendTurn", "listTurns", "createMemoryFromTurn", "recallMemories", "recalledToContextView", "projectContextGraph", "resolveContext", "acquireObjectiveFromTurn", "evaluateCognitiveContextReadiness"],
+    "tenant_binding": "provenance tenant equality gate + turn tenant check + validators enforce expectedTenantId + PgDataStore RLS upstream",
+    "contract_migration_list_changed": false
+  },
+
+  "proofs": {
+    "unit": { "file": "tests/unit/foundation-75-objective-acquisition.test.mjs", "pass": 24, "fail": 0, "skipped": 0, "covers": ["U0 minimal origin + acquisition vocabularies (mission 5/15)", "U1 explicit valid=>ACCEPTED(EXPLICIT), invalid=>INVALID, absent free text=>INSUFFICIENT never fabricated (mission 6)", "U2 derived from structured source only; empty-property derived=>hard INVALID never guesses a subject (mission 5/6)", "U3 Turn-derived=>ACCEPTED with conversation/turn provenance (Turn!=Objective); plain-text turn=>INSUFFICIENT; foreign-tenant turn=>INVALID (mission 14/16)", "U4 two distinct structured sources=>AMBIGUOUS; identical=>ACCEPTED (never silently resolved) (mission 15)", "U5 normalization equals buildCognitiveObjective identity + modified subject/property/tenant => 4 distinct ids (mission 8)", "U6 determinism (equal inputs byte-identical) + provenance DISTINCT from content (mission 7/9)", "U7 proposal boundary: separate id space, valid accept=>ACCEPTED origin PROPOSED, invalid=>INVALID rejected, no authority fields (mission 10/11)", "U8 F74 gate: ACCEPTED budget=>RELEVANT=>BLOCKED; INSUFFICIENT=>null=>readinessHash byte-identical to legacy (mission 12/13)", "U9 cross-tenant provenance rejected + tampered acquisitionHash detected + hidden objective rejected (mission 16)"] },
+    "integration": { "file": "tests/integration/foundation-75-objective-acquisition.test.mjs", "pass": 11, "fail": 0, "skipped": 0, "covers": ["S1 valid explicit objective ACCEPTED -> F74 scope -> F73 BLOCKED on a relevant conflict (scenario 1)", "S2 free-text request => INSUFFICIENT, no false objective, F74 gate null, readinessHash byte-identical to no-objective default (scenario 2)", "S3 two distinct structured sources => AMBIGUOUS fail-closed, gate null, the AMBIGUOUS record is itself valid+hashable (scenario 3)", "S4 malformed explicit objective => INVALID, no scope objective (scenario 4)", "S5 Turn-derived objective ACCEPTED with real conversation/turn provenance, usable for the F74 scope (scenario 5)", "S6/S7 modified objective => different identity; re-acquired same structured objective => identical objectiveId + acquisitionHash (scenarios 6/7)", "S8 cross-tenant acquisition / provenance mismatch fails closed (scenario 8)", "S9 valid objective + relevant conflict => BLOCKED (scenario 9)", "S10 valid objective + explicitly out-of-scope conflict => expected F74 behaviour (READY, conflictIds unchanged) (scenario 10)", "S11 valid objective + UNKNOWN/non-exhaustive conflict => BLOCKED on the assembled context (scenario 11)", "P1 runCognitiveAgent fed by acceptedObjectiveForScope carries the COGNITIVE CONFLICT SCOPE block with objectiveId=", "P2 INSUFFICIENT => no scope block (byte-stable common prompt)", "P3 no authority fields on the acquisition + validatePlanProposal rejects evil.exfiltrate"] },
+    "live_database": { "file": "tests/database/foundation-75-durable-acquisition.test.mjs", "engine": "real Neon PostgreSQL", "pass": 5, "fail": 0, "skipped": 0, "covers": ["D1 RECONSTRUCT: an ACCEPTED objective + acquisitionHash re-derive from a real durable PG {subject,property} turn via acquireObjectiveFromTurn (never a Map) and feed the durable F74/F73 chain to BLOCKED_CONFLICT", "D2 RESTART (shutdown + fresh reopen): the SAME durable turn re-acquires identical objectiveId + acquisitionHash; the fed readinessHash is identical", "D3 a durable free-text turn => INSUFFICIENT, F74 gate null, readinessHash byte-identical to the no-objective default", "D4 TENANT: a foreign objective leaves A's durable conflicts UNKNOWN=>BLOCKED; cross-tenant readiness fails; provenance-tenant-mismatch acquisition is INVALID", "D5 INTEGRITY: a modified durable turn subject => different objectiveId; ACCEPTED-with-objective-dropped => STATE_INCONSISTENT; forged status without rebind => HASH_MISMATCH; the honest record re-binds via the ONE hashContent"], "note": "honest probe gate; if no authorized reachable server were configured every check would be recorded as SKIP (never PASS); this run had 0 skipped" }
+  },
+
+  "regression": {
+    "tsc_b": "exit 0",
+    "architecture_guards": { "pass": 37, "fail": 0 },
+    "full_unit": { "tests": 1288, "pass": 1285, "fail": 0, "skipped": 3, "note": "+24 over the F74 baseline (1264) = the new F75 unit tests; the 3 skips are pre-existing F30/F31 live-PostgreSQL-connectivity gates (unit suite must not require a DB)" },
+    "integration_by_foundation": { "F68_F69_F70_F71_F72_F73_F74_F75_group": "63/63 pass, 0 fail, 0 skipped (= F74 baseline 52 + 11 F75)" },
+    "database_cognitive_chain_live": { "F68_F69_F70_F71_F72_F73_F74_F75": "44/44 pass, 0 skipped on real Neon (= F74 baseline 39 + 5 F75)" },
+    "excluded": "F61-real-llm + F45-ai (live model/provider-dependent, hang offline; not F75 code paths; consistent with the F72/F73/F74 report precedent)",
+    "earlier_phases_modified_to_mask_regression": false
+  },
+
+  "guards": {
+    "guard_weakened": false,
+    "guard_removed": false,
+    "rescoped_allowlists": [],
+    "guard_14ak_planner": "cognitive-planner.ts guard unchanged and still green (F75 does not touch the planner)",
+    "server_ts": "NOT touched — no new execution door / route",
+    "pass": "architecture 37/0; full unit 0-fail incl. F18 twin + migration-chain guards"
+  },
+
+  "secret_scan": {
+    "result": "CLEAN",
+    "real_leaks": 0,
+    "note": "0 credential-shaped hits over all F75-touched files (cognitive.ts + the three F75 test files). No real DATABASE_URL / Neon password / token / API key written into any report, fixture, or versioned file. The previously-compromised Neon credential remains compromised and is never reintroduced."
+  },
+
+  "authorities": { "new": 0, "note": "F75 decides nothing: never validates an action, executes a tool, approves, mutates data, grants permission, triggers AgentRun or bypasses the Governor; an acquisition/proposal can NEVER authorize an action; a proposal is PROPOSAL->VALIDATION->GOVERNED, never LLM->AUTHORITY" },
+  "stores": { "new": 0, "note": "no acquisition/proposal/objective store added; they are pure on-demand projections, never persisted" },
+  "execution_doors": { "new": 0, "note": "no HTTP route/tool/executor/runtime wiring added; server.ts unchanged; the accepted objective reaches the planner only through the EXISTING F74 seam" },
+  "llm_calls": { "new": 0, "note": "acquisition/normalization/proposal wrap are pure IO-free; free-text->objective inference deliberately NOT implemented" },
+  "hash_authorities": { "new": 0, "note": "only the ONE hashContent is reused for acquisitionHash, proposalHash and (via F74) objectiveId" },
+
+  "success_criteria": {
+    "OBJECTIVE_ACQUISITION_BOUNDARY": "PROVEN",
+    "OBJECTIVE_VALIDATION": "PROVEN",
+    "OBJECTIVE_NORMALIZATION": "PROVEN",
+    "OBJECTIVE_CANONICAL_IDENTITY": "PROVEN",
+    "OBJECTIVE_PROVENANCE": "PROVEN",
+    "AMBIGUITY_HANDLING": "PROVEN",
+    "FAIL_CLOSED": "PROVEN",
+    "TENANT_ISOLATION": "PROVEN",
+    "F74_INTEGRATION": "PROVEN",
+    "F73_COMPATIBILITY": "PROVEN",
+    "PROMPT_SAFETY": "PROVEN",
+    "PROPOSAL_SEPARATION": "PROVEN",
+    "NO_NEW_AUTHORITY": "PROVEN",
+    "NO_NEW_EXECUTION_DOOR": "PROVEN",
+    "FREE_TEXT_OBJECTIVE_INFERENCE": "NOT IN SCOPE"
+  },
+
+  "totals": {
+    "new_tables": 0,
+    "new_stores": 0,
+    "new_databases": 0,
+    "migrations": 0,
+    "new_authorities": 0,
+    "new_execution_doors": 0,
+    "new_hash_authorities": 0,
+    "new_llm_calls": 0,
+    "new_stored_context_fields": 0,
+    "new_memory_types": 0,
+    "new_graph_types": 0,
+    "new_permission_types": 0
+  },
+
+  "acquisition_stored_as": "NOTHING (no persistence) — pure on-demand projection; the canonical objective identity + acquisitionHash reconstruct identically from existing durable F69 turn data",
+  "acquisition_used_as": "the ACCEPTED-only gate feeding the EXISTING F74 conflict scope + the objective origin provenance as DATA — never an instruction, permission, authority, resolution or approval",
+
+  "limitations": [
+    "FREE_TEXT_OBJECTIVE_INFERENCE = NOT IN SCOPE — F75 does not parse free text into an objective; a present-but-unstructured request yields the honest INSUFFICIENT, never a fabricated subject (mission 6/23). The extension boundary is proven via the inert ObjectiveProposal contract without altering CognitiveObjective authority",
+    "F75 does NOT resolve ambiguity, does NOT detect conflicts (F72), does NOT decide relevance (F74), and does NOT change readiness semantics (F73)",
+    "the DERIVED path is intentionally narrow: only an already-structured {subject,property} Turn is usable; anything else is INSUFFICIENT",
+    "broadening the structured-assertion producer (typed-fact extraction at write time) is a FUTURE foundation, not assumed here"
+  ],
+
+  "future_llm_boundary": {
+    "contract": "CognitiveObjectiveProposal (separate objective_proposal_<hash> namespace) + proposeCognitiveObjective + acceptObjectiveProposal",
+    "flow": "PROPOSAL -> VALIDATION (same F74 normalize+validate) -> GOVERNED OBJECTIVE; an invalid proposal => status INVALID, origin PROPOSED, objective null",
+    "never": "LLM -> AUTHORITY",
+    "new_llm_calls_implemented": 0,
+    "note": "defines the authority-preserving extension point only; no probabilistic layer is invoked in F75"
+  },
+
+  "out_of_scope_not_touched": ["free-text intent inference", "general NL understanding", "automatic ambiguity resolution", "embedding/vector similarity", "new LLM/embedding call", "new vector DB", "new graph DB", "Neo4j", "OCR", "Vision", "MCP runtime", "Voice/TTS/STT", "multi-agent / agent-to-agent", "autonomous execution", "self-learning", "fine-tuning", "new approval/execution authority", "new route", "automatic business decisions", "conflict resolution / truth selection"],
+
+  "remaining_blockers": "None for the scoped capability. The acquisition/normalization frontier is pure (no provider/model dependency, nothing GATED). The honest boundary is the deliverable: F75 acquires an objective ONLY from explicit structured data and deliberately does NOT understand free text; the future probabilistic extension is defined without touching authority.",
+
+  "deliverables": {
+    "report": "docs/architecture/FOUNDATION-75-REPORT.md",
+    "json": "docs/architecture/kelyos_vnext_foundation_75.json"
+  },
+
+  "stop": true,
+  "next_foundation_started": false,
+  "next_foundation": "FOUNDATION-76",
+  "note": "FOUNDATION-76 is NOT started. Wait for review of the FOUNDATION-75 report before any further phase."
+}

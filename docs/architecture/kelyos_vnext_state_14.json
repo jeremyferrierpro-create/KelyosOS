@@ -1,0 +1,138 @@
+{
+  "phase": "STATE-14",
+  "title": "IDENTITY, USERS, TENANT & AUTHORIZATION FOUNDATION",
+  "role": "Identity/Runtime Engineer + Verification Engineer",
+  "status": "COMPLETE",
+  "verdict": "PARTIAL",
+  "isBusinessCapability": false,
+  "centralQuestion": "Est-ce que KelyOS possede maintenant un veritable socle d'identite permettant a un utilisateur reel d'etre cree, authentifie, autorise, associe a un tenant et, lorsque PostgreSQL est disponible, persiste durablement, sans que le cockpit soit devenu dependant de l'implementation ?",
+  "statusNote": "STATE-14 added NO new business domain and did NOT redesign the cockpit. It INSPECTED the real identity code, produced a FACTUAL cartography (Q1/Q2/Q3), classified each mechanism, then implemented ONLY what is provable WITHOUT PostgreSQL: (1) a pure, subordinate AUTHORIZATION projection module (principal.ts: resolvePrincipal/roleFromScopes/authorize) that separates 'who are you' (identity.ts, authentication) from 'what may you do' (authorization) without owning any store/session; (2) a real read-only current-identity endpoint GET /api/auth/me (inert 404 when the edge is off -> zero regression); (3) UNIT + HTTP + E2E tests proving the authentication matrix, tenant isolation, the User->Tenant->Role->Scope->Resource authorization chain and the backend contracts. Identity persistence and self-service registration are identified as NOT_IMPLEMENTED and PostgreSQL stays ENVIRONMENT-BLOCKED; the verdict is therefore PARTIAL and honest.",
+  "absoluteRulesRespected": {
+    "inspectBeforeModify": true,
+    "realCodeOverReports": true,
+    "noFakeAuth": true,
+    "noFakeDatabase": true,
+    "noFakePersistence": true,
+    "noUiRedesign": true,
+    "noNewBusinessDomain": true,
+    "noSecondAuthority": true,
+    "noSecondDataStore": true,
+    "noClaimWithoutProof": true,
+    "stopAfterState14": true
+  },
+  "cartography": {
+    "q1_howIsAUserCreated": "ONLY at process boot, from the environment: buildBootAuthFromEnv reads KELYOS_AUTH_USERS (JSON array of {tenantId,actorId,password,scopes[]}) + KELYOS_AUTH_SECRET, scrypt-hashes each password via hashCredential and fails CLOSED on absent/malformed/empty users. createAuthRuntime materialises an in-process Map keyed tenantId\\u0000actorId. There is NO runtime user-creation path, NO registration endpoint and NO persisted user store touched by application code.",
+    "q2_whereIsIdentityPersisted": "NOWHERE durable. The provisioned principals live only in the process-lifetime in-memory Map inside createAuthRuntime; on restart they are rebuilt from env. The PostgreSQL tables users/tenants exist in database/migrations/0001_foundation.sql but are BARE stubs (users: user_id,tenant_id,created_at; tenants: tenant_id,created_at) with NO credential/role/scope/status columns and are NEVER referenced by any TypeScript (grep INTO/FROM users/tenants + app.tenant_id -> no code). DataStorePort.createUser only inserts a stub FK anchor (userId,tenantId,createdAt) that is DISCONNECTED from the auth path. PostgreSQL itself is ENVIRONMENT-BLOCKED (probe: DATABASE_NOT_CONFIGURED). => identity persistence NOT_IMPLEMENTED; DURABILITY NOT_PROVEN.",
+    "q3_tenant_role_scopes_rights": {
+      "tenant": "On the EDGE-GUARDED verticals (Document, CRM, Commercial quotes/invoices) the trusted tenantId/actorId come from the VERIFIED bearer; a declared tenant that disagrees with the authenticated one is rejected 403 TENANT_MISMATCH (identity.authenticateEdge I7/I8), applied by docGuard. On the DECLARED-TENANT verticals (Project, Production work/deliverables/summary) the tenant comes from the body/query with NO bearer verification; isolation is then enforced ONLY by the tenant-gated DataStorePort (findRun/getRun/listRuns filter ctx.tenantId).",
+      "role": "NOT_IMPLEMENTED as a stored entity. STATE-14 adds roleFromScopes as a deterministic PURE PROJECTION over the scopes that already exist (contract-proven read-model aid), explicitly NOT a new authority and NOT a stored role.",
+      "scopes": "Signed inside the bearer token (crm:read, crm:write, document:read, document:write). Enforced by authenticateEdge(requiredScope) -> 403 SCOPE_DENIED. RUNTIME-PROVEN on Document/CRM/Commercial.",
+      "rightsOnBusinessData": "Edge authorization is ENFORCED on Document + CRM + Commercial (quotes/invoices). Project + Production have NO edge scope enforcement (declared tenant + tenant-gated store only). No /api/auth/me existed before STATE-14."
+    },
+    "edgeGuardMatrix": {
+      "docGuardCallCount": 15,
+      "edgeAuthenticatedAndScoped": ["DOCUMENT (write/read)", "CRM leads/advance/convert/clients/pipeline/get (crm:write/crm:read)", "COMMERCIAL quotes/invoices incl. send/decide/expire/associate (crm:write/crm:read)"],
+      "declaredTenantOnly_noEdgeAuth": ["PROJECT list/create/propose/validate/artifact/get", "PRODUCTION work create/list/transition/get", "DELIVERABLE create/list", "PRODUCTION summary"],
+      "readModelOnly": ["/api/health", "/api/hud", "static assets"]
+    }
+  },
+  "classification": {
+    "legend": ["IMPLEMENTED", "PROVEN", "RUNTIME-PROVEN", "CONTRACT-PROVEN", "BLOCKED", "NOT_IMPLEMENTED", "UNKNOWN"],
+    "credentialHashing_scrypt": "IMPLEMENTED / PROVEN",
+    "bearerToken_hmac_signVerify": "IMPLEMENTED / PROVEN / RUNTIME-PROVEN",
+    "authentication_atEdge_issue": "RUNTIME-PROVEN (state05, state08, state14)",
+    "currentIdentity_api_auth_me": "IMPLEMENTED / RUNTIME-PROVEN (new; inert 404 when edge off)",
+    "tenantBinding_I7_I8_tenantMismatch": "RUNTIME-PROVEN on Document/CRM/Commercial; data-gate-only on Project/Production",
+    "scopeAuthorization_scopeDenied": "RUNTIME-PROVEN on Document/CRM/Commercial; CONTRACT-PROVEN (principal) on Project/Production (not enforced at edge)",
+    "role_model": "NOT_IMPLEMENTED as an entity; roleFromScopes PROJECTION = CONTRACT-PROVEN",
+    "membership": "IMPLEMENTED (in-memory (tenantId,actorId,scopes) in AuthUser); PERSISTED = NOT_IMPLEMENTED",
+    "userCreation_registration": "NOT_IMPLEMENTED (env bootstrap/provisioning only)",
+    "identityPersistence": "NOT_IMPLEMENTED / BLOCKED (PostgreSQL ENVIRONMENT-BLOCKED; users/tenants tables are unused stubs)",
+    "postgresql": "ENVIRONMENT-BLOCKED",
+    "durability": "NOT_PROVEN",
+    "windows_0xc0000142": "UNKNOWN / ENVIRONMENT (not observed this session; no reproducible correlation demonstrated)"
+  },
+  "identityModelDecision": {
+    "principle": "REUSE the equivalent existing structures; do NOT create a second source of truth or a useless RBAC table.",
+    "mapping": { "USER": "actorId (AuthUser/VerifiedIdentity)", "TENANT": "tenantId (governed TenantContext)", "MEMBERSHIP": "(tenantId,actorId,scopes) already encoded by AuthUser", "ROLE": "projected from scopes by roleFromScopes (never stored)", "SCOPES": "signed scopes[] (real authorization substrate)" },
+    "newModule": "services/api/src/principal.ts — pure, subordinate projection (resolvePrincipal/roleFromScopes/authorize). No Map, no table, no session."
+  },
+  "registrationStrategy": {
+    "modelsAnalysed": {
+      "A_selfRegistration": "REJECTED for KelyOS. A B2B agency tool with strict tenant isolation must not let the public mint memberships; it also needs a persisted user store (blocked) and risks privilege misassignment.",
+      "B_invitation": "RECOMMENDED TARGET. An existing admin/member provisions an invitation bound to a tenant; the invitee then sets a credential. Fits the tenant-scoped membership model; requires persisted identity (PostgreSQL) to be safe.",
+      "C_provisioning_admin": "CURRENT + IMPLEMENTED. Operators provision principals through configuration (env bootstrap). Deterministic, no public surface."
+    },
+    "decision": "KEEP C (provisioning) as the real implemented mechanism; document B (invitation) as the clean next step gated by persisted identity; do NOT implement A. No registration endpoint was added in STATE-14 because none is provable without persisted identity, and none is required by the current architecture. An admin privilege is NEVER auto-granted from a self-serve path.",
+    "securityMinimumForFutureRegistration": ["validation", "unicite (email/login)", "password hashing (scrypt, already available)", "no plaintext / no hash returned", "status", "coherent tenant/membership"]
+  },
+  "authenticationMigrationPath": {
+    "keepEnv": "The env-driven mechanism is NOT removed (no useless rupture).",
+    "phases": ["ENV CONFIG (current: KELYOS_AUTH_USERS/SECRET, in-memory Map, process-lifetime)", "BOOTSTRAP/TEST (deterministic provisioning, exactly what the tests use)", "PERSISTED USER (identity written through DataStorePort.createUser into real tenant/user tables once reachable)", "DATABASE-BACKED IDENTITY (users/tenants + a credential/role/scope extension + RLS via app.tenant_id; PostgreSQL available)"],
+    "note": "Phases 3-4 require PostgreSQL. They are NOT implemented (ENVIRONMENT-BLOCKED) and are NOT faked by a memory table dressed as a database."
+  },
+  "testUser": {
+    "persistentTestUserExists": "Only via deterministic env provisioning; nothing is persisted.",
+    "documentedShape": "tenantId, actorId, passwordHash (scrypt envelope), scopes[] — e.g. state14 integration fixtures tenant-A/writerA, tenant-B/writerB, tenant-A/readonlyA (viewer). Passwords live only as in-test values; NO real secret is committed.",
+    "secretHygiene": "no signing secret, no plaintext credential, no hash is written to report/json/source/logs."
+  },
+  "tests": {
+    "unit": { "file": "tests/unit/state14-principal.test.mjs", "cases": 8, "covers": ["scrypt hash/verify + fail-closed malformed", "bearer identity/tenant/scope resolution", "role projection", "resolvePrincipal + authorize User->Tenant->Role->Scope->Resource, null -> NO_ACTIVE_MEMBERSHIP"] },
+    "http": { "file": "tests/integration/state14-identity-http.test.mjs", "cases": 15, "covers": ["auth matrix (correct/wrong-password/unknown)", "/api/auth/me (no-bearer 401, forged 401, valid 200 principal, viewer role)", "authorization SCOPE_DENIED (viewer cannot write)", "tenant isolation: CRM spoof 403 TENANT_MISMATCH + cross-tenant 404", "commercial (quotes) tenant binding on read/write", "document cross-tenant", "data-gate isolation for PROJECT/WORK/DELIVERABLE (declared tenant)", "inert /api/auth/me + /api/auth/token 404 when off"] },
+    "e2e": { "file": "tests/e2e/state14-identity-browser.test.mjs", "cases": 1, "engine": "Playwright system Edge, real server edge ON, real credential exchange, same-origin fetch", "covers": ["AUTH -> AUTHENTICATED /api/auth/me (Principal) -> INVALID bearer 401 -> absent bearer 401; no page JS errors"] }
+  },
+  "regression": {
+    "tscExit": 0,
+    "fullSuite": { "tests": 1449, "suites": 592, "pass": 1396, "fail": 1, "skipped": 52 },
+    "baseline": { "source": "STATE-13 end", "tests": 1425, "suites": 582, "pass": 1372, "fail": 1, "skipped": 52 },
+    "netTests": 24,
+    "netSuites": 10,
+    "arithmetic": "1372 (baseline pass) + 24 (new STATE-14 passes: 8 unit + 15 http + 1 e2e) = 1396; fail identical (1); skipped identical (52) -> zero STATE-14 regression.",
+    "state13ErpJourneyNotRegressed": true,
+    "state13SuitesGreen": ["state05-auth-spoofing", "state05-fail-closed", "state08-cockpit-http", "state10", "state11", "state12", "state13-product-preview"],
+    "existingTestsWeakened": false,
+    "bootTestAssertionIntact": true,
+    "soleFailure": "tests/integration/boot.test.mjs:15 — the LIVE Ollama daemon held qwen3:1.7b resident during the long suite ('expected no loaded model'). ENVIRONMENT, identical to STATE-13; standalone with the daemon idle it passes 2/2 (verified models=0). NOT a STATE-14 regression (STATE-14 touches no boot/model path); the assertion was NOT weakened."
+  },
+  "postgresql": { "status": "ENVIRONMENT-BLOCKED", "probe": "scripts/probe-postgres.mjs -> {status:BLOCKED, reason:DATABASE_NOT_CONFIGURED}", "persistence_runtime": "BLOCKED", "durability": "NOT_PROVEN", "prerequisite": "Provide an authorized, reachable PostgreSQL via DATABASE_URL (TLS on by default) and re-run; identity phases 3-4 then become implementable." },
+  "frontendCoupling": { "redesignPerformed": false, "cockpitHtmlCssJsChanged": false, "backendEvolvesIndependentlyOfUi": true, "protectedContracts": ["/api/auth/token (unchanged)", "/api/auth/me (new)", "CRM/Commercial/Document guarded routes (unchanged)", "Project/Production declared-tenant routes (unchanged)"] },
+  "aria": "NOT implemented. Optional research note created at docs/research/ARIA-STEFANE-DELGADO.md with strict OBSERVED/DOCUMENTED/INFERRED/UNKNOWN separation; no hypothesis presented as fact.",
+  "windows_0xc0000142": "UNKNOWN / ENVIRONMENT. Not observed during STATE-14 (build, tests and browser all started normally). No reproducible correlation with a specific process was demonstrated, so it is NOT attributed to Qoder or KelyOS.",
+  "exitCriteria": {
+    "1_authenticationAudited": "MET",
+    "2_userCreationMechanismIdentified": "MET (env provisioning only)",
+    "3_identityPersistenceIdentified": "MET (none durable; PG blocked)",
+    "4_userTenantMembershipDefinedOrEquivalentIdentified": "MET (AuthUser/VerifiedIdentity/TenantContext; principal projection)",
+    "5_tenantIsolationDemonstrated": "MET (RUNTIME on Document/CRM/Commercial; DATA-GATE on Project/Production; documented residual)",
+    "6_authorizationDemonstrated": "MET (RUNTIME scope enforcement on guarded verticals; CONTRACT on the rest via principal)",
+    "7_testUserDocumented": "MET",
+    "8_registrationStrategyDecided": "MET (provisioning now, invitation target, no self-serve)",
+    "9_noSecretCommitted": "MET",
+    "10_frontendBackendDecoupled": "MET",
+    "11_apiContractsProtected": "MET (new + existing endpoints locked by tests)",
+    "12_state13JourneyNotRegressed": "MET",
+    "13_postgresProvenOrBlocked": "BLOCKED (explicit, honest)",
+    "14_durabilityNotClaimedProven": "MET (NOT_PROVEN)",
+    "15_noRegressionMasked": "MET"
+  },
+  "knownLimitations": [
+    "Identity is provisioned via env and held only in process memory; it is NOT persisted and NOT database-backed (PostgreSQL ENVIRONMENT-BLOCKED).",
+    "No self-service registration or runtime user creation exists (by decision: provisioning now, invitation as the target).",
+    "Project + Production routes have NO edge bearer/scope enforcement (declared tenant + tenant-gated store). Edge authorization is enforced only on Document/CRM/Commercial.",
+    "There is no server-side session store, so there is no true logout/revocation; invalidation is modelled by an unverifiable/expired bearer being refused (fail closed).",
+    "Roles are a projection over scopes, not a stored or independently-managed grant."
+  ],
+  "remainingBlockers": [
+    "PostgreSQL provisioning (DATABASE_URL) -> blocks persisted identity + real cross-tenant RLS + DURABILITY=PROVEN + invitation flow.",
+    "A deliberate, separately-governed follow-up (NOT done here, to avoid regressing the STATE-13 auth-on demo whose principals lack project/production scopes) would extend docGuard + scopes to PROJECT/PRODUCTION so edge authorization covers all four verticals."
+  ],
+  "nextDecision": "With the identity foundation mapped and the provable slice built + locked, the single highest-value next step is to lift the PostgreSQL ENVIRONMENT-BLOCK: wire the existing in-memory provisioning to the real tenants/users authority (extend the 0001 stubs with credential/status + a membership/role/scope relation), set app.tenant_id for RLS, then move the identity model to phases 3-4 (PERSISTED -> DATABASE-BACKED) and upgrade DURABILITY NOT_PROVEN -> PROVEN. Only after that does the invitation-based registration and full edge authorization on Project/Production become safely implementable.",
+  "finalQuestion": {
+    "asked": "Est-ce que KelyOS possede maintenant un veritable socle d'identite permettant a un utilisateur reel d'etre cree, authentifie, autorise, associe a un tenant et, lorsque PostgreSQL est disponible, persiste durablement, sans que le cockpit soit devenu dependant de l'implementation ?",
+    "answer": "PARTIAL",
+    "justification": "AUTHENTICATE = YES (a real scrypt+HMAC bearer edge, RUNTIME-PROVEN; a real current-identity endpoint /api/auth/me now exists). AUTHORIZE = YES on Document/CRM/Commercial via scopes (SCOPE_DENIED/TENANT_MISMATCH RUNTIME-PROVEN and now tested across the matrix); PARTIAL on Project/Production (tenant-gate only, no edge scope). ASSOCIATE TO TENANT = YES at the edge for guarded routes; declared-only for unguarded. CREATED = only via env PROVISIONING; there is NO runtime/registration creation. DURABLY PERSISTED WHEN POSTGRESQL IS AVAILABLE = NOT MET: identity is NOT wired to any durable store, the users/tenants tables are unused stubs and PostgreSQL is ENVIRONMENT-BLOCKED (DURABILITY NOT_PROVEN). COCKPIT NOT DEPENDENT ON IMPLEMENTATION = YES (no UI redesign; the new /api/auth/me + principal are pure backend contracts; STATE-13 ERP browser journey still green). Because the 'cree' and especially the 'persiste durablement' clauses are not satisfied, the truthful answer is PARTIAL, not YES. No fake auth, no fake database, no fake persistence, no claim without proof."
+  },
+  "deferred": ["STATE-15", "REGISTRATION-ENDPOINT", "INVITATION-FLOW", "PERSISTED-IDENTITY", "DATABASE-BACKED-IDENTITY", "SESSION-STORE-LOGOUT", "EDGE-AUTHZ-PROJECT-PRODUCTION", "POSTGRES-PROVISIONING", "ARIA", "AGENTS", "VISION", "VOICE", "NEW_BUSINESS_DOMAIN", "SECOND_DATA_STORE", "UI-REDESIGN"],
+  "stop": true,
+  "state15AutoStarted": false
+}

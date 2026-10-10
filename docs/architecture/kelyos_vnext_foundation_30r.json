@@ -1,0 +1,167 @@
+{
+  "foundation": "30R",
+  "title": "POSTGRESQL CONFIGURATION & AUTHORIZATION",
+  "status": "COMPLETE",
+  "mode": "READ-ONLY-AUDIT",
+  "is_not_foundation_30": true,
+  "verdict": "B / PARTIAL",
+  "case": "A — no authorized PostgreSQL configuration provided",
+  "postgresql_configuration": "NOT_PROVIDED",
+  "postgresql_connectivity": "BLOCKED",
+  "authorization": "NOT_PROVIDED",
+  "os2_secrets_used": false,
+  "os2_modified": false,
+  "code_change": 0,
+  "new_authority": false,
+  "blocked": true,
+  "blocked_reason": "EXPLICIT_POSTGRESQL_CONFIGURATION_REQUIRED",
+  "stop": true,
+  "foundation_31": "NOT STARTED",
+  "next_phase_started": false,
+
+  "scope": {
+    "in_scope": "read-only vNext PostgreSQL configuration discovery; confirm persistence stack F30-ready; OS2 integrity; connectivity probe only if an authorized config exists",
+    "out_of_scope": "the F30 durable proof (read-back / commit-across-fresh-connection / tenant isolation / integrity) reserved to F30; any roadmap phase"
+  },
+
+  "environment": {
+    "root": "c:\\Users\\jerem\\Desktop\\OS2",
+    "system": "KelyOS vNext (npm-workspaces monorepo)",
+    "legacy_os2_boundary": "out-of-bounds / read-only / immutable / historical-source-only",
+    "git_repository": false,
+    "git_note": "vNext root is not a git repository; git-diff secret scanning NOT_APPLICABLE, non-exposure verified by artifact scan (F30-R-08)"
+  },
+
+  "configuration_discovery": {
+    "single_source_of_truth": "process.env",
+    "dotenv_dependency_present": false,
+    "vnext_dotenv_file_present": false,
+    "intermediate_config_authority": "NONE",
+    "is_database_configured_rule": "DATABASE_URL must be a non-blank string",
+    "read_config_fail_closed": "PostgresConfigError(DATABASE_NOT_CONFIGURED) when absent; INVALID_CONFIG when not a postgres/postgresql connection string",
+    "pool_env_keys": ["PGPOOL_MAX", "PGPOOL_IDLE_TIMEOUT_MS", "PGPOOL_CONNECT_TIMEOUT_MS", "PGSTATEMENT_TIMEOUT_MS"]
+  },
+
+  "postgresql_status": {
+    "database_url": "ABSENT",
+    "database_url_format": "UNKNOWN (no value to validate)",
+    "database_connectivity": "UNKNOWN (nothing probed — no authorized config)",
+    "docker": "NOT FOUND",
+    "postgresql_binaries": "psql/postgres/pg_ctl/initdb all NOT FOUND",
+    "pg_ports_listening": "none on 5432/5433/5434",
+    "probe": "node scripts/probe-postgres.mjs -> BLOCKED / DATABASE_NOT_CONFIGURED (exit 1)",
+    "credential_value": "REDACTED / never present / never used"
+  },
+
+  "authorization": {
+    "explicit_vnext_configuration_provided": false,
+    "deduced_from_existing_secret": false,
+    "principle": "SECRET EXISTING != SECRET AUTHORIZED",
+    "classification": "NOT_PROVIDED (NOT FOUND_IN_OS2)"
+  },
+
+  "os2_boundary": {
+    "os2_dotenv_path": "OS2/.env",
+    "os2_os2_dotenv_distinct_file": false,
+    "sha256_before": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+    "sha256_after": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+    "result": "UNCHANGED",
+    "content_read": false,
+    "method": "bytes-only hash; content never decoded, returned or logged"
+  },
+
+  "pgdatastore_audit": {
+    "single_implementation": true,
+    "class": "PgDataStore implements DataStorePort",
+    "opened_exclusively_via": "connectDataPlane (readDatabaseConfig -> PostgresPool.open -> health -> runMigrations -> new PgDataStore)",
+    "tenant_scoped_transactions": true,
+    "runtime_proven": false
+  },
+
+  "datastoreport_audit": {
+    "single_contract": "packages/data/src/port.ts",
+    "implementations": ["DataStore (in-memory)", "PgDataStore (PostgreSQL)"],
+    "implementation_count": 2,
+    "forbidden_authorities_present": false,
+    "forbidden_checked": ["PostgresService", "PersistenceManager", "ExecutionDatabase", "DurableStore", "ProofDatabase", "PostgresRepository"]
+  },
+
+  "migration_audit": {
+    "chain": ["0001_foundation", "0002_runtime_persistence", "0003_application_idempotency", "0004_ai_demand_events", "0005_ai_inference_events", "0006_orchestration_events"],
+    "necessary_present": true,
+    "rewritten": false,
+    "new_added": false,
+    "executed_in_this_phase": false,
+    "destructive_operation": "NONE",
+    "coverage": "runs / run_events(run_seq) / runs.result / idempotency_key / ai.inference.* / orchestration.observation"
+  },
+
+  "runtime_path": {
+    "resolver": "services/api/src/server.ts -> resolveBackend",
+    "selects_postgres_when": "isDatabaseConfigured(opts.env)",
+    "falls_back_to": "new DataStore() backend=memory when DATABASE_URL absent",
+    "reads_env_directly": true,
+    "code_change_required_for_f30": false
+  },
+
+  "tests": {
+    "suite": "tests/unit/foundation-30r-config.test.mjs",
+    "ids": ["F30-R-01", "F30-R-02", "F30-R-03", "F30-R-04", "F30-R-05", "F30-R-06", "F30-R-07", "F30-R-08"],
+    "total": 8,
+    "pass": 7,
+    "fail": 0,
+    "skipped": 1,
+    "skipped_detail": "F30-R-05 connectivity — BLOCKED, needs an authorized instance (never faked)"
+  },
+
+  "security": {
+    "secret_in_report": false,
+    "secret_in_json": false,
+    "secret_in_test": false,
+    "connection_string_in_any_artifact": false,
+    "synthetic_fixture_labeled": true,
+    "leak_detected": false
+  },
+
+  "code_changes": {
+    "code_change": 0,
+    "application_source_modified": false,
+    "new_files": [
+      "tests/unit/foundation-30r-config.test.mjs",
+      "docs/architecture/FOUNDATION-30R-REPORT.md",
+      "docs/architecture/kelyos_vnext_foundation_30r.json"
+    ]
+  },
+
+  "non_regression": {
+    "f28_qwen3_intact": true,
+    "governor_gateway_ollama_unchanged": true,
+    "pgdatastore_datastoreport_executionproof_eventstore_unchanged": true,
+    "f29_durable_verification_unchanged": true,
+    "f30_test_protocol_unchanged": true,
+    "tenant_isolation_unchanged": true,
+    "architecture_guards_unchanged": "31/31/0"
+  },
+
+  "blockers": [
+    "EXPLICIT_POSTGRESQL_CONFIGURATION_REQUIRED — no authorized, reachable PostgreSQL connection string provided for KelyOS vNext"
+  ],
+
+  "next_action": "A human provides an authorized DATABASE_URL for vNext out-of-band (never committed), re-runs scripts/probe-postgres.mjs, then replays FOUNDATION-30 to convert its BLOCKED skips into real PASS assertions. Do NOT modify application code to enable this.",
+
+  "summary_block": {
+    "FOUNDATION-30R": "COMPLETE",
+    "STATUS": "COMPLETE",
+    "VERDICT": "B / PARTIAL",
+    "POSTGRESQL_CONFIGURATION": "NOT_PROVIDED",
+    "POSTGRESQL_CONNECTIVITY": "BLOCKED",
+    "OS2_SECRETS_USED": false,
+    "OS2_MODIFIED": false,
+    "CODE_CHANGE": 0,
+    "NEW_AUTHORITY": false,
+    "TESTS": "8 / 7 pass / 1 BLOCKED-skip / 0 fail",
+    "BLOCKED_REASON": "EXPLICIT_POSTGRESQL_CONFIGURATION_REQUIRED",
+    "NEXT_REQUIRED_ACTION": "Provide authorized vNext DATABASE_URL, then replay FOUNDATION-30",
+    "STOP": true
+  }
+}

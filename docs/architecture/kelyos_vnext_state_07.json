@@ -1,0 +1,148 @@
+{
+  "phase": "STATE-07",
+  "title": "Exit From Audit Loop & First Business Capability",
+  "role": "Lead Product Architect + Backend Engineer + Verification Engineer",
+  "status": "COMPLETE",
+  "statusNote": "One real, executable, tested, demonstrable business capability (CRM pipeline) implemented on the existing governed runtime via the memory path; PostgreSQL remains ENVIRONMENT-BLOCKED without blocking the capability.",
+  "verdict": "A",
+  "verdictRationale": "STATUS=COMPLETE with NONZERO product change: CODE=COMPLETE, CAPABILITY=IMPLEMENTED+EXECUTED+PROVEN_ON_MEMORY_RUNTIME, DEMONSTRATION=PASS, REGRESSION=NONE, DATABASE=ENVIRONMENT-BLOCKED (correctly out of the critical path per STATE-07 §8/§14).",
+  "auditLoopExit": {
+    "wasAnotherZeroCodeAudit": false,
+    "evidence": "New production vertical services/api/src/crm-vertical.ts + 5 HTTP endpoints wired into server.ts + 19 passing tests; HUD capability honestly upgraded."
+  },
+  "selectedCapability": {
+    "option": "A",
+    "name": "CRM pipeline vertical (Lead -> Qualified -> Opportunity -> Client)",
+    "why": "Highest product value, already implied by the vision (F36 HUD listed a CRM capability as NOT_IMPLEMENTED), fully compatible with the existing vertical pattern (PROJECT F41 / DOCUMENT F50) and every generic authority, demonstrable in <10s (create a lead and convert it to a client through a real approval-gated execution), and 100% testable on the memory runtime without PostgreSQL or any external infra.",
+    "rejectedAlternatives": [
+      { "option": "B", "name": "PROJECT productization", "reason": "PROJECT is already a governed vertical; productizing it into a business-facing capability is broader and less self-contained/demonstrable than shipping one clean new business domain; higher risk of touching existing contracts." },
+      { "option": "C", "name": "DOCUMENT productization", "reason": "Similar to B: DOCUMENT already exists end-to-end; extending it adds breadth over an existing authority rather than proving the runtime can carry a genuinely NEW business capability." }
+    ]
+  },
+  "implementation": {
+    "productionFilesAdded": ["services/api/src/crm-vertical.ts"],
+    "productionFilesEdited": ["services/api/src/server.ts", "packages/security/src/index.ts"],
+    "governedTool": "crm.convert_to_client (SENSITIVE, requiresApproval, deterministic, no network/fs, idempotencyPolicy required, no requiredPermissions; authorization enforced at the edge via crm:write scope)",
+    "businessStateMachine": "NEW -> QUALIFIED -> OPPORTUNITY -> CLIENT ; any non-terminal -> LOST ; CLIENT reachable ONLY through the approval-gated conversion tool (never via advance). Fail-closed on illegal transitions.",
+    "deterministicCore": "validation, invariants, transitions, content-addressed tenant-scoped leadId (hashContent), contractRef, persistence and proof derivation are pure; NO clock/random/network/fs/env/LLM in the vertical.",
+    "probabilisticCoreUsed": false,
+    "llmAsBusinessAuthority": false,
+    "artifact": "NONE (STATE-07 §9.3 makes the artifact conditional; forcing a CRM IR contract + second artifact authority is forbidden by §7/§12). Output = business result (pipeline record) + real ExecutionProof.",
+    "newEventTypes": 0,
+    "newAuthorities": 0,
+    "newContracts": 0,
+    "universalVerticalManager": "NOT created (forbidden by §7)",
+    "persistenceBoundary": "Persists ONLY through the single injected DataStorePort (run.result == the durable CRM record) + standard run lifecycle/tool/approval events; PG-compatible, no per-vertical store. Durability on PostgreSQL is NOT claimed (memory runtime only)."
+  },
+  "endpoints": {
+    "added": [
+      "POST /api/crm/leads (scope crm:write) -> 201",
+      "POST /api/crm/leads/:id/advance (scope crm:write) -> 200 (QUALIFIED|OPPORTUNITY|LOST)",
+      "POST /api/crm/leads/:id/convert (scope crm:write) -> 200 (APPROVED|DENIED)",
+      "GET /api/crm/leads/:id (scope crm:read) -> 200",
+      "GET /api/crm/pipeline (scope crm:read) -> 200"
+    ],
+    "edgeIdentity": "All routes reuse docGuard(req, declaredTenantId, requiredScope); when auth is on, TenantContext/actor come from the VERIFIED identity (I7) and a disagreeing declared tenant is rejected 403 TENANT_MISMATCH (I8); when auth is off the routes behave exactly like the DOCUMENT routes on the declared tenant/actor."
+  },
+  "demonstration": {
+    "path": "tests/integration/state07-crm-http.test.mjs (D1)",
+    "flow": "POST /api/crm/leads (authenticated) -> tenant resolved -> governed run created (record NEW) -> advance QUALIFIED (owner invariant) -> advance OPPORTUNITY (value/currency invariant + PENDING approval opened) -> convert APPROVED (approval resolved + crm.convert_to_client executed through the ToolPlaneOperator) -> durable CLIENT record + contractRef persisted via DataStorePort -> HTTP 200 with a real ExecutionProof (finalized, tenant-bound, tool.completed journalled).",
+    "result": "PASS"
+  },
+  "tests": {
+    "unitFile": "tests/unit/state07-crm-vertical.test.mjs",
+    "unitCount": 10,
+    "unitCoverage": ["happy pipeline to CLIENT + proof", "durable read via tenant-gated store", "content-addressed + tenant-scoped identity", "fail-closed validation (company/email/source)", "QUALIFIED owner / OPPORTUNITY value+currency invariants", "illegal transitions (skip-ahead, direct CLIENT, terminal re-advance)", "approval-gated conversion + DENIED->LOST", "LEAD_NOT_FOUND + cross-tenant read denied", "pipeline projection excludes other tenants"],
+    "integrationFile": "tests/integration/state07-crm-http.test.mjs",
+    "integrationCount": 9,
+    "integrationCoverage": ["§10 memory-runtime end-to-end demo", "HTTP validation 400", "boundary tenant isolation 404", "auth-on happy path (tenant from token)", "tenant spoofing 403 TENANT_MISMATCH", "scope authorization 403 SCOPE_DENIED", "forged/missing bearer 401", "cross-tenant data-layer isolation", "secret-free responses"],
+    "newTests": 19,
+    "securityTests": ["forged signature rejected", "missing bearer rejected", "read-only scope cannot write", "no DATABASE_URL/connection/credential material leaked", "no cross-tenant leakage in projection"]
+  },
+  "beforeAfter": {
+    "before": { "source": "STATE-06 end baseline", "tests": 1332, "pass": 1280, "fail": 0, "skipped": 52, "businessCapabilities": 2, "crmEndpoints": 0 },
+    "after": { "source": "STATE-07 full suite", "tests": 1351, "pass": 1299, "fail": 0, "skipped": 52, "businessCapabilities": 3, "crmEndpoints": 5 },
+    "tscExit": 0
+  },
+  "netMetrics": {
+    "NET_NEW_PRODUCT_CAPABILITY": 1,
+    "NET_NEW_ENDPOINTS": 5,
+    "NET_NEW_BUSINESS_ENTITIES": 1,
+    "NET_NEW_TOOLS": 1,
+    "NET_NEW_TESTS": 19,
+    "NET_NEW_RUNTIME_BEHAVIOR": "governed CRM pipeline (Lead->Qualified->Opportunity->Client) executed on the memory runtime through the reused authorities, edge-authenticated via docGuard crm scopes, with a real ExecutionProof; HUD crm capability upgraded NOT_IMPLEMENTED -> RUNTIME-PROVEN",
+    "NET_NEW_AUTHORITIES": 0,
+    "NET_NEW_EVENT_TYPES": 0,
+    "NET_NEW_CONTRACTS": 0,
+    "NET_NEW_GUARDS": 0,
+    "NET_NEW_REGRESSIONS": 0
+  },
+  "visionMatrix": [
+    { "capability": "CRM pipeline", "before": "NOT_IMPLEMENTED", "after": "RUNTIME-PROVEN (memory)", "note": "PG durability ENVIRONMENT-BLOCKED, honestly not claimed" },
+    { "capability": "Edge identity / authN / authZ", "before": "PROVEN", "after": "PROVEN (reused by CRM scopes)" },
+    { "capability": "Governed execution spine", "before": "RUNTIME-PROVEN", "after": "RUNTIME-PROVEN (unchanged; CRM rides it)" },
+    { "capability": "ExecutionProof (single door)", "before": "PROVEN", "after": "PROVEN (CRM derives it, no second door)" },
+    { "capability": "PostgreSQL durability", "before": "ENVIRONMENT-BLOCKED", "after": "ENVIRONMENT-BLOCKED (unchanged; not on the critical path)" },
+    { "capability": "ERP / Production", "before": "NOT_IMPLEMENTED", "after": "NOT_IMPLEMENTED (out of STATE-07 scope)" }
+  ],
+  "hudChange": {
+    "reconciled": "Existing HUD capability id 'crm-erp' split into 'crm' (now RUNTIME-PROVEN, backed by real code + tests) and 'erp' (honestly NOT_IMPLEMENTED).",
+    "testsUpdated": ["tests/e2e/foundation-36-hud.test.mjs (F36-E04 now asserts crm=RUNTIME-PROVEN, erp=NOT_IMPLEMENTED)"],
+    "testsNotWeakened": true,
+    "unitProjectionTestUntouched": "tests/unit/foundation-36-state.test.mjs uses 'crm-erp' only as a synthetic input id for the pure projection function; independent of server content, still valid, unchanged."
+  },
+  "securitySanitizerNote": "packages/security/src/index.ts ID_PREFIX allowlist extended with the 'lead' and 'contract' prefixes so KelyOS-issued non-secret business identifiers are not redacted by the bearer heuristic on HTTP responses. This is a presentation-boundary fix consistent with the list's documented purpose; it is NOT a new authority, NOT a new invariant, and tokens/secrets remain redacted.",
+  "fixes": {
+    "state06LatentBug": "tests/database/state06-document-durable.test.mjs openService now derives `base` from svc.port (startService returns {server,runtime,port,data}); the live branch was previously unexecutable. Still self-BLOCKED without PostgreSQL."
+  },
+  "guards": { "changed": false, "note": "no new guard per STATE-07 §18: no genuinely load-bearing new invariant appeared; the reused-authority invariants are already covered (14j tool-plane single door, 14ai edge identity, DOCUMENT/PROJECT single-authority guards). The vertical passes all existing guards unchanged." },
+  "environment": {
+    "postgreSQL": "ENVIRONMENT-BLOCKED (no reachable/legitimately-provisionable server); correctly OUT of the critical path per §8/§14 — the capability is proven on the memory runtime, not waiting on infra.",
+    "durabilityClaimed": false
+  },
+  "successCriteria": {
+    "oneRealCapability": "MET (CRM pipeline vertical)",
+    "traversesRuntime": "MET (HTTP -> vertical -> RunRegistry -> ApprovalStore -> ToolPlaneOperator -> DataStorePort -> deriveExecutionProof)",
+    "demonstrable": "MET (§10 D1 end-to-end, PASS)",
+    "tested": "MET (19 new tests, all pass)",
+    "noNewAuthority": "MET (NET_NEW_AUTHORITIES=0)",
+    "noRegression": "MET (0 fail; existing suites green; HUD test updated to honest new reality, not weakened)",
+    "notAZeroCodeAudit": "MET"
+  },
+  "regression": { "architectureRegression": "NONE", "existingTestsWeakened": false, "skipsConvertedToPass": false, "guardCountDelta": 0 },
+  "scans": { "mock": "CLEAN (no mock/fake/synthetic success)", "fakeState": "CLEAN (HUD upgrade backed by real tests; PG stays BLOCKED)", "secret": "CLEAN (placeholder secret, env-driven, no hardcoded DATABASE_URL; sanitizer still redacts real bearer tokens)" },
+  "deferred": ["AGENT", "VOICE", "FIGMA", "RAG", "PC-CONTROL", "SELF-EVOLUTION", "REACT/cockpit", "SKILL-RUNTIME"],
+  "skills": {
+    "priority": ["typesafe-development", "crm-domain", "api-design", "tdd-workflow", "verification-loop", "security-review", "architecture-decision-records", "data-model-design", "state-machine-design", "backend-vertical-slice"],
+    "onDisk": true,
+    "qoderRegisteredInvocable": false,
+    "status": "DISK_ONLY / NOT_INVOCABLE (DISK != REGISTERED != ACTIVE; none used this session)"
+  },
+  "executed": {
+    "tsc": "exit 0",
+    "unitCrm": { "pass": 10, "fail": 0 },
+    "integrationCrm": { "pass": 9, "fail": 0 },
+    "fullSuite": { "tests": 1351, "pass": 1299, "fail": 0, "skipped": 52 },
+    "dbSelfReports": ["DATABASE-REAL: BLOCKED", "STATE-06-LIVE: BLOCKED"]
+  },
+  "git": {
+    "isRepo": false,
+    "diffStat": "N/A (vNext root is not a git repository)",
+    "secretScan": "CLEAN",
+    "commitCreated": false,
+    "filesTouched": [
+      "services/api/src/crm-vertical.ts (new)",
+      "services/api/src/server.ts (edited: CRM import/register/routes/deps/HUD)",
+      "packages/security/src/index.ts (edited: ID_PREFIX allowlist += lead|contract)",
+      "tests/unit/state07-crm-vertical.test.mjs (new)",
+      "tests/integration/state07-crm-http.test.mjs (new)",
+      "tests/e2e/foundation-36-hud.test.mjs (edited: F36-E04 reflects crm RUNTIME-PROVEN)",
+      "tests/database/state06-document-durable.test.mjs (edited: openService base fix)",
+      "docs/architecture/STATE-07-REPORT.md (new)",
+      "docs/architecture/kelyos_vnext_state_07.json (new)"
+    ]
+  },
+  "nextPhase": null,
+  "stop": true,
+  "stopRule": "STATE-07 STOP. No STATE-08, no second capability, no React/cockpit/Agent/Voice/Figma/RAG/PC-control/self-evolution/Skill-runtime started."
+}

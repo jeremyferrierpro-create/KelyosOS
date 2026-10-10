@@ -1,0 +1,196 @@
+{
+  "foundation": "FOUNDATION-106",
+  "phase_name": "FOUNDATION-106",
+  "frontier": "ExecutionAuthorization (F83) -> Explicit invocation of F84 -> execution result -> STOP",
+  "workspace": "C:\\Users\\jerem\\Desktop\\OS2",
+  "verdict": "COMPLETE",
+  "verdict_grade": "A",
+  "decision": "REUSE",
+  "baseline_ref": "FOUNDATION-105 (COMPLETE, A, REUSE) and FOUNDATION-84/95 re-verified as baseline context, not as proof of F84",
+  "authorities": {
+    "runtime_seam": {
+      "symbol": "executeAuthorizedExecution",
+      "file": "services/api/src/authorized-execution-boundary.ts",
+      "line": 174,
+      "role": "THE SINGLE F84 authorized-execution boundary — a thin compositor: re-verifies EXISTING F83/F82/F81 integrity, maps the inert candidate steps to an AgentPlanStepTemplate[], builds a CEILING AgentProfile (profileId f83-authorized-<authorizationId>, capabilities never widened, riskPolicy from the authorization ceiling/approval line, autonomy BOUNDED), calls the EXISTING governed runtime runAgent EXACTLY ONCE (idempotencyKey = authorizationId), surfaces the EXISTING ExecutionProof + verification, then STOP",
+      "imports": "ONLY integrity authorities (compute/derive ExecutionAuthorization/ExecutionCandidate/AcceptedPlan) from @kelyos/contracts + runAgent + the Principal type",
+      "carries_no": ["createHash/crypto", "second runtime/executor", "second proof/hash authority", "ApprovalStore/governor", "LLM/gateway", "HTTP route/env/fs", "F85/F86/continuation"],
+      "fail_closed_ladder_before_run_agent": ["AUTH_REQUIRED", "NO_AUTHORIZATION", "NOT_AN_EXECUTION_AUTHORIZATION", "NOT_AUTHORIZED", "AUTHORIZATION_HASH_MISMATCH", "AUTHORIZATION_ID_MISMATCH", "NO_CANDIDATE", "NOT_AN_EXECUTION_CANDIDATE", "CANDIDATE_INTEGRITY_MISMATCH", "AUTHORIZATION_CANDIDATE_BINDING_MISMATCH", "TENANT_MISMATCH", "BINDING_NOT_AN_ACCEPTED_PLAN", "BINDING_PLAN_INTEGRITY_MISMATCH", "BINDING_PLAN_MISMATCH", "BINDING_OBJECTIVE_MISMATCH", "READINESS_NOT_READY", "CANDIDATE_EMPTY", "STEP_NOT_READY"],
+      "result": "AuthorizedExecutionResult {admitted, executionCalls:0|1, authorizationId|null, agentRunId, status, run|null, executionProof|null, verification|null, ok, error, errors[]}"
+    },
+    "execution_authorization_contract": {
+      "symbol": "ExecutionAuthorization",
+      "file": "packages/contracts/src/execution-authorization.ts",
+      "version": "f83.1",
+      "representation": "EXECUTION_AUTHORIZATION",
+      "consumed_by_f84": "the F84 representation gate requires this exact representation before any execution",
+      "objective_identity_semantics": "carries objectiveId `c.objectiveId ?? null` — null for an unbound authorization (F105 handoff); F84 NEVER fabricates an objective",
+      "profile_binding": "F84 binds the run identity ONLY to the reused authorization via profileId = f83-authorized-<authorizationId>"
+    },
+    "upstream": {
+      "symbol": "authorizeCandidate / authorizeExecutionCandidate -> ExecutionAuthorization",
+      "foundation": "F83 / F95 / F105",
+      "role": "produces the inert AUTHORIZED decision consumed by F84/F106"
+    },
+    "downstream_must_not_be_engaged": {
+      "symbol": "closeVerifiedExecutionOutcome",
+      "file": "services/api/src/execution-outcome-boundary.ts",
+      "foundation": "F85",
+      "status": "NOT imported and NOT invoked by F84 nor by this phase (guard 14bd line: F84 auto-invokes NO verification/consumption/continuation)"
+    }
+  },
+  "productions_files_created": 0,
+  "productions_files_modified": 0,
+  "reuse": {
+    "new_authority": 0,
+    "new_contract": 0,
+    "new_execution_engine": 0,
+    "new_runtime": 0,
+    "new_hash_authority": 0,
+    "new_guard": 0
+  },
+  "existing_determinations": {
+    "EXISTING_SINGLE_EXECUTION_AUTHORITY": "PROVEN (executeAuthorizedExecution is the sole F84 exporter; guard 14bd: f84Consumers deepEqual [] — no production module auto-invokes F84; only the EXISTING runAgent is called, no second runtime)",
+    "EXISTING_EXPLICIT_F84_INVOCATION": "PROVEN (the frontier action is a direct call to executeAuthorizedExecution; no HTTP route/callback/event triggers it; guard 14bd: no HTTP route to F84)",
+    "EXISTING_AUTHORIZATION_REQUIRED": "PROVEN (ladder: AUTH_REQUIRED principal, NO_AUTHORIZATION null authorization, NOT_AN_EXECUTION_AUTHORIZATION representation gate; F84-A/E, F95-E)",
+    "EXISTING_AUTHORIZATION_INTEGRITY_VALIDATION": "PROVEN (reuses compute/derive ExecutionAuthorization -> AUTHORIZATION_HASH_MISMATCH / AUTHORIZATION_ID_MISMATCH on a tampered decision; F84-F, F95-G)",
+    "EXISTING_CANDIDATE_IDENTITY_BINDING": "PROVEN (AUTHORIZATION_CANDIDATE_BINDING_MISMATCH when the authorization candidateId differs from the supplied candidate; replay/swap onto another candidate refused; F84-H, F95-H, F106-2 swap)",
+    "EXISTING_CANDIDATE_HASH_BINDING": "PROVEN (candidate integrity re-verified via reused F82 computeExecutionCandidateHash -> CANDIDATE_INTEGRITY_MISMATCH; the authorization candidateHash must equal the candidate candidateHash; F84-G, F95-G)",
+    "EXISTING_TENANT_BOUNDARY": "PROVEN (TENANT_MISMATCH unless principal.tenantId == authorization.tenantId == candidate.tenantId; foreign principal refused; F84-I, F95-I, F106-B2 foreign)",
+    "EXISTING_ACTOR_PROVENANCE": "PROVEN (actor identity flows from the authenticated principal through the reused F83 authorization provenance onto the run; the run is bound to the authorization identity, never a fresh actor)",
+    "EXISTING_EXPLICIT_REFUSAL_HANDLING": "PROVEN (halt() returns executionCalls 0 + structured errors for every rung of the fail-closed ladder before runAgent; refusals are never positively defaulted)",
+    "EXISTING_FAIL_CLOSED_INVALID_AUTHORIZATION": "PROVEN (tampered hash/id, non-AUTHORIZED decision, wrong representation -> executionCalls 0; F84-D/F, F95-F/L)",
+    "EXISTING_FAIL_CLOSED_MISSING_AUTHORIZATION": "PROVEN (NO_AUTHORIZATION / null authorization -> executionCalls 0; F84-E, F106-B2 missing)",
+    "EXISTING_FAIL_CLOSED_FOREIGN_OR_MISMATCHED_AUTHORIZATION": "PROVEN (foreign tenant TENANT_MISMATCH + swapped candidate AUTHORIZATION_CANDIDATE_BINDING_MISMATCH -> executionCalls 0 + zero store movement; F84-H/I, F95-H/I, F106-B2)",
+    "EXISTING_NO_IMPLICIT_EXECUTION": "PROVEN (AUTHORIZED != EXECUTED: holding a valid authorization moves ZERO counters until the explicit F84 call — F106-2 counter fact; runAgent is invoked ONLY inside executeAuthorizedExecution)",
+    "EXISTING_NO_DUPLICATE_EXECUTION_AUTHORITY": "PROVEN (guard 14as: no second runtime/executor/proof/hash authority introduced; F84 imports only the EXISTING runAgent + integrity helpers)",
+    "EXISTING_RESULT_CONTRACT": "PROVEN (AuthorizedExecutionResult is a services DTO surfacing the EXISTING ExecutionProof + verification; NEW_CONTRACT=0; no new status/proof shape invented)",
+    "EXISTING_NO_IMPLICIT_F85_CLOSURE": "PROVEN (guard 14bd line: F84 source matches NO closeVerifiedExecutionOutcome/consumeVerifiedExecutionOutcome; result exposes no outcome/outcomeId field; F84 never imports the execution-outcome boundary; F106 STOP field scan)",
+    "EXISTING_NO_IMPLICIT_CONTINUATION": "PROVEN (guard 14bd line: F84 auto-invokes NO proposeContinuationFromOutcome/acceptContinuationProposal; result exposes no continuation/nextAuthorization field; F84-A-L/F95-A-P + F106 never chain a second execution)",
+    "EXISTING_F84_TEST_COVERAGE": "PROVEN (unit F84 §15 A-L + C2 idempotence + §22; unit F95 A-P on REAL F83 gate authorizations; integration F84 + F95 real-seam chains; database F84; F106 adds unbound-handoff + counter-fact)",
+    "EXISTING_ARCHITECTURE_GUARD": "PROVEN (14as F84 internals + 14bd F95 F83->F84 frontier link; 62/62 pass)",
+    "EXISTING_LIVE_PROOF_CAPABILITY": "TESTED (logs/p106_live_proof.json generated against the real runtime service; real-model generation NOT_INSTRUMENTED — Ollama unavailable)"
+  },
+  "files_by_category": {
+    "production_created": [],
+    "production_modified": [],
+    "tests_created": [
+      "tests/unit/foundation-106-authorization-to-execution.test.mjs",
+      "tests/integration/foundation-106-authorization-to-execution.test.mjs"
+    ],
+    "tests_modified": [],
+    "guards_created": [],
+    "guards_modified": [],
+    "reports_and_proofs": [
+      "docs/architecture/FOUNDATION-106-REPORT.md",
+      "docs/architecture/kelyos_vnext_foundation_106.json",
+      "logs/p106_live_proof.json"
+    ]
+  },
+  "targeted_tests": {
+    "baseline_before_change": {
+      "f84_unit_plus_f95_unit_plus_architecture": "93 tests / 93 pass / 0 fail / 0 skipped",
+      "f84_integration_plus_f95_integration": "10 tests / 8 pass / 0 fail / 2 skipped (real-Ollama R1 suites)",
+      "architecture": "62 / 62 pass",
+      "tsc_build": "exit 0"
+    },
+    "f106_unit": "2 tests / 2 pass / 0 fail / 0 skipped",
+    "f106_integration": "2 tests / 2 pass / 0 fail / 0 skipped",
+    "combined_frontier_unit_band": "95 tests / 95 pass / 0 fail / 0 skipped (F84+F95+F106 unit + architecture)",
+    "combined_frontier_integration_band": "12 tests / 10 pass / 0 fail / 0 cancelled / 2 skipped (F84+F95+F106 integration; skips are the 2 real-Ollama R1 suites)",
+    "f106_unit_increments": [
+      "F106-1 THE UNBOUND HANDOFF: a REAL F83 gate authorization produced WITHOUT an acceptedPlan (objectiveId null, the F105 branch) executes EXACTLY once through the real F84 runtime (executionCalls 1, status SUCCEEDED); the run stays bound to the reused authorization identity (profileId f83-authorized-<authId>), tenant coherent, EXISTING ExecutionProof COMPLETED + verification reused (never fabricated), no objective fabricated, ZERO gateway, STOP (no outcome/continuation field escapes)",
+      "F106-2 AUTHORIZED != EXECUTED AS A COUNTER FACT: merely holding a valid AUTHORIZED authorization moves ZERO store counters (deepEqual); only the EXPLICIT F84 call persists the run; a swap onto another candidate is refused (AUTHORIZATION_CANDIDATE_BINDING_MISMATCH) with ZERO further movement"
+    ],
+    "f106_integration_increments": [
+      "B1 real runtime service: EXPLICIT F84 executeAuthorizedExecution on a REAL UNBOUND seam authorizeCandidate authorization (no acceptedPlan, objectiveId null) -> executionCalls 1, SUCCEEDED, run bound to the reused authorization identity; honest deltas (gateway/llm/approvals OBSERVED_ZERO; runs/executions/events OBSERVED up); STOP (no F85/F86/continuation field)",
+      "B2 refusals at the F84 door: swap onto another candidate (AUTHORIZATION_CANDIDATE_BINDING_MISMATCH), foreign principal (TENANT_MISMATCH), missing authorization (NO_AUTHORIZATION) -> executionCalls 0 each + ZERO store counter movement + ZERO LLM"
+    ],
+    "no_redundancy_note": "the ordinary authorized execution (F84 A-L, F95 A-P: DENIED/REQUIRES_APPROVAL->0, tamper/tenant/binding->0, one real SUCCEEDED run+proof, unavailable tool->BLOCKED governance, non-READY->0, ceiling profile, ZERO gateway, no continuation field) is already covered by FOUNDATION-84 and FOUNDATION-95 unit + integration + database. F106 adds ONLY the two genuinely-missing increments: the F105->F106 UNBOUND handoff (a no-acceptedPlan authorization, objectiveId null, executed for real) and the AUTHORIZED!=EXECUTED store-counter fact."
+  },
+  "architecture_guard": {
+    "result": "no new guard added (REUSE)",
+    "covering_guards": [
+      "14as (FOUNDATION-84 authorized-execution internals — decision precondition AUTHORIZED, reused authorization integrity, binding guard, tenant-from-principal, runAgent EXACTLY once, no 2nd runtime/proof/hash, no autonomous loop, ZERO LLM, no F85 auto-invoke)",
+      "14bd (FOUNDATION-95 EXECUTION AUTHORIZATION -> EXECUTION frontier link — line: F84 auto-invokes NO closeVerifiedExecutionOutcome/consumeVerifiedExecutionOutcome/proposeContinuationFromOutcome/acceptContinuationProposal; no production module auto-invokes F84 (f84Consumers == []); no HTTP route to F84; F83 never executes)"
+    ],
+    "registry": "62 guards, last id 14bj, next free 14bk",
+    "suite_result": "62 / 62 pass"
+  },
+  "tsc_build": "exit 0 (no errors), before and after (no production TypeScript changed)",
+  "regression": {
+    "full_unit": "1717 tests / 1714 pass / 0 fail / 0 cancelled / 3 skipped (+2 = F106 unit; F105 was 1712 pass)",
+    "full_integration": "683 tests / 619 pass / 5 fail / 59 skipped (+2 = F106 integration, all pass; F105 was 617 pass; failures still exactly 5 inherited)",
+    "inherited_failures": [
+      "boot.test.mjs:15 (ECONNREFUSED ::1:11434 / 127.0.0.1:11434 — Ollama unreachable) x1",
+      "foundation-45-ai.test.mjs (OLLAMA_UNAVAILABLE / 'a real call was still attempted', expected 201) x4"
+    ],
+    "inherited_failure_cause_verified": true,
+    "new_failures": 0
+  },
+  "live_proof": {
+    "file": "logs/p106_live_proof.json",
+    "verdict": "PASS",
+    "chain": "real UNBOUND F83 seam authorizeCandidate authorization (no acceptedPlan, objectiveId null) -> EXPLICIT executeAuthorizedExecution (F84) -> ONE real SUCCEEDED run + EXISTING ExecutionProof (COMPLETED) + reused verification -> refusal paths (swap / foreign tenant / missing) executionCalls 0 -> STOP (never imports nor invokes the F85 outcome boundary)",
+    "authorized_not_executed_delta": {
+      "runs_on_hold": 0,
+      "executions_on_hold": 0,
+      "note": "OBSERVED_ZERO — holding a valid AUTHORIZED authorization moves nothing until the explicit F84 call"
+    },
+    "execution_deltas": {
+      "agent_runs": "+ (OBSERVED up)",
+      "tool_executions": "+2 (OBSERVED)",
+      "events": "+26 (OBSERVED)",
+      "approvals": "0 (OBSERVED_ZERO — read-only authorized path manufactures no approval)",
+      "llm_inferences": "0 (OBSERVED_ZERO)",
+      "governed_gateway_calls": "0 (OBSERVED_ZERO)"
+    },
+    "no_f85_surface_escapes": true,
+    "real_model_available": false,
+    "classification": {
+      "explicit_f84_invoked_exactly_once": "OBSERVED (executionCalls=1, status=SUCCEEDED)",
+      "run_bound_to_reused_authorization_identity": "OBSERVED (profileId == f83-authorized-<authorizationId>)",
+      "existing_proof_and_verification_surfaced_not_fabricated": "OBSERVED (ExecutionProof.status=COMPLETED, verification.verified=true, tenant coherent)",
+      "authorized_not_executed": "OBSERVED_ZERO (hold moves runs/executions = 0)",
+      "execution_moves_run_exec_event_counters": "OBSERVED (runs +, executions +2, events +26)",
+      "gateway_llm_approvals_delta": "OBSERVED_ZERO",
+      "fail_closed_refusal_yields_zero_execution": "OBSERVED (swap BINDING_MISMATCH, foreign TENANT_MISMATCH, missing NO_AUTHORIZATION -> executionCalls 0 + zero store movement)",
+      "stop_at_result_no_f85_closure": "BEHAVIORALLY_PROVEN + STRUCTURALLY_PROVEN (probe never imports/invoke closeVerifiedExecutionOutcome; result exposes no outcome/continuation field; guard 14bd)",
+      "no_implicit_continuation": "STRUCTURALLY_PROVEN (guard 14bd) + BEHAVIORALLY_PROVEN (no second execution chained)",
+      "single_execution_authority": "STRUCTURALLY_PROVEN (guard 14as/14bd; only runAgent invoked)",
+      "real_llm_generated_run": "NOT_INSTRUMENTED (Ollama unavailable; F84 is model-free and takes no gateway/provider argument; a recording provider stands in; skip != PASS)",
+      "runtime_counter_for_authorized_execution": "NOT_INSTRUMENTED (no dedicated F84 runtime counter; the frontier is proven via store run/execution/event deltas + gateway/llm/approval zero-deltas + the fail-closed result shape)"
+    }
+  },
+  "git_audit": {
+    "result": "BLOCKED",
+    "git_dir_exists": true,
+    "commits": 0,
+    "tracked_files": 0,
+    "untracked_working_tree_entries": 43,
+    "artificial_commit_created": false
+  },
+  "invariants": [
+    "single canonical execution authority (F84 executeAuthorizedExecution)",
+    "execution is explicit, never automatic (AUTHORIZED != EXECUTED)",
+    "no execution from a non-authorization (representation gate)",
+    "the authorization must be a genuine AUTHORIZED F83 decision, integrity re-verified",
+    "authorization-candidate binding enforced (no replay/swap onto another candidate)",
+    "tenant AND actor derived only from the authenticated principal",
+    "run identity bound ONLY to the reused authorization (profileId f83-authorized-<id>), objective never fabricated",
+    "runAgent invoked EXACTLY once (idempotencyKey = authorizationId), no second runtime/executor/proof/hash",
+    "the EXISTING ExecutionProof + verification are surfaced, never fabricated",
+    "the ceiling AgentProfile can only NARROW, never widen, capabilities",
+    "F84 succeeds => NO implicit F85 closure, NO continuation, NO second execution",
+    "STOP at the execution result (no outcome/continuation field escapes)",
+    "no unexpected persistent business effect beyond the governed run/execution/event records",
+    "no mock presented as live proof",
+    "no masked failure",
+    "no production change without demonstrated non-conformity",
+    "no scope creep / no invented permission or identity concept"
+  ],
+  "f85_engaged": false,
+  "continuation_engaged": false,
+  "next_foundation": "FOUNDATION-107 — NOT ENGAGED",
+  "stop": true
+}

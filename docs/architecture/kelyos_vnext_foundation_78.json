@@ -1,0 +1,141 @@
+{
+  "foundation": "FOUNDATION-78",
+  "title": "Cognitive Objective -> Reasoning Task Boundary",
+  "date": "2026-10-08",
+  "verdict": "A",
+  "verdict_label": "RUNTIME + DURABILITY PROVEN",
+  "complete": true,
+  "extends": ["F56", "F60", "F61", "F69", "F71", "F72", "F73", "F74", "F75", "F76", "F77"],
+  "mission": "Deterministic, non-authoritative boundary from an ACCEPTED CognitiveObjective (F74) to a ReasoningRequest consumable by the EXISTING planner (F60/F61), with no new execution authority, no implicit autonomy, and no duplicated contracts.",
+  "doctrine": {
+    "inequalities": [
+      "COGNITIVE OBJECTIVE != REASONING TASK",
+      "REASONING TASK != PLAN",
+      "PLAN != AUTHORIZATION",
+      "AUTHORIZATION != EXECUTION",
+      "LLM != AUTHORITY",
+      "PLANNER != AUTHORITY",
+      "TASK != AUTHORIZATION",
+      "PLAN != EXECUTION AUTHORIZATION"
+    ]
+  },
+  "pipeline": "F77 proposal -> F76 acceptance -> F74 objective -> F78 ReasoningRequest -> existing planner boundary",
+  "decision": {
+    "outcome": "NEW CONTRACT JUSTIFIED",
+    "symbol": "ReasoningRequest",
+    "version": "f78.1",
+    "rationale": [
+      "CognitiveObjective cannot be the request: section 2 requires objective != task (would fuse them).",
+      "PlanProposal (F60) is the LLM plan OUTPUT, not the input request.",
+      "Goal/Plan (F10) are execution-coupled (OrchestrationLimits, steps, dispatch): reusing them imports HOW-to-act and fuses task with plan/execution.",
+      "CognitiveContext (F56) is the assembled context, not an objective projection."
+    ],
+    "authorities_reused": [
+      "hashContent (F18, single hash authority)",
+      "validateCognitiveObjective (F74, fail-closed + objectiveId re-derivation)",
+      "computeObjectiveHash (F74, single objective fingerprint)",
+      "CONTEXT_READINESS_STATES (F73, no parallel vocabulary)",
+      "CognitiveObjectiveProvenance (F75, provenance carried not re-modelled)",
+      "CognitivePlanParams {objective, cognitiveObjective} (planner consumed through its existing shape)"
+    ]
+  },
+  "contract_surface": {
+    "file": "packages/contracts/src/cognitive.ts",
+    "exports": [
+      "REASONING_REQUEST_VERSION",
+      "ReasoningRequest",
+      "computeReasoningRequestHash",
+      "deriveReasoningRequestId",
+      "reasoningRequestObjectiveStatement",
+      "ReasoningRequestResult",
+      "isReasoningPreparable",
+      "toReasoningRequest"
+    ],
+    "fields": ["requestId", "tenantId", "objectiveId", "taskType", "subject", "slots", "scopeIsExhaustive", "readiness", "provenance", "objectiveHash", "requestHash"],
+    "forbidden_fields_absent": ["tools", "permissions", "authorization", "execution", "agent", "autonomy", "risk", "credentials", "actions"],
+    "rejections": ["TENANT_INVALID", "OBJECTIVE_ABSENT", "OBJECTIVE_NOT_ACCEPTED", "READINESS_INVALID", "OBJECTIVE_INVALID", "OBJECTIVE_TENANT_MISMATCH", "OBJECTIVE_ID_MISMATCH", "OBJECTIVE_NOT_NORMALIZED"]
+  },
+  "runtime_surface": {
+    "file": "services/api/src/reasoning-request.ts",
+    "exports": ["buildReasoningRequest", "plannerInputFromReasoningRequest", "PlannerReasoningInput"],
+    "http_route_added": false,
+    "planner_modified": false,
+    "gateway_modified": false,
+    "governor_modified": false,
+    "agent_runtime_modified": false
+  },
+  "invariants": {
+    "NEW_AUTHORITIES": 0,
+    "NEW_EXECUTION_DOORS": 0,
+    "NEW_PERMISSION_TYPES": 0,
+    "NEW_HASH_AUTHORITIES": 0,
+    "NEW_MEMORY_TYPES": 0,
+    "NEW_GRAPH_TYPES": 0,
+    "NEW_LLM_CALLS": 0,
+    "NEW_TABLES": 0,
+    "NEW_STORES": 0,
+    "NEW_MIGRATIONS": 0,
+    "NEW_PUBLIC_API": 0
+  },
+  "test_results": {
+    "tsc_b_exit": 0,
+    "architecture_guards": "39/39 (guard 14am added; none weakened)",
+    "f78_unit": "15/15 pass, 0 skipped",
+    "f78_integration": "5/5 pass, 0 skipped",
+    "f78_durable_live_neon": "5/5 pass, 0 skipped",
+    "f74_f78_unit_plus_guards": "131/131",
+    "full_unit_suite": "1343 tests, 1340 pass, 0 fail, 3 pre-existing skips (F30/F31)",
+    "f68_to_f78_integration_chain": "89/89 pass, 0 skipped (real Ollama reachable; F77 live-LLM ran live)",
+    "durable_chain_f70_to_f78_live_neon": "45/45 pass, 0 skipped",
+    "full_integration_memory_runtime_concurrency_1": "508 pass, 1 fail, 27 pre-existing skips",
+    "full_integration_single_fail": "foundation-60-planner P2 (LLM unavailable OR real LLM succeeds) — real-Ollama HTTP timing case under the serial run; passes 8/8 in isolation; independent of F78 (touches neither planner nor gateway)"
+  },
+  "live_proofs": {
+    "durable_neon": "physical shutdown()+reopen re-produces IDENTICAL objectiveId + requestHash + requestId from a durable accepted objective; forged objectiveId refused; foreign tenant refused; never a Map, never a simulated restart",
+    "real_llm": "the LLM is used ONLY in the F77 segment; F78 contributes 0 model calls"
+  },
+  "classification": {
+    "objective_to_reasoning_request_boundary": "RUNTIME-PROVEN + DURABLE-PROVEN",
+    "determinism_hash_tenant_fail_closed_non_accepted_refusal_readiness_preservation": "PROVEN",
+    "planner_consumption": "CONTRACT-PROVEN + RUNTIME-PROVEN",
+    "autonomy": "NOT IN SCOPE",
+    "reasoning_quality": "NOT PROVEN",
+    "planning_correctness": "NOT PROVEN"
+  },
+  "success_criteria": {
+    "1_accepted_objective_projects_to_request": true,
+    "2_deterministic": true,
+    "3_no_semantic_reinterpretation": true,
+    "4_f74_objective_authority": true,
+    "5_f76_acceptance_authority": true,
+    "6_f77_llm_proposal_source": true,
+    "7_no_new_llm_call": true,
+    "8_no_new_authority": true,
+    "9_no_new_execution_door": true,
+    "10_tenant_fail_closed": true,
+    "11_provenance_preserved": true,
+    "12_deterministic_hash": true,
+    "13_readiness_conflict_not_bypassed": true,
+    "14_no_new_storage_without_necessity": true,
+    "15_planner_can_consume_without_new_authority": true,
+    "16_architecture_guards_green": true,
+    "17_f74_f78_tests_green": true,
+    "18_durable_chain_green_where_applicable": true,
+    "19_no_skip_counted_as_pass": true,
+    "20_foundation_79_not_started": true
+  },
+  "not_in_scope": [
+    "planner/governance/gateway/agent-runtime modification",
+    "new LLM call or provider",
+    "acceptance/authorization/execution logic",
+    "new table/store/migration",
+    "new public HTTP route/API",
+    "entity/semantic transformation of the objective",
+    "autonomous loop or new business capability",
+    "FOUNDATION-79"
+  ],
+  "secret_scan": { "touched_files": 6, "credential_shaped_hits": 0, "database_url_inline": false },
+  "next_foundation": "FOUNDATION-79",
+  "next_started": false,
+  "stop": true
+}

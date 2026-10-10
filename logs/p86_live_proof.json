@@ -1,0 +1,122 @@
+{
+  "foundation": "FOUNDATION-86",
+  "phase": "OUTCOME CONSUMPTION & RESULT PROJECTION BOUNDARY",
+  "generatedAt": "2026-10-08T16:41:53.146Z",
+  "backend": "real PostgreSQL / Neon (data plane)",
+  "upstream": {
+    "note": "F84 execution + F85 closure produce the ONLY legitimate ledger movement; F86 consumes it.",
+    "authorization_status": "AUTHORIZED",
+    "execution_count_delta_f84": 1,
+    "tool_executions_delta_f84": 2,
+    "outcome_run_delta_f85": 1,
+    "agent_run_delta_f85": 0,
+    "tool_executions_delta_f85": 0,
+    "llm_calls_delta_upstream": 0,
+    "execution_entry_point": "F84 executeAuthorizedExecution -> runAgent -> runOrchestration; F85 closeVerifiedExecutionOutcome; F86 consumeVerifiedExecutionOutcome READS the durable outcome (opens NO execution door)"
+  },
+  "consumption": {
+    "admitted": true,
+    "consumed": true,
+    "state": "VERIFIED_SUCCESS",
+    "verified": true,
+    "outcomeId": "execution_outcome_a4e3188b8c51682f016ca2fe",
+    "projection": {
+      "outcomeId": "execution_outcome_a4e3188b8c51682f016ca2fe",
+      "agentRunId": "ar_2e061daba79f448f3b8e42fa",
+      "state": "VERIFIED_SUCCESS",
+      "verified": true,
+      "summary": "Verified execution closed successfully (run ar_2e061daba79f448f3b8e42fa).",
+      "integrity": {
+        "outcomeHash": "a4e3188b8c51682f016ca2fece0173ac6d72b8e09002c5d0f509eed9f465d7f2",
+        "proofRunId": "run_91246221ed07809ca05b9ea509524e55",
+        "authorizationId": "execution_authorization_84d779ffe6ed95854d483080",
+        "candidateId": "execution_candidate_09ed9707f6ac18470f79079b",
+        "acceptedPlanId": "accepted_plan_a20b426524e357a5d1865a59",
+        "objectiveHash": ""
+      },
+      "provenance": {
+        "source": "F85.ExecutionOutcome",
+        "derived": true,
+        "notASourceOfTruth": true,
+        "noNewExecution": true,
+        "noNewAuthorization": true,
+        "noNewObjective": true,
+        "noLlmUsed": true
+      }
+    },
+    "reported_counters": {
+      "executionCalls": 0,
+      "newAgentRuns": 0,
+      "toolExecutions": 0,
+      "llmCalls": 0
+    },
+    "measured_delta_across_consume": {
+      "runs": 0,
+      "agentRuns": 0,
+      "outcomes": 0,
+      "toolExec": 0,
+      "llm": 0
+    },
+    "source_of_truth": "F85.ExecutionOutcome (the projection is derived + notASourceOfTruth)"
+  },
+  "idempotence": {
+    "same_projection_across_double_consume": true,
+    "runs_delta_across_second_consume": 0
+  },
+  "refusals": {
+    "foreign_tenant": {
+      "admitted": false,
+      "projection_produced": false,
+      "errors": [
+        "OUTCOME_NOT_FOUND: no execution outcome exists for this tenant + id"
+      ],
+      "runs_delta": 0,
+      "tool_exec_delta": 0
+    },
+    "tampered_outcome": {
+      "admitted": false,
+      "projection_produced": false,
+      "errors": [
+        "OUTCOME_INTEGRITY_FAILED:INVALID_OUTCOME: outcomeHash does not reconstruct from the canonical content (tampered)",
+        "OUTCOME_INTEGRITY_FAILED:INVALID_OUTCOME: outcomeId does not reconstruct from the canonical content (tampered)"
+      ],
+      "runs_delta": 0,
+      "tool_exec_delta": 0
+    }
+  },
+  "integrity": {
+    "source_outcome_still_valid": true,
+    "outcome_identity_reconstructs": true,
+    "authorization_integrity": true,
+    "candidate_integrity": true
+  },
+  "durability": {
+    "restarted_process": true,
+    "outcome_reloaded_from_sql": true,
+    "reload_valid": true,
+    "reload_errors": [],
+    "fresh_process_consume_ok": true,
+    "fresh_projection_identical": true,
+    "fresh_consume_runs_delta": 0,
+    "fresh_consume_tool_exec_delta": 0,
+    "fresh_consume_llm_delta": 0
+  },
+  "verdict_inputs": {
+    "RUNTIME_PROVEN": true,
+    "REAL_TOOL_EXECUTION_UPSTREAM": true,
+    "VERIFIED_OUTCOME_SUCCESS": true,
+    "F86_CONSUMED": true,
+    "F86_ZERO_EXECUTION": true,
+    "F86_ZERO_NEW_RUN_ROWS": true,
+    "F86_ZERO_LLM": true,
+    "F86_IDEMPOTENT_SAME_PROJECTION": true,
+    "F86_NO_PERSISTENCE": true,
+    "F86_FOREIGN_TENANT_REFUSED": true,
+    "F86_TAMPERED_REFUSED": true,
+    "F86_DURABILITY_RECONSTRUCTION": true,
+    "F86_SOURCE_OF_TRUTH_INTACT": true,
+    "INTEGRITY_ALL": true
+  },
+  "status": "OK",
+  "verdict_inputs_all_true": true
+}

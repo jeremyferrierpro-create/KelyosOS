@@ -1,0 +1,198 @@
+{
+  "foundation": "FOUNDATION-105",
+  "phase_name": "FOUNDATION-105",
+  "frontier": "ExecutionCandidate (F82) -> Explicit invocation of the authorization authority (F83) -> conform authorization decision -> STOP",
+  "workspace": "C:\\Users\\jerem\\Desktop\\OS2",
+  "verdict": "COMPLETE",
+  "verdict_grade": "A",
+  "decision": "REUSE",
+  "baseline_ref": "FOUNDATION-104 (COMPLETE, A, REUSE) re-verified as baseline context, not as proof of F82/F83",
+  "authorities": {
+    "contract_gate": {
+      "symbol": "authorizeExecutionCandidate",
+      "file": "packages/contracts/src/execution-authorization.ts",
+      "line": 163,
+      "role": "the SINGLE F83 authorization gate — validates an F82 ExecutionCandidate against an authenticated tenant/actor, an F58 risk policy and an optional accepted-plan binding, then folds a deterministic decision; reuses F82 computeExecutionCandidateHash/deriveExecutionCandidateId, F81 computeAcceptedPlanHash/deriveAcceptedPlanId, F58 validateAgentRiskPolicy/riskRank/isRiskWithin/AGENT_RISK_BANDS, F18 hashContent; declares NO createHash/sha256/crypto/ApprovalStore/store/governor; ZERO-LLM, ZERO-execution, pure in-memory",
+      "fail_closed": ["TENANT_INVALID", "ACTOR_INVALID", "CANDIDATE_ABSENT", "NOT_AN_EXECUTION_CANDIDATE", "CANDIDATE_HASH_MISMATCH", "CANDIDATE_ID_MISMATCH", "CANDIDATE_TENANT_MISMATCH", "POLICY_*", "BINDING_NOT_AN_ACCEPTED_PLAN", "BINDING_PLAN_INTEGRITY_MISMATCH", "BINDING_PLAN_MISMATCH", "BINDING_OBJECTIVE_MISMATCH", "CANDIDATE_EMPTY"],
+      "decision_fold": ["readiness/risk integrity fail (READINESS_NOT_READY / STEP_NOT_READY / RISK_EXCEEDED / RISK_UNKNOWN) -> DENIED", "approval signal (APPROVAL_REQUIRED) -> REQUIRES_APPROVAL", "else -> AUTHORIZED"],
+      "decisions": ["DENIED", "REQUIRES_APPROVAL", "AUTHORIZED"]
+    },
+    "runtime_seam": {
+      "symbol": "authorizeCandidate",
+      "file": "services/api/src/execution-authorization-boundary.ts",
+      "line": 48,
+      "role": "thin zero-LLM/zero-execution wiring; imports ONLY authorizeExecutionCandidate + the Principal type; derives the authoritative tenant AND actor ONLY from the authenticated principal; delegates the entire decision to the contract gate; NO production caller besides its own definition",
+      "fail_closed": ["AUTH_REQUIRED", "NO_EXECUTION_CANDIDATE"]
+    },
+    "execution_authorization_contract": {
+      "symbol": "ExecutionAuthorization",
+      "file": "packages/contracts/src/execution-authorization.ts",
+      "line": 58,
+      "version": "f83.1",
+      "representation": "EXECUTION_AUTHORIZATION",
+      "inert": true,
+      "carries": ["decision", "reasons", "candidateId", "candidateHash", "acceptedPlanId", "acceptedPlanHash", "objectiveId", "objectiveHash", "riskCeiling", "approvalAboveRisk", "provenance{actorId,decidedBy:'F83.AuthorizationPolicyGate',basis}", "authorizationId", "authorizationHash"],
+      "binding_identity_semantics": "objectiveId/objectiveHash are copied with `c.objectiveId ?? null` — null when the candidate is unbound (FOUNDATION-104 branch); never fabricated",
+      "carries_no": ["goalId", "limits", "agentRunId", "run", "response", "executionResult", "toolResult", "executionProof", "business mutation"]
+    },
+    "upstream": {
+      "symbol": "materializeExecutionCandidate -> ExecutionCandidate",
+      "foundation": "F82 / F94",
+      "role": "produces the inert ExecutionCandidate consumed by F83/F105"
+    }
+  },
+  "productions_files_created": 0,
+  "productions_files_modified": 0,
+  "reuse": {
+    "new_authority": 0,
+    "new_contract": 0,
+    "new_authorization_engine": 0,
+    "new_decision_enum": 0,
+    "new_hash_authority": 0,
+    "new_guard": 0
+  },
+  "existing_determinations": {
+    "EXISTING_F83_AUTHORITY": "CONTRACT-PROVEN (ExecutionAuthorization L58 version f83.1 + gate authorizeExecutionCandidate L163)",
+    "EXISTING_SINGLE_F83_AUTHORITY": "PROVEN (guard 14bc: exactly one gate exporter + one seam exporter; seam==gate equivalence F94-P)",
+    "EXISTING_EXPLICIT_ENTRY_DISTINCT_FROM_CONTRACT": "PROVEN (entry is an explicit seam/gate call; grep confirms only the seam imports the gate; authorizeCandidate has no production caller; guard 14bc: no HTTP route)",
+    "EXISTING_NO_CONCURRENT_OR_DUPLICATE_AUTHORITY": "PROVEN (guard 14bc newSeams=[] / newContracts=[] / dupSymbols=[]; AUTHORIZATION_DECISIONS enum unique)",
+    "EXISTING_F83_NOT_AUTO_ENGAGED": "PROVEN (guard 14bc: no production module auto-chains F82 materialization into F83 authorization; guard 14bb: F82 never calls F83)",
+    "EXISTING_CANDIDATE_TO_PLAN_LINK": "PROVEN (acceptedPlanId/Hash + objective validated by the BINDING_* branch; acceptedPlan optional; F83-G/H)",
+    "EXISTING_TENANT_FROM_IDENTITY_NOT_CANDIDATE": "PROVEN (seam derives expectedTenantId/actorId ONLY from the principal; CANDIDATE_TENANT_MISMATCH on divergence; F83-F/Q; integration B3)",
+    "EXISTING_FOREIGN_CANDIDATE_REFUSED": "PROVEN (F83-Q foreign principal refused; CANDIDATE_TENANT_MISMATCH)",
+    "EXISTING_FAIL_CLOSED_ABSENT_OR_INVALID_IDENTITY": "PROVEN (AUTH_REQUIRED null principal; ACTOR_INVALID/TENANT_INVALID at the gate; NOT_AN_EXECUTION_CANDIDATE for a named-object-only input F94-F)",
+    "EXISTING_CONTROLS_BY_CANONICAL_AUTHORITY": "PROVEN (integrity/tenant/binding re-verified BY the F83 gate reusing F82/F81 authorities, not assumed from a prior step)",
+    "EXISTING_DECISION_REQUIRED_AND_VALID": "PROVEN (decision in {DENIED,REQUIRES_APPROVAL,AUTHORIZED}; folded by the gate; never a positive default)",
+    "EXISTING_ABSENCE_OR_INVALID_REFUSED": "PROVEN (CANDIDATE_ABSENT / NOT_AN_EXECUTION_CANDIDATE / POLICY_* -> ok=false, authorization=null)",
+    "EXISTING_ACCEPT_VS_REFUSE_DISTINCT": "PROVEN (ok + explicit decision + structured errors; three mutually-exclusive decisions)",
+    "EXISTING_NOT_MISINTERPRETABLE_AS_AUTHORIZATION": "PROVEN (F82 readiness=READY is NOT an authorization; proposal/plan refused as input F83-K/F94-F)",
+    "EXISTING_DECISIONS_KEEP_IDENTITY_PROVENANCE": "PROVEN (candidateId/Hash, acceptedPlanId/Hash, provenance.decidedBy carried on the decision; F105-1)",
+    "EXISTING_RESULT_IS_DECISION_ONLY": "PROVEN (result shape is only {ok,authorization,errors}; no execution field; F105-1, integration B1)",
+    "EXISTING_PERMISSIONS_BOUNDED_COHERENT": "PROVEN (risk ceiling bounded by F58 policy; approvalAboveRisk; RISK_EXCEEDED/RISK_UNKNOWN -> DENIED; F83-L2)",
+    "EXISTING_NON_REUSABLE_ACROSS_CONTEXT": "PROVEN (F105-3 INCREMENT: two distinct candidates -> distinct authorizationId/authorizationHash, each bound to its own candidateHash; no cross-candidate reuse)",
+    "EXISTING_NON_FORGEABLE_FROM_UNTRUSTED_DATA": "PROVEN (tampered candidateHash -> CANDIDATE_HASH_MISMATCH F83-I/integration B3; candidate tenant field never overrides the principal F83-F)",
+    "EXISTING_NO_INVENTED_FIELDS": "PROVEN (no new field/token/permission invented; the existing f83.1 contract suffices)",
+    "EXISTING_F83_NO_F84_IMPORT": "PROVEN (grep: F83 imports no F84 module; 0 occurrence of executeAuthorizedExecution/runAgent/ToolExecutor)",
+    "EXISTING_ACCEPTANCE_NO_AUTO_F83": "PROVEN (guards 14bb/14bc: F81/F92 acceptance and F82 materialization never call F83)",
+    "EXISTING_POSITIVE_DECISION_NO_AUTO_F84": "PROVEN (AUTHORIZED creates nothing; runs/executions delta = 0; integration B1, live proof)",
+    "EXISTING_NO_BYPASS_ROUTE_CALLBACK_EVENT": "PROVEN (no HTTP route to the seam; no production caller; no callback/event)",
+    "EXISTING_NO_BUSINESS_EFFECT_DURING_PROOF": "PROVEN (live proof: llm/gateway/runs/executions/approvals deltas OBSERVED_ZERO)",
+    "EXISTING_ARCHITECTURE_GUARD": "PROVEN (14ar F83 internals + 14bc F94 F82->F83 frontier link; 62/62 pass)",
+    "EXISTING_LIVE_PROOF_CAPABILITY": "TESTED (logs/p105_live_proof.json generated against the real runtime service; real-model generation NOT_INSTRUMENTED — Ollama unavailable)"
+  },
+  "files_by_category": {
+    "production_created": [],
+    "production_modified": [],
+    "tests_created": [
+      "tests/unit/foundation-105-candidate-to-authorization.test.mjs",
+      "tests/integration/foundation-105-candidate-to-authorization.test.mjs"
+    ],
+    "tests_modified": [],
+    "guards_created": [],
+    "guards_modified": [],
+    "reports_and_proofs": [
+      "docs/architecture/FOUNDATION-105-REPORT.md",
+      "docs/architecture/kelyos_vnext_foundation_105.json",
+      "logs/p105_live_proof.json"
+    ]
+  },
+  "targeted_tests": {
+    "baseline_before_change": {
+      "f83_unit_plus_f94_unit_plus_f95_unit_plus_architecture": "111 tests / 111 pass / 0 fail / 0 skipped",
+      "f83_integration_plus_f94_integration": "15 tests / 13 pass / 0 fail / 2 skipped (real-Ollama R1 suites)",
+      "architecture": "62 / 62 pass",
+      "tsc_build": "exit 0"
+    },
+    "f105_unit": "3 tests / 3 pass / 0 fail / 0 skipped",
+    "f105_integration": "3 tests / 3 pass / 0 fail / 0 skipped",
+    "combined_frontier_unit_band": "114 tests / 114 pass / 0 fail / 0 skipped (F83+F94+F95+F105 unit + architecture)",
+    "combined_frontier_integration_band": "24 tests / 21 pass / 0 fail / 3 skipped (F83+F94+F95+F105 integration; skips are the 3 real-Ollama R1 suites)",
+    "f105_unit_increments": [
+      "F105-1 UNBOUND READY candidate (F104 branch) authorized WITHOUT an acceptedPlan -> AUTHORIZED decision carrying null objective identity (objectiveId/objectiveHash = null, never fabricated), candidateId/candidateHash/acceptedPlanId preserved, result shape only {ok,authorization,errors}, no execution field, no EXECUTED/COMPLETED/SUCCESS (AUTHORIZED != EXECUTED, no F84)",
+      "F105-2 UNBOUND candidate authorized WITH its matching unbound accepted plan passes the null==null objective binding -> AUTHORIZED",
+      "F105-3 CONTEXT-BINDING / NON-REUSABILITY: two distinct candidates yield distinct authorizationId/authorizationHash, each bound to its own candidateHash; re-authorizing candidate B reproduces auth B (not auth A) — an authorization is not a token reusable for another candidate"
+    ],
+    "f105_integration_increments": [
+      "B1 real runtime service: EXPLICIT F83 seam authorizeCandidate on a real F82 candidate -> AUTHORIZED, candidateHash/acceptedPlanId bound, llm/gateway/store deltas = 0, no execution field escapes, F84 never engaged",
+      "B2 UNBOUND candidate (F104 branch) -> AUTHORIZED with objectiveId/objectiveHash null, deltas = 0",
+      "B3 refusals: foreign tenant CANDIDATE_TENANT_MISMATCH, tampered candidate CANDIDATE_HASH_MISMATCH, null candidate NO_EXECUTION_CANDIDATE -> authorization null + deltas 0"
+    ],
+    "no_redundancy_note": "the ordinary BOUND authorization, tamper/tenant/binding gates, readiness/risk DENIED (F83-C/E/L2), REQUIRES_APPROVAL (F83-L), determinism/idempotency (F83-M), zero-LLM (F83-P), no-execution-field (F83-O) and distinct representation (F83-R) are already covered by FOUNDATION-83 (A-R) and FOUNDATION-94 (A-P); F105 adds ONLY the two genuinely-missing increments (unbound null-identity authorization + cross-candidate non-reusability)."
+  },
+  "architecture_guard": {
+    "result": "no new guard added (REUSE)",
+    "covering_guards": [
+      "14ar (FOUNDATION-83 execution-authorization internals — non-executing, ZERO-LLM decision boundary, ExecutionCandidate is the ONLY entry, no runtime/AgentRun/tools/governor/approval/proposalToPlan, no F82 bypass, no 2nd risk/hash authority, AUTHORIZED != EXECUTED)",
+      "14bc (FOUNDATION-94 EXECUTION CANDIDATE -> EXECUTION AUTHORIZATION frontier link — single F83 authority gate+seam, no new authority/engine/contract/decision enum, representation gate + reused F82 integrity, principal-authoritative tenant/actor, reused approval signal, pure in-memory, no F84 door, no production auto-chain)"
+    ],
+    "registry": "62 guards, last id 14bj, next free 14bk",
+    "suite_result": "62 / 62 pass"
+  },
+  "tsc_build": "exit 0 (no errors), before and after (no production TypeScript changed)",
+  "regression": {
+    "full_unit": "1715 tests / 1712 pass / 0 fail / 0 cancelled / 3 skipped (+3 = F105 unit; F104 was 1709 pass)",
+    "full_integration": "681 tests / 617 pass / 5 fail / 59 skipped (+3 = F105 integration, all pass; F104 was 614 pass; failures still exactly 5 inherited)",
+    "inherited_failures": [
+      "boot.test.mjs:15 (ECONNREFUSED ::1:11434 / 127.0.0.1:11434 — Ollama unreachable) x1",
+      "foundation-45-ai.test.mjs (OLLAMA_UNAVAILABLE / 'a real call was still attempted', expected 201) x4 (lines 66/100/122/136)"
+    ],
+    "inherited_failure_cause_verified": true,
+    "new_failures": 0
+  },
+  "live_proof": {
+    "file": "logs/p105_live_proof.json",
+    "verdict": "PASS",
+    "chain": "real ExecutionCandidate (F92 accept -> F82 materialize) -> EXPLICIT F83 seam/gate invocation -> inert AUTHORIZED decision + refusal paths (foreign tenant / tampered hash) + UNBOUND candidate -> null objective identity -> STOP (never chains into executeAuthorizedExecution/F84)",
+    "authorization_only_deltas": {
+      "agent_runs": 0,
+      "tool_executions": 0,
+      "approvals": 0,
+      "tenants": 0,
+      "events": 0,
+      "llm_inferences": 0,
+      "governed_gateway_calls": 0
+    },
+    "no_execution_surface_escapes": true,
+    "real_model_available": false,
+    "classification": {
+      "runs/executions/approvals/llm/gateway_deltas": "OBSERVED_ZERO",
+      "authorized_decision_created_bound_to_candidate": "OBSERVED (decision=AUTHORIZED, reasons=[], candidateHash/acceptedPlanId bound)",
+      "single_explicit_authority_no_parallel_engine": "STRUCTURALLY_PROVEN (guard 14bc) + BEHAVIORALLY_PROVEN (seam==gate F94-P)",
+      "f83_never_auto_triggered_by_f82": "STRUCTURALLY_PROVEN (guard 14bc: no production module auto-chains materialization into authorization)",
+      "authorization_is_distinct_from_execution": "BEHAVIORALLY_PROVEN (zero deltas + STOP field scan, representation EXECUTION_AUTHORIZATION) + STRUCTURALLY_PROVEN (guards 14ar/14bc)",
+      "no_f84_execution": "BEHAVIORALLY_PROVEN + STRUCTURALLY_PROVEN (probe never imports executeAuthorizedExecution; executions delta = 0; guard 14bc seam opens no F84 door)",
+      "fail_closed_refusal_yields_no_authorization": "OBSERVED (foreign tenant CANDIDATE_TENANT_MISMATCH + tampered CANDIDATE_HASH_MISMATCH -> authorization=null)",
+      "unbound_candidate_authorizes_to_null_objective_identity": "OBSERVED (authorization objectiveId/objectiveHash = null)",
+      "real_llm_generated_candidate_authorized": "NOT_INSTRUMENTED (Ollama unavailable; F83 is model-independent and takes no gateway/provider/agent argument; skip != PASS)",
+      "runtime_counter_for_authorization": "NOT_INSTRUMENTED (no dedicated F83 runtime counter; compensated by store/gateway/llm zero-delta + structural inspection + inert decision shape)"
+    }
+  },
+  "git_audit": {
+    "result": "BLOCKED",
+    "git_dir_exists": true,
+    "commits": 0,
+    "tracked_files": 0,
+    "untracked_working_tree_entries": 41,
+    "artificial_commit_created": false
+  },
+  "invariants": [
+    "single canonical authorization authority (F83)",
+    "authorization is explicit, never automatic",
+    "no authorization from a non-candidate (representation gate)",
+    "candidate + accepted-plan identity and provenance preserved on the decision",
+    "tenant AND actor derived only from the authenticated principal",
+    "decision is bounded by the F58 risk policy",
+    "authorization decision is NOT execution",
+    "no F84 execution door opened",
+    "AUTHORIZED never triggers an agent/tool/business effect",
+    "no unexpected persistent effect (pure in-memory, zero store deltas)",
+    "an authorization is context-bound and non-reusable across candidates",
+    "no mock presented as live proof",
+    "no masked failure",
+    "no production change without demonstrated non-conformity",
+    "no scope creep / no invented permission or identity concept"
+  ],
+  "f84_engaged": false,
+  "next_foundation": "FOUNDATION-106 — NOT ENGAGED",
+  "stop": true
+}

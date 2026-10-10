@@ -1,0 +1,272 @@
+{
+  "foundation": "30",
+  "title": "POSTGRESQL INFRASTRUCTURE CERTIFICATION & DURABLE RUNTIME PROOF",
+  "verdict": "B",
+  "verdict_qualification": "B — PARTIAL / BLOCKED. The application already supports the entire write->commit->fresh-independent-connection->read-back->integrity-verification chain via the existing single authorities (runControlledInference -> DataStorePort -> PgDataStore -> connectDataPlane -> verifyDurableExecution -> RLS); NO application code change was needed or made (CODE_CHANGE = 0, the §3 preferred result). The mandated real-infrastructure suite exists and stays HONESTLY BLOCKED because no authorized, reachable PostgreSQL could be provided to this environment (Docker absent, no server binaries, no DATABASE_URL; the only credential is the forbidden legacy OS2 one, never used). PgDataStore is NOT claimed runtime-proven; BLOCKED was never faked as PASS.",
+  "mode": "STRICT/FORENSIC/EVIDENCE-FIRST",
+  "stop": true,
+  "foundation_31": "NOT STARTED",
+  "next_phase_started": false,
+  "blocked_reason": "POSTGRESQL_UNAVAILABLE",
+
+  "objective_single": "Answer experimentally: can KelyOS run a real governed local inference, persist Run/Events/ExecutionProof into a real PostgreSQL via PgDataStore, then re-read them from a fresh independent connection and demonstrate coherence + tenant isolation? Only if an authorized, accessible PostgreSQL is provided; otherwise document BLOCKED honestly and STOP.",
+
+  "baseline": {
+    "command": "node --test tests/{unit,integration,e2e,database}/*.test.mjs (never bare node --test from root — descends into legacy OS2/OS2/*.test.js)",
+    "tsc": "EXIT 0 (re-measured)",
+    "tests": 1066, "suites": 502, "pass": 1044, "fail": 0, "skipped": 22,
+    "architecture_guards": "31/31/0",
+    "os2_env_sha256": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+    "postgres_state_from_f29": "BLOCKED / DATABASE_NOT_CONFIGURED"
+  },
+
+  "audit": {
+    "question": "Does the application already allow write -> commit -> fresh connection -> read-back (§3)?",
+    "finding": "YES. runControlledInference persists Run+Events+derived ExecutionProof through the injected DataStorePort; connectDataPlane opens a NEW PostgresPool on every call (genuinely independent connection); verifyDurableExecution reads back via getRun/listEvents. Therefore the preferred result CODE_CHANGE = 0 was achieved.",
+    "code_change": 0,
+    "no_new_authority": true,
+    "hierarchy_of_truth": "real code > real tests > real guards > measured infrastructure > reports > hypotheses."
+  },
+
+  "infrastructure": {
+    "docker": "NOT FOUND (not installed)",
+    "postgresql_binaries": "psql/postgres/pg_ctl/initdb all NOT FOUND",
+    "pg_ports_listening": "none on 5432/5433/5434",
+    "database_url_present": "NO (ABSENT)",
+    "vnext_dotenv": "absent (no .env/.env.example at vNext root; package.json loads no dotenv)",
+    "project_compose_postgres": "none (the only docker-compose.override.yml is legacy OS2/OS2 — out of bounds, and defines no postgres service)",
+    "probe": "node scripts/probe-postgres.mjs -> {\"status\":\"BLOCKED\",\"reason\":\"DATABASE_NOT_CONFIGURED: no DATABASE_URL in the environment\"} (exit 1)",
+    "legacy_credential_used": false,
+    "decision": "No authorized, reachable PostgreSQL could be provided within the rules (§4). Installing an unrequested infrastructure is forbidden (§5). => POSTGRESQL_UNAVAILABLE / BLOCKED."
+  },
+
+  "configuration": {
+    "database_url": "CONFIGURED: NO",
+    "credential_value": "REDACTED (never present, never used)",
+    "secrets_written": false,
+    "note": "No connection target exists, so nothing was configured; §8 forbids writing any secret to git/report/output/console/JSON/logs."
+  },
+
+  "migrations": {
+    "used_existing_only": true,
+    "chain": ["0001_foundation", "0002_runtime_persistence", "0003_application_idempotency", "0004_ai_demand_events", "0005_ai_inference_events", "0006_orchestration_events"],
+    "new_migration_added": false,
+    "coverage": "Already covers runs / run_events(run_seq) / runs.result / idempotency_key / ai.inference.* / orchestration.observation (F29 established no schema gap)."
+  },
+
+  "pgdatastore": {
+    "initialization": "connectDataPlane validates env, opens pool, health-checks, applies migrations idempotently, returns ready PgDataStore; failures propagate as typed errors so callers record BLOCKED and never silently degrade to a fake path.",
+    "runtime_proven": false,
+    "reason": "No server to instantiate against in this environment."
+  },
+
+  "runtimeEvidence": [
+    "F30-RT-01 PostgreSQL reachable (DNS/TCP/handshake/SELECT 1) = BLOCKED (skip)",
+    "F30-RT-02 authentication succeeds = BLOCKED (skip)",
+    "F30-RT-03 existing migrations valid (0001/0002/0005/0006 recorded) = BLOCKED (skip)",
+    "F30-RT-04 PgDataStore initializes (counts readable) = BLOCKED (skip)",
+    "F30-RT-07 governed qwen3:1.7b inference status OK = BLOCKED (skip; needs server + model)",
+    "F30-RT-16 verifyDurableExecution returns OK over REAL PostgreSQL = BLOCKED (skip)",
+    "F30-RT-17 read-back deterministic (two fresh reads identical proof) = BLOCKED (skip)"
+  ],
+
+  "persistenceEvidence": [
+    "F30-RT-08 Run persisted (one physical runs row, COMPLETED) = BLOCKED (skip)",
+    "F30-RT-09 Events persisted (append-only, contiguous per-run run_seq from 1) = BLOCKED (skip)",
+    "F30-RT-10 ExecutionProof derivable from durable rows (finalized=true) = BLOCKED (skip)",
+    "F30-RT-11 COMMIT — run survives on Connection B after writer closed = BLOCKED (skip)",
+    "F30-RT-12 fresh independent connection (new PostgresPool) = BLOCKED (skip)",
+    "F30-RT-13/14/15 Run/Events/Proof read-back on fresh connection = BLOCKED (skip)",
+    "F30-RT-18 idempotent replay -> one physical run on real PG = BLOCKED (skip)"
+  ],
+
+  "tenantIsolation": {
+    "method": "Two tenants (A/B) via RunRegistry + store.getRun; expect A reads own OK, B reads A denied/invisible.",
+    "F30-RT-05_tenantA_reads_own": "BLOCKED (skip)",
+    "F30-RT-06_tenantB_denied_on_A": "BLOCKED (skip)",
+    "rls_weakened": false,
+    "note": "RLS behavior is the existing schema/contract; not modified to ease the test."
+  },
+
+  "integrityVerification": {
+    "engine": "verifyDurableExecution (reused; no second verification system created)",
+    "checks": ["tenantMatches", "tracePresent", "eventSeqContiguous", "eventTypesKnown", "finalizedCoherent", "noSecretLeak"],
+    "fail_closed_causes": ["RUN_NOT_FOUND", "TENANT_DENY", "TENANT_MISSING", "READ_BACK_MISMATCH", "PROOF_INCOHERENT", "STORE_UNAVAILABLE"],
+    "proven_at_contract_level": "F29 unit suite (16 tests) already PROVES the verifier logic + every fail-closed cause.",
+    "proven_on_real_pg": "BLOCKED (F30-RT-16/17 skipped)."
+  },
+
+  "failureBehavior": {
+    "F30-RT-20_rollback_no_half_write": "BLOCKED (real PG part skipped)",
+    "F30-RT-20_unknown_run_read_back": "RUN_NOT_FOUND fail-closed PROVEN at unit level (F29-07); real PG skip",
+    "production_base_corrupted": false,
+    "runs_only_on_test_dedicated_tenant": true
+  },
+
+  "security": {
+    "secrets_persisted": false,
+    "F30_RT_19_no_secret_in_durable_trace": "BLOCKED (real PG skip) / PROVEN at contract level (F29-05)",
+    "connection_string_in_any_output": false,
+    "blocked_string_redaction_verified": "asserted in the classification test (no postgresql:// / postgres://)",
+    "leak_detected": false
+  },
+
+  "architecture": {
+    "guard_added": "NONE warranted — F30 introduces no new source surface (CODE_CHANGE = 0).",
+    "existing_guards_cover_the_risks": {
+      "no_direct_pg_from_provider_or_contract": "14h (pg driver isolated to pool.ts)",
+      "single_datastore_runregistry_eventstore": "14l / 14r (authorities wired once, no raw SQL/pg in routes)",
+      "no_second_executionproof_store_read_only_verifier": "14ae",
+      "tenant_bypass_prevented": "RLS + DataStorePort TENANT_DENY"
+    },
+    "no_guard_weakened": true,
+    "suite": "31/31/0 (unchanged)"
+  },
+
+  "f28_preservation": {
+    "qwen3_1_7b_still": "RUNTIME-PROVEN (F28-01..13 + F28-RT green)",
+    "governor_gateway_ollama_registry_single_slot_modified": false,
+    "f30_only_reads_certified_model_through_governed_path": true
+  },
+
+  "regression": {
+    "tsc": "EXIT 0",
+    "command": "node --test tests/unit/*.test.mjs tests/integration/*.test.mjs tests/e2e/*.test.mjs tests/database/*.test.mjs",
+    "tests": 1088, "suites": 506, "pass": 1046, "fail": 0, "skipped": 42,
+    "delta_vs_f29": "+22 tests, +4 suites, +2 pass (classification), +20 skipped (honest BLOCKED), fail unchanged at 0",
+    "no_test_deleted_or_disabled_or_weakened": true,
+    "no_postgres_mocked": true
+  },
+
+  "os2_integrity": {
+    "env_sha256": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+    "matches_baseline": true,
+    "os2_os2_modified": false,
+    "legacy_database_url_reused": false
+  },
+
+  "classification": {
+    "PROVEN": "The application supports the full durable chain (code audit); verifyDurableExecution logic + fail-closed causes (F29 unit).",
+    "CONTRACT_PROVEN": "F29 read-back + integrity verification over the single DataStorePort (in-memory identical DDL invariants).",
+    "MEASURED": "PostgreSQL availability (absent), F30 suite behaviour (22 tests: 2 pass / 20 BLOCKED-skip / 0 fail), OS2 hash unchanged.",
+    "RUNTIME_PROVEN": "Only F28 real qwen3:1.7b governed inference (preserved). F30 PgDataStore durability is NOT runtime-proven.",
+    "BLOCKED": "F30-RT-01..20 real PostgreSQL infrastructure + governed durable chain.",
+    "NOT_PROVEN": "Real-PG durability, real-RLS durable refusal, real commit-across-connection, real idempotence/secret/rollback.",
+    "UNKNOWN": "Behaviour of the identical suite against a specific authorized PostgreSQL version (never executed here)."
+  },
+
+  "blocked": [
+    "F30-RT-01..06 infrastructure + tenant isolation = BLOCKED (POSTGRESQL_UNAVAILABLE)",
+    "F30-RT-07..17 governed inference + persistence + commit + fresh connection + read-back + verify = BLOCKED",
+    "F30-RT-18 idempotence on real PG = BLOCKED",
+    "F30-RT-19 no-secret on real PG = BLOCKED",
+    "F30-RT-20 rollback on real PG = BLOCKED"
+  ],
+
+  "notProven": [
+    "Real PostgreSQL durability (PgDataStore write/commit/read-back across an independent connection)",
+    "Real-RLS durable cross-tenant refusal",
+    "Real idempotence / secret non-persistence / rollback on PostgreSQL",
+    "Vision / Voice / STT / TTS / Figma / CRM / ERP / Production / Agents"
+  ],
+
+  "unknown": [
+    "The specific migration/application behaviour against a concrete authorized PostgreSQL version — the suite is written to run and would convert BLOCKED skips into real PASS assertions, but no server was available to execute it."
+  ],
+
+  "exit_criteria": {
+    "audit_effectue": true,
+    "infrastructure_mesuree": true,
+    "postgres_autorisee_identifiee_ou_blocked_documente": "BLOCKED documented",
+    "aucune_credential_legacy_utilisee": true,
+    "aucune_seconde_autorite_creee": true,
+    "migrations_existantes_utilisees": true,
+    "pgdatastore_utilise": "wired in suite; BLOCKED at execution (no server)",
+    "tenant_isolation_verifiee": "BLOCKED (skip)",
+    "qwen3_gouverne_ou_blocked": "BLOCKED (skip)",
+    "run_events_proof_persistes_ou_blocked": "BLOCKED (skip)",
+    "commit_fresh_readback_integrity_ou_blocked": "BLOCKED (skip)",
+    "securite_verifiee_aucun_secret_expose": true,
+    "aucun_bypass": true,
+    "tests_existants_preserves": true,
+    "tsc_exit_0": true,
+    "suite_complete_executee_fail_0": true,
+    "os2_intact": true,
+    "rapport_markdown_livre": true,
+    "json_valide": true,
+    "classification_honnete": true,
+    "stop_true": true,
+    "foundation_31_not_started": true
+  },
+
+  "final_rule": "No new architecture was created. No CRM/ERP/Production/Voice/Vision/Figma/Agents/UI/persistence was developed. One infrastructure (measured absent). One honest BLOCKED. Application unchanged. Then STOP.",
+
+  "replay": {
+    "trigger": "FOUNDATION-30 REPLAY requested after F30-R; precondition is an explicitly authorized DATABASE_URL for vNext (spec S1/S5).",
+    "history_preserved": true,
+    "chain": ["F30 initial = BLOCKED (POSTGRESQL_UNAVAILABLE)", "F30-R = configuration & authorization audit (NOT_PROVIDED, CODE_CHANGE=0)", "expected: authorized DATABASE_URL provided", "F30 REPLAY = executed"],
+    "precondition_measured": {
+      "database_url": "ABSENT",
+      "pg_env_keys": "PGHOST/PGPORT/PGDATABASE/PGUSER/PGPASSWORD all UNSET",
+      "probe": "node scripts/probe-postgres.mjs -> BLOCKED / DATABASE_NOT_CONFIGURED (exit 1)",
+      "os2_env_sha256_before": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+      "os2_env_sha256_after": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+      "os2_result": "UNCHANGED"
+    },
+    "precondition_met": false,
+    "suites_re_run": {
+      "command": "node --test tests/integration/foundation-30-runtime.test.mjs tests/unit/foundation-30r-config.test.mjs",
+      "tests": 30, "pass": 9, "fail": 0, "skipped": 21,
+      "skipped_detail": "20 F30-RT durable tests + F30-R-05 connectivity remain honest BLOCKED skips (no authorized server); no test deleted/weakened/faked"
+    },
+    "environment_caveat": "vNext reads process.env.DATABASE_URL directly (no .env loader / no dotenv). An authorization set only in a different interactive shell is not inherited by the non-interactive node --test process and is invisible to the probe; the authorized DATABASE_URL must be present in the environment that launches the suite.",
+    "code_change": 0,
+    "verdict": "B / PARTIAL",
+    "blocked": true,
+    "blocked_reason": "EXPLICIT_POSTGRESQL_CONFIGURATION_REQUIRED (DATABASE_URL ABSENT at execution time)",
+    "postgresql_runtime": "NOT_PROVEN (BLOCKED)",
+    "durable_read_back": "NOT_PROVEN (BLOCKED)",
+    "tenant_isolation": "NOT_PROVEN (BLOCKED)",
+    "os2_modified": false,
+    "stop": true,
+    "foundation_31": "NOT STARTED"
+  },
+
+  "foundation_30a": {
+    "foundation": "30-A",
+    "title": "AUTHORIZED POSTGRESQL ACTIVATION & F30 CERTIFICATION",
+    "case": "A — DATABASE_URL still absent in the F30 execution environment",
+    "precondition_measured_in_same_env": true,
+    "postgresql_configured": false,
+    "postgresql_reachable": false,
+    "probe": "node scripts/probe-postgres.mjs -> BLOCKED / DATABASE_NOT_CONFIGURED (exit 1)",
+    "durable_write_proven": false,
+    "commit_proven": false,
+    "fresh_connection_read_back_proven": false,
+    "integrity_verification_proven": false,
+    "tenant_isolation_proven": false,
+    "f30_runtime_executed": false,
+    "f30_runtime_note": "unchanged suite would honestly self-skip; §28 forbids a redundant loop",
+    "os2_secrets_used": false,
+    "os2_modified": false,
+    "os2_env_sha256_before": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+    "code_change": 0,
+    "new_authority": false,
+    "migration_run": false,
+    "verdict": "B / PARTIAL",
+    "blocked": true,
+    "blocked_reason": "EXPLICIT_POSTGRESQL_CONFIGURATION_REQUIRED",
+    "next_required_action": "provide an authorized DATABASE_URL in the SAME environment that runs node --test, then replay FOUNDATION-30",
+    "chain_preserved": ["F30 initial BLOCKED", "F30-R audit", "F30 replay BLOCKED", "F30-A BLOCKED"],
+    "stop": true,
+    "foundation_31": "NOT STARTED"
+  },
+
+  "stop_summary": {
+    "phase": "FOUNDATION-30",
+    "state": "COMPLETE (audit done, availability measured, blockage documented, CODE CHANGE = 0, honest BLOCKED-skip suite delivered, clean regression)",
+    "verdict": "B / PARTIAL (POSTGRESQL_UNAVAILABLE — never faked)",
+    "STOP": true,
+    "FOUNDATION-31": "NOT STARTED"
+  }
+}

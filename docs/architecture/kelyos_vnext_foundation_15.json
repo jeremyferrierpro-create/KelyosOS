@@ -1,0 +1,111 @@
+{
+  "phase": "FOUNDATION-15",
+  "title": "LIVE RESOURCE GOVERNOR INTEGRATION",
+  "scope": "Governor -> Gateway -> Provider -> Runtime only. No Voice/Vision/RAG/Agents/CRM/ERP/Production/UI.",
+  "verdict": "P15-B: GOVERNOR LIVE WITH NON-CRITICAL LIMITATIONS",
+  "stop": true,
+  "baseline": {
+    "tsc_b": "EXIT 0",
+    "npm_test": { "tests": 365, "pass": 348, "fail": 0, "skipped": 17 },
+    "arch_gates": { "14a": "green", "14m": "green", "14n": "green" },
+    "legacy_env_sha256": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+    "vnext_root_is_git_repo": false
+  },
+  "live_path_cartography": [
+    { "step": 1, "role": "entry", "file": "services/api/src/inference-engine.ts", "fn": "runControlledInference", "proof": "CODE-PROVEN" },
+    { "step": 2, "role": "registry_gate", "file": "services/api/src/inference-engine.ts", "fn": "isCertified/isLocalAllowed", "proof": "CODE-PROVEN" },
+    { "step": 3, "role": "availability_gate", "file": "packages/governor/src/gateway.ts", "fn": "modelAvailability", "proof": "CODE-PROVEN" },
+    { "step": 4, "role": "reservation_gate", "file": "packages/governor/src/reservation.ts", "fn": "reserve", "proof": "CODE-PROVEN" },
+    { "step": 5, "role": "admission_door", "file": "packages/governor/src/gateway.ts", "fn": "gateway.request -> governor.decide (L115-116)", "proof": "CODE-PROVEN" },
+    { "step": 6, "role": "network_frontier", "file": "packages/providers/src/ollama.ts", "fn": "provider.infer (ONLY fetch)", "proof": "CODE-PROVEN" },
+    { "step": 7, "role": "classification_only", "file": "packages/runtime/src/ai-engine.ts", "fn": "governor.decide (L220, never executes)", "proof": "CODE-PROVEN" }
+  ],
+  "two_governors_resolution": {
+    "problem": "decideAdmission (F14, pure) was NOT wired; ResourceGovernor.decide was the production door.",
+    "decision": "decideAdmission becomes THE single effective admission policy; ResourceGovernor.decide delegates local admission to it and keeps only stateful slot/queue bookkeeping + external L3 path + verdict mapping.",
+    "authorities": 1,
+    "two_independent_governors": false,
+    "proof": "CODE-PROVEN"
+  },
+  "integration_changes": [
+    { "file": "packages/contracts/src/index.ts", "change": "additive: AIRequest.contextMaxTokens?, AIRequest.contextMinRequiredTokens? (transient); GovernorVerdict.admissionVerdict?, GovernorVerdict.admissionReason?", "proof": "CODE-PROVEN" },
+    { "file": "packages/governor/src/config.ts", "change": "defaultContextCeilingTokens (8192, POLICY ceiling not a measurement) + env KELYOS_CONTEXT_CEILING_TOKENS", "proof": "CODE-PROVEN" },
+    { "file": "packages/governor/src/governor.ts", "change": "constructor(cfg=DEFAULT_GOVERNOR_CONFIG); getState reads this.cfg; decide steps 3-5 delegate to decideAdmission with verdict mapping", "proof": "CODE-PROVEN" }
+  ],
+  "verdict_mapping": {
+    "FAIL_CLOSED": "DENY reason=INVALID_REQUEST admissionVerdict=FAIL_CLOSED",
+    "DENY": "DENY (or FALLBACK_EXTERNAL only for MODEL_UNKNOWN/FORBIDDEN_LOCAL/TOO_LARGE with valid cloud opt-in)",
+    "DEFER": "DEFER (queue, queuePos) or DENY QUEUE_FULL_RETRY_LATER when queue full",
+    "ADMIT": "ALLOW reason=SLOT_GRANTED (occupies the single exclusive slot)"
+  },
+  "phases": {
+    "P0_baseline": { "status": "COMPLETE", "proof": "OBSERVED" },
+    "P1_cartography": { "status": "COMPLETE", "proof": "CODE-PROVEN" },
+    "P2_two_governors": { "status": "COMPLETE", "proof": "CODE-PROVEN" },
+    "P3_integration": { "status": "COMPLETE", "non_regression_affected": "125/125", "proof": "CODE-PROVEN" },
+    "P4_no_llm_first": { "status": "COMPLETE", "evidence": "L0_DIRECT, aiGateway=NOT_CALLED, governorVerdict=NOT_ASKED, provider.calls=0", "proof": "RUNTIME-PROVEN" },
+    "P5_llm_demand": {
+      "A_small_admissible": { "verdict": "ADMIT->ALLOW", "provider_called": true, "proof": "RUNTIME-PROVEN" },
+      "B_over_budget": { "verdict": "DENY MODEL_TOO_LARGE", "provider_called": false, "proof": "RUNTIME-PROVEN" },
+      "C_context_too_large": { "verdict": "DENY CONTEXT_TOO_LARGE", "provider_called": false, "proof": "RUNTIME-PROVEN" },
+      "D_gpu_busy": { "verdict": "DEFER GPU_BUSY", "provider_called": false, "proof": "RUNTIME-PROVEN" },
+      "E_ollama_unavailable": { "verdict": "BLOCKED fail-closed", "provider_called": false, "proof": "RUNTIME-PROVEN" },
+      "F_unknown_model": { "verdict": "DENY MODEL_UNKNOWN (fail-closed equivalent)", "provider_called": false, "proof": "CODE-PROVEN" }
+    },
+    "P6_no_bypass": { "status": "COMPLETE", "invariant": "infer called only on ALLOW; DENY/FAIL_CLOSED/DEFER/BLOCKED => provider.calls=0", "gate_14n": "green", "network_frontier_count": 1, "proof": "CODE-PROVEN+RUNTIME-PROVEN" },
+    "P7_concurrency": {
+      "hardware": { "gpu": "Quadro P2000", "vram_total_mib": 5120, "kelyos_budget_mib": 3584, "OLLAMA_NUM_PARALLEL": 1, "OLLAMA_MAX_LOADED_MODELS": 1 },
+      "T1": "ALLOW activeCount=1",
+      "T2": "ALLOW then DEFER GPU_BUSY activeCount stays 1",
+      "T4": "same model x2 -> ALLOW then DEFER",
+      "T5": "heavy while resident -> DENY MODEL_TOO_LARGE no eviction one resident",
+      "two_models_loaded_simultaneously": false,
+      "proof": "RUNTIME-PROVEN"
+    },
+    "P8_resource_budget": { "status": "COMPLETE", "dimensions": ["vram", "context", "model", "taskClass", "provider", "concurrency"], "unknown_dimension": "null (never invented)", "invalid_budget": "FAIL_CLOSED", "proof": "CODE-PROVEN" },
+    "P9_context_budget": { "status": "COMPLETE", "distinct": "CONTEXT_TOO_LARGE != MODEL_TOO_LARGE; CONTEXT_OK admits; INVALID_BUDGET -> FAIL_CLOSED", "default_no_gate": "unknown context window does not gate (minRequired null)", "proof": "CODE-PROVEN" },
+    "P10_external_provider": { "status": "CONTRACT-ONLY", "rule": "external only receives an already-allowed demand; never GPU escalation", "no_real_provider_result": "EXTERNAL_PROVIDER_NOT_CONFIGURED", "runtime_external": "NOT_PROVEN (not simulated)" },
+    "P11_observability": { "status": "COMPLETE", "record_fields": ["tenantId", "traceId", "taskClass", "requestedModel", "activeModel", "governorVerdict", "reason", "admissionVerdict", "admissionReason"], "never_logged": ["prompt", "secret", "token", "DATABASE_URL"], "proof": "CODE-PROVEN" },
+    "P12_architecture": { "gates": { "14a": "green", "14f": "green", "14g": "green", "14m": "green", "14n": "green" }, "uniqueness": ["gateway", "provider", "governor"], "no_bypass": true, "proof": "CODE-PROVEN" },
+    "P13_e2e": {
+      "E2E-01": { "result": "LLM 0", "proof": "RUNTIME-PROVEN" },
+      "E2E-02": { "result": "ADMIT->gateway->provider->result", "proof": "RUNTIME-PROVEN" },
+      "E2E-03": { "result": "DENY MODEL_TOO_LARGE, Ollama not called", "proof": "RUNTIME-PROVEN" },
+      "E2E-04": { "result": "DENY CONTEXT_TOO_LARGE, Ollama not called", "proof": "RUNTIME-PROVEN" },
+      "E2E-05": { "result": "DEFER, never a second load", "proof": "RUNTIME-PROVEN" },
+      "E2E-06": { "result": "fail-closed BLOCKED, no inference", "proof": "RUNTIME-PROVEN" }
+    },
+    "P14_regression": {
+      "tsc_b": "EXIT 0",
+      "npm_test": { "tests": 385, "suites": 93, "pass": 368, "fail": 0, "skipped": 17 },
+      "delta_vs_f14": { "tests": "+20", "pass": "+20", "fail": 0 },
+      "governor_f14_f15_arch_isolated": { "tests": 75, "suites": 22, "fail": 0 },
+      "hidden_fails": 0,
+      "proof": "OBSERVED"
+    },
+    "P15_hardware_limit": { "status": "COMPLETE", "heavy_model_used": false, "budget_respected": true, "proof": "CODE-PROVEN+OBSERVED" },
+    "P16_security": { "status": "COMPLETE", "unchanged": ["authority model", "Operator", "SocGuard", "tenant security", "voiceAddress", "PresentationIdentity"], "governor_is": "Resource Admission", "governor_is_not": ["Permission", "Authorization"], "proof": "CODE-PROVEN" },
+    "P17_git_integrity": { "reset_clean_commit_push": false, "legacy_env_sha256_unchanged": true, "legacy_os2_modified": false, "vnext_root_is_git_repo": false, "proof": "OBSERVED" }
+  },
+  "tests_added": [
+    "tests/unit/foundation-15.test.mjs",
+    "tests/e2e/foundation-15.test.mjs"
+  ],
+  "invariants_preserved": {
+    "single_ai_door": true,
+    "no_llm_first": true,
+    "max_loaded_models_1": true,
+    "gate_14n": true,
+    "legacy_os2_immutable": true
+  },
+  "limitations": [
+    "Case F (unknown model) is DENY MODEL_UNKNOWN (fail-closed equivalent), not a distinct FAIL_CLOSED verdict.",
+    "Real Ollama inference not executed in F15 (deterministic stub provider for hardware limits + reproducibility); real network frontier proven in F08/F09/F11.",
+    "External provider runtime NOT_PROVEN (no real external provider; contract defined only; not simulated, per Phase 10 allowance)."
+  ],
+  "non_critical_limitations_count": 3,
+  "artifacts": [
+    "docs/architecture/FOUNDATION-15-REPORT.md",
+    "docs/architecture/kelyos_vnext_foundation_15.json"
+  ]
+}

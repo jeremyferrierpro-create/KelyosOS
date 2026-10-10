@@ -1,0 +1,104 @@
+{
+  "foundation": "FOUNDATION-109",
+  "title": "Outcome Projection F86 -> explicit F87 invocation -> ContinuationProposal -> STOP",
+  "frontier": "Projection F86 -> invocation explicite de F87 -> ContinuationProposal ou refus contrôlé -> STOP",
+  "out_of_scope": ["F88 acceptance", "F76 objective acceptance", "F89 reasoning re-entry", "planner", "candidate materialization", "authorization", "execution"],
+  "status": "COMPLETE",
+  "verdict": "A",
+  "decision": "REUSE",
+  "decision_case": "CAS 1",
+  "canonical_authority": {
+    "proposal_seam": "services/api/src/continuation-proposal.ts :: proposeContinuationFromOutcome",
+    "admission_gate": "services/api/src/outcome-consumption.ts :: consumeVerifiedExecutionOutcome (F86) — F87 admits its source ONLY through the existing F86 consumer",
+    "source_of_truth": "packages/contracts/src/execution-outcome.ts :: ExecutionOutcome (F85), re-validated by validateExecutionOutcome",
+    "proposal_object": "services-local, DERIVED, non-persisted ContinuationProposal (representation CONTINUATION_PROPOSAL, version f87.1, notASourceOfTruth/notAccepted/notExecutable/notAuthorizing)",
+    "downstream_must_not_be_engaged": ["F88 acceptContinuationProposal", "F76 acceptObjectiveProposal", "F89 reenterAcceptedObjectiveForReasoning"]
+  },
+  "audit_findings": {
+    "f87_consumes_projection": "F87 does NOT take a projection object as input; it takes {outcomeId, principal, traceId, intent?} and internally re-invokes the F86 consumer to obtain the projection. It never re-reads, re-validates, re-hashes or re-closes the source.",
+    "fail_closed_ladder": [
+      "not admitted via F86 -> CONSUMPTION_REFUSED_* (admitted=false)",
+      "principal null -> AUTH_REQUIRED (admitted=false, defensive)",
+      "state !== VERIFIED_SUCCESS OR verified !== true -> NO_CONTINUATION / SOURCE_NOT_VERIFIED_SUCCESS (admitted=true)",
+      "no/malformed explicit intent -> NO_CONTINUATION / NO_CONTINUATION_INTENT (admitted=true)",
+      "else -> PROPOSED_CONTINUATION (derived proposal)"
+    ],
+    "inertia": "result hard-zero counters executionCalls/plannerCalls/llmCalls/agentRuns/toolExecutions/outcomeDelta; no store write; proposal not persisted",
+    "hash": "no new hash authority; proposalId derives from the already content-addressed outcomeId (prefix transform); integrity.sourceOutcomeHash + objectiveHash are referenced from the F86 projection, never recomputed",
+    "semantic_floor": "a proposal never raises the proof level; NOT_VERIFIED -> NO_CONTINUATION, never a proposal founded on a false success",
+    "tenant": "tenant comes ONLY from the authenticated principal; foreign outcome refused fail-closed via the F86 read"
+  },
+  "decision_matrix": {
+    "EXISTING_F86_PROJECTION_CONTRACT": { "status": "CONTRACT-PROVEN", "evidence": "services/api/src/outcome-consumption.ts :: ExecutionOutcomeProjection (state/verified/summary/integrity/provenance)", "limit": "services-local derived view, not a domain contract" },
+    "EXISTING_SINGLE_F87_PROPOSAL_AUTHORITY": { "status": "PROVEN", "evidence": "exactly one continuation-proposal.ts exports proposeContinuationFromOutcome (guard 14bg single-entry; F98 test P)", "limit": null },
+    "EXISTING_EXPLICIT_F87_INVOCATION": { "status": "TESTED", "evidence": "F98 A-P, F87 unit/int/db, F109 unit/int drive an EXPLICIT call; no production auto-chain", "limit": null },
+    "EXISTING_CONTINUATION_INTENT_REQUIREMENT": { "status": "PROVEN", "evidence": "continuation-proposal.ts L267 requires intent.subject non-empty else NO_CONTINUATION_INTENT; F98 C/H; F109-2a/b", "limit": null },
+    "EXISTING_VALID_SOURCE_REQUIREMENT": { "status": "PROVEN", "evidence": "admission only via F86 consumer (representation EXECUTION_OUTCOME + validateExecutionOutcome)", "limit": null },
+    "EXISTING_SUCCESS_AND_VERIFICATION_REQUIREMENTS": { "status": "PROVEN", "evidence": "L260 VERIFIED_SUCCESS && verified===true floor else SOURCE_NOT_VERIFIED_SUCCESS; F98 D; F109-2c", "limit": null },
+    "EXISTING_PROVENANCE_PRESERVATION": { "status": "TESTED", "evidence": "proposal.provenance derivedFrom 'F85.ExecutionOutcome via F86 consumption', all-negative flags; F98 A; F109-1", "limit": null },
+    "EXISTING_IDENTITY_PRESERVATION": { "status": "TESTED", "evidence": "sourceOutcomeId/sourceAgentRunId carried forward VERBATIM; F98 A; F109-1/I1", "limit": null },
+    "EXISTING_TENANT_BOUNDARY": { "status": "TESTED", "evidence": "F98 J; F109-2e; F109 I2 foreign refused via F86 read", "limit": null },
+    "EXISTING_PROPOSAL_CONTRACT": { "status": "CONTRACT-PROVEN", "evidence": "ContinuationProposal representation CONTINUATION_PROPOSAL f87.1 with accepted:false/executable:false/authorizing:false", "limit": "not a domain contract, not hashed" },
+    "EXISTING_INVALID_INPUT_REFUSAL": { "status": "TESTED", "evidence": "non-outcome run id -> NOT_AN_OUTCOME (F98 G; F109-2d); tampered -> integrity refused (F98 I)", "limit": null },
+    "EXISTING_NO_AUTOMATIC_F87_INVOCATION_FROM_F86": { "status": "PROVEN", "evidence": "guard 14bf: F86 never auto-invokes F87; outcome-consumption.ts names no proposal authority (F108-3 scan)", "limit": null },
+    "EXISTING_NO_IMPLICIT_F88_ACCEPTANCE": { "status": "PROVEN", "evidence": "continuation-proposal.ts never imports continuation-acceptance / acceptContinuationProposal (F98 O; F109-3 source scan; guard 14av/14bg)", "limit": null },
+    "EXISTING_NO_IMPLICIT_F76_OBJECTIVE_ACCEPTANCE": { "status": "PROVEN", "evidence": "F87 never calls acceptObjectiveProposal/acceptCognitiveObjective; proposal exposes no objectiveId (F98 K; F109-1)", "limit": null },
+    "EXISTING_NO_IMPLICIT_F89_REENTRY": { "status": "PROVEN", "evidence": "F87 never imports reasoning-reentry / reenterAcceptedObjectiveForReasoning (F109-3 scan)", "limit": null },
+    "EXISTING_NO_IMPLICIT_PLANNING": { "status": "PROVEN", "evidence": "plannerCalls 0; no planner token in F87 dist (F98 N)", "limit": null },
+    "EXISTING_NO_IMPLICIT_CANDIDATE_MATERIALIZATION": { "status": "PROVEN", "evidence": "F87 never imports materializeExecutionCandidate; inert read-only derivation", "limit": null },
+    "EXISTING_NO_IMPLICIT_AUTHORIZATION": { "status": "PROVEN", "evidence": "F87 never imports authorizeExecutionCandidate/authorizeCandidate; approvals delta 0 (F109-1/I1)", "limit": null },
+    "EXISTING_NO_IMPLICIT_EXECUTION": { "status": "PROVEN", "evidence": "executionCalls/toolExecutions 0; F87 never imports runAgent/executeAuthorizedExecution (guard 14av; F98 N)", "limit": null },
+    "EXISTING_NO_PARALLEL_PROPOSAL_AUTHORITY": { "status": "PROVEN", "evidence": "exactly ONE exporter of proposeContinuationFromOutcome (F98 P; guard 14bg)", "limit": null },
+    "EXISTING_F86_TO_F87_COMPATIBILITY": { "status": "TESTED", "evidence": "proposal rests on the SAME F86 projection; integrity carried forward verbatim; F98 A; F109-1/I1", "limit": null },
+    "EXISTING_F87_TEST_COVERAGE": { "status": "TESTED", "evidence": "F87 unit 307L / integration 273L / database 185L + F98 A-P + F109 seam handoff unit 3 / int 2", "limit": null },
+    "EXISTING_ARCHITECTURE_GUARD": { "status": "PROVEN", "evidence": "14av (F87 internals) + 14bg (F86->F87 frontier LINK); arch 62/62", "limit": "no new guard needed -> NO NEW GUARD" },
+    "EXISTING_LIVE_PROOF_CAPABILITY": { "status": "TESTED", "evidence": "logs/p109_live_proof.json PASS via real production functions through the UNBOUND F83 SEAM", "limit": "no dedicated continuation-acceptance counter instrumented; F88 absence proven by source scan + flat counters" }
+  },
+  "conformance_checks": [
+    { "id": 1, "check": "F87 does not treat an invalid projection as usable", "status": "PROVEN", "symbol": "proposeContinuationFromOutcome admission via consumeVerifiedExecutionOutcome" },
+    { "id": 2, "check": "continuation eligibility per existing contract", "status": "PROVEN", "symbol": "VERIFIED_SUCCESS && verified===true floor (L260)" },
+    { "id": 3, "check": "explicit intent required", "status": "PROVEN", "symbol": "L267 NO_CONTINUATION_INTENT" },
+    { "id": 4, "check": "proposal preserves identity + provenance", "status": "TESTED", "symbol": "buildProposal integrity/provenance" },
+    { "id": 5, "check": "F87 does not implicitly create an accepted objective", "status": "PROVEN", "symbol": "accepted:false; no objectiveId; F76 not imported" },
+    { "id": 6, "check": "F87 does not invoke F88", "status": "PROVEN", "symbol": "no continuation-acceptance import (source scan)" },
+    { "id": 7, "check": "F87 does not re-run reasoning/planning/authorization/execution", "status": "PROVEN", "symbol": "hard-zero DTO counters + no executor/planner import" },
+    { "id": 8, "check": "no concurrent authority / automatic bypass path", "status": "PROVEN", "symbol": "single canonical entry (guard 14bg; F98 P)" },
+    { "id": 9, "check": "refusals controlled, no downstream effect", "status": "TESTED", "symbol": "notAdmitted/noContinuation hard-zero; flat counters (F109-2/I2)" },
+    { "id": 10, "check": "test coverage matches claimed properties", "status": "TESTED", "symbol": "F87 suites + F98 A-P + F109 seam increments" }
+  ],
+  "production_changes": { "files_created": 0, "files_modified": 0, "justification": "CAS 1 REUSE: the frontier is already implemented, guarded (14av+14bg) and tested; no non-conformity demonstrated" },
+  "targeted_tests": {
+    "unit": { "file": "tests/unit/foundation-109-projection-to-continuation-proposal.test.mjs", "increment": "F108->F109 SEAM handoff (unbound authorizeCandidate) + PROPOSED!=ACCEPTED counter fact + autonomy floor + STOP source scan", "tests": 3, "pass": 3, "fail": 0 },
+    "integration": { "file": "tests/integration/foundation-109-projection-to-continuation-proposal.test.mjs", "tests": 2, "pass": 2, "fail": 0 }
+  },
+  "architecture_guard": { "decision": "NO NEW GUARD", "reused": ["14av", "14bg"], "registry": { "total": 62, "last": "14bj", "next_free": "14bk" }, "arch_suite": "62/62" },
+  "tsc_build": "exit 0",
+  "regression": {
+    "combined_unit_band": { "tests": 120, "pass": 120, "fail": 0, "skipped": 0, "delta_vs_baseline": "+3" },
+    "combined_integration_band": { "tests": 26, "pass": 22, "fail": 0, "skipped": 4, "delta_vs_baseline": "+2 pass" },
+    "full_unit": { "tests": 1726, "pass": 1723, "fail": 0, "skipped": 3, "delta_vs_f108": "+3 total / +3 pass" },
+    "full_integration": { "tests": 689, "pass": 625, "fail": 5, "skipped": 59, "delta_vs_f108": "+2 total / +2 pass / fail unchanged" }
+  },
+  "inherited_failures": [
+    { "test": "tests/integration/boot.test.mjs:15", "cause": "ECONNREFUSED ::1:11434 / 127.0.0.1:11434 (Ollama unreachable)", "reverified": true },
+    { "test": "tests/integration/foundation-45-ai.test.mjs:66", "cause": "AI_UNAVAILABLE / OLLAMA_UNAVAILABLE (real-model path availability-gated)", "reverified": true },
+    { "test": "tests/integration/foundation-45-ai.test.mjs:100", "cause": "AI_UNAVAILABLE / OLLAMA_UNAVAILABLE", "reverified": true },
+    { "test": "tests/integration/foundation-45-ai.test.mjs:122", "cause": "AI_UNAVAILABLE / OLLAMA_UNAVAILABLE", "reverified": true },
+    { "test": "tests/integration/foundation-45-ai.test.mjs:136", "cause": "AI_UNAVAILABLE / OLLAMA_UNAVAILABLE", "reverified": true }
+  ],
+  "new_failures": 0,
+  "live_proof": { "file": "logs/p109_live_proof.json", "verdict": "PASS", "runDelta": 0, "execDelta": 0, "approvalDelta": 0, "eventDelta": 0, "gatewayDelta": 0, "hashCarriedVerbatim": true, "unboundObjectiveNull": true, "proposedNotAccepted": true, "autonomyFloor": "NO_CONTINUATION/NO_CONTINUATION_INTENT", "foreignRefused": true, "stopCleanOnSource": true },
+  "real_model_generation": "NOT_INSTRUMENTED (this frontier is ZERO-LLM; Ollama unavailable is irrelevant to it)",
+  "git_audit": { "has_git": true, "commits": 0, "tracked_files": 0, "untracked_status_lines": 46, "historical_diff_possible": false, "status": "BLOCKED" },
+  "residual_risks": [
+    "no dedicated continuation-acceptance counter is instrumented; F88 non-invocation is proven structurally (source import scan + single-entry guard) and behaviorally (flat approvals/executions), not by a fictitious counter",
+    "the ContinuationProposal is services-local and non-persisted by design; its persistence (if ever required) is out of scope and reconstructible from the outcome"
+  ],
+  "f88_engaged": false,
+  "f76_engaged": false,
+  "f89_engaged": false,
+  "planner_engaged": false,
+  "execution_engaged": false,
+  "next_foundation": "FOUNDATION-110 — NOT ENGAGED",
+  "stop": true
+}

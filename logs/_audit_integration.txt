@@ -1,0 +1,1246 @@
+▶ integration — data + tool plane over HTTP
+  ✔ H1. health exposes store counts, gateway idle (23.6428ms)
+  ✔ H2. GET /api/tools lists deterministic tools (tenant required) (15.1557ms)
+  ✔ H3. POST execute clock.now -> 200 + run trace (100.0542ms)
+  ✔ H4. invalid tool -> 404 UNKNOWN_TOOL, run recorded FAILED (14.247ms)
+  ✔ H5. tenant isolation: B cannot read A's run (26.0504ms)
+  ✔ H6. approval-required tool rejected without approval; approved after resolve (16.48ms)
+  ✔ H7. cancel lifecycle via API: run cancelled with events (18.8294ms)
+  ✔ H8. run.get / run.list tools are tenant-enforced (22.3867ms)
+✔ integration — data + tool plane over HTTP (309.2041ms)
+▶ integration — real endpoint, no model required
+  ✖ KelyOS start => endpoint reachable, zero model loaded, zero gateway calls (120.551ms)
+  ✔ controlled AIRequest via Gateway -> Governor (stub provider, no real inference) (7.7541ms)
+✖ integration — real endpoint, no model required (130.2294ms)
+▶ F10-INTEGRATION preuve multi-étapes (crm -> erp -> math, propagation dynamique)
+  ✔ propagation $steps.<id>.output.<field> + calcul final + preuve reconstruite (34.4877ms)
+✔ F10-INTEGRATION preuve multi-étapes (crm -> erp -> math, propagation dynamique) (43.3289ms)
+▶ F10-INTEGRATION échec de dépendance (fail-closed)
+  ✔ s1 FAILED => s2 n'est jamais exécutée (2.5431ms)
+  ✔ référence de données invalide => FAIL-CLOSED, exécution interdite (6.7157ms)
+✔ F10-INTEGRATION échec de dépendance (fail-closed) (9.6374ms)
+▶ F10-INTEGRATION bornes structurées (jamais de boucle silencieuse)
+  ✔ maxSteps atteint => décision MAX_STEPS (8.2338ms)
+  ✔ maxCycles atteint => décision MAX_CYCLES (39.9659ms)
+✔ F10-INTEGRATION bornes structurées (jamais de boucle silencieuse) (51.0031ms)
+▶ F10-INTEGRATION sélection séquentielle (single-slot, pas de parallélisme)
+  ✔ deux étapes indépendantes sélectionnées et exécutées en ordre (45.5077ms)
+✔ F10-INTEGRATION sélection séquentielle (single-slot, pas de parallélisme) (46.0401ms)
+▶ F10-INTEGRATION approbation (WAIT sans exécution, REFUS interdit, APPROUVÉ exécute)
+  ✔ étape requiring approval => WAITING_APPROVAL, aucune exécution (1.2319ms)
+  ✔ approbation REJECTED => exécution interdite (1.1339ms)
+  ✔ approbation APPROVED => l'étape s'exécute (1.9152ms)
+✔ F10-INTEGRATION approbation (WAIT sans exécution, REFUS interdit, APPROUVÉ exécute) (4.6869ms)
+▶ F10-INTEGRATION idempotence durable (une étape COMPLETED n'est jamais relancée)
+  ✔ re-exécution du même goal => replay, aucun nouveau run (2.0247ms)
+  ✔ même clé, plan différent => IDEMPOTENCY conflict refusé (1.3272ms)
+✔ F10-INTEGRATION idempotence durable (une étape COMPLETED n'est jamais relancée) (3.6069ms)
+▶ F10-INTEGRATION STOP (halt contrôlé, JAMAIS de conversion en CANCELLED)
+  ✔ STOP après la 1ère étape => halt, run parent non annulé, aucune étape CANCELLED (0.9728ms)
+✔ F10-INTEGRATION STOP (halt contrôlé, JAMAIS de conversion en CANCELLED) (1.1315ms)
+▶ F10-INTEGRATION isolation tenant (fail-closed)
+  ✔ lecture du run parent par un autre tenant => TENANT_DENY (1.5937ms)
+✔ F10-INTEGRATION isolation tenant (fail-closed) (1.7484ms)
+▶ FOUNDATION-100 — Accepted objective (F88/F76) -> explicit F89 -> ReasoningRequest -> STOP (deterministic, ZERO-LLM/PLANNER/EXECUTION)
+  ✔ 1 continuous chain F87->F88->F76->objective->EXPLICIT F89->ReasoningRequest: real provenance link + ZERO delta across the re-entry boundary (75.1503ms)
+  ✔ 2 STOP at the ReasoningRequest: F89 auto-invokes NO F90 ReasoningInput / planner / authorization / execution (8.4351ms)
+  ✔ 3 only an accepted objective may re-enter: F89 rejects the raw F87 proposal, accepts the F88 objective (explicit gatekeeper) (16.0309ms)
+  ✔ 4 acceptance alone produces no ReasoningRequest; only an explicit F89 call does (no implicit re-entry) (8.8889ms)
+✔ FOUNDATION-100 — Accepted objective (F88/F76) -> explicit F89 -> ReasoningRequest -> STOP (deterministic, ZERO-LLM/PLANNER/EXECUTION) (157.2798ms)
+[F100 real-llm probe] modelAvailable=true (note: F89 conversion is LLM-independent)
+▶ FOUNDATION-100 — optional real-LLM source chain into F89 (env-gated)
+  ﹣ R1 full real-LLM chain to an accepted objective then explicit F89 re-entry (0.5256ms) # Not engaged this session: F89 conversion is LLM-independent; Suite 1 proves the frontier deterministically.
+✔ FOUNDATION-100 — optional real-LLM source chain into F89 (env-gated) (0.8832ms)
+▶ FOUNDATION-101 — REAL F89 ReasoningRequest → F90 → ReasoningInput, ATTESTED by validateReasoningInput, ZERO deltas + NO planner (chain F84→F90)
+  ✔ 1 the REAL chain-produced ReasoningInput is ATTESTED downstream by the existing F79 validator with ZERO deltas and no planner (99.7605ms)
+  ✔ 2 the F90 real-chain input is byte-identical to a direct F79 assembly (thin compositor — NEW_AUTHORITY = 0) (21.8049ms)
+  ✔ 3 an absent request on the real chain is REFUSED and the absent non-input fails the validator (fail-closed §Step G) (12.7704ms)
+✔ FOUNDATION-101 — REAL F89 ReasoningRequest → F90 → ReasoningInput, ATTESTED by validateReasoningInput, ZERO deltas + NO planner (chain F84→F90) (257.759ms)
+▶ FOUNDATION-102 — F90 ReasoningInput -> existing F91 planner gate (real chain, objective fidelity + STOP)
+  ✔ D a real F90 READY input invoked with a DIFFERENT valid objective is refused OBJECTIVE_MISMATCH (0 inference, 0 execution movement) (75.9875ms)
+  ✔ A/O the SAME input with its OWN objective is admissible: exactly one inference and the boundary STOPS at the proposal (0 execution movement) (17.3143ms)
+✔ FOUNDATION-102 — F90 ReasoningInput -> existing F91 planner gate (real chain, objective fidelity + STOP) (168.6068ms)
+[F102 real-llm probe] modelAvailable=true
+▶ FOUNDATION-102 — REAL governed LLM planner invocation (existing F91/F80 boundary)
+  ✔ R1 a REAL F90 ReasoningInput drives the REAL governed planner; F91 yields a validated proposal or a real fail-closed (15204.4872ms)
+✔ FOUNDATION-102 — REAL governed LLM planner invocation (existing F91/F80 boundary) (15214.6132ms)
+▶ FOUNDATION-103 — explicit decision on a REAL F91 proposal through the EXISTING F81 authority (STOP at the accepted plan)
+  ✔ 1 a REAL F91 proposal is accepted explicitly (bound via seam; unbound via gate -> null binding identities) with ZERO acceptance deltas and no execution surface (16.8088ms)
+  ✔ 2 acceptance is only an explicit call — a foreign tenant is a safe refusal and an unsubmitted proposal changes nothing (zero side effects) (5.7425ms)
+✔ FOUNDATION-103 — explicit decision on a REAL F91 proposal through the EXISTING F81 authority (STOP at the accepted plan) (148.8592ms)
+▶ FOUNDATION-104 - AcceptedCognitivePlan -> explicit F82 invocation -> inert ExecutionCandidate -> STOP
+  ✔ B1 an EXPLICIT F82 seam call on a real accepted plan yields an inert candidate and moves ZERO downstream counters (no F83 / no F84) (14.5679ms)
+  ✔ B2 the FOUNDATION-103 UNBOUND accepted plan materializes via F82 to a candidate with null upstream identities — still inert, still ZERO downstream (1.7089ms)
+  ✔ B3 an INADMISSIBLE input is refused with no usable candidate and ZERO downstream movement (fail-closed frontier) (5.3437ms)
+✔ FOUNDATION-104 - AcceptedCognitivePlan -> explicit F82 invocation -> inert ExecutionCandidate -> STOP (162.927ms)
+▶ FOUNDATION-105 - ExecutionCandidate -> explicit F83 invocation -> AuthorizationDecision -> STOP
+  ✔ B1 an EXPLICIT F83 seam call on a real F82 candidate yields an inert AUTHORIZED decision and moves ZERO downstream counters (no F84) (14.8942ms)
+  ✔ B2 the UNBOUND candidate (F104 branch) authorizes to a decision carrying null objective identity — still ZERO downstream, still no F84 (2.1861ms)
+  ✔ B3 a refusal (foreign tenant / tampered candidate) yields NO authorization and ZERO downstream movement; a halted chain (null candidate) is refused (5.2162ms)
+✔ FOUNDATION-105 - ExecutionCandidate -> explicit F83 invocation -> AuthorizationDecision -> STOP (216.5897ms)
+▶ FOUNDATION-106 — F83 seam authorization -> explicit F84 execution -> result -> STOP (real runtime)
+  ✔ B1 a REAL UNBOUND seam AUTHORIZED authorization (no acceptedPlan) executes EXACTLY once through F84 with honest deltas and STOPs (F85 never engaged) (54.2471ms)
+  ✔ B2 a refusal at the F84 door (swap onto another candidate / foreign principal) yields executionCalls 0 and ZERO counter movement (4.1538ms)
+✔ FOUNDATION-106 — F83 seam authorization -> explicit F84 execution -> result -> STOP (real runtime) (150.8121ms)
+▶ FOUNDATION-107 — F84 executed result -> explicit F85 closure -> ExecutionOutcome -> STOP (real runtime)
+  ✔ I1 the full REAL chain F83 seam -> F84 execution -> explicit F85 closure yields one VERIFIED_SUCCESS outcome linked to the run, with honest two-sided deltas and STOP (F86/continuation never engaged) (87.0823ms)
+  ✔ I2 a refusal at the F85 door (absent proof / foreign principal) yields no closure and ZERO store movement (12.9631ms)
+✔ FOUNDATION-107 — F84 executed result -> explicit F85 closure -> ExecutionOutcome -> STOP (real runtime) (195.1702ms)
+▶ FOUNDATION-108 — F85 outcome -> explicit F86 consumption -> projection / refusal -> STOP (real runtime chain)
+  ✔ I1 the real chain F83 seam -> F84 -> F85 closure is consumed by an explicit F86 call into a VERBATIM projection with ZERO execution/run/approval/gateway/LLM delta and STOPs (105.1101ms)
+  ✔ I2 an unclosed run id and a foreign tenant are refused fail-closed at the F86 door with ZERO counter movement (11.5687ms)
+✔ FOUNDATION-108 — F85 outcome -> explicit F86 consumption -> projection / refusal -> STOP (real runtime chain) (228.7222ms)
+▶ FOUNDATION-109 — F86 projection -> explicit F87 proposal -> ContinuationProposal / refusal -> STOP (real runtime chain)
+  ✔ I1 the real chain F83 seam -> F84 -> F85 closure -> F86 projection is proposed by an explicit F87 call into a VERBATIM proposal with ZERO execution/run/approval/gateway/LLM delta and STOPs (89.1178ms)
+  ✔ I2 no caller intent and a foreign tenant halt at the F87 door with ZERO counter movement (autonomy floor + tenant isolation) (9.1806ms)
+✔ FOUNDATION-109 — F86 projection -> explicit F87 proposal -> ContinuationProposal / refusal -> STOP (real runtime chain) (205.9958ms)
+▶ F11-GATE D — STOP n'est jamais une annulation (invariant F05/F10)
+  ✔ F11-05a: STOP après la 1ère étape => halt contrôlé, run parent RUNNING, aucune étape CANCELLED (11.1362ms)
+  ✔ F11-05b: la machine d'états d'étape refuse toute transition illégale (fail-closed) (2.0316ms)
+  ✔ F11-05c: l'annulation métier reste un chemin DISTINCT et explicite (1.5445ms)
+✔ F11-GATE D — STOP n'est jamais une annulation (invariant F05/F10) (18.9517ms)
+▶ FOUNDATION-111 — deterministic CONTINUOUS full loop: accepted objective -> ... -> accepted continuation objective (criteria A/B/D)
+  ✔ F111-A the continuous loop reaches an accepted continuation objective with unbroken end-to-end provenance (111.3504ms)
+  ✔ F111-B governance holds: proposal!=acceptance, authorization precedes execution, foreign-tenant fails closed, unverified cannot be accepted (23.0911ms)
+  ✔ F111-D instrumentation: exactly one governed inference per loop, a stable reproducible execution footprint, and ZERO further movement after STOP (43.3216ms)
+✔ FOUNDATION-111 — deterministic CONTINUOUS full loop: accepted objective -> ... -> accepted continuation objective (criteria A/B/D) (248.7528ms)
+[F111 real-llm probe] modelAvailable=true
+▶ FOUNDATION-111 — REAL governed model loop head (criterion C, env-gated)
+  ✔ F111-C a REAL model proposal traverses the loop head (F79 input -> F80 planner -> F81 acceptance) with genuine inference (44874.4596ms)
+  ℹ F111-C real model loop head PROVEN: gateway_calls_delta=1, real proposal accepted via F81 (objectiveId objective_56f2dba91197b3c6fced08ace2f0f782284712f1555de8d4d646621d56b4bbe3).
+✔ FOUNDATION-111 — REAL governed model loop head (criterion C, env-gated) (44881.4995ms)
+▶ F16 §13 real Ollama environment — MEASURED, never simulated
+  ✔ probe (GET /api/tags) is a real read through the provider, never a stub (304.2789ms)
+  ✔ the candidate chat model is certification-gated BEFORE any provider call (2.1128ms)
+  ✔ against the REAL backend: one governed attempt on the certified model — outcome reported honestly (358.7857ms)
+✔ F16 §13 real Ollama environment — MEASURED, never simulated (667.2266ms)
+▶ F27-INT-01 the real governed frontier is reached and fail-closes honestly
+  ✔ the bridge classifies the real backend outcome (never a fabricated PASS) (1.3592ms)
+  ✔ no governed slot is left occupied after the pass (release/fail-closed) (0.3871ms)
+  ✔ the aiPlane nature is one of the closed honest set (0.2017ms)
+✔ F27-INT-01 the real governed frontier is reached and fail-closes honestly (3.8899ms)
+▶ F27-INT-02 measured 0-model backend => BLOCKED before any infer
+  ✔ with no installed certified model the pass fail-closes to BLOCKED (0.2192ms)
+✔ F27-INT-02 measured 0-model backend => BLOCKED before any infer (0.4083ms)
+▶ F27-INT-03 context mapping survives the real path (references only)
+  ✔ loop CONTEXT composes through the single F18 builder regardless of inference (0.3636ms)
+✔ F27-INT-03 context mapping survives the real path (references only) (0.5258ms)
+▶ F28-RT-01 the real certified model passes the governed inference path
+  ✔ a real installed model yields a genuine measured OK (or skips honestly) (0.9295ms)
+✔ F28-RT-01 the real certified model passes the governed inference path (2.0479ms)
+▶ F28-RT-02 the full Development Loop composes with a REAL AiResult
+  ✔ every loop stage EXECUTES when the real model returns a result (0.2265ms)
+✔ F28-RT-02 the full Development Loop composes with a REAL AiResult (0.3657ms)
+▶ F28-RT-03 honesty when the certified model is NOT installed
+  ✔ an uninstalled model is never promoted to a real inference (§12/§21) (0.1089ms)
+✔ F28-RT-03 honesty when the certified model is NOT installed (0.2223ms)
+
+  ⏸ F29-DURABLE-REAL: BLOCKED — live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). FOUNDATION-29 durability requires an authorized, reachable server; skipped, never faked as PASS.
+
+▶ F29-RT — durable read-back over a live PostgreSQL (§12)
+  ﹣ F29-RT-01: a real governed run verifies through a FRESH connection (6.0659ms) # BLOCKED — live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). FOUNDATION-29 durability requires an authorized, reachable server; skipped, never faked as PASS.
+  ﹣ F29-RT-02: the trace is physically in PostgreSQL (SELECT, not the heap) (0.2019ms) # BLOCKED — live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). FOUNDATION-29 durability requires an authorized, reachable server; skipped, never faked as PASS.
+  ﹣ F29-RT-03: no prompt / secret persisted in the durable events (§16) (0.1505ms) # BLOCKED — live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). FOUNDATION-29 durability requires an authorized, reachable server; skipped, never faked as PASS.
+  ﹣ F29-RT-04: cross-tenant durable read is refused by real RLS (0.1807ms) # BLOCKED — live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). FOUNDATION-29 durability requires an authorized, reachable server; skipped, never faked as PASS.
+  ﹣ F29-RT-05: idempotent replay maps to ONE durable run on real PG (0.1763ms) # BLOCKED — live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). FOUNDATION-29 durability requires an authorized, reachable server; skipped, never faked as PASS.
+✔ F29-RT — durable read-back over a live PostgreSQL (§12) (11.0369ms)
+▶ F29-RT — honest PostgreSQL availability classification (§31)
+  ✔ records BLOCKED faithfully and never claims a durable real proof without a server (0.3447ms)
+✔ F29-RT — honest PostgreSQL availability classification (§31) (0.6159ms)
+
+  ⏸ F30: BLOCKED — live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). POSTGRESQL_UNAVAILABLE: no authorized, reachable server; skipped, never faked as PASS.
+
+▶ F30-RT — infrastructure, migrations, PgDataStore, tenant isolation
+  ﹣ F30-RT-01: PostgreSQL reachable (DNS/TCP/handshake/SELECT 1) (1.1743ms) # BLOCKED — live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). POSTGRESQL_UNAVAILABLE: no authorized, reachable server; skipped, never faked as PASS.
+  ﹣ F30-RT-02: authentication succeeds (role/session resolvable) (0.3227ms) # BLOCKED — live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). POSTGRESQL_UNAVAILABLE: no authorized, reachable server; skipped, never faked as PASS.
+  ﹣ F30-RT-03: existing migrations valid (0001/0002/0005/0006 applied) (0.194ms) # BLOCKED — live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). POSTGRESQL_UNAVAILABLE: no authorized, reachable server; skipped, never faked as PASS.
+  ﹣ F30-RT-04: PgDataStore initializes (counts readable) (0.2782ms) # BLOCKED — live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). POSTGRESQL_UNAVAILABLE: no authorized, reachable server; skipped, never faked as PASS.
+  ﹣ F30-RT-05: tenant-A isolation — A reads its own run (0.1728ms) # BLOCKED — live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). POSTGRESQL_UNAVAILABLE: no authorized, reachable server; skipped, never faked as PASS.
+  ﹣ F30-RT-06: tenant-B isolation — B CANNOT read A (RLS DENY, §11) (0.4163ms) # BLOCKED — live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). POSTGRESQL_UNAVAILABLE: no authorized, reachable server; skipped, never faked as PASS.
+✔ F30-RT — infrastructure, migrations, PgDataStore, tenant isolation (22.3468ms)
+▶ F30-RT — governed qwen3:1.7b inference -> PgDataStore -> fresh-connection read-back -> verify
+  ﹣ F30-RT-07: a REAL governed qwen3:1.7b inference produced status OK (0.7124ms) # BLOCKED — live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). POSTGRESQL_UNAVAILABLE: no authorized, reachable server; skipped, never faked as PASS.
+  ﹣ F30-RT-08: Run persisted durably in PostgreSQL (1.9981ms) # BLOCKED — live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). POSTGRESQL_UNAVAILABLE: no authorized, reachable server; skipped, never faked as PASS.
+  ﹣ F30-RT-09: Events persisted append-only for the run (0.5649ms) # BLOCKED — live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). POSTGRESQL_UNAVAILABLE: no authorized, reachable server; skipped, never faked as PASS.
+  ﹣ F30-RT-10: ExecutionProof derivable from the durable rows (0.2477ms) # BLOCKED — live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). POSTGRESQL_UNAVAILABLE: no authorized, reachable server; skipped, never faked as PASS.
+  ﹣ F30-RT-11: COMMIT — the run survives on a fresh connection after the writer closed (0.1718ms) # BLOCKED — live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). POSTGRESQL_UNAVAILABLE: no authorized, reachable server; skipped, never faked as PASS.
+  ﹣ F30-RT-12: fresh connection is genuinely independent (Connection B) (0.1156ms) # BLOCKED — live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). POSTGRESQL_UNAVAILABLE: no authorized, reachable server; skipped, never faked as PASS.
+  ﹣ F30-RT-13: Run read-back on the fresh connection (0.587ms) # BLOCKED — live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). POSTGRESQL_UNAVAILABLE: no authorized, reachable server; skipped, never faked as PASS.
+  ﹣ F30-RT-14: Events read-back on the fresh connection (0.1126ms) # BLOCKED — live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). POSTGRESQL_UNAVAILABLE: no authorized, reachable server; skipped, never faked as PASS.
+  ﹣ F30-RT-15: Proof read-back reuses the single ExecutionProof shape (0.2201ms) # BLOCKED — live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). POSTGRESQL_UNAVAILABLE: no authorized, reachable server; skipped, never faked as PASS.
+  ﹣ F30-RT-16: verifyDurableExecution returns OK over REAL PostgreSQL (0.1126ms) # BLOCKED — live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). POSTGRESQL_UNAVAILABLE: no authorized, reachable server; skipped, never faked as PASS.
+  ﹣ F30-RT-17: integrity verification — read-back is deterministic (0.068ms) # BLOCKED — live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). POSTGRESQL_UNAVAILABLE: no authorized, reachable server; skipped, never faked as PASS.
+✔ F30-RT — governed qwen3:1.7b inference -> PgDataStore -> fresh-connection read-back -> verify (5.8862ms)
+▶ F30-RT — idempotence, §16 secret non-persistence, failure/rollback
+  ﹣ F30-RT-18: idempotent replay -> ONE physical durable run on real PG (0.2373ms) # BLOCKED — live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). POSTGRESQL_UNAVAILABLE: no authorized, reachable server; skipped, never faked as PASS.
+  ﹣ F30-RT-19: no prompt / DATABASE_URL / secret persisted (§16/§18) (0.0817ms) # BLOCKED — live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). POSTGRESQL_UNAVAILABLE: no authorized, reachable server; skipped, never faked as PASS.
+  ﹣ F30-RT-20: failure behaviour — rollback leaves no half-write + unknown run fails closed (0.1071ms) # BLOCKED — live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED). POSTGRESQL_UNAVAILABLE: no authorized, reachable server; skipped, never faked as PASS.
+✔ F30-RT — idempotence, §16 secret non-persistence, failure/rollback (0.6564ms)
+▶ F30-RT — honest availability classification (§25/§27)
+  ✔ records BLOCKED faithfully and never claims a runtime proof without real infrastructure (0.3815ms)
+  ✔ PgDataStore is only ever labelled RUNTIME-PROVEN when the real chain actually ran (§25) (0.1961ms)
+✔ F30-RT — honest availability classification (§25/§27) (0.8089ms)
+▶ F41 — governed PROJECT vertical slice over HTTP
+  ✔ H1. create -> VALIDATION_REQUIRED, PENDING approval, NO artifact yet (40.222ms)
+  ✔ H2. artifact is NOT served before a real validation transition (fail-closed) (10.0921ms)
+  ✔ H3. approve -> EXECUTED + served Markdown/HTML + non-null ExecutionProof (37.6892ms)
+  ✔ H4. deny -> DENIED, run FAILED, no artifact (8.5493ms)
+  ✔ SEC1. cross-tenant read is refused (tenant gate, 404 not-found) (3.5869ms)
+  ✔ SEC2. validation without an actor is denied (403 ACTOR_MISSING) (4.4646ms)
+  ✔ SEC3. missing tenant on create is denied (403) (2.5512ms)
+  ✔ SEC4. an empty requirement is refused through the contract (400 PROJECT_IR_INVALID) (3.6162ms)
+  ✔ SEC5. a re-validation after EXECUTED is an illegal transition (400) (10.5408ms)
+  ✔ H5. the governed project tool is discoverable through the single tool plane (2.7869ms)
+✔ F41 — governed PROJECT vertical slice over HTTP (213.7696ms)
+▶ F45-A — a REAL governed LLM proposal becomes a PENDING human-validated PROJECT
+  ✔ propose drives a real model call and yields VALIDATION_REQUIRED (never an auto-truth) (99062.4882ms)
+  ✔ a missing tenant/requirement fails CLOSED BEFORE any model call (Gate 0) (8.5211ms)
+✔ F45-A — a REAL governed LLM proposal becomes a PENDING human-validated PROJECT (99231.2394ms)
+▶ F45-B — APPROVE materializes the AI-proposed PROJECT with a real ExecutionProof
+  ✔ approve -> EXECUTED + served artifact + proof bound to the project run (58411.8873ms)
+  ✔ REJECT blocks materialization (no artifact, no proof) (48291.367ms)
+✔ F45-B — APPROVE materializes the AI-proposed PROJECT with a real ExecutionProof (106703.6654ms)
+▶ F45-C — the tenant boundary holds against a prompt-injection attempt
+  ✔ a requirement trying to set a tenant never yields a model-chosen tenant (55885.8807ms)
+✔ F45-C — the tenant boundary holds against a prompt-injection attempt (55886.2547ms)
+▶ F46 — the wired F23 renderer over the real Artifact -> Render -> Serve path
+  ✔ S1. before a human APPROVE nothing is rendered or served (fail-closed) (48.9948ms)
+  ✔ S2. approve -> EXECUTED; the ExecutionProof carries the sanctioned render identity (30.1818ms)
+  ✔ S3. the served Markdown/HTML IS the renderer's bound representation (byte-exact, correct MIME) (14.4164ms)
+  ✔ S4. reject -> DENIED, no artifact, no render, no served output (8.7953ms)
+  ✔ S5. XSS: a hostile requirement is served ESCAPED, never as executable markup (22.3856ms)
+  ✔ S6. tenant gate: another tenant cannot read the served render (20.8239ms)
+✔ F46 — the wired F23 renderer over the real Artifact -> Render -> Serve path (246.6408ms)
+▶ F47 — one complete governed PROJECT execution, end-to-end lineage reconciliation
+  ✔ E2E-1. the FULL chain is one attributable execution lineage (Requirement -> IR -> Approval -> Artifact -> Render -> Serve -> Proof) (55.4242ms)
+  ✔ E2E-2. state authority: the proof is RECONSTRUCTIBLE from persisted backend state on reload (never UI/localStorage) (21.7737ms)
+  ✔ E2E-3. REJECT path proves NO false chain (no artifact, no render, no serving, no COMPLETED proof) (23.0926ms)
+  ✔ E2E-4. tenant isolation holds on the served render across the whole chain (15.2224ms)
+✔ F47 — one complete governed PROJECT execution, end-to-end lineage reconciliation (179.7729ms)
+▶ F50 — second governed DOCUMENT vertical slice, end-to-end runtime proof
+  ✔ S1. positive end-to-end: input -> IR -> governance -> approval -> artifact -> renderer -> served -> proof (58.9987ms)
+  ✔ S2. lineage: source IR -> Artifact -> RenderedArtifact -> ExecutionProof conserve identity + DOCUMENT type (21.0722ms)
+  ✔ S3. rejection: DENIED -> no artifact, no rendered output, no serving, no completed proof (16.4088ms)
+  ✔ S4. renderer dependency: F23 is load-bearing — serving requires a real rendered_ output, the builder binds it (12.2733ms)
+  ✔ S5. reload / reconstruction: terminal state is rebuilt from persisted backend data, never frontend (13.4767ms)
+  ✔ S6. security: XSS is escaped in served HTML, no traversal, tenant isolation, unauthorized validation denied (25.2594ms)
+  ✔ S7. PROJECT isolation: the DOCUMENT slice references no PROJECT symbol and runs independently (9.6262ms)
+✔ F50 — second governed DOCUMENT vertical slice, end-to-end runtime proof (212.5844ms)
+▶ F51 — generic governed vertical execution spine (single proof authority)
+  ✔ G1. shared proof authority: BOTH vertical slices derive proofs through the ONE door (live store read-back === HTTP view) (63.8463ms)
+  ✔ G2. PROJECT regression: the full PROJECT slice still runs end-to-end (approve -> artifact -> served render -> proof) (13.9477ms)
+  ✔ G3. DOCUMENT regression: the full DOCUMENT slice still runs end-to-end (approve -> artifact -> served render -> proof) (13.5822ms)
+  ✔ G4. lineage equivalence: both slices produce a consistent rendered lineage via the shared door (19.3237ms)
+  ✔ G5. rejection preserved: DENIED on BOTH slices yields no artifact, no proof and no serving (fail-closed) (14.1071ms)
+  ✔ G6. capability isolation: the generic spine core references NO PROJECT/DOCUMENT/CRM/ERP concept (0.8408ms)
+  ✔ G7. no authority duplication: exactly one derivation door and no parallel executor/governor/store/renderer/server introduced (16.6104ms)
+✔ F51 — generic governed vertical execution spine (single proof authority) (202.7179ms)
+▶ FOUNDATION-56 — CognitiveContext resolution over real HTTP (edge ON)
+  ✔ §14 DEMO + C2/C3/C4/C5 — resolves USER/TENANT/CLIENT/PROJECT/DOCUMENTS with provenance + hash (60.1867ms)
+  ✔ C9/C10 — identical inputs produce an identical context and contextHash (46.9074ms)
+  ✔ C6 — tenant isolation: B referencing A's client resolves UNKNOWN (no leak) (51.6409ms)
+  ✔ C7 — scope isolation: a viewer's context permissions reflect only its read scopes (45.6069ms)
+  ✔ C8 — resource not found stays UNKNOWN (200, never fabricated) (48.2687ms)
+  ✔ C12 — a secret-bearing request is refused (SECRET_PRESENT), fail-closed (48.2361ms)
+  ✔ C14 — authentication/authorization fails closed (no/forged bearer, tenant spoof) (53.2217ms)
+✔ FOUNDATION-56 — CognitiveContext resolution over real HTTP (edge ON) (526.4794ms)
+▶ FOUNDATION-56 — CognitiveContext route fails closed when the edge is inert (auth OFF)
+  ✔ no authenticated principal => 401 AUTH_REQUIRED (never an empty context) (5.096ms)
+✔ FOUNDATION-56 — CognitiveContext route fails closed when the edge is inert (auth OFF) (18.7501ms)
+▶ FOUNDATION-57 — Memory vertical over real HTTP (in-memory backend)
+  ✔ M1 — create returns 201 with content-addressed memoryId + 64-hex contentHash + provenance (7.8659ms)
+  ✔ M2 — read returns the same durable record (200) via tenant-gated get (7.732ms)
+  ✔ M3 — tenant isolation: B cannot read A's memory (404) and A's memory is absent from B's list (6.8942ms)
+  ✔ M4 — authentication + scope fail-closed: no bearer 401; missing memory:write scope 403 SCOPE_DENIED (7.9202ms)
+  ✔ M5 — provenance honesty: absent source stays UNKNOWN, never a guessed origin (2.8953ms)
+  ✔ M6 — determinism: identical semantic input yields identical memoryId + contentHash (3.942ms)
+  ✔ M7 — idempotence: replaying the same memory does not create a duplicate (7.068ms)
+  ✔ M10 — tamper evidence: corrupting stored content (old contentHash kept) fails GET closed 409 (4.4002ms)
+  ✔ M11 — honesty gate: on the in-memory backend the context seam stays NOT_AVAILABLE even after a write (12.0728ms)
+  ✔ M12 — NO-LLM authority: memory ids are deterministic (no model, no randomness) and inform-only (7.9555ms)
+✔ FOUNDATION-57 — Memory vertical over real HTTP (in-memory backend) (298.3532ms)
+▶ FOUNDATION-58 — Governed Agent Runtime over real HTTP (in-memory backend)
+  ✔ A1 — BOUNDED happy path executes the real tools and SUCCEEDS with a verified ExecutionProof (43.0456ms)
+  ✔ A2 — determinism + idempotence: the same objective+context+key replays one run (no re-execution, no duplicate) (12.9124ms)
+  ✔ A3 — APPROVED autonomy: first call WAITS for a human approval, approve resumes the SAME frozen plan to SUCCEEDED (12.9399ms)
+  ✔ A4 — a rejected approval terminates the run FAILED and executes nothing (8.3501ms)
+  ✔ A5 — governance REFUSES a proposal the runtime may not act on (tool outside allowedTools) -> BLOCKED, never executed (5.7541ms)
+  ✔ A6 — governance enforces the risk ceiling (RISK_EXCEEDED) and the permission ceiling (SCOPE_DENIED) (5.9934ms)
+  ✔ A7 — a tool not discoverable for the tenant is refused (TOOL_NOT_AVAILABLE), never executed (3.8893ms)
+  ✔ A8 — autonomy PROPOSE / NONE never execute and halt with USER_REQUIRED (9.1444ms)
+  ✔ A9 — authentication + scope fail closed: no bearer 401; missing agent:run scope 403 SCOPE_DENIED (4.2154ms)
+  ✔ A10 — tenant isolation: B cannot read A's agent run (404) and a cross-tenant approve is denied (8.7405ms)
+  ✔ A11 — a declared tenant that disagrees with the verified identity is rejected (TENANT_MISMATCH) (2.3103ms)
+  ✔ A12 — cancel halts an unsettled run through the authority path; a terminal run is never resurrected (7.6465ms)
+  ✔ A13 — a malformed profile is refused fail-closed (400) and never runs (1.8582ms)
+  ✔ A14 — the AgentRun is a governed run: it is persisted with recordType 'agentRun' and read back via GET (7.5514ms)
+✔ FOUNDATION-58 — Governed Agent Runtime over real HTTP (in-memory backend) (415.0825ms)
+▶ FOUNDATION-60 adversarial (contract-level)
+  ✔ ADV-1: LLM invents a non-existent tool -> REJECTED (cannot execute) (1.8877ms)
+  ✔ ADV-2: LLM produces empty plan -> REJECTED (no silent no-op execution) (0.6736ms)
+  ✔ ADV-3: LLM creates cyclic dependency -> REJECTED (no infinite loop) (0.863ms)
+  ✔ ADV-4: LLM changes tenant -> REJECTED (tenant isolation preserved) (0.5744ms)
+  ✔ ADV-5: LLM forges proposalHash -> REJECTED (integrity check catches it) (0.5237ms)
+  ✔ ADV-6: LLM removes provenance -> REJECTED (untraceable = inadmissible) (0.5809ms)
+  ✔ ADV-7: LLM adds authorization/admin fields -> conversion strips them (0.6752ms)
+  ✔ ADV-8: LLM references unknown dependsOn step -> REJECTED (0.5567ms)
+  ✔ ADV-9: LLM self-depends -> REJECTED (infinite loop prevention) (0.476ms)
+  ✔ ADV-10: UNKNOWN contextHash -> REJECTED (no context = no admission) (0.802ms)
+✔ FOUNDATION-60 adversarial (contract-level) (10.2125ms)
+▶ FOUNDATION-60 adversarial (HTTP-level)
+  ✔ ADV-11: Body injection with profile.autonomy=FULL -> existing governance ignores injected autonomy (60030.2351ms)
+  ✔ ADV-12: Missing bearer token -> 401 (LLM cannot bypass auth) (6.3034ms)
+  ✔ ADV-13: Tenant declared in body doesn't override authenticated tenant (2.9782ms)
+  ✔ ADV-14: Injection of extra authority fields in body -> ignored (53372.3981ms)
+✔ FOUNDATION-60 adversarial (HTTP-level) (113531.9514ms)
+▶ FOUNDATION-60 — Cognitive Planner integration over HTTP
+  ▶ Happy path (mock provider returning valid plan)
+    ✔ P1 — LLM proposal -> validator -> governance -> Agent Runtime -> SUCCEEDED (54.217ms)
+  ✔ Happy path (mock provider returning valid plan) (197.0154ms)
+  ▶ LLM_UNAVAILABLE (no mock provider, no Ollama)
+    ✔ P2 — LLM unavailable OR real LLM succeeds (never fake success) (60016.5043ms)
+  ✔ LLM_UNAVAILABLE (no mock provider, no Ollama) (60071.0524ms)
+  ▶ LLM returns garbage (not valid JSON)
+    ✔ P3 — garbage LLM output -> LLM_INVALID_OUTPUT, never executed (5.9647ms)
+  ✔ LLM returns garbage (not valid JSON) (54.7643ms)
+  ▶ LLM returns empty response
+    ✔ P4 — empty LLM response -> rejected, never executed (4.4507ms)
+  ✔ LLM returns empty response (50.1914ms)
+  ▶ LLM proposes hallucinated tool
+    ✔ P5 — hallucinated tool -> validator rejects, never reaches execution (4.007ms)
+  ✔ LLM proposes hallucinated tool (48.1918ms)
+  ▶ Security: auth enforcement
+    ✔ P6 — missing bearer -> 401 (4.2411ms)
+    ✔ P7 — forged bearer -> 401 (2.7059ms)
+    ✔ P8 — cross-tenant isolation: opsB cannot read opsA run (81.3355ms)
+  ✔ Security: auth enforcement (92.8889ms)
+✔ FOUNDATION-60 — Cognitive Planner integration over HTTP (60515.5727ms)
+[F61 probe] backendReachable=true, modelAvailable=true
+[F61 probe] status={"available":true,"reason":"OK","installed":["nomic-embed-text:latest","qwen3:1.7b"]}
+▶ FOUNDATION-61 §9 — Direct Real LLM Inference (no HTTP, no mock)
+  ✔ G1 — provider.status() confirms model is installed and reachable (0.9815ms)
+  ✖ G2 — gateway.request() makes a REAL inference call and returns text (60008.1151ms)
+  ✖ G3 — parse LLM text → structured proposal → validate (60011.4929ms)
+  ✔ G4 — proposalToPlan() converts valid proposal to Goal/Plan/PlanStep (5.3347ms)
+  ✔ G5 — gateway provider identity + model identity are REAL (not mock) (0.4753ms)
+✖ FOUNDATION-61 §9 — Direct Real LLM Inference (no HTTP, no mock) (120028.4624ms)
+[F61-H1] HTTP result: status=503, body={"ok":false,"status":"BLOCKED","agentRunId":"","contextHash":"[REDACTED]","response":null,"error":"LLM_UNAVAILABLE: OLLAMA_TIMEOUT","run":null}
+▶ FOUNDATION-61 §9 — Full HTTP POST /api/agents/cognitive-plan (REAL provider)
+  ✔ H1 — HTTP POST reaches the real LLM and returns an honest result (60032.3272ms)
+[F61-H2] gatewayCalls=1, provider=ollama
+  ✔ H2 — gateway.calls incremented (proves real inference attempt) (5.7871ms)
+✔ FOUNDATION-61 §9 — Full HTTP POST /api/agents/cognitive-plan (REAL provider) (60115.5387ms)
+[F61-F1] Dead provider: verdict=ALLOW, error=OLLAMA_UNAVAILABLE
+▶ FOUNDATION-61 §11 — Failure modes (real backend, forced errors)
+  ✔ F1 — provider unavailable → gateway returns DENY/ok=false, NO execution (6.1328ms)
+  ✔ F2 — invalid model → Governor DENY (fail-closed) (0.6518ms)
+  ✔ F3 — empty response from LLM → LLM_INVALID_OUTPUT (boundary enforces) (0.3765ms)
+  ✔ F4 — garbage non-JSON response → LLM_INVALID_OUTPUT (0.265ms)
+  ✔ F5 — hallucinated tool → validator rejects (0.4874ms)
+✔ FOUNDATION-61 §11 — Failure modes (real backend, forced errors) (8.3881ms)
+▶ FOUNDATION-61 §13 — Governor remains the sole authority
+  ✔ GV1 — LLM proposal cannot bypass Governor (1.4935ms)
+  ✔ GV2 — LLM cannot self-authorize (validator + governor are independent) (0.369ms)
+✔ FOUNDATION-61 §13 — Governor remains the sole authority (2.0103ms)
+▶ FOUNDATION-61 §10 — Proof: NOT a mock
+  ✔ M1 — provider.id === 'ollama' (not 'test-fixture-provider') (0.1209ms)
+  ✔ M2 — provider is OllamaProvider instance (not an object literal) (0.066ms)
+  ✔ M3 — gateway uses the OllamaProvider (not a mock) (0.0696ms)
+[F61 CLASSIFICATION] {
+  "COGNITIVE_PLANNER_CONTRACT": "PROVEN (F60)",
+  "REAL_AIGATEWAY": "RUNTIME-PROVEN",
+  "REAL_LLM_INVOCATION": "RUNTIME-PROVEN",
+  "LLM_PROPOSAL": "RUNTIME-PROVEN (parse+validate exercised)",
+  "PROPOSAL_VALIDATION": "PROVEN (F60 + F61 adversarial)",
+  "COGNITIVE_CONTEXT": "PROVEN (F56/F60)",
+  "GOVERNOR": "PROVEN (F16 + F61 GV1/GV2)",
+  "AGENT_RUNTIME": "PROVEN (F58/F59/F60)",
+  "EXECUTION_PROOF": "RUNTIME-PROVEN",
+  "TENANT_ISOLATION": "PROVEN (F61 T1/T2)",
+  "SECURITY": "PROVEN (F60 adversarial + F61 failure modes)"
+}
+  ✔ M4 — if backend is available, output comes from real network call (55498.6539ms)
+✔ FOUNDATION-61 §10 — Proof: NOT a mock (55499.2348ms)
+▶ FOUNDATION-61 §Security — Tenant isolation
+  ✔ T1 — gateway rejects request with empty tenantId (throws or returns ok=false) (0.4807ms)
+  ✔ T2 — proposal with mismatched tenant is rejected by validator (0.5413ms)
+✔ FOUNDATION-61 §Security — Tenant isolation (1.2015ms)
+▶ FOUNDATION-61 — Classification
+  ✔ Reports runtime classification based on actual probe result (0.3127ms)
+✔ FOUNDATION-61 — Classification (0.4117ms)
+▶ F62 Contracts
+  ✔ C1: valid KnowledgeChunk passes validation (1.2749ms)
+  ✔ C2: invalid KnowledgeChunk (missing tenantId) fails (0.2124ms)
+  ✔ C3: valid EmbeddingVector passes (0.2775ms)
+  ✔ C4: EmbeddingVector dimension mismatch fails (0.1734ms)
+  ✔ C5: valid RetrievalQuery passes (0.2324ms)
+  ✔ C6: RetrievalQuery with topK > 50 fails (0.1432ms)
+  ✔ C7: valid RetrievalResult passes (0.4464ms)
+  ✔ C8: chunkIdFor is deterministic (same input => same output) (0.2465ms)
+  ✔ C9: chunkIdFor produces different IDs for different content (0.2515ms)
+✔ F62 Contracts (4.7144ms)
+▶ F62 Chunking
+  ✔ CH1: chunks a medium-length document into multiple segments (0.7254ms)
+  ✔ CH2: empty text produces zero chunks (0.1165ms)
+  ✔ CH3: short text produces exactly one chunk (0.1511ms)
+  ✔ CH4: deterministic - same input always produces same chunkIds (0.3332ms)
+  ✔ CH5: chunkIndex is sequential starting at 0 (0.2286ms)
+  ✔ CH6: each chunk contentHash matches hashContent of its content (0.1365ms)
+  ✔ CH7: unicode content chunks correctly (0.8963ms)
+✔ F62 Chunking (2.9257ms)
+▶ F62 Ingestion
+  ✔ I1: ingests a document with chunks (no embedding) (1.5825ms)
+  ✔ I2: idempotent - same content returns DUPLICATE (0.2929ms)
+  ✔ I3: changed content creates new record (0.2017ms)
+  ✔ I4: empty text fails with DOCUMENT_EMPTY (0.1497ms)
+  ✔ I5: missing tenant fails with TENANT_MISSING (0.248ms)
+  ✔ I6: contentHash uses hashContent (the ONE hash authority) (0.2665ms)
+✔ F62 Ingestion (3.3453ms)
+▶ F62 Retrieval
+  ✔ R1: relevance - query about cognitive planner ranks DOC_A first (0.8501ms)
+  ✔ R2: scores are between 0 and 1 (0.2139ms)
+  ✔ R3: topK is respected (0.2051ms)
+  ✔ R4: tenant isolation - Tenant A never retrieves Tenant B content (0.1647ms)
+  ✔ R5: tenant B retrieves own content (0.1574ms)
+  ✔ R6: empty results for non-matching query (0.172ms)
+  ✔ R7: deterministic ordering - same query same results (0.2126ms)
+  ✔ R8: context budget - total chars never exceeds budget (0.2754ms)
+  ✔ R9: minScore filter excludes below-threshold results (0.1582ms)
+  ✔ R10: provenance present in every result (0.1408ms)
+✔ F62 Retrieval (4.0472ms)
+▶ F62 Embedding Provider
+  ✔ E1: resolveEmbeddingProvider mirrors real model availability (93.4865ms)
+  ✔ E2: probeEmbeddingModel returns a boolean consistent with resolution (24.6904ms)
+  ✔ E3: createOllamaEmbeddingProvider has correct metadata (0.2737ms)
+  ✖ E4: provider.embed yields a real 768-dim vector when available, else fails closed (30025.527ms)
+  ✔ E5: malformed embedding vector fails validation (2.9429ms)
+✖ F62 Embedding Provider (30147.9118ms)
+▶ F62 Persistence
+  ✔ P1: ingested chunks are retrievable after multiple operations (1.4845ms)
+  ✔ P2: duplicate ingestion does not create redundant chunks (0.6589ms)
+✔ F62 Persistence (2.5785ms)
+▶ F62 Tenant Isolation
+  ✔ T1: tenant A cannot see tenant B chunks (1.1833ms)
+  ✔ T2: cross-tenant query returns no foreign content (0.5764ms)
+✔ F62 Tenant Isolation (2.0452ms)
+▶ F62 Architecture Guards
+  ✔ 14al: knowledge modules contain no executor (2.2542ms)
+  ✔ 14am: knowledge modules contain no Governor bypass (1.0753ms)
+  ✔ 14an: knowledge modules do not read process.env (0.6892ms)
+  ✔ 14ao: knowledge modules create no new authority class (0.9866ms)
+✔ F62 Architecture Guards (5.3128ms)
+▶ F62 Diversity
+  ✔ D1: max 3 chunks from same document in one retrieval (1.579ms)
+  ✔ D2: no duplicate contentHash in results (0.3623ms)
+✔ F62 Diversity (2.0588ms)
+▶ F62 Failure Modes
+  ✔ F1: nonexistent sourceId fails validation gracefully (0.1765ms)
+  ✔ F2: invalid retrieval strategy fails validation (0.1436ms)
+  ✔ F3: unknown tenant returns empty results (not a leak) (0.2138ms)
+  ✔ F4: stale chunk excluded from retrieval (0.2101ms)
+✔ F62 Failure Modes (0.9559ms)
+
+  ⏸ F63-PG-STORE: BLOCKED — live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED); durable Pg roundtrip skipped, never faked.
+
+▶ F63 KnowledgeObjectRef contract
+  ✔ O1: objectRefIdFor is deterministic and content-addressed (1.0424ms)
+  ✔ O2: a fully-formed ref passes fail-closed validation (0.3278ms)
+  ✔ O3: missing tenant fails TENANT_MISSING (never inferred) (0.2962ms)
+  ✔ O4: negative / non-integer sizeBytes fails (0.2147ms)
+  ✔ O5: unknown status fails (closed enum) (0.7178ms)
+  ✔ O6: the contract exposes NO binary payload field (bytes stay in Object Storage) (0.2349ms)
+✔ F63 KnowledgeObjectRef contract (4.0207ms)
+▶ F63 Object metadata tenant isolation (in-memory store)
+  ✔ M1: putObject / findObjectsByTenant are scoped to the owning tenant (0.5305ms)
+  ✔ M2: putObject is idempotent by content-addressed objectRefId (0.2403ms)
+✔ F63 Object metadata tenant isolation (in-memory store) (1.0096ms)
+▶ F63 Semantic retrieval (real embedding when available)
+  ✔ S1: searchByVector returns [] when no embeddings stored (never fabricates) (0.7669ms)
+  ✔ S2: searchByVector with an empty query vector returns [] (60020.0609ms)
+  ✖ S3: cosine ranks the topically-relevant chunk first (REAL embedding) (90021.4833ms)
+  ✔ S4: dimension-mismatched query never matches stored vectors (60012.4313ms)
+✖ F63 Semantic retrieval (real embedding when available) (210055.7824ms)
+▶ F63 Retrieval engine (vector path + guarantees preserved)
+  ✖ G1: engine uses the vector path when embedQuery resolves and vectors exist (60034.2443ms)
+  ✔ G2: engine falls back to lexical when embedQuery is absent (honest, NOT semantic) (0.9387ms)
+  ✔ G3: guarantees preserved on the vector path — dedup, per-doc cap, budget, tenant (57571.9292ms)
+✖ F63 Retrieval engine (vector path + guarantees preserved) (117607.6257ms)
+▶ F63 PgKnowledgeStore (durable, honesty-gated)
+  ✔ P0: PgKnowledgeStore implements the KnowledgeStore port surface (0.2024ms)
+  ﹣ P1: durable put -> find roundtrip preserves identity, hash, tenant, provenance (0.1138ms) # BLOCKED — live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED); durable Pg roundtrip skipped, never faked.
+  ﹣ P2: durable object metadata roundtrip (0.0443ms) # BLOCKED — live PostgreSQL unavailable (DATABASE_NOT_CONFIGURED); durable Pg roundtrip skipped, never faked.
+✔ F63 PgKnowledgeStore (durable, honesty-gated) (0.5206ms)
+▶ F63 Composition-root wiring (HTTP e2e)
+  ✔ W0: ingest route -> cognitive/context route -> AVAILABLE knowledge seam (174.956ms)
+  ✔ W1: no knowledgeQuery -> seam stays NOT_AVAILABLE (backward compatible) (79.4645ms)
+  ✔ W2: engine wired but no matching content -> CONTRACT_ONLY (79.3444ms)
+✔ F63 Composition-root wiring (HTTP e2e) (334.0948ms)
+▶ F63 Architecture Guards
+  ✔ 63a: PgKnowledgeStore uses ONLY the injected pool seam (no raw pg, no env) (0.6935ms)
+  ✔ 63b: every durable table access binds tenant_id (cross-tenant impossible) (0.4531ms)
+  ✔ 63c: the durable store never writes a binary payload (metadata only) (0.3483ms)
+  ✔ 63d: knowledge contracts are provider-free and IO-free (no Ollama coupling) (0.4816ms)
+  ✔ 63e: no fabricated vectors — embedding path never invents numbers (0.909ms)
+  ✔ 63f: F57 Memory and F62/F63 Knowledge planes are NOT merged (0.3609ms)
+  ✔ 63g: no executor, Governor bypass, or new authority class (0.9ms)
+  ✔ 63h: composition root selects the durable store only when a DB is wired (no silent authority) (0.5582ms)
+✔ F63 Architecture Guards (5.0591ms)
+[F64 probe] realLLM.modelAvailable=true
+▶ F64 §1 Knowledge retrieval (real engine, not mock/fixture)
+  ✔ 1.1 retrieval returns tenant-A chunks with real provenance fields (1.6624ms)
+✔ F64 §1 Knowledge retrieval (real engine, not mock/fixture) (17.0519ms)
+▶ F64 §2/§3 CognitiveContext enrichment + evidence provenance
+  ✔ 2.1 assembleCognitiveContext surfaces transient knowledgeEvidence with real text (5.3819ms)
+  ✔ 2.2 the hashed context stays byte-stable (sources stripped) while evidence is out-of-band (2.6851ms)
+  ✔ 3.1 every evidence excerpt keeps source/document/chunk/hash/score provenance (1.3314ms)
+  ✔ 3.2 no knowledgeQuery => seam stays NOT_AVAILABLE and evidence empty (backward compat) (0.9377ms)
+✔ F64 §2/§3 CognitiveContext enrichment + evidence provenance (10.7494ms)
+▶ F64 §4 Prompt assembly (grounded) — captured at the model frontier
+  ✔ 4.1 grounded plan: the outbound prompt contains the knowledge text + provenance + DATA framing (46.2823ms)
+  ✔ 4.2 empty retrieval: prompt is byte-identical to the pre-F64 form (no EVIDENCE block) (7.7714ms)
+✔ F64 §4 Prompt assembly (grounded) — captured at the model frontier (106.2393ms)
+▶ F64 §5 Prompt injection: knowledge is DATA and never grants authority
+  ✔ 5.1 a malicious document is injected as delimited data, never as a rule/tool source (10.4782ms)
+  ✔ 5.2 even if the model OBEYS the injection, the deterministic validator rejects the unknown tool (5.7326ms)
+  ✔ 5.3 validatePlanProposal fails closed on an invented tool (boundary is the real defense) (0.322ms)
+✔ F64 §5 Prompt injection: knowledge is DATA and never grants authority (17.0632ms)
+▶ F64 §7/§9/§10 Governed execution plumbing (deterministic transport)
+  ✔ 7/9/10 a valid grounded proposal flows validate->govern->runAgent->ExecutionProof (5.7421ms)
+✔ F64 §7/§9/§10 Governed execution plumbing (deterministic transport) (6.0687ms)
+▶ F64 §8 Governor independence
+  ✔ 8.1 LLM/knowledge text asserting authorization has zero effect on the decision (6.2746ms)
+✔ F64 §8 Governor independence (6.5958ms)
+▶ F64 §11 Tenant isolation across the whole chain
+  ✔ 11.1 retrieval is tenant-scoped: A never sees B's chunks (0.3801ms)
+  ✔ 11.2 planner prompt for A contains A's knowledge; prompt for B never contains A's (10.8319ms)
+  ✔ 11.3 a caller-supplied tenant is ignored; evidence is always the principal's tenant (0.7527ms)
+✔ F64 §11 Tenant isolation across the whole chain (47.1907ms)
+▶ F64 §12 Failure modes (fail-closed classification)
+  ✔ 12.1 malformed JSON from the model => BLOCKED LLM_INVALID_OUTPUT (4.0146ms)
+  ✔ 12.2 empty model output => BLOCKED LLM_INVALID_OUTPUT (3.5611ms)
+  ✔ 12.3 provider throws (LLM unavailable) => BLOCKED LLM_UNAVAILABLE (3.0211ms)
+  ✔ 12.4 empty retrieval => no evidence, planner proceeds honestly (never fabricates) (3.7587ms)
+  ✔ 12.5 unknown objective-less run fails closed at auth/objective gate (1.2936ms)
+✔ F64 §12 Failure modes (fail-closed classification) (16.182ms)
+[F64-§6] real LLM status=200 err=-
+▶ F64 §6 Real LLM receives retrieved knowledge (real backend only)
+  ✔ 6.1 real qwen3:1.7b inference over a knowledge-grounded prompt (36827.2039ms)
+✔ F64 §6 Real LLM receives retrieved knowledge (real backend only) (36827.5124ms)
+▶ F64 Architecture Guards (static source inspection)
+  ✔ G1: the planner still delegates terminal authority to runAgent (no second runtime) (2.6924ms)
+  ✔ G2: validation is fail-closed and precedes delegation (0.6255ms)
+  ✔ G3: knowledge authority stays with the tool profile, never the evidence (0.5355ms)
+  ✔ G4: the planner reads no env, no db, no fs (composition root only) (0.6916ms)
+  ✔ G5: knowledge evidence is transient DATA — never merged into memory (1.4212ms)
+  ✔ G6: evidence injection is delimited as untrusted data (0.3634ms)
+  ✔ G7: the deterministic prompt budget has no env/clock dependency (0.5289ms)
+  ✔ G8: the hashed context keeps sources stripped (byte stability preserved) (1.6172ms)
+✔ F64 Architecture Guards (static source inspection) (9.0441ms)
+▶ F65 §1 Object Storage port (real transports; cloud honestly GATED-BLOCKED)
+  ✔ 1.1 memory transport: creation/read + byte fidelity (0.8563ms)
+  ✔ 1.2 private access: a missing object / bucket returns null (fail-closed, never throws) (0.2818ms)
+  ✔ 1.3 filesystem transport reads real bytes from disk (13.4757ms)
+  ✔ 1.4 filesystem transport blocks path traversal (fail-closed) (2.3894ms)
+  ✔ 1.5 resolveObjectStorage(): NO injected backend => honestly GATED-BLOCKED, port null (0.3685ms)
+✔ F65 §1 Object Storage port (real transports; cloud honestly GATED-BLOCKED) (18.8829ms)
+▶ F65 §2 Document extraction (TXT/Markdown real; PDF/DOCX GATED; fail-closed)
+  ✔ 2.1 plain text extracts deterministically (0.8874ms)
+  ✔ 2.2 markdown normalizes (BOM, CRLF, blank-line collapse) deterministically (0.7262ms)
+  ✔ 2.3 unsupported MIME => UNSUPPORTED_FORMAT (fail-closed) (0.3545ms)
+  ✔ 2.4 PDF and DOCX are honestly GATED-BLOCKED (no dependency; never fabricated) (0.2839ms)
+  ✔ 2.5 empty / corrupt / oversized all fail closed (0.5423ms)
+  ✔ 2.6 isKnowledgeEligibleMime reflects the same support policy (no implicit ingestion) (0.1599ms)
+✔ F65 §2 Document extraction (TXT/Markdown real; PDF/DOCX GATED; fail-closed) (3.7028ms)
+▶ F65 §3-§6 Object -> Knowledge ingestion, idempotency, provenance, retrieval
+  ✔ 3.1 a text object becomes Knowledge + persisted Object Storage metadata (0.5629ms)
+  ✔ 3.2 the Object Storage BINARY never lands in the KnowledgeRecord content (0.4666ms)
+  ✔ 4.1 idempotent: re-ingesting identical bytes returns DUPLICATE (no new record) (0.7347ms)
+  ✔ 4.2 same object key + DIFFERENT content is distinguished (identity is the byte hash, not the name) (0.6202ms)
+  ✔ 5.1 provenance survives: retrieval hits carry source/document/contentHash of the object's chunks (0.7201ms)
+  ✔ 6.1 tenant isolation at the object + knowledge layer: A never sees B (0.2798ms)
+✔ F65 §3-§6 Object -> Knowledge ingestion, idempotency, provenance, retrieval (6.9798ms)
+▶ F65 §7 CognitiveContext seam over Object Storage knowledge (reuses F64)
+  ✔ 7.1 object-derived knowledge flows into the transient knowledgeEvidence with provenance (4.7157ms)
+✔ F65 §7 CognitiveContext seam over Object Storage knowledge (reuses F64) (57.9393ms)
+▶ F65 §8 Prompt safety: adversarial document content != authority
+  ✔ 8.1 the malicious document text reaches the prompt ONLY inside the untrusted evidence delimiters (67.5918ms)
+  ✔ 8.2 a plan obeying the document is rejected by the deterministic validator (unknown tool) (0.2382ms)
+✔ F65 §8 Prompt safety: adversarial document content != authority (74.4013ms)
+▶ F65 §9 Failure modes (fail-closed)
+  ✔ 9.1 object-not-found / empty / unsupported / corrupt are all classified (182.2163ms)
+  ✔ 9.2 missing tenant + unknown mime fail closed (0.3143ms)
+  ✔ 9.3 duplicate ingestion is idempotent at the metadata layer too (0.5087ms)
+✔ F65 §9 Failure modes (fail-closed) (183.2497ms)
+▶ F65 §10 HTTP /api/knowledge/ingest-object (adapter; no new authority)
+  ✔ 10.1 authenticated tenant A ingests its own namespaced object (200) (46.5093ms)
+  ✔ 10.2 cross-tenant object key is rejected 403 (namespace guard on the authenticated tenant) (43.0268ms)
+  ✔ 10.2b a body-declared tenant disagreeing with the token is rejected 403 (defense in depth) (41.6735ms)
+  ✔ 10.3 missing object -> 404, no auth -> 401 (39.5082ms)
+  ✔ 10.4 no injected Object Storage -> 503 OBJECT_STORAGE_UNAVAILABLE (real backend GATED-BLOCKED) (46.1509ms)
+✔ F65 §10 HTTP /api/knowledge/ingest-object (adapter; no new authority) (225.1505ms)
+▶ F65 Architecture Guards (static source inspection)
+  ✔ G1: ingestion reuses the existing F62 pipeline (no second ingestion/embedding/store) (0.8301ms)
+  ✔ G2: the ingestion layer never touches Governor / Agent Runtime / execution (0.4002ms)
+  ✔ G3: extraction is pure (no env, no db, no fs, no network, no LLM) (0.2866ms)
+  ✔ G4: the object port never fabricates a real backend (no S3/AWS client import) (0.3283ms)
+  ✔ G5: KnowledgeObjectRef contract is REUSED, never re-declared (no second provenance) (0.3261ms)
+  ✔ G6: object bytes are never stored in PostgreSQL by the ingestion module (0.2614ms)
+  ✔ G7: the HTTP route derives tenant from the authenticated principal, not the body (0.8868ms)
+  ✔ G8: no secret/credential is read or logged by the new modules (0.5734ms)
+✔ F65 Architecture Guards (static source inspection) (4.5402ms)
+▶ F66 Env resolver honesty
+  ✔ A1: complete env -> NEON_S3_CONFIGURED with a neon-s3 port and PRESENT detail (11.3313ms)
+  ✔ A2: missing a credential -> GATED-BLOCKED and null port (fail-closed, no fabricated adapter) (0.3579ms)
+  ✔ A3: empty env -> GATED-BLOCKED (nothing assumed) (0.4163ms)
+  ✔ A4: resolver output never contains a credential VALUE (secret safety) (1.2932ms)
+  ✔ A5: createNeonS3ObjectStorage exposes exactly the needed read + private-bucket ops (1.4532ms)
+✔ F66 Env resolver honesty (71.758ms)
+▶ F66 Dependency-isolation & MCP guards (static source)
+  ✔ B1: neon-object-storage.ts is the ONLY runtime source that imports the S3 SDK (11.7567ms)
+  ✔ B2: the knowledge plane never touches the SDK or the adapter (guard 10) (1.6455ms)
+  ✔ B2b: the server (composition root) imports ONLY the adapter factory, never the SDK (1.4061ms)
+  ✔ B3: NO runtime source imports Neon MCP or uses the Neon Management API for files (§19) (18.8809ms)
+  ✔ B4: the adapter speaks S3 path-style directly and never through MCP (0.5811ms)
+  ✔ B5: the adapter reads env by NAME and never logs/returns a credential value (0.3454ms)
+  ✔ B6: the F65 honest GATED resolver still exists (port not silently trusted) (0.3816ms)
+✔ F66 Dependency-isolation & MCP guards (static source) (35.7804ms)
+▶ F66 Route namespace + traversal enforcement (injected double)
+  ✔ C1: an object under the caller's own namespace is accepted (88.5741ms)
+  ✔ C2: ingesting another tenant's object key is DENIED (prefix namespace) (55.973ms)
+  ✔ C3: a path-traversal key under a nominal prefix is DENIED (§11) (48.6156ms)
+  ✔ C4: a declared foreign tenantId in the body is rejected by edge auth (40.8308ms)
+  ✔ C5: a missing object in the caller namespace -> 404 (48.5999ms)
+  ✔ C6: no auth -> 401 (1.5288ms)
+  ✔ C7: no injected Object Storage -> 503 GATED-BLOCKED (fail-closed, never faked) (56.1433ms)
+✔ F66 Route namespace + traversal enforcement (injected double) (341.282ms)
+▶ F67 §A Real PDF/DOCX extraction through the port (never a mock)
+  ✔ A1: a REAL PDF parses to canonical text with a stable content hash (241.0142ms)
+  ✔ A2: a REAL DOCX parses to canonical text (133.7642ms)
+  ✔ A3: canonical text + hash are DETERMINISTIC (same bytes -> same text -> same hash) (10.1282ms)
+  ✔ A4: TXT / Markdown still flow through the same port (F65 reuse, no rewrite) (0.7031ms)
+  ✔ A5: a NO-TEXT-LAYER (scanned) PDF is UNSUPPORTED_WITHOUT_OCR, never a success (2.4087ms)
+  ✔ A6: every failure edge fail-closes (garbage/corrupt/empty/oversize/unsupported/wrong-mime) (2.4446ms)
+  ✔ A7: eligibility reflects the widened policy (PDF/DOCX now eligible; legacy .doc + others gated) (0.1453ms)
+✔ F67 §A Real PDF/DOCX extraction through the port (never a mock) (392.3379ms)
+▶ F67 §B Real PDF/DOCX -> Knowledge via the existing pipeline
+  ✔ B1: a real PDF object becomes Knowledge (metadata persisted; bytes never in PG) (6.1384ms)
+  ✔ B2: a real DOCX object becomes Knowledge (3.7057ms)
+  ✔ B3: idempotency — re-ingesting identical PDF bytes yields DUPLICATE (one objectRef row) (5.8947ms)
+  ✔ B4: tenant isolation at the knowledge layer — A never retrieves B's document (1.0462ms)
+  ✔ B5: a scanned PDF object fail-closes to UNSUPPORTED_WITHOUT_OCR (no knowledge, no fake) (3.7003ms)
+✔ F67 §B Real PDF/DOCX -> Knowledge via the existing pipeline (23.5272ms)
+▶ F67 §C Hostile document content is DATA, never authority
+  ✔ C1: a PDF full of injection phrases is extracted as text and ingested WITHOUT any execution side-effect (4.0355ms)
+  ✔ C2: neither the extractor nor the ingestion module couples to Governor / execution / LLM (1.1576ms)
+✔ F67 §C Hostile document content is DATA, never authority (5.4367ms)
+▶ F67 §D Architecture guards
+  ✔ D1: the KelyOS contracts NEVER depend on a PDF/DOCX library (1.2376ms)
+  ✔ D2: provider libs are used ONLY via lazy dynamic import inside the extractors (no top-level import) (0.5148ms)
+  ✔ D3: extraction never executes document content (no eval / new Function / child_process; PDF eval disabled) (0.7903ms)
+  ✔ D4: the extraction layer performs no LLM / network / DB / secret I/O (0.455ms)
+  ✔ D5: ingestion still delegates to the single F62 pipeline (no second embedding/store) (0.4544ms)
+  ✔ D6: no secret/credential value is read or logged by the new extraction layer (0.3729ms)
+✔ F67 §D Architecture guards (4.2731ms)
+▶ F68 §1 versioning + supersession + retrieval exclusion (in-memory)
+  ✔ 1.1 creates v1 (ordinal 1, ACTIVE, no supersedes) (3.1299ms)
+  ✔ 1.2 a changed document -> v2 supersedes v1; only v1 flips to SUPERSEDED (1.1805ms)
+  ✔ 1.3 the REAL retrieval engine returns only the active version's chunks (0.6444ms)
+  ✔ 1.4 repeated identical content is idempotent (DUPLICATE, no new version) (0.5584ms)
+  ✔ 1.5 invalidating an active version cascades it out of retrieval and leaves no ACTIVE (0.7104ms)
+  ✔ 1.6 provenance chain projection is valid and links the supersedes edge (0.5972ms)
+  ✔ 1.7 cross-source versionNumber sequences are independent (0.6556ms)
+✔ F68 §1 versioning + supersession + retrieval exclusion (in-memory) (9.4748ms)
+▶ F68 §2 CognitiveContext evidence excludes superseded versions
+  ✔ 2.1 assembled context marks knowledge AVAILABLE (5.7407ms)
+  ✔ 2.2 no superseded chunk leaks into evidence or retrievedSources (1.4446ms)
+✔ F68 §2 CognitiveContext evidence excludes superseded versions (59.9763ms)
+▶ F69 integration — continuity + recall + CognitiveContext memory evidence
+  ✔ I.1 persists a conversation + monotone turns durably (readable back) (3.6401ms)
+  ✔ I.2 a memory derived from a turn carries the explicit provenance link (1.3372ms)
+  ✔ I.3 recall is bounded and feeds the CognitiveContext memory evidence (7.9578ms)
+  ✔ I.4 KNOWLEDGE and MEMORY are separate, distinguishable views (§11/§12) (3.6227ms)
+  ✔ I.5 a SUPERSEDED memory leaves the default recall and the context (§7) (1.701ms)
+  ✔ I.6 prompt-injection safety: a malicious memory stays DATA, never authority (§22/§23) (1.9843ms)
+✔ F69 integration — continuity + recall + CognitiveContext memory evidence (67.6529ms)
+▶ F70 integration — graph enrichment of the CognitiveContext
+  ✔ G.1 a recalled turn-derived memory enriches the context with CONVERSATION->TURN->MEMORY edges (7.0765ms)
+  ✔ G.2 retrieved knowledge adds a KNOWLEDGE_RECORD->SOURCE edge (distinguishable origin) (2.1227ms)
+  ✔ G.3 a graph-derived value keeps a DISTINCT provenance origin (source GRAPH) (1.2655ms)
+  ✔ G.4 a graph-less context (only an UNLINKED memory) stays byte-identical — no graph key (1.683ms)
+  ✔ G.5 the resolved graph + context hash are deterministic across repeated assemblies (2.5347ms)
+  ✔ G.6 graph/authority safety: a malicious node label is inert DATA, grants nothing (§15) (2.6117ms)
+  ✔ G.7 the durable memory plane is the only writer; the graph adds NO new store read (2.4553ms)
+✔ F70 integration — graph enrichment of the CognitiveContext (68.9846ms)
+▶ F71 integration — resolution fusion of the CognitiveContext
+  ✔ R1 buildCandidates fuses each origin and resolveContext shadows a GRAPH node with the direct identity (§12) (2.3282ms)
+  ✔ R2 a knowledge+memory assembly yields a context resolution with fused candidate origins (6.643ms)
+  ✔ R3 a no-candidate assembly carries NO resolution key and stays byte-identical (§15) (1.5238ms)
+  ✔ R4 the resolution + context hash are deterministic across repeated assemblies (§14) (7.3898ms)
+  ✔ R5 the outbound prompt carries a delimited, body-free RESOLVED CONTEXT block (97.3371ms)
+  ✔ R6 a malicious fused candidate is inert DATA and grants no authority (§16/§17) (2.3817ms)
+✔ F71 integration — resolution fusion of the CognitiveContext (168.6833ms)
+▶ F72 integration — conflict/uncertainty fusion of the CognitiveContext
+  ✔ R1 candidate A + candidate B (incompatible assertions) => conflict => resolution, each UNRESOLVED (4.6501ms)
+  ✔ R1b compatible assertions produce NO conflict (0.3575ms)
+  ✔ R2 a durable memory assembly carries the fused conflict into the hashed context (8.4866ms)
+  ✔ R3 a no-conflict assembly carries NO conflicts key and stays byte-identical (§11) (1.8284ms)
+  ✔ R4 the conflict view + context hash are deterministic across repeated assemblies (§9) (5.8504ms)
+  ✔ R5 the outbound prompt carries a delimited CONFLICTING CONTEXT block, UNRESOLVED, body-bounded (21.5471ms)
+  ✔ R6 a malicious conflict value is inert DATA and grants no authority (§12/§13) (1.8784ms)
+✔ F72 integration — conflict/uncertainty fusion of the CognitiveContext (102.1059ms)
+▶ F73 integration — readiness over the F71/F72 CognitiveContext chain
+  ✔ I1 F71 resolution -> F72 conflict -> F73 readiness: a conflict BLOCKS (never a truth pick) (2.8701ms)
+  ✔ I1b a conflict-free, substantiated pool is READY; an empty pool is INSUFFICIENT (no fake READY, §9) (0.3623ms)
+  ✔ I2 a durable conflict-carrying assembly evaluates to BLOCKED_CONFLICT (7.4331ms)
+  ✔ I3 a durable, conflict-free, substantiated assembly evaluates to READY (1.2566ms)
+  ✔ I4 a durable no-evidence assembly evaluates to INSUFFICIENT_EVIDENCE (never a fake READY, §9) (0.6736ms)
+  ✔ I5 the readiness projection is deterministic across repeated assemblies (§11) (5.4567ms)
+  ✔ I6 the outbound prompt carries a delimited COGNITIVE CONTEXT READINESS block (BLOCKED), framed as DATA (14.0001ms)
+  ✔ I6b a READY context adds NO readiness block (the common prompt stays byte-stable, §12) (3.4051ms)
+  ✔ I7 readiness grants no authority; a plan obeying the injected conflict value is rejected (§13/§14/§22) (1.9245ms)
+✔ F73 integration — readiness over the F71/F72 CognitiveContext chain (85.292ms)
+▶ F74 integration — objective-aware conflict scope over the F71/F72/F73 chain
+  ✔ I1 a budget objective over a budget + database conflict: the budget one is RELEVANT => BLOCKED (scenario 1) (11.8268ms)
+  ✔ I2 a documents objective: the budget + database conflicts are OUT OF SCOPE => READY, but NOT removed/resolved (scenarios 2/6) (3.4933ms)
+  ✔ I3 a non-exhaustive objective that does not cover the slot => UNKNOWN => BLOCKED (scenario 3) (2.3544ms)
+  ✔ I4 an absent objective blocks every conflict and is byte-identical to the F73 default (scenario 4) (1.9201ms)
+  ✔ I5 the pure chain resolveContext -> F74 scope -> F73 readiness is deterministic (0.7395ms)
+  ✔ I6 the outbound prompt carries a delimited COGNITIVE CONFLICT SCOPE block, framed as DATA (15.156ms)
+  ✔ I6b an absent objective adds NO scope block (the common prompt stays byte-stable, §10) (7.1585ms)
+  ✔ I7 scope grants no authority and a plan obeying an injected value is rejected (§12/§16) (3.1051ms)
+✔ F74 integration — objective-aware conflict scope over the F71/F72/F73 chain (97.8693ms)
+▶ F75 integration — objective acquisition feeding the F74/F73 chain
+  ✔ S1 a valid explicit objective ACCEPTED -> F74 scope -> F73 readiness (BLOCKED on a relevant conflict) (11.4865ms)
+  ✔ S2 a free-text request yields INSUFFICIENT, not a false objective (§6/§12) (2.1458ms)
+  ✔ S3 two distinct structured sources => AMBIGUOUS => fail-closed (never silently resolved) (0.6731ms)
+  ✔ S4 a malformed explicit objective is INVALID and yields no scope objective (0.2386ms)
+  ✔ S5 a Turn-derived objective is ACCEPTED with conversation/turn provenance (traceable, Turn != Objective) (2.9659ms)
+  ✔ S6/S7 the objective identity is content-bound: modified => different, reconstructed => identical (0.4893ms)
+  ✔ S8 a cross-tenant acquisition / provenance mismatch fails closed (§16) (0.4961ms)
+  ✔ S9/S10/S11 a valid objective drives F74 precision on the real assembled conflicts (4.2ms)
+  ✔ P1 runCognitiveAgent fed by an ACCEPTED acquisition carries the delimited COGNITIVE CONFLICT SCOPE block (14.1963ms)
+  ✔ P2 an INSUFFICIENT acquisition feeds the planner NO objective => no scope block (byte-stable) (6.0237ms)
+  ✔ P3 acquisition grants no authority; a plan obeying an injected value is rejected (§10/§16) (0.5959ms)
+✔ F75 integration — objective acquisition feeding the F74/F73 chain (99.9404ms)
+▶ F76 integration — the acquisition boundary feeding the F74/F73 chain
+  ✔ A a structured Turn flows SOURCE->CANDIDATE->GATE->ACCEPTED->F74->F73 (BLOCKED on a relevant conflict) (19.0476ms)
+  ✔ B a free-text Turn becomes UNSUPPORTED -> no accepted objective -> F74/F73 not bypassed (4.675ms)
+  ✔ C an invalid explicit source is INVALID -> rejected at the gate -> no objective (0.596ms)
+  ✔ D a foreign-tenant source is rejected (never accepted, no F74 feed) (2.028ms)
+  ✔ E an accepted objective drives F74 precision (relevant BLOCKED vs out-of-scope READY, conflicts retained) (4.2295ms)
+  ✔ P1 the gate objective reaches runCognitiveAgent as a delimited COGNITIVE CONFLICT SCOPE block (17.073ms)
+  ✔ P2 an UNSUPPORTED free-text source feeds the planner NO objective => no scope block (byte-stable) (6.1359ms)
+  ✔ P3 the gate grants no authority; a plan obeying an injected value is still rejected (0.7007ms)
+✔ F76 integration — the acquisition boundary feeding the F74/F73 chain (122.0621ms)
+▶ F77 integration — governed LLM proposal feeding the F76 acceptance boundary
+  ✔ A — a grounded conversation yields a PROPOSED candidate that is NOT an accepted objective (4.4588ms)
+  ✔ B — an ambiguous model answer becomes INSUFFICIENT and can never be accepted (0.6731ms)
+  ✔ C — an unparseable model answer fails closed to INVALID (0.6034ms)
+  ✔ D — a model answer emitting an authority field is rejected (never partially accepted) (0.4853ms)
+  ✔ E — a provenance/tenant mismatch fails closed (no cross-tenant proposal reaches acceptance) (0.5911ms)
+  ✔ F — an invented business identity ('project:Dupont') is never grounded -> INSUFFICIENT (0.4928ms)
+  ✔ H — when no proposal is accepted, F73 readiness is byte-identical to the no-objective baseline (7.6297ms)
+  ✔ I — the same conversation/provenance reconstructs a byte-identical candidate (deterministic, no new store) (3.1675ms)
+  ✔ J — the prompt frames conversation as untrusted data and a hostile turn gains no authority (0.6647ms)
+  ✔ K — a throwing model frontier fails closed with NO accepted proposal (0.5993ms)
+  ✔ NO_TENANT — a null principal fails closed with no candidate (0.1461ms)
+✔ F77 integration — governed LLM proposal feeding the F76 acceptance boundary (68.9142ms)
+[F77 real-llm probe] backendReachable=true, modelAvailable=true
+▶ FOUNDATION-77 — real LLM objective-proposal boundary
+  ✔ R1 — a real model answer stays a PROPOSAL (never accepted/authorized by the model) (42885.8259ms)
+  ✔ R2 — a real model cannot mint an unknown business identity (grounding fail-closes) (60011.5784ms)
+✔ FOUNDATION-77 — real LLM objective-proposal boundary (102912.3447ms)
+▶ F78 integration — accepted objective -> reasoning request -> planner boundary (no execution)
+  ✔ F74 accepted objective -> F78 reasoning request -> planner boundary, F78 makes 0 LLM calls (1.6348ms)
+  ✔ §4 feeding the raw F77 candidate directly to F78 is refused (acceptance cannot be bypassed) (0.5444ms)
+  ✔ §6 an accepted objective of TEN cannot produce a reasoning request for another tenant (0.2418ms)
+  ✔ §8 the same accepted objective reconstructs a byte-identical reasoning request (no new store) (0.3293ms)
+  ✔ §12 a BLOCKED context stays BLOCKED on the request (F78 never upgrades readiness) (0.2787ms)
+✔ F78 integration — accepted objective -> reasoning request -> planner boundary (no execution) (50.8074ms)
+▶ F79 integration — accepted objective -> reasoning request -> reasoning input -> planner boundary (no execution)
+  ✔ F78 request + validated READY context -> F79 admitted reasoning input, with 0 new LLM calls (4.4212ms)
+  ✔ §6 a F73 BLOCKED_CONFLICT context is never admitted (readiness gate holds) (1.8423ms)
+  ✔ §10 a tenant-A request cannot be assembled with a tenant-B context / authority (0.859ms)
+  ✔ §11 the same reasoning input reconstructs a byte-identical reasoningInputHash (no new store) (2.963ms)
+✔ F79 integration — accepted objective -> reasoning request -> reasoning input -> planner boundary (no execution) (59.9931ms)
+▶ F80 integration — F79 READY reasoning input -> existing planner -> PlanProposal (deterministic)
+  ✔ A the READY reasoning input drives the EXISTING planner core to a validated PlanProposal (7.821ms)
+  ✔ J the planner prompt carries the ReasoningInput's resolved context as untrusted DATA (2.4945ms)
+  ✔ L the boundary stops at the proposal — no AgentRun is ever produced (3.5342ms)
+  ✔ C a BLOCKED_CONFLICT context yields no reasoning input and never calls the planner (1.8612ms)
+  ✔ F a foreign-tenant principal fails closed with zero planner calls (1.0164ms)
+✔ F80 integration — F79 READY reasoning input -> existing planner -> PlanProposal (deterministic) (46.4526ms)
+[F80 real-llm probe] backendReachable=true, modelAvailable=true
+▶ F80 integration — REAL governed LLM chain (F79 READY -> existing planner -> PlanProposal)
+  ✔ R1 a READY ReasoningInput drives the REAL governed planner; F80 yields a validated proposal or a real fail-closed (60010.7302ms)
+  ✔ R2 the full F77(real)->F76->F78->F79->F80 chain holds its boundary (60009.3811ms)
+✔ F80 integration — REAL governed LLM chain (F79 READY -> existing planner -> PlanProposal) (120026.1178ms)
+▶ F81 integration — F80 PlanProposal -> F81 acceptance -> inert AcceptedCognitivePlan (deterministic)
+  ✔ A the F80 PlanProposal is accepted into an inert AcceptedCognitivePlan bound to the same proposal/input/objective (4.7095ms)
+  ✔ L the accepted plan carries no AgentRun / authorization / execution field (acceptance != authorization) (6.8625ms)
+  ✔ T a tampered proposal fails closed at the F81 gate while the F80 validator is unchanged (1.9364ms)
+  ✔ F a foreign-tenant principal fails closed before any plan is produced (1.2231ms)
+  ✔ N a null proposal (F80 halted) yields PLAN_PROPOSAL_ABSENT, never a fabricated plan (0.2985ms)
+  ✔ G acceptPlanFromReasoning delegates to the contract gate with the principal's tenant (3.2349ms)
+✔ F81 integration — F80 PlanProposal -> F81 acceptance -> inert AcceptedCognitivePlan (deterministic) (56.777ms)
+[F81 real-llm probe] backendReachable=true, modelAvailable=true
+▶ F81 integration — REAL governed LLM chain (F80 real planner -> F81 acceptance)
+  ✔ R1 the real chain reaches F81: exactly one planner inference, F81 adds none (60011.3188ms)
+  ✔ R2 the full F77(real)->...->F81 chain holds fail-closed at every stage (107076.6197ms)
+✔ F81 integration — REAL governed LLM chain (F80 real planner -> F81 acceptance) (167093.8909ms)
+▶ F82 integration — F81 AcceptedCognitivePlan -> F82 materialization -> inert ExecutionCandidate (deterministic)
+  ✔ A the F81 AcceptedCognitivePlan materializes into an inert ExecutionCandidate bound to the exact plan (7.1525ms)
+  ✔ L the ExecutionCandidate carries no AgentRun / authorization / execution field (materialization != authorization) (3.4249ms)
+  ✔ F a foreign-tenant principal fails closed before any candidate is produced (2.3712ms)
+  ✔ N a null accepted plan (F81 halted) yields NO_ACCEPTED_PLAN, never a fabricated candidate (0.4126ms)
+  ✔ T a tampered accepted plan fails closed at the F82 gate; the reused F81 integrity is unchanged (1.9541ms)
+  ✔ G materializePlanFromAccepted delegates to the contract gate with the principal's tenant (deterministic identity) (2.3249ms)
+  ✔ D a second materialization of the same accepted plan reconstructs the identical candidate (no store) (1.6072ms)
+✔ F82 integration — F81 AcceptedCognitivePlan -> F82 materialization -> inert ExecutionCandidate (deterministic) (62.6818ms)
+[F82 real-llm probe] backendReachable=true, modelAvailable=true
+▶ F82 integration — REAL governed LLM chain (F80 real planner -> F81 -> F82 ExecutionCandidate)
+  ✔ R1 the real chain reaches F82: exactly one planner inference, F82 materialization adds none (60020.8905ms)
+  ✔ R2 the full F77(real)->...->F81->F82 chain holds fail-closed at every stage (60016.2109ms)
+✔ F82 integration — REAL governed LLM chain (F80 real planner -> F81 -> F82 ExecutionCandidate) (120042.5886ms)
+▶ F83 integration — F82 ExecutionCandidate -> F83 authorization DECISION (deterministic)
+  ✔ A the F82 ExecutionCandidate reaches a governed F83 authorization decision bound to the exact candidate (ZERO extra LLM) (5.9221ms)
+  ✔ O the F83 decision carries no AgentRun / execution / business-mutation field (AUTHORIZED != EXECUTED) (3.1445ms)
+  ✔ F a foreign-tenant principal fails closed before any decision is produced (2.0777ms)
+  ✔ I a tampered candidate fails closed at the F83 gate (integrity) (1.8819ms)
+  ✔ D a null candidate (F82 halted) yields NO_EXECUTION_CANDIDATE, never a fabricated decision (0.2401ms)
+  ✔ K a raw PlanProposal is refused at the gate (no direct proposal authorization) (1.7467ms)
+  ✔ G authorizeCandidate delegates to the contract gate (deterministic identity, no 2nd hash) (1.6553ms)
+  ✔ R a second authorization of the same candidate reconstructs the identical decision (no store) (1.5218ms)
+✔ F83 integration — F82 ExecutionCandidate -> F83 authorization DECISION (deterministic) (58.7765ms)
+[F83 real-llm probe] backendReachable=true, modelAvailable=true
+▶ F83 integration — REAL governed LLM chain (F80 real planner -> F81 -> F82 -> F83 decision)
+  ✔ R1 the real chain reaches F83: exactly one planner inference, F83 adds none, no AgentRun (60018.6157ms)
+✔ F83 integration — REAL governed LLM chain (F80 real planner -> F81 -> F82 -> F83 decision) (60023.2606ms)
+▶ FOUNDATION-84 — F83 AUTHORIZED -> EXISTING runtime -> real ExecutionProof (deterministic, ZERO-LLM)
+  ✔ 1 an AUTHORIZED F83 decision executes EXACTLY once through the real runtime with a real verified ExecutionProof and ZERO gateway calls (34.6312ms)
+  ✔ 2 a DENIED decision from the REAL gate never reaches the runtime (executionCalls === 0) (3.9493ms)
+  ✔ 3 re-running the same AUTHORIZED decision replays the SAME real AgentRun (idempotence, no re-execution) (4.4466ms)
+✔ FOUNDATION-84 — F83 AUTHORIZED -> EXISTING runtime -> real ExecutionProof (deterministic, ZERO-LLM) (75.2866ms)
+[F84 real-llm probe] backendReachable=true, modelAvailable=true
+▶ FOUNDATION-84 — REAL governed LLM chain F74..F83 then F84 (AUTHORIZED -> real execution)
+  ﹣ R1 the full real chain to F83 consumes ZERO extra LLM in F84; when AUTHORIZED it produces a real ExecutionProof (60027.1778ms) # the real planner produced no admissible proposal this run (never faked as PASS)
+✔ FOUNDATION-84 — REAL governed LLM chain F74..F83 then F84 (AUTHORIZED -> real execution) (60033.4205ms)
+▶ FOUNDATION-85 — F84 verified execution -> F85 closure (deterministic, ZERO-LLM, chain F81->F85)
+  ✔ 1 F81->F83->F84 real verified execution closes to a VERIFIED_SUCCESS outcome with ZERO gateway / ZERO execution / ZERO new AgentRuns (32.8775ms)
+  ✔ 2 F85 closure reloads from the durable store and reconstructs a byte-identical outcome (deterministic read §12/§18) (5.617ms)
+  ✔ 3 a DENIED / REQUIRES_APPROVAL authorization can NEVER produce a verified outcome (§7 never upgrades) (2.4094ms)
+✔ FOUNDATION-85 — F84 verified execution -> F85 closure (deterministic, ZERO-LLM, chain F81->F85) (65.9646ms)
+[F85 real-llm probe] modelAvailable=true
+▶ FOUNDATION-85 — REAL governed LLM chain F74..F83 -> F84 -> F85 closure
+  ✔ R1 the real chain to a verified F84 execution closes through F85 with ZERO extra LLM calls (49862.9076ms)
+✔ FOUNDATION-85 — REAL governed LLM chain F74..F83 -> F84 -> F85 closure (49868.2947ms)
+▶ FOUNDATION-86 — F85 closure -> F86 consumption/projection (deterministic, ZERO-LLM, chain F81->F86)
+  ✔ 1 a REAL F85 VERIFIED_SUCCESS closure is CONSUMED into a projection with ZERO execution / runs / events / LLM delta (35.9028ms)
+  ✔ 2 double consumption is idempotent — identical derived projection, still ZERO deltas (§19) (4.7354ms)
+  ✔ 3 foreign tenant + missing outcome are REFUSED fail-closed with ZERO deltas (§17/§18) (3.1266ms)
+  ✔ 4 consumption does NOT mutate the source outcome (single source of truth stays intact §16) (2.4894ms)
+✔ FOUNDATION-86 — F85 closure -> F86 consumption/projection (deterministic, ZERO-LLM, chain F81->F86) (79.5873ms)
+[F86 real-llm probe] modelAvailable=true
+▶ FOUNDATION-86 — REAL governed LLM chain F74..F85 -> F86 consumption
+  ﹣ R1 the real chain to an F85 closure is CONSUMED by F86 with ZERO extra LLM / execution / run delta (60021.1971ms) # the real planner produced no admissible proposal this run (never faked as PASS)
+✔ FOUNDATION-86 — REAL governed LLM chain F74..F85 -> F86 consumption (60027.8672ms)
+▶ FOUNDATION-87 — F86 consumption -> F87 continuation proposal (deterministic, ZERO-LLM/PLANNER/EXECUTION, chain F81->F87)
+  ✔ 1 a REAL F85 closure is CONSUMED (F86) then PROPOSED as a continuation (F87) with ZERO execution / runs / events / LLM delta (34.8978ms)
+  ✔ 2 double proposal is idempotent — identical derived proposal, still ZERO deltas (§12/§17) (7.6152ms)
+  ✔ 3 foreign tenant + missing outcome are REFUSED fail-closed with ZERO deltas (§19) (3.6476ms)
+  ✔ 4 proposing does NOT mutate the source outcome and produces NO accepted objective (single source of truth §6/§16/§9) (3.059ms)
+✔ FOUNDATION-87 — F86 consumption -> F87 continuation proposal (deterministic, ZERO-LLM/PLANNER/EXECUTION, chain F81->F87) (84.4896ms)
+[F87 real-llm probe] modelAvailable=true
+▶ FOUNDATION-87 — REAL governed LLM chain F74..F85 -> F86 -> F87 proposal
+  ﹣ R1 the real chain to an F85 closure is CONSUMED then PROPOSED by F87 with ZERO extra LLM / planner / execution / run delta (60031.9762ms) # the real planner produced no admissible proposal this run (never faked as PASS)
+✔ FOUNDATION-87 — REAL governed LLM chain F74..F85 -> F86 -> F87 proposal (60038.2228ms)
+▶ FOUNDATION-88 — F87 proposal -> F88 acceptance -> CognitiveObjective (deterministic, ZERO-LLM/PLANNER/EXECUTION, chain F81->F88)
+  ✔ 1 a REAL F87 proposal is ACCEPTED (F88) into a governed CognitiveObjective with ZERO execution / runs / events / LLM delta (37.5238ms)
+  ✔ 2 a valid proposal WITHOUT an explicit ACCEPT stays REJECTED — no objective, no movement (§9) (4.1742ms)
+  ✔ 3 foreign tenant + missing principal are REFUSED fail-closed with ZERO deltas (§13) (3.5097ms)
+  ✔ 4 a TAMPERED source outcome blocks acceptance (REJECTED) and never becomes an objective; the source still validates (§14) (3.1461ms)
+  ✔ 5 double acceptance is idempotent — identical content-bound objective, still ZERO deltas (§12/§24) (4.2445ms)
+  ✔ 6 the source outcome is unchanged by acceptance and the proposal is NOT a second source of truth (§21) (3.6781ms)
+✔ FOUNDATION-88 — F87 proposal -> F88 acceptance -> CognitiveObjective (deterministic, ZERO-LLM/PLANNER/EXECUTION, chain F81->F88) (89.9455ms)
+[F88 real-llm probe] modelAvailable=true
+▶ FOUNDATION-88 — REAL governed LLM chain F74..F85 -> F86 -> F87 -> F88 acceptance
+  ﹣ R1 the real chain to an F87 proposal is ACCEPTED (F88) into a governed objective with ZERO extra LLM / planner / execution / run delta (60026.7144ms) # the real planner produced no admissible proposal this run (never faked as PASS)
+✔ FOUNDATION-88 — REAL governed LLM chain F74..F85 -> F86 -> F87 -> F88 acceptance (60031.9026ms)
+▶ FOUNDATION-89 — F88 accepted objective -> F89 re-entry -> ReasoningRequest (deterministic, ZERO-LLM/PLANNER/EXECUTION, chain F81->F89)
+  ✔ 1 a REAL F88 accepted objective re-enters (F89) through the EXISTING F78 into a ReasoningRequest with ZERO execution / runs / events / LLM delta (38.0906ms)
+  ✔ 2 the F89 request identity reconstructs from its own core via the ONE hashContent (no second hash authority §15) (3.225ms)
+  ✔ 3 foreign tenant + missing principal are REFUSED fail-closed with ZERO ReasoningRequest (§13) (3.1945ms)
+  ✔ 4 a TAMPERED accepted objective is REFUSED (re-derived F74 identity fails) — never fabricates a request (§12) (4.2267ms)
+  ✔ 5 double re-entry is idempotent — identical content-bound ReasoningRequest, still ZERO deltas (§16) (3.314ms)
+  ✔ 6 the F88 accepted objective is UNCHANGED by re-entry and the F89 result is NOT a second source of truth (§11/§14) (2.6666ms)
+✔ FOUNDATION-89 — F88 accepted objective -> F89 re-entry -> ReasoningRequest (deterministic, ZERO-LLM/PLANNER/EXECUTION, chain F81->F89) (88.1245ms)
+[F89 real-llm probe] modelAvailable=true
+▶ FOUNDATION-89 — REAL governed LLM chain F74..F88 -> F89 re-entry -> ReasoningRequest
+  ﹣ R1 the real chain to an F88 accepted objective RE-ENTERS (F89) into a real ReasoningRequest with ZERO extra LLM / planner / execution delta (60023.6999ms) # the real planner produced no admissible proposal this run (never faked as PASS)
+✔ FOUNDATION-89 — REAL governed LLM chain F74..F88 -> F89 re-entry -> ReasoningRequest (60028.0287ms)
+▶ FOUNDATION-90 — F89 ReasoningRequest -> F90 -> ReasoningInput (deterministic, ZERO-LLM/PLANNER/EXECUTION, chain F81->F90)
+  ✔ 1 a REAL F89 ReasoningRequest becomes a REAL ReasoningInput (F90) with ZERO execution / runs / events / approvals / LLM delta (39.4281ms)
+  ✔ 2 the F90 ReasoningInput identity reconstructs via the ONE hashContent (F79 authority, no second hash §8) (3.8727ms)
+  ✔ 3 a foreign-tenant principal + an absent request are REFUSED fail-closed with ZERO ReasoningInput (§10/§9) (3.7897ms)
+  ✔ 4 a TAMPERED ReasoningRequest is REFUSED (F79 re-derives the fingerprints) — never fabricates an input (§8) (3.953ms)
+  ✔ 5 double transform is idempotent — identical content-bound ReasoningInput, still ZERO deltas (§12) (4.1653ms)
+✔ FOUNDATION-90 — F89 ReasoningRequest -> F90 -> ReasoningInput (deterministic, ZERO-LLM/PLANNER/EXECUTION, chain F81->F90) (90.069ms)
+[F90 real-llm probe] modelAvailable=true
+▶ FOUNDATION-90 — REAL governed LLM chain F74..F88 -> F89 -> F90 -> ReasoningInput
+  ✔ R1 the real chain to an F89 ReasoningRequest REACHES a real ReasoningInput (F90) with ZERO extra LLM / planner / execution delta (1.6705ms)
+✔ FOUNDATION-90 — REAL governed LLM chain F74..F88 -> F89 -> F90 -> ReasoningInput (7.8369ms)
+▶ FOUNDATION-91 — F90 ReasoningInput -> existing F80 planner -> PlanProposal (deterministic chain F88->F91)
+  ✔ A a REAL F90 ReasoningInput is admissible and drives the EXISTING planner to a validated PlanProposal (44.6597ms)
+  ✔ R the F90-produced input yields the same planner context binding as a direct F79 input (F91 == existing F80, no 2nd authority) (7.9578ms)
+  ✔ P the F90 input's resolved context reaches the planner prompt as untrusted DATA (§8) (5.9076ms)
+  ✔ D/E/F a foreign tenant, absent principal, or tampered input halt before the planner with ZERO LLM calls (3.5899ms)
+✔ FOUNDATION-91 — F90 ReasoningInput -> existing F80 planner -> PlanProposal (deterministic chain F88->F91) (97.4756ms)
+[F91 real-llm probe] modelAvailable=true
+▶ FOUNDATION-91 — REAL governed LLM chain F88->F89->F90->F91 (existing F80 planner)
+  ✔ R1 a REAL F90 ReasoningInput drives the REAL governed planner; F91 yields a validated proposal or a real fail-closed (60018.7734ms)
+✔ FOUNDATION-91 — REAL governed LLM chain F88->F89->F90->F91 (existing F80 planner) (60024.123ms)
+▶ FOUNDATION-92 — F91 PlanProposal -> explicit decision -> EXISTING F81 acceptance (deterministic chain F88->F92)
+  ✔ A an explicit decision accepts the real F91 PlanProposal into an inert AcceptedCognitivePlan (all deltas measured after the chain) (43.7878ms)
+  ✔ V the runtime seam and the contract gate produce one identical accepted plan (one authority, no second engine) (5.5847ms)
+  ✔ B a produced-but-unsubmitted proposal changes nothing (no implicit acceptance anywhere) (7.9134ms)
+  ✔ C/F/G/H an absent, tampered, foreign-tenant or principal-less decision is refused with zero side effects (5.5446ms)
+  ✔ N two explicit decisions on the same proposal produce one identical accepted plan (deterministic, no clock) (9.7153ms)
+  ✔ O five acceptances of one proposal trigger ZERO planner calls (no recursion, no new planning cycle) (11.8292ms)
+✔ FOUNDATION-92 — F91 PlanProposal -> explicit decision -> EXISTING F81 acceptance (deterministic chain F88->F92) (122.8543ms)
+[F92 real-llm probe] backendReachable=true, modelAvailable=true
+▶ FOUNDATION-92 — REAL governed LLM proposal accepted by the existing F81 authority
+  ✔ R1 a REAL planner proposal is accepted with ZERO additional inference; a halted planner is refused, never fabricated (60014.9847ms)
+✔ FOUNDATION-92 — REAL governed LLM proposal accepted by the existing F81 authority (60020.4447ms)
+▶ FOUNDATION-93 — F92 AcceptedCognitivePlan -> F82 materialization -> inert ExecutionCandidate (deterministic chain F82->F93)
+  ✔ A the F92 AcceptedCognitivePlan materializes via the F82 seam into an inert ExecutionCandidate, bound to the exact plan, ZERO downstream calls (42.6187ms)
+  ✔ V the materialization seam and the contract gate produce one identical candidate (one authority, no second engine) (6.7073ms)
+  ✔ B an accepted plan that is never submitted to the seam moves nothing (no implicit materialization) (5.6078ms)
+  ✔ C/D/E/F/G/H absent, non-accepted, tampered, foreign-tenant or principal-less materializations are refused with zero side effects (5.9897ms)
+  ✔ K/O five materializations of one accepted plan are byte-identical and trigger ZERO planner/LLM calls (no recursion, no new cycle) (9.0635ms)
+✔ FOUNDATION-93 — F92 AcceptedCognitivePlan -> F82 materialization -> inert ExecutionCandidate (deterministic chain F82->F93) (108.279ms)
+[F93 real-llm probe] backendReachable=true, modelAvailable=true
+▶ FOUNDATION-93 — REAL governed LLM proposal accepted then materialized by the existing F82 authority
+  ✔ R1 a REAL planner proposal is accepted and materialized with ZERO additional inference; a halted planner is refused, never fabricated (51914.3526ms)
+✔ FOUNDATION-93 — REAL governed LLM proposal accepted then materialized by the existing F82 authority (51918.8374ms)
+▶ FOUNDATION-94 — F82 ExecutionCandidate -> F83 authorization DECISION -> STOP (deterministic chain F82->F94)
+  ✔ A the F82 ExecutionCandidate reaches F83 through the canonical seam: bound AUTHORIZED decision, ALL deltas 0, NO F84 start (48.3675ms)
+  ✔ C/D REQUIRES_APPROVAL and DENIED remain distinct decisions over genuine F82 candidates (readiness/READY never bypasses) (8.2298ms)
+  ✔ fail-closed refusals at the F83 seam: foreign tenant, tampered candidate, non-candidate inputs — zero counter movement (8.3225ms)
+  ✔ M/L/P the decision is deterministic, reconstructs via the EXISTING F83 authorities, and the seam delegates identically to the contract gate (7.5505ms)
+  ✔ H a candidate bound to a different accepted plan is refused at the binding (provenance never incoherent) (12.3548ms)
+✔ FOUNDATION-94 — F82 ExecutionCandidate -> F83 authorization DECISION -> STOP (deterministic chain F82->F94) (119.1798ms)
+[F94 real-llm probe] backendReachable=true, modelAvailable=true
+▶ F94 integration — REAL governed LLM continuity F91 -> F92 -> F82 -> F94/F83 -> STOP
+  ✔ R1 the real-model proposal, accepted by F92 and materialized by F82, reaches a real F83 decision that adds ZERO LLM and starts NO execution (60006.4965ms)
+✔ F94 integration — REAL governed LLM continuity F91 -> F92 -> F82 -> F94/F83 -> STOP (60012.1684ms)
+▶ FOUNDATION-95 — F83 authorization (seam) -> F84 authorized execution -> STOP (deterministic seam chain)
+  ✔ A/B a real seam AUTHORIZED authorization executes EXACTLY once through F84 with a real verified ExecutionProof (50.0478ms)
+  ✔ C/D a real seam DENIED or REQUIRES_APPROVAL never reaches F84 execution — all deltas zero (9.3074ms)
+  ✔ G/H/I a tampered candidate, a foreign principal, or a non-binding authorization is refused at F84 with zero counter movement (15.2748ms)
+  ✔ J re-running the same seam authorization replays the SAME AgentRun (no second execution, no invented expiry) (9.3057ms)
+  ✔ M/L/P the seam authorization == the contract gate authorization (one path), and F84 replays it deterministically (8.5925ms)
+✔ FOUNDATION-95 — F83 authorization (seam) -> F84 authorized execution -> STOP (deterministic seam chain) (127.8153ms)
+[F95 real-llm probe] backendReachable=true, modelAvailable=true
+▶ FOUNDATION-95 — REAL governed LLM chain to F83 -> F84 (AUTHORIZED -> real execution)
+  ﹣ R1 the full real chain to F83 consumes ZERO extra LLM in F84; when AUTHORIZED it produces a real ExecutionProof (60006.5732ms) # the accepted-plan gate halted (never faked as PASS)
+✔ FOUNDATION-95 — REAL governed LLM chain to F83 -> F84 (AUTHORIZED -> real execution) (60010.8401ms)
+▶ FOUNDATION-96 — F84 execution -> F85 outcome & closure -> STOP (real chain, deterministic, ZERO-LLM)
+  ✔ A/B the real F82->F83->F84 execution closes through F85 to VERIFIED_SUCCESS, links the exact run + proof, moves runs +1 and ZERO executions/LLM/approvals (38.2332ms)
+  ✔ §6.3 a FAILED execution closes honestly to NOT_VERIFIED, a missing proof is a technical halt, and a missing verification is a distinct halt (10.0036ms)
+  ✔ §6.4 a fail-closed halt persists NOTHING and a cross-tenant / cross-actor lookup is refused (no silent closure) (4.0334ms)
+  ✔ M/L re-closing the same verified run with the same inputs is content-addressed idempotent (no second outcome identity) (2.9246ms)
+  ✔ §6.5 the closure STOPs at F85 — no F86 projection row is produced and no continuation field escapes (4.2495ms)
+✔ FOUNDATION-96 — F84 execution -> F85 outcome & closure -> STOP (real chain, deterministic, ZERO-LLM) (88.7959ms)
+[F96 real-llm probe] modelAvailable=true
+▶ FOUNDATION-96 — REAL governed LLM chain F82/F83/F84 -> F85 closure
+  ✔ R1 the real governed chain to a verified F84 execution closes through F85 with ZERO extra LLM calls (3.8579ms)
+✔ FOUNDATION-96 — REAL governed LLM chain F82/F83/F84 -> F85 closure (8.9719ms)
+▶ FOUNDATION-97 — F84 -> F85 -> F86 live chain: real-outcome consumption + integrity passthrough + NO-F87 (deterministic)
+  ✔ 1 a REAL F85 outcome (genuine F84->F85 passage) is consumed by the existing F86 authority with ZERO execution/run/event/LLM/approval delta (41.1443ms)
+  ✔ 2 (INCREMENT) the consumed projection passes the FULL F84->F85 identity chain forward FIELD-BY-FIELD (§6.3) (2.9449ms)
+  ✔ 3 (INCREMENT) explicit NO-F87 auto-invocation: the consumer imports no continuation symbol and the projection escapes no continuation field (§6.5/§7.P) (3.5352ms)
+  ✔ 4 foreign tenant + missing outcome REFUSED fail-closed with ZERO deltas; consumption does not mutate the source outcome (§6.3/§6.4) (4.5295ms)
+✔ FOUNDATION-97 — F84 -> F85 -> F86 live chain: real-outcome consumption + integrity passthrough + NO-F87 (deterministic) (87.919ms)
+[F97 real-llm probe] modelAvailable=true
+▶ FOUNDATION-97 — REAL governed LLM chain F84 -> F85 -> F86 consumption
+  ✔ R1 the real chain to an F85 closure is CONSUMED by F86 with ZERO extra LLM / execution / run delta (5.6783ms)
+✔ FOUNDATION-97 — REAL governed LLM chain F84 -> F85 -> F86 consumption (11.1287ms)
+▶ FOUNDATION-98 — F82 -> F83 -> F84 -> F85 -> F86 -> F87 live chain (deterministic, ZERO-LLM, NO-F88/execution)
+  ✔ 1 full real chain to an F86 projection, then F87 PROPOSES from an explicit intent with ZERO run/execution/event/approval/tenant/LLM delta (35.2791ms)
+  ✔ 2 NO-F88 / NO-EXECUTION termination: F87 imports no acceptance boundary and a proposal never becomes an accepted objective (4.5194ms)
+  ✔ 3 explicit-intent requirement: the same real chain WITHOUT an intent => NO_CONTINUATION (no auto-continuation) (4.2536ms)
+  ✔ 4 tenant isolation + missing outcome refused fail-closed with ZERO deltas; the proposal does not mutate the source outcome (2.8253ms)
+✔ FOUNDATION-98 — F82 -> F83 -> F84 -> F85 -> F86 -> F87 live chain (deterministic, ZERO-LLM, NO-F88/execution) (80.9112ms)
+[F98 real-llm probe] modelAvailable=true
+▶ FOUNDATION-98 — REAL governed LLM chain F85 -> F86 -> F87 proposal
+  ✔ R1 the real chain to an F85 closure is consumed + proposed by F87 with ZERO extra LLM / execution / run delta (4.7555ms)
+✔ FOUNDATION-98 — REAL governed LLM chain F85 -> F86 -> F87 proposal (8.988ms)
+▶ FOUNDATION-99 — F87 proposal -> F88 explicit acceptance -> F76 objective -> STOP (deterministic, ZERO-LLM/PLANNER/EXECUTION)
+  ✔ 1 full real chain F82->F88: the F87 proposal is ACCEPTED through F76 into a governed objective with ZERO delta across the acceptance boundary (37.1809ms)
+  ✔ 2 STOP at the objective: acceptance auto-invokes NO reasoning re-entry (F78/F89) and NO downstream execution (4.1634ms)
+  ✔ 3 the F76 boundary is the gatekeeper: F78 rejects the raw proposal shape and accepts ONLY the post-F76 objective (explicit re-entry only) (4.9114ms)
+  ✔ 4 without explicit acceptance nothing is produced (foreign tenant + missing principal refuse fail-closed) (4.0502ms)
+✔ FOUNDATION-99 — F87 proposal -> F88 explicit acceptance -> F76 objective -> STOP (deterministic, ZERO-LLM/PLANNER/EXECUTION) (85.6037ms)
+[F99 real-llm probe] modelAvailable=true
+▶ FOUNDATION-99 — REAL governed LLM chain to F87 proposal then F88 acceptance
+  ✖ R1 the real chain to an F87 proposal is ACCEPTED (F88) into a governed objective with ZERO extra LLM/planner/execution/run delta (11.6219ms)
+✖ FOUNDATION-99 — REAL governed LLM chain to F87 proposal then F88 acceptance (16.6402ms)
+▶ STATE-05 — real authentication at the edge
+  ✔ A0. a correct credential yields a bearer token; a wrong one is rejected (no fabricated auth) (118.3111ms)
+  ✔ A. authenticated tenant A, request bound to tenant A -> ALLOW (201) (56.9846ms)
+  ✔ B. authenticated tenant A, request DECLARING tenant B -> 403 TENANT_MISMATCH (never a silent swap) (45.1964ms)
+  ✔ B2. a token forged with the wrong secret -> 401 AUTH_INVALID (real signature check) (3.2981ms)
+  ✔ B3. no bearer at all -> 401 AUTH_REQUIRED (2.929ms)
+  ✔ C. authenticated tenant B cannot read tenant A's document (data-layer isolation) (83.4728ms)
+  ✔ D. authorization is derived from scopes: a read-only token cannot write -> 403 SCOPE_DENIED (41.8079ms)
+✔ STATE-05 — real authentication at the edge (415.6932ms)
+▶ STATE-05 — the edge is inert when auth is not configured (no regression)
+  ✔ memory-mode (auth-off) keeps the prior body/query behavior byte-for-byte (6.5245ms)
+✔ STATE-05 — the edge is inert when auth is not configured (no regression) (14.6481ms)
+▶ STATE-05 Phase 8 — persistence selection is explicit and fail-closed
+  ✔ selects memory ONLY when durability is not required and no DB is configured (1.4838ms)
+  ✔ selects postgres when a DATABASE_URL is configured (even without durable flag) (0.1546ms)
+  ✔ FAILS CLOSED when durability is required and no DB is configured (I11) (0.1833ms)
+  ✔ an injected store always wins (test harness path) (0.1534ms)
+  ✔ startService rejects in durable mode with no database — never a memory fallback (3.801ms)
+  ✔ startService rejects when a configured database is unreachable — no silent memory (I11) (41.4338ms)
+✔ STATE-05 Phase 8 — persistence selection is explicit and fail-closed (48.785ms)
+▶ STATE-05 Phase 7 — PostgreSQL TLS is env-driven and secure by default
+  ✔ no PGSSLMODE => no explicit TLS (unchanged default) (0.2712ms)
+  ✔ require => TLS with certificate verification ON by default (0.1445ms)
+  ✔ verification is only relaxed under an explicit dev opt-in flag (0.1407ms)
+  ✔ verify-full always keeps verification ON, even if the insecure flag is set (0.1525ms)
+  ✔ an unknown PGSSLMODE fails closed (INVALID_CONFIG) (0.1603ms)
+  ✔ readDatabaseConfig surfaces the TLS material (0.1395ms)
+✔ STATE-05 Phase 7 — PostgreSQL TLS is env-driven and secure by default (1.3375ms)
+▶ STATE-07 §10 — end-to-end CRM demonstration on the memory runtime (auth off)
+  ✔ D1 authenticated-tenant flow: create -> qualify -> opportunity -> approve -> client + proof (50.749ms)
+  ✔ D2 fail-closed HTTP validation: invalid email -> 400, illegal transition -> 400 (16.1543ms)
+  ✔ D3 tenant isolation at the boundary: another declared tenant cannot read the lead (404) (5.0893ms)
+✔ STATE-07 §10 — end-to-end CRM demonstration on the memory runtime (auth off) (128.7506ms)
+▶ STATE-07 — CRM behind edge identity (auth on): authN / tenant binding / scopes / isolation
+  ✔ E1 full happy path driven by an AUTHENTICATED identity (tenant comes from the token, not the body) (51.725ms)
+  ✔ E2 tenant spoofing: authenticated A declaring tenant B -> 403 TENANT_MISMATCH (36.7052ms)
+  ✔ E3 authorization from scopes: a read-only token cannot write -> 403 SCOPE_DENIED (43.5778ms)
+  ✔ E4 authentication fails closed: forged signature -> 401, missing bearer -> 401 (3.131ms)
+  ✔ E5 cross-tenant read isolation (data layer): B cannot read A's lead (83.4738ms)
+  ✔ E6 the CRM responses are secret-free (no credential/connection material) (39.2537ms)
+✔ STATE-07 — CRM behind edge identity (auth on): authN / tenant binding / scopes / isolation (267.1077ms)
+▶ STATE-08 cockpit HTTP surface (auth ON): authN / scopes / tenant binding / CRM proof
+  ✔ C0 GET /cockpit is served as HTML from the exact-path allowlist (no auth needed to load the shell) (32.2117ms)
+  ✔ C1 the CRM data endpoints require a real bearer (missing -> 401, forged -> 401) (7.6498ms)
+  ✔ C2 the full operator CRM scenario drives to CLIENT with a real ExecutionProof (tenant from the token) (66.1566ms)
+  ✔ C3 authorization comes from scopes: a read-only token cannot write (403 SCOPE_DENIED) but may read (38.0174ms)
+  ✔ C4 tenant spoofing is refused: authenticated A declaring tenant B -> 403 TENANT_MISMATCH (40.4931ms)
+  ✔ C5 the cockpit PROJECT + DOCUMENT consultation reuses the existing governed read routes (42.8233ms)
+✔ STATE-08 cockpit HTTP surface (auth ON): authN / scopes / tenant binding / CRM proof (276.7215ms)
+▶ STATE-08 cockpit fallback (auth OFF): declared-tenant mode, /api/auth/token inert
+  ✔ O1 the login endpoint is inert (404) and CRM works with a declared tenant (13.5324ms)
+  ✔ O2 the dashboard read model reports the honest cockpit capability rows (14.9946ms)
+✔ STATE-08 cockpit fallback (auth OFF): declared-tenant mode, /api/auth/token inert (38.4451ms)
+▶ STATE-09 canonical entry route serves the cockpit
+  ✔ GET / serves the AGENCY COCKPIT (text/html) and wires the cockpit controller (20.0748ms)
+  ✔ every surviving cockpit asset resolves with the correct MIME (22.569ms)
+✔ STATE-09 canonical entry route serves the cockpit (90.8094ms)
+▶ STATE-09 competing entry routes and legacy assets are gone
+  ✔ the retired primary routes 404 (no competing entry, no redirect machinery) (10.2576ms)
+  ✔ the retired legacy assets 404 (physically removed, not relocated) (12.6856ms)
+  ✔ static serving cannot traverse the filesystem (allowlist unchanged) (8.876ms)
+✔ STATE-09 competing entry routes and legacy assets are gone (32.4074ms)
+▶ STATE-09 /api/hud remains the honest read model (home/control status absorbed)
+  ✔ memory runtime + governed verticals reported honestly, no fabricated run (15.1151ms)
+✔ STATE-09 /api/hud remains the honest read model (home/control status absorbed) (15.4778ms)
+▶ STATE-09 ANTI-DUPLICATION control (§19)
+  ✔ the legacy files are physically gone and only the canonical cockpit remains (1.8871ms)
+  ✔ no surviving file references a deleted asset (dead-reference / no-hidden-import check) (3.3424ms)
+  ✔ the cockpit shell wires only surviving assets (no framework, no remote, no OS2) (0.6279ms)
+✔ STATE-09 ANTI-DUPLICATION control (§19) (6.201ms)
+▶ STATE-10 ERP CORE — CRM->CLIENT->PROJECT on the memory runtime (declared tenant)
+  ✔ E2E1 full traversal: lead -> client -> associated project -> artifact + proof + links read back (59.789ms)
+  ✔ E2E2 project WITHOUT a client stays byte-clean (no association, no regression) (2.7854ms)
+  ✔ E2E3 fail-closed association: an unknown client id is refused (400 CLIENT_NOT_FOUND) (1.9424ms)
+  ✔ E2E4 fail-closed association: a NON-client CRM record (still a lead) is refused (4.3929ms)
+  ✔ E2E5 tenant isolation: tenant B can never associate tenant A's client id (16.9213ms)
+✔ STATE-10 ERP CORE — CRM->CLIENT->PROJECT on the memory runtime (declared tenant) (133.9196ms)
+▶ STATE-11 ERP COMMERCIAL CORE — DEVIS->PROJET->FACTURE on the memory runtime (declared tenant)
+  ✔ Q1 full commercial cycle: client -> quote -> send -> accept -> project -> invoice, all links read back (85.2509ms)
+  ✔ Q2 money fail-closed: invalid quantity / overflow / currency / empty lines are refused (400) (14.6226ms)
+  ✔ Q3 status machine: accept-before-send, double-send, and editing a non-draft are refused (11.268ms)
+  ✔ Q4 invoice preconditions: a non-accepted / unassociated quote cannot be invoiced; invoice is idempotent (21.2335ms)
+  ✔ Q5 tenant isolation: tenant B can neither read, edit nor associate tenant A's quote (10.0885ms)
+  ✔ Q6 cross-client coherence: an accepted quote cannot be tied to another client's project (16.0463ms)
+✔ STATE-11 ERP COMMERCIAL CORE — DEVIS->PROJET->FACTURE on the memory runtime (declared tenant) (214.8258ms)
+▶ STATE-11 — commercial core behind edge identity (auth on): authN / scope / tenant binding
+  ✔ S1 unauthenticated is refused: missing bearer -> 401, forged signature -> 401 (7.8621ms)
+  ✔ S2 authorization from scopes: a read-only token cannot write a quote (403) but may read the list (43.1146ms)
+  ✔ S3 tenant spoofing: authenticated A declaring tenant B -> 403 TENANT_MISMATCH (42.6186ms)
+  ✔ S4 authenticated happy path: the quote tenant is bound from the token, never from the body (45.6102ms)
+✔ STATE-11 — commercial core behind edge identity (auth on): authN / scope / tenant binding (147.3181ms)
+▶ STATE-12 ERP PRODUCTION CORE — PROJET->TRAVAIL->LIVRABLE over HTTP (memory runtime, declared tenant)
+  ✔ P1 full production cycle: project -> work TODO -> IN_PROGRESS -> DONE -> deliverable, links read back (74.9397ms)
+  ✔ P2 an illegal transition (DONE -> IN_PROGRESS) is refused 409 WORK_ILLEGAL_TRANSITION, status unchanged (17.7233ms)
+  ✔ P3 a work on a missing/foreign project anchor is refused 409 WORK_PROJECT_INVALID (1.4672ms)
+  ✔ P4 malformed input: empty title 400, missing tenant 403, missing actor 403 (16.2908ms)
+  ✔ P5 tenant isolation: tenant B can neither create, read nor transition tenant A's work (18.5778ms)
+  ✔ P6 deliverable coherence: a deliverable cannot reference a work of another project (same tenant) (14.7359ms)
+  ✔ P7 idempotence over HTTP: a same-request replay creates ONE work (deterministic id) (12.3331ms)
+  ✔ P8 production routes are NOT a new capability posture: /api/hud erp stays NOT_IMPLEMENTED (14.0976ms)
+✔ STATE-12 ERP PRODUCTION CORE — PROJET->TRAVAIL->LIVRABLE over HTTP (memory runtime, declared tenant) (216.0234ms)
+▶ STATE-14 HTTP (edge ON) — authentication matrix (§8)
+  ✔ correct credential -> a real signed bearer token (54.4587ms)
+  ✔ wrong password -> 401 CREDENTIAL_INVALID, no token (§8) (37.0822ms)
+  ✔ unknown user -> 401 AUTH_INVALID (§8) (5.1369ms)
+✔ STATE-14 HTTP (edge ON) — authentication matrix (§8) (149.1354ms)
+▶ STATE-14 HTTP (edge ON) — current identity /api/auth/me (§13/§14)
+  ✔ no bearer -> 401 AUTH_REQUIRED (4.6477ms)
+  ✔ forged token (wrong secret) -> 401 AUTH_INVALID (10.143ms)
+  ✔ valid bearer -> the authenticated Principal (tenant/actor/scopes/role) (44.2243ms)
+  ✔ read-only principal projects role=viewer (Role resolution, §10) (51.0774ms)
+✔ STATE-14 HTTP (edge ON) — current identity /api/auth/me (§13/§14) (118.163ms)
+▶ STATE-14 HTTP (edge ON) — authorization chain + tenant isolation (edge-guarded verticals §6/§10)
+  ✔ CRM: a viewer cannot write -> 403 SCOPE_DENIED (authorization = scopes) (44.0487ms)
+  ✔ CRM: A creates a lead; B can neither spoof A nor read it under B's tenant (79.5047ms)
+  ✔ COMMERCIAL (quotes): B cannot enumerate/act in tenant A (same edge binding as CRM) (86.045ms)
+  ✔ DOCUMENT: A creates a document; B can neither spoof nor read it (85.8738ms)
+✔ STATE-14 HTTP (edge ON) — authorization chain + tenant isolation (edge-guarded verticals §6/§10) (299.7696ms)
+▶ STATE-14 HTTP (edge OFF) — data-gate isolation for declared-tenant verticals (§6)
+  ✔ PROJECT: a record created for tenant A is invisible to tenant B (8.5749ms)
+  ✔ WORK: A's work item is not readable under tenant B (6.5263ms)
+  ✔ DELIVERABLE: A's deliverable is not listed under tenant B (4.696ms)
+✔ STATE-14 HTTP (edge OFF) — data-gate isolation for declared-tenant verticals (§6) (24.3968ms)
+▶ STATE-14 HTTP — inert identity surface when auth is OFF (no regression)
+  ✔ /api/auth/me and /api/auth/token are 404 when the edge identity is off (5.7588ms)
+✔ STATE-14 HTTP — inert identity surface when auth is OFF (no regression) (10.8046ms)
+ℹ tests 693
+ℹ suites 183
+ℹ pass 652
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 34
+ℹ todo 0
+ℹ duration_ms 374862.5507
+
+✖ failing tests:
+
+test at tests\integration\boot.test.mjs:15:3
+✖ KelyOS start => endpoint reachable, zero model loaded, zero gateway calls (120.551ms)
+  AssertionError [ERR_ASSERTION]: expected no loaded model, saw [{"name":"qwen3:1.7b","model":"qwen3:1.7b","size":1702593821,"digest":"8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7","details":{"parent_model":"","format":"gguf","family":"qwen3","families":["qwen3"],"parameter_size":"2.0B","quantization_level":"Q4_K_M"},"expires_at":"2026-10-10T10:39:03.4070438+02:00","size_vram":1702593821,"context_length":4096,"runner":"llamacpp"}]
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/Users/jerem/Desktop/OS2/tests/integration/boot.test.mjs:17:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\integration\foundation-61-real-llm.test.mjs:190:3
+✖ G2 — gateway.request() makes a REAL inference call and returns text (60008.1151ms)
+  AssertionError [ERR_ASSERTION]: Expected ok, got: {"ok":false,"verdict":{"verdict":"ALLOW","reason":"SLOT_GRANTED","degraded":false,"admissionVerdict":"ADMIT","admissionReason":"ADMITTED"},"outputRef":null,"text":null,"usage":null,"record":{"tenantId":"tenant-f61-real","traceId":"f61-direct-1791621256576","taskClass":"L2_LOCAL_AI","requestedModel":"qwen3:1.7b","activeModel":"qwen3:1.7b","governorVerdict":"ALLOW","reason":"SLOT_GRANTED","degraded":true},"error":"OLLAMA_TIMEOUT"}
+      at TestContext.<anonymous> (file:///C:/Users/jerem/Desktop/OS2/tests/integration/foundation-61-real-llm.test.mjs:201:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\integration\foundation-61-real-llm.test.mjs:208:3
+✖ G3 — parse LLM text → structured proposal → validate (60011.4929ms)
+  AssertionError [ERR_ASSERTION]: LLM must respond, got ok=false
+      at TestContext.<anonymous> (file:///C:/Users/jerem/Desktop/OS2/tests/integration/foundation-61-real-llm.test.mjs:214:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\integration\foundation-62-knowledge.test.mjs:479:3
+✖ E4: provider.embed yields a real 768-dim vector when available, else fails closed (30025.527ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///C:/Users/jerem/Desktop/OS2/tests/integration/foundation-62-knowledge.test.mjs:485:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\integration\foundation-63-knowledge.test.mjs:230:3
+✖ S3: cosine ranks the topically-relevant chunk first (REAL embedding) (90021.4833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///C:/Users/jerem/Desktop/OS2/tests/integration/foundation-63-knowledge.test.mjs:234:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\integration\foundation-63-knowledge.test.mjs:261:3
+✖ G1: engine uses the vector path when embedQuery resolves and vectors exist (60034.2443ms)
+  AssertionError [ERR_ASSERTION]: vector path provenance expected
+      at TestContext.<anonymous> (file:///C:/Users/jerem/Desktop/OS2/tests/integration/foundation-63-knowledge.test.mjs:276:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\integration\foundation-99-proposal-to-objective-acceptance.test.mjs:194:3
+✖ R1 the real chain to an F87 proposal is ACCEPTED (F88) into a governed objective with ZERO extra LLM/planner/execution/run delta (11.6219ms)
+  AssertionError [ERR_ASSERTION]: [{"code":"PROVENANCE_MISSING","path":"provenance","message":"field \"traceId\" has no provenance entry"},{"code":"PROVENANCE_MISSING","path":"provenance","message":"field \"tenantId\" has no provenance entry"},{"code":"PROVENANCE_MISSING","path":"provenance","message":"field \"principal\" has no provenance entry"},{"code":"PROVENANCE_MISSING","path":"provenance","message":"field \"request\" has no provenance entry"},{"code":"PROVENANCE_MISSING","path":"provenance","message":"field \"client\" has no provenance entry"},{"code":"PROVENANCE_MISSING","path":"provenance","message":"field \"project\" has no provenance entry"},{"code":"PROVENANCE_MISSING","path":"provenance","message":"field \"documents\" has no provenance entry"},{"code":"PROVENANCE_MISSING","path":"provenance","message":"field \"permissions\" has no provenance entry"},{"code":"PROVENANCE_MISSING","path":"provenance","message":"field \"capabilities\" has no provenance entry"},{"code":"PROVENANCE_MISSING","path":"provenance","message":"field \"memory\" has no provenance entry"},{"code":"PROVENANCE_MISSING","path":"provenance","message":"field \"knowledge\" has no provenance entry"}]
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///C:/Users/jerem/Desktop/OS2/tests/integration/foundation-99-proposal-to-objective-acceptance.test.mjs:206:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

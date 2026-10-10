@@ -1,0 +1,144 @@
+{
+  "foundation": "FOUNDATION-91",
+  "title": "REASONING INPUT -> PLANNER BOUNDARY",
+  "date": "2026-10-09",
+  "repository": "C:\\Users\\jerem\\Desktop\\OS2",
+  "role": "Lead Architect / Senior Full-Stack Engineer (KelyOS vNext)",
+  "status": "COMPLETE",
+  "verdict": "A",
+  "stop": { "next_foundation": "FOUNDATION-92", "engaged": false },
+  "mission": "Study and, if architectural conditions are met, implement the smallest governed boundary that transmits a valid ReasoningInput (from F90/F79) to the EXISTING F80 planning authority, then STOP at the PlanProposal.",
+  "target_chain": "F88 Accepted CognitiveObjective -> F89 ReasoningRequest -> F90/F79 ReasoningInput -> F91 -> F80 planner -> PlanProposal -> STOP",
+  "inspection": {
+    "read_not_assumed": true,
+    "authorities": {
+      "F79": "packages/contracts/src/cognitive.ts buildReasoningInput / validateReasoningInput ; services/api/src/reasoning-input.ts assembleReasoningInput",
+      "F90": "services/api/src/reasoning-input-reentry.ts materializeReentryReasoningInput (emits a READY ReasoningInput, marked neverCallsPlanner)",
+      "F80_boundary": "services/api/src/reasoning-input-planner.ts planFromReasoningInput (pre-existing F79->F80 seam, guarded 14ao, exercised by F80 + F81-F89)",
+      "F80_core": "services/api/src/cognitive-planner.ts proposeCognitivePlan (SINGLE planner proposal core: one prompt builder, AIGateway sole frontier, validatePlanProposal F60)",
+      "F61": "cognitive-planner.ts LLM frontier integration (gateway-only)",
+      "F60": "packages/contracts/src/planner.ts PlanProposal / validatePlanProposal / planProposalIdFor / computeProposalHash (output contract)",
+      "F81": "packages/contracts/src/plan-acceptance.ts acceptPlanProposal (acceptance stays DOWNSTREAM, never called by F91)",
+      "architecture_guard_before_F91": "14ay (F90); existing planner boundary guard 14ao"
+    }
+  },
+  "determination": {
+    "EXISTING_PLANNER_AUTHORITY": "YES",
+    "EXISTING_REASONING_INPUT_CONSUMER": "YES",
+    "EXISTING_PLAN_PROPOSAL_CONTRACT": "YES",
+    "EXISTING_READINESS_GATE": "YES",
+    "reasoning_input_consumer": "services/api/src/reasoning-input-planner.ts :: planFromReasoningInput -> cognitive-planner.ts :: proposeCognitivePlan",
+    "result_type": "ReasoningPlanResult (services DTO) carrying the existing F60 PlanProposal",
+    "answer": "F80 already receives a READY ReasoningInput; no useless adapter is created (§4/§109)."
+  },
+  "reuse_decision": {
+    "boundary_already_exists": true,
+    "decision": "REUSE the existing F80 planFromReasoningInput; create NO production file. A new boundary would duplicate the planning authority (doctrine violation).",
+    "NEW_CONTRACT": 0,
+    "NEW_AUTHORITY": 0,
+    "NEW_PLANNER": 0,
+    "NEW_EXECUTION_DOOR": 0,
+    "production_files_created": 0,
+    "production_files_modified": 0
+  },
+  "boundary": {
+    "symbol": "planFromReasoningInput",
+    "module": "services/api/src/reasoning-input-planner.ts",
+    "signature": "(deps: CognitivePlannerDeps, params: { reasoningInput, objective, principal, traceId, profile, modelId?, idempotencyKey? }) => Promise<ReasoningPlanResult>",
+    "fail_closed_order": [
+      "1. authenticated principal supplies the trusted tenant (else REJECTED AUTH_REQUIRED)",
+      "2. ReasoningInput integrity via validateReasoningInput (F79) BEFORE the planner",
+      "3. READINESS gate READY-only (BLOCKED_CONFLICT / INSUFFICIENT_EVIDENCE halt without calling the planner, never upgraded)",
+      "4. objective<->input fidelity via validateCognitiveObjective + computeObjectiveHash (F74)",
+      "5. delegate to proposeCognitivePlan (single governed gateway + validatePlanProposal F60) and STOP at the PlanProposal"
+    ],
+    "proposal_not_acceptance": "PLAN PROPOSAL != ACCEPTED PLAN; F81 acceptPlanProposal never called"
+  },
+  "files_created": [
+    "tests/unit/foundation-91-planner-boundary.test.mjs",
+    "tests/integration/foundation-91-planner-boundary.test.mjs",
+    "logs/p91_live_proof.json",
+    "_scratch_f91_probe.mjs",
+    "docs/architecture/FOUNDATION-91-REPORT.md",
+    "docs/architecture/kelyos_vnext_foundation_91.json"
+  ],
+  "files_modified": [
+    "tests/unit/architecture.test.mjs"
+  ],
+  "guard": {
+    "id": "14az",
+    "after": "14ay",
+    "executed_by_architecture_suite": true,
+    "asserts": [
+      "exactly ONE ReasoningInput->planner boundary (reasoning-input-planner.ts) and ONE planner core (cognitive-planner.ts)",
+      "F91 created no new planner-boundary file",
+      "F90 compositor never chains to the planner (no loop)",
+      "planner boundary never accepts/materializes/authorizes/executes and opens no parallel LLM/gateway",
+      "no new PlanProposal contract and no F91 contracts-barrel export"
+    ]
+  },
+  "tests": {
+    "unit_f91": { "count": 14, "pass": 14, "fail": 0, "skip": 0, "gateway": "labelled recording mock (isolated unit, identified per §11/§274)" },
+    "integration_f91": { "suite1_deterministic_pass": 4, "suite2_real_llm": "SKIPPED (honest, modelAvailable=false)", "fail": 0 },
+    "cases": "A,B,C,D,E,F,G,H,I,J,K,L,M,N,O"
+  },
+  "live_proof": {
+    "file": "logs/p91_live_proof.json",
+    "assertions_total": 12,
+    "assertions_pass": 12,
+    "chain_ids_available": true,
+    "deltas": {
+      "planner_calls_delta": 1,
+      "llm_calls_delta": 1,
+      "runs_delta": 0,
+      "executions_delta": 0,
+      "events_delta": 0,
+      "approvals_delta": 0
+    },
+    "delta_basis": "store.counts() = {tenants,runs,events,approvals,executions}; outcomes are not a store counter and F91 invokes no outcome-producing authority",
+    "cross_validation": { "f90_equals_direct_f79": true, "fresh_process_reconstruction": true },
+    "model_availability": { "backendReachable": true, "modelAvailable": false, "real_planner_inference_executed": false }
+  },
+  "regression": {
+    "tsc_b": "exit 0",
+    "architecture_guards": { "pass": 52, "total": 52 },
+    "unit_full": { "tests": 1543, "pass": 1540, "fail": 0, "skipped": 3, "skips_pre_existing": true },
+    "integration_chain_F80_to_F91": { "tests": 76, "pass": 61, "fail": 0, "skipped": 15, "skips_reason": "real-LLM suites blocked by no installed model" },
+    "pre_existing_environment_failures": [
+      { "file": "tests/integration/boot.test.mjs", "cause": "ECONNREFUSED ::1:11434 (Ollama backend down)", "related_to_f91": false },
+      { "file": "tests/integration/foundation-45-ai.test.mjs", "cause": "503 OLLAMA_UNAVAILABLE (no model installed)", "related_to_f91": false }
+    ],
+    "database_neon": "NOT APPLICABLE (F91 adds no persistence); replaced by fresh-process reconstruction of the deterministic F90 ReasoningInput",
+    "no_failure_masked": true,
+    "no_skip_reported_as_pass": true
+  },
+  "invariants": [
+    "reuse (no new planner/authority/contract/door)",
+    "fail-closed",
+    "tenant only from authenticated principal",
+    "provenance preserved (F90 request/objective/context bound to PlanProposal via contextHash)",
+    "proposal != accepted (F81 never called)",
+    "zero execution (counters 0)",
+    "no loop (F90 never chains; one inference per call)",
+    "no persistence (fresh-process reconstruct)",
+    "REASONING INPUT != PLAN PROPOSAL != ACCEPTED != AUTHORIZED != EXECUTED"
+  ],
+  "limits_and_skips": [
+    "GIT_AUDIT = BLOCKED (git rev-parse exit 128; not a repository; never declared PASS; filesystem change surface substituted)",
+    "real model inference NOT executed (no Ollama model installed); real-LLM integration Suite 2 is an honest skip; boundary mechanics proven with a labelled recording mock"
+  ],
+  "verdict_A_criteria": {
+    "real_authority_identified": true,
+    "no_duplication": true,
+    "preconditions_applied": true,
+    "result_respects_contract": true,
+    "no_auto_acceptance": true,
+    "no_execution_door": true,
+    "no_parallel_llm": true,
+    "tests_and_guards_executed": true,
+    "proof_consistent_with_reports": true,
+    "regressions_satisfied": true,
+    "limits_declared": true
+  },
+  "git": { "GIT_AUDIT": "BLOCKED", "reason": "not a git repository (git rev-parse --is-inside-work-tree exit 128)", "declared_pass": false, "change_surface_substitute": true }
+}

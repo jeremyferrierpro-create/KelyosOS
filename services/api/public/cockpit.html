@@ -1,0 +1,403 @@
+<!doctype html>
+<!-- STATE-08 — KELYOS AGENCY COCKPIT (first product surface).
+     Vanilla HTML/CSS/ES modules ONLY — no React/Vue/framework (§3). This surface
+     DRIVES the existing CRM / PROJECT / DOCUMENT backend routes; it owns NO
+     authority and NEVER fabricates a lead, a transition, an approval, or an
+     ExecutionProof (§5/§9/§13). Every value shown is read back from a real HTTP
+     response. Authentication is real: the session bearer is issued by the existing
+     /api/auth/token edge (scrypt-verified + HMAC-signed) and held in memory only. -->
+<html lang="en" data-theme="kelyos">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>KelyOS · Agency Cockpit</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Ctext%20x='16'%20y='23'%20font-size='24'%20text-anchor='middle'%3E%E2%97%89%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/hud/design-system.css" />
+  <link rel="stylesheet" href="/hud/cockpit.css" />
+</head>
+<body>
+  <a class="skip-link" href="#view-region">Skip to the cockpit</a>
+
+  <header class="ck-header" role="banner">
+    <div class="ck-brand">
+      <span class="ck-mark" aria-hidden="true">◉</span>
+      <span class="ck-title">KELYOS</span>
+      <span class="ck-subtitle">Agency Cockpit</span>
+    </div>
+    <nav class="ck-nav" aria-label="Cockpit sections" role="tablist">
+      <button class="ck-navbtn" type="button" data-view="dashboard" role="tab">Dashboard</button>
+      <button class="ck-navbtn" type="button" data-view="crm" role="tab">CRM</button>
+      <button class="ck-navbtn" type="button" data-view="clients" role="tab">Clients</button>
+      <button class="ck-navbtn" type="button" data-view="quotes" role="tab">Quotes</button>
+      <button class="ck-navbtn" type="button" data-view="invoices" role="tab">Invoices</button>
+      <button class="ck-navbtn" type="button" data-view="projects" role="tab">Projects</button>
+      <button class="ck-navbtn" type="button" data-view="documents" role="tab">Documents</button>
+      <button class="ck-navbtn" type="button" data-view="settings" role="tab">Settings</button>
+    </nav>
+    <div class="ck-identity">
+      <span id="identity-text" class="kelyos-mono">not signed in</span>
+      <button id="signout" class="kelyos-btn ck-signout" type="button" hidden>Sign out</button>
+    </div>
+  </header>
+
+  <main class="ck-main">
+    <!-- AUTHENTICATION (real edge identity; never a fake login) -->
+    <section class="ck-card ck-login" id="login-region" aria-labelledby="login-title">
+      <h1 id="login-title" class="ck-h1">Sign in</h1>
+      <p class="ck-lead">The backend is the sole authority. A bearer token is issued only after a real scrypt credential check (<code>POST /api/auth/token</code>).</p>
+      <form id="login-form" class="ck-form">
+        <div class="ck-field">
+          <label class="kelyos-label" for="login-tenant">Tenant</label>
+          <input id="login-tenant" name="tenant" type="text" autocomplete="off" required />
+        </div>
+        <div class="ck-field">
+          <label class="kelyos-label" for="login-actor">Operator (actor)</label>
+          <input id="login-actor" name="actor" type="text" autocomplete="off" required />
+        </div>
+        <div class="ck-field">
+          <label class="kelyos-label" for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+        </div>
+        <button id="login-submit" class="kelyos-btn ck-submit" type="submit">Sign in</button>
+      </form>
+      <p id="login-note" class="ck-help" aria-live="polite"></p>
+    </section>
+
+    <!-- Live status line (never colour-only: text + dot + persistence) -->
+    <p class="ck-phase" aria-live="polite">
+      <span id="phase-dot" class="kelyos-dot" aria-hidden="true"></span>
+      <span id="phase-text" class="ck-phase-text">Idle</span>
+      <span id="persistence-note" class="ck-persist kelyos-mono"></span>
+    </p>
+
+    <div id="view-region">
+      <!-- DASHBOARD -->
+      <section class="ck-view" id="dashboard-view" hidden aria-labelledby="dash-title">
+        <h2 id="dash-title" class="ck-h2">System status (real read model)</h2>
+        <p id="system-line" class="kelyos-mono"></p>
+        <ul class="ck-caps" id="capabilities" aria-label="Capability states"></ul>
+        <!-- STATE-10 ERP CORE: REAL counts read back from /api/crm/clients + /api/projects.
+             Never invented, and it does NOT upgrade the `erp` capability row above. -->
+        <section class="ck-card ck-erp" id="erp-panel" hidden aria-labelledby="erp-title">
+          <h3 id="erp-title" class="ck-h3">ERP core (live counts)</h3>
+          <dl class="ck-dl" id="erp-dl"></dl>
+        </section>
+      </section>
+
+      <!-- CRM -->
+      <section class="ck-view" id="crm-view" hidden aria-labelledby="crm-title">
+        <h2 id="crm-title" class="ck-h2">CRM pipeline</h2>
+
+        <form id="lead-form" class="ck-form ck-leadform" aria-label="Create a lead">
+          <div class="ck-field">
+            <label class="kelyos-label" for="lead-company">Company</label>
+            <input id="lead-company" name="company" type="text" autocomplete="off" required />
+          </div>
+          <div class="ck-field">
+            <label class="kelyos-label" for="lead-email">Email</label>
+            <input id="lead-email" name="email" type="email" autocomplete="off" required />
+          </div>
+          <div class="ck-field">
+            <label class="kelyos-label" for="lead-source">Source</label>
+            <input id="lead-source" name="source" type="text" autocomplete="off" required />
+          </div>
+          <button id="lead-submit" class="kelyos-btn ck-submit" type="submit">Create lead</button>
+          <button id="pipeline-refresh" class="kelyos-btn" type="button">Refresh pipeline</button>
+        </form>
+
+        <p id="crm-message" class="ck-help" aria-live="polite"></p>
+        <div class="ck-pipeline" id="pipeline" aria-label="Pipeline board"></div>
+
+        <section class="ck-card ck-detail" id="lead-detail" hidden aria-labelledby="lead-detail-title">
+          <h3 id="lead-detail-title" class="ck-h3">Lead</h3>
+          <dl class="ck-dl" id="lead-dl"></dl>
+          <div class="ck-actions" id="lead-actions" role="group" aria-label="Lead actions"></div>
+          <div class="ck-decision" id="lead-decision" role="group" aria-label="Conversion decision" hidden>
+            <p id="decision-help" class="ck-help">The conversion decision is sent to the backend ApprovalStore — it is never applied locally.</p>
+          </div>
+          <div class="ck-proof" id="proof-region" hidden>
+            <h4 class="ck-h4">Execution proof</h4>
+            <p id="proof-note" class="ck-help"></p>
+            <dl class="ck-dl" id="proof-dl"></dl>
+          </div>
+        </section>
+      </section>
+
+      <!-- CLIENTS (STATE-10 ERP CORE: CRM records at stage CLIENT + their projects) -->
+      <section class="ck-view" id="clients-view" hidden aria-labelledby="clients-title">
+        <h2 id="clients-title" class="ck-h2">Clients</h2>
+        <p class="ck-lead">A client is a CRM record that reached stage <span class="kelyos-mono">CLIENT</span> through the approval-gated conversion. Its stable, content-addressed id links it to projects — nothing here is invented; every row and link is read back from the backend.</p>
+        <div class="ck-drive-actions">
+          <button id="clients-refresh" class="kelyos-btn" type="button">Refresh clients</button>
+        </div>
+        <p id="clients-message" class="ck-help" aria-live="polite"></p>
+        <div id="clients-list" class="ck-clients" aria-label="Client list"></div>
+      </section>
+
+      <!-- QUOTES (STATE-11 ERP COMMERCIAL CORE: DEVIS -> SEND -> ACCEPT -> PROJECT -> FACTURE) -->
+      <section class="ck-view" id="quotes-view" hidden aria-labelledby="quotes-title">
+        <h2 id="quotes-title" class="ck-h2">Quotes (devis)</h2>
+        <p class="ck-lead">A quote is a governed run-record attached to one of this tenant's CLIENTS. Amounts are computed in <span class="kelyos-mono">integer minor units</span> — never by an LLM, never a float. The status machine (DRAFT&nbsp;&rarr;&nbsp;SENT&nbsp;&rarr;&nbsp;ACCEPTED/REJECTED/EXPIRED) is enforced by the backend; SENT&nbsp;&rarr;&nbsp;ACCEPTED is an approval-gated commitment that yields a real ExecutionProof. Nothing here is invented.</p>
+
+        <form id="quote-form" class="ck-form ck-drive" aria-label="Create a quote">
+          <div class="ck-field ck-field-wide">
+            <label class="kelyos-label" for="quote-client">Client</label>
+            <select id="quote-client" name="clientId">
+              <option value="">— Select a client —</option>
+            </select>
+          </div>
+          <div class="ck-field">
+            <label class="kelyos-label" for="quote-title">Title</label>
+            <input id="quote-title" name="title" type="text" autocomplete="off" required />
+          </div>
+          <div class="ck-field">
+            <label class="kelyos-label" for="quote-currency">Currency</label>
+            <input id="quote-currency" name="currency" type="text" autocomplete="off" value="EUR" maxlength="3" required />
+          </div>
+          <fieldset class="ck-line-builder" aria-label="Quote line builder">
+            <legend class="kelyos-label">Add a line (unit price in minor units — cents)</legend>
+            <div class="ck-field ck-field-wide">
+              <label class="kelyos-label" for="line-description">Description</label>
+              <input id="line-description" type="text" autocomplete="off" />
+            </div>
+            <div class="ck-field">
+              <label class="kelyos-label" for="line-quantity">Quantity</label>
+              <input id="line-quantity" type="number" min="1" step="1" value="1" />
+            </div>
+            <div class="ck-field">
+              <label class="kelyos-label" for="line-price">Unit price (minor units)</label>
+              <input id="line-price" type="number" min="0" step="1" value="0" />
+            </div>
+            <button id="line-add" class="kelyos-btn" type="button">Add line</button>
+          </fieldset>
+          <p id="quote-pending-lines" class="ck-help" aria-live="polite">No lines yet.</p>
+          <div class="ck-drive-actions">
+            <button id="quote-submit" class="kelyos-btn ck-submit" type="submit">Create draft quote</button>
+            <button id="quotes-refresh" class="kelyos-btn" type="button">Refresh quotes</button>
+          </div>
+        </form>
+
+        <p id="quotes-message" class="ck-help" aria-live="polite"></p>
+        <div id="quotes-list" class="ck-quotes-list" aria-label="Quote list"></div>
+
+        <section class="ck-card ck-detail" id="quote-detail" hidden aria-labelledby="quote-detail-title">
+          <h3 id="quote-detail-title" class="ck-h3">Quote detail</h3>
+          <dl class="ck-dl" id="quote-dl"></dl>
+          <h4 class="ck-h4">Lines</h4>
+          <div id="quote-lines" class="ck-quote-lines" aria-label="Quote lines"></div>
+          <div class="ck-actions" id="quote-actions" role="group" aria-label="Quote actions"></div>
+          <div class="ck-associate" id="quote-associate" role="group" aria-label="Associate project" hidden>
+            <label class="kelyos-label" for="associate-project">Link a project (this client's governed projects)</label>
+            <select id="associate-project"><option value="">— Select a project —</option></select>
+            <button id="associate-submit" class="kelyos-btn" type="button">Associate project</button>
+          </div>
+          <div class="ck-decision" id="quote-decision" role="group" aria-label="Acceptance decision" hidden>
+            <p class="ck-help">The acceptance decision is sent to the backend ApprovalStore — it is never applied locally.</p>
+            <button id="quote-approve" class="kelyos-btn approve" type="button">Mark accepted</button>
+            <button id="quote-reject" class="kelyos-btn deny" type="button">Mark rejected</button>
+          </div>
+          <div class="ck-proof" id="quote-proof-region" hidden>
+            <h4 class="ck-h4">Execution proof</h4>
+            <p id="quote-proof-note" class="ck-help"></p>
+            <dl class="ck-dl" id="quote-proof-dl"></dl>
+          </div>
+        </section>
+      </section>
+
+      <!-- INVOICES (STATE-11: read-only. Derived from an ACCEPTED, project-linked quote. Never PAID.) -->
+      <section class="ck-view" id="invoices-view" hidden aria-labelledby="invoices-title">
+        <h2 id="invoices-title" class="ck-h2">Invoices (factures)</h2>
+        <p class="ck-lead">An invoice is derived ONLY from an accepted quote that is linked to a project. It is always <span class="kelyos-mono">ISSUED</span> — STATE-11 integrates no payment system, so an issued invoice is never presented as paid. Its reference is an internal, non-fiscal identifier, explicitly not a legal or fiscal number.</p>
+        <div class="ck-drive-actions">
+          <button id="invoices-refresh" class="kelyos-btn" type="button">Refresh invoices</button>
+        </div>
+        <p id="invoices-message" class="ck-help" aria-live="polite"></p>
+        <div id="invoices-list" class="ck-invoices-list" aria-label="Invoice list"></div>
+
+        <section class="ck-card ck-detail" id="invoice-detail" hidden aria-labelledby="invoice-detail-title">
+          <h3 id="invoice-detail-title" class="ck-h3">Invoice detail</h3>
+          <dl class="ck-dl" id="invoice-dl"></dl>
+          <h4 class="ck-h4">Lines</h4>
+          <div id="invoice-lines" class="ck-quote-lines" aria-label="Invoice lines"></div>
+        </section>
+      </section>
+
+      <!-- PROJECTS (STATE-09: the FOUNDATION-43 operator drive is absorbed here) -->
+      <section class="ck-view" id="projects-view" hidden aria-labelledby="proj-title">
+        <h2 id="proj-title" class="ck-h2">Projects</h2>
+        <p class="ck-lead">The backend is the sole authority. A requirement is submitted, a human validation decision is sent to the backend ApprovalStore, and the artifact + ExecutionProof are read back — nothing is applied or invented locally.</p>
+
+        <!-- New PROJECT drive (reuses the existing /api/projects* governed routes) -->
+        <form id="ask-form" class="ck-form ck-drive" aria-label="Start a new PROJECT">
+          <div class="ck-field ck-field-wide">
+            <label class="kelyos-label" for="requirement">Requirement</label>
+            <textarea id="requirement" name="requirement" rows="3" autocomplete="off" placeholder="Describe the project you want the agency to materialize"></textarea>
+          </div>
+          <!-- STATE-10 ERP CORE: optional CLIENT association. The value is a stable
+               client id (content-addressed leadId), NEVER a free-text client name. It is
+               validated fail-closed against the tenant's own CLIENTs by the backend. -->
+          <div class="ck-field ck-field-wide">
+            <label class="kelyos-label" for="project-client">Associate client (optional)</label>
+            <select id="project-client" name="clientId">
+              <option value="">— No client —</option>
+            </select>
+          </div>
+          <div class="ck-drive-actions">
+            <button id="ask-submit" class="kelyos-btn ck-submit" type="submit">Submit requirement</button>
+            <button id="ai-submit" class="kelyos-btn ck-ai" type="button">Propose with local AI (governed)</button>
+          </div>
+          <p id="ai-help" class="ck-help">Opt-in: routes the requirement through the governed Governor → Gateway → local LLM proposal path. The LLM is never an authority — its output still awaits your human validation.</p>
+        </form>
+
+        <section class="ck-card ck-proposal" id="proposal-region" hidden aria-labelledby="proposal-title">
+          <h3 id="proposal-title" class="ck-h3">Proposal (read back from the backend)</h3>
+          <dl class="ck-dl" id="proposal-dl"></dl>
+          <div class="ck-decision" role="group" aria-label="Validation decision">
+            <button id="approve" class="kelyos-btn approve" type="button" disabled>Approve</button>
+            <button id="reject" class="kelyos-btn deny" type="button" disabled>Reject</button>
+            <p id="decide-help" class="ck-help"></p>
+          </div>
+        </section>
+
+        <section class="ck-card ck-artifact" id="artifact-region" hidden aria-labelledby="artifact-title">
+          <h3 id="artifact-title" class="ck-h3">Artifact</h3>
+          <dl class="ck-dl" id="artifact-dl"></dl>
+          <div class="ck-artifact-links" id="artifact-links"></div>
+          <pre id="artifact-md" class="ck-md" aria-live="polite"></pre>
+        </section>
+
+        <section class="ck-card ck-proof" id="proj-proof-region" hidden aria-labelledby="proj-proof-title">
+          <h3 id="proj-proof-title" class="ck-h4">Execution proof</h3>
+          <p id="proj-proof-note" class="ck-help"></p>
+          <dl class="ck-dl" id="proj-proof-dl"></dl>
+        </section>
+
+        <hr class="ck-sep" />
+
+        <h3 class="ck-h3">Consult an existing project</h3>
+        <form id="project-form" class="ck-form" aria-label="Look up a project">
+          <div class="ck-field">
+            <label class="kelyos-label" for="project-id">Project id</label>
+            <input id="project-id" name="projectId" type="text" autocomplete="off" required />
+          </div>
+          <button id="project-submit" class="kelyos-btn ck-submit" type="submit">Load project</button>
+        </form>
+        <p id="project-message" class="ck-help" aria-live="polite"></p>
+        <dl class="ck-dl" id="project-dl"></dl>
+        <!-- STATE-10: the resolved associated client (only when present + resolvable) -->
+        <section class="ck-card ck-project-client" id="project-client-region" hidden aria-labelledby="pc-title">
+          <h4 id="pc-title" class="ck-h4">Associated client</h4>
+          <dl class="ck-dl" id="project-client-dl"></dl>
+        </section>
+
+        <!-- PRODUCTION (STATE-12 ERP PRODUCTION CORE: PROJECT -> WORK -> DELIVERABLE).
+             Integrated into the consulted project (a work belongs to exactly one project).
+             Real read model only: every work, transition and deliverable is driven through the
+             governed /api/...work-items + /api/...deliverables routes. The backend owns the
+             status machine; the UI offers only legal transitions and never applies one locally. -->
+        <section class="ck-card ck-production" id="production-region" hidden aria-labelledby="prod-title">
+          <h4 id="prod-title" class="ck-h4">Production</h4>
+          <p class="ck-help">Work items and deliverables for this project. Statuses follow the backend machine <span class="kelyos-mono">TODO &rarr; IN_PROGRESS &rarr; DONE</span> (with <span class="kelyos-mono">BLOCKED</span>). Done is terminal. Nothing is invented.</p>
+          <dl class="ck-dl" id="prod-counters"></dl>
+          <p id="production-message" class="ck-help" aria-live="polite"></p>
+
+          <form id="work-form" class="ck-form ck-inline" aria-label="Add a work item">
+            <div class="ck-field ck-field-wide">
+              <label class="kelyos-label" for="wi-title">Work title</label>
+              <input id="wi-title" name="title" type="text" autocomplete="off" required />
+            </div>
+            <div class="ck-field ck-field-wide">
+              <label class="kelyos-label" for="wi-detail">Detail (optional)</label>
+              <input id="wi-detail" name="detail" type="text" autocomplete="off" />
+            </div>
+            <div class="ck-drive-actions">
+              <button id="wi-add" class="kelyos-btn ck-submit" type="submit">Add work item</button>
+              <button id="production-refresh" class="kelyos-btn" type="button">Refresh production</button>
+            </div>
+          </form>
+          <div id="work-list" class="ck-work-list" aria-label="Work items"></div>
+
+          <h5 class="ck-h5">Deliverables</h5>
+          <form id="deliverable-form" class="ck-form ck-inline" aria-label="Add a deliverable">
+            <div class="ck-field">
+              <label class="kelyos-label" for="dlv-label">Label</label>
+              <input id="dlv-label" name="label" type="text" autocomplete="off" required />
+            </div>
+            <div class="ck-field">
+              <label class="kelyos-label" for="dlv-kind">Kind</label>
+              <input id="dlv-kind" name="kind" type="text" autocomplete="off" placeholder="PAGE / DOC / RELEASE" />
+            </div>
+            <div class="ck-field ck-field-wide">
+              <label class="kelyos-label" for="dlv-reference">Reference (a pointer to an existing result — no file upload)</label>
+              <input id="dlv-reference" name="reference" type="text" autocomplete="off" />
+            </div>
+            <div class="ck-field ck-field-wide">
+              <label class="kelyos-label" for="dlv-work">From work item (optional)</label>
+              <select id="dlv-work"><option value="">— None —</option></select>
+            </div>
+            <div class="ck-drive-actions">
+              <button id="dlv-add" class="kelyos-btn ck-submit" type="submit">Add deliverable</button>
+            </div>
+          </form>
+          <div id="deliverables-list" class="ck-deliverables-list" aria-label="Deliverables"></div>
+        </section>
+
+        <hr class="ck-sep" />
+
+        <h3 class="ck-h3">This tenant's governed work</h3>
+        <div class="ck-drive-actions">
+          <button id="projects-refresh" class="kelyos-btn" type="button">Refresh projects</button>
+        </div>
+        <p id="projects-list-message" class="ck-help" aria-live="polite"></p>
+        <div id="projects-list" class="ck-projects-list" aria-label="Project list"></div>
+      </section>
+
+      <!-- DOCUMENTS (consultation of the already-proven capability) -->
+      <section class="ck-view" id="documents-view" hidden aria-labelledby="doc-title">
+        <h2 id="doc-title" class="ck-h2">Documents (consult by id)</h2>
+        <p class="ck-lead">DOCUMENT is exposed exactly as already served — a governed read of an existing document. No new document system is built here.</p>
+        <form id="document-form" class="ck-form" aria-label="Look up a document">
+          <div class="ck-field">
+            <label class="kelyos-label" for="document-id">Document id</label>
+            <input id="document-id" name="documentId" type="text" autocomplete="off" required />
+          </div>
+          <button id="document-submit" class="kelyos-btn ck-submit" type="submit">Load document</button>
+        </form>
+        <p id="document-message" class="ck-help" aria-live="polite"></p>
+        <dl class="ck-dl" id="document-dl"></dl>
+      </section>
+
+      <!-- SETTINGS / SYSTEM (STATE-09: absorbs the home/control honest-status role) -->
+      <section class="ck-view" id="settings-view" hidden aria-labelledby="settings-title">
+        <h2 id="settings-title" class="ck-h2">Settings &amp; System</h2>
+        <p class="ck-lead">A faithful projection of the real <code>/api/hud</code> read model. No value is upgraded and none is invented.</p>
+        <h3 class="ck-h3">Runtime identity</h3>
+        <dl class="ck-dl" id="settings-identity"></dl>
+        <h3 class="ck-h3">System posture</h3>
+        <dl class="ck-dl" id="settings-system"></dl>
+        <h3 class="ck-h3">Capability posture</h3>
+        <ul class="ck-caps" id="settings-capabilities" aria-label="Capability states"></ul>
+      </section>
+    </div>
+
+    <!-- ERROR / NOTICE surface (honest failure; a backend error is never a fake success) -->
+    <section class="ck-card ck-error" id="error-region" role="alert" hidden>
+      <h2 class="ck-h2">Notice</h2>
+      <p id="error-text" class="ck-error-text"></p>
+    </section>
+  </main>
+
+  <footer class="ck-footer" role="contentinfo">
+    <span id="authority-note" class="foot-note">
+      backend is the sole authority · memory ≠ durable · real edge authentication · read model only · no simulated proof
+    </span>
+  </footer>
+
+  <noscript>
+    <p class="ck-noscript">JavaScript is required to drive the cockpit. The governed endpoints remain directly usable, e.g. <code>GET /api/crm/pipeline</code>.</p>
+  </noscript>
+
+  <script type="module" src="/hud/cockpit.js"></script>
+</body>
+</html>

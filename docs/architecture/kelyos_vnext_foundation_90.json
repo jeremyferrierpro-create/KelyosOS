@@ -1,0 +1,206 @@
+{
+  "foundation": "FOUNDATION-90",
+  "phase": "REASONING REQUEST -> REASONING INPUT BOUNDARY",
+  "generatedAt": "2026-10-09T00:00:00.000Z",
+  "verdict": "A",
+  "status": "COMPLETE",
+  "stop": true,
+  "next_foundation": "FOUNDATION-91",
+  "next_started": false,
+  "repository": "C:\\Users\\jerem\\Desktop\\OS2",
+  "mission": "Determine, then if necessary implement, the smallest governed boundary letting a valid F89 re-entry ReasoningRequest become a valid ReasoningInput, reusing EXCLUSIVELY the existing F79 authority, and STOP immediately after producing/validating the ReasoningInput (no planner, no LLM, no authorization, no execution, no loop).",
+  "architectural_question": "May a valid ReasoningRequest be turned into a valid ReasoningInput WITHOUT creating a new authority, contract, persistence, or second reasoning-input path?",
+  "answer": "YES - EXISTING_REASONING_INPUT_AUTHORITY = YES. F79 already owns the canonical ReasoningRequest -> ReasoningInput boundary: buildReasoningInput (packages/contracts/src/cognitive.ts) validates the request (re-derives requestId/requestHash: tamper-evidence), the F56 CognitiveContext (validateCognitiveContext), the F73 readiness (validateCognitiveContextReadiness), the accepted F74 objective (validateCognitiveObjective + the F76 non-accepted-shape guard), request<->objective fidelity, tenant binding, cross-tenant sub-views, then applies the deterministic READY-only gate. assembleReasoningInput (services/api/src/reasoning-input.ts) is the existing thin service compositor (derives readiness via evaluateCognitiveContextReadiness when unsupplied). F90 is a thin services-local compositor of F79; no new authority/contract/persistence is required.",
+  "chain": ["F88 Accepted CognitiveObjective", "F89 ReasoningRequest", "F90 Boundary", "existing F79 ReasoningInput", "STOP"],
+  "existing_reasoning_input_authority": {
+    "reasoning_input_authority": "F79",
+    "answer": "YES",
+    "canonical_function": "buildReasoningInput({ reasoningRequest, cognitiveContext, readiness, objective, tenantId }) -> ReasoningInputResult",
+    "service_compositor": "assembleReasoningInput({ reasoningRequest, cognitiveContext, objective, tenantId, readiness? }) -> ReasoningInputResult (derives readiness via evaluateCognitiveContextReadiness when unsupplied)",
+    "avalidator": "validateReasoningInput(input, expectedTenantId) -> ReasoningInputValidation",
+    "reasoning_input_contract": "ReasoningInput (packages/contracts/src/cognitive.ts:3475)",
+    "reused_sub_authorities": ["F78 ReasoningRequest (verbatim)", "F56 CognitiveContext (validateCognitiveContext)", "F73 readiness (validateCognitiveContextReadiness)", "F74 objective (validateCognitiveObjective / computeObjectiveHash)", "F18 hashContent (single hash)"],
+    "generic_over_any_valid_request": true
+  },
+  "reuse_decision": {
+    "new_authority": 0,
+    "new_contract": 0,
+    "forbidden_classes_not_created": ["ContinuationReasoningInput", "ReentryReasoningInput", "F90ReasoningInput", "AcceptedReasoningInput", "ReasoningInputV2", "SecondReasoningInputAuthority", "ReasoningInputReentryAuthority"],
+    "composes": ["assembleReasoningInput (F79 service compositor, existing, generic)"],
+    "boundary_entry_point": "services/api/src/reasoning-input-reentry.ts :: materializeReentryReasoningInput(params) -> ReasoningInputReentryResult",
+    "delegates_entirely_to_f79": true,
+    "calls_buildReasoningInput_directly": false,
+    "produces_only": "ReasoningInput (existing F79 contract); never PlanProposal / AcceptedCognitivePlan / ExecutionCandidate / ExecutionAuthorization / ExecutionProof / ExecutionOutcome",
+    "pure_function_no_io": true
+  },
+  "reasoning_request_to_reasoning_input": {
+    "why_objective_and_context_are_supplied": "a ReasoningRequest is an INERT projection and does not embed a CognitiveContext; F79's canonical boundary consumes request + accepted objective (F74) + validated context (F56) + readiness (F73). These are EXISTING authorities, not new F90 concepts.",
+    "input": "ReasoningRequest (from F89)",
+    "output": "ReasoningInput (F79)",
+    "stop": "immediately after producing/validating the ReasoningInput",
+    "plan_proposal_created": false,
+    "execution_candidate_created": false,
+    "execution_authorization_created": false
+  },
+  "deterministic_admission_policy": [
+    "authenticated principal required; tenant from principal only (AUTH_REQUIRED when missing)",
+    "ReasoningRequest must be present (REQUEST_ABSENT when null/non-object)",
+    "accepted objective must be present (OBJECTIVE_ABSENT) - F90 never rebuilds one",
+    "CognitiveContext must be present (CONTEXT_ABSENT) - F90 never assembles one",
+    "delegation is ENTIRE to F79 assembleReasoningInput; F90 adds no validation/hash/gate of its own",
+    "F79 refuses a tampered request (REQUEST_ID_MISMATCH/REQUEST_HASH_MISMATCH), foreign tenant (REQUEST_TENANT_MISMATCH/CONTEXT_TENANT_MISMATCH), a non-accepted objective (OBJECTIVE_NOT_ACCEPTED), an invalid context/readiness",
+    "READY-only gate is F79's: BLOCKED_CONFLICT / INSUFFICIENT_EVIDENCE never yield an admissible input and are never upgraded",
+    "status ADMITTED -> PRODUCED (input produced); BLOCKED_CONFLICT / INSUFFICIENT_EVIDENCE / REJECTED -> no input"
+  ],
+  "provenance": {
+    "reused_existing_fields": true,
+    "carried_from": "F88 acquisition.provenance -> F89 ReasoningRequest.provenance (source PROPOSAL, sourceRef = proposalId)",
+    "preserved_on_input": "F79 reuses the ReasoningRequest VERBATIM, so ReasoningInput.reasoningRequest.provenance is identical to the request's provenance",
+    "silently_destroyed": false,
+    "no_new_f90_provenance_invented": true
+  },
+  "identity_hash": {
+    "new_hash_authority": 0,
+    "reasoningInputId_reasoningInputHash_produced_by": "F79 (deriveReasoningInputId / computeReasoningInputHash, composed over existing requestHash + contextHash + readinessHash)",
+    "module_calls_createHash_or_hashContent": false,
+    "module_rederives_fingerprints": false,
+    "input_hash_reconstructs": true
+  },
+  "tenant_isolation_matrix": {
+    "same_tenant": "PRODUCED (ADMITTED)",
+    "foreign_principal_over_tenant_A_request": "REJECTED (REQUEST_TENANT_MISMATCH), no input",
+    "missing_principal": "REJECTED (AUTH_REQUIRED), no input",
+    "tampered_request": "REJECTED (REQUEST_ID_MISMATCH/REQUEST_HASH_MISMATCH/REQUEST_FIELDS_MISMATCH), no input",
+    "non_accepted_objective": "REJECTED (OBJECTIVE_NOT_ACCEPTED), no input",
+    "cross_tenant_context": "REJECTED (CONTEXT_TENANT_MISMATCH) via F79, no input"
+  },
+  "integrity": {
+    "validated_by": "existing authority (F79 assembleReasoningInput -> buildReasoningInput re-derives the request fingerprints)",
+    "valid_yields": "ReasoningInput",
+    "tampered_yields": "REJECTED",
+    "identity_never_rebuilt": true
+  },
+  "determinism": {
+    "same_valid_input_twice_deep_equal": true,
+    "inputId_reasoningInputHash_stable": true
+  },
+  "persistence": {
+    "f79_has_input_persistence": false,
+    "f90_persists": "nothing",
+    "new_tables": 0,
+    "new_stores": 0,
+    "new_migrations": 0,
+    "durability": "deterministic content-bound reconstruction: same request + objective + context -> identical ReasoningInput rebuilt in a SEPARATE fresh process from ONLY the serialized contract data (proven in logs/p90_live_proof.json: fresh_process_reconstruction = true). A Neon write test is NOT APPLICABLE for F90 because it introduces no persistence."
+  },
+  "source_of_truth": {
+    "canonical_reasoning_input": "F79 ReasoningInput produced by the existing canonical buildReasoningInput / assembleReasoningInput",
+    "f90_result": "services-local DTO, derived, notASourceOfTruth, f79Canonical",
+    "second_source_of_truth_created": false
+  },
+  "no_autonomous_loop": {
+    "chain_stops_at": "ReasoningInput",
+    "reconnects_F79_F80_F84_F85_F87_F88_F89_F90": false,
+    "recalls_F87_F88_F89": false,
+    "recursion_retry_replan_selfheal_multicycle": false,
+    "never_calls_planner_or_F80": true,
+    "never_auto_transforms_input_to_plan": true
+  },
+  "zero_counters": { "llm_calls": 0, "planner_calls": 0, "execution_calls": 0, "agent_runs": 0, "tool_executions": 0, "outcomes_delta": 0, "approvals": 0 },
+  "guards": {
+    "file": "tests/unit/architecture.test.mjs",
+    "total": 51,
+    "pass": 51,
+    "fail": 0,
+    "highest_before": "14ax",
+    "added": "14ay (FOUNDATION-90 reasoning request -> reasoning input, thin F79 compositor)",
+    "actually_executed": true
+  },
+  "tests": {
+    "unit": { "file": "tests/unit/foundation-90-reasoning-input-reentry.test.mjs", "pass": 16, "total": 16, "matrix": ["A valid request -> ReasoningInput (deepEqual direct F79)", "A2 no authority field / not a plan", "B absent request/objective/context -> REJECTED", "C non-accepted objective -> OBJECTIVE_NOT_ACCEPTED", "D same tenant ACCEPT / foreign DENY / missing AUTH_REQUIRED", "E provenance preserved verbatim", "F tampered request -> REJECTED", "G deterministic replay deepEqual", "H/I all counters 0", "J no downstream / subordinate to F79", "extra BLOCKED_CONFLICT & INSUFFICIENT_EVIDENCE never upgraded"] },
+    "integration": {
+      "file": "tests/integration/foundation-90-reasoning-input-reentry.test.mjs",
+      "suite1_deterministic_pass": 5,
+      "suite1_deterministic_total": 5,
+      "suite1_proves": ["REAL chain F81->F88->F89 ReasoningRequest -> F90 -> REAL ReasoningInput, deepEqual to a DIRECT assembleReasoningInput, all deltas 0", "input identity reconstructs via F79", "foreign tenant / absent request refused with zero deltas", "tampered request refused", "idempotent double transform"],
+      "suite2_real_ollama": "modelAvailable=false in this environment; the real-LLM suite SKIPS cleanly (skip != PASS), never faked as PASS"
+    },
+    "database": { "applicable": false, "reason": "F90 introduces NO persistence (NEW_PERSISTENCE=0) and calls no DB authority; per mission §17 a fresh-process deterministic reconstruction is provided instead (see live_proof.fresh_process_reconstruction)" },
+    "regression": {
+      "tsc_b_exit": 0,
+      "architecture_guards": "51/51",
+      "full_unit_dir": { "tests": 1528, "pass": 1525, "fail": 0, "skipped": 3, "note": "the 3 skips are pre-existing; +17 vs the FOUNDATION-89 baseline (16 F90 unit + guard 14ay)" },
+      "integration_f84_f90": { "tests": 38, "pass": 31, "fail": 0, "skipped": 7, "note": "all 7 skips are the real-Ollama suites (modelAvailable=false in this environment); every deterministic suite passed including F90" },
+      "scans": { "secret": 0, "raw_hash_in_code": 0, "network_llm_in_code": 0, "execution_door_in_code": 0, "loop_in_code": 0, "note": "the only forbidden-token hits in the module are JSDoc/comment doctrine lines, neutralized by the guard's comment-strip" }
+    }
+  },
+  "live_proof": {
+    "file": "logs/p90_live_proof.json",
+    "capture_script": "_scratch_f90_probe.mjs",
+    "backend": "real authorities + real in-memory runtime (data plane); ZERO-LLM deterministic real chain F84..F89 then F90",
+    "status": "OK",
+    "verdict_inputs_all_true": true,
+    "assertions": {
+      "request_valid": true,
+      "objective_accepted": true,
+      "tenant_valid": true,
+      "provenance_valid": true,
+      "integrity_valid": true,
+      "reasoning_input_valid": true,
+      "f90_equals_direct_f79": true,
+      "deterministic_replay": true,
+      "fresh_process_reconstruction": true,
+      "foreign_tenant_denied": true,
+      "no_loop": true,
+      "reasoning_input_not_plan": true
+    },
+    "measured_deltas_across_f90": { "llm_calls_delta": 0, "planner_calls_delta": 0, "runs_delta": 0, "agent_runs_delta": 0, "tool_exec_delta": 0, "outcomes_delta": 0, "approvals_delta": 0, "events_delta": 0 },
+    "outcomes_delta_basis": "derived-0: store counts() has no outcomes collection; F90 calls no outcome-producing authority and all measurable store deltas are 0"
+  },
+  "invariants": {
+    "NEW_CONTRACTS": 0,
+    "NEW_TABLES": 0,
+    "NEW_STORES": 0,
+    "NEW_MIGRATIONS": 0,
+    "NEW_AUTHORITIES": 0,
+    "NEW_PROOF_AUTHORITIES": 0,
+    "NEW_HASH_AUTHORITIES": 0,
+    "NEW_GOVERNORS": 0,
+    "NEW_PLANNERS": 0,
+    "NEW_LLM_PATHS": 0,
+    "NEW_EXECUTION_DOORS": 0,
+    "NEW_AGENT_RUNTIMES": 0,
+    "NEW_AGENT_RUNS": 0,
+    "NEW_TOOL_EXECUTORS": 0,
+    "NEW_AUTONOMOUS_LOOPS": 0,
+    "NEW_PERSISTENCE": 0,
+    "NEW_BUSINESS_CAPABILITIES": 0,
+    "existing_reasoning_input_authority_count": 1
+  },
+  "limitations": [
+    "F90 is intentionally INERT: it produces/validates only a ReasoningInput; it never plans, authorizes, or executes, and never reconnects F79 to F80 - the boundary stops exactly at ReasoningInput",
+    "A bare ReasoningRequest does not embed a CognitiveContext, so F90's signature consumes request + accepted objective + validated context (all EXISTING F74/F56 authorities) and delegates wholly to F79 - this is a faithful reflection of the F79 boundary, not a new concept",
+    "F79 offers no ReasoningInput persistence, so F90 adds none; durability is deterministic content-bound reconstruction proven in a fresh process from serialized contract data (no Neon write required for F90)",
+    "The real-Ollama integration suite skipped honestly in this environment (modelAvailable=false); the deterministic suites with real authorities carry the F90 proof"
+  ],
+  "git_audit": {
+    "git_rev_parse_exit": 128,
+    "is_git_repository": false,
+    "GIT_AUDIT": "BLOCKED",
+    "note": "workspace is not a git repository; no repository was created; never converted to PASS",
+    "filesystem_change_surface": {
+      "created": [
+        "services/api/src/reasoning-input-reentry.ts",
+        "tests/unit/foundation-90-reasoning-input-reentry.test.mjs",
+        "tests/integration/foundation-90-reasoning-input-reentry.test.mjs",
+        "_scratch_f90_probe.mjs",
+        "logs/p90_live_proof.json",
+        "docs/architecture/FOUNDATION-90-REPORT.md",
+        "docs/architecture/kelyos_vnext_foundation_90.json"
+      ],
+      "modified": ["tests/unit/architecture.test.mjs (guard 14ay added)"],
+      "unchanged_authorities": ["packages/contracts/src/cognitive.ts (F74/F78/F79)", "services/api/src/reasoning-input.ts (F79 compositor)", "services/api/src/reasoning-request.ts (F78)", "services/api/src/reasoning-reentry.ts (F89)", "services/api/src/continuation-acceptance.ts (F88)"]
+    }
+  },
+  "out_of_scope_not_started": ["FOUNDATION-91", "planner invocation (F80)", "PlanProposal production", "automatic loop", "retry/replan/self-healing", "multi-agent", "LLM path", "execution authorization"],
+  "doctrine": "ACCEPTED -> RE-ENTER (F89) -> ReasoningRequest -> REASONING INPUT (F90 via F79) -> STOP. ReasoningInput != Plan, != Authorization, != Execution, != Outcome, != Autonomy."
+}

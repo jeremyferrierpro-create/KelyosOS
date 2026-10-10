@@ -1,0 +1,1 @@
+﻿P107_VERDICT=PASS state=VERIFIED_SUCCESS verified=true refsRun=true linksProof=true preservesAuth=true runDelta=1 execDelta=0 apprDelta=0 gwDelta=0 llmDelta=0 haltAdmitted=false foreignAdmitted=false stopClean=true noDownstream=true

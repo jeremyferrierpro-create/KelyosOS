@@ -1,0 +1,14 @@
+{
+  "provider": "smtp",
+  "send": "RUNTIME-UNAVAILABLE",
+  "providerAccepted": "RUNTIME-UNAVAILABLE",
+  "providerMessageId": null,
+  "deliveryId": null,
+  "effectId": null,
+  "quoteId": null,
+  "webhookReceived": "RUNTIME-UNAVAILABLE",
+  "recipientDelivered": "UNKNOWN",
+  "opened": "NOT_TRACKED",
+  "chainCorrectness": "TEST-PROVEN",
+  "verdict": "BLOCKED"
+}

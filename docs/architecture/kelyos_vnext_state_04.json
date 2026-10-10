@@ -1,0 +1,152 @@
+{
+  "state": "STATE-04",
+  "title": "Durability & Identity Implementation Readiness Audit",
+  "status": "COMPLETE",
+  "level": "READ_ONLY_STRICT",
+  "code_change": 0,
+  "role": "Lead Architect / Principal Engineer / Security & Persistence Auditor",
+  "objective": "Decide, with code evidence, whether KelyOS has all technical/contractual/security prerequisites to implement PostgreSQL durability + real identity/authentication + multi-tenant isolation + TLS without a new authority and without breaking the governed spine; produce a directly-executable implementation plan.",
+  "based_on": ["STATE-03", "STATE-02", "STATE-01", "FOUNDATION-49", "FOUNDATION-50", "FOUNDATION-40-ROADMAP"],
+  "verdict": "B — READY WITH BLOCKERS",
+  "central_answer": "PostgreSQL durability is already fully wired (resolveBackend selects PgDataStore when DATABASE_URL exists; migrations + DATABASE-REAL harness + execution-persistence verifier already written) — only environment provisioning is missing. Identity is ABSENT (tenant/actor client-declared; RLS seeded from app-supplied context; TLS not configured). The architecture ACCEPTS authentication at the HTTP edge without contaminating contracts/execution-spine/F22/F23/verticals. Verdict B: blockers are environment (PG instance) + construction (authN/TLS/membership), not an architecture refonte.",
+  "current_runtime": {
+    "server": "services/api/src/server.ts createServer UNIQUE @4101",
+    "backend_selection": "resolveBackend L351-361: isDatabaseConfigured(env) ? connectDataPlane(PgDataStore) : DataStore(memory)",
+    "active_backend": "memory (no DATABASE_URL provisioned at vNext root; .env only under OS2/ legacy, out of scope)",
+    "verticals_runtime_proven": ["PROJECT", "DOCUMENT"]
+  },
+  "postgres_audit": {
+    "datastore_port": { "file": "packages/data/src/port.ts", "methods": 19, "covers": ["tenants/users", "runs", "events(append-only)", "approvals", "tools", "executions", "reserveIdempotency+IdempotencyRow", "counts"], "invariants": "explicit TenantContext per op; fail-closed on missing/mismatched tenant", "status": "IMPLEMENTED / PROVEN(harness)" },
+    "pgdatastore": { "files": ["postgres/pg-store.ts", "postgres/repositories.ts"], "implementation": "complete DataStorePort over PG; every business call opens pool.withTenant (set_config('app.tenant_id',$1,true) transaction-local + explicit WHERE tenant_id parameter = defense in depth)", "cross_tenant": "getRun/getApproval distinguish RUN_NOT_FOUND/APPROVAL_NOT_FOUND from TENANT_DENY without content leak", "idempotency": "atomic reserveIdempotency (ON CONFLICT DO NOTHING)", "divergence_vs_memory": "none detected — one data plane, two backends", "called_in_prod_today": false, "status": "IMPLEMENTED · CONTRACT-PROVEN · PROVEN-on-harness · RUNTIME ENVIRONMENT-BLOCKED" },
+    "pool": { "file": "postgres/pool.ts", "options": ["connectionString","max","idleTimeoutMillis","connectionTimeoutMillis","statement_timeout"], "ssl": "ABSENT — no ssl/sslmode/CA/rejectUnauthorized", "transaction": "BEGIN/COMMIT + ROLLBACK on error + destroy poisoned client if ROLLBACK fails", "withTenant_empty": "rejects TENANT_MISSING", "health": "SELECT 1", "status": "IMPLEMENTED (except TLS) · MISSING (TLS/cert validation/channel binding)" },
+    "migrations": {
+      "dir": "database/migrations",
+      "files": ["0001_foundation.sql","0002_runtime_persistence.sql","0003_application_idempotency.sql","0004_ai_demand_events.sql","0005_ai_inference_events.sql","0006_orchestration_events.sql"],
+      "classification": "EXISTANTE / NON APPLIQUÉE (no live instance) — none dangerous (transactional DDL + checksum)",
+      "runner": "migrate.ts: versioned+sha256-checksummed+idempotent+refuses-incoherent-chain+per-file-transaction",
+      "artifact_tables": "ABSENT by design — artifact/rendered content lives in runs.result (jsonb); proof is a read-model",
+      "needed_new": ["0007_identity_membership.sql (only if authN introduces membership tables) — additive, conforms to 0001 pattern"]
+    },
+    "persistence_trace": {
+      "chain": "Requirement -> IR(validateIr) -> Approval(approvals) -> Run(runs) -> Artifact(buildArtifact->runs.result) -> RenderedArtifact(renderArtifact->runs.result.rendered_*) -> Events(run_events, monotone run_seq) -> ExecutionProof(read-model from getRun+listEvents, no table)",
+      "survives_restart_under_pg": ["runs", "run.result (rendered artifact content)", "run_events (lineage)", "approvals", "application_idempotency", "derived ExecutionProof"],
+      "gap": "not a missing table but the absence of a live instance (active backend is memory)",
+      "status": "design PROVEN-on-harness; RUNTIME PROVEN = ENVIRONMENT-BLOCKED"
+    }
+  },
+  "authentication_audit": { "identity": "MISSING (actorId free field from body/query)", "authentication": "ABSENT (no login/session/JWT/password/bearer)", "session": "MISSING", "authorization": "MISSING in practice (permissionsFor default [\"*\"]; injectable via StartOptions)", "tenant_membership": "MISSING (resolveTenant default = actorId)", "tenant_context": "IMPLEMENTED as container only (TenantContext asserted, never verified)", "who_asserts_identity": "the client", "who_verifies": "no one", "classification": "AUTH = ABSENT (not PARTIAL)" },
+  "identity_audit": { "UserRow": "exists (userId,tenantId,createdAt) + createUser() + users table", "authenticated_link": "none", "status": "MISSING (identity verified)" },
+  "authorization_audit": { "integration_points": "resolveTenant + permissionResolver (StartOptions) — READY to branch without refonte", "default": "permissionsFor=[\"*\"]", "status": "MISSING (enforcement) / INTEGRATION-POINT READY" },
+  "multi_tenant_audit": { "path": "Identity(absent) -> Tenant resolution(body/query client-declared) -> Authorization(default *) -> DataStorePort(ctx.tenantId) -> PostgreSQL -> RLS(app.tenant_id)", "question_cross_tenant_via_http": "YES trivially — set tenantId=<victim> in body/query", "rls_protects": "only crossing of the DECLARED tenant; the declaration is attacker-controlled", "evidence": "server.ts L534-1193 build ctx from body.tenantId / url.searchParams; withTenant(ctx.tenantId) applies that same tenant; DATABASE-REAL-12 proves isolation only for TRUSTED contexts", "status": "DATA isolation PROVEN(harness) / SECURE isolation MISSING" },
+  "rls_audit": {
+    "policies": [
+      { "tables": ["users","runs","run_events","approvals","tool_executions","idempotency_keys","application_idempotency"], "command": "ALL(default)", "using": "tenant_id = current_setting('app.tenant_id', true)", "with_check": "= USING (permissive default)", "context": "app-supplied tenant" },
+      { "tables": ["tools"], "command": "ALL", "using": "tenant_id IS NULL OR tenant_id = current_setting('app.tenant_id', true)", "context": "global OR tenant" }
+    ],
+    "protection_root": "depends ONLY on current_setting('app.tenant_id') set by the application from a client-declared field, NOT an authenticated identity",
+    "key_distinction": "correct RLS + unauthenticated identity != secure multi-tenancy",
+    "status": "IMPLEMENTED (correct) / SECURITY-ROOT MISSING"
+  },
+  "tls_audit": { "app_to_pg": "NOT CONFIGURED (pool has no ssl; possible via connection-string sslmode, not set/validated/tested)", "client_to_kelyos": "not observed in resolveBackend/server wiring", "cert_validation": "none", "channel_binding": "none", "risk": "remote DATABASE_URL without sslmode=require would transit cleartext incl. password", "status": "NOT CONFIGURED" },
+  "threat_model": [
+    { "id": "T1", "threat": "Tenant spoofing", "existing_control": "assertTenantContext + RLS + explicit WHERE", "status": "PRESENT but insufficient", "gap": "identity client-declared", "remediation": "authenticate; derive tenant from credential; reject body/query mismatch", "proof": "valid A token + tenantId=B -> 403 TENANT_MISMATCH" },
+    { "id": "T2", "threat": "Credential theft", "existing_control": "none", "status": "MISSING", "remediation": "TLS + short-lived tokens + revocation", "proof": "no secret persisted (noSecretLeak read-back already present)" },
+    { "id": "T3", "threat": "Session theft", "existing_control": "none", "status": "MISSING", "remediation": "signed/expiring session + revocation", "proof": "expired/revoked rejected" },
+    { "id": "T4", "threat": "Cross-tenant read", "existing_control": "RLS + getRun TENANT_DENY", "status": "PROVEN (trusted ctx)", "gap": "untrusted root", "remediation": "authenticated ctx only", "proof": "REAL-12 + forged-token denied" },
+    { "id": "T5", "threat": "Cross-tenant write", "existing_control": "RLS WITH CHECK + updateRun WHERE tenant_id", "status": "IMPLEMENTED", "remediation": "authenticated ctx", "proof": "A-token write to B run denied" },
+    { "id": "T6", "threat": "Replay", "existing_control": "reserveIdempotency + run_seq unique", "status": "PROVEN(harness)", "gap": "env not live", "remediation": "live PG", "proof": "REAL-07/08/13 green on PG" },
+    { "id": "T7", "threat": "Run/result substitution", "existing_control": "hashContent lineage + append-only events", "status": "PROVEN(lineage)", "remediation": "keep single proof door", "proof": "verifyDurableExecution integrity OK" },
+    { "id": "T8", "threat": "Artifact access", "existing_control": "serve gated on rendered_ id", "status": "IMPLEMENTED", "gap": "no authz gate", "remediation": "authz before serve", "proof": "unauthorized serve -> 401/403" },
+    { "id": "T9", "threat": "Proof tampering", "existing_control": "proof is derived, not stored", "status": "PROVEN(design)", "remediation": "never store mutable proof", "proof": "read-back mismatch detection" },
+    { "id": "T10", "threat": "PostgreSQL connection compromise", "existing_control": "pool timeouts + statement_timeout", "status": "PARTIAL", "gap": "no TLS", "remediation": "ssl + CA + rejectUnauthorized + channel binding", "proof": "connection fails without TLS to TLS-only server" }
+  ],
+  "transaction_audit": { "existing": "pool.transaction / withTenant (BEGIN/COMMIT/ROLLBACK, poisoned-client destroy), uq_run_events_run_seq, atomic reserveIdempotency", "invariants_to_transactionalize": ["approval+run (FK approvals.run_id->runs.run_id)", "run+events (single tx / atomic append)", "artifact+run / render+run (atomic update of runs.result jsonb)"], "proof+run": "read-derived, integrity check not tx", "to_add_later": ["optimistic concurrency (version column) on updateRun", "confirm FK approvals->runs in 0001"], "status": "need identified; mechanisms MISSING (out of scope STATE-04)" },
+  "restart_proof_design": {
+    "scenario": ["create requirement","governed proposal","approve","execute","artifact","render","proof","stop server(pool.shutdown)","restart(connectDataPlane)","reconstruct proof from PostgreSQL(verifyDurableExecution OK)","serve artifact (re-read runs.result)","verify lineage"],
+    "already_covered_by": "DATABASE-REAL-11 (generic run+events restart) + verifyDurableExecution (F29)",
+    "gap": "vertical artifact serving-after-restart not yet covered -> a dedicated integration test (vertical+restart+serve) is the mandatory proof of the next phase"
+  },
+  "vertical_selection": { "candidates": ["PROJECT","DOCUMENT"], "criteria": ["complexity","data volume","dependencies","demonstrative value","risk","can prove persistence","can prove tenant isolation","can prove auth"], "recommended_first": "DOCUMENT", "reason": "deterministic, no-LLM, minimal dependencies, F50 S5 already proves memory reload/reconstruction -> direct transposition to PG is the cleanest durability proof", "second": "PROJECT", "third_vertical": false },
+  "architecture_boundary": { "must_not_create": ["second DataStore","second execution authority","second ApprovalStore","second ToolExecutor","second proof authority","second tenant authority","second authentication authority"], "verified": "execution-spine.ts takes only (store, ctx, ...); resolveBackend provides ONE store; withTenant is the ONLY app.tenant_id set site", "minimal_frontier": "between reading the HTTP request and invoking an authority with ctx", "untouched": ["contracts","execution-spine","F22","F23","verticals"] },
+  "adr_identity_entry_point": {
+    "question": "Where should identity/authentication enter KelyOS?",
+    "options": {
+      "A_edge_server_authentication": "authN in server handler producing a verified TenantContext — no second authority, centralized, testable, low coupling, fixes spoofing at the source",
+      "B_dedicated_identity_module": "identity lib used BY the edge — OK if non-executing/not a second data authority",
+      "C_datastore_level_identity": "rejected — contaminates the single port",
+      "D_capability_specific_authentication": "rejected — duplication / second authorities"
+    },
+    "decision": "Option A (edge/server authentication) backed by an internal identity lib (B as implementation, never a second data authority)",
+    "rule": "verified credential -> authoritative tenant/actor -> build the SAME TenantContext consumed by unchanged authorities; if body/query.tenantId != authenticated tenant -> 403 TENANT_MISMATCH",
+    "justification": ["authority (single door, no duplication)","security (fixes spoofing root)","testability (edge tests + reused authority tests)","tenant isolation (identity->ctx->RLS coherent)","low coupling (core/spine/verticals intact)","future (CRM/ERP/Agent/UI reuse the same edge identity)"]
+  },
+  "gap_matrix": [
+    { "domain": "DataStore", "current": "IMPLEMENTED/PROVEN(harness)", "proof": "port.ts + pg-store.ts", "gap": "-", "action": "-", "phase": "-" },
+    { "domain": "PostgreSQL", "current": "ENVIRONMENT-BLOCKED", "proof": "resolveBackend L357", "gap": "authorized instance", "action": "provision + probe:db", "phase": "NEXT-ENV" },
+    { "domain": "migrations", "current": "EXISTANTE, NON APPLIQUÉE", "proof": "0001-0006", "gap": "apply", "action": "run migrations on live PG", "phase": "NEXT-DB" },
+    { "domain": "transactions", "current": "PARTIAL (withTenant ok)", "proof": "pool.ts", "gap": "atomic updateRun(result)", "action": "optimistic/atomic update", "phase": "NEXT-CODE" },
+    { "domain": "identity", "current": "MISSING", "proof": "actorId client", "gap": "verified identity", "action": "identity module + middleware", "phase": "NEXT-SEC" },
+    { "domain": "authentication", "current": "ABSENT", "proof": "no login/jwt", "gap": "all", "action": "edge authN (ADR A)", "phase": "NEXT-SEC" },
+    { "domain": "authorization", "current": "MISSING (default *)", "proof": "L199", "gap": "real permissions", "action": "branch permissionResolver", "phase": "NEXT-SEC" },
+    { "domain": "tenant", "current": "IMPLEMENTED (container)", "proof": "context.ts", "gap": "derive from credential", "action": "tenant from token", "phase": "NEXT-SEC" },
+    { "domain": "RLS", "current": "IMPLEMENTED (correct)", "proof": "0001 policies", "gap": "trusted seeding", "action": "seed via authenticated ctx", "phase": "with-SEC" },
+    { "domain": "TLS", "current": "NOT CONFIGURED", "proof": "pool.ts no ssl", "gap": "ssl/CA/rejectUnauthorized", "action": "env-driven ssl config", "phase": "NEXT-SEC" },
+    { "domain": "restart", "current": "PROVEN(harness generic)", "proof": "REAL-11", "gap": "vertical restart+serve", "action": "extend vertical durability test", "phase": "NEXT-TEST" },
+    { "domain": "idempotency", "current": "IMPLEMENTED/PROVEN(harness)", "proof": "reserveIdempotency", "gap": "live env", "action": "verify on live PG", "phase": "NEXT-TEST" },
+    { "domain": "proof reconstruction", "current": "PROVEN(design)", "proof": "execution-persistence.ts", "gap": "-", "action": "wire on durable vertical", "phase": "NEXT-TEST" }
+  ],
+  "implementation_plan": [
+    { "step": 1, "bucket": "ENVIRONMENT", "objective": "Provision authorized PostgreSQL + DATABASE_URL", "files": ["(external) + vNext runtime .env"], "process": "npm run probe:db -> PASS", "output": "reachable pool", "invariants": "never install/simulate/fabricate", "tests": ["probe exit 0"], "risk": "low", "rollback": "remove DATABASE_URL -> auto memory re-fallback" },
+    { "step": 2, "bucket": "DATABASE", "objective": "Apply migrations 0001->0006", "files": ["database/migrations/*"], "process": "runMigrations via connectDataPlane", "output": "tables + RLS created", "invariants": "idempotent + checksum", "tests": ["DATABASE-REAL-02/03/04"], "risk": "low", "rollback": "non-destructive (no drop)" },
+    { "step": 3, "bucket": "CODE/RUNTIME", "objective": "Run DOCUMENT vertical on PG + restart proof", "files": ["tests/integration/* (new)", "document-vertical.ts (reuse)", "execution-spine.ts (reuse)"], "process": "full DOCUMENT cycle -> pool.shutdown -> re-connectDataPlane -> getRun/listEvents -> verifyDurableExecution OK -> serve artifact from runs.result", "output": "DURABLE PROVEN (vertical)", "invariants": "resolveBackend already chooses PG (no prod-code change)", "tests": ["DATABASE-REAL-11 extended to vertical + serve"], "risk": "low", "rollback": "n/a" },
+    { "step": 4, "bucket": "SECURITY", "objective": "Identity & authN at the edge (ADR Option A)", "files": ["services/api/src/identity/ (new, non-executing)", "server.ts (handler builds ctx from verified credential)", "database/migrations/0007_identity_membership.sql (if needed)"], "process": "verify signed credential -> authoritative tenant/actor -> inject TenantContext; body/query.tenantId must equal authenticated tenant else 403 TENANT_MISMATCH", "output": "AUTHENTICATED MULTI-TENANT", "invariants": "no second authority; extend guard 14ai forbidding 2nd datastore/executor/proof door", "tests": ["tenant-spoof denied", "expired/revoked session denied"], "risk": "medium", "rollback": "feature-flag authN off in dev memory" },
+    { "step": 5, "bucket": "SECURITY", "objective": "TLS / channel security APP->PG", "files": ["postgres/pool.ts (ssl option)", "postgres/config.ts (ssl env)"], "process": "add ssl driven by env (sslmode/CA/rejectUnauthorized=true in prod)", "output": "encrypted verified channel", "tests": ["connection fails to TLS-only server without sslmode"], "risk": "low", "rollback": "disable by env (local dev)" },
+    { "step": 6, "bucket": "SECURITY", "objective": "Real authorization", "files": ["permissionResolver wiring"], "process": "default [\"*\"] -> per-tenant roles/scopes; gate approval/serve", "output": "least-privilege", "tests": ["actor without permission -> 403"], "risk": "medium" },
+    { "step": 7, "bucket": "TEST", "objective": "Hardening", "files": ["tests/*"], "process": "spoofing T1/T4/T5 + replay T6 + substitution T7 + noSecretLeak T2 + full suite no regression", "output": "0 fabricated skip", "risk": "low" }
+  ],
+  "required_tests": ["DATABASE-REAL-01..13 green on live PG","vertical restart+serve","tenant-spoof denied","TLS-required","permission-denied","durable verifyDurableExecution on vertical"],
+  "required_proofs": { "DURABLE_PROVEN": "STEP3 (restart+serve from PG) + verifyDurableExecution OK + REAL-12 + REAL-08/13 on a real instance", "AUTHENTICATED_MULTI_TENANT_PROVEN": "T1/T4/T5 fail against an authenticated actor of another tenant" },
+  "risks": [
+    { "id": "R1", "risk": "infra-without-product", "mitigation": "couple STEP 3 (visible proof via a vertical)" },
+    { "id": "R2", "risk": "authN new surface / second authority", "mitigation": "ADR A (edge, inject existing ctx) + guard" },
+    { "id": "R3", "risk": "non-atomic updateRun on runs.result jsonb (partial render write)", "mitigation": "optimistic concurrency / atomic update (STEP 3)" },
+    { "id": "R4", "risk": "TLS differs by env (Neon/local)", "mitigation": "explicit env config, rejectUnauthorized forced in prod" },
+    { "id": "R5", "risk": "secret leak in events", "mitigation": "already controlled by noSecretLeak, keep" }
+  ],
+  "non_goals": ["modify production code","create vertical/CRM/ERP/Agent","install React","modify F22/F23/execution-spine","create executor/authority","weaken a guard","delete/skip a test","invent credentials/PG","declare PG operational or auth present without proof"],
+  "skills_audit": { "on_disk": ["OS2/.agent/skills","OS2/.agents/skills/typesafe-ai","qoder-plugins/kelyos-vnext-engineering (~15 SKILL.md)",".qoder/rules"], "registered": "UNKNOWN (no qodercli in scope)", "invokable": "UNKNOWN", "used_in_this_phase": "NONE (no skill was truly invocable; audit done by direct code reading)", "note": "SKILL_ON_DISK != SKILL_REGISTERED != SKILL_INVOKABLE != SKILL_USED; never AVAILABLE because a folder exists" },
+  "unknown_critical": 0,
+  "hard_blockers": 0,
+  "environment_blockers": 1,
+  "decision_summary": { "selected_vertical_first": "DOCUMENT", "identity_entry_point": "EDGE/server handler (ADR Option A + internal identity lib)", "postgres": "ENVIRONMENT-BLOCKED -> PROVISION (already wired)", "next_phase": "implement STATE-04 §21 in STEP 1->7 order" },
+  "final_block": {
+    "state": "STATE-04",
+    "status": "COMPLETE",
+    "verdict": "B — READY WITH BLOCKERS",
+    "code_change": 0,
+    "postgres": "READY + ALREADY WIRED · ENVIRONMENT-BLOCKED",
+    "identity": "MISSING (container present, not authenticated)",
+    "authentication": "ABSENT",
+    "authorization": "MISSING (integration-point ready)",
+    "multi_tenant": "DATA-isolation PROVEN(harness) · SECURE-isolation MISSING",
+    "rls": "IMPLEMENTED (correct) · SECURITY-ROOT MISSING",
+    "tls": "NOT CONFIGURED",
+    "selected_vertical": "DOCUMENT (first) · PROJECT (second)",
+    "identity_entry_point": "EDGE / server handler (ADR Option A)",
+    "architecture": "SUFFISANTE — no structural change",
+    "security": "TO BUILD (edge authN + authenticated tenant + TLS + permissions)",
+    "migrations": "EXISTANTE (0001-0006) · NON APPLIQUÉES · +0007 membership if needed",
+    "transactions": "withTenant ok · atomic update of runs.result TO ADD",
+    "restart_proof": "designed + partially toolled (REAL-11 + verifyDurableExecution) · TO EXTEND to the vertical (serve after restart)",
+    "unknown_critical": 0,
+    "hard_blockers": 0,
+    "environment_blockers": 1,
+    "next_phase": "NOT_STARTED",
+    "stop": true
+  },
+  "evidence": {
+    "code_verified": ["resolveBackend server.ts:351-361 (isDatabaseConfigured->connectDataPlane else memory)","port.ts 19 methods + reserveIdempotency + IdempotencyRow","pg-store.ts withTenant per-op; repositories.ts explicit WHERE tenant_id + TENANT_DENY","pool.ts createPgDriver NO ssl option; transaction poisoned-client destroy; set_config('app.tenant_id',$1,true)","context.ts TenantContext{tenantId,traceId,actorId?}; assertTenantContext presence-only","server.ts ctx from body.tenantId/url.searchParams; resolveTenant default actorId; permissionsFor default [\"*\"]","migrations 0001-0006 RLS tenant_isolation policies; migrate.ts checksummed idempotent transactional","execution-persistence.ts verifyDurableExecution fail-closed read-back","tests/database/real.test.mjs DATABASE-REAL-01..13 (REAL-11 restart, REAL-12 cross-tenant DENY)","package.json workspaces; packages/data deps pg@^8.23.1 + @types/pg","artifacts not separate tables — served from runs.result jsonb (vertical output markdown/html/renderedArtifactId)"],
+    "secondary_reports": ["STATE-01","STATE-02","STATE-03","FOUNDATION-40-ROADMAP","FOUNDATION-49","FOUNDATION-50"],
+    "confidence": "HIGH on PG-readiness/wiring/RLS/identity-absence; MEDIUM on suite-current-state (not re-run, read-only)"
+  }
+}

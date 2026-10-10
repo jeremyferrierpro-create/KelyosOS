@@ -1,0 +1,77 @@
+{
+  "foundation": "FOUNDATION-104",
+  "frontier": "AcceptedCognitivePlan (F92) -> EXPLICIT F82 invocation -> ExecutionCandidate -> STOP",
+  "generatedAt": "2026-10-09T14:15:21.727Z",
+  "decision": "REUSE",
+  "authority": {
+    "runtimeSeam": "materializePlanFromAccepted (services/api/src/plan-materialization-boundary.ts)",
+    "contractGate": "materializeExecutionCandidate (packages/contracts/src/plan-materialization.ts)",
+    "singleAuthority": "STRUCTURALLY_PROVEN (guards 14aq + 14bb; seam==gate equivalence in F93-P / F104-2)"
+  },
+  "startPoint": {
+    "acceptedPlanId": "accepted_plan_07e52b299133dbfb3021b80f",
+    "acceptedPlanHash": "07e52b299133dbfb3021b80f1212e531db55d0f6b25dc8aabc25c91ce5b153d0",
+    "proposalId": "prop_a23ee895dcd08569eb699742",
+    "provenance": "ollama",
+    "tenantId": "f104-A-72fa90cf",
+    "category": "OBSERVED"
+  },
+  "explicitInvocation": {
+    "category": "BEHAVIORALLY_PROVEN",
+    "note": "the ONLY action taken is the direct seam call; no HTTP route / automation / callback triggers materialization (guard 14bb: no production consumer besides the seam)."
+  },
+  "materializationResult": {
+    "ok": true,
+    "representation": "EXECUTION_CANDIDATE",
+    "readiness": "READY",
+    "acceptedPlanIdPreserved": true,
+    "proposalIdPreserved": true,
+    "contextHashPreserved": true,
+    "category": "OBSERVED"
+  },
+  "unboundBranch": {
+    "acceptedPlanObjectiveId": null,
+    "candidateObjectiveId": null,
+    "candidateReasoningInputId": null,
+    "candidateRequestId": null,
+    "inert": true,
+    "category": "OBSERVED",
+    "note": "FOUNDATION-103 UNBOUND accepted plan links into F82 -> candidate with null upstream binding identities (contract `p.x ?? null`)."
+  },
+  "refusalPath": {
+    "ok": false,
+    "candidate": null,
+    "errors": [
+      "ACCEPTED_PLAN_HASH_MISMATCH: acceptedPlanHash does not reconstruct from the canonical content (tampered)"
+    ],
+    "category": "OBSERVED_ZERO",
+    "note": "a tampered accepted plan yields NO usable candidate."
+  },
+  "counterDeltas": {
+    "llmCallsDelta": 0,
+    "plannerGatewayDelta": 0,
+    "storeTenantsDelta": 0,
+    "storeRunsDelta": 0,
+    "storeEventsDelta": 0,
+    "storeApprovalsDelta": 0,
+    "storeExecutionsDelta": 0,
+    "category": "OBSERVED_ZERO"
+  },
+  "boundarySeparation": {
+    "noImplicitCandidate": "STRUCTURALLY_PROVEN (guard 14bb: acceptance seam/plan never produce a candidate; representation gate rejects raw proposal)",
+    "noF83Authorization": "BEHAVIORALLY_PROVEN",
+    "noF84Execution": "BEHAVIORALLY_PROVEN (no AgentRun/ToolExecution created; executions delta = 0)",
+    "candidateIsNotAuthorization": true,
+    "category": "BEHAVIORALLY_PROVEN"
+  },
+  "f83Engaged": false,
+  "f84Engaged": false,
+  "realModelGeneration": {
+    "status": "NOT_INSTRUMENTED",
+    "reason": "Ollama is unreachable on localhost:11434; a recording provider stands in. F82 takes no gateway/provider argument at all, so no real LLM generation is claimed."
+  },
+  "instrumentationLimits": {
+    "materializationCounter": "NOT_INSTRUMENTED (no dedicated F82/F93 runtime counter; the frontier is proven via store/gateway/llm ZERO deltas + fail-closed result shape)"
+  },
+  "verdict": "PASS"
+}

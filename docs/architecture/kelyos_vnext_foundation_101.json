@@ -1,0 +1,146 @@
+{
+  "foundation": "FOUNDATION-101",
+  "phase_name": "ReasoningRequest (F78) -> ReasoningInput (F90) -> STOP",
+  "frontier_audited": "ReasoningRequest (F78) -> ReasoningInput (F90) -> STOP",
+  "role": "Lead Software Architect / QA engineer - governed cognitive systems",
+  "workspace": "C:\\Users\\jerem\\Desktop\\OS2",
+  "date": "2026-10-09",
+  "status": "COMPLETE",
+  "verdict": "A",
+  "decision": "REUSE",
+  "central_question": "Does the system already have a unique, correct, fail-closed, sufficiently-tested F90 authority to transform a valid ReasoningRequest into a ReasoningInput without crossing the planner boundary?",
+  "central_answer": "YES",
+  "production_files_created": 0,
+  "production_files_modified": 0,
+  "reuse": {
+    "new_authority": 0,
+    "new_contract": 0,
+    "new_converter": 0,
+    "new_hash_authority": 0,
+    "new_validator": 0,
+    "new_table": 0,
+    "new_store": 0,
+    "new_migration": 0,
+    "new_planner_path": 0,
+    "new_llm_path": 0,
+    "new_execution_door": 0,
+    "new_agent_run": 0,
+    "new_autonomous_loop": 0
+  },
+  "authorities": {
+    "F78_reasoning_request": { "symbols": ["toReasoningRequest", "deriveReasoningRequestId", "computeReasoningRequestHash"], "file": "packages/contracts/src/cognitive.ts" },
+    "F74_objective_validation": { "symbols": ["validateCognitiveObjective"], "file": "packages/contracts/src/cognitive.ts" },
+    "F89_reentry": { "symbols": ["reenterAcceptedObjectiveForReasoning"], "file": "services/api/src/reasoning-reentry.ts" },
+    "F90_boundary": { "symbols": ["materializeReentryReasoningInput"], "file": "services/api/src/reasoning-input-reentry.ts", "role": "thin F79 compositor, fail-closed presence ladder, STOP at ReasoningInput" },
+    "F79_compositor": { "symbols": ["assembleReasoningInput"], "file": "services/api/src/reasoning-input.ts" },
+    "F79_builder": { "symbols": ["buildReasoningInput"], "file": "packages/contracts/src/cognitive.ts", "note": "SOLE canonical ReasoningInput construction authority" },
+    "F79_validator": { "symbols": ["validateReasoningInput"], "file": "packages/contracts/src/cognitive.ts", "note": "downstream attestation of an already-built ReasoningInput" },
+    "F91_planner_not_crossed": { "symbols": ["planFromReasoningInput", "proposeCognitivePlan"], "status": "NOT reached, NOT implemented in F101" }
+  },
+  "existing_determinations": {
+    "EXISTING_REASONING_REQUEST_CONTRACT": "YES",
+    "EXISTING_SINGLE_REASONING_INPUT_AUTHORITY": "YES",
+    "EXISTING_CANONICAL_CONSTRUCTION": "YES",
+    "EXISTING_INPUT_VALIDATION": "YES",
+    "EXISTING_FAIL_CLOSED_INVALID_INPUT": "YES",
+    "EXISTING_OBJECTIVE_ID_PRESERVATION": "YES",
+    "EXISTING_PROVENANCE_PRESERVATION": "YES",
+    "EXISTING_TENANT_BOUNDARY": "YES",
+    "EXISTING_CONTEXT_AND_CONSTRAINT_PRESERVATION": "YES",
+    "EXISTING_NO_PARALLEL_CONVERTER": "YES",
+    "EXISTING_NO_IMPLICIT_PLANNER": "YES",
+    "EXISTING_NO_EXECUTION_SIDE_EFFECT": "YES",
+    "EXISTING_F78_TO_F90_COMPATIBILITY": "YES",
+    "EXISTING_F90_TEST_COVERAGE": "YES",
+    "EXISTING_ARCHITECTURE_GUARD": "YES",
+    "EXISTING_LIVE_PROOF_CAPABILITY": "YES"
+  },
+  "files": {
+    "production_created": [],
+    "production_modified": [],
+    "tests_created": [
+      "tests/unit/foundation-101-reasoning-request-to-input.test.mjs",
+      "tests/integration/foundation-101-reasoning-request-to-input.test.mjs"
+    ],
+    "guards_modified": [
+      { "file": "tests/unit/architecture.test.mjs", "added_guard": "14bj", "registry_count_before": 61, "registry_count_after": 62 }
+    ],
+    "proofs_and_reports": [
+      "logs/p101_live_proof.json",
+      "_scratch_f101_probe.mjs",
+      "docs/architecture/FOUNDATION-101-REPORT.md",
+      "docs/architecture/kelyos_vnext_foundation_101.json",
+      "docs/_f101_unit_full.txt",
+      "docs/_f101_int_full.txt"
+    ]
+  },
+  "targeted_tests": {
+    "unit": { "file": "tests/unit/foundation-101-reasoning-request-to-input.test.mjs", "tests": 13, "pass": 13, "fail": 0, "skipped": 0 },
+    "integration": { "file": "tests/integration/foundation-101-reasoning-request-to-input.test.mjs", "tests": 3, "pass": 3, "fail": 0, "skipped": 0 },
+    "reference_band_baseline": { "unit_f90_f100": "32/32 pass", "integration_f90_f100": "11 tests / 9 pass / 0 fail / 2 skipped (Ollama)" }
+  },
+  "guard": {
+    "architecture_suite": "tests/unit/architecture.test.mjs",
+    "result": "62 tests / 62 pass / 0 fail",
+    "new_guard": "14bj",
+    "new_guard_scope": "registry-level frontier LINK: single canonical buildReasoningInput authority + single assembleReasoningInput compositor codebase-wide, no second builder in api, nothing in src imports the F90 reentry module (no implicit F89->F90 chain), F90 reaches no planner file, no HTTP route to F90, NEW_*_for_f101=0",
+    "already_covered_by": { "14ay": "F90 internal surface (F79 delegation, no direct buildReasoningInput, no second hash/validator, tenant-from-principal, fail-closed ladder, no loop/persistence, hard-zero DTO, STOP markers)", "14az": "F90<->planner isolation + single planner boundary" }
+  },
+  "tsc_build": { "command": "node node_modules/typescript/bin/tsc -b", "exit": 0, "errors": 0 },
+  "regression": {
+    "full_unit": { "tests": 1701, "pass": 1698, "fail": 0, "cancelled": 0, "skipped": 3 },
+    "full_integration": { "tests": 670, "pass": 607, "fail": 5, "cancelled": 0, "skipped": 58 },
+    "new_failures": 0,
+    "inherited_failures": [
+      { "file": "tests/integration/boot.test.mjs", "line": 15, "cause": "ECONNREFUSED ::1:11434 (Ollama unavailable)" },
+      { "file": "tests/integration/foundation-45-ai.test.mjs", "line": 66, "cause": "OLLAMA_UNAVAILABLE / AI_UNAVAILABLE" },
+      { "file": "tests/integration/foundation-45-ai.test.mjs", "line": 100, "cause": "OLLAMA_UNAVAILABLE / AI_UNAVAILABLE" },
+      { "file": "tests/integration/foundation-45-ai.test.mjs", "line": 122, "cause": "OLLAMA_UNAVAILABLE / AI_UNAVAILABLE" },
+      { "file": "tests/integration/foundation-45-ai.test.mjs", "line": 136, "cause": "OLLAMA_UNAVAILABLE / AI_UNAVAILABLE" }
+    ]
+  },
+  "live_proof": {
+    "file": "logs/p101_live_proof.json",
+    "chain": "F82 -> F83 -> F84 -> F85 -> F86 -> F87 -> F88 -> F76 accepted objective -> F89 explicit re-entry -> F78 ReasoningRequest -> F90 -> ReasoningInput -> STOP",
+    "verdict": "PASS",
+    "boundary_result": { "outcome": "PRODUCED", "status": "ADMITTED", "reason": "REASONING_INPUT_ADMITTED_VIA_F79" },
+    "deltas": { "runs": 0, "events": 0, "executions": 0, "approvals": 0, "llm": 0 },
+    "validator_attestation": { "validateReasoningInput_ok": true, "readiness_state": "READY" },
+    "observables_classification": {
+      "OBSERVED_ZERO": ["runs delta", "events delta", "executions delta", "approvals delta", "llm delta"],
+      "OBSERVED": ["requestId reused verbatim", "objectiveId coherent", "provenance sourceRef survives", "tenant from principal", "input attested by F79 validator", "readiness state reported"],
+      "BEHAVIORALLY_PROVEN": ["F90 output deep-equals a direct assembleReasoningInput (F90 == F79, NEW_AUTHORITY=0)"],
+      "STRUCTURALLY_PROVEN": ["compiled F90 module has no planner path", "no execution path", "no LLM/gateway path"],
+      "NOT_INSTRUMENTED": ["no dedicated runtime counter for planner / F89 / F90 / F91 calls (never presented as a runtime zero)"]
+    },
+    "limits": "F78->F90 conversion is LLM-independent (Ollama not required); full real-LLM SOURCE chains are skipped (skip != PASS)"
+  },
+  "environment": {
+    "ollama": "unreachable on localhost:11434 -> modelAvailable=false; not required for the F78->F90 frontier",
+    "database": "not required for this frontier (F90 persists nothing)"
+  },
+  "git": {
+    "git_dir_present": true,
+    "commits": 0,
+    "tracked_files": 0,
+    "status": "GIT_AUDIT=BLOCKED",
+    "note": "no commit created to mask the limitation; mtime is not a substitute for a git diff"
+  },
+  "invariants_guaranteed": [
+    "single canonical ReasoningRequest->ReasoningInput authority (F79)",
+    "no implicit objective acceptance",
+    "no parallel/concurrent converter",
+    "no silent provenance loss",
+    "no tenant-validation bypass (tenant from principal only)",
+    "no implicit planner trigger",
+    "no automatic execution",
+    "no added LLM call without contract justification",
+    "no mock presented as proof",
+    "no skipped test presented as pass",
+    "no hidden regression",
+    "no production change without proven non-conformity",
+    "no scope beyond F90"
+  ],
+  "next_foundation": "FOUNDATION-102 (ReasoningInput -> Planner / F91) - NOT ENGAGED",
+  "stop": true
+}

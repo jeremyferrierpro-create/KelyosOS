@@ -1,0 +1,200 @@
+{
+  "mission": "KELYOS-VNEXT-FOUNDATION-05",
+  "titre": "APPLICATION EXECUTION CORE — moteur d'exécution métier déterministe persistant (NO LLM)",
+  "date": "2026-10-02",
+  "langue": "fr",
+  "nature": "IMPLÉMENTATION réutilisant la chaîne d'autorité existante (F01→F04B), sans système parallèle",
+  "echelle_affirmation": ["PROUVÉ=PASS", "NON PROUVÉ=UNKNOWN", "INFRASTRUCTURE_ABSENTE=BLOCKED", "ÉCHEC_REPRODUCTIBLE=FAIL"],
+  "politique_honnetete": "Aucun mock présenté comme preuve d'intégration ; aucune fabrication de PASS ; aucune modification de test pour masquer un échec. DATABASE_URL est un secret : jamais affiché, ni persisté, ni copié dans le vNext, ni commité.",
+  "workspace_reel": "c:\\Users\\jerem\\Desktop\\OS2",
+  "final_status": {
+    "implementation": "COMPLETE",
+    "pipeline_applicatif_deterministe": "PASS",
+    "G7_plan_donnees_postgres_reel_alias": "PASS (maintenu)",
+    "G8_execution_outils_reelle_via_postgres_alias": "PASS (maintenu)",
+    "G6_operateur": "PARTIEL (côté déterministe prouvé ; partie LLM→IR hors périmètre)",
+    "build": "tsc -b propre, 0 erreur",
+    "tests_sans_env": { "total": 144, "suites": 26, "pass": 131, "fail": 0, "skipped_auto_gated": 13 },
+    "tests_database_avec_env": { "total": 52, "suites": 10, "pass": 52, "fail": 0, "skipped": 0 },
+    "no_llm": "PROUVÉ"
+  },
+  "resume": {
+    "objectif": "Construire la couche Request→Intent→Application Action→Tool→Policy→Approval→Validation→Execution→Run→Event→Proof→Response, déterministe, persistante et NO-LLM-first, en réutilisant l'autorité existante.",
+    "resultat": "Moteur applicatif opérationnel (services/api/src/application-engine.ts) orchestrant routeIntent + planVerticalSlice + ToolExecutor (seule autorité) + ApprovalStore + EventStore + RunRegistry + DataStorePort ; ajouts minimaux : contrats applicatifs, preuve persistante, idempotence de niveau application durable (migration additive 0003 + reserveIdempotency), taxonomie d'erreurs §13, tenant contrôlé côté serveur §16.",
+    "aucun_systeme_parallele": true,
+    "autorite_outils_conservee": "ToolRegistry/ToolExecutor non contournés"
+  },
+  "architecture_implémentee": {
+    "contrats": {
+      "fichier": "packages/contracts/src/index.ts",
+      "symboles_ajoutes": ["ApplicationCommand", "ApplicationContext", "ApplicationResult", "ExecutionProof", "APPLICATION_ERROR_CODES", "APPLICATION_EXECUTIONS", "newCommandId", "validateApplicationCommand"],
+      "contexte_sans_tenant_client": true,
+      "execution_modes": ["deterministic", "approval_required", "refused", "clarify"]
+    },
+    "plan_donnees": {
+      "port": "packages/data/src/port.ts : IdempotencyRow + reserveIdempotency (MaybePromise)",
+      "memoire": "packages/data/src/store.ts : Map(idempotency) + reserveIdempotency",
+      "postgres": "packages/data/src/postgres/repositories.ts : INSERT ... ON CONFLICT (tenant_id, scope, idempotency_key) DO NOTHING RETURNING * (paramétré) + rowToIdempotency ; pg-store.ts : reserveIdempotency tenant-tunneled",
+      "migration_additive": "database/migrations/0003_application_idempotency.sql (PK composée, RLS tenant_isolation) ; 0001 et 0002 INCHANGÉS (checksums déjà appliqués en base réelle)",
+      "un_seul_port_deux_backends": true
+    },
+    "moteur": {
+      "fichier": "services/api/src/application-engine.ts",
+      "entree": "executeApplication(deps, command)",
+      "erreurs": "mapErrorCode (idempotent pour un code déjà canonique)",
+      "preuve": "buildProof depuis store.getRun + store.listEvents (null si illisible, jamais fabriquée)",
+      "no_llm_par_construction": "aiGateway = NOT_CALLED ; aucune import governor/runtime ; aucun fetch/eval/new Function"
+    },
+    "api": {
+      "fichier": "services/api/src/server.ts",
+      "endpoint": "POST /api/application/execute",
+      "tenant_resolver": "makeTenantResolver (acteur → tenant serveur ; tenantId client ignoré)",
+      "http_status": "appErrorStatus (UNAUTHORIZED 401 ; FORBIDDEN/POLICY_DENIED/APPROVAL_* 403 ; NOT_FOUND 404 ; CONFLICT/IDEMPOTENCY_CONFLICT 409 ; INVALID_INPUT 400 ; TOOL_FAILURE 422 ; DATA_FAILURE/INTERNAL_ERROR 500)",
+      "endpoints_existants_inchangés": true
+    }
+  },
+  "pipeline_14_etapes": [
+    "réception", "normalisation/validation entrée", "vérification tenant serveur",
+    "identification intention (routeIntent déterministe)", "CLARIFY (non-error)",
+    "REFUSE / NO-LLM-first (aiRequired → POLICY_DENIED)", "sélection action déterministe (planVerticalSlice)",
+    "résolution outil + besoin approval", "idempotence reserveIdempotency", "approval gate",
+    "exécution ToolExecutor", "lecture statut depuis run persisté", "preuve depuis données persistées", "réponse ApplicationResult"
+  ],
+  "taxonomie_erreurs": ["INVALID_INPUT", "UNAUTHORIZED", "FORBIDDEN", "APPROVAL_REQUIRED", "APPROVAL_EXPIRED", "NOT_FOUND", "CONFLICT", "IDEMPOTENCY_CONFLICT", "TOOL_FAILURE", "DATA_FAILURE", "POLICY_DENIED", "INTERNAL_ERROR"],
+  "idempotence": {
+    "section": "§9",
+    "durable": true,
+    "sure_en_concurrence": true,
+    "clef": "reserveIdempotency (claim atomique) + idempotentRunId(tenant,key)",
+    "cas_prouves": {
+      "F05-04_meme_cle_memes_params": "PASS — replay, même runId, 1 seul run",
+      "F05-05_meme_cle_params_différents": "PASS — 409 IDEMPOTENCY_CONFLICT, aucun run supplémentaire, résultat d'origine intact",
+      "F05-06_cles_différentes_memes_params": "PASS — deux runs distincts",
+      "F05-12_concurrence_même_cle": "PASS — exactement un run",
+      "DATABASE-REAL-13_apres_restart_postgres_reel": "PASS — table 0003 créée, réservation durable re-lue en SQL"
+    }
+  },
+  "approvals": {
+    "section": "§10",
+    "implicite": false,
+    "comportement": "sans approvalId → émission PENDING + APPROVAL_REQUIRED sans run (runId null) ; EXPIRED→APPROVAL_EXPIRED ; REJECTED→FORBIDDEN ; PENDING→APPROVAL_REQUIRED ; APPROVED→exécution",
+    "reuse_approvalstore_existant": "TTL, mono-usage, double-résolution refusée (non contournés)",
+    "preuves": ["F05-03", "DATABASE-REAL-09"]
+  },
+  "preuve_execution": {
+    "section": "§14",
+    "structure": "ExecutionProof { runId, tenantId, traceId, eventSeq[], eventTypes[], executionId, finalized }",
+    "source": "uniquement store.getRun + store.listEvents (persisté)",
+    "jamais": ["phrase LLM", "affichage UI", "log mémoire éphémère"],
+    "preuves": ["F05-01", "F05-02 preuve == journal relu indépendamment"]
+  },
+  "tenant_isolation": {
+    "section": "§16",
+    "controle": "côté serveur (resolveTenant(actorId)) ; tenantId client ignoré ; sans identité → UNAUTHORIZED 401",
+    "preuves": ["F05-07", "F05-11", "DATABASE-REAL-12"]
+  },
+  "validation": { "section": "§12", "fail_closed": true, "double_niveau": ["commande (INVALID_INPUT)", "paramètres outil (validateToolInput)"], "preuve": "F05-10" },
+  "no_llm": {
+    "section": "§4",
+    "statut": "PROUVÉ",
+    "preuve_primaire": "runtime.gateway.calls === 0",
+    "witness_externe": "Ollama GET /api/ps joignable, 0 modèle chargé",
+    "refus_requise_modele": "POLICY_DENIED (F05-09) — jamais servie par un LLM",
+    "garde": "architecture.test.mjs 14i"
+  },
+  "run_lifecycle": { "section": "§8", "etats": "les 7 états RunRegistry existants CONSERVÉS (aucun inventé)", "stop_!=_cancel": true, "statut_depuis_run_persisté": true },
+  "eventstore": { "section": "§15", "source_unique": true, "aucun_audit_parallele": true },
+  "aria": { "section": "§23", "conceptuel_uniquement": true, "aucun_code_copié": true, "interdits_absents": ["new Function", "exécution Python non contrôlée", "outil arbitraire navigateur"], "reference": "KELYOS-ARIA-FORENSIC" },
+  "regression": {
+    "commandes": ["tsc -b", "npm test (sans DATABASE_URL)", "npm run probe:db (avec DATABASE_URL transitoire)", "npm run test:database (avec DATABASE_URL transitoire)"],
+    "baseline_f04b": { "total": 126, "suites": 25, "pass": 114, "fail": 0, "skipped": 12 },
+    "f05_sans_env": { "total": 144, "suites": 26, "pass": 131, "fail": 0, "skipped": 13 },
+    "delta": "+18 tests (13 F05 + 1 garde 14i + 3 contract R7-R9 + 1 DATABASE-REAL-13 auto-gated) ; +17 PASS ; +1 SKIPPED",
+    "aucune_régression": true,
+    "F01_F02_F03_F04_F04B": "PASS"
+  },
+  "postgres_reel": {
+    "utilise": true,
+    "fournisseur": "Neon (PostgreSQL serverless, AWS eu-central-1)",
+    "acces": "pooler + TLS",
+    "role": "proprietaire_des_tables (non superuser)",
+    "database_url": "transitoire via process.env, purgé après exécution ; jamais copié dans le vNext ; code vNext inchangé",
+    "probe": { "statut": "PASS", "migrations_already_applied": ["0001_foundation", "0002_runtime_persistence"], "migrations_applied": ["0003_application_idempotency"] },
+    "secret_expose": false
+  },
+  "caveats": [
+    "Isolation RLS AU NIVEAU MOTEUR non prouvée : le rôle est propriétaire des tables, donc le filtrage RLS moteur est contourné (comportement PostgreSQL standard). L'isolation est prouvée FONCTIONNELLEMENT (tenant-gate paramétré + WHERE tenant_id ; DATABASE-REAL-12/13). Caveat §19 conservé : ne pas écrire 'RLS pleinement prouvée au niveau moteur'.",
+    "Le point d'entrée /api/application/execute est testé sur le backend mémoire (contractuellement identique au backend PostgreSQL via le port unique DataStorePort) ; la table application_idempotency est, elle, exercée sur PostgreSQL réel via DATABASE-REAL-13.",
+    "G6 opérateur : la face déterministe (Validator→Executor sans exécution directe) est prouvée ; la face 'LLM→IR' est hors périmètre FOUNDATION-05.",
+    "Execution des tests hors sandbox nécessaire : le runner Node 22 crée un sous-processus par fichier, bloqué par le sandbox (spawn EPERM)."
+  ],
+  "fichiers_modifies": [
+    { "path": "packages/contracts/src/index.ts", "op": "MOD", "motif": "contrats applicatifs + taxonomie + validator" },
+    { "path": "packages/data/src/port.ts", "op": "MOD", "motif": "IdempotencyRow + reserveIdempotency" },
+    { "path": "packages/data/src/store.ts", "op": "MOD", "motif": "reserveIdempotency mémoire" },
+    { "path": "packages/data/src/postgres/repositories.ts", "op": "MOD", "motif": "reserveIdempotency SQL paramétré + rowToIdempotency" },
+    { "path": "packages/data/src/postgres/pg-store.ts", "op": "MOD", "motif": "reserveIdempotency tenant-tunneled" },
+    { "path": "packages/data/src/index.ts", "op": "MOD", "motif": "export IdempotencyRow" },
+    { "path": "database/migrations/0003_application_idempotency.sql", "op": "NEW", "motif": "table additive idempotence niveau application (PK composée, RLS)" },
+    { "path": "services/api/src/application-engine.ts", "op": "NEW", "motif": "moteur déterministe §6 + mapErrorCode §13 + buildProof §14" },
+    { "path": "services/api/src/server.ts", "op": "MOD", "motif": "POST /api/application/execute + makeTenantResolver + appErrorStatus" },
+    { "path": "tests/unit/architecture.test.mjs", "op": "MOD", "motif": "garde 14i (moteur NO-LLM)" },
+    { "path": "tests/e2e/foundation-05.test.mjs", "op": "NEW", "motif": "F05-01..13 E2E positifs+négatifs + witness NO-LLM" },
+    { "path": "tests/database/contract.test.mjs", "op": "MOD", "motif": "M1..M6 portés à 3 migrations + R7/R8/R9 reserveIdempotency" },
+    { "path": "tests/database/real.test.mjs", "op": "MOD", "motif": "DATABASE-REAL-13 (idempotence application sur PostgreSQL réel)" },
+    { "path": "FOUNDATION-05-REPORT.md", "op": "NEW", "motif": "livrable de reporting (français)" },
+    { "path": "docs/architecture/kelyos_vnext_foundation_05.json", "op": "NEW", "motif": "livrable machine-readable" }
+  ],
+  "fichiers_supprimes": [],
+  "integrite_et_securite": {
+    "legacy_OS2_OS2_touche": false,
+    "env_legacy_sha256_avant_apres_identique": true,
+    "env_legacy_sha256": "C7EEAF90063A98AF00E1820D6DAAC43947E6B3A7BB8D3E08C3B62BB92585CF5C",
+    "vnext_cree_env": false,
+    "vnext_cree_env_local": false,
+    "vnext_cree_secrets_json": false,
+    "vnext_cree_database_credentials": false,
+    "vnext_cree_database_config": false,
+    "secret_commit_ou_persiste": false,
+    "git": "dépôt ABSENT → git status/diff inapplicables ; intégrité prouvée par SHA256",
+    "dependances_ajoutees": "aucune",
+    "config_restee": "ENV-ONLY / FAIL-CLOSED"
+  },
+  "conformite_stop": {
+    "stopped_at": "FOUNDATION-05",
+    "foundation_06_started": false,
+    "not_started": ["voice", "stt", "tts", "vision", "rag", "agents", "multi_agent", "browser_automation", "figma", "crm", "erp", "production", "ui", "external_ai", "ollama_model_integration"],
+    "no_parallel_system": true,
+    "infrastructure_installed": false,
+    "os2_touched": false,
+    "secret_exposed": false,
+    "aria_code_copied": false
+  },
+  "criteres_succes": {
+    "pipeline_deterministe_operationnel": "PASS",
+    "ToolRegistry_autorite": "PASS",
+    "validation_fail_closed": "PASS",
+    "policy_appliquee": "PASS",
+    "approvals_integrees": "PASS",
+    "run_lifecycle_explicite": "PASS",
+    "EventStore_utilise": "PASS",
+    "idempotence_persistante": "PASS",
+    "tenant_controle_serveur": "PASS",
+    "aucune_fuite_cross_tenant": "PASS",
+    "erreurs_structurees": "PASS",
+    "preuve_persistante": "PASS",
+    "postgres_reel_toujours_PASS": "PASS",
+    "G7": "PASS",
+    "G8": "PASS",
+    "NO_LLM": "PROVEN",
+    "F01_F02_F03_F04_F04B_sans_regression": "PASS",
+    "tsc_b": "0 erreur",
+    "npm_test": "0 échec",
+    "tests_database": "PASS",
+    "OS2_OS2_intact": "PASS",
+    "aucun_secret_copie": "PASS",
+    "aucun_code_ARIA_copie": "PASS",
+    "aucun_systeme_parallele": "PASS"
+  },
+  "dod": "COMPLETE : moteur d'exécution applicatif déterministe persistant opérationnel, ToolRegistry conservé comme autorité, validation fail-closed, approvals réutilisées, preuve §14 persistée, idempotence §9 durable prouvée sur PostgreSQL réel (0003 + reserveIdempotency), tenant §16 serveur, NO-LLM §4 PROUVÉ, G7/G8 maintenus PASS, tsc -b 0 erreur, npm test 0 échec, legacy intact, aucun secret exposé, STOP à FOUNDATION-05."
+}

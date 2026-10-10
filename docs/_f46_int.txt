@@ -1,0 +1,16 @@
+﻿ÔûÂ F46 ÔÇö the wired F23 renderer over the real Artifact -> Render -> Serve path
+  Ô£ö S1. before a human APPROVE nothing is rendered or served (fail-closed) (20.2409ms)
+  Ô£ö S2. approve -> EXECUTED; the ExecutionProof carries the sanctioned render identity (12.7385ms)
+  Ô£ö S3. the served Markdown/HTML IS the renderer's bound representation (byte-exact, correct MIME) (15.5228ms)
+  Ô£ö S4. reject -> DENIED, no artifact, no render, no served output (8.2628ms)
+  Ô£ö S5. XSS: a hostile requirement is served ESCAPED, never as executable markup (6.2765ms)
+  Ô£ö S6. tenant gate: another tenant cannot read the served render (6.7813ms)
+Ô£ö F46 ÔÇö the wired F23 renderer over the real Artifact -> Render -> Serve path (124.4063ms)
+Ôä╣ tests 6
+Ôä╣ suites 1
+Ôä╣ pass 6
+Ôä╣ fail 0
+Ôä╣ cancelled 0
+Ôä╣ skipped 0
+Ôä╣ todo 0
+Ôä╣ duration_ms 345.619
