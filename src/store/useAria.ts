@@ -447,7 +447,9 @@ export const useAria = create<AriaState>()(
             6,
             12,
           );
-          patchTask(task.id, { status: "done", finishedAt: Date.now() });
+          // P0 Fix : mettre à jour la référence de la sous-tâche locale
+          task.output = full;
+          patchTask(task.id, { output: full, status: "done", finishedAt: Date.now() });
           setStatus(task.agentId, "done");
           set((s) => ({ tokens: s.tokens + Math.ceil(full.length / 4) }));
           post({ from: task.agentId, text: `Finished: ${task.title}.` });
@@ -490,17 +492,23 @@ export const useAria = create<AriaState>()(
         setMission({ status: "done", result });
         set({ activeMissionId: null });
 
+        // P0 Fix : Récupérer les sous-tâches à jour depuis le store pour éviter les sections vides
+        const currentMission = get().missions.find((m) => m.id === mid);
+        const resolvedSubtasks = currentMission?.subtasks || subtasks;
+
         // save the synthesis + reset agent badges shortly after
         const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40);
+        const artifactContent = `# ${title}\n\n${result}\n\n---\n\n${resolvedSubtasks
+          .map((t) => `## ${AGENTS[t.agentId].name} — ${t.title}\n\n${t.output || "(Aucune sortie)"}`)
+          .join("\n\n")}`;
+
         set((s) => ({
           files: [
             {
               id: nanoid(8),
               name: `${slug || "mission"}.md`,
               kind: "md",
-              content: `# ${title}\n\n${result}\n\n---\n\n${subtasks
-                .map((t) => `## ${AGENTS[t.agentId].name} — ${t.title}\n\n${t.output}`)
-                .join("\n\n")}`,
+              content: artifactContent,
               createdBy: "atlas",
               missionId: mid,
               ts: Date.now(),
@@ -508,6 +516,25 @@ export const useAria = create<AriaState>()(
             ...s.files,
           ],
         }));
+
+        // Persistance serveur vers l'API Neon si disponible dans le navigateur (sans bloquer l'UI)
+        if (typeof window !== "undefined") {
+          try {
+            fetch("/api/artifacts", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                title: `${title} (Rapport)`,
+                type: "doc",
+                content: artifactContent,
+                filePath: `${slug || "mission"}.md`,
+                metadata: { authorAgent: "atlas" },
+              }),
+            }).catch((err) => console.warn("Sync Neon artifact non critique:", err));
+          } catch {
+            // Fallback silencieux en mode déconnecté
+          }
+        }
 
         useOS.getState().notify({
           title: "Mission complete",

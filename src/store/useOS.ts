@@ -237,8 +237,12 @@ export const useOS = create<OSState>()(
     {
       name: "aria-os",
       storage: createJSONStorage(() => localStorage),
-      partialize: (s) => ({ settings: s.settings }),
-      // deep-merge so newly-added settings keys keep their defaults
+      partialize: (s) => ({
+        settings: {
+          ...s.settings,
+          apiKey: "", // Sécurité P1 : Ne jamais persister la clé API en clair dans localStorage
+        },
+      }),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<OSState>;
         return {

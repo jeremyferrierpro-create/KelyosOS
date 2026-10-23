@@ -32,16 +32,16 @@ Mettre en place la couche de données Neon PostgreSQL avec Drizzle ORM et la con
 Créer les routes API serveur pour éliminer le stockage des données sensibles et artefacts dans le `localStorage`.
 
 ### Tasks
-- [ ] Task 2.1: Écrire les schémas de validation Zod (`src/lib/validators/*.ts`) pour les projets, missions et artefacts.
-- [ ] Task 2.2: Créer les routes API REST :
+- [x] Task 2.1: Écrire les schémas de validation Zod (`src/lib/validators/*.ts`) pour les projets, missions et artefacts.
+- [x] Task 2.2: Créer les routes API REST :
   - `GET/POST /api/projects`
   - `GET/POST /api/missions`
   - `GET/POST /api/artifacts` (avec sauvegarde intégrale du markdown, sans coupure)
-- [ ] Task 2.3: Corriger le bug P0 (`src/store/useAria.ts`) : synchroniser les missions et fichiers avec l'API Neon plutôt qu'un template markdown tronqué.
-- [ ] Task 2.4: Corriger le bug P1 (`src/store/useOS.ts`) : chiffrer / isoler la clé API côté serveur et sécuriser les paramètres.
+- [x] Task 2.3: Corriger le bug P0 (`src/store/useAria.ts`) : synchroniser les missions et fichiers avec l'API Neon plutôt qu'un template markdown tronqué.
+- [x] Task 2.4: Corriger le bug P1 (`src/store/useOS.ts`) : chiffrer / isoler la clé API côté serveur et sécuriser les paramètres.
 
 ### Verification
-- [ ] Exécuter les tests unitaires Vitest simulant la création d'une mission et vérifiant que l'artefact markdown est sauvegardé en BDD sans section vide.
+- [x] Exécuter les tests unitaires Vitest simulant la création d'une mission et vérifiant que l'artefact markdown est sauvegardé en BDD sans section vide.
 
 ---
 
