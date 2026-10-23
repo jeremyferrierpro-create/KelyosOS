@@ -49,12 +49,12 @@ Créer les routes API serveur pour éliminer le stockage des données sensibles 
 Mettre en place le module d'analyse documentaire pour exploiter les cours du dossier DWWM.
 
 ### Tasks
-- [ ] Task 3.1: Créer le script d'ingestion `src/lib/dwwm/scanner.ts` capable de parcourir `D:\FORMATION\` et d'extraire les cours, exercices, évaluations et référentiels.
-- [ ] Task 3.2: Créer la table `knowledge_items` ou `dwwm_modules` dans le schéma Neon pour indexer les compétences Activité 1 (Front) et Activité 2 (Back).
-- [ ] Task 3.3: Exposer une fonction de recherche sémantique / par mot-clé pour que les agents (Atlas, Forge, Sage) puissent requêter les règles DWWM.
+- [x] Task 3.1: Créer le script d'ingestion `src/lib/dwwm/scanner.ts` capable de parcourir `D:\FORMATION\` et d'extraire les cours, exercices, évaluations et référentiels.
+- [x] Task 3.2: Créer la table `knowledge_items` ou `dwwm_modules` dans le schéma Neon pour indexer les compétences Activité 1 (Front) et Activité 2 (Back).
+- [x] Task 3.3: Exposer une fonction de recherche sémantique / par mot-clé pour que les agents (Atlas, Forge, Sage) puissent requêter les règles DWWM.
 
 ### Verification
-- [ ] Exécuter un test CLI sur un extrait de cours pour valider l'indexation et la récupération des métadonnées.
+- [x] Exécuter un test CLI sur un extrait de cours pour valider l'indexation et la récupération des métadonnées.
 
 ---
 
