@@ -15,6 +15,7 @@
   ],
   "scripts": {
     "dev": "next dev",
+    "launch": "tsx scripts/launch.ts",
     "build": "next build",
     "build:static": "bash scripts/build-static.sh",
     "start": "next start",

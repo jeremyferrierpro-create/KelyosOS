@@ -1,7 +1,8 @@
 # Track: Core Engine, Neon DB & Unified Launcher
 
 **ID:** `core-engine-neon-launcher_20261023`  
-**Status:** Pending  
+**Status:** Implemented  
+(En attente des scans de conformité Phase 4)
 
 ## Documents
 
@@ -11,8 +12,8 @@
 
 ## Progression
 
-- Phases: 0/4 terminées
-- Tâches: 0/13 terminées
+- Phases: 4/4 terminées
+- Tâches: 13/13 terminées (100%)
 
 ## Liens Rapides
 

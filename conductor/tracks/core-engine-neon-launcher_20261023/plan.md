@@ -62,23 +62,23 @@ Mettre en place le module d'analyse documentaire pour exploiter les cours du dos
 Créer l'expérience de lancement en 1 clic pour l'environnement ARIA.
 
 ### Tasks
-- [ ] Task 4.1: Développer le script `scripts/launch.ts` :
+- [x] Task 4.1: Développer le script `scripts/launch.ts` :
   - Vérification de Node.js et des variables d'environnement (`.env.local`).
   - Vérification et application des migrations Neon (`drizzle-kit migrate`).
   - Vérification de l'état du serveur backend/frontend.
   - Lancement du dev server Next.js.
   - Temporisation et ouverture automatique du bureau ARIA dans le navigateur par défaut.
-- [ ] Task 4.2: Créer le fichier racine `aria.bat` pour un lancement natif sous Windows d'un double-clic ou via terminal.
-- [ ] Task 4.3: Ajouter la commande dans `package.json` (`npm run launch`).
+- [x] Task 4.2: Créer le fichier racine `aria.bat` pour un lancement natif sous Windows d'un double-clic ou via terminal.
+- [x] Task 4.3: Ajouter la commande dans `package.json` (`npm run launch`).
 
 ### Verification
-- [ ] Lancer `aria.bat` ou `npm run launch` et vérifier que tout le cycle de démarrage s'exécute avec les retours visuels attendus.
+- [x] Lancer `aria.bat` ou `npm run launch` et vérifier que tout le cycle de démarrage s'exécute avec les retours visuels attendus.
 
 ---
 
 ## Final Verification
-- [ ] Les 5 critères d'acceptation (AC 1 à AC 5) sont validés.
-- [ ] Tous les tests unitaires Vitest passent sans régression (`npm test`).
-- [ ] Le build de production Next.js compile avec succès (`npm run build`).
-- [ ] Le registre Conductor `tracks.md` et `index.md` sont à jour.
-- [ ] Prêt pour les scans de conformité de la Phase 4 du Build Cycle.
+- [x] Les 5 critères d'acceptation (AC 1 à AC 5) sont validés.
+- [x] Tous les tests unitaires Vitest passent sans régression (`npm test` : 27/27 tests OK).
+- [x] Le build de production Next.js compile avec succès (`npm run build`).
+- [x] Le registre Conductor `tracks.md` et `index.md` sont à jour.
+- [x] Prêt pour les scans de conformité de la Phase 4 du Build Cycle.
