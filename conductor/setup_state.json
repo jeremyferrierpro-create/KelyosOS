@@ -1,0 +1,44 @@
+{
+  "status": "complete",
+  "project_type": "brownfield",
+  "current_section": "complete",
+  "current_question": 0,
+  "completed_sections": ["product", "guidelines", "tech_stack", "workflow"],
+  "answers": {
+    "project_name": "Aria (AI Operating System)",
+    "project_description": "Bureau web macOS avec système multi-agents autonome, persistance Neon PostgreSQL et automatisation de projets web de l'idée au livrable.",
+    "problem_statement": "La gestion manuelle de projets web et logiciels est chronophage et morcelée : concevoir, coder, tester, sécuriser, auditer et documenter demande des outils dispersés sans vrai copilote de bout en bout.",
+    "target_users": "Développeur web / Solopreneur d'agence web et développeur fullstack certifié DWWM souhaitant industrialiser sa production de projets de bout en bout, tout en bénéficiant d'une assistance business et personnelle.",
+    "key_goals": [
+      "100% Fonctionnel & Réel (runtime multi-agents LLM, Neon PostgreSQL)",
+      "Copilote d'Agence Web guidé par le Pipeline DWWM (idée aux livrables)",
+      "Programme de Lancement Unifié (CLI/Runner autonome)",
+      "Assistance Business & Personnelle"
+    ],
+    "voice_and_tone": "Hybride : rigoureux sur le code et les livrables, accessible et pragmatique dans les échanges.",
+    "design_principles": [
+      "Sécurité & Confidentialité d'abord",
+      "Rigueur DWWM & Conformité intégrée",
+      "Esthétique & Ergonomie Premium",
+      "Modularité & Extensibilité"
+    ],
+    "tech_stack": {
+      "languages": ["TypeScript 5", "Node.js 20+"],
+      "frontend": ["Next.js 16", "React 19", "Tailwind CSS 4", "Zustand 5", "Framer Motion 12"],
+      "database": ["Neon PostgreSQL", "Drizzle ORM", "pgvector"],
+      "llm_engines": "Hybride Cloud & Local (Claude, GPT-4o, DeepSeek, Ollama, WebLLM) avec sandbox d'exécution isolé",
+      "launcher": "Script unifié Node.js/TypeScript avec runner Windows (.bat/powershell)"
+    },
+    "workflow": "Strict Build Cycle : TDD pour fonctions clés, commits atomiques conventionnels, points de validation humaine après chaque phase et arrêts bloquants pour les 3 scans (RGAA, Sécurité, RGPD)"
+  },
+  "files_created": [
+    "conductor/product.md",
+    "conductor/product-guidelines.md",
+    "conductor/tech-stack.md",
+    "conductor/workflow.md",
+    "conductor/tracks.md",
+    "conductor/index.md"
+  ],
+  "started_at": "2026-10-23T15:40:00.000Z",
+  "last_updated": "2026-10-23T16:16:50.000Z"
+}

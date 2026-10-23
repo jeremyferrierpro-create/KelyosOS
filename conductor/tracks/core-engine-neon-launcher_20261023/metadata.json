@@ -1,0 +1,16 @@
+{
+  "id": "core-engine-neon-launcher_20261023",
+  "title": "Core Engine, Neon DB & Unified Launcher",
+  "type": "feature",
+  "status": "in_progress",
+  "created": "2026-10-23T16:25:00.000Z",
+  "updated": "2026-10-23T16:25:00.000Z",
+  "phases": {
+    "total": 4,
+    "completed": 1
+  },
+  "tasks": {
+    "total": 13,
+    "completed": 4
+  }
+}
