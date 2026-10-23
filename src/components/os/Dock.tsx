@@ -62,6 +62,8 @@ export default function Dock() {
         }}
         onMouseLeave={() => setMouseX(null)}
         className="pointer-events-auto flex items-end gap-1.5 rounded-2xl glass-strong px-2.5 py-1.5 shadow-2xl"
+        role="toolbar"
+        aria-label="Dock des applications"
         initial={{ y: 80, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.2, type: "spring", stiffness: 200, damping: 22 }}
@@ -76,6 +78,7 @@ export default function Dock() {
               onClick={() => launch(app.id)}
               className="group relative flex flex-col items-center"
               title={app.name}
+              aria-label={`Lancer l'application ${app.name}`}
             >
               <motion.div
                 className={`grid place-items-center rounded-xl border border-white/10 ${
@@ -112,6 +115,7 @@ export default function Dock() {
           onClick={() => setSpotlight(true)}
           className="group relative flex flex-col items-center"
           title="Spotlight"
+          aria-label="Ouvrir la recherche Spotlight (Cmd+K)"
         >
           <motion.div
             className="grid place-items-center rounded-xl border border-white/10 bg-white/5"

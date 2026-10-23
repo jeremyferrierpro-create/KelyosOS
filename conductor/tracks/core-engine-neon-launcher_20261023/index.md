@@ -9,6 +9,7 @@
 - [Spécification](./spec.md)
 - [Dossier de Conception Architecture](./design.md)
 - [Plan d'Implémentation](./plan.md)
+- [Rapport d'Audit Accessibilité RGAA 4.1.2](./rgaa-audit.md)
 
 ## Progression
 

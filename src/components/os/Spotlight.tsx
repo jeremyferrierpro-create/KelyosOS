@@ -128,6 +128,9 @@ export default function Spotlight() {
             transition={{ duration: 0.16 }}
             onMouseDown={(e) => e.stopPropagation()}
             className="relative w-[min(620px,92vw)] overflow-hidden rounded-2xl glass-strong shadow-2xl"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Recherche globale Spotlight"
           >
             <div className="flex items-center gap-3 border-b border-line px-4 py-3.5">
               <Icon name="Search" size={18} className="text-text2" />
@@ -149,6 +152,8 @@ export default function Spotlight() {
                     setOpen(false);
                   }
                 }}
+                role="searchbox"
+                aria-label="Rechercher des applications, exécuter des commandes ou interroger ARIA"
                 placeholder="Search apps, run commands, or ask Aria anything…"
                 className="flex-1 bg-transparent text-[15px] text-text0 outline-none placeholder:text-text3"
               />
