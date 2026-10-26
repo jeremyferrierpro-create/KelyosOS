@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
+import { eq } from "drizzle-orm";
+import { getDb, isDatabaseConfigured, settings } from "@/lib/db";
+import { decryptSecret, apiKeySettingKey } from "@/lib/crypto/secrets";
 
-export const runtime = "edge";
+export const runtime = "nodejs";
 
 /**
- * Bring-your-own-key proxy. The key never touches Aria's servers in any
- * persistent way — it's passed per-request from the browser and forwarded
- * straight to the chosen provider. Supports OpenAI and Anthropic.
+ * Bring-your-own-key proxy. La clé peut venir (1) du navigateur — jamais persistée
+ * en clair — ou (2) du serveur : elle est alors stockée chiffrée (AES-256-GCM) dans
+ * la table `settings` et déchiffrée uniquement ici, côté serveur. Providers : OpenAI/Anthropic.
  */
 interface Msg {
   role: "user" | "assistant";
@@ -14,12 +17,30 @@ interface Msg {
 
 interface Body {
   provider: "openai" | "anthropic";
-  apiKey: string;
+  apiKey?: string;
   model?: string;
   system: string;
   prompt: string;
   /** optional prior turns for conversational memory */
   history?: Msg[];
+}
+
+/** Clé API stockée chiffrée côté serveur (AC 6) ; null si absente/indispo. */
+async function resolveServerApiKey(provider: "openai" | "anthropic"): Promise<string | null> {
+  if (!isDatabaseConfigured()) return null;
+  try {
+    const rows = await getDb()
+      .select({ value: settings.value, encrypted: settings.isEncrypted })
+      .from(settings)
+      .where(eq(settings.key, apiKeySettingKey(provider)))
+      .limit(1);
+    const row = rows[0];
+    if (!row) return null;
+    return row.encrypted ? await decryptSecret(row.value) : row.value;
+  } catch (e) {
+    console.warn("resolveServerApiKey:", e);
+    return null;
+  }
 }
 
 export async function POST(req: NextRequest) {
@@ -30,14 +51,20 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Bad JSON" }, { status: 400 });
   }
 
-  const { provider, apiKey, system, prompt } = body;
+  const { provider, system, prompt } = body;
   const history = (body.history || []).slice(-10);
+  const prov: "openai" | "anthropic" = provider || "openai";
+  // Clé du navigateur (prioritaire), sinon clé stockée chiffrée côté serveur (AC 6).
+  const apiKey = body.apiKey?.trim() || (await resolveServerApiKey(prov));
   if (!apiKey) {
-    return NextResponse.json({ error: "Missing API key" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Clé API absente — saisis-la ou stocke-la sur le serveur (Réglages → clé chiffrée)." },
+      { status: 400 },
+    );
   }
 
   try {
-    if (provider === "anthropic") {
+    if (prov === "anthropic") {
       const model = body.model || "claude-3-5-haiku-latest";
       const r = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",

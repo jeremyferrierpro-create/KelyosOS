@@ -1,5 +1,5 @@
 /**
- * Core runtime contracts. Everything in Aria's engine is written against these
+ * Core runtime contracts. Everything in Kelyos's engine is written against these
  * interfaces so the brain (intelligence source) and tools (capabilities) can be
  * swapped without touching the orchestrator or the UI.
  */

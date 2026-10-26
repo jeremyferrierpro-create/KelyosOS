@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useAria } from "@/store/useAria";
+import { useKelyos } from "@/store/useKelyos";
 import { useOS } from "@/store/useOS";
 import { AGENT_LIST } from "@/lib/agents";
 import { APPS, type AppId } from "@/lib/apps";
@@ -13,7 +13,7 @@ interface Line {
   text: string;
 }
 
-const BANNER = `   ▌▌ Aria OS — agent shell v1.0
+const BANNER = `   ▌▌ Kelyos OS — agent shell v1.0
    ▌▌ type 'help' for commands`;
 
 let counter = 0;
@@ -28,8 +28,8 @@ export default function Terminal() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const runMission = useAria((s) => s.runMission);
-  const sendChat = useAria((s) => s.sendChat);
+  const runMission = useKelyos((s) => s.runMission);
+  const sendChat = useKelyos((s) => s.sendChat);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
@@ -40,14 +40,14 @@ export default function Terminal() {
 
   const exec = (raw: string) => {
     const cmd = raw.trim();
-    print(`aria@os ~ % ${cmd}`, "in");
+    print(`kelyos@os ~ % ${cmd}`, "in");
     if (!cmd) return;
     setHistory((h) => [cmd, ...h]);
     setHIdx(-1);
 
     const [name, ...rest] = cmd.split(/\s+/);
     const arg = rest.join(" ");
-    const aria = useAria.getState();
+    const kelyos = useKelyos.getState();
     const os = useOS.getState();
 
     switch (name.toLowerCase()) {
@@ -58,14 +58,14 @@ export default function Terminal() {
             "  help              show this help",
             "  agents            list the agent roster",
             "  run <goal>        dispatch the team on a mission",
-            "  ask <message>     chat with Aria",
+            "  ask <message>     chat with Kelyos",
             "  js <code>         run JavaScript for real",
             "  py <code>         run Python (CPython on WASM)",
             "  missions          list this session's missions",
             "  files | ls        list generated artifacts",
             "  cat <name>        print an artifact",
             "  open <app>        launch an app (assistant, agents, dashboard…)",
-            "  voice on|off      toggle Aria's voice",
+            "  voice on|off      toggle Kelyos's voice",
             "  clear             clear the screen",
             "  neofetch          system info",
           ].join("\n"),
@@ -89,7 +89,7 @@ export default function Terminal() {
         if (!arg) return print("usage: ask <message>", "sys");
         os.openApp("assistant");
         sendChat(arg);
-        print("Sent to Aria — see the Assistant window.", "sys");
+        print("Sent to Kelyos — see the Assistant window.", "sys");
         break;
       case "js":
       case "node":
@@ -114,9 +114,9 @@ export default function Terminal() {
         );
         break;
       case "missions":
-        if (!aria.missions.length) return print("no missions yet", "sys");
+        if (!kelyos.missions.length) return print("no missions yet", "sys");
         print(
-          aria.missions
+          kelyos.missions
             .map(
               (m) =>
                 `  [${m.status === "done" ? "✓" : "•"}] ${m.title} (${m.subtasks.length} steps)`,
@@ -126,11 +126,11 @@ export default function Terminal() {
         break;
       case "files":
       case "ls":
-        if (!aria.files.length) return print("no artifacts yet", "sys");
-        print(aria.files.map((f) => `  ${f.name.padEnd(20)} ${f.kind}`).join("\n"));
+        if (!kelyos.files.length) return print("no artifacts yet", "sys");
+        print(kelyos.files.map((f) => `  ${f.name.padEnd(20)} ${f.kind}`).join("\n"));
         break;
       case "cat": {
-        const f = aria.files.find((x) => x.name === arg);
+        const f = kelyos.files.find((x) => x.name === arg);
         if (!f) return print(`cat: ${arg}: no such file`, "sys");
         print(f.content);
         break;
@@ -163,19 +163,19 @@ export default function Terminal() {
       case "neofetch":
         print(
           [
-            "       ◢◣        aria@os",
+            "       ◢◣        kelyos@os",
             "      ◢██◣       ---------",
-            "     ◢████◣      OS: Aria 1.0 (web)",
+            "     ◢████◣      OS: Kelyos 1.0 (web)",
             "    ◢██████◣     Kernel: agent-runtime",
             "   ◢████████◣    Agents: 7 online",
-            `   ◥████████◤    Missions: ${aria.missions.length}`,
-            "    ◥██████◤     Shell: aria-sh",
+            `   ◥████████◤    Missions: ${kelyos.missions.length}`,
+            "    ◥██████◤     Shell: kelyos-sh",
             "     ◥████◤      Theme: midnight",
           ].join("\n"),
         );
         break;
       default:
-        print(`aria-sh: command not found: ${name} (try 'help')`, "sys");
+        print(`kelyos-sh: command not found: ${name} (try 'help')`, "sys");
     }
   };
 
@@ -200,7 +200,7 @@ export default function Terminal() {
           </pre>
         ))}
         <div className="flex items-center gap-1.5 text-[12.5px]">
-          <span className="text-good">aria@os</span>
+          <span className="text-good">kelyos@os</span>
           <span className="text-text3">~</span>
           <span className="text-accent">%</span>
           <input

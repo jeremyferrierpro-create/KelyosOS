@@ -2,11 +2,19 @@ import { spawn, exec } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import * as dotenv from "dotenv";
+import { neon } from "@neondatabase/serverless";
+import { scanDwwmDirectory, syncDwwmToDatabase } from "../src/lib/dwwm/scanner";
 
 const ROOT_DIR = path.resolve(__dirname, "..");
 const ENV_FILE = path.join(ROOT_DIR, ".env.local");
 const PORT = process.env.PORT || 3000;
-const URL = `http://localhost:${PORT}`;
+// Phase 4G (Objectif A) : verrouiller le lien du serveur de dev sur la boucle locale.
+// `next dev` se lie par défaut à 0.0.0.0 (toutes interfaces), ce qui expose l'émission
+// de session démo au LAN. On lie explicitement à 127.0.0.1 ; le développeur qui a
+// réellement besoin d'exposer le serveur (test mobile, etc.) peut opter expressément
+// pour une autre interface via KELYOS_DEV_HOST, en connaissance de cause.
+const BIND_HOST = process.env.KELYOS_DEV_HOST || "127.0.0.1";
+const URL = `http://${BIND_HOST}:${PORT}`;
 
 // Couleurs ANSI pour un affichage terminal élégant
 const C = {
@@ -70,7 +78,7 @@ function checkEnvironment(): boolean {
 
   if (!fs.existsSync(ENV_FILE)) {
     logWarn("Fichier .env.local absent. Création du modèle initial...");
-    const template = `# Configuration ARIA - Copilote d'Agence Web
+    const template = `# Configuration KelyOS - Copilote d'Agence Web
 # Base de données Neon PostgreSQL (Serverless)
 DATABASE_URL="postgresql://user:password@ep-sample-pooler.eu-central-1.aws.neon.tech/neondb?sslmode=require"
 
@@ -92,18 +100,80 @@ DEEPSEEK_API_KEY=""
   return true;
 }
 
-async function checkDatabaseAndMigrations(): Promise<void> {
-  logStep("3/5", "Contrôle de la persistance Neon PostgreSQL...");
+function runDrizzleMigrate(): Promise<boolean> {
+  return new Promise((resolve) => {
+    // Invoque directement le binaire Drizzle Kit (évite toute dépendance npx/PATH)
+    const bin = path.join(ROOT_DIR, "node_modules", "drizzle-kit", "bin.cjs");
+    const child = spawn(process.execPath, [bin, "migrate"], {
+      cwd: ROOT_DIR,
+      stdio: "inherit",
+      env: process.env,
+    });
+    child.on("exit", (code) => resolve(code === 0));
+    child.on("error", (err) => {
+      logErr(`Erreur du processus de migration : ${err.message}`);
+      resolve(false);
+    });
+  });
+}
+
+async function verifyNeonConnection(url: string): Promise<boolean> {
+  try {
+    const sql = neon(url);
+    await sql`SELECT 1 AS ok`;
+    return true;
+  } catch (err) {
+    logErr(`Connexion Neon impossible : ${(err as Error).message}`);
+    return false;
+  }
+}
+
+async function checkDatabaseAndMigrations(): Promise<boolean> {
+  logStep("3/5", "Contrôle & préparation de la persistance Neon PostgreSQL...");
   const dbUrl = process.env.DATABASE_URL;
 
   if (!dbUrl || !dbUrl.startsWith("postgres")) {
-    logWarn("DATABASE_URL non configuré ou valeur d'exemple dans .env.local.");
-    logWarn("ARIA démarrera avec la persistance locale en mémoire (mode hors ligne).");
-    return;
+    logErr("DATABASE_URL absent ou invalide dans .env.local.");
+    logWarn("KelyOS démarrera en MODE HORS-LIGNE (cache navigateur uniquement, aucune persistance Neon).");
+    logWarn("Pour activer la persistance 100% Neon, ajoutez dans .env.local :");
+    logWarn('  DATABASE_URL="postgresql://user:pass@ep-xxxx-pooler.region.aws.neon.tech/neondb?sslmode=require"');
+    return false;
   }
 
   logOk("Chaîne de connexion Neon détectée.");
-  logOk("Schéma Drizzle prêt (tables projects, missions, artifacts, settings, dwwm_modules).");
+
+  // 1) Healthcheck réel : SELECT 1
+  if (!(await verifyNeonConnection(dbUrl))) {
+    logErr("Vérifiez la chaîne DATABASE_URL, le réseau et que le projet Neon est démarré.");
+    logWarn("Démarrage en mode hors-ligne (sans migrations).");
+    return false;
+  }
+  logOk("Connexion Neon vérifiée (SELECT 1).");
+
+  // 2) Application réelle des migrations
+  logStep("3/5", "Application des migrations Drizzle (drizzle-kit migrate)...");
+  const migrated = await runDrizzleMigrate();
+  if (!migrated) {
+    logErr("Échec des migrations Drizzle. Schéma non appliqué — corrigez puis relancez `npm run launch`.");
+    return false;
+  }
+  logOk("Migrations appliquées (projects, missions, artifacts, agent_logs, settings, dwwm_modules).");
+
+  // Peupler le référentiel DWWM dans Neon + indexer le corpus D:\FORMATION\
+  try {
+    const scan = await scanDwwmDirectory();
+    logOk(
+      scan.isAccessible
+        ? `Corpus DWWM scanné : ${scan.totalFilesFound} fichier(s) indexé(s) dans ${scan.sourceDirectory}`
+        : `Corpus DWWM non accessible (${scan.sourceDirectory}) — référentiel canonique utilisé.`,
+    );
+    const synced = await syncDwwmToDatabase();
+    logOk(`Référentiel DWWM synchronisé vers Neon (${synced} compétence(s) insérée(s)).`);
+  } catch (err) {
+    logWarn(`Synchronisation DWWM non critique : ${(err as Error).message}`);
+  }
+
+  return true;
 }
 
 function checkDwwmPath(): void {
@@ -150,15 +220,15 @@ async function main() {
   }
 
   checkEnvironment();
-  await checkDatabaseAndMigrations();
+  const dbReady = await checkDatabaseAndMigrations();
   checkDwwmPath();
 
-  logStep("5/5", "Démarrage des serveurs ARIA...");
+  logStep("5/5", "Démarrage des serveurs KelyOS...");
   console.log(`\n${C.bold}🚀 Lancement du serveur Next.js en cours...${C.reset}\n`);
 
   // Lancement du serveur Next.js en processus enfant
   const nextCmd = process.platform === "win32" ? "npx.cmd" : "npx";
-  const server = spawn(nextCmd, ["next", "dev", "-p", String(PORT)], {
+  const server = spawn(nextCmd, ["next", "dev", "-H", BIND_HOST, "-p", String(PORT)], {
     cwd: ROOT_DIR,
     stdio: "inherit",
     shell: true,
@@ -167,7 +237,10 @@ async function main() {
   // Détection disponibilité et ouverture navigateur
   waitForServer(URL, 45000).then((ready) => {
     if (ready) {
-      console.log(`\n${C.green}${C.bold}✨ ARIA est 100% prêt et opérationnel sur ${URL} !${C.reset}\n`);
+      const mode = dbReady
+        ? "100% branchée à Neon (persistance active)"
+        : "en mode HORS-LIGNE (ajoutez DATABASE_URL puis relancez pour activer Neon)";
+      console.log(`\n${C.green}${C.bold}✨ KelyOS est prête et opérationnel sur ${URL} !${C.reset} — ${mode}\n`);
       openBrowser(URL);
     }
   });
@@ -177,7 +250,7 @@ async function main() {
   });
 
   server.on("exit", (code) => {
-    console.log(`\n${C.yellow}Serveur ARIA arrêté (code: ${code}).${C.reset}`);
+    console.log(`\n${C.yellow}Serveur KelyOS arrêté (code: ${code}).${C.reset}`);
   });
 }
 

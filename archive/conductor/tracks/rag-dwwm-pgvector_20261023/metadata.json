@@ -1,0 +1,16 @@
+{
+  "id": "rag-dwwm-pgvector_20261023",
+  "title": "RAG DWWM — corpus de cours comme mémoire vivante (pgvector)",
+  "type": "feature",
+  "status": "in_progress",
+  "created": "2026-10-23T18:45:00.000Z",
+  "updated": "2026-10-23T18:45:00.000Z",
+  "phases": {
+    "total": 6,
+    "completed": 2
+  },
+  "tasks": {
+    "total": 19,
+    "completed": 6
+  }
+}

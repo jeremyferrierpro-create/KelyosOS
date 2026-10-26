@@ -39,3 +39,14 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# test artifacts (campagnes sécurité/TLS LOT 10–13)
+forged-*
+plain-http-no-header
+test-results/
+
+# logs
+/dev.log
+
+# clone local du repo github/spec-kit (CLI installee via pip)
+/spec-kit/

@@ -1,0 +1,47 @@
+import { NextRequest } from "next/server";
+import { baseContext, runGuarded } from "@/lib/kernel/http";
+import { resolveAuth } from "@/lib/kernel/auth";
+import { defaultStore } from "@/lib/kernel/store";
+import { defaultMissionStore } from "@/lib/kernel/missionstore";
+import { executeMission } from "@/lib/kernel/execution";
+import { buildDefaultRegistry } from "@/lib/kernel/tools";
+import { mustParse, MissionExecuteSchema } from "@/lib/kernel/contracts";
+import { KernelError } from "@/lib/kernel/errors";
+
+export const dynamic = "force-dynamic";
+
+/**
+ * POST /api/runtime/missions/:id/execute — Phase 3 real execution engine entry.
+ * Drives a queued mission to a real terminal state by invoking an authorized, real tool
+ * and persisting its genuine result. Scope tool:execute (enforced in the execution loop,
+ * after the tenant-scoped mission read). Body: { tool, args }. Pre-dispatch problems return
+ * 400/403/404/409; once dispatched, the persisted mission (completed|failed) is returned
+ * with a 200 — a genuine failure is reported honestly, never masked as success.
+ */
+export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const ctx = baseContext(req);
+  return runGuarded(ctx, async (c) => {
+    const auth = await resolveAuth(req.headers.get("authorization"), defaultStore());
+    c.auth = auth;
+
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      throw KernelError.invalidInput("Corps JSON invalide.");
+    }
+    const input = mustParse(MissionExecuteSchema, body);
+    const { id } = await params;
+    const { mission } = await executeMission({
+      store: defaultMissionStore(),
+      registry: buildDefaultRegistry(),
+      auth,
+      correlationId: ctx.correlationId,
+      missionId: id,
+      input,
+      root: process.cwd(),
+      signal: req.signal,
+    });
+    return { mission, outcome: mission.state };
+  });
+}

@@ -1,8 +1,8 @@
 {
-  "name": "aria",
+  "name": "kelyos",
   "version": "1.0.0",
   "private": false,
-  "description": "Aria — the AI operating system in your browser. A macOS-style web desktop with a live multi-agent brain.",
+  "description": "Kelyos — the AI operating system in your browser. A macOS-style web desktop with a live multi-agent brain.",
   "license": "Apache-2.0",
   "keywords": [
     "ai",
@@ -14,14 +14,22 @@
     "operating-system"
   ],
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -H 127.0.0.1",
     "launch": "tsx scripts/launch.ts",
     "build": "next build",
     "build:static": "bash scripts/build-static.sh",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "setup": "tsx scripts/launch.ts --setup",
+    "db:generate": "drizzle-kit generate",
+    "migrate": "drizzle-kit migrate",
+    "seed:kernel": "tsx scripts/seed-kernel.ts",
+    "s3:selftest": "tsx scripts/test-s3.ts",
+    "e2e": "node scripts/e2e.mjs",
+    "clean:e2e": "tsx scripts/clean-e2e.ts",
+    "verify:pgvector": "tsx scripts/verify-pgvector.ts"
   },
   "dependencies": {
     "@mlc-ai/web-llm": "^0.2.84",
@@ -40,6 +48,7 @@
     "zustand": "^5.0.14"
   },
   "devDependencies": {
+    "@playwright/test": "^1.64.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

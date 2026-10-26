@@ -1,6 +1,6 @@
-# Contributing to Aria
+# Contributing to Kelyos
 
-Thanks for your interest! Aria is built to be **extended** — the architecture makes adding
+Thanks for your interest! Kelyos is built to be **extended** — the architecture makes adding
 capabilities a small, well-defined change. See [ARCHITECTURE.md](ARCHITECTURE.md) for the big
 picture.
 

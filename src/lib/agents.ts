@@ -1,7 +1,7 @@
 import type { Agent, AgentId } from "./types";
 
 /**
- * Aria's specialist roster. Aria herself is the assistant persona / voice that
+ * Kelyos's specialist roster. Kelyos herself is the assistant persona / voice that
  * greets you; under the hood she delegates to these seven agents.
  */
 export const AGENTS: Record<AgentId, Agent> = {
@@ -90,9 +90,9 @@ export function agent(id: AgentId): Agent {
   return AGENTS[id];
 }
 
-/** Aria's own identity — the face/voice of the OS. */
-export const ARIA = {
-  name: "Aria",
+/** Kelyos's own identity — the face/voice of the OS. */
+export const KelyOS = {
+  name: "Kelyos",
   tagline: "your AI operating system",
   color: "#7c6cff",
   accent2: "#22d3ee",

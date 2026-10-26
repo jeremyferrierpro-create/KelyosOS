@@ -5,7 +5,7 @@
 ## Context
 
 Most "AI agent" demos emit plausible-looking but fake output. A reviewer spots this immediately
-and the credibility evaporates. We want Aria to feel real the moment it's cloned — *without*
+and the credibility evaporates. We want Kelyos to feel real the moment it's cloned — *without*
 requiring an API key.
 
 ## Decision

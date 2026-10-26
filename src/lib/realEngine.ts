@@ -9,7 +9,7 @@ export interface HistoryMsg {
   content: string;
 }
 
-/** Call a real LLM through Aria's BYO-key proxy. Throws on failure. */
+/** Call a real LLM through Kelyos's BYO-key proxy. Throws on failure. */
 export async function callReal(
   cfg: ApiConfig,
   system: string,

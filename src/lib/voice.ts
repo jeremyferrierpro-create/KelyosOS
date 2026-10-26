@@ -1,5 +1,5 @@
 /**
- * Thin wrapper over the Web Speech API so Aria can speak and listen.
+ * Thin wrapper over the Web Speech API so Kelyos can speak and listen.
  * Everything degrades gracefully when the browser doesn't support it.
  */
 
@@ -31,7 +31,7 @@ function chooseVoice(): SpeechSynthesisVoice | null {
   const ideal = [
     "Samantha",
     "Google UK English Female",
-    "Microsoft Aria Online",
+    "Microsoft Kelyos Online",
     "Karen",
     "Google US English",
   ];

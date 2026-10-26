@@ -1,8 +1,10 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import { useEffect, useState } from "react";
 import { useOS } from "@/store/useOS";
-import { useAria } from "@/store/useAria";
+import { useKelyos } from "@/store/useKelyos";
+import { api, apiKeySettingKey } from "@/lib/api";
 import { WALLPAPERS } from "@/lib/apps";
 import Icon from "@/components/ui/Icon";
 import {
@@ -12,7 +14,7 @@ import {
   webgpuAvailable,
   type LoadProgress,
 } from "@/lib/runtime/localBrain";
-import { IS_STATIC } from "@/lib/env";
+import { IS_STATIC, asset } from "@/lib/env";
 
 const ACCENTS = ["#7c6cff", "#22d3ee", "#34d399", "#f472b6", "#f59e0b", "#fb7185"];
 
@@ -153,18 +155,62 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 export default function Settings() {
   const s = useOS((st) => st.settings);
   const set = useOS((st) => st.setSettings);
-  const reset = useAria((st) => st.reset);
-  const missions = useAria((st) => st.missions.length);
+  const notify = useOS((st) => st.notify);
+  const reset = useKelyos((st) => st.reset);
+  const missions = useKelyos((st) => st.missions.length);
+
+  const [serverHas, setServerHas] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [serverStatus, setServerStatus] = useState<"" | "stored" | "error">("");
+
+  // À l'ouverture / changement de provider : le serveur détient-il déjà une clé chiffrée ?
+  useEffect(() => {
+    if (IS_STATIC) return;
+    let alive = true;
+    api.fetchSettingsStatus().then((list) => {
+      if (alive && list) setServerHas(list.some((r) => r.key === apiKeySettingKey(s.apiProvider)));
+    });
+    return () => {
+      alive = false;
+    };
+  }, [s.apiProvider]);
+
+  const storeKeyOnServer = async () => {
+    const k = s.apiKey.trim();
+    if (!k) {
+      setServerStatus("error");
+      notify({ title: "Clé manquante", body: "Saisis la clé API avant de la stocker sur le serveur." });
+      return;
+    }
+    setBusy(true);
+    const res = await api.saveSecret(apiKeySettingKey(s.apiProvider), k);
+    setBusy(false);
+    if (res?.ok) {
+      setServerStatus("stored");
+      setServerHas(true);
+      set({ apiKey: "", useServerKey: true }); // jamais conservée en clair dans le navigateur
+      notify({
+        title: "Clé sécurisée",
+        body: "Stockée chiffrée (AES-256-GCM) sur ton serveur Neon et retirée du navigateur.",
+      });
+    } else {
+      setServerStatus("error");
+      notify({
+        title: "Stockage indisponible",
+        body: "Renseigne DATABASE_URL + ENCRYPTION_KEY puis relance (npm run launch).",
+      });
+    }
+  };
 
   return (
     <div className="h-full overflow-y-auto bg-bg1/40 p-4 scroll-thin">
       {/* hero */}
       <div className="mb-4 flex items-center gap-3 rounded-2xl border border-line bg-white/[0.03] p-4">
-        <div className="grid h-14 w-14 place-items-center rounded-2xl accent-grad text-2xl font-bold text-white">
-          A
+        <div className="grid h-14 w-14 place-items-center overflow-hidden rounded-2xl accent-grad text-2xl font-bold text-white">
+          <img src={asset("/logo.png")} alt="Kelyos" className="h-9 w-9 object-contain" draggable={false} />
         </div>
         <div>
-          <div className="text-[16px] font-semibold">Aria</div>
+          <div className="text-[16px] font-semibold">Kelyos</div>
           <div className="text-[12px] text-text2">
             your AI operating system · v1.0 · {missions} missions this session
           </div>
@@ -208,7 +254,7 @@ export default function Settings() {
         </Section>
 
         <Section title="Voice">
-          <Row title="Aria speaks replies" desc="Text-to-speech for spoken conversations">
+          <Row title="Kelyos speaks replies" desc="Text-to-speech for spoken conversations">
             <Switch on={s.voiceEnabled} onClick={() => set({ voiceEnabled: !s.voiceEnabled })} />
           </Row>
         </Section>
@@ -263,7 +309,7 @@ export default function Settings() {
                   ))}
                 </div>
               </Row>
-              <Row title="API key" desc="Stored only in this browser. Never sent to Aria's servers.">
+              <Row title="API key" desc="Stored only in this browser. Never sent to Kelyos's servers.">
                 <input
                   type="password"
                   value={s.apiKey}
@@ -280,6 +326,34 @@ export default function Settings() {
                   className="w-48 rounded-lg border border-line bg-black/30 px-2.5 py-1.5 text-[12px] text-text0 outline-none focus:border-accent"
                 />
               </Row>
+              <Row
+                title="Server secret (encrypted)"
+                desc={
+                  serverHas
+                    ? "A key is already stored encrypted on your Neon server."
+                    : "Store the key on your own Neon server (AES-256-GCM); it's then wiped from this browser."
+                }
+              >
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={storeKeyOnServer}
+                    disabled={busy}
+                    className="flex items-center gap-1.5 rounded-lg accent-grad px-3 py-1.5 text-[12px] font-medium text-white disabled:opacity-50"
+                  >
+                    <Icon name="Lock" size={13} />
+                    {busy ? "Storing…" : serverHas ? "Re-store" : "Store"}
+                  </button>
+                  <Switch on={s.useServerKey} onClick={() => set({ useServerKey: !s.useServerKey })} />
+                </div>
+              </Row>
+              {serverStatus === "stored" && (
+                <div className="px-1 pb-2 text-[11px] text-good">Stored & encrypted — the browser no longer holds the key.</div>
+              )}
+              {serverStatus === "error" && (
+                <div className="px-1 pb-2 text-[11px] text-bad">
+                  Server storage unavailable — set DATABASE_URL + ENCRYPTION_KEY in .env.local, then run npm run launch.
+                </div>
+              )}
             </>
           )}
         </Section>
@@ -293,7 +367,7 @@ export default function Settings() {
               <Icon name="Trash2" size={13} /> Reset
             </button>
           </Row>
-          <Row title="Reboot Aria">
+          <Row title="Reboot Kelyos">
             <button
               onClick={() => useOS.getState().setBooted(false)}
               className="flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-[12px] text-text1 hover:bg-white/5"
@@ -304,7 +378,7 @@ export default function Settings() {
         </Section>
 
         <p className="px-1 pb-2 text-center text-[11px] text-text3">
-          Aria is open source · built with Next.js, React & Tailwind
+          Kelyos is open source · built with Next.js, React & Tailwind
         </p>
       </div>
     </div>

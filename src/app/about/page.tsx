@@ -6,7 +6,7 @@ import Icon from "@/components/ui/Icon";
 import { asset } from "@/lib/env";
 
 export const metadata: Metadata = {
-  title: "Aria — the AI operating system in your browser",
+  title: "Kelyos — the AI operating system in your browser",
   description:
     "An open-source web desktop with a live multi-agent brain. Real tools, live code execution, and a local LLM via WebGPU — no server, no key.",
   alternates: { canonical: "https://sumanthkm.com/aria/about/" },
@@ -47,12 +47,12 @@ export default function About() {
       {/* nav */}
       <nav className="sticky top-0 z-30 flex items-center justify-between border-b border-line px-6 py-3 backdrop-blur-xl">
         <div className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-xl accent-grad text-[15px] font-bold text-white">A</span>
-          <span className="text-[15px] font-semibold">Aria</span>
+          <img src={asset("/logo.png")} alt="Kelyos" className="h-8 w-8 rounded-xl object-contain" />
+          <span className="text-[15px] font-semibold">Kelyos</span>
         </div>
         <div className="flex items-center gap-1.5">
           <a href="https://github.com/skmdroid/aria" className="hidden rounded-lg px-3 py-1.5 text-[13px] text-text1 hover:bg-white/5 sm:block">GitHub</a>
-          <Link href="/" className="rounded-lg accent-grad px-3.5 py-1.5 text-[13px] font-medium text-white">Launch Aria →</Link>
+          <Link href="/" className="rounded-lg accent-grad px-3.5 py-1.5 text-[13px] font-medium text-white">Launch Kelyos →</Link>
         </div>
       </nav>
 
@@ -61,7 +61,7 @@ export default function About() {
         <div className="absolute left-[15%] top-0 -z-0 h-[34rem] w-[34rem] rounded-full blur-[150px] animate-float" style={{ background: "#7c6cff2e" }} />
         <div className="absolute right-[12%] top-24 -z-0 h-[30rem] w-[30rem] rounded-full blur-[150px] animate-float" style={{ background: "#22d3ee22", animationDelay: "1.5s" }} />
         <div className="relative mx-auto max-w-3xl">
-          <div className="mx-auto mb-6 grid h-20 w-20 place-items-center rounded-[22px] accent-grad text-4xl font-bold text-white shadow-2xl animate-float">A</div>
+          <img src={asset("/logo.png")} alt="Kelyos" className="mx-auto mb-6 h-20 w-20 rounded-[22px] object-contain shadow-2xl animate-float" />
           <div className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-white/[0.03] px-3 py-1 text-[12px] text-text2">
             <span className="h-1.5 w-1.5 rounded-full bg-good" /> Open source · runs with zero setup
           </div>
@@ -69,11 +69,11 @@ export default function About() {
             The AI operating system <span className="accent-text">in your browser</span>
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-balance text-[15px] leading-relaxed text-text2 sm:text-lg">
-            Hand Aria a goal and watch a team of agents plan, research, write &amp; run real code,
+            Hand Kelyos a goal and watch a team of agents plan, research, write &amp; run real code,
             and design it — live. With a real language model running entirely on your machine.
           </p>
           <div className="mt-8 flex items-center justify-center gap-3">
-            <Link href="/" className="rounded-xl accent-grad px-5 py-2.5 text-[14px] font-medium text-white shadow-lg">Launch Aria →</Link>
+            <Link href="/" className="rounded-xl accent-grad px-5 py-2.5 text-[14px] font-medium text-white shadow-lg">Launch Kelyos →</Link>
             <a href="https://github.com/skmdroid/aria" className="flex items-center gap-2 rounded-xl border border-line px-5 py-2.5 text-[14px] text-text1 hover:bg-white/5">
               <Icon name="Github" size={16} /> View source
             </a>
@@ -81,7 +81,7 @@ export default function About() {
         </div>
         <div className="relative mx-auto mt-14 max-w-5xl">
           <div className="absolute -inset-x-10 -top-6 bottom-0 -z-0 rounded-[40px] blur-3xl" style={{ background: "radial-gradient(60% 60% at 50% 0%, #7c6cff22, transparent)" }} />
-          <img src={asset("/screenshots/00-desktop-clean.png")} alt="Aria desktop — a macOS-style web OS with a multi-agent brain" className="relative w-full rounded-2xl border border-line shadow-2xl" />
+          <img src={asset("/screenshots/00-desktop-clean.png")} alt="Kelyos desktop — a macOS-style web OS with a multi-agent brain" className="relative w-full rounded-2xl border border-line shadow-2xl" />
         </div>
       </section>
 
@@ -180,7 +180,7 @@ export default function About() {
         <h2 className="relative text-3xl font-semibold sm:text-4xl">See it for yourself</h2>
         <p className="relative mx-auto mt-3 max-w-md text-[14px] text-text2">It boots in seconds and works with zero setup. Give it a mission and watch the team go.</p>
         <div className="relative mt-8">
-          <Link href="/" className="rounded-xl accent-grad px-7 py-3.5 text-[15px] font-medium text-white shadow-lg">Launch Aria →</Link>
+          <Link href="/" className="rounded-xl accent-grad px-7 py-3.5 text-[15px] font-medium text-white shadow-lg">Launch Kelyos →</Link>
         </div>
       </section>
 

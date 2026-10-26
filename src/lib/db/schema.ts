@@ -8,6 +8,8 @@ import {
   timestamp,
   jsonb,
   index,
+  uniqueIndex,
+  vector,
 } from "drizzle-orm/pg-core";
 
 // --- 1. PROJETS (Agence & Logiciel) ---
@@ -85,6 +87,9 @@ export const artifacts = pgTable(
       authorAgent?: string;
       language?: string;
       isVerified?: boolean;
+      storageKey?: string;
+      storageUrl?: string;
+      storageBucket?: string;
     }>(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
@@ -131,7 +136,7 @@ export const dwwmModules = pgTable(
     id: uuid("id").defaultRandom().primaryKey(),
     code: varchar("code", { length: 50 }).notNull().unique(), // AT1-C1, AT2-C3...
     activityType: varchar("activity_type", { length: 20 }).notNull(), // AT1_FRONT | AT2_BACK
-    title: varchar("150").notNull(),
+    title: varchar("title", { length: 150 }).notNull(),
     description: text("description"),
     criteria: text("criteria"),
     references: jsonb("references").$type<string[]>(), // Chemins de D:\FORMATION\
@@ -140,6 +145,135 @@ export const dwwmModules = pgTable(
   (table) => [
     index("idx_dwwm_activity_type").on(table.activityType),
   ]
+);
+
+// --- 7. CHUNKS + EMBEDDINGS DWWM (RAG, Track C) ---
+// Les extensions Postgres (`vector`) et les index HNSW sont créés dans la
+// migration SQL (non modélisables directement par Drizzle).
+export const dwwmChunks = pgTable(
+  "dwwm_chunks",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    moduleCode: varchar("module_code", { length: 50 }), // AT1-C1, AT2-C3, METHODOLOGY…
+    sourcePath: varchar("source_path", { length: 512 }).notNull(), // chemin relatif à la source
+    chunkIndex: integer("chunk_index").notNull(), // position du chunk dans le doc (0-based)
+    chunkText: text("chunk_text").notNull(), // contenu du chunk (hygiène RGPD avant stockage)
+    tokenCount: integer("token_count").default(0),
+    // Volet cloud : OpenAI text-embedding-3-small (1536 dims). Null hors téléversement.
+    embedding: vector("embedding", { dimensions: 1536 }),
+    // Volet local : zéro dépendance clé API (512 dims). Null tant que le volet local n'est pas branché.
+    embeddingLocal: vector("embedding_local", { dimensions: 512 }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    // Idempotence de la ré-ingestion : un chunk = (source, position).
+    uniqueIndex("uq_dwwm_chunks_source_index").on(table.sourcePath, table.chunkIndex),
+    index("idx_dwwm_chunks_module").on(table.moduleCode),
+  ]
+);
+
+// --- 8. KELYOS KERNEL — FONDATION (Phase 1 : identité minimale + sessions) ---
+// Tables ADDITIVES et isolées (préfixe kernel_*). Elles n'altèrent aucune table
+// existante. tenant → principal → session : la plus petite identité permettant une
+// authentification explicite, une autorisation vérifiable et une isolation des données.
+export const kernelTenants = pgTable(
+  "kernel_tenants",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    slug: varchar("slug", { length: 100 }).notNull().unique(),
+    name: varchar("name", { length: 150 }).notNull(),
+    isDemo: boolean("is_demo").default(false).notNull(), // données de démonstration identifiées
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("idx_kernel_tenants_slug").on(table.slug)],
+);
+
+export const kernelPrincipals = pgTable(
+  "kernel_principals",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => kernelTenants.id, { onDelete: "cascade" }),
+    label: varchar("label", { length: 150 }).notNull(),
+    kind: varchar("kind", { length: 10 }).default("human").notNull(), // human | agent
+    scopes: text("scopes").array().notNull(), // grants : ["identity:read", ...]
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("idx_kernel_principals_tenant").on(table.tenantId)],
+);
+
+export const kernelSessions = pgTable(
+  "kernel_sessions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    principalId: uuid("principal_id")
+      .notNull()
+      .references(() => kernelPrincipals.id, { onDelete: "cascade" }),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => kernelTenants.id, { onDelete: "cascade" }),
+    // HMAC-SHA256(secret, token) en hexadécimal — le jeton brut n'est JAMAIS stocké.
+    tokenHash: varchar("token_hash", { length: 64 }).notNull().unique(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  },
+  (table) => [
+    index("idx_kernel_sessions_principal").on(table.principalId),
+    uniqueIndex("uq_kernel_sessions_token_hash").on(table.tokenHash),
+  ],
+);
+
+// --- 9. KELYOS OPERATOR CORE — MISSIONS GOUVERNÉES (Phase 2) ---
+// Tables ADDITIVES et isolées (préfixe kernel_*). Mission tenant-possédée avec un
+// cycle de vie explicite (queued|running|completed|failed|cancelled), corrélation de
+// bout en bout, clé d'idempotence optionnelle et journal d'événements append-only.
+// Ces tables ne touchent pas à `missions` (utilisées par le cockpit existant).
+export const kernelMissions = pgTable(
+  "kernel_missions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => kernelTenants.id, { onDelete: "cascade" }),
+    principalId: uuid("principal_id")
+      .notNull()
+      .references(() => kernelPrincipals.id, { onDelete: "cascade" }),
+    correlationId: varchar("correlation_id", { length: 64 }).notNull(),
+    contractVersion: integer("contract_version").default(1).notNull(),
+    request: text("request").notNull(),
+    state: varchar("state", { length: 20 }).default("queued").notNull(), // queued|running|completed|failed|cancelled
+    idempotencyKey: varchar("idempotency_key", { length: 200 }), // nullable ; unique par tenant quand fournie
+    result: jsonb("result"), // résultat final s'il existe (null tant qu'aucun moteur ne l'a produit)
+    error: jsonb("error").$type<{ code: string; message: string }>(), // erreur structurée non sensible
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+  },
+  (table) => [
+    index("idx_kernel_missions_tenant_state").on(table.tenantId, table.state),
+    index("idx_kernel_missions_correlation").on(table.correlationId),
+    // Idempotence : une même clé par tenant ne crée qu'une seule mission.
+    uniqueIndex("uq_kernel_missions_tenant_key").on(table.tenantId, table.idempotencyKey),
+  ],
+);
+
+export const kernelMissionEvents = pgTable(
+  "kernel_mission_events",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    missionId: uuid("mission_id")
+      .notNull()
+      .references(() => kernelMissions.id, { onDelete: "cascade" }),
+    type: varchar("type", { length: 20 }).notNull(), // created|started|cancelled|completed|failed
+    fromState: varchar("from_state", { length: 20 }),
+    toState: varchar("to_state", { length: 20 }).notNull(),
+    correlationId: varchar("correlation_id", { length: 64 }).notNull(),
+    at: timestamp("at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("idx_kernel_mission_events_mission").on(table.missionId, table.at)],
 );
 
 export type Project = typeof projects.$inferSelect;
@@ -151,3 +285,94 @@ export type NewArtifact = typeof artifacts.$inferInsert;
 export type AgentLog = typeof agentLogs.$inferSelect;
 export type Setting = typeof settings.$inferSelect;
 export type DwwmModule = typeof dwwmModules.$inferSelect;
+export type DwwmChunk = typeof dwwmChunks.$inferSelect;
+export type NewDwwmChunk = typeof dwwmChunks.$inferInsert;
+export type KernelMission = typeof kernelMissions.$inferSelect;
+export type NewKernelMission = typeof kernelMissions.$inferInsert;
+export type KernelMissionEvent = typeof kernelMissionEvents.$inferSelect;
+
+// --- 10. KELYOS LOT 7 — MISSIONS ORCHESTRÉES MULTI-ÉTAPES ---
+// Table additive pour la persistance des missions orchestrées (LOT 6).
+// Stocke la déclaration, l'état, le rapport et les preuves.
+export const orchestratedMissions = pgTable(
+  "kernel_orchestrated_missions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => kernelTenants.id, { onDelete: "cascade" }),
+    principalId: uuid("principal_id")
+      .notNull()
+      .references(() => kernelPrincipals.id, { onDelete: "cascade" }),
+    correlationId: varchar("correlation_id", { length: 64 }).notNull(),
+    /** Objectif déclaré par l'appelant. */
+    goal: text("goal").notNull(),
+    /** État global : pending|running|succeeded|partial|failed|blocked|timed_out|cancelled. */
+    state: varchar("state", { length: 20 }).default("pending").notNull(),
+    /** Déclaration JSONB de la mission (MissionDef sans limites). */
+    declaration: jsonb("declaration").$type<Record<string, unknown>>().notNull(),
+    /** Rapport JSONB produit par l'orchestrateur après exécution. */
+    report: jsonb("report").$type<Record<string, unknown>>(),
+    /** Erreur structurée non sensible si échec. */
+    error: jsonb("error").$type<{ code: string; message: string }>(),
+    /** Clé d'idempotence optionnelle (unique par tenant). */
+    idempotencyKey: varchar("idempotency_key", { length: 200 }),
+    /** Version du contrat (pour évolution future). */
+    contractVersion: integer("contract_version").default(1).notNull(),
+    /** LOT 13: Identifiant du processus exécuteur (pour réconciliation fiable). */
+    executorId: varchar("executor_id", { length: 64 }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("idx_orch_missions_tenant_state").on(table.tenantId, table.state),
+    index("idx_orch_missions_correlation").on(table.correlationId),
+    index("idx_orch_missions_created").on(table.createdAt),
+    uniqueIndex("uq_orch_missions_tenant_key").on(table.tenantId, table.idempotencyKey),
+  ],
+);
+
+export type OrchestratedMission = typeof orchestratedMissions.$inferSelect;
+export type NewOrchestratedMission = typeof orchestratedMissions.$inferInsert;
+
+// --- 11. KELYOS LOT 15 — JOURNAL D'EXÉCUTION PAR ÉTAPE ---
+// Table additive pour le persisting step-level journal.
+// Chaque enregistrement représente l'état durable d'une étape d'une mission orchestrée.
+export const orchestratedMissionSteps = pgTable(
+  "kernel_orchestrated_mission_steps",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    missionId: uuid("mission_id")
+      .notNull()
+      .references(() => orchestratedMissions.id, { onDelete: "cascade" }),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => kernelTenants.id, { onDelete: "cascade" }),
+    /** Identifiant stable de l'étape dans la déclaration de mission. */
+    stepId: varchar("step_id", { length: 80 }).notNull(),
+    /** Outil invoqué (redundant pour lecture directe sans jointure). */
+    tool: varchar("tool", { length: 80 }).notNull(),
+    /** État persistant : pending|running|succeeded|failed|blocked|cancelled. */
+    state: varchar("state", { length: 20 }).default("pending").notNull(),
+    /** Exécuteur qui a revendiqué cette étape. */
+    executorId: varchar("executor_id", { length: 64 }),
+    /** Résultat sérialisé de l'outil (sans secrets). */
+    result: jsonb("result"),
+    /** Erreur structurée (code + message non sensible). */
+    error: jsonb("error").$type<{ code: string; message: string }>(),
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("uq_orch_steps_mission_step").on(table.missionId, table.stepId),
+    index("idx_orch_steps_tenant").on(table.tenantId),
+    index("idx_orch_steps_state").on(table.missionId, table.state),
+  ],
+);
+
+export type OrchestratedMissionStep = typeof orchestratedMissionSteps.$inferSelect;
+export type NewOrchestratedMissionStep = typeof orchestratedMissionSteps.$inferInsert;

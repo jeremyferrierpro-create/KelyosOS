@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useAria } from "@/store/useAria";
+import { useKelyos } from "@/store/useKelyos";
 import Icon from "@/components/ui/Icon";
 
 export default function Notes() {
-  const files = useAria((s) => s.files);
-  const addNote = useAria((s) => s.addNote);
-  const updateFile = useAria((s) => s.updateFile);
-  const removeFile = useAria((s) => s.removeFile);
+  const files = useKelyos((s) => s.files);
+  const addNote = useKelyos((s) => s.addNote);
+  const updateFile = useKelyos((s) => s.updateFile);
+  const removeFile = useKelyos((s) => s.removeFile);
 
   const notes = useMemo(
     () => files.filter((f) => f.kind === "note" && f.createdBy === "you"),

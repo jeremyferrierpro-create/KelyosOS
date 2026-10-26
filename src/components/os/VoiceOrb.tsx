@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useOS } from "@/store/useOS";
-import { useAria } from "@/store/useAria";
+import { useKelyos } from "@/store/useKelyos";
 import {
   listen,
   type Listener,
@@ -19,7 +19,7 @@ type Mode = "idle" | "listening" | "thinking" | "speaking";
 export default function VoiceOrb() {
   const open = useOS((s) => s.voiceMode);
   const setOpen = useOS((s) => s.setVoiceMode);
-  const chat = useAria((s) => s.chat);
+  const chat = useKelyos((s) => s.chat);
 
   const [mode, setMode] = useState<Mode>("idle");
   const [transcript, setTranscript] = useState("");
@@ -63,18 +63,18 @@ export default function VoiceOrb() {
       return;
     }
     setMode("thinking");
-    // count aria messages now; speak the next finished one
-    baselineRef.current = useAria.getState().chat.filter((m) => m.role === "aria").length;
-    useAria.getState().sendChat(text, false); // we handle speech ourselves
+    // count kelyos messages now; speak the next finished one
+    baselineRef.current = useKelyos.getState().chat.filter((m) => m.role === "kelyos").length;
+    useKelyos.getState().sendChat(text, false); // we handle speech ourselves
   };
 
-  // watch for Aria's reply, then speak it
+  // watch for Kelyos's reply, then speak it
   useEffect(() => {
     if (modeRef.current !== "thinking") return;
-    const ariaMsgs = chat.filter((m) => m.role === "aria");
-    const reply = ariaMsgs[ariaMsgs.length - 1];
+    const kelyosMsgs = chat.filter((m) => m.role === "kelyos");
+    const reply = kelyosMsgs[kelyosMsgs.length - 1];
     if (
-      ariaMsgs.length > baselineRef.current &&
+      kelyosMsgs.length > baselineRef.current &&
       reply &&
       !reply.streaming &&
       reply.text
@@ -162,14 +162,14 @@ export default function VoiceOrb() {
                 className="absolute inset-0 rounded-full border opacity-30"
                 style={{
                   borderColor: orbColor,
-                  animation: "ariaSpin 8s linear infinite",
+                  animation: "kelyosSpin 8s linear infinite",
                 }}
               />
               <span
                 className="absolute inset-6 rounded-full border opacity-40"
                 style={{
                   borderColor: orbColor,
-                  animation: "ariaSpin 5s linear infinite reverse",
+                  animation: "kelyosSpin 5s linear infinite reverse",
                 }}
               />
               {/* glow */}
@@ -184,14 +184,14 @@ export default function VoiceOrb() {
                     className="absolute inset-10 rounded-full"
                     style={{
                       background: `${orbColor}33`,
-                      animation: "ariaPulse 1.6s ease-in-out infinite",
+                      animation: "kelyosPulse 1.6s ease-in-out infinite",
                     }}
                   />
                   <span
                     className="absolute inset-4 rounded-full"
                     style={{
                       border: `1px solid ${orbColor}55`,
-                      animation: "ariaPulse 2.1s ease-in-out infinite",
+                      animation: "kelyosPulse 2.1s ease-in-out infinite",
                     }}
                   />
                 </>
@@ -212,7 +212,7 @@ export default function VoiceOrb() {
                         className="w-1 rounded-full bg-white"
                         style={{
                           height: 10 + (i % 2 ? 18 : 28),
-                          animation: "ariaBars 0.7s ease-in-out infinite",
+                          animation: "kelyosBars 0.7s ease-in-out infinite",
                           animationDelay: `${i * 0.1}s`,
                           transformOrigin: "bottom",
                         }}

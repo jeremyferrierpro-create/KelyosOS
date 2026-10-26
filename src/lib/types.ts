@@ -1,4 +1,4 @@
-/** Core domain types for Aria's multi-agent OS. */
+/** Core domain types for Kelyos's multi-agent OS. */
 
 export type AgentId =
   | "atlas"
@@ -40,6 +40,8 @@ export type MissionStatus = "planning" | "running" | "done" | "failed";
 
 export interface Mission {
   id: string;
+  /** id Neon (uuid) une fois la mission persistée côté serveur */
+  remoteId?: string;
   title: string;
   prompt: string;
   status: MissionStatus;
@@ -48,6 +50,12 @@ export interface Mission {
   result: string;
   /** how this mission was executed */
   engine: "sim" | "real" | "local";
+  /**
+   * Phase 4: this mission ran through the GOVERNED kernel (BFF → Operator Core → real
+   * read-only tool → persistence), not the client simulation. `remoteId` carries the
+   * authoritative `kernel_missions` id; the UI `id` is the local handle.
+   */
+  governed?: boolean;
 }
 
 export interface AgentMessage {
@@ -58,7 +66,7 @@ export interface AgentMessage {
   ts: number;
 }
 
-export type ChatRole = "user" | "aria";
+export type ChatRole = "user" | "kelyos";
 
 export interface ChatMessage {
   id: string;
@@ -72,11 +80,15 @@ export interface ChatMessage {
 
 export interface FileDoc {
   id: string;
+  /** id Neon (uuid) une fois l'artefact persisté côté serveur */
+  remoteId?: string;
   name: string;
   kind: "md" | "code" | "data" | "note" | "image";
   /** for image kind, this is the image URL */
   content: string;
   createdBy: AgentId | "you";
   missionId?: string;
+  /** id Neon du projet rattaché, le cas échéant */
+  projectId?: string;
   ts: number;
 }

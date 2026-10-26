@@ -28,7 +28,7 @@ export interface AppMeta {
 export const APPS: AppMeta[] = [
   {
     id: "assistant",
-    name: "Aria",
+    name: "Kelyos",
     icon: "Sparkles",
     color: "#7c6cff",
     w: 520,

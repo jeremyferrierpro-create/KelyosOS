@@ -1,5 +1,5 @@
 {
-  "id": "bf7741bf-c66e-4ecd-a548-440b75ba43ff",
+  "id": "3aec445d-4b98-4a45-99d9-dfdbf80afd35",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -266,12 +266,6 @@
       "name": "dwwm_modules",
       "schema": "",
       "columns": {
-        "150": {
-          "name": "150",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
         "id": {
           "name": "id",
           "type": "uuid",
@@ -288,6 +282,12 @@
         "activity_type": {
           "name": "activity_type",
           "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar(150)",
           "primaryKey": false,
           "notNull": true
         },

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useAria } from "@/store/useAria";
+import { useKelyos } from "@/store/useKelyos";
 import { runCode, type ExecResult } from "@/lib/runtime/exec";
 import Icon from "@/components/ui/Icon";
 
@@ -41,7 +41,7 @@ export default function Code() {
   const [status, setStatus] = useState("");
   const [result, setResult] = useState<ExecResult | null>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
-  const addNote = useAria((s) => s.addNote);
+  const addNote = useKelyos((s) => s.addNote);
 
   const run = async () => {
     setRunning(true);

@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* ───────────────────────────── Aria design tokens ───────────────────────────── */
+/* ───────────────────────────── Kelyos design tokens ───────────────────────────── */
 :root {
   /* surfaces */
   --bg-0: #05060a;
@@ -121,7 +121,7 @@ body {
 }
 
 /* ───────────────────────────── animations ───────────────────────────── */
-@keyframes ariaFloat {
+@keyframes kelyosFloat {
   0%,
   100% {
     transform: translateY(0);
@@ -130,7 +130,7 @@ body {
     transform: translateY(-8px);
   }
 }
-@keyframes ariaPulse {
+@keyframes kelyosPulse {
   0%,
   100% {
     opacity: 0.55;
@@ -141,7 +141,7 @@ body {
     transform: scale(1.06);
   }
 }
-@keyframes ariaSpin {
+@keyframes kelyosSpin {
   to {
     transform: rotate(360deg);
   }
@@ -163,7 +163,7 @@ body {
     transform: translateY(0);
   }
 }
-@keyframes ariaBars {
+@keyframes kelyosBars {
   0%,
   100% {
     transform: scaleY(0.35);
@@ -194,13 +194,13 @@ body {
 }
 
 .animate-float {
-  animation: ariaFloat 5s ease-in-out infinite;
+  animation: kelyosFloat 5s ease-in-out infinite;
 }
 .animate-pulse-soft {
-  animation: ariaPulse 2.4s ease-in-out infinite;
+  animation: kelyosPulse 2.4s ease-in-out infinite;
 }
 .animate-spin-slow {
-  animation: ariaSpin 1s linear infinite;
+  animation: kelyosSpin 1s linear infinite;
 }
 .dock-bounce {
   animation: dockBounce 0.7s ease;

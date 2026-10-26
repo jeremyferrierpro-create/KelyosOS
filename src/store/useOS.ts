@@ -42,6 +42,8 @@ export interface Settings {
   apiProvider: "openai" | "anthropic";
   apiKey: string;
   apiModel: string;
+  /** si true, la clé API est stockée chiffrée côté serveur (table settings) et non en mémoire navigateur */
+  useServerKey: boolean;
   /** selected in-browser model id */
   localModel: string;
 }
@@ -52,7 +54,7 @@ interface OSState {
   topZ: number;
   spotlightOpen: boolean;
   controlCenterOpen: boolean;
-  ariaMenuOpen: boolean;
+  kelyosMenuOpen: boolean;
   notifCenterOpen: boolean;
   voiceMode: boolean;
   notifs: Notif[];
@@ -70,7 +72,7 @@ interface OSState {
 
   setSpotlight: (b: boolean) => void;
   setControlCenter: (b: boolean) => void;
-  setAriaMenu: (b: boolean) => void;
+  setKelyosMenu: (b: boolean) => void;
   setNotifCenter: (b: boolean) => void;
   setVoiceMode: (b: boolean) => void;
 
@@ -91,6 +93,7 @@ const DEFAULT_SETTINGS: Settings = {
   apiProvider: "openai",
   apiKey: "",
   apiModel: "",
+  useServerKey: false,
   localModel: "Llama-3.2-1B-Instruct-q4f16_1-MLC",
 };
 
@@ -113,7 +116,7 @@ export const useOS = create<OSState>()(
       topZ: 10,
       spotlightOpen: false,
       controlCenterOpen: false,
-      ariaMenuOpen: false,
+      kelyosMenuOpen: false,
       notifCenterOpen: false,
       voiceMode: false,
       notifs: [],
@@ -215,7 +218,7 @@ export const useOS = create<OSState>()(
       setSpotlight: (b) => set({ spotlightOpen: b }),
       setControlCenter: (b) =>
         set({ controlCenterOpen: b, notifCenterOpen: false }),
-      setAriaMenu: (b) => set({ ariaMenuOpen: b }),
+      setKelyosMenu: (b) => set({ kelyosMenuOpen: b }),
       setNotifCenter: (b) =>
         set({ notifCenterOpen: b, controlCenterOpen: false }),
       setVoiceMode: (b) => set({ voiceMode: b }),
@@ -235,7 +238,7 @@ export const useOS = create<OSState>()(
         set((s) => ({ settings: { ...s.settings, ...p } })),
     }),
     {
-      name: "aria-os",
+      name: "kelyos-os",
       storage: createJSONStorage(() => localStorage),
       partialize: (s) => ({
         settings: {

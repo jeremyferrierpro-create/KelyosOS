@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useAria } from "@/store/useAria";
+import { useKelyos } from "@/store/useKelyos";
 import { AGENTS, AGENT_LIST } from "@/lib/agents";
 import type { Mission, Subtask } from "@/lib/types";
 import AgentAvatar from "@/components/ui/AgentAvatar";
@@ -108,11 +108,12 @@ function MissionView({ mission }: { mission: Mission }) {
 }
 
 export default function Agents() {
-  const missions = useAria((s) => s.missions);
-  const activeMissionId = useAria((s) => s.activeMissionId);
-  const status = useAria((s) => s.agentStatus);
-  const bus = useAria((s) => s.bus);
-  const runMission = useAria((s) => s.runMission);
+  const missions = useKelyos((s) => s.missions);
+  const activeMissionId = useKelyos((s) => s.activeMissionId);
+  const status = useKelyos((s) => s.agentStatus);
+  const bus = useKelyos((s) => s.bus);
+  const runMission = useKelyos((s) => s.runMission);
+  const runGovernedMission = useKelyos((s) => s.runGovernedMission);
 
   const [prompt, setPrompt] = useState("");
   const [view, setView] = useState<"pipeline" | "graph">("pipeline");
@@ -129,6 +130,15 @@ export default function Agents() {
     if (!t || running) return;
     setPrompt("");
     runMission(t);
+  };
+
+  // Phase 4: explicit trigger of the governed kernel path (real read-only tool +
+  // persistence). Coexists with the simulated dispatch; never a silent fallback.
+  const launchGoverned = (p: string) => {
+    const t = p.trim();
+    if (!t || running) return;
+    setPrompt("");
+    runGovernedMission(t);
   };
 
   return (
@@ -165,6 +175,15 @@ export default function Agents() {
               className="flex-1 bg-transparent px-1 py-1.5 text-[13px] text-text0 outline-none placeholder:text-text3 disabled:opacity-60"
             />
             <button
+              onClick={() => launchGoverned(prompt)}
+              disabled={running || !prompt.trim()}
+              title="Exécuter via le noyau gouverné (outil réel en lecture seule + persistance)"
+              className="flex items-center gap-1.5 rounded-xl border border-line px-3 py-1.5 text-[12px] font-medium text-text1 hover:bg-white/5 disabled:opacity-40"
+            >
+              <Icon name="Workflow" size={14} />
+              Noyau
+            </button>
+            <button
               onClick={() => launch(prompt)}
               disabled={running || !prompt.trim()}
               className="flex items-center gap-1.5 rounded-xl accent-grad px-3 py-1.5 text-[12px] font-medium text-white disabled:opacity-40"
@@ -186,11 +205,13 @@ export default function Agents() {
                 <div className="min-w-0">
                   <div className="truncate text-[14px] font-semibold text-text0">{mission.title}</div>
                   <div className="text-[11px] text-text3">
-                    {mission.engine === "local"
-                      ? "Local LLM"
-                      : mission.engine === "real"
-                        ? "Live LLM"
-                        : "Simulated"}{" "}
+                    {mission.governed
+                      ? "Noyau gouverné · réel"
+                      : mission.engine === "local"
+                        ? "Local LLM"
+                        : mission.engine === "real"
+                          ? "Live LLM"
+                          : "Simulated"}{" "}
                     ·{" "}
                     {mission.subtasks.length} steps
                     {missions.length > 1 && ` · ${missions.length} this session`}

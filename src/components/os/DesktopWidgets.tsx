@@ -3,16 +3,16 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useOS } from "@/store/useOS";
-import { useAria } from "@/store/useAria";
+import { useKelyos } from "@/store/useKelyos";
 import { AGENT_LIST } from "@/lib/agents";
 import AgentAvatar from "@/components/ui/AgentAvatar";
 import Icon from "@/components/ui/Icon";
 
 export default function DesktopWidgets() {
   const openApp = useOS((s) => s.openApp);
-  const missions = useAria((s) => s.missions);
-  const files = useAria((s) => s.files);
-  const status = useAria((s) => s.agentStatus);
+  const missions = useKelyos((s) => s.missions);
+  const files = useKelyos((s) => s.files);
+  const status = useKelyos((s) => s.agentStatus);
   const working = Object.values(status).filter((v) => v === "working").length;
 
   const [now, setNow] = useState<Date | null>(null);
@@ -46,7 +46,7 @@ export default function DesktopWidgets() {
         </div>
       </motion.button>
 
-      {/* aria status */}
+      {/* kelyos status */}
       <motion.button
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -59,7 +59,7 @@ export default function DesktopWidgets() {
           <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-bg1 bg-good" />
         </div>
         <div className="min-w-0">
-          <div className="text-[14px] font-semibold text-white">Aria</div>
+          <div className="text-[14px] font-semibold text-white">Kelyos</div>
           <div className="text-[11px] text-text2">
             {working > 0 ? `${working} agents working…` : "online · ready"}
           </div>

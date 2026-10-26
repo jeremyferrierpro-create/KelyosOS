@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDb, isDatabaseConfigured, projects } from "@/lib/db";
 import { ProjectCreateSchema } from "@/lib/validators";
-import { desc } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 
 export async function GET(req: NextRequest) {
   if (!isDatabaseConfigured()) {
@@ -56,5 +56,30 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     console.error("POST /api/projects error:", error);
     return NextResponse.json({ error: "Erreur lors de la création du projet" }, { status: 500 });
+  }
+}
+
+/**
+ * DELETE /api/projects?id=<uuid> — supprime un projet.
+ * Les artefacts/missions rattachés sont supprimés en cascade (FK onDelete: cascade).
+ */
+export async function DELETE(req: NextRequest) {
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      { error: "Base de données Neon non configurée. Définissez DATABASE_URL dans .env.local." },
+      { status: 503 }
+    );
+  }
+
+  const id = new URL(req.url).searchParams.get("id");
+  if (!id) return NextResponse.json({ error: "Paramètre 'id' requis" }, { status: 400 });
+
+  try {
+    const [deleted] = await getDb().delete(projects).where(eq(projects.id, id)).returning({ id: projects.id });
+    if (!deleted) return NextResponse.json({ error: "Projet introuvable" }, { status: 404 });
+    return NextResponse.json({ ok: true, deleted: deleted.id });
+  } catch (error) {
+    console.error("DELETE /api/projects error:", error);
+    return NextResponse.json({ error: "Suppression du projet impossible" }, { status: 500 });
   }
 }

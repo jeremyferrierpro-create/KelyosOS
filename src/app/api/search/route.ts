@@ -7,7 +7,7 @@ export const runtime = "edge";
  * DuckDuckGo's Instant Answer API + Wikipedia. If TAVILY_API_KEY (or
  * BRAVE_API_KEY) is set, it upgrades to a full web-search provider.
  *
- * This is what lets Aria's agents fetch *real, live* information — even in the
+ * This is what lets Kelyos's agents fetch *real, live* information — even in the
  * fully-offline simulated brain mode.
  */
 interface Result {
@@ -16,7 +16,7 @@ interface Result {
   url: string;
 }
 
-const UA = "AriaOS/1.0 (+https://github.com/skmdroid/aria)";
+const UA = "KelyosOS/1.0 (+https://github.com/skmdroid/aria)";
 
 async function tavily(query: string, key: string): Promise<Result[]> {
   const r = await fetch("https://api.tavily.com/search", {

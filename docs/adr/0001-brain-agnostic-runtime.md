@@ -4,7 +4,7 @@
 
 ## Context
 
-Aria's agents need intelligence from somewhere. There are three very different sources we want to
+Kelyos's agents need intelligence from somewhere. There are three very different sources we want to
 support: a deterministic **simulated** engine (so the project works the instant it's cloned, with
 no key and no cost), a **bring-your-own-key** path to hosted models (OpenAI / Anthropic), and a
 **local model** running in the browser via WebGPU (no server, fully private). These have wildly

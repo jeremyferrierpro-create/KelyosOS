@@ -1,10 +1,10 @@
 <div align="center">
 
-# 🪐 Aria
+# 🪐 Kelyos
 
 ### The AI operating system in your browser
 
-Aria is an open-source, **macOS-style web desktop** with a built-in **multi-agent brain**.
+Kelyos is an open-source, **macOS-style web desktop** with a built-in **multi-agent brain**.
 Talk to it. Hand it a goal. Watch a team of seven specialist agents plan, build, and review it — live.
 
 ### ▶︎ [**Try the live demo → sumanthkm.com/aria**](https://sumanthkm.com/aria/)
@@ -17,18 +17,18 @@ Talk to it. Hand it a goal. Watch a team of seven specialist agents plan, build,
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-38bdf8?logo=tailwindcss)](https://tailwindcss.com)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-a99bff.svg)](LICENSE)
 
-![Aria desktop](public/screenshots/00-desktop-clean.png)
+![Kelyos desktop](public/screenshots/00-desktop-clean.png)
 
 </div>
 
 ---
 
-## ✨ What is Aria?
+## ✨ What is Kelyos?
 
-Most "AI agent" demos are a chat box. Aria is a whole **operating system** — a windowed desktop you can
+Most "AI agent" demos are a chat box. Kelyos is a whole **operating system** — a windowed desktop you can
 actually live in, with a real agent runtime underneath.
 
-Give Aria a mission like *"research and compare the best AI coding assistants"* and she doesn't just reply —
+Give Kelyos a mission like *"research and compare the best AI coding assistants"* and she doesn't just reply —
 she **dispatches a team**: Atlas decomposes the plan, the specialists do the work in parallel, Echo reviews
 it, and every artifact is saved to your Files. You watch it all stream in real time across draggable windows.
 
@@ -48,9 +48,9 @@ UI lights up with a live LLM.
 | 🕸️ **Live agent graph** | Watch the whole team in a real-time graph — nodes light up by status, edges flow on handoff, and tool calls (`web_search`, `run_js`) surface right on the agents. Plus one-click mission replay. |
 | 🖼️ **Real image generation** | Iris generates actual concept images from a prompt — **keyless** (works on a fresh clone), proxied same-origin, saved to Files. |
 | 🖥️ **A genuine desktop** | Animated boot → wallpaper → menu bar → magnifying dock → draggable, resizable windows with traffic lights, minimize & maximize. |
-| 🔍 **Spotlight (⌘K)** | Fuzzy-search apps, run system commands, or *ask Aria anything* — dispatching a full mission from one keystroke. |
+| 🔍 **Spotlight (⌘K)** | Fuzzy-search apps, run system commands, or *ask Kelyos anything* — dispatching a full mission from one keystroke. |
 | 🗣️ **Voice Mode** | A hands-free JARVIS-style orb that listens continuously, transcribes you live, speaks back, and auto re-listens for natural back-and-forth. |
-| 🧩 **Real memory** | Aria remembers your name and your last mission, and threads conversation history into every reply — in both simulated and real-LLM modes. |
+| 🧩 **Real memory** | Kelyos remembers your name and your last mission, and threads conversation history into every reply — in both simulated and real-LLM modes. |
 | 🔒 **Clear data story** | A visible badge everywhere: *on-device* (nothing leaves your browser) vs *live* (sent to your provider with your key, never to us). |
 | 📊 **Live dashboard** | Real-time throughput charts, agent utilization, success ring, token usage — all wired to your actual session. |
 | 🖧 **Agent shell** | A real terminal (`run`, `ask`, `agents`, `cat`, `neofetch`…) that drives the same engine. |
@@ -61,7 +61,7 @@ UI lights up with a live LLM.
 
 ## 👥 Meet the team
 
-Aria is the face and voice of the OS. Under the hood she delegates to seven specialists:
+Kelyos is the face and voice of the OS. Under the hood she delegates to seven specialists:
 
 | Agent | Role | What they do |
 |---|---|---|
@@ -110,14 +110,14 @@ CPython on WASM and a sandboxed JS worker. Agents use the same engine to run wha
 ### Terminal — drive the agents from a shell
 ![Terminal](public/screenshots/05-terminal.png)
 
-### Voice Mode — talk to Aria hands-free
+### Voice Mode — talk to Kelyos hands-free
 A continuous listen → transcribe → speak loop. Tap the orb (or ⌘K → "Voice Mode").
 ![Voice Mode](public/screenshots/10-voice.png)
 
-### Memory — Aria remembers you
+### Memory — Kelyos remembers you
 ![Memory](public/screenshots/09-memory.png)
 
-### Spotlight — search, command, or ask Aria
+### Spotlight — search, command, or ask Kelyos
 ![Spotlight](public/screenshots/07-spotlight.png)
 
 ### Files & Settings
@@ -137,7 +137,7 @@ npm install
 npm run dev
 ```
 
-Open **http://localhost:3000** — Aria boots, the team comes online, and you can give it a mission
+Open **http://localhost:3000** — Kelyos boots, the team comes online, and you can give it a mission
 immediately. No configuration, no key.
 
 > Voice features use the browser's Web Speech API and work best in Chrome / Edge.
@@ -155,7 +155,7 @@ Deploys cleanly to **Vercel** (or any Node host) out of the box.
 
 ## 🧠 Three brains, one interface
 
-Aria's agents are **brain-agnostic** — written once, they run on whichever intelligence source you
+Kelyos's agents are **brain-agnostic** — written once, they run on whichever intelligence source you
 pick in **Settings → AI Engine**:
 
 1. **Simulated** *(default)* — a deterministic offline engine. Works the instant you clone, no key,
@@ -165,7 +165,7 @@ pick in **Settings → AI Engine**:
    browser via WebGPU** (WebLLM). No server, no key, nothing leaves your machine. Downloaded once
    and cached. (Needs Chrome/Edge desktop with WebGPU.)
 3. **API key** — bring your own **OpenAI** or **Anthropic** key for maximum capability. The key is
-   stored only in your browser and forwarded per-request through a thin proxy (`/api/chat`) — Aria's
+   stored only in your browser and forwarded per-request through a thin proxy (`/api/chat`) — Kelyos's
    servers never persist it.
 
 The Assistant always shows which brain is active and what that means for your data.
@@ -187,7 +187,7 @@ src/
 │   ├── apps.ts · types.ts · cn.ts
 ├── store/
 │   ├── useOS.ts              # window manager, dock, notifications, settings
-│   └── useAria.ts            # chat + the streaming mission runner + files
+│   └── useKelyos.ts            # chat + the streaming mission runner + files
 └── components/
     ├── os/                   # Boot, Desktop, MenuBar, Dock, Window,
     │                         # WindowManager, Spotlight, ControlCenter, …
@@ -199,10 +199,10 @@ src/
 See **[ARCHITECTURE.md](ARCHITECTURE.md)** for the full design — the brain-agnostic engine,
 the tool framework, and the event-sourced UI.
 
-**The mission runner** (`store/useAria.ts`) is the heart of it: it plans a mission into a dependency-aware
+**The mission runner** (`store/useKelyos.ts`) is the heart of it: it plans a mission into a dependency-aware
 subtask graph, runs Atlas first, fans the specialists out in parallel, streams each agent's output
 token-by-token into the UI, posts agent-to-agent messages to the activity bus, saves artifacts to Files,
-and finishes with Aria's synthesis. The **same loop** powers both the simulated and the real-LLM paths —
+and finishes with Kelyos's synthesis. The **same loop** powers both the simulated and the real-LLM paths —
 only the text source changes.
 
 ---
@@ -250,5 +250,5 @@ grant and attribution requirements. Keep the notices.
 
 <div align="center">
 <br/>
-Built with care. If Aria made you smile, drop a ⭐.
+Built with care. If Kelyos made you smile, drop a ⭐.
 </div>

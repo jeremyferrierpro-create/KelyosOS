@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { useAria } from "@/store/useAria";
+import { useKelyos } from "@/store/useKelyos";
 import { useOS } from "@/store/useOS";
 import Icon from "@/components/ui/Icon";
 import Markdown from "@/components/ui/Markdown";
@@ -22,23 +22,31 @@ const SUGGESTIONS = [
 ];
 
 export default function Assistant() {
-  const chat = useAria((s) => s.chat);
-  const busy = useAria((s) => s.busy);
-  const sendChat = useAria((s) => s.sendChat);
-  const clearChat = useAria((s) => s.clearChat);
+  const chat = useKelyos((s) => s.chat);
+  const busy = useKelyos((s) => s.busy);
+  const sendChat = useKelyos((s) => s.sendChat);
+  const clearChat = useKelyos((s) => s.clearChat);
   const voiceEnabled = useOS((s) => s.settings.voiceEnabled);
   const setVoiceMode = useOS((s) => s.setVoiceMode);
   const brain = useOS((s) => s.settings.brain);
   const apiKey = useOS((s) => s.settings.apiKey);
   const provider = useOS((s) => s.settings.apiProvider);
+  const useServerKey = useOS((s) => s.settings.useServerKey);
   const localModel = useOS((s) => s.settings.localModel);
 
   const local = brain === "local" && localReady(localModel);
-  const live = brain === "api" && !!apiKey;
+  const live = brain === "api" && (!!apiKey || useServerKey);
   const badge = local
     ? { icon: "Cpu", color: "#a78bfa", label: "Local", title: "Runs in your browser — fully private" }
     : live
-      ? { icon: "Globe", color: "#22d3ee", label: `Live · ${provider}`, title: `Sent to ${provider} with your key` }
+      ? {
+          icon: "Globe",
+          color: "#22d3ee",
+          label: `Live · ${provider}`,
+          title: apiKey
+            ? `Sent to ${provider} with your key`
+            : `Sent to ${provider} with your server-stored key`,
+        }
       : { icon: "ShieldCheck", color: "#34d399", label: "On-device", title: "Nothing leaves your browser" };
 
   const [input, setInput] = useState("");
@@ -95,7 +103,7 @@ export default function Assistant() {
           )}
         </div>
         <div className="flex-1">
-          <div className="text-[14px] font-semibold">Aria</div>
+          <div className="text-[14px] font-semibold">Kelyos</div>
           <div className="flex items-center gap-1.5 text-[11px] text-text3">
             {busy ? (
               <>
@@ -105,7 +113,7 @@ export default function Assistant() {
                       key={i}
                       className="h-2.5 w-0.5 origin-bottom rounded-full bg-accent2"
                       style={{
-                        animation: "ariaBars 0.9s ease-in-out infinite",
+                        animation: "kelyosBars 0.9s ease-in-out infinite",
                         animationDelay: `${i * 0.12}s`,
                       }}
                     />
@@ -158,7 +166,7 @@ export default function Assistant() {
             animate={{ opacity: 1, y: 0 }}
             className={`flex gap-2.5 ${m.role === "user" ? "flex-row-reverse" : ""}`}
           >
-            {m.role === "aria" && (
+            {m.role === "kelyos" && (
               <div className="grid h-7 w-7 shrink-0 place-items-center rounded-lg accent-grad">
                 <Icon name="Sparkles" size={14} className="text-white" />
               </div>
@@ -210,7 +218,7 @@ export default function Assistant() {
               }
             }}
             rows={1}
-            placeholder={listening ? "Listening…" : "Message Aria, or give the team a mission…"}
+            placeholder={listening ? "Listening…" : "Message Kelyos, or give the team a mission…"}
             className="max-h-28 flex-1 resize-none bg-transparent px-2.5 py-1.5 text-[13px] text-text0 outline-none placeholder:text-text3 scroll-thin"
           />
           {recognitionSupported() && (
@@ -221,7 +229,7 @@ export default function Assistant() {
                   ? "bg-bad text-white animate-pulse-soft"
                   : "bg-white/[0.06] text-text1 hover:bg-white/10"
               }`}
-              title={voiceEnabled ? "Talk to Aria" : "Voice (mute is on for replies)"}
+              title={voiceEnabled ? "Talk to Kelyos" : "Voice (mute is on for replies)"}
             >
               <Icon name={listening ? "MicOff" : "Mic"} size={16} />
             </button>

@@ -1,6 +1,6 @@
-# Aria — Architecture
+# Kelyos — Architecture
 
-Aria is a browser-native, multi-agent **AI operating system**. This document describes how
+Kelyos is a browser-native, multi-agent **AI operating system**. This document describes how
 the pieces fit together. The guiding principle is a clean separation between **the brain**
 (where intelligence comes from), **the tools** (what agents can actually do), **the runtime**
 (how a mission is orchestrated), and **the OS shell** (how you see and drive it).
@@ -106,7 +106,7 @@ is what makes the live agent-graph visualization (Phase 4) and mission replay po
 ## 4. OS shell — how you see and drive it
 
 A React desktop environment with a window manager, dock, Spotlight, voice, and seven apps.
-State lives in two Zustand stores: `useOS` (windows, dock, settings) and `useAria` (chat,
+State lives in two Zustand stores: `useOS` (windows, dock, settings) and `useKelyos` (chat,
 missions, files, memory). Both persist the right slices to `localStorage`. The shell is a pure
 *consumer* of the runtime's event stream.
 

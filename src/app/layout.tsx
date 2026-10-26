@@ -15,16 +15,16 @@ const geistMono = Geist_Mono({
 const SITE = "https://sumanthkm.com/aria";
 const OG = `${SITE}/og.png`;
 const DESC =
-  "Aria is an open-source, macOS-style web desktop with a live multi-agent brain — real tools, live code execution, and a local LLM that runs in your browser via WebGPU. No server, no API key required.";
+  "Kelyos is an open-source, macOS-style web desktop with a live multi-agent brain — real tools, live code execution, and a local LLM that runs in your browser via WebGPU. No server, no API key required.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://sumanthkm.com"),
   title: {
-    default: "Aria — the AI operating system in your browser",
-    template: "%s · Aria",
+    default: "Kelyos — the AI operating system in your browser",
+    template: "%s · Kelyos",
   },
   description: DESC,
-  applicationName: "Aria",
+  applicationName: "Kelyos",
   authors: [{ name: "Sumanth Kumar M", url: "https://sumanthkm.com" }],
   creator: "Sumanth Kumar M",
   alternates: { canonical: `${SITE}/` },
@@ -41,16 +41,16 @@ export const metadata: Metadata = {
     "Next.js",
   ],
   openGraph: {
-    title: "Aria — the AI operating system in your browser",
+    title: "Kelyos — the AI operating system in your browser",
     description: DESC,
     url: `${SITE}/`,
-    siteName: "Aria",
+    siteName: "Kelyos",
     type: "website",
-    images: [{ url: OG, width: 1200, height: 630, alt: "Aria — AI operating system" }],
+    images: [{ url: OG, width: 1200, height: 630, alt: "Kelyos — AI operating system" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Aria — the AI operating system in your browser",
+    title: "Kelyos — the AI operating system in your browser",
     description: DESC,
     images: [OG],
   },
@@ -66,7 +66,7 @@ export const viewport: Viewport = {
 const JSON_LD = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  name: "Aria",
+  name: "Kelyos",
   applicationCategory: "DeveloperApplication",
   operatingSystem: "Web (any modern browser)",
   description: DESC,

@@ -2,7 +2,7 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { useOS } from "@/store/useOS";
-import { useAria } from "@/store/useAria";
+import { useKelyos } from "@/store/useKelyos";
 import { WALLPAPERS } from "@/lib/apps";
 import Icon from "@/components/ui/Icon";
 
@@ -56,8 +56,8 @@ export default function ControlCenter() {
   const setOpen = useOS((s) => s.setControlCenter);
   const settings = useOS((s) => s.settings);
   const setSettings = useOS((s) => s.setSettings);
-  const tokens = useAria((s) => s.tokens);
-  const missions = useAria((s) => s.missions);
+  const tokens = useKelyos((s) => s.tokens);
+  const missions = useKelyos((s) => s.missions);
 
   return (
     <AnimatePresence>
@@ -87,7 +87,7 @@ export default function ControlCenter() {
                 active={settings.voiceEnabled}
                 onClick={() => setSettings({ voiceEnabled: !settings.voiceEnabled })}
                 icon={settings.voiceEnabled ? "Volume2" : "VolumeX"}
-                label="Aria Voice"
+                label="Kelyos Voice"
                 sub={settings.voiceEnabled ? "On" : "Muted"}
                 color="#22d3ee"
               />
@@ -119,7 +119,7 @@ export default function ControlCenter() {
                 onClick={() => useOS.getState().setBooted(false)}
                 icon="RotateCcw"
                 label="Reboot"
-                sub="Restart Aria"
+                sub="Restart Kelyos"
                 color="#fb7185"
               />
             </div>

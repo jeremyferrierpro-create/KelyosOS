@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useAria } from "@/store/useAria";
+import { useKelyos } from "@/store/useKelyos";
 import { AGENTS } from "@/lib/agents";
 import type { FileDoc } from "@/lib/types";
 import Icon from "@/components/ui/Icon";
@@ -17,13 +17,13 @@ const KIND_ICON: Record<FileDoc["kind"], string> = {
 };
 
 export default function Files() {
-  const files = useAria((s) => s.files);
-  const removeFile = useAria((s) => s.removeFile);
+  const files = useKelyos((s) => s.files);
+  const removeFile = useKelyos((s) => s.removeFile);
   const [selId, setSelId] = useState<string | null>(files[0]?.id ?? null);
   const sel = files.find((f) => f.id === selId) ?? files[0];
 
   const author = (f: FileDoc) =>
-    f.createdBy === "you" ? "You" : AGENTS[f.createdBy]?.name ?? "Aria";
+    f.createdBy === "you" ? "You" : AGENTS[f.createdBy]?.name ?? "Kelyos";
   const authorColor = (f: FileDoc) =>
     f.createdBy === "you" ? "#8b93a7" : AGENTS[f.createdBy]?.color ?? "#7c6cff";
 

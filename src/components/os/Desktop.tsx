@@ -1,8 +1,10 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import { useEffect, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import { useOS } from "@/store/useOS";
+import { useKelyos } from "@/store/useKelyos";
 import Wallpaper from "./Wallpaper";
 import Boot from "./Boot";
 import DesktopWidgets from "./DesktopWidgets";
@@ -13,6 +15,7 @@ import Spotlight from "./Spotlight";
 import ControlCenter from "./ControlCenter";
 import Notifications from "./Notifications";
 import VoiceOrb from "./VoiceOrb";
+import { asset } from "@/lib/env";
 
 export default function Desktop() {
   const [mounted, setMounted] = useState(false);
@@ -23,6 +26,18 @@ export default function Desktop() {
   const wins = useOS((s) => s.wins);
 
   useEffect(() => setMounted(true), []);
+
+  // Read-through Neon : au démarrage, restaurer missions & artefacts depuis la base.
+  // Phase 4F : relire ensuite l'état RÉEL des missions gouvernées depuis kernel_missions
+  // (source de vérité) — pas uniquement le cache localStorage.
+  useEffect(() => {
+    if (booted) {
+      void useKelyos
+        .getState()
+        .hydrateFromNeon()
+        .then(() => useKelyos.getState().rehydrateGoverned());
+    }
+  }, [booted]);
 
   // sync accent into the CSS custom property
   useEffect(() => {
@@ -41,7 +56,7 @@ export default function Desktop() {
         if (os.spotlightOpen) os.setSpotlight(false);
         if (os.controlCenterOpen) os.setControlCenter(false);
         if (os.notifCenterOpen) os.setNotifCenter(false);
-        if (os.ariaMenuOpen) os.setAriaMenu(false);
+        if (os.kelyosMenuOpen) os.setKelyosMenu(false);
       }
     };
     window.addEventListener("keydown", h);
@@ -53,6 +68,14 @@ export default function Desktop() {
   return (
     <div className="fixed inset-0 overflow-hidden">
       <Wallpaper />
+      {/* KelyOS crest — filigrane « Superman » en fond du bureau */}
+      <img
+        src={asset("/logo.png")}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className="pointer-events-none fixed left-1/2 top-1/2 z-0 h-[54vmin] w-[54vmin] -translate-x-1/2 -translate-y-1/2 select-none opacity-[0.06] mix-blend-screen"
+      />
       <AnimatePresence>{!booted && <Boot key="boot" />}</AnimatePresence>
       {booted && (
         <>

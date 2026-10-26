@@ -91,7 +91,7 @@ const PYODIDE_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`
 let pyodidePromise: Promise<any> | null = null;
 
 export function pyodideLoaded(): boolean {
-  return !!(typeof window !== "undefined" && (window as any).__ariaPyodide);
+  return !!(typeof window !== "undefined" && (window as any).__kelyosPyodide);
 }
 
 export async function loadPyodide(
@@ -111,7 +111,7 @@ export async function loadPyodide(
     }
     onStatus?.("Booting Python…");
     const py = await (window as any).loadPyodide({ indexURL: PYODIDE_URL });
-    (window as any).__ariaPyodide = py;
+    (window as any).__kelyosPyodide = py;
     return py;
   })();
   return pyodidePromise;
@@ -126,11 +126,11 @@ export async function runPython(
     const py = await loadPyodide(onStatus);
     onStatus?.("Running…");
     py.runPython(
-      "import sys, io\n_aria_buf = io.StringIO()\nsys.stdout = _aria_buf\nsys.stderr = _aria_buf",
+      "import sys, io\n_kelyos_buf = io.StringIO()\nsys.stdout = _kelyos_buf\nsys.stderr = _kelyos_buf",
     );
     try {
       const ret = await py.runPythonAsync(code);
-      let out = py.runPython("_aria_buf.getvalue()") as string;
+      let out = py.runPython("_kelyos_buf.getvalue()") as string;
       if (ret !== undefined && ret !== null) {
         out += (out ? "\n" : "") + String(ret);
       }
@@ -140,7 +140,7 @@ export async function runPython(
         durationMs: Math.round(performance.now() - t0),
       };
     } catch (e: any) {
-      const out = (py.runPython("_aria_buf.getvalue()") as string) || "";
+      const out = (py.runPython("_kelyos_buf.getvalue()") as string) || "";
       const msg = String(e?.message || e).split("\n").slice(-4).join("\n");
       return {
         ok: false,

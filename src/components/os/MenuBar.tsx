@@ -1,11 +1,13 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useOS } from "@/store/useOS";
-import { useAria } from "@/store/useAria";
+import { useKelyos } from "@/store/useKelyos";
 import { APP_MAP } from "@/lib/apps";
 import Icon from "@/components/ui/Icon";
+import { asset } from "@/lib/env";
 
 function useClock() {
   const [now, setNow] = useState<Date | null>(null);
@@ -20,8 +22,8 @@ function useClock() {
 export default function MenuBar() {
   const now = useClock();
   const wins = useOS((s) => s.wins);
-  const ariaMenuOpen = useOS((s) => s.ariaMenuOpen);
-  const setAriaMenu = useOS((s) => s.setAriaMenu);
+  const kelyosMenuOpen = useOS((s) => s.kelyosMenuOpen);
+  const setKelyosMenu = useOS((s) => s.setKelyosMenu);
   const setSpotlight = useOS((s) => s.setSpotlight);
   const setControlCenter = useOS((s) => s.setControlCenter);
   const setNotifCenter = useOS((s) => s.setNotifCenter);
@@ -30,19 +32,19 @@ export default function MenuBar() {
   const setSettings = useOS((s) => s.setSettings);
   const notifs = useOS((s) => s.notifs);
 
-  const status = useAria((s) => s.agentStatus);
-  const busy = useAria((s) => s.busy);
+  const status = useKelyos((s) => s.agentStatus);
+  const busy = useKelyos((s) => s.busy);
   const working = Object.values(status).filter((v) => v === "working").length;
 
   const menuRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const h = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node))
-        setAriaMenu(false);
+        setKelyosMenu(false);
     };
     window.addEventListener("mousedown", h);
     return () => window.removeEventListener("mousedown", h);
-  }, [setAriaMenu]);
+  }, [setKelyosMenu]);
 
   const top = [...wins]
     .filter((w) => !w.minimized)
@@ -54,11 +56,11 @@ export default function MenuBar() {
       {/* left */}
       <div className="flex items-center gap-1" ref={menuRef}>
         <button
-          onClick={() => setAriaMenu(!ariaMenuOpen)}
-          className="grid h-[22px] w-[22px] place-items-center rounded-md accent-grad text-white hover:brightness-110"
-          aria-label="Aria menu"
+          onClick={() => setKelyosMenu(!kelyosMenuOpen)}
+          className="grid h-[22px] w-[22px] place-items-center overflow-hidden rounded-md accent-grad text-white hover:brightness-110"
+          aria-label="Kelyos menu"
         >
-          <span className="text-[13px] font-bold leading-none">A</span>
+          <img src={asset("/logo.png")} alt="" aria-hidden="true" className="h-[16px] w-[16px] object-contain" draggable={false} />
         </button>
         <span className="px-2 font-semibold">{activeName}</span>
         <span className="hidden px-2 text-text2 hover:text-text0 sm:inline cursor-default">
@@ -72,7 +74,7 @@ export default function MenuBar() {
         </span>
 
         <AnimatePresence>
-          {ariaMenuOpen && (
+          {kelyosMenuOpen && (
             <motion.div
               initial={{ opacity: 0, y: -6, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -81,11 +83,11 @@ export default function MenuBar() {
               className="absolute left-0 top-8 w-60 overflow-hidden rounded-xl glass-strong p-1.5 shadow-2xl"
             >
               <MenuItem
-                label="About Aria"
+                label="About Kelyos"
                 icon="Info"
                 onClick={() => {
                   window.open("/about", "_blank");
-                  setAriaMenu(false);
+                  setKelyosMenu(false);
                 }}
               />
               <MenuItem
@@ -94,7 +96,7 @@ export default function MenuBar() {
                 shortcut="⌘K"
                 onClick={() => {
                   setSpotlight(true);
-                  setAriaMenu(false);
+                  setKelyosMenu(false);
                 }}
               />
               <MenuItem
@@ -102,16 +104,16 @@ export default function MenuBar() {
                 icon="AudioLines"
                 onClick={() => {
                   useOS.getState().setVoiceMode(true);
-                  setAriaMenu(false);
+                  setKelyosMenu(false);
                 }}
               />
               <div className="my-1 h-px bg-line" />
               <MenuItem
-                label={settings.voiceEnabled ? "Mute Aria's voice" : "Enable voice"}
+                label={settings.voiceEnabled ? "Mute Kelyos's voice" : "Enable voice"}
                 icon={settings.voiceEnabled ? "Volume2" : "VolumeX"}
                 onClick={() => {
                   setSettings({ voiceEnabled: !settings.voiceEnabled });
-                  setAriaMenu(false);
+                  setKelyosMenu(false);
                 }}
               />
               <MenuItem
@@ -119,15 +121,15 @@ export default function MenuBar() {
                 icon="Settings"
                 onClick={() => {
                   openApp("settings");
-                  setAriaMenu(false);
+                  setKelyosMenu(false);
                 }}
               />
               <div className="my-1 h-px bg-line" />
               <MenuItem
-                label="Reboot Aria"
+                label="Reboot Kelyos"
                 icon="RotateCcw"
                 onClick={() => {
-                  setAriaMenu(false);
+                  setKelyosMenu(false);
                   useOS.getState().setBooted(false);
                 }}
               />
@@ -154,7 +156,7 @@ export default function MenuBar() {
         <button
           onClick={() => openApp("assistant")}
           className="rounded-md p-1 hover:bg-white/10"
-          title="Talk to Aria"
+          title="Talk to Kelyos"
         >
           <Icon name="Sparkles" size={15} />
         </button>

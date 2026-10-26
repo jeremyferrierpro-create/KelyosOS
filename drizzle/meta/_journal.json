@@ -5,8 +5,36 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1792767722923,
-      "tag": "0000_purple_husk",
+      "when": 1792771555026,
+      "tag": "0000_init",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1792775858744,
+      "tag": "0001_cool_johnny_blaze",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792780369789,
+      "tag": "0002_kernel_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1792781607996,
+      "tag": "0003_kernel_missions",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1792868400000,
+      "tag": "0004_orchestrated_missions",
       "breakpoints": true
     }
   ]

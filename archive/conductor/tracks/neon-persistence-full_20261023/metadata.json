@@ -1,0 +1,16 @@
+{
+  "id": "neon-persistence-full_20261023",
+  "title": "Persistance Neon de bout en bout (ARIA 100% DB)",
+  "type": "feature",
+  "status": "completed",
+  "created": "2026-10-23T17:50:00.000Z",
+  "updated": "2026-10-23T19:05:00.000Z",
+  "phases": {
+    "total": 5,
+    "completed": 5
+  },
+  "tasks": {
+    "total": 16,
+    "completed": 16
+  }
+}

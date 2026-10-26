@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import { useEffect, useState } from "react";
@@ -5,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useOS } from "@/store/useOS";
 import { AGENT_LIST } from "@/lib/agents";
 import AgentAvatar from "@/components/ui/AgentAvatar";
+import { asset } from "@/lib/env";
 
 const STEPS = [
   "Waking the kernel",
@@ -12,7 +14,7 @@ const STEPS = [
   "Calibrating Atlas",
   "Loading specialist roster",
   "Warming the voice core",
-  "Aria is ready",
+  "Kelyos is ready",
 ];
 
 export default function Boot() {
@@ -51,15 +53,20 @@ export default function Boot() {
           initial={{ scale: 0.6, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
-          className="relative grid h-28 w-28 place-items-center rounded-[28px] accent-grad animate-float"
+          className="relative grid h-28 w-28 place-items-center overflow-hidden rounded-[28px] animate-float"
           style={{ boxShadow: "0 0 60px #7c6cff66" }}
         >
-          <span className="text-5xl font-bold text-white">A</span>
+          <img
+            src={asset("/logo.png")}
+            alt="Kelyos"
+            className="h-full w-full object-contain"
+            draggable={false}
+          />
           <div className="absolute inset-0 rounded-[28px] border border-white/20" />
         </motion.div>
 
         <div className="text-center">
-          <h1 className="text-3xl font-semibold tracking-tight">Aria</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">Kelyos</h1>
           <p className="mt-1 text-sm text-text2">your AI operating system</p>
         </div>
 

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useOS } from "@/store/useOS";
-import { useAria } from "@/store/useAria";
+import { useKelyos } from "@/store/useKelyos";
 import { APPS, type AppId } from "@/lib/apps";
 import Icon from "@/components/ui/Icon";
 
@@ -22,7 +22,7 @@ export default function Spotlight() {
   const openApp = useOS((s) => s.openApp);
   const setSettings = useOS((s) => s.setSettings);
   const settings = useOS((s) => s.settings);
-  const sendChat = useAria((s) => s.sendChat);
+  const sendChat = useKelyos((s) => s.sendChat);
 
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
@@ -43,7 +43,7 @@ export default function Spotlight() {
     if (ql.length > 2) {
       out.push({
         id: "ask",
-        label: `Ask Aria: “${q.trim()}”`,
+        label: `Ask Kelyos: “${q.trim()}”`,
         sub: "Dispatch the agent team",
         icon: "Sparkles",
         color: "#7c6cff",
@@ -70,14 +70,14 @@ export default function Spotlight() {
       {
         id: "cmd-voicemode",
         label: "Voice Mode",
-        sub: "Talk to Aria hands-free",
+        sub: "Talk to Kelyos hands-free",
         icon: "AudioLines",
         color: "#7c6cff",
         run: () => useOS.getState().setVoiceMode(true),
       },
       {
         id: "cmd-voice",
-        label: settings.voiceEnabled ? "Mute Aria's voice" : "Enable Aria's voice",
+        label: settings.voiceEnabled ? "Mute Kelyos's voice" : "Enable Kelyos's voice",
         sub: "System",
         icon: settings.voiceEnabled ? "VolumeX" : "Volume2",
         color: "#22d3ee",
@@ -85,7 +85,7 @@ export default function Spotlight() {
       },
       {
         id: "cmd-reboot",
-        label: "Reboot Aria",
+        label: "Reboot Kelyos",
         sub: "System",
         icon: "RotateCcw",
         color: "#fb7185",
@@ -153,8 +153,8 @@ export default function Spotlight() {
                   }
                 }}
                 role="searchbox"
-                aria-label="Rechercher des applications, exécuter des commandes ou interroger ARIA"
-                placeholder="Search apps, run commands, or ask Aria anything…"
+                aria-label="Rechercher des applications, exécuter des commandes ou interroger KelyOS"
+                placeholder="Search apps, run commands, or ask Kelyos anything…"
                 className="flex-1 bg-transparent text-[15px] text-text0 outline-none placeholder:text-text3"
               />
               <kbd className="rounded-md bg-white/8 px-1.5 py-0.5 text-[10px] text-text3">

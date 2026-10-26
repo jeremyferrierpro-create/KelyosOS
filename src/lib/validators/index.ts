@@ -54,6 +54,9 @@ export const ArtifactSaveSchema = z.object({
       authorAgent: z.string().optional(),
       language: z.string().optional(),
       isVerified: z.boolean().optional(),
+      storageKey: z.string().optional(),
+      storageUrl: z.string().optional(),
+      storageBucket: z.string().optional(),
     })
     .optional(),
 });

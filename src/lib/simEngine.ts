@@ -276,7 +276,7 @@ export function simulateOutput(agentId: AgentId, prompt: string): string {
   }
 }
 
-/** Aria's final synthesis spoken back to the user. */
+/** Kelyos's final synthesis spoken back to the user. */
 export function synthesize(prompt: string): string {
   const subject = shortTitle(prompt).replace(/[.…]+$/, "");
   return [
@@ -328,9 +328,9 @@ export function smallTalk(prompt: string, ctx: ChatContext = {}): string {
       : "We haven't run a mission yet this session. Give me a goal and I'll dispatch the team.";
 
   if (/\b(hi|hello|hey|yo|good morning|good evening)\b/.test(p))
-    return `Hey${who} — I'm Aria. Give me a mission and I'll put the whole team on it. Try “research the best note-taking apps” or “build me a landing page”.`;
+    return `Hey${who} — I'm Kelyos. Give me a mission and I'll put the whole team on it. Try “research the best note-taking apps” or “build me a landing page”.`;
   if (/\b(who are you|what are you|what can you do)\b/.test(p))
-    return "I'm Aria, an AI operating system. I run a team of seven specialist agents — Atlas plans, Sage researches, Forge codes, Quill writes, Iris designs, Ledger analyzes, and Echo reviews. Hand me anything and watch them collaborate live in the Agents app.";
+    return "I'm Kelyos, an AI operating system. I run a team of seven specialist agents — Atlas plans, Sage researches, Forge codes, Quill writes, Iris designs, Ledger analyzes, and Echo reviews. Hand me anything and watch them collaborate live in the Agents app.";
   if (/\b(thanks|thank you|nice|cool|awesome|great)\b/.test(p))
     return `Anytime${who}. The team's standing by whenever you've got the next one. ✨`;
   if (/\b(help|how do|what should)\b/.test(p))

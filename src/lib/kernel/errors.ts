@@ -1,0 +1,71 @@
+/**
+ * KelyOS kernel — unified error contract (Phase 1).
+ *
+ * Every governed operation fails with a typed KernelError carrying a stable
+ * machine code + HTTP status. Security refusals FAIL CLOSED: an unknown/absent
+ * identity, missing scope, or absent prerequisite is a denial (401/403/503),
+ * never a silent success. `publicMessage` is safe to return to a client; it must
+ * never contain secrets, tokens, or internal stack detail.
+ */
+
+export type KernelErrorCode =
+  | "unauthorized" // 401 — no valid identity/session
+  | "forbidden" // 403 — identity valid but scope/tenant denied
+  | "invalid_input" // 400 — malformed / failed validation
+  | "not_found" // 404
+  | "conflict" // 409 — illegal state transition / duplicate
+  | "timeout" // 504 — operation exceeded its deadline
+  | "canceled" // 499 — client aborted
+  | "unavailable" // 503 — prerequisite (DB/secret/provider) not configured
+  | "internal"; // 500 — unexpected
+
+const STATUS: Record<KernelErrorCode, number> = {
+  unauthorized: 401,
+  forbidden: 403,
+  invalid_input: 400,
+  not_found: 404,
+  conflict: 409,
+  timeout: 504,
+  canceled: 499,
+  unavailable: 503,
+  internal: 500,
+};
+
+export class KernelError extends Error {
+  readonly code: KernelErrorCode;
+  readonly status: number;
+  readonly publicMessage: string;
+  /** Optional non-sensitive structured detail safe to show a client. */
+  readonly details?: Record<string, unknown>;
+
+  constructor(code: KernelErrorCode, publicMessage: string, details?: Record<string, unknown>) {
+    super(publicMessage);
+    this.name = "KernelError";
+    this.code = code;
+    this.status = STATUS[code];
+    this.publicMessage = publicMessage;
+    this.details = details;
+  }
+
+  static unauthorized(msg = "Authentification requise.") {
+    return new KernelError("unauthorized", msg);
+  }
+  static forbidden(msg = "Action non autorisée pour ce principal.") {
+    return new KernelError("forbidden", msg);
+  }
+  static invalidInput(msg = "Requête invalide.", details?: Record<string, unknown>) {
+    return new KernelError("invalid_input", msg, details);
+  }
+  static notFound(msg = "Ressource introuvable.") {
+    return new KernelError("not_found", msg);
+  }
+  static conflict(msg = "Transition ou état incompatible.") {
+    return new KernelError("conflict", msg);
+  }
+  static unavailable(msg = "Service temporairement indisponible.") {
+    return new KernelError("unavailable", msg);
+  }
+  static timeout(msg = "L'opération a dépassé son délai maximal.") {
+    return new KernelError("timeout", msg);
+  }
+}
