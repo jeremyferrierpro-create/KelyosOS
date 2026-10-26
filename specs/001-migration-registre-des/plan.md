@@ -111,3 +111,22 @@ n'introduit ni secret ni exposition, le modèle impose l'échelle VII).
 ## Complexity Tracking
 
 > Non requis — aucune violation de principe.
+
+## Statut d'exécution (T021 — 2026-10-26)
+
+**Lifecycle** : Livré — tâches T001→T021 exécutées via `/speckit.implement`.
+
+- Registre produit : `specs/REGISTRE.md` — 32 entrées (P001→P032), Index et
+  Équivalences cohérents, règle d'admission 17+ en tête.
+- Quickstart : scénarios 1–6 verts (48/48 sources backtickées résolues par
+  `git ls-files --error-unmatch` ; statuts ⊂ échelle VII ; 32 ids uniques ;
+  pointeur AGENTS.md présent).
+- Portes principe V : `tsc --noEmit` EXIT 0 ; vitest 355/355 (22 fichiers).
+  Playwright non relancé (aucun code applicatif modifié — feature documentaire).
+- T020 : `scripts/check-registre.mjs` NON créé (YAGNI — la vérification
+  manuelle n'a révélé aucun oubli).
+- Incident sans lien avec la feature, solder en Notes : la migration IDE
+  Qoder a déplacé `.agent/skills/` → `.qoder/skills/` (26/10, jamais tracké
+  par git), cassant `tools-specialized.test.ts` (T019). Résolution non
+  destructive : jonction `.agent/skills` → `.qoder/skills` + ignore git ;
+  aucun code modifié (principe VI).

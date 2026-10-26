@@ -50,3 +50,6 @@ test-results/
 
 # clone local du repo github/spec-kit (CLI installee via pip)
 /spec-kit/
+
+# jonction locale .agent/skills -> .qoder/skills (migration IDE Qoder ; contenu jamais tracke)
+/.agent/skills

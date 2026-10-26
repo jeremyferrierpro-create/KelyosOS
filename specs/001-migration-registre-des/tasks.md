@@ -27,8 +27,8 @@ Feature documentaire : chemins réels du dépôt (`specs/`, `AGENTS.md`,
 
 **Purpose**: poser le conteneur du registre avant tout contenu
 
-- [ ] T001 Créer `specs/REGISTRE.md` avec la structure exacte du contrat (contracts/registre-format.md « Structure du fichier ») : titre + ligne de gouvernance (`<!-- source de vérité : specs/REGISTRE.md ; gouvernance : .specify/memory/constitution.md v1.0.0 -->`), sections vides `## Index`, `## Équivalences (FR-008)`, `## Entrées`
-- [ ] T002 [P] Consigner dans `specs/REGISTRE.md` la légende des statuts (échelle VII : PROVEN / CONTRACT-PROVEN / BLOCKED / NOT_PROVEN, « nuances en Notes ») sous la section Index — citation du data-model.md §StatutVII
+- [x] T001 Créer `specs/REGISTRE.md` avec la structure exacte du contrat (contracts/registre-format.md « Structure du fichier ») : titre + ligne de gouvernance (`<!-- source de vérité : specs/REGISTRE.md ; gouvernance : .specify/memory/constitution.md v1.0.0 -->`), sections vides `## Index`, `## Équivalences (FR-008)`, `## Entrées`
+- [x] T002 [P] Consigner dans `specs/REGISTRE.md` la légende des statuts (échelle VII : PROVEN / CONTRACT-PROVEN / BLOCKED / NOT_PROVEN, « nuances en Notes ») sous la section Index — citation du data-model.md §StatutVII
 
 **Checkpoint**: squelette conforme R1/R6 prêt.
 
@@ -41,10 +41,10 @@ inventer (FR-002/FR-003 : chaque future entrée naît avec sa source)
 
 **⚠️ CRITICAL**: aucune entrée d'histoire ne s'écrit tant que cette phase est incomplète
 
-- [ ] T003 Inventorier les documents de phase : `Get-ChildItem KELYOS_*.md` (16 fichiers : PHASE_0_AUDIT, 1, 2, 3_EXECUTION, 4, 4F–4M, 4_AUDIT, 4_DECISION, AUTH_DESIGN) → liste `chemin → titre H1 → date` collée en commentaires HTML temporaires en fin de `specs/REGISTRE.md` (sera supprimée à T016)
-- [ ] T004 [P] Inventorier les tracks Conductor depuis `archive/conductor/tracks.md` : les 3 entrées (core-engine-neon-launcher_20261023 [x], neon-persistence-full_20261023 [x], rag-dwwm-pgvector_20261023 [ ]) avec leurs `index.md` respectifs sous `archive/conductor/tracks/` → mêmes commentaires de travail
-- [ ] T005 [P] Consigner le faisceau de preuves LOT 7→16 dans les commentaires de travail : commits `ba77600` (LOT 7–16, 325 fichiers) et `675d1c8` (constitution) ; compteurs vérifiés en session — 355 tests vitest/22 fichiers, 20 E2E Playwright, race-atomicity 7/7, journal-crash-recovery 10/10, next build EXIT 0 ; fichiers de test nommés (`step-journal-lot16.test.ts`, `reliability.test.ts`, `orchestrated-integration.test.ts`, `e2e/journal-steps.spec.ts`)
-- [ ] T006 Repérer les alias croisés pour la table FR-008 : persistance Neon (track 2 ↔ PHASE docs ↔ LOT 8–10), DWWM/pgvector (track 3 ↔ commit `c5aef28` ↔ PHASE docs), launcher unifié (`kelyos.bat`, `scripts/launch.ts`, commit `a905d22` ↔ LOT de la track core-engine) → liste de mapping en commentaires
+- [x] T003 Inventorier les documents de phase : `Get-ChildItem KELYOS_*.md` (16 fichiers : PHASE_0_AUDIT, 1, 2, 3_EXECUTION, 4, 4F–4M, 4_AUDIT, 4_DECISION, AUTH_DESIGN) → liste `chemin → titre H1 → date` collée en commentaires HTML temporaires en fin de `specs/REGISTRE.md` (sera supprimée à T016)
+- [x] T004 [P] Inventorier les tracks Conductor depuis `archive/conductor/tracks.md` : les 3 entrées (core-engine-neon-launcher_20261023 [x], neon-persistence-full_20261023 [x], rag-dwwm-pgvector_20261023 [ ]) avec leurs `index.md` respectifs sous `archive/conductor/tracks/` → mêmes commentaires de travail
+- [x] T005 [P] Consigner le faisceau de preuves LOT 7→16 dans les commentaires de travail : commits `ba77600` (LOT 7–16, 325 fichiers) et `675d1c8` (constitution) ; compteurs vérifiés en session — 355 tests vitest/22 fichiers, 20 E2E Playwright, race-atomicity 7/7, journal-crash-recovery 10/10, next build EXIT 0 ; fichiers de test nommés (`step-journal-lot16.test.ts`, `reliability.test.ts`, `orchestrated-integration.test.ts`, `e2e/journal-steps.spec.ts`)
+- [x] T006 Repérer les alias croisés pour la table FR-008 : persistance Neon (track 2 ↔ PHASE docs ↔ LOT 8–10), DWWM/pgvector (track 3 ↔ commit `c5aef28` ↔ PHASE docs), launcher unifié (`kelyos.bat`, `scripts/launch.ts`, commit `a905d22` ↔ LOT de la track core-engine) → liste de mapping en commentaires
 
 **Checkpoint**: base de faits prête — les histoires n'ont plus qu'à rédiger
 des entrées à partir d'inventaires nommés.
@@ -61,12 +61,12 @@ type, statut VII et ≥1 source vérifiable (FR-001/002/003/008).
 
 ### Implementation for User Story 1
 
-- [ ] T007 [US1] Rédiger les entrées `phase-doc` P001→… dans `specs/REGISTRE.md` pour chacun des 16 documents inventoriés en T003 : `### P0nn — <titre>` + tableau champ/valeur ; **Statut: CONTRACT-PROVEN** (politique D4 : document présent, exécution non revécue) ; Sources = le chemin du doc ; Notes = portée en 1 phrase lue dans le doc
-- [ ] T008 [US1] Rédiger les 3 entrées `track` dans `specs/REGISTRE.md` (core-engine-neon-launcher, neon-persistence-full, rag-dwwm-pgvector) : statut des 2 cochées [x] = CONTRACT-PROVEN (sources `archive/conductor/tracks/*/index.md` + commits liés) ; rag-dwwm = **CONTRACT-PROVEN avec note de divergence obligatoire** : « track marquée ouverte dans l'archive ; code livré (commit `c5aef28`, `src/lib/dwwm/scanner.ts`) » (D4)
-- [ ] T009 [US1] Rédiger les entrées `lot` LOT 5→16 dans `specs/REGISTRE.md` : LOT 7→16 = **PROVEN** avec lignes `Portes` documentées (tsc:oui(0) vitest:oui(355) playwright:oui(20) atomicité:oui(7/7) build:oui(EXIT 0)) et Sources = commit `ba77600` + fichiers de test nommés (R4 exige preuve nommable) ; LOT 5–6 = NOT_PROVEN si aucune source git/doc nominative trouvée, Notes = « unité de session, preuve à relier »
-- [ ] T010 [US1] Remplir la table `## Équivalences (FR-008)` à partir des mappings T006 : un alias ↔ un id de registre, lignes multiples autorisées pour un même sujet, **aucune fusion d'entrées**
-- [ ] T011 [US1] Remplir la table `## Index` triée par id avec alias/type/statut/feature (— pour l'historique) — générer depuis les sections Entrées pour cohérence mécanique
-- [ ] T012 [US1] Exécuter quickstart §Scénario 1 (lecture unique ≥18 entrées) et §Scénario 2 (intégrité de toutes les sources backtickées via la boucle `git ls-files --error-unmatch`/`git cat-file -e`) ; corriger tout chemin mort en NOTES + rétrogradation NOT_PROVEN de l'entrée concernée (règle « preuve introuvable » du data-model)
+- [x] T007 [US1] Rédiger les entrées `phase-doc` P001→… dans `specs/REGISTRE.md` pour chacun des 16 documents inventoriés en T003 : `### P0nn — <titre>` + tableau champ/valeur ; **Statut: CONTRACT-PROVEN** (politique D4 : document présent, exécution non revécue) ; Sources = le chemin du doc ; Notes = portée en 1 phrase lue dans le doc
+- [x] T008 [US1] Rédiger les 3 entrées `track` dans `specs/REGISTRE.md` (core-engine-neon-launcher, neon-persistence-full, rag-dwwm-pgvector) : statut des 2 cochées [x] = CONTRACT-PROVEN (sources `archive/conductor/tracks/*/index.md` + commits liés) ; rag-dwwm = **CONTRACT-PROVEN avec note de divergence obligatoire** : « track marquée ouverte dans l'archive ; code livré (commit `c5aef28`, `src/lib/dwwm/scanner.ts`) » (D4)
+- [x] T009 [US1] Rédiger les entrées `lot` LOT 5→16 dans `specs/REGISTRE.md` : LOT 7→16 = **PROVEN** avec lignes `Portes` documentées (tsc:oui(0) vitest:oui(355) playwright:oui(20) atomicité:oui(7/7) build:oui(EXIT 0)) et Sources = commit `ba77600` + fichiers de test nommés (R4 exige preuve nommable) ; LOT 5–6 = NOT_PROVEN si aucune source git/doc nominative trouvée, Notes = « unité de session, preuve à relier »
+- [x] T010 [US1] Remplir la table `## Équivalences (FR-008)` à partir des mappings T006 : un alias ↔ un id de registre, lignes multiples autorisées pour un même sujet, **aucune fusion d'entrées**
+- [x] T011 [US1] Remplir la table `## Index` triée par id avec alias/type/statut/feature (— pour l'historique) — générer depuis les sections Entrées pour cohérence mécanique
+- [x] T012 [US1] Exécuter quickstart §Scénario 1 (lecture unique ≥18 entrées) et §Scénario 2 (intégrité de toutes les sources backtickées via la boucle `git ls-files --error-unmatch`/`git cat-file -e`) ; corriger tout chemin mort en NOTES + rétrogradation NOT_PROVEN de l'entrée concernée (règle « preuve introuvable » du data-model)
 
 **Checkpoint**: US1 fonctionnelle — « où en est le projet » se lit dans
 `specs/REGISTRE.md` seul (SC-001/SC-002).
@@ -81,8 +81,8 @@ type, statut VII et ≥1 source vérifiable (FR-001/002/003/008).
 
 ### Implementation for User Story 2
 
-- [ ] T013 [US2] Rédiger l'entrée `### P0<nn> — Phase 17 (à spécifier)` dans `specs/REGISTRE.md` : Type: lot, Statut: NOT_PROVEN, Notes « À spécifier via /speckit.specify avant tout plan/tâches (FR-004) » ; **aucun contenu anticipé** ; `feature: —` tant que `specs/002-*` n'existe pas (R5 : interdit de passer Type feature-sdd sans dossier réel)
-- [ ] T014 [US2] Insérer en tête de `specs/REGISTRE.md` (sous la ligne de gouvernance) un bloc « Règle d'admission 17+ » citant FR-004 et le cycle de vie du data-model (À spécifier→Spécifié→Planifié→En cours→Livré, rétrogradation BLOCKED si porte manquante)
+- [x] T013 [US2] Rédiger l'entrée `### P0<nn> — Phase 17 (à spécifier)` dans `specs/REGISTRE.md` : Type: lot, Statut: NOT_PROVEN, Notes « À spécifier via /speckit.specify avant tout plan/tâches (FR-004) » ; **aucun contenu anticipé** ; `feature: —` tant que `specs/002-*` n'existe pas (R5 : interdit de passer Type feature-sdd sans dossier réel)
+- [x] T014 [US2] Insérer en tête de `specs/REGISTRE.md` (sous la ligne de gouvernance) un bloc « Règle d'admission 17+ » citant FR-004 et le cycle de vie du data-model (À spécifier→Spécifié→Planifié→En cours→Livré, rétrogradation BLOCKED si porte manquante)
 
 **Checkpoint**: US2 — la porte d'entrée des futures phases est écrite.
 
@@ -96,7 +96,7 @@ type, statut VII et ≥1 source vérifiable (FR-001/002/003/008).
 
 ### Implementation for User Story 3
 
-- [ ] T015 [US3] Ajouter dans `AGENTS.md` (section Spec Kit existante) la ligne : « Index canonique de l'état du projet : `specs/REGISTRE.md` — toute question « où en est le projet ? » se répond là » ; vérifier par `Select-String -Path AGENTS.md -Pattern 'REGISTRE'` → ≥1 résultat (R7 : ne diriger aucune écriture vers `archive/conductor/`)
+- [x] T015 [US3] Ajouter dans `AGENTS.md` (section Spec Kit existante) la ligne : « Index canonique de l'état du projet : `specs/REGISTRE.md` — toute question « où en est le projet ? » se répond là » ; vérifier par `Select-String -Path AGENTS.md -Pattern 'REGISTRE'` → ≥1 résultat (R7 : ne diriger aucune écriture vers `archive/conductor/`)
 
 **Checkpoint**: US3 — AGENTS.md, constitution et registre forment un circuit
 fermé de références.
@@ -105,12 +105,12 @@ fermé de références.
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T016 Supprimer les commentaires HTML de travail (inventaires T003–T006) du bas de `specs/REGISTRE.md` — le fichier final ne contient que Index + Équivalences + Entrées + règles d'admission
-- [ ] T017 Exécuter quickstart §Scénario 3 (statuts ∈ échelle VII exacte) et §Scénario 4 (unicité des Pnnn) sur le fichier final ; corriger les écarts
-- [ ] T018 [P] Audit d'échantillon SC-002 : tirer 5 entrées au hasard, ouvrir chaque Source, confirmer titre↔contenu (edge case « mispelling d'historique = bug »)
-- [ ] T019 [P] Vérifier que les portes globales restent vertes sans code modifié : `node node_modules/typescript/bin/tsc --noEmit` puis `node node_modules/vitest/vitest.mjs run` (attendu inchangés : 0 erreur, 355 tests)
-- [ ] T020 (Optionnelle, décidée en D6) Créer `scripts/check-registre.mjs` implémentant les scénarios 2–4 du quickstart si l'exécution manuelle T012/T017 a révélé des oublis ; sinon NE PAS créer (YAGNI)
-- [ ] T021 Mettre à jour la note de traçabilité dans `specs/001-migration-registre-des/plan.md` (case Lifecycle : Livré avec statuts) uniquement après T017–T019 verts — statut VII, pas d'auto-déclaration
+- [x] T016 Supprimer les commentaires HTML de travail (inventaires T003–T006) du bas de `specs/REGISTRE.md` — le fichier final ne contient que Index + Équivalences + Entrées + règles d'admission
+- [x] T017 Exécuter quickstart §Scénario 3 (statuts ∈ échelle VII exacte) et §Scénario 4 (unicité des Pnnn) sur le fichier final ; corriger les écarts
+- [x] T018 [P] Audit d'échantillon SC-002 : tirer 5 entrées au hasard, ouvrir chaque Source, confirmer titre↔contenu (edge case « mispelling d'historique = bug »)
+- [x] T019 [P] Vérifier que les portes globales restent vertes sans code modifié : `node node_modules/typescript/bin/tsc --noEmit` puis `node node_modules/vitest/vitest.mjs run` (attendu inchangés : 0 erreur, 355 tests)
+- [x] T020 (Optionnelle, décidée en D6) Créer `scripts/check-registre.mjs` implémentant les scénarios 2–4 du quickstart si l'exécution manuelle T012/T017 a révélé des oublis ; sinon NE PAS créer (YAGNI)
+- [x] T021 Mettre à jour la note de traçabilité dans `specs/001-migration-registre-des/plan.md` (case Lifecycle : Livré avec statuts) uniquement après T017–T019 verts — statut VII, pas d'auto-déclaration
 
 ---
 

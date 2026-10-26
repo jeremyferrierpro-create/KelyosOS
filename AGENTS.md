@@ -10,6 +10,10 @@ Depuis le 26 octobre 2026, **Spec Kit est la source de vérité unique** pour
 spécifications, plans et tâches de ce dépôt. L'ancien système `conductor/` est
 archivé dans `archive/conductor/` (référence historique — ne plus alimenter).
 
+- Index canonique de l'état du projet : `specs/REGISTRE.md` — toute question
+  « où en est le projet ? » se répond là. À compter de la phase 17, toute unité
+  de travail DOIT naître comme feature Spec Kit (`/speckit.specify`) puis être
+  inscrite dans `specs/REGISTRE.md` avant `/speckit.plan` (règle d'admission FR-004).
 - Artefacts Spec Kit : `.specify/` (templates, scripts PowerShell, workflows, memory)
 - Commandes agent : fichiers `speckit.*.md` dans `.agent/workflows/`
 - Ordre canonical : `/speckit.constitution` → `/speckit.specify` → `/speckit.clarify` (optionnel) → `/speckit.plan` → `/speckit.tasks` → `/speckit.analyze` (optionnel) → `/speckit.implement` → `/speckit.converge`
