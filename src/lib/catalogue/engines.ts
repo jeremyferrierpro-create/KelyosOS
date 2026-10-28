@@ -1,9 +1,11 @@
 /**
- * KelyOS — Catalogue des 28 moteurs (LOT 1).
+ * KelyOS — Catalogue des moteurs (LOT 1 ; intégrité ajoutée via ADR-0003).
  *
- * Source de vérité pour le runtime. Chaque entrée est dérivée de l'audit
- * KELYOS_PHASE_0_AUDIT.md §E et des phases 4F→4M. Les statuts reflètent
- * l'état RÉEL démontré, non l'aspiration.
+ * Source de vérité pour le runtime. Les 28 entrées historiques (`legacyNumber`
+ * 1–28) sont dérivées de l'audit KELYOS_PHASE_0_AUDIT.md §E et des phases 4F→4M ;
+ * leurs statuts reflètent l'état RÉEL démontré, non l'aspiration. Le moteur
+ * d'intégrité (`legacyNumber: null`) est une entrée RÉELLE et prouvée en direct,
+ * ajoutée par la clause de réversibilité ADR-0003 (sans renumérotation des 28).
  */
 import type { EngineEntry } from "./types";
 
@@ -21,16 +23,16 @@ export const ENGINES: EngineEntry[] = [
     inputContract: { schema: "ExecuteInput", description: "tool id + args validés + missionId + correlationId" },
     outputContract: { schema: "ExecutionResult", description: "mission terminée (completed|failed) + outcome + audit trail" },
     dependencies: ["tool-registry", "governance-socguard", "identity-permissions"],
-    skillRefs: [],
+    skillRefs: ["backend-architect", "nodejs-backend-patterns"],
     toolRefs: ["project.analyze", "system.info"],
     permissions: ["tool:execute"],
     executionMode: "server",
     resourceRequirements: ["DATABASE_URL", "KELYOS_RUNTIME_SECRET"],
     errorContract: ["invalid_input", "unauthorized", "not_found", "conflict", "timeout"],
-    evidence: ["kernel/execution.test.ts (unit)", "Phase 3 PROVEN", "Phase 4K-4M cockpit integration"],
+    evidence: ["kernel/execution.test.ts (unit)", "Phase 3 PROVEN", "Phase 4K-4M cockpit integration", "LOT 19 feature 003 : e2e/lot18-operator-core.spec.ts (5/5, serveur réel + Neon) — cockpit→kernel PROVEN"],
     implementationStatus: "PROVEN",
     validationStatus: "PROVEN-LIVE",
-    limitations: ["Intégration cockpit : point d'entrée unique appelé depuis le cockpit reste NOT_PROVEN côté vNext (mais PROVEN via kernel BFF)"],
+    limitations: ["Intégration cockpit PROVEN (LOT 19, e2e réel serveur+Neon, feature 003 clôturée) ; la voie vNext :4101 reste hors périmètre de ce dépôt"],
   },
   {
     id: "decision-engine",
@@ -44,7 +46,7 @@ export const ENGINES: EngineEntry[] = [
     inputContract: { schema: "AdmissionRequest", description: "action + principal + contexte" },
     outputContract: { schema: "AdmissionResult", description: "allowed | denied + reason" },
     dependencies: ["governance-socguard"],
-    skillRefs: ["security-auditor", "threat-modeling-expert"],
+    skillRefs: ["security-auditor", "threat-modeling-expert", "auth-implementation-patterns"],
     toolRefs: [],
     permissions: [],
     executionMode: "server",
@@ -67,7 +69,7 @@ export const ENGINES: EngineEntry[] = [
     inputContract: { schema: "GovernanceRequest", description: "scope + resource + operation" },
     outputContract: { schema: "Decision", description: "allow | deny + enforcement basis" },
     dependencies: ["identity-permissions"],
-    skillRefs: ["security-auditor", "backend-security-coder", "auth-implementation-patterns"],
+    skillRefs: ["security-auditor", "backend-security-coder", "auth-implementation-patterns", "frontend-security-coder", "security-owasp", "rgpd-cnil-audit"],
     toolRefs: [],
     permissions: ["*"],
     executionMode: "server",
@@ -113,7 +115,7 @@ export const ENGINES: EngineEntry[] = [
     inputContract: { schema: "EventRecord", description: "correlationId + type + payload + timestamp" },
     outputContract: { schema: "AuditTrail", description: "série ordonnée d'événements vérifiables" },
     dependencies: ["operator-core"],
-    skillRefs: ["sast-configuration", "security-scanning-security-sast"],
+    skillRefs: ["sast-configuration", "security-scanning-security-sast", "security-scanning-security-dependencies", "conductor-status"],
     toolRefs: [],
     permissions: ["runtime:read"],
     executionMode: "server",
@@ -190,10 +192,20 @@ export const ENGINES: EngineEntry[] = [
     executionMode: "server",
     resourceRequirements: ["DATABASE_URL (persistent)"],
     errorContract: ["not_found", "conflict", "unavailable"],
-    evidence: ["conversation-continuity.ts", "execution-persistence.ts", "contracts/data/runs.ts"],
-    implementationStatus: "SCAFFOLDED",
-    validationStatus: "CONTRACT-PROVEN",
-    limitations: ["Postgres de durabilité actif requis pour passage INTEGRATED"],
+    evidence: [
+      "kernel/continuation.ts + continuation.test.ts (17 tests simulés)",
+      "kernel/continuation-service.test.ts (7 tests mémoire)",
+      "drizzle/0011_workflow_continuity.sql APPLIQUÉ sur Neon (parent_mission_id, conversation_id)",
+      "api/cockpit/missions/orchestrated/[id]/continuation (GET/POST)",
+      "e2e/lot20-continuation.spec.ts 5/5 RÉEL serveur+Neon (LOT 20 feature 004)",
+    ],
+    implementationStatus: "PROVEN",
+    validationStatus: "PROVEN-LIVE",
+    limitations: [
+      "Reprise = mission ENFANT gouvernée (replay des étapes non réussies) — pas de reprise in-memory d'un run en cours",
+      "Overrides opérateur uniquement via l'API (l'UI cockpit n'expose pas encore d'éditeur d'overrides)",
+      "Volet conversation multi-tours : lignée persistée (0011) mais pas encore d'API de lecture par conversation",
+    ],
   },
   {
     id: "proactive-engine",
@@ -253,7 +265,7 @@ export const ENGINES: EngineEntry[] = [
     inputContract: { schema: "ActionRequest", description: "outil + args + principal + contexte de risque" },
     outputContract: { schema: "ApprovalResult", description: "approved | pending_approval | denied + risk level" },
     dependencies: ["governance-socguard", "decision-engine"],
-    skillRefs: ["security-auditor", "threat-modeling-expert", "security-owasp"],
+    skillRefs: ["security-auditor", "threat-modeling-expert", "security-owasp", "backend-security-coder"],
     toolRefs: [],
     permissions: ["tool:execute"],
     executionMode: "server",
@@ -324,7 +336,7 @@ export const ENGINES: EngineEntry[] = [
     inputContract: { schema: "DocumentInput", description: "source + contenu + metadata + tenant" },
     outputContract: { schema: "RetrievalResult", description: "passages pertinents + embedding scores + provenance" },
     dependencies: ["context-engine", "tool-registry"],
-    skillRefs: ["postgresql", "database-architect"],
+    skillRefs: ["postgresql", "database-architect", "database-admin", "sql-optimization-patterns", "sql-pro"],
     toolRefs: ["doc.query"],
     permissions: ["runtime:read"],
     executionMode: "server",
@@ -372,7 +384,7 @@ export const ENGINES: EngineEntry[] = [
     inputContract: { schema: "DevTask", description: "type d'action + cible + paramètres" },
     outputContract: { schema: "DevResult", description: "code généré | résultat de test | artefact" },
     dependencies: ["tool-registry", "operator-core"],
-    skillRefs: ["typescript-pro", "javascript-pro", "nextjs-app-router-patterns", "frontend-developer", "nodejs-backend-patterns"],
+    skillRefs: ["typescript-pro", "javascript-pro", "nextjs-app-router-patterns", "frontend-developer", "nodejs-backend-patterns", "tailwind-design-system", "e2e-testing-patterns", "unit-testing-test-generate", "api-design-principles", "accessibility-compliance-accessibility-audit", "wcag-audit-patterns", "rgaa-accessibility", "screen-reader-testing"],
     toolRefs: ["project.analyze", "code.execute", "test.run", "file.write", "code.analyze"],
     permissions: ["tool:execute"],
     executionMode: "hybrid",
@@ -662,6 +674,41 @@ export const ENGINES: EngineEntry[] = [
     implementationStatus: "PROVEN",
     validationStatus: "CONTRACT-PROVEN",
     limitations: ["Configuration CORS pour client cockpit reste à définir"],
+  },
+  {
+    // Moteur AJOUTÉ via la clause de réversibilité ADR-0003 (legacyNumber:null, sans
+    // renumérotation des 28 historiques) : moteur RÉEL et prouvé en direct, pas un
+    // candidat 29–60 fantasmé. Il alimente l'écran de démarrage et le dashboard.
+    id: "integrity-engine",
+    legacyNumber: null,
+    name: "KelyOS Integrity Engine",
+    version: "1.0",
+    description: "Moteur d'intégrité système : balayage réel et complet du runtime au démarrage (santé noyau, base Neon mesurée, schéma, migrations, DWWM, 100 % du catalogue moteur point de contrôle par point de contrôle, inventaire et croisement des skills, intégrité du catalogue) plus sondes client (WebGPU, voix, stockage, réseau, latence mesurée, contexte sécurisé, WebGL). Diffuse un flux NDJSON assaini, sans jamais simuler un état.",
+    family: "A-KERNEL",
+    domain: "observability",
+    responsibilities: ["balayage de vérification réel au démarrage", "point de contrôle par moteur du catalogue", "mesure de latence et de capacité client", "assainissement des preuves exposées"],
+    inputContract: { schema: "none", description: "Auto-initié au chargement ; lit l'état du runtime en lecture seule" },
+    outputContract: { schema: "DiagnosticFrame[]", description: "Flux NDJSON de diagnostics assainis (booléens, compteurs, durées)" },
+    dependencies: ["observability-audit"],
+    skillRefs: [],
+    toolRefs: [],
+    permissions: ["runtime:read"],
+    executionMode: "hybrid",
+    resourceRequirements: [],
+    errorContract: ["runtime_unreachable", "database_unreachable", "catalogue_inconsistent"],
+    evidence: [
+      "e2e/ux-startup-boot.spec.ts (PROVEN-LIVE, serveur réel :3777 — flux NDJSON + grille + atteinte du bureau)",
+      "src/lib/boot/diagnostic.test.ts (18 tests purs)",
+      "src/lib/boot/capabilities.test.ts (sondes client + latence)",
+      "src/lib/boot/engine-health.test.ts (balayage par moteur)",
+      "src/app/api/runtime/diagnostic/route.ts (11 vérifications serveur réelles, assainies)",
+    ],
+    implementationStatus: "PROVEN",
+    validationStatus: "PROVEN-LIVE",
+    limitations: [
+      "Couvre les sous-systèmes critiques et 100 % du catalogue (itéré dynamiquement), pas littéralement chaque endpoint métier",
+      "Les vérifications liées à la base passent en « unavailable » en mode hors-ligne (cache navigateur)",
+    ],
   },
 ];
 

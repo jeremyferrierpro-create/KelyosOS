@@ -20,8 +20,8 @@ import { findEngineForTool, findEnginesForTool, validateToolExecution, getEngine
 import type { AuthContext } from "@/lib/kernel/types";
 
 describe("Catalogue — Engine Registry", () => {
-  it("contient exactement 28 moteurs", () => {
-    expect(ENGINES).toHaveLength(28);
+  it("contient 29 moteurs (28 historiques + 1 moteur d'intégrité prouvé)", () => {
+    expect(ENGINES).toHaveLength(29);
   });
 
   it("chaque moteur a un ID unique et stable", () => {
@@ -33,12 +33,14 @@ describe("Catalogue — Engine Registry", () => {
     }
   });
 
-  it("chaque moteur a un legacyNumber unique (1-28)", () => {
+  it("chaque moteur HISTORIQUE a un legacyNumber unique (1-28) ; le moteur d'intégrité est null", () => {
     const numbers = ENGINES.map((e) => e.legacyNumber).filter((n) => n !== null);
     expect(numbers).toHaveLength(28);
     expect(new Set(numbers).size).toBe(28);
     expect(Math.min(...(numbers as number[]))).toBe(1);
     expect(Math.max(...(numbers as number[]))).toBe(28);
+    // Les entrées hors 1–28 (moteur d'intégrité) portent legacyNumber:null (ADR-0003 réversibilité).
+    expect(ENGINES.filter((e) => e.legacyNumber === null).map((e) => e.id)).toContain("integrity-engine");
   });
 
   it("chaque moteur a un inputContract et outputContract non vides", () => {
@@ -140,6 +142,11 @@ describe("Catalogue — Validation", () => {
     expect(warnings.length).toBeGreaterThan(0);
   });
 
+  it("la relation skill↔moteur est symétrique (LOT 21 : engineRefs ⇔ skillRefs)", () => {
+    const asymmetries = validateCatalogue().filter((i) => i.type === "ASYMMETRIC_REF");
+    expect(asymmetries).toEqual([]);
+  });
+
   it("checkEnginePermission refuse un moteur inconnu", () => {
     const result = checkEnginePermission("phantom", ["tool:execute"]);
     expect(result.allowed).toBe(false);
@@ -163,16 +170,16 @@ describe("Catalogue — Coverage Report", () => {
   it("le rapport est généré sans erreur", () => {
     const report = generateCoverageReport();
     expect(report.generatedAt).toBeTruthy();
-    expect(report.totals.engines).toBe(28);
+    expect(report.totals.engines).toBe(29);
     expect(report.totals.skills).toBe(37);
   });
 
   it("les breakdowns somme = total", () => {
     const report = generateCoverageReport();
     const statusSum = Object.values(report.engineStatusBreakdown).reduce((a, b) => a + b, 0);
-    expect(statusSum).toBe(28);
+    expect(statusSum).toBe(29);
     const maturitySum = Object.values(report.engineMaturityBreakdown).reduce((a, b) => a + b, 0);
-    expect(maturitySum).toBe(28);
+    expect(maturitySum).toBe(29);
     const categorySum = Object.values(report.skillCategoryBreakdown).reduce((a, b) => a + b, 0);
     expect(categorySum).toBe(37);
   });
@@ -343,15 +350,39 @@ describe("LOT 3 — Catalogue bridge: tool→engine resolution", () => {
     if ("error" in result) expect(result.error.code).toBe("invalid_input");
   });
 
-  it("getEngineSummaries retourne 28 entrées", () => {
+  it("getEngineSummaries retourne 29 entrées", () => {
     const summaries = getEngineSummaries(["tool:execute"]);
-    expect(summaries).toHaveLength(28);
+    expect(summaries).toHaveLength(29);
   });
 
   it("getEngineSummaries: un moteur PLANNED a canExecuteNow=false", () => {
     const summaries = getEngineSummaries(["tool:execute", "mission:write", "runtime:read"]);
     const proactive = summaries.find((s) => s.id === "proactive-engine");
     expect(proactive!.canExecuteNow).toBe(false);
+  });
+
+  // LOT 22 — évolution ADDITIVE du contrat cockpit : l'écran « Moteurs » affiche la
+  // responsabilité/les dépendances/les limitations RÉELLES, sans inventer de candidat
+  // 29–60. Le catalogue = 28 historiques + le moteur d'intégrité RÉEL (ADR-0003,
+  // clause de réversibilité `legacyNumber:null`), soit 29 entrées prouvées.
+  it("getEngineSummaries expose description/responsibilities/dependencies/limitations", () => {
+    const summaries = getEngineSummaries(["tool:execute"]);
+    expect(summaries).toHaveLength(29);
+    const op = summaries.find((s) => s.id === "operator-core")!;
+    expect(op.description.length).toBeGreaterThan(10);
+    expect(Array.isArray(op.responsibilities)).toBe(true);
+    expect(Array.isArray(op.dependencies)).toBe(true);
+    expect(Array.isArray(op.limitations)).toBe(true);
+  });
+
+  it("aucun résumé ne correspond à un candidat 29–60 fantasmé (legacyNumber null autorisé)", () => {
+    const ids = new Set(getEngineSummaries([]).map((s) => s.id));
+    expect(ids.size).toBe(29);
+    for (const e of ENGINES) {
+      expect(e.legacyNumber === null || (e.legacyNumber >= 1 && e.legacyNumber <= 28)).toBe(true);
+    }
+    // La seule entrée `legacyNumber:null` est le moteur d'intégrité réellement prouvé.
+    expect(ENGINES.filter((e) => e.legacyNumber === null).every((e) => e.id === "integrity-engine")).toBe(true);
   });
 });
 
