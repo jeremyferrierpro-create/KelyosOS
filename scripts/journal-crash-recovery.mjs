@@ -54,7 +54,7 @@ async function main() {
   const missionRes = await sql.query(
     `INSERT INTO kernel_orchestrated_missions
        (tenant_id, principal_id, correlation_id, goal, state, declaration, contract_version, executor_id, started_at, created_at, updated_at)
-     VALUES ($1,$2,'crash-test',$3,'running','{"steps":[{"id":"s_run"},{"id":"s_done"},{"id":"s_pend"}]}'::jsonb,1,$4,$5,$5,$5)
+     VALUES ($1,$2,'crash-test',$3,'running','{"steps":[{"id":"s_run"},{"id":"s_done"},{"id":"s_pend"},{"id":"s_unc"}]}'::jsonb,1,$4,$5,$5,$5)
      RETURNING id`,
     [tenantId, principalId, marker, DEAD_EXECUTOR, old],
   );
@@ -65,12 +65,15 @@ async function main() {
   //   s_run : running (interrupted) — should become blocked
   //   s_done: succeeded — immutable, must not change
   //   s_pend: pending — never started, must not change
+  //   s_unc : uncertain (LOT 17 §2) — terminal & prudent, must survive untouched and
+  //           never be auto re-executed (issue unknown: re-running could duplicate effects)
   await sql.query(
     `INSERT INTO kernel_orchestrated_mission_steps
        (mission_id, tenant_id, step_id, tool, state, executor_id, started_at, created_at, updated_at)
      VALUES
        ($1,$2,'s_run','system.info','running',$3,$5,$5,$5),
        ($1,$2,'s_done','project.analyze','succeeded',$3,$5,$5,$5),
+       ($1,$2,'s_unc','system.info','uncertain',$3,$5,$5,$5),
        ($1,$2,'s_pend','system.info','pending',NULL,$4,$4,$4)`,
     [missionId, tenantId, DEAD_EXECUTOR, old, old],
   );
@@ -106,6 +109,19 @@ async function main() {
   assert(sRun.state === "blocked" && sRun.code === "stale_step_at_restart", `s_run → blocked (got ${sRun.state}/${sRun.code})`);
   assert(sDone.state === "succeeded", `s_done untouched (got ${sDone.state})`);
   assert(sPend.state === "pending", `s_pend untouched (got ${sPend.state})`);
+
+  // --- LOT 17 §2: an `uncertain` step is terminal & prudent — the stale reconcile
+  //     (targets running only) must NOT touch it, and it must NOT be re-claimed. ---
+  const sUnc = (await sql.query("SELECT state FROM kernel_orchestrated_mission_steps WHERE mission_id=$1 AND step_id='s_unc'", [missionId]))[0];
+  assert(sUnc.state === "uncertain", `s_unc (uncertain) survived stale reconcile untouched (got ${sUnc.state})`);
+  const reclaimUnc = await sql.query(
+    `UPDATE kernel_orchestrated_mission_steps
+        SET state='running', executor_id=$2, started_at=NOW(), updated_at=NOW()
+      WHERE mission_id=$1 AND step_id='s_unc' AND state='pending'
+      RETURNING step_id`,
+    [missionId, NEW_EXECUTOR],
+  );
+  assert(reclaimUnc.length === 0, "uncertain step is NOT auto re-executed (claim requires pending)");
 
   // --- No automatic re-execution: reconciled step cannot be re-claimed ------
   const reclaim = await sql.query(

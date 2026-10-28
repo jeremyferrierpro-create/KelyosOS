@@ -169,7 +169,45 @@ async function main() {
   console.log(`  ${t7Pass ? "PASS" : "FAIL"}: second cancel from running sources fails (already cancel_requested)\n`);
   if (t7Pass) passed++; else failed++;
 
-  // --- Cleanup: remove test missions ---
+  // --- Test 8 (LOT 17 §1/§2): the new `uncertain` step state is a valid value for
+  //     the journal's varchar(20) column — no DDL / production migration required. ---
+  console.log("[T8] LOT17: journal accepts state `uncertain` (no CHECK/DDL needed)");
+  const m8 = await createTestMission(conn1, "LOT11-RACE-T8");
+  await conn1.query(
+    `INSERT INTO kernel_orchestrated_mission_steps
+       (mission_id, tenant_id, step_id, tool, state, created_at, updated_at)
+     VALUES ($1, $2, 's_unc', 'system.info', 'uncertain', NOW(), NOW())`,
+    [m8.id, tenantId],
+  );
+  const readBack8 = await conn1.query(
+    `SELECT state FROM kernel_orchestrated_mission_steps WHERE mission_id = $1 AND step_id = 's_unc'`,
+    [m8.id],
+  );
+  const t8Pass = readBack8[0]?.state === "uncertain";
+  console.log(`  Stored state: ${readBack8[0]?.state}`);
+  console.log(`  ${t8Pass ? "PASS" : "FAIL"}: 'uncertain' persists unchanged (varchar capacity 20)\n`);
+  if (t8Pass) passed++; else failed++;
+
+  // --- Test 9 (LOT 17 §3): a LATE tool result cannot overwrite a terminal `uncertain`.
+  //     The journal write is guarded `WHERE state = 'running'` → 0 rows on an uncertain step. ---
+  console.log("[T9] LOT17: late succeeded write cannot overwrite terminal `uncertain`");
+  const lateStep = await conn1.query(
+    `UPDATE kernel_orchestrated_mission_steps
+        SET state = 'succeeded', updated_at = NOW()
+      WHERE mission_id = $1 AND step_id = 's_unc' AND state = 'running'
+      RETURNING state`,
+    [m8.id],
+  );
+  const afterLate9 = await conn1.query(
+    `SELECT state FROM kernel_orchestrated_mission_steps WHERE mission_id = $1 AND step_id = 's_unc'`,
+    [m8.id],
+  );
+  const t9Pass = lateStep.length === 0 && afterLate9[0]?.state === "uncertain";
+  console.log(`  Rows updated by late write: ${lateStep.length}, final=${afterLate9[0]?.state}`);
+  console.log(`  ${t9Pass ? "PASS" : "FAIL"}: terminal 'uncertain' NOT overwritten by a late result\n`);
+  if (t9Pass) passed++; else failed++;
+
+  // --- Cleanup: remove test missions (cascades their step journal rows) ---
   console.log("[CLEANUP] Removing LOT11-RACE- test missions...");
   const deleted = await conn1.query("DELETE FROM kernel_orchestrated_missions WHERE goal LIKE 'LOT11-RACE-%' RETURNING id");
   console.log(`  Deleted ${deleted.length} test records.\n`);
