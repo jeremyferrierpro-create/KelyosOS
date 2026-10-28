@@ -127,6 +127,9 @@ export interface OrchestratedMissionDTO {
   error: { code: string; message: string } | null;
   idempotencyKey: string | null;
   contractVersion: number;
+  /** Feature 004 (lot 20) — filiation de reprise contrôlée ; null pour une mission ordinaire. */
+  parentMissionId: string | null;
+  conversationId: string | null;
   createdAt: string;
   startedAt: string | null;
   finishedAt: string | null;
@@ -184,10 +187,52 @@ export function cancelOrchestratedMission(id: string): Promise<CancelResult> {
   return call("POST", `/api/cockpit/missions/orchestrated/${encodeURIComponent(id)}/cancel`);
 }
 
-/* ─────── LOT 16 — Journal d'exécution par étape ─────── */
+/* ─────── Feature 004 (lot 20) — Reprise contrôlée (workflow-persistent) ─────── */
 
+/** Correctif EXPLICITE de l'opérateur sur une étape rejouée — jamais décidé par le kernel. */
+export interface ContinuationStepOverride {
+  tool?: string;
+  args?: Record<string, unknown>;
+}
+
+/** Proposition calculée par le kernel depuis la mission + le journal PERSISTÉS (preuve, pas devinette). */
+export interface ContinuationProposalDTO {
+  parentMissionId: string;
+  parentState: string;
+  eligible: boolean;
+  reason?: string;
+  replaySteps: Array<{ id: string; tool: string; args: Record<string, unknown>; dependsOn: string[]; engineHint?: string }>;
+  reusedStepIds: string[];
+  droppedDependsOn: Record<string, string[]>;
+  danglingRefs: string[];
+  stepStates: Record<string, string>;
+}
+
+export interface ContinuationProposalResult {
+  parentMissionId: string;
+  parentGoal: string;
+  proposal: ContinuationProposalDTO;
+  reusedEvidence: Array<{ stepId: string; finishedAt: string | null }>;
+}
+
+/** GET — lecture seule de la proposition (aucune exécution déclenchée). */
+export function getContinuationProposal(id: string): Promise<ContinuationProposalResult> {
+  return call("GET", `/api/cockpit/missions/orchestrated/${encodeURIComponent(id)}/continuation`);
+}
+
+/** POST — acceptation explicite : crée la mission enfant via le chemin gouverné submit (202). */
+export function acceptContinuation(
+  id: string,
+  overrides?: Record<string, ContinuationStepOverride>,
+): Promise<{ mission: OrchestratedMissionDTO; parentMissionId: string; conversationId: string; reusedStepIds: string[]; danglingRefs: string[] }> {
+  return call("POST", `/api/cockpit/missions/orchestrated/${encodeURIComponent(id)}/continuation`, { overrides });
+}
+
+/* ─────── LOT 16 — Journal d'exécution par étape ─────── */
+/* LOT 17/18 : `uncertain` est un verdict LOT 17 (timeout/annulation à issue non
+ * démontrée). Le client doit le connaître pour ne JAMAIS le rendre comme un succès. */
 export type StepJournalState =
-  | "pending" | "running" | "succeeded" | "failed" | "blocked" | "cancelled";
+  | "pending" | "running" | "succeeded" | "failed" | "blocked" | "cancelled" | "uncertain";
 
 export interface StepJournalEntry {
   order: number;

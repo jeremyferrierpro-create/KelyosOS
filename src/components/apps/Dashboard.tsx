@@ -5,6 +5,7 @@ import { useKelyos } from "@/store/useKelyos";
 import { AGENTS, AGENT_LIST } from "@/lib/agents";
 import { AreaChart, Bars, Ring, Sparkline } from "@/components/ui/Charts";
 import Icon from "@/components/ui/Icon";
+import CatalogueSection from "@/components/apps/CatalogueSection";
 import {
   listOrchestratedMissions,
   cancelOrchestratedMission,
@@ -192,6 +193,9 @@ export default function Dashboard() {
 
       {/* LOT 7 — Orchestrated Missions */}
       <OrchestratedSection />
+
+      {/* LOT 22 — Catalogue runtime (moteurs & skills), consultation gouvernée */}
+      <CatalogueSection />
     </div>
   );
 }

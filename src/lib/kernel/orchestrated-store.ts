@@ -10,7 +10,7 @@
  * le mode "memory fallback" conserve les rapports pour la session en cours sans
  * les revendiquer comme persistés durablement.
  */
-import { eq, and, or, desc, inArray, lt, ne, isNull } from "drizzle-orm";
+import { eq, and, or, desc, inArray, lt, ne, isNull, sql } from "drizzle-orm";
 import { getDb, isDatabaseConfigured, orchestratedMissions } from "@/lib/db";
 import type { OrchestratedMission } from "@/lib/db/schema";
 import { validateMission, orchestrateMission, MissionValidationError } from "@/lib/kernel/orchestrator";
@@ -19,18 +19,24 @@ import { buildDefaultRegistry } from "@/lib/kernel/tools";
 import { KernelError } from "@/lib/kernel/errors";
 import type { AuthContext } from "@/lib/kernel/types";
 import { initJournal, claimStep, completeStep } from "@/lib/kernel/step-journal";
+import { listStepJournal, detectMissionJournalInconsistencies } from "@/lib/kernel/step-journal";
+// LOT 17 (SM1) : les tables de transition sont une autorité UNIQUE, définie dans
+// state-machine.ts. Ce module les importe et ne les redéfinit pas. Ré-export du
+// type OrchMissionState pour les consommateurs existants (kernel/index.ts).
+import {
+  type OrchMissionState,
+  MISSION_TERMINAL_STATES as TERMINAL_STATES,
+  MISSION_VALID_TRANSITIONS as VALID_TRANSITIONS,
+  MISSION_VALID_SOURCES as VALID_SOURCES,
+  reportCoversAllDeclaredSteps,
+  verdictToJournalState,
+} from "./state-machine";
 
-/** Maps orchestrator StepState (uppercase) to journal terminal state (lowercase). */
-function mapStepState(state: string): "succeeded" | "failed" | "blocked" | "cancelled" | null {
-  switch (state) {
-    case "SUCCEEDED": return "succeeded";
-    case "FAILED": return "failed";
-    case "BLOCKED": return "blocked";
-    case "TIMED_OUT": return "blocked"; // conservative: uncertain outcome
-    case "SKIPPED": return "cancelled";
-    default: return null; // RUNNING/PENDING handled separately by claimStep
-  }
-}
+export type { OrchMissionState };
+
+// LOT 17 (SM3) : le mapping verdict-moteur → état-journal est UNIQUE (state-machine).
+// mapStepState (local) est supprimé : TIMED_OUT ↦ uncertain (non plus blocked),
+// UNCERTAIN/CANCELLED/SKIPPED gérés par verdictToJournalState.
 
 /**
  * LOT 16: Builds the journal hooks shared by the async and sync execution paths.
@@ -44,7 +50,7 @@ function buildJournalHooks(missionId: string, tenantId: string) {
       await claimStep(missionId, tenantId, stepId);
     },
     onStepComplete: async (result: StepResult) => {
-      const journalState = mapStepState(result.state);
+      const journalState = verdictToJournalState(result.state);
       if (journalState) {
         await completeStep(missionId, tenantId, result.stepId, journalState, {
           result: result.output ?? undefined,
@@ -120,60 +126,12 @@ export function isInflight(missionId: string): boolean {
 
 // reconciling flag defined above with LOT 13 additions
 
-/** States allowed in the DB (superset of MissionReport.overallState + lifecycle). */
-export type OrchMissionState =
-  | "pending"
-  | "running"
-  | "cancel_requested"
-  | "succeeded"
-  | "partial"
-  | "failed"
-  | "blocked"
-  | "timed_out"
-  | "cancelled";
-
-/** Terminal states that must NEVER be overwritten by a late write. */
-const TERMINAL_STATES: ReadonlySet<string> = new Set([
-  "succeeded", "partial", "failed", "blocked", "timed_out", "cancelled",
-]);
-
 /**
- * Valid state transitions (state machine).
- * Key = source, Values = allowed targets.
- * Any transition not listed here is REJECTED.
+ * LOT 17 : les définitions d'états et de transitions (OrchMissionState,
+ * TERMINAL_STATES, VALID_TRANSITIONS, VALID_SOURCES) ont été centralisées dans
+ * `state-machine.ts` et sont importées en tête de fichier (règle SM1). Elles
+ * étaient auparavant redéfinies ici ; leur contenu est identique (non-régression).
  */
-const VALID_TRANSITIONS: Readonly<Record<string, ReadonlySet<string>>> = {
-  pending: new Set(["running", "cancelled", "cancel_requested", "failed", "blocked"]),
-  running: new Set(["cancel_requested", "succeeded", "partial", "failed", "blocked", "timed_out", "cancelled"]),
-  cancel_requested: new Set(["cancelled", "succeeded", "partial", "failed", "blocked", "timed_out"]),
-  // Terminal states: no outgoing transitions (immutable)
-  succeeded: new Set<string>([]),
-  partial: new Set<string>([]),
-  failed: new Set<string>([]),
-  blocked: new Set<string>([]),
-  timed_out: new Set<string>([]),
-  cancelled: new Set<string>([]),
-};
-
-/**
- * For each target state, computes the set of valid SOURCE states that can
- * transition to it. Derived from VALID_TRANSITIONS (inverted).
- * Used by the atomic UPDATE ... WHERE state IN (sources).
- */
-const VALID_SOURCES: Readonly<Record<string, readonly string[]>> = (() => {
-  const inverse: Record<string, Set<string>> = {};
-  for (const [src, targets] of Object.entries(VALID_TRANSITIONS)) {
-    for (const t of targets) {
-      if (!inverse[t]) inverse[t] = new Set();
-      inverse[t].add(src);
-    }
-  }
-  const result: Record<string, string[]> = {};
-  for (const [target, sources] of Object.entries(inverse)) {
-    result[target] = [...sources];
-  }
-  return result;
-})();
 
 /** Maps MissionReport.overallState to a DB state. */
 function reportToState(report: MissionReport): OrchMissionState {
@@ -186,9 +144,48 @@ function reportToState(report: MissionReport): OrchMissionState {
   }
 }
 
+/**
+ * LOT 17 (§2, T009) — Décide de l'état FINAL d'une mission annulée SANS jamais
+ * revendiquer un arrêt non démontré.
+ * - Pas d'annulation → état dérivé du rapport (comportement LOT 7–16).
+ * - Annulation et AUCUNE étape d'issue incertaine (tous les outils coopératifs
+ *   ONT honoré le signal) → `cancelled` (arrêt DÉMONTRÉ).
+ * - Annulation mais étapes `UNCERTAIN` (outils non coopératifs) → état PRUDENT
+ *   dérivé du rapport (jamais un `cancelled` propre) + nuance dans l'erreur.
+ */
+function decideFinalOnCancel(
+  wasCancelled: boolean,
+  report: MissionReport,
+): { state: OrchMissionState; error?: { code: string; message: string } } {
+  if (!wasCancelled) return { state: reportToState(report) };
+  const uncertain = report.uncertainSteps ?? 0;
+  if (uncertain === 0) {
+    return { state: "cancelled", error: { code: "cancelled", message: "Mission annulée pendant l'exécution." } };
+  }
+  // Arrêt de certaines opérations NON démontré : on ne déclare pas la mission
+  // proprement annulée ; l'état prudent vient du rapport et la nuance est consignée.
+  return {
+    state: reportToState(report),
+    error: {
+      code: "cancelled_uncertain",
+      message: `Annulation demandée ; ${uncertain} étape(s) d'issue inconnue (outil non coopératif, arrêt non démontré).`,
+    },
+  };
+}
+
 /** Generates a UUID (uses crypto.randomUUID available in Node 19+/Edge). */
 function generateId(): string {
   return crypto.randomUUID();
+}
+
+/**
+ * Feature 004 (PHASE MOTEUR 07) — Liaison d'une mission enfant à sa reprise
+ * contrôlée : parent dont elle rejoue les étapes + conversation filée.
+ * Strictement additif — une mission sans lignée reste la norme.
+ */
+export interface MissionLineage {
+  parentMissionId: string;
+  conversationId: string;
 }
 
 /** Creates a new orchestrated mission record in the DB (or memory fallback). */
@@ -197,6 +194,7 @@ export async function createOrchestratedMission(
   correlationId: string,
   def: MissionDef,
   idempotencyKey?: string,
+  lineage?: MissionLineage,
 ): Promise<OrchestratedMission> {
   // Idempotency check
   if (idempotencyKey) {
@@ -219,6 +217,8 @@ export async function createOrchestratedMission(
     idempotencyKey: idempotencyKey ?? null,
     contractVersion: 1,
     executorId: null,
+    parentMissionId: lineage?.parentMissionId ?? null,
+    conversationId: lineage?.conversationId ?? null,
     createdAt: now,
     startedAt: null,
     finishedAt: null,
@@ -237,6 +237,8 @@ export async function createOrchestratedMission(
       declaration: record.declaration,
       idempotencyKey: record.idempotencyKey,
       contractVersion: record.contractVersion,
+      parentMissionId: record.parentMissionId,
+      conversationId: record.conversationId,
     });
   } else {
     memoryStore.set(id, record);
@@ -245,18 +247,62 @@ export async function createOrchestratedMission(
 }
 
 /**
+ * LOT 17 (SM6) : relit les IDs d'étapes déclarées d'une mission EN MODE MÉMOIRE
+ * (coût nul, l'enregistrement est déjà en RAM). En mode DB, retourne null pour ne
+ * pas ajouter de SELECT au chemin atomique ; l'appelant passe alors declaredStepIds.
+ */
+function readDeclaredStepIds(id: string): readonly string[] | null {
+  if (isDatabaseConfigured()) return null;
+  const rec = memoryStore.get(id);
+  const steps = (rec?.declaration as { steps?: Array<{ id: string }> } | undefined)?.steps;
+  return steps ? steps.map((s) => s.id) : null;
+}
+
+/**
+ * LOT 17 (SM5) : compteur de module des écritures TARDIVES refusées parce que la
+ * cible était déjà un état terminal (`already_terminal:*`). Un outil en retard ne
+ * peut JAMAIS écraser un résultat terminal déjà enregistré (§3 LOT 17) ; ce compteur
+ * rend observable le nombre de tentatives bloquées. Lecture seule exportée.
+ */
+let lateWritesRejected = 0;
+export function getLateWritesRejected(): number {
+  return lateWritesRejected;
+}
+/** Reset (exclusif aux tests). */
+export function _resetLateWritesRejected(): void {
+  lateWritesRejected = 0;
+}
+
+/**
  * ATOMIC state transition via single conditional UPDATE.
  * Uses UPDATE ... WHERE state IN (valid_sources) RETURNING — no SELECT-then-UPDATE race.
  * PostgreSQL guarantees row-level atomicity for a single UPDATE statement.
  * Returns { ok, reason? } — if 0 rows updated, transition was rejected.
+ *
+ * LOT 17 : refus `already_terminal:*` incrémente `lateWritesRejected` (SM5) ;
+ * écriture d'un terminal avec rapport incomplet → refus `incomplete_report` (SM6).
  */
 export async function updateMissionState(
   id: string,
   tenantId: string,
   newState: OrchMissionState,
-  patch?: { report?: MissionReport; error?: { code: string; message: string }; executorId?: string },
+  patch?: { report?: MissionReport; error?: { code: string; message: string }; executorId?: string; declaredStepIds?: readonly string[] },
 ): Promise<{ ok: boolean; reason?: string }> {
   const now = new Date();
+
+  // LOT 17 (SM6, FR-004) : une mission ne passe à un état TERMINAL que si le
+  // rapport couvre TOUTES les étapes déclarées (§1 : « ne passe à un état terminal
+  // qu'après prise en compte de tous les résultats d'étapes disponibles »). La
+  // déclaration est fournie par l'appelant (declaredStepIds) ; en mode mémoire on
+  // sait aussi la relire depuis l'enregistrement. Non applicable aux transitions
+  // non terminales — aucune régression des chemins LOT 7–16.
+  if (TERMINAL_STATES.has(newState) && patch?.report) {
+    const declared = patch.declaredStepIds ?? readDeclaredStepIds(id);
+    if (declared && declared.length > 0 && !reportCoversAllDeclaredSteps(declared, patch.report)) {
+      return { ok: false, reason: "incomplete_report" };
+    }
+  }
+
   if (isDatabaseConfigured()) {
     const db = getDb();
     // Compute valid source states for this target
@@ -294,7 +340,10 @@ export async function updateMissionState(
         .limit(1);
       if (!check[0]) return { ok: false, reason: "not_found" };
       const actual = check[0].state as string;
-      if (TERMINAL_STATES.has(actual)) return { ok: false, reason: `already_terminal:${actual}` };
+      if (TERMINAL_STATES.has(actual)) {
+        lateWritesRejected++; // SM5 : écriture tardive refusée sur terminal
+        return { ok: false, reason: `already_terminal:${actual}` };
+      }
       return { ok: false, reason: `invalid_transition:${actual}->${newState}` };
     }
     return { ok: true };
@@ -305,6 +354,7 @@ export async function updateMissionState(
     if (existing.tenantId !== tenantId) return { ok: false, reason: "not_found" };
     const current = existing.state;
     if (TERMINAL_STATES.has(current)) {
+      lateWritesRejected++; // SM5 : écriture tardive refusée sur terminal
       return { ok: false, reason: `already_terminal:${current}` };
     }
     const allowed = VALID_TRANSITIONS[current];
@@ -379,8 +429,12 @@ export async function listOrchestratedMissions(tenantId: string, limit = 50): Pr
     .slice(0, limit);
 }
 
-/** Finds a mission by idempotency key within a tenant. */
-async function findByIdempotencyKey(tenantId: string, key: string): Promise<OrchestratedMission | null> {
+/**
+ * Finds a mission by idempotency key within a tenant.
+ * Feature 004 : exportée — la route de continuation consulte la clé
+ * `continuation:<parentId>` pour refuser/servir sans re-déclencher l'exécution.
+ */
+export async function findByIdempotencyKey(tenantId: string, key: string): Promise<OrchestratedMission | null> {
   if (isDatabaseConfigured()) {
     const db = getDb();
     const rows = await db
@@ -445,6 +499,7 @@ export async function submitOrchestratedMission(
   correlationId: string,
   def: MissionDef,
   idempotencyKey?: string,
+  lineage?: MissionLineage,
 ): Promise<OrchestratedMission> {
   // Validate BEFORE creating
   try {
@@ -456,7 +511,38 @@ export async function submitOrchestratedMission(
     throw e;
   }
   // Create persistent record in 'pending'
-  return createOrchestratedMission(auth, correlationId, def, idempotencyKey);
+  return createOrchestratedMission(auth, correlationId, def, idempotencyKey, lineage);
+}
+
+/**
+ * Feature 004 (US2) — File la conversation sur la mission PARENTE, de façon
+ * atomique et nulle-if-set : un seul UPDATE `WHERE conversation_id IS NULL`
+ * garantit que deux reprises concurrentes ne réécrivent jamais le fil existant.
+ * Retourne true si l'horodatage a été posé par cet appel, false sinon.
+ */
+export async function stampConversation(
+  parentId: string,
+  auth: AuthContext,
+  conversationId: string,
+): Promise<boolean> {
+  if (isDatabaseConfigured()) {
+    const db = getDb();
+    const rows = await db
+      .update(orchestratedMissions)
+      .set({ conversationId })
+      .where(and(
+        eq(orchestratedMissions.id, parentId),
+        eq(orchestratedMissions.tenantId, auth.tenant.id),
+        isNull(orchestratedMissions.conversationId),
+      ))
+      .returning({ id: orchestratedMissions.id });
+    return rows.length > 0;
+  }
+  const rec = memoryStore.get(parentId);
+  if (!rec || rec.tenantId !== auth.tenant.id || rec.conversationId !== null) return false;
+  rec.conversationId = conversationId;
+  rec.updatedAt = new Date();
+  return true;
 }
 
 /**
@@ -532,10 +618,11 @@ export async function runOrchestratedMission(
   };
   if (wasCancelled) recordMetrics(metrics);
 
-  const finalState: OrchMissionState = wasCancelled ? "cancelled" : reportToState(report);
-  const result = await updateMissionState(missionId, auth.tenant.id, finalState, {
+  const final = decideFinalOnCancel(wasCancelled, report);
+  const result = await updateMissionState(missionId, auth.tenant.id, final.state, {
     report,
-    error: wasCancelled ? { code: "cancelled", message: "Mission annulée pendant l'exécution." } : undefined,
+    declaredStepIds: def.steps.map((s) => s.id),
+    error: final.error,
   });
 
   if (!result.ok) {
@@ -622,10 +709,11 @@ export async function executeOrchestratedMission(
   };
   if (wasCancelled) recordMetrics(metrics);
 
-  const finalState: OrchMissionState = wasCancelled ? "cancelled" : reportToState(report);
-  const result = await updateMissionState(record.id, auth.tenant.id, finalState, {
+  const final = decideFinalOnCancel(wasCancelled, report);
+  const result = await updateMissionState(record.id, auth.tenant.id, final.state, {
     report,
-    error: wasCancelled ? { code: "cancelled", message: "Mission annulée pendant l'exécution." } : undefined,
+    declaredStepIds: def.steps.map((s) => s.id),
+    error: final.error,
   });
 
   if (!result.ok) {
@@ -695,4 +783,106 @@ export async function reconcileStaleMissions(): Promise<void> {
   } finally {
     reconciling = false;
   }
+}
+
+/**
+ * LOT 17 (§1) — Passe de réconciliation des INCOHÉRENCES mission↔journal.
+ *
+ * Exploite le journal d'étapes (LOT 15/16) pour détecter et traiter, de façon
+ * STRICTEMENT CONSERVATRICE, les écarts entre l'état de mission et celui de ses
+ * étapes (SM4 : AUCUNE transition pending→running, AUCUNE relance) :
+ * - mission terminale avec étapes encore ouvertes : pending → cancelled/blocked,
+ *   running → uncertain (issue prudente, jamais un succès revendiqué).
+ * - mission running/cancel_requested dont TOUTES les étapes déclarées sont
+ *   terminales : mission → blocked (erreur `journal_mismatch`), sans devinette.
+ * - étapes déclarées sans ligne de journal : consignées seulement (en créer a
+ *   posteriori mentirait sur l'exécution).
+ *
+ * Les résultats DÉJÀ persistés (étapes terminales) ne sont jamais écrasés : les
+ * écritures passent par completeStep/updateMissionState gardés (SM2/SM5).
+ * Best-effort : n'échoue jamais bruyamment, ne fuit aucun secret.
+ */
+export async function reconcileIncoherentMissions(): Promise<number> {
+  let remediated = 0;
+  try {
+    if (isDatabaseConfigured()) {
+      const db = getDb();
+      // Bounded scan : missions dont l'état peut être incohérent avec le journal.
+      const candidates = await db
+        .select()
+        .from(orchestratedMissions)
+        .where(
+          inArray(orchestratedMissions.state, [
+            "running", "cancel_requested", "succeeded", "partial", "failed", "blocked", "timed_out", "cancelled",
+          ]),
+        )
+        .limit(200);
+      for (const m of candidates) {
+        remediated += await remediateMission(
+          m.id,
+          m.tenantId,
+          m.state as string,
+          m.declaration as { steps?: Array<{ id: string }> } | null,
+        );
+      }
+    } else {
+      for (const m of [...memoryStore.values()]) {
+        remediated += await remediateMission(
+          m.id,
+          m.tenantId,
+          m.state as string,
+          m.declaration as { steps?: Array<{ id: string }> } | null,
+        );
+      }
+    }
+  } catch {
+    // jamais de leak ; best-effort
+  }
+  if (remediated > 0) {
+    console.log(`[orchestrated] reconciled ${remediated} mission/journal inconsistency(ies).`);
+  }
+  return remediated;
+}
+
+/** Traite les incohérences d'une mission donnée. Retourne le nombre de corrections écrites. */
+async function remediateMission(
+  missionId: string,
+  tenantId: string,
+  missionState: string,
+  declaration: { steps?: Array<{ id: string }> } | null,
+): Promise<number> {
+  const declaredStepIds = (declaration?.steps ?? []).map((s) => s.id);
+  const rows = await listStepJournal(missionId, tenantId);
+  const inconsistencies = detectMissionJournalInconsistencies(
+    missionState,
+    rows.map((r) => ({ stepId: r.stepId, state: r.state as string })),
+    declaredStepIds,
+  );
+  let n = 0;
+  for (const inc of inconsistencies) {
+    if (inc.code === "missing_step_records") continue; // consigné seulement
+    if (inc.code === "terminal_mission_open_steps") {
+      for (const stepId of inc.stepIds) {
+        const row = rows.find((r) => r.stepId === stepId);
+        if (!row) continue;
+        if (row.state === "running") {
+          await completeStep(missionId, tenantId, stepId, "uncertain", {
+            error: { code: "journal_mismatch", message: "Étape sans verdict à la terminaison de la mission." },
+          });
+        } else {
+          const target = missionState === "cancelled" ? "cancelled" : "blocked";
+          await completeStep(missionId, tenantId, stepId, target, {
+            error: { code: "journal_mismatch", message: "Étape jamais démarrée (mission terminale)." },
+          });
+        }
+        n++;
+      }
+    } else if (inc.code === "running_mission_all_steps_terminal") {
+      const ok = await updateMissionState(missionId, tenantId, "blocked", {
+        error: { code: "journal_mismatch", message: "Toutes les étapes sont terminales mais la mission ne l'est pas." },
+      });
+      if (ok.ok) n++;
+    }
+  }
+  return n;
 }

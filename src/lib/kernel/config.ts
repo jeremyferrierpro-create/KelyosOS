@@ -134,4 +134,62 @@ export function demoAllowedHosts(): string[] {
     .filter(Boolean);
 }
 
+// ---------------------------------------------------------------------------
+// FEATURE 005 — AUTHENTIFICATION RÉELLE (US1). Server-only, fail-closed.
+// These knobs are DISTINCT from the demo path above: a real authenticated
+// session is minted only after a server-verified Argon2id credential check.
+// Absent/empty/malformed values NEVER widen a bound — they fall back to the
+// documented safe default (default-deny / least privilege).
+// ---------------------------------------------------------------------------
+
+/** Clamps a positive-integer env value to [min,max], `def` when absent/invalid. */
+function clampedNum(raw: string | undefined, def: number, min: number, max: number): number {
+  const n = Number((raw ?? "").trim());
+  if (!Number.isFinite(n) || n <= 0) return def;
+  return Math.min(Math.max(Math.floor(n), min), max);
+}
+
+/**
+ * Real-session TTL (ms) — R8. Distinct from the bounded demo clamp. Sliding renewal
+ * resets expiry at each authenticated use, but NEVER beyond the absolute cap below.
+ * Default ≈8h; clamped to [5min, 24h]. Never a client-supplied value.
+ */
+export function realSessionTtlMs(): number {
+  return clampedNum(process.env.KELYOS_SESSION_TTL_MS, 8 * 60 * 60 * 1000, 5 * 60 * 1000, 24 * 60 * 60 * 1000);
+}
+
+/** Absolute session lifetime cap (ms) since creation — R8. Default 30 days; never permanent. */
+export function realSessionAbsoluteTtlMs(): number {
+  const oneDay = 24 * 60 * 60 * 1000;
+  return clampedNum(process.env.KELYOS_SESSION_ABSOLUTE_TTL_MS, 30 * oneDay, oneDay, 90 * oneDay);
+}
+
+/**
+ * Argon2id parameters — R2 (OWASP-first-choice default: m=19456 KiB, t=2, p=1).
+ * Version-tagged in the stored hash so a later parameter raise triggers an
+ * opportunistic rehash on next successful login (see credentials.needsRehash).
+ */
+export function argon2Params(): { memoryCost: number; timeCost: number; parallelism: number } {
+  return {
+    memoryCost: clampedNum(process.env.KELYOS_ARGON2_MEMORY_KIB, 19456, 8192, 1024 * 1024),
+    timeCost: clampedNum(process.env.KELYOS_ARGON2_TIME_COST, 2, 1, 32),
+    parallelism: clampedNum(process.env.KELYOS_ARGON2_PARALLELISM, 1, 1, 8),
+  };
+}
+
+/**
+ * Login rate limiting — R3. Progressive TEMPORARY lockout, never permanent.
+ * In-process best-effort control (see auth/ratelimit.ts) layered on the Argon2id
+ * cost and generic error responses; it is defense-in-depth, NOT the sole boundary.
+ */
+export function loginRateLimit(): { windowMs: number; maxAttempts: number; baseBackoffMs: number; maxBackoffMs: number } {
+  const minute = 60 * 1000;
+  return {
+    windowMs: clampedNum(process.env.KELYOS_LOGIN_RATELIST_WINDOW_MS, 15 * minute, minute, 60 * minute),
+    maxAttempts: clampedNum(process.env.KELYOS_LOGIN_RATELIST_MAX_ATTEMPTS, 10, 3, 100),
+    baseBackoffMs: clampedNum(process.env.KELYOS_LOGIN_RATELIST_BACKOFF_MS, 1000, 100, 60_000),
+    maxBackoffMs: clampedNum(process.env.KELYOS_LOGIN_RATELIST_MAX_BACKOFF_MS, 60_000, 1000, 15 * minute),
+  };
+}
+
 

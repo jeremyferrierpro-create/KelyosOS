@@ -39,10 +39,86 @@ import {
   executeGovernedMission,
   readGovernedMission,
   GovernedError,
+  submitOrchestratedMission,
+  getOrchestratedMission,
+  getMissionStepJournal,
+  cancelOrchestratedMission,
+  getContinuationProposal,
+  acceptContinuation,
   type GovernedMission,
+  type CreateOrchestratedInput,
+  type OrchestratedMissionDTO,
+  type StepJournalResult,
+  type ContinuationProposalResult,
 } from "@/lib/cockpitClient";
+import {
+  renderOrchestratedReport,
+  isTerminalMission,
+  orchestratedMissionStatus,
+} from "@/lib/orchestratedView";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Feature 003 (LOT 19) — Issue RÉELLE d'une commande d'annulation orchestrée.
+ * `accepted` : le kernel a enregistré la demande (état retourné, ex. `cancel_requested`).
+ * `rejected` : le kernel a refusé (ex. `conflict` mission déjà terminale, `unauthorized`,
+ * `not_found`) ou la mission n'a pas d'identifiant kernel. L'UI rend ce verdict sans
+ * jamais le maquiller en succès.
+ */
+export type GovernedCancelOutcome =
+  | { kind: "accepted"; state: string; message: string }
+  | { kind: "rejected"; code: string; message: string };
+
+/**
+ * Feature 004 (LOT 20) — Issue RÉELLE d'une demande de PROPOSITION de reprise
+ * contrôlée. `accepted` : le kernel a calculé la proposition depuis la mission +
+ * le journal persistés. `rejected` : échec authentique (409 inéligible, 401,
+ * 404…) rendu tel quel, sans maquillage.
+ */
+export type GovernedContinuationProposalOutcome =
+  | { kind: "accepted"; proposal: ContinuationProposalResult }
+  | { kind: "rejected"; code: string; message: string };
+
+/**
+ * Feature 004 (LOT 20) — Issue RÉELLE de l'ACCEPTATION d'une reprise : le kernel
+ * a soit créé la mission enfant (202, id retourné), soit refusé (409 idempotence/
+ * inéligibilité, 401, 404). L'UI rend le verdict sans jamais le réinterpréter.
+ */
+export type GovernedContinuationAcceptOutcome =
+  | { kind: "accepted"; childMissionId: string; reusedStepIds: string[]; message: string }
+  | { kind: "rejected"; code: string; message: string };
+
+/**
+ * LOT 22 — Issue RÉELLE d'une exécution de code via la VOIE GOUVERNÉE
+ * (`code.execute`, outil serveur sandboxé du kernel). Trois verdicts distincts,
+ * jamais confondus, pour ne maquiller aucun résultat :
+ *  - `success`      : la mission gouvernée est `completed` ET l'outil a renvoyé
+ *    `ok:true` (sortie/console réelle + valeur retournée) ;
+ *  - `runtime-error`: la mission est `completed` mais le code a levé côté serveur
+ *    (`ok:false`) — exécution RÉELLE ayant échoué, rendue telle quelle ;
+ *  - `rejected`     : refus LOCAL avant kernel (Python non gouverné, vide, occupé)
+ *    OU échec gouverné persisté (auth/scope/moteur bloqué, mission `failed`).
+ * Aucun succès n'est affirmé sans résultat réellement relu du noyau.
+ */
+export type GovernedCodeOutcome =
+  | {
+      status: "success";
+      output: string;
+      returned: string | null;
+      durationMs: number | null;
+      missionId: string;
+      correlationId?: string;
+    }
+  | {
+      status: "runtime-error";
+      output: string;
+      error: string;
+      durationMs: number | null;
+      missionId: string;
+      correlationId?: string;
+    }
+  | { status: "rejected"; code: string; message: string; missionId?: string };
 
 /** Maps the governed kernel lifecycle state to the cockpit's Mission status. */
 function governedStatus(state: GovernedMission["state"]): Mission["status"] {
@@ -104,6 +180,53 @@ function renderGoverned(m: GovernedMission): string {
     ].join("\n");
   }
   return `Mission gouvernée en état **${m.state}** — résultat non encore disponible.`;
+}
+
+/**
+ * LOT 22 — Interprète le résultat PERSISTÉ d'une mission gouvernée ayant invoqué
+ * l'outil `code.execute`. Distingue trois réalités sans jamais les confondre :
+ * succès réel (ok:true), erreur d'exécution réelle (ok:false), et échec/refus
+ * gouverné (mission failed/queued). Un succès n'est jamais affirmé sans `ok:true`
+ * relu du noyau.
+ */
+function interpretCodeResult(m: GovernedMission): GovernedCodeOutcome {
+  if (m.state === "failed" || m.state === "cancelled") {
+    return {
+      status: "rejected",
+      code: m.error?.code ?? "failed",
+      message: m.error?.message ?? "Exécution gouvernée échouée.",
+      missionId: m.id,
+    };
+  }
+  if (m.state !== "completed" || !m.result) {
+    return {
+      status: "rejected",
+      code: m.state,
+      message: "Résultat gouverné indisponible (mission non terminée).",
+      missionId: m.id,
+    };
+  }
+  const r = m.result as { audit?: Record<string, unknown>; output?: Record<string, unknown> };
+  const out = (r.output ?? {}) as Record<string, unknown>;
+  const audit = r.audit ?? {};
+  const durationMs =
+    typeof out.durationMs === "number"
+      ? out.durationMs
+      : typeof audit.durationMs === "number"
+        ? audit.durationMs
+        : null;
+  const consoleOut = typeof out.output === "string" ? out.output : "";
+  if (out.ok === true) {
+    const returned =
+      out.result === undefined || out.result === null
+        ? null
+        : typeof out.result === "string"
+          ? out.result
+          : String(out.result);
+    return { status: "success", output: consoleOut, returned, durationMs, missionId: m.id, correlationId: m.correlationId };
+  }
+  const errorMsg = typeof out.error === "string" ? out.error : "Le code a échoué côté serveur.";
+  return { status: "runtime-error", output: consoleOut, error: errorMsg, durationMs, missionId: m.id, correlationId: m.correlationId };
 }
 
 type Turn = { role: "user" | "assistant"; content: string };
@@ -213,6 +336,15 @@ interface KelyosState {
   sendChat: (text: string, spoken?: boolean) => Promise<void>;
   runMission: (prompt: string) => Promise<string>;
   runGovernedMission: (prompt: string) => Promise<void>;
+  runGovernedOrchestrated: (prompt: string) => Promise<void>;
+  /** LOT 22 — exécution JS via la voie gouvernée (`code.execute`), résultat relu honnêtement. */
+  runGovernedCode: (code: string) => Promise<GovernedCodeOutcome>;
+  cancelGovernedOrchestrated: (remoteId: string) => Promise<GovernedCancelOutcome>;
+  proposeGovernedContinuation: (remoteId: string) => Promise<GovernedContinuationProposalOutcome>;
+  acceptGovernedContinuation: (
+    remoteId: string,
+    overrides?: Record<string, { tool?: string; args?: Record<string, unknown> }>,
+  ) => Promise<GovernedContinuationAcceptOutcome>;
   rehydrateGoverned: () => Promise<void>;
   hydrateFromNeon: () => Promise<void>;
   clearChat: () => void;
@@ -806,6 +938,344 @@ export const useKelyos = create<KelyosState>()(
             .join("\n");
           patchMission({ status: "failed", result: text });
           patchTask({ status: "failed", output: text });
+        } finally {
+          set({ activeMissionId: null });
+        }
+      },
+
+      // LOT 22 — Exécution JavaScript par la VOIE GOUVERNÉE (réutilise le contrat
+      // kernel existant : session démo → mission gouvernée → outil réel `code.execute`
+      // → RELECTURE du résultat persisté). N'introduit AUCUN nouvel endpoint et ne
+      // contourne ni le kernel ni SocGuard ni le Tool Registry. Ne fabrique JAMAIS un
+      // succès : le verdict provient de `ok` relu du noyau. Python = pas de voie
+      // gouvernée serveur (`code.execute` est JS-only) → refus explicite, non simulé.
+      runGovernedCode: async (code) => {
+        const src = (code ?? "").trim();
+        if (!src) return { status: "rejected", code: "empty", message: "Aucun code à exécuter." };
+        // Garde anti double-soumission : une mission est déjà pilotée côté cockpit.
+        if (get().activeMissionId != null)
+          return { status: "rejected", code: "busy", message: "Une mission est déjà en cours." };
+        // Périmètre gouverné : uniquement JavaScript (l'outil serveur est JS-only).
+        // La voie navegador (Pyodide) reste disponible pour Python, NON gouvernée.
+        try {
+          await ensureDemoSession();
+          const { mission: created } = await createGovernedMission(
+            `Exécution JS gouvernée · ${src.slice(0, 48)}`,
+            nanoid(12),
+          );
+          await executeGovernedMission(created.id, "code.execute", { code: src, language: "javascript" });
+          // Relit le résultat PERSISTÉ (preuve de persistance ; pas de succès supposé).
+          const { mission: reloaded } = await readGovernedMission(created.id);
+          return interpretCodeResult(reloaded);
+        } catch (err) {
+          if (err instanceof GovernedError)
+            return { status: "rejected", code: err.code, message: err.message };
+          return {
+            status: "rejected",
+            code: "internal",
+            message: "Le noyau gouverné n'a pas pu traiter la demande.",
+          };
+        }
+      },
+
+      // Feature 003 (LOT 18) — Pilotage RÉEL d'une mission orchestrée multi-étapes
+      // depuis le cockpit, via le noyau gouverné (Operator Core). Additif : n'affecte
+      // pas `runMission` (repli simulé licite, ADR-0001). Ne fabrique JAMAIS un succès :
+      // l'affichage provient de la relecture du kernel (état de mission + journal d'étapes).
+      runGovernedOrchestrated: async (prompt) => {
+        const t = prompt.trim();
+        if (!t) return;
+        // Garde anti double-soumission au niveau store : une mission (simulée ou
+        // gouvernée) est déjà en cours → refus silencieux côté client, sans créer
+        // de seconde mission ni toucher à la première.
+        if (get().activeMissionId != null) return;
+        const mid = nanoid(8);
+        const taskId = nanoid(6);
+        const mission: Mission = {
+          id: mid,
+          title: `Noyau gouverné orchestré · ${t.slice(0, 48)}`,
+          prompt: t,
+          status: "running",
+          createdAt: Date.now(),
+          result: "",
+          engine: "real",
+          governed: true,
+          orchestrated: true,
+          subtasks: [
+            {
+              id: taskId,
+              agentId: "atlas",
+              title: "Mission orchestrée réelle (2 étapes gouvernées)",
+              status: "running",
+              output: "",
+              deps: [],
+            },
+          ],
+        };
+        set((s) => ({ missions: [mission, ...s.missions], activeMissionId: mid }));
+        const patchMission = (patch: Partial<Mission>) =>
+          set((s) => ({
+            missions: s.missions.map((m) => (m.id === mid ? { ...m, ...patch } : m)),
+          }));
+        const patchTask = (patch: Partial<Subtask>) =>
+          set((s) => ({
+            missions: s.missions.map((m) =>
+              m.id === mid
+                ? {
+                    ...m,
+                    subtasks: m.subtasks.map((task) =>
+                      task.id === taskId ? { ...task, ...patch } : task,
+                    ),
+                  }
+                : m,
+            ),
+          }));
+
+        try {
+          await ensureDemoSession();
+          // Plan DÉTERMINISTE d'outils réels read-only (system.info) : exerce le VRAI
+          // chemin gouverné (DAG + dépendance + journal + verdicts LOT 17) sans coût ni
+          // effet externe. La sélection de plan par LLM reste BLOCKED (décision D6).
+          const input: CreateOrchestratedInput = {
+            goal: t,
+            steps: [
+              { id: "s1", tool: "system.info", args: {} },
+              { id: "s2", tool: "system.info", args: {}, dependsOn: ["s1"] },
+            ],
+            limits: { maxSteps: 8, stepTimeoutMs: 15000, missionTimeoutMs: 40000 },
+            idempotencyKey: nanoid(12),
+          };
+          const { mission: submitted } = await submitOrchestratedMission(input);
+          patchMission({ remoteId: submitted.id });
+          patchTask({
+            output: `Mission orchestrée créée (id ${submitted.id}) · état ${submitted.state}. Polling borné…`,
+          });
+
+          // Attente bornée de l'état terminal (aucune invention si plafond atteint).
+          let current: OrchestratedMissionDTO = submitted;
+          const deadline = Date.now() + 45000;
+          while (!isTerminalMission(current.state) && Date.now() < deadline) {
+            await sleep(800);
+            const { mission: m } = await getOrchestratedMission(submitted.id);
+            current = m;
+          }
+
+          // Relecture du journal d'étapes RÉEL (best-effort ; null toléré).
+          let journal: StepJournalResult | null = null;
+          try {
+            journal = await getMissionStepJournal(submitted.id);
+          } catch {
+            journal = null;
+          }
+
+          const text = renderOrchestratedReport(current, journal);
+          const status = orchestratedMissionStatus(current.state);
+          patchMission({ status, result: text, remoteId: current.id });
+          patchTask({ status: status === "done" ? "done" : status === "failed" ? "failed" : "running", output: text });
+          useOS.getState().notify({
+            title:
+              current.state === "succeeded"
+                ? "Mission orchestrée terminée"
+                : `Mission orchestrée : ${current.state}`,
+            body: t.slice(0, 60),
+            icon: current.state === "succeeded" ? "Sparkles" : "X",
+            color: current.state === "succeeded" ? "#34d399" : "#fb7185",
+          });
+        } catch (err) {
+          // Honest failure — NEVER fall back to simulateOutput().
+          const ge =
+            err instanceof GovernedError
+              ? err
+              : new GovernedError("internal", "Erreur inattendue du client gouverné.", 0);
+          const text = [
+            "### Mission orchestrée : échec réel",
+            `- Code : \`${ge.code}\``,
+            `- Message : ${ge.message}`,
+            ge.correlationId ? `- Corrélation : \`${ge.correlationId}\`` : "",
+            "",
+            "_Aucune sortie simulée n'est substituée à l'échec réel._",
+          ]
+            .filter(Boolean)
+            .join("\n");
+          patchMission({ status: "failed", result: text });
+          patchTask({ status: "failed", output: text });
+        } finally {
+          set({ activeMissionId: null });
+        }
+      },
+
+      // Feature 003 (LOT 19) — Annulation RÉELLE d'une mission orchestrée depuis le
+      // cockpit. Retourne l'issue authentique du kernel (acceptée/refusée) que l'UI
+      // affiche telle quelle. Garde locale : une mission déjà terminale côté cockpit
+      // n'est pas renvoyée au kernel (le backend renverrait 409 conflict de toute façon).
+      cancelGovernedOrchestrated: async (remoteId) => {
+        if (!remoteId) {
+          return {
+            kind: "rejected",
+            code: "no_remote_id",
+            message: "Aucun identifiant kernel pour cette mission — annulation impossible.",
+          };
+        }
+        const local = get().missions.find((m) => m.remoteId === remoteId);
+        if (local && local.status !== "running" && local.status !== "planning") {
+          return {
+            kind: "rejected",
+            code: "already_terminal",
+            message: `Mission déjà dans un état terminal (${local.status}) — annulation refusée localement.`,
+          };
+        }
+        try {
+          const r = await cancelOrchestratedMission(remoteId);
+          return {
+            kind: "accepted",
+            state: r.state,
+            message:
+              r.message ??
+              `Annulation transmise au kernel — état ${r.state} (issue finalisée par le moteur).`,
+          };
+        } catch (err) {
+          const ge =
+            err instanceof GovernedError
+              ? err
+              : new GovernedError("internal", "Erreur inattendue du client gouverné.", 0);
+          return { kind: "rejected", code: ge.code, message: ge.message };
+        }
+      },
+
+      // Feature 004 (LOT 20) — Proposition de reprise contrôlée : LECTURE seule
+      // auprès du kernel, qui la calcule depuis la mission + le journal PERSISTÉS.
+      // Aucun effet, aucune exécution déclenchée ; le verdict d'inéligibilité (409)
+      // est retourné tel quel, jamais transformé en succès ni en silence.
+      proposeGovernedContinuation: async (remoteId) => {
+        if (!remoteId) {
+          return {
+            kind: "rejected",
+            code: "no_remote_id",
+            message: "Aucun identifiant kernel pour cette mission — reprise impossible.",
+          };
+        }
+        try {
+          const proposal = await getContinuationProposal(remoteId);
+          return { kind: "accepted", proposal };
+        } catch (err) {
+          const ge =
+            err instanceof GovernedError
+              ? err
+              : new GovernedError("internal", "Erreur inattendue du client gouverné.", 0);
+          return { kind: "rejected", code: ge.code, message: ge.message };
+        }
+      },
+
+      // Feature 004 (LOT 20) — ACCEPTATION explicite de la reprise : le kernel
+      // crée la mission ENFANT via le même chemin gouverné submit (202) ; le cockpit
+      // suit ensuite l'enfant par polling + relecture journal, exactement comme le
+      // launch LOT 18. Les seules corrections du plan rejoué sont les `overrides`
+      // explicitement fournis par l'opérateur — le kernel ne s'auto-corrige jamais.
+      // Garde `activeMissionId` : pas de double soumission ; jamais de succès fabriqué.
+      acceptGovernedContinuation: async (remoteId, overrides) => {
+        if (!remoteId) {
+          return {
+            kind: "rejected",
+            code: "no_remote_id",
+            message: "Aucun identifiant kernel pour cette mission — reprise impossible.",
+          };
+        }
+        if (get().activeMissionId != null) {
+          return {
+            kind: "rejected",
+            code: "busy",
+            message: "Une mission est déjà en cours dans ce cockpit — aucune seconde soumission.",
+          };
+        }
+        try {
+          await ensureDemoSession();
+          const accepted = await acceptContinuation(remoteId, overrides);
+          const child = accepted.mission;
+          const parent = get().missions.find((m) => m.remoteId === remoteId);
+          const goal = parent?.prompt ?? "Reprise contrôlée";
+          const mid = nanoid(8);
+          const taskId = nanoid(6);
+          const mission: Mission = {
+            id: mid,
+            title: `Reprise contrôlée · ${goal.slice(0, 42)}`,
+            prompt: goal,
+            status: "running",
+            createdAt: Date.now(),
+            result: "",
+            engine: "real",
+            governed: true,
+            orchestrated: true,
+            remoteId: child.id,
+            parentMissionId: accepted.parentMissionId,
+            conversationId: accepted.conversationId,
+            subtasks: [
+              {
+                id: taskId,
+                agentId: "atlas",
+                title: "Mission de reprise (étapes rejouées, kernel gouverné)",
+                status: "running",
+                output: `Enfant ${child.id} créé (état ${child.state}) · étapes réutilisées au journal : ${accepted.reusedStepIds.join(", ") || "aucune"}. Polling borné…`,
+                deps: [],
+              },
+            ],
+          };
+          set((s) => ({ missions: [mission, ...s.missions], activeMissionId: mid }));
+          const patchChild = (patch: Partial<Mission>) =>
+            set((s) => ({
+              missions: s.missions.map((m) => (m.id === mid ? { ...m, ...patch } : m)),
+            }));
+          const patchChildTask = (patch: Partial<Subtask>) =>
+            set((s) => ({
+              missions: s.missions.map((m) =>
+                m.id === mid
+                  ? { ...m, subtasks: m.subtasks.map((t) => (t.id === taskId ? { ...t, ...patch } : t)) }
+                  : m,
+              ),
+            }));
+
+          let current: OrchestratedMissionDTO = child;
+          const deadline = Date.now() + 45000;
+          while (!isTerminalMission(current.state) && Date.now() < deadline) {
+            await sleep(800);
+            const { mission: m } = await getOrchestratedMission(child.id);
+            current = m;
+          }
+          let journal: StepJournalResult | null = null;
+          try {
+            journal = await getMissionStepJournal(child.id);
+          } catch {
+            journal = null;
+          }
+          const text = renderOrchestratedReport(current, journal);
+          const status = orchestratedMissionStatus(current.state);
+          patchChild({ status, result: text });
+          patchChildTask({
+            status: status === "done" ? "done" : status === "failed" ? "failed" : "running",
+            output: text,
+          });
+          useOS.getState().notify({
+            title:
+              current.state === "succeeded"
+                ? "Reprise contrôlée terminée"
+                : `Reprise contrôlée : ${current.state}`,
+            body: goal.slice(0, 60),
+            icon: current.state === "succeeded" ? "Sparkles" : "X",
+            color: current.state === "succeeded" ? "#34d399" : "#fb7185",
+          });
+          return {
+            kind: "accepted",
+            childMissionId: child.id,
+            reusedStepIds: accepted.reusedStepIds,
+            message: `Mission enfant ${child.id} créée et suivie — fil ${accepted.conversationId.slice(0, 8)}.`,
+          };
+        } catch (err) {
+          const ge =
+            err instanceof GovernedError
+              ? err
+              : new GovernedError("internal", "Erreur inattendue du client gouverné.", 0);
+          // Refus authentique (409 inéligible/idempotence, 401, 404) : retourné tel
+          // quel, AUCUNE mission enfant créée, AUCUN succès simulé.
+          return { kind: "rejected", code: ge.code, message: ge.message };
         } finally {
           set({ activeMissionId: null });
         }

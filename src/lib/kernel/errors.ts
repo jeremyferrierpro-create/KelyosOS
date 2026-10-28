@@ -14,6 +14,7 @@ export type KernelErrorCode =
   | "invalid_input" // 400 — malformed / failed validation
   | "not_found" // 404
   | "conflict" // 409 — illegal state transition / duplicate
+  | "rate_limited" // 429 — too many login attempts (temporary, progressive)
   | "timeout" // 504 — operation exceeded its deadline
   | "canceled" // 499 — client aborted
   | "unavailable" // 503 — prerequisite (DB/secret/provider) not configured
@@ -25,6 +26,7 @@ const STATUS: Record<KernelErrorCode, number> = {
   invalid_input: 400,
   not_found: 404,
   conflict: 409,
+  rate_limited: 429,
   timeout: 504,
   canceled: 499,
   unavailable: 503,
@@ -59,8 +61,11 @@ export class KernelError extends Error {
   static notFound(msg = "Ressource introuvable.") {
     return new KernelError("not_found", msg);
   }
-  static conflict(msg = "Transition ou état incompatible.") {
-    return new KernelError("conflict", msg);
+  static conflict(msg = "Transition ou état incompatible.", details?: Record<string, unknown>) {
+    return new KernelError("conflict", msg, details);
+  }
+  static rateLimited(msg = "Trop de tentatives. Réessayez plus tard.", retryAfterMs?: number) {
+    return new KernelError("rate_limited", msg, retryAfterMs != null ? { retryAfterMs } : undefined);
   }
   static unavailable(msg = "Service temporairement indisponible.") {
     return new KernelError("unavailable", msg);

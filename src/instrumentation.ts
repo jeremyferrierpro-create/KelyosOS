@@ -23,5 +23,9 @@ export async function register() {
     const { STALE_THRESHOLD_MS } = await import("@/lib/kernel/orchestrated-store");
     const n = await reconcileStaleSteps(STALE_THRESHOLD_MS);
     if (n > 0) console.log(`[orchestrated] reconciled ${n} stale step(s) at restart.`);
+    // LOT 17 : passe de réconciliation des incohérences mission↔journal restées
+    // après les deux passes précédentes (conservatrice, aucune relance).
+    const { reconcileIncoherentMissions } = await import("@/lib/kernel/orchestrated-store");
+    await reconcileIncoherentMissions();
   }
 }

@@ -91,9 +91,10 @@ describe("LOT 9 Campaign A: Functional Cancellation", () => {
       { registry: reg, auth, root: process.cwd(), signal: ctrl.signal },
     );
 
-    // First should succeed (completes instantly), second should be FAILED (aborted)
+    // First should succeed (completes instantly), second interrupted by abort.
     expect(report.steps[0].state).toBe("SUCCEEDED");
-    expect(["FAILED", "BLOCKED", "TIMED_OUT"].includes(report.steps[1].state)).toBe(true);
+    // LOT 17 (§2) : annulation coopérative démontrée ↦ `CANCELLED` (état distinct).
+    expect(["CANCELLED", "FAILED", "BLOCKED", "TIMED_OUT"].includes(report.steps[1].state)).toBe(true);
   });
 
   it("A2: mission already aborted before start → steps not executed", async () => {
@@ -145,8 +146,10 @@ describe("LOT 9 Campaign A: Functional Cancellation", () => {
     );
 
     expect(report.steps[0].state).toBe("SUCCEEDED");
-    expect(["FAILED", "BLOCKED", "TIMED_OUT"].includes(report.steps[1].state)).toBe(true);
-    // Step 3 depends on step 2 which failed → BLOCKED
+    // LOT 17 (§2) : un outil coopératif dont l'arrêt est DÉMONTRÉ est désormais
+    // classé `CANCELLED` (annulation confirmée), distinct d'un échec/timeout.
+    expect(["CANCELLED", "FAILED", "BLOCKED", "TIMED_OUT"].includes(report.steps[1].state)).toBe(true);
+    // Step 3 depends on step 2 which is non-terminal-success → BLOCKED
     expect(report.steps[2].state).toBe("BLOCKED");
   });
 });
@@ -200,7 +203,8 @@ describe("LOT 9 Campaign B: Concurrency and State Transitions", () => {
     );
 
     expect(report).toBeDefined();
-    expect(["FAILED", "TIMED_OUT", "BLOCKED"].includes(report.steps[0].state)).toBe(true);
+    // LOT 17 (§2) : annulation coopérative démontrée ↦ `CANCELLED` (état distinct).
+    expect(["CANCELLED", "FAILED", "TIMED_OUT", "BLOCKED"].includes(report.steps[0].state)).toBe(true);
   });
 
   it("B5: storage mode is memory when DATABASE_URL absent", async () => {

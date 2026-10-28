@@ -56,6 +56,19 @@ export interface Mission {
    * authoritative `kernel_missions` id; the UI `id` is the local handle.
    */
   governed?: boolean;
+  /**
+   * Feature 003 (LOT 19): this governed mission is a MULTI-STEP orchestrated mission
+   * submitted to the governed kernel via `/api/cockpit/missions/orchestrated`
+   * (Operator Core). Only these missions expose the kernel cancel route in the UI.
+   */
+  orchestrated?: boolean;
+  /**
+   * Feature 004 (LOT 20): filiation de reprise contrôlée (workflow-persistent).
+   * `parentMissionId` = id kernel de la mission reprise ; `conversationId` = fil
+   * de conversations persisté côté kernel (colonne 0011). Jamais fabriqué côté UI.
+   */
+  parentMissionId?: string;
+  conversationId?: string;
 }
 
 export interface AgentMessage {

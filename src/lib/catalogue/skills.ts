@@ -1,9 +1,12 @@
 /**
- * KelyOS — Inventaire des skills (LOT 1).
+ * KelyOS — Inventaire des skills (LOT 1, consolidé LOT 21).
  *
- * Registre typé des 37 skills découverts dans .agent/skills/. Chaque entrée
- * capture l'identité, la classification et les références moteur. Les skills
- * sont des DONNÉES non fiables jusqu'à évaluation.
+ * Registre typé des 37 skills découverts dans .agent/skills/ (vérifié identique à
+ * .qoder/skills — mêmes 37 répertoires, contrôle par scripts/verify-skill-inventory.mjs).
+ * Chaque entrée capture l'identité, la classification et les références moteur
+ * (symétriques avec engines.ts.skillRefs, vérifié par validate.ts). Les skills
+ * sont des DONNÉES non fiables jusqu'à évaluation : ressources de développement,
+ * jamais des modules d'exécution (ADR-0003 D-CAT-2).
  *
  * ⚠️ Aucun script découvert n'est exécuté pour produire cet inventaire.
  */

@@ -8,7 +8,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { CORRELATION_HEADER } from "./config";
 import { resolveCorrelationId } from "./correlation";
-import { resolveAuth } from "./auth";
+import { bearerToken, resolveAuth } from "./auth";
+import { renewSession } from "./session";
+import { isDatabaseConfigured } from "@/lib/db";
 import { KernelError } from "./errors";
 import { ok, fail, statusOf, type Envelope } from "./envelope";
 import type { KernelStore } from "./store";
@@ -23,10 +25,28 @@ export function baseContext(req: NextRequest): RuntimeContext {
   };
 }
 
-/** Builds a base context and resolves the bearer actor (fails closed on any issue). */
+/**
+ * Builds a base context and resolves the bearer actor (fails closed on any issue).
+ *
+ * Feature 005 US2 — after a REAL (non-demo) session resolves, a best-effort SLIDING
+ * renewal extends its expiry within the absolute cap. It is strictly best-effort: a
+ * renewal failure NEVER breaks an otherwise-valid request (expiry/revocation is already
+ * enforced fail-closed by `resolveAuth`), it applies ONLY to real sessions (the demo
+ * keeps its fixed bounded Phase 4 TTL, unchanged), and it touches ONLY the expiry —
+ * never identity/tenant/scopes. Routes that call `resolveAuth` directly (rather than
+ * this canonical boundary) renew only where they adopt it — a documented residual.
+ */
 export async function authenticatedContext(req: NextRequest, store: KernelStore | null): Promise<RuntimeContext> {
   const ctx = baseContext(req);
   ctx.auth = await resolveAuth(req.headers.get("authorization"), store);
+  if (ctx.auth && !ctx.auth.tenant.isDemo && isDatabaseConfigured()) {
+    try {
+      const token = bearerToken(req.headers.get("authorization"));
+      if (token) await renewSession(token);
+    } catch {
+      // Renewal is an enhancement, not a prerequisite — never surface or fail on it.
+    }
+  }
   return ctx;
 }
 

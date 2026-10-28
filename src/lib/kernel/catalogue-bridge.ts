@@ -75,7 +75,16 @@ export function validateToolExecution(
   return { error: KernelError.invalidInput(`Aucun moteur résoluble pour "${toolId}".`) };
 }
 
-/** Résume l'état d'un moteur pour affichage cockpit. */
+/**
+ * Résume l'état d'un moteur pour affichage cockpit.
+ *
+ * LOT 22 — évolution ADDITIVE du contrat (justifiée) : l'écran « Moteurs » doit
+ * afficher la responsabilité, les dépendances et les limitations RÉELLES sans
+ * inventer de données. On n'expose ici que de la métadonnée de catalogue déjà
+ * interne (aucun secret, aucun chemin sensible, aucune credential) : description,
+ * responsibilities, dependencies (IDs de moteurs), limitations. Les champs
+ * existants sont conservés tels quels → compatibilité des consommateurs présents.
+ */
 export interface EngineStatusSummary {
   id: string;
   name: string;
@@ -85,6 +94,14 @@ export interface EngineStatusSummary {
   toolCount: number;
   skillCount: number;
   canExecuteNow: boolean;
+  /** Responsabilité courte du moteur (métadonnée catalogue, non sensible). */
+  description: string;
+  /** Responsabilités déclarées du moteur. */
+  responsibilities: string[];
+  /** IDs des moteurs dont celui-ci dépend (jamais résolu côté client). */
+  dependencies: string[];
+  /** Limitations connues, affichées telles quelles. */
+  limitations: string[];
 }
 
 export function getEngineSummaries(authScopes: string[]): EngineStatusSummary[] {
@@ -101,5 +118,9 @@ export function getEngineSummaries(authScopes: string[]): EngineStatusSummary[] 
       e.implementationStatus !== "BLOCKED" &&
       e.implementationStatus !== "DEPRECATED" &&
       e.permissions.every((p) => p === "*" || authScopes.includes(p)),
+    description: e.description,
+    responsibilities: e.responsibilities,
+    dependencies: e.dependencies,
+    limitations: e.limitations,
   }));
 }

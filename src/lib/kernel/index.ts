@@ -92,6 +92,9 @@ export {
   submitOrchestratedMission,
   runOrchestratedMission,
   reconcileStaleMissions,
+  /* LOT 17 — conservative mission/journal reconciliation + late-write metric */
+  reconcileIncoherentMissions,
+  getLateWritesRejected,
   EXECUTOR_ID,
 } from "./orchestrated-store";
 
@@ -109,4 +112,27 @@ export {
   /* LOT 16 — external read view */
   sanitizeStepError,
   buildStepJournalView,
+  /* LOT 17 — pure mission↔journal inconsistency detector */
+  detectMissionJournalInconsistencies,
 } from "./step-journal";
+
+/* LOT 17 — Centralized state-machine authority (single source of transition rules).
+ * OrchMissionState / StepJournalState are re-exported via orchestrated-store /
+ * step-journal above to avoid duplicate exports; the terminal sub-state and the
+ * verdict mapping are exposed here. */
+export {
+  type StepTerminalJournalState,
+  type EngineStepState,
+  type DispatchOutcome,
+  MISSION_TERMINAL_STATES,
+  MISSION_VALID_TRANSITIONS,
+  MISSION_VALID_SOURCES,
+  STEP_TERMINAL_STATES,
+  STEP_VALID_TRANSITIONS,
+  verdictToJournalState,
+  isMissionTerminal,
+  isStepTerminal,
+  canTransitionMission,
+  canTransitionStep,
+  reportCoversAllDeclaredSteps,
+} from "./state-machine";

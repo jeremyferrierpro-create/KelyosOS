@@ -1,11 +1,15 @@
 /**
- * KelyOS kernel — demo session WRITE adapter (Phase 4).
+ * KelyOS kernel — session WRITE adapter (Phase 4 + feature 005 US2).
  *
  * Deliberately NARROW and SERVER-ONLY. `KernelStore` stays a read-only port; this
- * module adds only the two capabilities the governed demo path needs, both against
- * the EXISTING `kernel_sessions` table (no new table, no migration):
- *   - issue a short-lived demo session (opaque bearer, stored ONLY as HMAC hash);
- *   - revoke a session by its bearer token (sets revokedAt; idempotent).
+ * module owns every server-side mutation of the EXISTING `kernel_sessions` table
+ * (no new table, no migration). Capabilities:
+ *   - issue a session (opaque bearer stored ONLY as an HMAC hash; demo AND real path);
+ *   - revoke ONE session by its bearer token (sets revokedAt; idempotent);
+ *   - revoke ALL sessions of a principal (global revocation, via `principal_id` index;
+ *     idempotent and non-destructive of other principals);
+ *   - slide a live real session's expiry (server-authoritative, never past the absolute
+ *     cap, and NEVER touching identity/tenant/scopes — so renewal cannot elevate).
  *
  * It also ensures a DEDICATED demo identity — its own tenant (`isDemo`) and a
  * `cockpit-demo` principal carrying ONLY the least-privilege scopes — that is
@@ -25,6 +29,7 @@ import {
 } from "@/lib/db";
 import { KernelError } from "./errors";
 import { generateToken, hashToken } from "./token";
+import { realSessionAbsoluteTtlMs, realSessionTtlMs } from "./config";
 import { SCOPE } from "./types";
 
 /** Dedicated demo tenant slug + principal label — never a real/shared identity. */
@@ -44,6 +49,9 @@ export interface DemoIdentity {
   tenantId: string;
   principalId: string;
 }
+
+/** Structural identity a session can be minted for (demo OR real principal). */
+export type SessionIdentity = { tenantId: string; principalId: string };
 
 /**
  * Ensures the isolated demo tenant + dedicated principal exist and carry EXACTLY the
@@ -91,11 +99,12 @@ export interface IssuedSession {
 }
 
 /**
- * Mints a short-lived demo session for the given identity. The raw token is hashed
- * (HMAC) before storage; only the hash is written. Throws fail-closed on any DB or
- * secret failure so the caller must NOT set a cookie.
+ * Mints a session for the given identity (generic write used by BOTH the demo path
+ * and the real-login path — feature 005 US1). The raw token is hashed (HMAC) before
+ * storage; only the hash is written. Throws fail-closed on any DB or secret failure
+ * so the caller must NOT set a cookie. `ttlMs` is ALWAYS server-supplied.
  */
-export async function issueDemoSession(identity: DemoIdentity, ttlMs: number): Promise<IssuedSession> {
+export async function mintSession(identity: SessionIdentity, ttlMs: number): Promise<IssuedSession> {
   const db = needDb();
   const token = generateToken();
   const tokenHash = await hashToken(token); // fail-closed if KELYOS_RUNTIME_SECRET absent
@@ -108,11 +117,20 @@ export async function issueDemoSession(identity: DemoIdentity, ttlMs: number): P
 }
 
 /**
+ * Mints a short-lived demo session for the given identity. Delegates to the generic
+ * `mintSession` — behavior identical to the previously proven Phase 4 path.
+ */
+export async function issueDemoSession(identity: DemoIdentity, ttlMs: number): Promise<IssuedSession> {
+  return mintSession(identity, ttlMs);
+}
+
+/**
  * Revokes the session matching this raw bearer token (sets revokedAt). Idempotent: a
  * second call on an already-revoked/unknown token is a no-op returning false. Never
- * touches sessions of other principals (the hash is unique to this one session).
+ * touches sessions of other principals (the hash is unique to this one session). This
+ * is the server-side revocation — deleting the client cookie is NOT revocation.
  */
-export async function revokeDemoSession(rawToken: string): Promise<boolean> {
+export async function revokeSession(rawToken: string): Promise<boolean> {
   const db = needDb();
   const tokenHash = await hashToken(rawToken);
   const rows = await db
@@ -122,3 +140,103 @@ export async function revokeDemoSession(rawToken: string): Promise<boolean> {
     .returning({ id: kernelSessions.id });
   return rows.length > 0;
 }
+
+/** Back-compat alias — the demo logout path and its tests keep calling this name. */
+export async function revokeDemoSession(rawToken: string): Promise<boolean> {
+  return revokeSession(rawToken);
+}
+
+/**
+ * GLOBAL revocation: marks every still-active session of ONE principal as revoked and
+ * returns how many were cut. Uses the existing `principal_id` index (no migration), is
+ * idempotent (a second call returns 0) and is non-destructive of OTHER principals' or
+ * tenants' sessions (the WHERE is scoped strictly to this principal). Persisted missions
+ * are never touched — this only flips `revoked_at`.
+ */
+export async function revokeAllSessionsForPrincipal(principalId: string): Promise<number> {
+  const db = needDb();
+  const rows = await db
+    .update(kernelSessions)
+    .set({ revokedAt: new Date() })
+    .where(and(eq(kernelSessions.principalId, principalId), isNull(kernelSessions.revokedAt)))
+    .returning({ id: kernelSessions.id });
+  return rows.length;
+}
+
+export interface RenewInput {
+  /** Current server time (ms epoch). */
+  nowMs: number;
+  /** Session creation time (ms epoch) — anchors the absolute cap. */
+  createdAtMs: number;
+  /** Current stored expiry (ms epoch) or null (unbounded). */
+  currentExpiresAtMs: number | null;
+  /** Sliding TTL (ms) — server config, NEVER client-supplied. */
+  ttlMs: number;
+  /** Absolute lifetime cap since creation (ms) — server config. */
+  absoluteTtlMs: number;
+}
+
+export interface RenewResult {
+  shouldRenew: boolean;
+  /** Server-authoritative new expiry (ms epoch). Only meaningful when `shouldRenew`. */
+  newExpiresAtMs: number | null;
+}
+
+/**
+ * Pure, server-authoritative sliding-renewal computation (feature 005 US2, R8).
+ *
+ * Extends a live session's expiry to `min(now + ttl, createdAt + absolute)` on use, but
+ * NEVER past the absolute cap, NEVER for an already-dead session, and NEVER as a
+ * downgrade (an expiry already at/after the candidate is left untouched). It reasons
+ * ONLY about time — identity/tenant/scopes never enter here, so renewal can never
+ * elevate privileges or change the resolved actor.
+ */
+export function computeRenewedExpiry(input: RenewInput): RenewResult {
+  const absoluteDeadline = input.createdAtMs + input.absoluteTtlMs;
+  // Absolutely expired → refuse renewal (the caller must re-authenticate).
+  if (input.nowMs >= absoluteDeadline) return { shouldRenew: false, newExpiresAtMs: null };
+  const candidate = Math.min(input.nowMs + input.ttlMs, absoluteDeadline);
+  if (input.currentExpiresAtMs !== null && input.currentExpiresAtMs >= candidate) {
+    return { shouldRenew: false, newExpiresAtMs: null };
+  }
+  return { shouldRenew: true, newExpiresAtMs: candidate };
+}
+
+/**
+ * Applies a best-effort sliding renewal to a live REAL session identified by its raw
+ * bearer. Fail-closed on an absent store/secret (throws 503 via `needDb`/`hashToken`).
+ * Unknown, revoked, or already-expired sessions are NEVER renewed (returns null). On a
+ * successful renewal the stored `expires_at` is extended within the absolute cap and the
+ * new ISO expiry returned; when no extension applies the current expiry is echoed back.
+ * Touches ONLY `expires_at` — never principal/tenant/scopes.
+ */
+export async function renewSession(rawToken: string): Promise<string | null> {
+  const db = needDb();
+  const tokenHash = await hashToken(rawToken);
+  const [row] = await db
+    .select({ id: kernelSessions.id, createdAt: kernelSessions.createdAt, expiresAt: kernelSessions.expiresAt, revokedAt: kernelSessions.revokedAt })
+    .from(kernelSessions)
+    .where(eq(kernelSessions.tokenHash, tokenHash))
+    .limit(1);
+  if (!row || row.revokedAt) return null;
+  const now = Date.now();
+  if (row.expiresAt && row.expiresAt.getTime() <= now) return null;
+
+  const { shouldRenew, newExpiresAtMs } = computeRenewedExpiry({
+    nowMs: now,
+    createdAtMs: row.createdAt.getTime(),
+    currentExpiresAtMs: row.expiresAt ? row.expiresAt.getTime() : null,
+    ttlMs: Math.min(realSessionTtlMs(), realSessionAbsoluteTtlMs()),
+    absoluteTtlMs: realSessionAbsoluteTtlMs(),
+  });
+  if (!shouldRenew || newExpiresAtMs === null) {
+    return row.expiresAt ? row.expiresAt.toISOString() : null;
+  }
+  const [updated] = await db
+    .update(kernelSessions)
+    .set({ expiresAt: new Date(newExpiresAtMs) })
+    .where(eq(kernelSessions.id, row.id))
+    .returning({ expiresAt: kernelSessions.expiresAt });
+  return updated?.expiresAt ? updated.expiresAt.toISOString() : new Date(newExpiresAtMs).toISOString();
+}
+

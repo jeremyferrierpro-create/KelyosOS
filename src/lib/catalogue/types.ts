@@ -176,7 +176,7 @@ export interface CoverageReport {
 
 export interface CatalogueIssue {
   severity: "ERROR" | "WARNING" | "INFO";
-  type: "INVALID_REF" | "DUPLICATE" | "MISSING_ENGINE" | "ORPHAN_SKILL" | "INCOMPLETE_SKILL" | "CIRCULAR_DEP";
+  type: "INVALID_REF" | "DUPLICATE" | "MISSING_ENGINE" | "ORPHAN_SKILL" | "INCOMPLETE_SKILL" | "CIRCULAR_DEP" | "ASYMMETRIC_REF";
   message: string;
   entity: string;
 }

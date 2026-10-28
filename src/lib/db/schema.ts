@@ -10,6 +10,7 @@ import {
   index,
   uniqueIndex,
   vector,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 
 // --- 1. PROJETS (Agence & Logiciel) ---
@@ -198,6 +199,10 @@ export const kernelPrincipals = pgTable(
     label: varchar("label", { length: 150 }).notNull(),
     kind: varchar("kind", { length: 10 }).default("human").notNull(), // human | agent
     scopes: text("scopes").array().notNull(), // grants : ["identity:read", ...]
+    // ADDITIF (feature 005, B6) — statut de compte pour l'authentification réelle.
+    // Défaut 'active' : non destructif pour les lignes existantes (démo/seed).
+    // L'auto-inscription crée des comptes 'pending' (B4-bis) ; 'disabled' = désactivé.
+    status: varchar("status", { length: 10 }).default("active").notNull(), // pending | active | disabled
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [index("idx_kernel_principals_tenant").on(table.tenantId)],
@@ -223,6 +228,48 @@ export const kernelSessions = pgTable(
     index("idx_kernel_sessions_principal").on(table.principalId),
     uniqueIndex("uq_kernel_sessions_token_hash").on(table.tokenHash),
   ],
+);
+
+// --- 8b. KELYOS KERNEL — AUTHENTIFICATION RÉELLE (feature 005, US1) ---
+// ADDITIF et isolé (préfixe kernel_*). Sépare l'attribut d'identification (e-mail)
+// du principal, et le secret (hash Argon2id) du principal. N'altère aucune table
+// existante ; l'identité et la session DÉMO restent sur le chemin inchangé.
+export const kernelIdentities = pgTable(
+  "kernel_identities",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    principalId: uuid("principal_id")
+      .notNull()
+      .references(() => kernelPrincipals.id, { onDelete: "cascade" }),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => kernelTenants.id, { onDelete: "cascade" }),
+    // E-mail normalisé (basse casse + trim), unique — source d'identification serveur.
+    email: varchar("email", { length: 320 }).notNull(),
+    emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true }), // B4-bis : null = non vérifié
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("uq_kernel_identities_email").on(table.email),
+    index("idx_kernel_identities_principal").on(table.principalId),
+  ],
+);
+
+export const kernelCredentials = pgTable(
+  "kernel_credentials",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    principalId: uuid("principal_id")
+      .notNull()
+      .references(() => kernelPrincipals.id, { onDelete: "cascade" }),
+    // Hash Argon2id à préfixe versionné ($argon2id$v=19$m=..,t=..,p=..). Le mot de passe
+    // CLAIR n'est JAMAIS stocké. paramsVersion permet le re-hachage opportuniste (R2).
+    passwordHash: varchar("password_hash", { length: 255 }).notNull(),
+    paramsVersion: integer("params_version").default(1).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [uniqueIndex("uq_kernel_credentials_principal").on(table.principalId)],
 );
 
 // --- 9. KELYOS OPERATOR CORE — MISSIONS GOUVERNÉES (Phase 2) ---
@@ -321,6 +368,13 @@ export const orchestratedMissions = pgTable(
     contractVersion: integer("contract_version").default(1).notNull(),
     /** LOT 13: Identifiant du processus exécuteur (pour réconciliation fiable). */
     executorId: varchar("executor_id", { length: 64 }),
+    /** Feature 004 (#7) — Reprise contrôlée : mission parent dont celle-ci est l'enfant. */
+    parentMissionId: uuid("parent_mission_id").references(
+      (): AnyPgColumn => orchestratedMissions.id,
+      { onDelete: "set null" },
+    ),
+    /** Feature 004 (#7) — Fil de conversation (assigné au parent à la première reprise). */
+    conversationId: uuid("conversation_id"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     startedAt: timestamp("started_at", { withTimezone: true }),
     finishedAt: timestamp("finished_at", { withTimezone: true }),
@@ -330,6 +384,8 @@ export const orchestratedMissions = pgTable(
     index("idx_orch_missions_tenant_state").on(table.tenantId, table.state),
     index("idx_orch_missions_correlation").on(table.correlationId),
     index("idx_orch_missions_created").on(table.createdAt),
+    index("idx_orch_missions_parent").on(table.parentMissionId),
+    index("idx_orch_missions_conversation").on(table.conversationId),
     uniqueIndex("uq_orch_missions_tenant_key").on(table.tenantId, table.idempotencyKey),
   ],
 );

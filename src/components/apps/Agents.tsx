@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useKelyos } from "@/store/useKelyos";
+import { useKelyos, type GovernedCancelOutcome, type GovernedContinuationProposalOutcome, type GovernedContinuationAcceptOutcome } from "@/store/useKelyos";
 import { AGENTS, AGENT_LIST } from "@/lib/agents";
 import type { Mission, Subtask } from "@/lib/types";
 import AgentAvatar from "@/components/ui/AgentAvatar";
@@ -114,9 +114,22 @@ export default function Agents() {
   const bus = useKelyos((s) => s.bus);
   const runMission = useKelyos((s) => s.runMission);
   const runGovernedMission = useKelyos((s) => s.runGovernedMission);
+  const runGovernedOrchestrated = useKelyos((s) => s.runGovernedOrchestrated);
+  const cancelGovernedOrchestrated = useKelyos((s) => s.cancelGovernedOrchestrated);
+  const proposeGovernedContinuation = useKelyos((s) => s.proposeGovernedContinuation);
+  const acceptGovernedContinuation = useKelyos((s) => s.acceptGovernedContinuation);
 
   const [prompt, setPrompt] = useState("");
   const [view, setView] = useState<"pipeline" | "graph">("pipeline");
+  // Feature 003 (LOT 19) — issue réelle de la dernière commande d'annulation.
+  const [cancelOutcome, setCancelOutcome] = useState<GovernedCancelOutcome | null>(null);
+  const [cancelling, setCancelling] = useState(false);
+  // Feature 004 (LOT 20) — proposition de reprise contrôlée et issue d'acceptation,
+  // toutes deux retournées telles quelles par le kernel (aucune réinterprétation UI).
+  const [continuation, setContinuation] = useState<GovernedContinuationProposalOutcome | null>(null);
+  const [continuationAccept, setContinuationAccept] = useState<GovernedContinuationAcceptOutcome | null>(null);
+  const [proposing, setProposing] = useState(false);
+  const [accepting, setAccepting] = useState(false);
   const busFeedRef = useRef<HTMLDivElement>(null);
   const running = activeMissionId != null;
   const mission = missions[0];
@@ -140,6 +153,65 @@ export default function Agents() {
     setPrompt("");
     runGovernedMission(t);
   };
+
+  // Feature 003 (LOT 19): explicit trigger of the MULTI-STEP governed orchestration
+  // (Operator Core) — deterministic read-only plan, real journal, honest rendering.
+  // Same guards as the other launchers: busy lock + disabled buttons prevent doubles.
+  const launchGovernedOrchestrated = (p: string) => {
+    const t = p.trim();
+    if (!t || running) return;
+    setPrompt("");
+    setCancelOutcome(null);
+    setContinuation(null);
+    setContinuationAccept(null);
+    void runGovernedOrchestrated(t);
+  };
+
+  // Feature 003 (LOT 19): cancel the running orchestrated mission through the kernel
+  // cancel route. The REAL outcome (accepted / refused / error) is displayed as-is —
+  // a refusal is never presented as a cancellation success.
+  const cancelOrchestrated = async () => {
+    if (!mission?.orchestrated || !mission.remoteId || mission.status !== "running") return;
+    setCancelling(true);
+    try {
+      setCancelOutcome(await cancelGovernedOrchestrated(mission.remoteId));
+    } finally {
+      setCancelling(false);
+    }
+  };
+
+  // Feature 004 (LOT 20): request the kernel's continuation PROPOSAL for a finished,
+  // non-succeeded orchestrated mission. Read-only — computed from persisted mission +
+  // step journal. Ineligibility (409) is displayed as returned, never hidden.
+  const proposeContinuation = async () => {
+    if (!mission?.orchestrated || !mission.remoteId) return;
+    setProposing(true);
+    setContinuationAccept(null);
+    try {
+      setContinuation(await proposeGovernedContinuation(mission.remoteId));
+    } finally {
+      setProposing(false);
+    }
+  };
+
+  // Feature 004 (LOT 20): explicit operator acceptance — the kernel creates the child
+  // mission through the SAME governed submit path (202). No overrides are fabricated
+  // here: the replayed plan is exactly the declared one, dangling `$ref` included;
+  // their honest failure (REF_NOT_FOUND) is warned about, never silently "fixed".
+  const acceptContinuationPlan = async () => {
+    if (!mission?.orchestrated || !mission.remoteId) return;
+    setAccepting(true);
+    try {
+      setContinuationAccept(await acceptGovernedContinuation(mission.remoteId));
+    } finally {
+      setAccepting(false);
+    }
+  };
+
+  // Reprise contrôlée : uniquement une mission orchestrée identifiée côté kernel,
+  // terminal NON réussie (le store rend partial/failed/blocked/timed_out/cancelled ↦ failed).
+  const continuable =
+    !!mission?.orchestrated && !!mission.remoteId && mission.status === "failed" && !running;
 
   return (
     <div className="flex h-full bg-bg1/40">
@@ -184,6 +256,16 @@ export default function Agents() {
               Noyau
             </button>
             <button
+              onClick={() => launchGovernedOrchestrated(prompt)}
+              disabled={running || !prompt.trim()}
+              data-testid="orchestrated-launch"
+              title="Lancer une mission orchestrée réelle via l'Operator Core (noyau gouverné multi-étapes, plan déterministe en lecture seule, journal d'étapes)"
+              className="flex items-center gap-1.5 rounded-xl border border-accent/40 bg-accent/10 px-3 py-1.5 text-[12px] font-medium text-text0 hover:bg-accent/20 disabled:opacity-40"
+            >
+              <Icon name="Network" size={14} />
+              Orchestré
+            </button>
+            <button
               onClick={() => launch(prompt)}
               disabled={running || !prompt.trim()}
               className="flex items-center gap-1.5 rounded-xl accent-grad px-3 py-1.5 text-[12px] font-medium text-white disabled:opacity-40"
@@ -206,7 +288,9 @@ export default function Agents() {
                   <div className="truncate text-[14px] font-semibold text-text0">{mission.title}</div>
                   <div className="text-[11px] text-text3">
                     {mission.governed
-                      ? "Noyau gouverné · réel"
+                      ? mission.orchestrated
+                        ? "Operator Core · orchestré réel (non simulé)"
+                        : "Noyau gouverné · réel"
                       : mission.engine === "local"
                         ? "Local LLM"
                         : mission.engine === "real"
@@ -218,6 +302,42 @@ export default function Agents() {
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
+                  {/* Feature 003 (LOT 19): real cancel command, only while the
+                      orchestrated mission is non-terminal and kernel-identified. */}
+                  {mission.orchestrated && mission.status === "running" && mission.remoteId && (
+                    <button
+                      onClick={cancelOrchestrated}
+                      disabled={cancelling}
+                      data-testid="orchestrated-cancel"
+                      title="Demander l'annulation réelle de cette mission orchestrée au kernel (issue démontrée ou incertaine, jamais simulée)"
+                      className="flex items-center gap-1.5 rounded-lg border border-warn/40 px-2.5 py-1.5 text-[11px] text-warn hover:bg-warn/10 disabled:opacity-40"
+                    >
+                      <Icon
+                        name={cancelling ? "Loader" : "Ban"}
+                        size={12}
+                        className={cancelling ? "animate-spin-slow" : ""}
+                      />
+                      {cancelling ? "Annulation…" : "Annuler"}
+                    </button>
+                  )}
+                  {/* Feature 004 (LOT 20): reprise contrôlée — lecture seule d'une
+                      proposition calculée par le kernel depuis les preuves persistées. */}
+                  {continuable && (
+                    <button
+                      onClick={proposeContinuation}
+                      disabled={proposing}
+                      data-testid="orchestrated-continuation"
+                      title="Demander au kernel une proposition de reprise (calculée sur la mission + le journal persistés ; aucune exécution déclenchée)"
+                      className="flex items-center gap-1.5 rounded-lg border border-accent/40 px-2.5 py-1.5 text-[11px] text-accent hover:bg-accent/10 disabled:opacity-40"
+                    >
+                      <Icon
+                        name={proposing ? "Loader" : "RotateCcw"}
+                        size={12}
+                        className={proposing ? "animate-spin-slow" : ""}
+                      />
+                      {proposing ? "Calcul…" : "Proposer une reprise"}
+                    </button>
+                  )}
                   {mission.status === "done" && !running && (
                     <button
                       onClick={() => launch(mission.prompt)}
@@ -243,6 +363,118 @@ export default function Agents() {
                   </div>
                 </div>
               </div>
+              {/* Feature 003 (LOT 19): real cancel outcome, displayed verbatim.
+                  A refusal (terminal mission, auth, unknown id) is never rendered
+                  as a cancellation success. */}
+              {cancelOutcome && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  data-testid="cancel-outcome"
+                  className="mb-3 rounded-xl border p-2.5 text-[11px]"
+                  style={{
+                    borderColor:
+                      cancelOutcome.kind === "accepted" ? "#22d3ee55" : "#fb718555",
+                    background:
+                      cancelOutcome.kind === "accepted" ? "#22d3ee0d" : "#fb71850d",
+                    color: cancelOutcome.kind === "accepted" ? "#22d3ee" : "#fb7185",
+                  }}
+                >
+                  {cancelOutcome.kind === "accepted"
+                    ? `Annulation acceptée par le kernel — état ${cancelOutcome.state}. ${cancelOutcome.message} L'issue finale (annulée/incertaine) sera rendue par la relecture, jamais comme un succès.`
+                    : `Annulation refusée — code ${cancelOutcome.code} : ${cancelOutcome.message}`}
+                </div>
+              )}
+              {/* Feature 004 (LOT 20): continuation proposal panel — the kernel's
+                  computation displayed verbatim: reused steps (with their journal
+                  proof), replayed steps, and honest warnings (dangling $ref). An
+                  ineligibility or kernel refusal is rendered as returned, never as
+                  a success. Acceptance is an explicit operator click. */}
+              {continuation && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  data-testid="continuation-proposal"
+                  className="mb-3 rounded-xl border border-accent/40 bg-accent/5 p-3 text-[11px] text-text1"
+                >
+                  {continuation.kind === "accepted" ? (
+                    continuation.proposal.proposal.eligible ? (
+                      <div className="space-y-1.5">
+                        <div className="font-semibold text-text0">
+                          Proposition de reprise — parent {continuation.proposal.parentMissionId.slice(0, 8)} ({continuation.proposal.proposal.parentState})
+                        </div>
+                        <div>
+                          Étapes réutilisées (preuve au journal, non ré-exécutées) :{" "}
+                          {continuation.proposal.proposal.reusedStepIds.join(", ") || "aucune"}
+                        </div>
+                        <div>
+                          Étapes à rejouer :{" "}
+                          {continuation.proposal.proposal.replaySteps.map((s) => `${s.id} (${s.tool})`).join(", ")}
+                        </div>
+                        {Object.keys(continuation.proposal.proposal.droppedDependsOn).length > 0 && (
+                          <div className="text-text3">
+                            Dépendances retirées (étapes déjà prouvées) :{" "}
+                            {Object.entries(continuation.proposal.proposal.droppedDependsOn)
+                              .map(([k, v]) => `${k}←${v.join("/")}`)
+                              .join(", ")}
+                          </div>
+                        )}
+                        {continuation.proposal.proposal.danglingRefs.length > 0 && (
+                          <div className="text-warn">
+                            Références pendantes $ref vers des étapes non ré-exécutées :{" "}
+                            {continuation.proposal.proposal.danglingRefs.join(", ")} — l'échec
+                            REF_NOT_FOUND sera rendu honnêtement sauf correction explicite
+                            (l'UI ne devine aucun correctif).
+                          </div>
+                        )}
+                        <button
+                          onClick={acceptContinuationPlan}
+                          disabled={accepting}
+                          data-testid="orchestrated-continuation-accept"
+                          className="mt-1 flex items-center gap-1.5 rounded-lg border border-good/40 px-2.5 py-1.5 text-[11px] text-good hover:bg-good/10 disabled:opacity-40"
+                        >
+                          <Icon
+                            name={accepting ? "Loader" : "Check"}
+                            size={12}
+                            className={accepting ? "animate-spin-slow" : ""}
+                          />
+                          {accepting ? "Création de la mission enfant…" : "Accepter la reprise (mission enfant gouvernée)"}
+                        </button>
+                      </div>
+                    ) : (
+                      <div>
+                        Reprise refusée par le kernel — motif{" "}
+                        <code>{continuation.proposal.proposal.reason}</code> (parent{" "}
+                        {continuation.proposal.proposal.parentState}). Aucune exécution automatique.
+                      </div>
+                    )
+                  ) : (
+                    <div className="text-rose-400">
+                      Proposition refusée — code {continuation.code} : {continuation.message}
+                    </div>
+                  )}
+                </div>
+              )}
+              {/* Feature 004 (LOT 20): acceptance outcome, displayed as returned. */}
+              {continuationAccept && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  data-testid="continuation-outcome"
+                  className="mb-3 rounded-xl border p-2.5 text-[11px]"
+                  style={{
+                    borderColor:
+                      continuationAccept.kind === "accepted" ? "#34d39955" : "#fb718555",
+                    background:
+                      continuationAccept.kind === "accepted" ? "#34d3990d" : "#fb71850d",
+                    color: continuationAccept.kind === "accepted" ? "#34d399" : "#fb7185",
+                  }}
+                >
+                  {continuationAccept.kind === "accepted"
+                    ? `Reprise acceptée — ${continuationAccept.message} L'enfant est piloté par le même noyau gouverné ; son issue sera rendue par relecture, jamais simulée.`
+                    : `Reprise refusée — code ${continuationAccept.code} : ${continuationAccept.message}`}
+                </div>
+              )}
               {view === "graph" ? (
                 <AgentGraph mission={mission} />
               ) : (

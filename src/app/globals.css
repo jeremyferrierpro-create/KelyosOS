@@ -232,3 +232,108 @@ body {
 .grab:active {
   cursor: grabbing;
 }
+
+/* ───────────── Moteur d'intégrité Kelyos — effets de démarrage (LOT UX-STARTUP) ───────────── */
+@keyframes kelyosRadar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes kelyosGridPan {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 -48px;
+  }
+}
+@keyframes kelyosShock {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.6);
+    opacity: 0;
+  }
+}
+@keyframes kelyosScanY {
+  0% {
+    transform: translateY(-120%);
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(120%);
+    opacity: 0;
+  }
+}
+@keyframes kelyosOrbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes kelyosGlow {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes kelyosNodePop {
+  0% {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.fx-radar {
+  background: conic-gradient(from 0deg, transparent 0deg, rgba(124, 108, 255, 0.35) 40deg, transparent 120deg);
+  animation: kelyosRadar 3.2s linear infinite;
+}
+.fx-grid {
+  background-image: linear-gradient(rgba(124, 108, 255, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124, 108, 255, 0.09) 1px, transparent 1px);
+  background-size: 48px 48px;
+  animation: kelyosGridPan 6s linear infinite;
+}
+.fx-shock {
+  animation: kelyosShock 1.1s ease-out forwards;
+}
+.fx-scan {
+  animation: kelyosScanY 2.4s ease-in-out infinite;
+}
+.fx-orbit {
+  animation: kelyosOrbit 8s linear infinite;
+}
+.fx-glow {
+  animation: kelyosGlow 2.2s ease-in-out infinite;
+}
+.fx-node {
+  animation: kelyosNodePop 0.4s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-radar,
+  .fx-grid,
+  .fx-shock,
+  .fx-scan,
+  .fx-orbit,
+  .fx-glow,
+  .fx-node {
+    animation: none !important;
+  }
+}
+

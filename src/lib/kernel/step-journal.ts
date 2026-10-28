@@ -19,22 +19,20 @@ import { eq, and, inArray } from "drizzle-orm";
 import { getDb, isDatabaseConfigured, orchestratedMissionSteps } from "@/lib/db";
 import type { OrchestratedMissionStep } from "@/lib/db/schema";
 import { EXECUTOR_ID } from "./orchestrated-store";
+// LOT 17 (SM1) : le journal n'est PAS une autorité de transition. Les tables
+// d'étapes vivent dans state-machine.ts ; ce module les importe et ré-exporte
+// les noms consommés par les tests existants (TERMINAL_STEP_STATES,
+// STEP_VALID_TRANSITIONS, StepJournalState).
+import {
+  type StepJournalState,
+  STEP_TERMINAL_STATES as TERMINAL_STEP_STATES,
+  STEP_VALID_TRANSITIONS,
+  isMissionTerminal,
+  isStepTerminal,
+} from "./state-machine";
 
 /** Journal step states (lowercase, matching the DB convention). */
-export type StepJournalState = "pending" | "running" | "succeeded" | "failed" | "blocked" | "cancelled";
-
-/** Terminal step states — immutable once reached. */
-const TERMINAL_STEP_STATES: ReadonlySet<string> = new Set(["succeeded", "failed", "blocked", "cancelled"]);
-
-/**
- * Valid transitions for the step journal.
- * Derived from the contract: only non-terminal → terminal or pending → running.
- */
-const STEP_VALID_TRANSITIONS: Readonly<Record<string, readonly string[]>> = {
-  pending: ["running", "blocked", "cancelled"],
-  running: ["succeeded", "failed", "blocked", "cancelled"],
-  // Terminal states have no outgoing transitions
-};
+export type { StepJournalState };
 
 /** In-memory fallback store for journal records (when DB unavailable). */
 const memoryJournal = new Map<string, OrchestratedMissionStep>();
@@ -153,7 +151,7 @@ export async function completeStep(
   missionId: string,
   tenantId: string,
   stepId: string,
-  finalState: "succeeded" | "failed" | "blocked" | "cancelled",
+  finalState: "succeeded" | "failed" | "blocked" | "cancelled" | "uncertain",
   patch?: { result?: unknown; error?: { code: string; message: string } },
 ): Promise<{ ok: boolean; reason?: string }> {
   if (!TERMINAL_STEP_STATES.has(finalState)) {
@@ -161,7 +159,10 @@ export async function completeStep(
   }
 
   // Determine valid source states for this target
-  const validSources = (finalState === "succeeded" || finalState === "failed")
+  // - succeeded/failed/uncertain: only from 'running' (must have started;
+  //   LOT 17: 'uncertain' = issue inconnue observée APRÈS avoir démarré)
+  // - blocked/cancelled: from 'pending' or 'running' (skipped or dependency failed)
+  const validSources = (finalState === "succeeded" || finalState === "failed" || finalState === "uncertain")
     ? ["running"]
     : ["pending", "running"]; // blocked/cancelled can come from either
 
@@ -371,6 +372,59 @@ export async function reconcileStaleSteps(staleThresholdMs: number): Promise<num
 
 /** Export for tests. */
 export { TERMINAL_STEP_STATES, STEP_VALID_TRANSITIONS, memoryJournal };
+
+/* ─────────────── LOT 17 — Détection d'incohérence mission↔journal (§1) ─────────────── */
+
+/** Typologie des incohérences détectées entre l'état de mission et le journal. */
+export type InconsistencyCode =
+  | "terminal_mission_open_steps"
+  | "running_mission_all_steps_terminal"
+  | "missing_step_records";
+
+export interface Inconsistency {
+  code: InconsistencyCode;
+  /** stepIds concernés (vide pour running_mission_all_steps_terminal). */
+  stepIds: string[];
+}
+
+/**
+ * Détecte les incohérences entre l'état déclaré d'une mission et son journal
+ * d'étapes. Fonction PURE (pas d'I/O) — entièrement unit-testable. La passe de
+ * réconciliation (`reconcileIncoherentMissions`, dans orchestrated-store) traite
+ * ces codes de façon CONSERVATRICE : jamais de relance, jamais de pending→running
+ * (SM4) ; les résultats déjà persistés sont préservés (§1 LOT 17).
+ *
+ * - terminal_mission_open_steps : mission terminale ∧ ∃ étape pending/running.
+ * - running_mission_all_steps_terminal : mission running/cancel_requested ∧
+ *   toutes les étapes DÉCLARÉES présentes ∧ toutes terminales (la mission est
+ *   bloquée sans terminal connu → journal_mismatch).
+ * - missing_step_records : ∃ étape déclarée sans ligne de journal (consigné seul).
+ */
+export function detectMissionJournalInconsistencies(
+  missionState: string,
+  journalRows: ReadonlyArray<{ stepId: string; state: string }>,
+  declaredStepIds: readonly string[],
+): Inconsistency[] {
+  const out: Inconsistency[] = [];
+  const byStep = new Map(journalRows.map((r) => [r.stepId, r.state]));
+
+  if (isMissionTerminal(missionState)) {
+    const open = journalRows
+      .filter((r) => r.state === "pending" || r.state === "running")
+      .map((r) => r.stepId);
+    if (open.length > 0) out.push({ code: "terminal_mission_open_steps", stepIds: open });
+  } else if (missionState === "running" || missionState === "cancel_requested") {
+    const declaredPresent = declaredStepIds.filter((id) => byStep.has(id));
+    const allPresent = declaredPresent.length === declaredStepIds.length && declaredStepIds.length > 0;
+    const allTerminal = allPresent && declaredStepIds.every((id) => isStepTerminal(byStep.get(id)!));
+    if (allTerminal) out.push({ code: "running_mission_all_steps_terminal", stepIds: [] });
+  }
+
+  const missing = declaredStepIds.filter((id) => !byStep.has(id));
+  if (missing.length > 0) out.push({ code: "missing_step_records", stepIds: missing });
+
+  return out;
+}
 
 /* ─────────────── LOT 16 — External read view (used by the steps API) ─────────────── */
 

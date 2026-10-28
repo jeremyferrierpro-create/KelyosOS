@@ -84,6 +84,22 @@ export function validateCatalogue(): CatalogueIssue[] {
     }
   }
 
+  // 5b. Symétrie engineRefs ↔ skillRefs (LOT 21) : la relation est déclarée
+  // bidirectionnelle dans crossref.ts — elle doit l'être dans les données.
+  const skillsByEngine = new Map(ENGINES.map((e) => [e.id, new Set(e.skillRefs)]));
+  for (const s of SKILLS) {
+    for (const eid of s.engineRefs) {
+      if (!skillsByEngine.get(eid)?.has(s.id)) {
+        issues.push({
+          severity: "WARNING",
+          type: "ASYMMETRIC_REF",
+          message: `Skill "${s.id}" référence le moteur "${eid}" mais "${eid}.skillRefs" ne lui revient pas.`,
+          entity: s.id,
+        });
+      }
+    }
+  }
+
   // 6. Détection de cycles dans les dépendances (DFS)
   const visited = new Set<string>();
   const inStack = new Set<string>();

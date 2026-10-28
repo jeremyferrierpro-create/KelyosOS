@@ -9,41 +9,24 @@
  * Architecture :
  * - Utilise `buildDefaultRegistry()` pour la résolution d'outils
  * - Utilise `validateToolExecution()` pour le contrôle catalogue pré-dispatch
- * - Utilise `withTimeout()` pour les limites temporelles
+ * - Utilise `withTimeoutTracked()` pour les limites temporelles (LOT 17)
  * - Ne contourne JAMAIS les contrôles de gouvernance existants
  * - Ne persite pas : in-memory, porté par le cycle de vie du processus appelant
  */
-import { withTimeout } from "./asyncutil";
+import { withTimeoutTracked } from "./asyncutil";
 import { KernelError } from "./errors";
 import { requireScope } from "./auth";
 import { TOOL_EXECUTE_SCOPE, type ToolRegistry } from "./tools";
 import { validateToolExecution } from "./catalogue-bridge";
 import type { AuthContext } from "./types";
+// LOT 17 (SM1) : les étages d'étapes du moteur vivent dans state-machine.ts
+// (CANCELLED/UNCERTAIN inclus). Le verdict→journal est central (verdictToJournalState).
+import type { DispatchOutcome, EngineStepState } from "./state-machine";
 
 /* ─────────────── Contrat de mission ─────────────── */
 
-/** États possibles d'une étape. */
-export type StepState =
-  | "PENDING"
-  | "READY"
-  | "RUNNING"
-  | "SUCCEEDED"
-  | "FAILED"
-  | "BLOCKED"
-  | "SKIPPED"
-  | "TIMED_OUT";
-
-/** Transition valide : PENDING → READY → RUNNING → terminal. */
-const VALID_TRANSITIONS: Record<StepState, StepState[]> = {
-  PENDING: ["READY", "BLOCKED", "SKIPPED"],
-  READY: ["RUNNING", "BLOCKED", "SKIPPED"],
-  RUNNING: ["SUCCEEDED", "FAILED", "TIMED_OUT"],
-  SUCCEEDED: [],
-  FAILED: [],
-  BLOCKED: [],
-  SKIPPED: [],
-  TIMED_OUT: [],
-};
+/** États possibles d'une étape (alias du type central du moteur). */
+export type StepState = EngineStepState;
 
 /** Une référence de sortie : `${stepId}.output` ou `${stepId}.output.field`. */
 export interface OutputRef {
@@ -102,6 +85,12 @@ export interface MissionReport {
   generatedAt: string;
   /** Références de preuves. */
   evidence: string[];
+  /**
+   * LOT 17 (§2) : nombre d'étapes dont l'issue est INCERTAINE (outil non
+   * coopératif ou abandon sans preuve d'arrêt). Additif — absent des rapports
+   * LOT 6–16, traité comme 0 par les consommateurs.
+   */
+  uncertainSteps?: number;
 }
 
 /* ─────────────── Contexte d'exécution ─────────────── */
@@ -338,22 +327,25 @@ async function executeStep(
     };
   }
 
-  // 5) Execute via registry with timeout
+  // 5) Exécution via le registry, bornée dans le temps et SENSIBLE à l'annulation.
+  // LOT 17 : `withTimeoutTracked` distingue échec/annulation DÉMONTRÉS d'une ISSUE
+  // INCONNUE (§2). Un `lateResult` (outil non coopératif) n'est JAMAIS revendiqué
+  // comme succès ; l'étape part en `UNCERTAIN` et bloque ses dépendances (SM7).
+  // FR-010/SM7 : le `timeoutMs` DÉCLARÉ d'un outil borne RÉELLEMENT son dispatch
+  // (min avec les budgets étape/mission déjà passés en `timeoutMs`).
   const engineId = "engineId" in catalogueCheck ? (catalogueCheck as { engineId: string }).engineId : undefined;
+  const dispatchMs = typeof tool.timeoutMs === "number" ? Math.min(timeoutMs, tool.timeoutMs) : timeoutMs;
+  let outcome: DispatchOutcome;
   try {
-    const output = await withTimeout(
+    outcome = await withTimeoutTracked(
       (sig) => tool.run(parsed.data, { signal: sig, root }),
-      { ms: timeoutMs, signal },
+      { ms: dispatchMs, signal },
     );
-    return {
-      stepId: step.id, state: "SUCCEEDED", tool: step.tool, engineId,
-      output, durationMs: Date.now() - t0,
-    };
   } catch (err) {
+    // Erreur PROPRE à l'outil, AUCUN abort/timeout impliqué → échec CONFIRMÉ.
     if (err instanceof KernelError) {
-      const state: StepState = err.code === "timeout" ? "TIMED_OUT" : "FAILED";
       return {
-        stepId: step.id, state, tool: step.tool, engineId,
+        stepId: step.id, state: "FAILED", tool: step.tool, engineId,
         error: { code: err.code, message: err.publicMessage },
         durationMs: Date.now() - t0,
       };
@@ -363,6 +355,34 @@ async function executeStep(
       error: { code: "internal", message: err instanceof Error ? err.message : String(err) },
       durationMs: Date.now() - t0,
     };
+  }
+
+  switch (outcome.kind) {
+    case "done":
+      return {
+        stepId: step.id, state: "SUCCEEDED", tool: step.tool, engineId,
+        output: outcome.value, durationMs: Date.now() - t0,
+      };
+    case "cancelled-confirmed":
+      return {
+        stepId: step.id, state: "CANCELLED", tool: step.tool, engineId,
+        error: { code: "canceled", message: "Étape annulée (arrêt démontré)." },
+        durationMs: Date.now() - t0,
+      };
+    case "timeout-confirmed":
+      return {
+        stepId: step.id, state: "TIMED_OUT", tool: step.tool, engineId,
+        error: { code: "timeout", message: "Délai d'exécution dépassé." },
+        durationMs: Date.now() - t0,
+      };
+    case "uncertain":
+      // Issue inconnue : on NE prétend PAS que l'opération s'est arrêtée. Le
+      // lateResult (s'il existe) n'est jamais persisté comme succès (§2/§3).
+      return {
+        stepId: step.id, state: "UNCERTAIN", tool: step.tool, engineId,
+        error: { code: `uncertain_${outcome.reason}`, message: "Issue inconnue : opération potentiellement terminée sans preuve d'arrêt." },
+        durationMs: Date.now() - t0,
+      };
   }
 }
 
@@ -502,14 +522,17 @@ export async function orchestrateMission(
   // Compute overall state
   const stepResults = sorted.map((s) => results.get(s.id)!);
   const succeeded = stepResults.filter((r) => r.state === "SUCCEEDED").length;
-  const failed = stepResults.filter((r) => r.state === "FAILED" || r.state === "TIMED_OUT").length;
+  // LOT 17 : une issue INCERTAINE (outil non coopératif) compte comme une issue
+  // non résolue au même titre qu'un timeout ; elle n'est jamais un succès.
+  const uncertainSteps = stepResults.filter((r) => r.state === "UNCERTAIN").length;
+  const timedOutOrUncertain = stepResults.filter((r) => r.state === "TIMED_OUT" || r.state === "UNCERTAIN").length;
   const blocked = stepResults.filter((r) => r.state === "BLOCKED").length;
 
   let overallState: MissionReport["overallState"];
   if (succeeded === stepResults.length) overallState = "SUCCEEDED";
   else if (succeeded > 0) overallState = "PARTIAL";
   else if (blocked === stepResults.length) overallState = "BLOCKED";
-  else if (stepResults.some((r) => r.state === "TIMED_OUT")) overallState = "TIMED_OUT";
+  else if (timedOutOrUncertain > 0) overallState = "TIMED_OUT";
   else overallState = "FAILED";
 
   // Build evidence
@@ -525,5 +548,7 @@ export async function orchestrateMission(
     totalDurationMs: Date.now() - missionStart,
     generatedAt: new Date().toISOString(),
     evidence,
+    // LOT 17 (§2/§1) : stats d'incertitude pour la démonstration d'annulation.
+    uncertainSteps,
   };
 }

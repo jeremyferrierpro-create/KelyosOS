@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useOS } from "@/store/useOS";
 import { useKelyos } from "@/store/useKelyos";
 import Wallpaper from "./Wallpaper";
@@ -21,6 +21,9 @@ export default function Desktop() {
   const [mounted, setMounted] = useState(false);
   const booted = useOS((s) => s.booted);
   const accent = useOS((s) => s.settings.accent);
+  const settingsReduce = useOS((s) => s.settings.reduceMotion);
+  const systemReduce = useReducedMotion();
+  const reduce = systemReduce === true || settingsReduce;
   const spotlightOpen = useOS((s) => s.spotlightOpen);
   const setSpotlight = useOS((s) => s.setSpotlight);
   const wins = useOS((s) => s.wins);
@@ -78,7 +81,11 @@ export default function Desktop() {
       />
       <AnimatePresence>{!booted && <Boot key="boot" />}</AnimatePresence>
       {booted && (
-        <>
+        <motion.div
+          initial={{ opacity: reduce ? 1 : 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: reduce ? 0 : 0.5, ease: "easeOut" }}
+        >
           <DesktopWidgets />
           <MenuBar />
           <WindowManager />
@@ -97,7 +104,7 @@ export default function Desktop() {
               </div>
             </div>
           )}
-        </>
+        </motion.div>
       )}
     </div>
   );

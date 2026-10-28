@@ -6,11 +6,18 @@
  *
  * GET /api/runtime/catalogue         → full coverage report + validation issues
  * GET /api/runtime/catalogue/engines → engine list
- * GET /api/runtime/catalogue/skills  → skill inventory
+ * GET /api/runtime/catalogue/crossref → engine⇄skill cross-reference
+ * GET /api/runtime/catalogue/validate → catalogue validation issues
+ *
+ * NOTE (LOT 24) : l'App Router Next.js ne route PAS un sous-chemin via ce seul
+ * `route.ts` — il ne répond que pour `/api/runtime/catalogue` exact (branch
+ * `default`, rapport de couverture). L'inventaire des skills est servi par la
+ * route DÉDIÉE `catalogue/skills/route.ts` (seule source de vérité, payload
+ * assaini via `toSkillView`) ; la branche `skills` morte et non assainie qui
+ * traînait ici a été supprimée pour lever l'ambiguïté de routage (LOT 24).
  */
 import { NextResponse } from "next/server";
 import { ENGINES } from "@/lib/catalogue/engines";
-import { SKILLS } from "@/lib/catalogue/skills";
 import { ENGINE_TO_SKILLS, SKILL_TO_ENGINES } from "@/lib/catalogue/crossref";
 import { validateCatalogue } from "@/lib/catalogue/validate";
 import { generateCoverageReport } from "@/lib/catalogue/coverage";
@@ -22,8 +29,6 @@ export async function GET(req: Request) {
   switch (segment) {
     case "engines":
       return NextResponse.json({ engines: ENGINES, count: ENGINES.length });
-    case "skills":
-      return NextResponse.json({ skills: SKILLS, count: SKILLS.length });
     case "crossref":
       return NextResponse.json({ engineToSkills: ENGINE_TO_SKILLS, skillToEngines: SKILL_TO_ENGINES });
     case "validate":

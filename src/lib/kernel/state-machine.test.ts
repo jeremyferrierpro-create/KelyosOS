@@ -143,9 +143,12 @@ describe("LOT 10 Campaign A: State Machine", () => {
     const rec = await createOrchestratedMission(auth, randomUUID(), md);
     await updateMissionState(rec.id, "t1", "running");
     await updateMissionState(rec.id, "t1", "cancel_requested");
-    // Tool finished successfully between cancel_requested and next check
+    // Tool finished successfully between cancel_requested and next check.
+    // LOT 17 (FR-004/SM6) : un tool qui FINIT produit un rapport couvrant ses
+    // étapes déclarées ; on reflète ici la réalité (report contient s1) au lieu
+    // d'un rapport vide qui serait refusé comme `incomplete_report`.
     const result = await updateMissionState(rec.id, "t1", "succeeded", {
-      report: { missionId: "x", goal: "g", overallState: "SUCCEEDED", steps: [], totalDurationMs: 1, generatedAt: "", evidence: [] } as never,
+      report: { missionId: "x", goal: "g", overallState: "SUCCEEDED", steps: [{ stepId: "s1", state: "SUCCEEDED" }], totalDurationMs: 1, generatedAt: "", evidence: [] } as never,
     });
     expect(result.ok).toBe(true);
   });
