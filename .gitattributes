@@ -2,3 +2,9 @@
 scripts/** linguist-vendored
 docs/** linguist-documentation
 *.md linguist-documentation
+
+# Les scripts batch Windows doivent être en CRLF : cmd.exe casse le parsing
+# des blocs parenthésés (if ... ( ... )) si le .bat est en LF, ce qui empêche
+# kelyos.bat de démarrer au double-clic.
+*.bat text eol=crlf
+*.cmd text eol=crlf
