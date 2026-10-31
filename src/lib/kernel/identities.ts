@@ -114,8 +114,16 @@ export interface ProvisionedUser {
   identityId: string;
 }
 
-/** Default server-owned grants for a freshly provisioned real user (decision B: no tool:execute). */
-export const DEFAULT_REAL_USER_SCOPES: string[] = ["identity:read", "mission:read"];
+/**
+ * Default server-owned grants for a freshly provisioned real user (decision B: no tool:execute).
+ *
+ * Feature 021 : `notification:read` SEULEMENT. La règle posée en base par la migration 0020
+ * est respectée à l'identique — la lecture des alertes va avec `mission:read`, l'écriture
+ * (`notification:write`) avec `mission:write` que ce compte ne porte pas. Un utilisateur
+ * provisionné sans outil ne peut donc pas fermer/éteindre une alerte. Liste épinglée par
+ * `scripts/provision-operator.test.ts`, mise à jour dans la MÊME décision.
+ */
+export const DEFAULT_REAL_USER_SCOPES: string[] = ["identity:read", "mission:read", "notification:read", "mail:read"];
 
 /**
  * Creates a NON-demo tenant (if absent) + human principal + identity + Argon2id
@@ -159,6 +167,18 @@ export async function provisionRealUser(opts: ProvisionOptions): Promise<Provisi
   });
 
   return { tenantId: tenant.id, principalId: principal.id, identityId: identity.id };
+}
+
+/**
+ * Nombre de justificatifs de connexion existants — sert UNIQUEMENT à décider si
+ * l'inscription initiale est encore ouverte (feature 013bis). Lecture bornée à une
+ * ligne : on a seulement besoin de savoir « zéro ou pas », jamais du total exact.
+ * Fail-closed : sans persistance, l'appelant reçoit une erreur, pas un « zéro optimiste ».
+ */
+export async function countCredentials(): Promise<number> {
+  const db = needDb();
+  const rows = await db.select({ principalId: kernelCredentials.principalId }).from(kernelCredentials).limit(1);
+  return rows.length;
 }
 
 /**

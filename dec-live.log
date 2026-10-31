@@ -1,0 +1,32 @@
+﻿
+[1] system.info ex├®cut├® POUR DE VRAI ÔåÆ expliquer `allowed` (d├®terministe)
+  Ô£ô mission r├®ellement `completed` en base
+  Ô£ô expliquer = `allowed` (fid├¿le ├á completed)
+  Ô£ô 4 facteurs dans l'ordre canonique
+  Ô£ô engine_resolution = pass (moteur r├®soluble)
+  Ô£ô empreinte d├®terministe (re-calcul identique)
+
+[2] file.write bloqu├® ÔåÆ expliquer `blocked` ; approve ÔåÆ expliquer `allowed` ; reprise ÔåÆ completed
+  Ô£ô high-risk r├®ellement bloqu├® (awaiting_approval)
+  Ô£ô expliquer = `blocked_awaiting_approval` (fid├¿le ├á awaiting_approval)
+  Ô£ô facteur `approval` = fail (demande pending en base)
+  Ô£ô 1 demande `pending` r├®ellement persist├®e
+  Ô£ô apr├¿s `approve`, expliquer = `allowed`
+  Ô£ô facteur `approval` = pass (empreinte approuv├®e)
+  Ô£ô recoupement fid├®lit├® : allowed Ôåö reprise r├®ellement completed
+
+[3] principal sans tool:execute ÔåÆ expliquer `denied` + scopesMissing ; ex├®cution l├¿ve
+  Ô£ô expliquer = `denied` (scope manquant)
+  Ô£ô scopes manquants expos├®s : tool:execute
+  Ô£ô recoupement fid├®lit├® : denied Ôåö throw pr├®-dispatch
+
+[4] isolation : expliquer la mission de A avec le contexte B ÔåÆ approval neutre
+  Ô£ô B ÔåÆ blocked_awaiting_approval (aucune approbation d'autrui r├®v├®l├®e)
+  Ô£ô facteur `approval` de B non valid├® (isolation tenant respect├®e)
+
+[5] assainissement : aucune args/empreinte/identifiant interne
+  Ô£ô trace assainie (ni empreinte d'args, ni identifiants, ni contenu)
+
+┬À cleanup : fichiers de preuve + tenants ├®ph├®m├¿res supprim├®s (cascade).
+
+Ô£à PREUVE LIVE #02 ÔÇö 18 PASS / 0 FAIL

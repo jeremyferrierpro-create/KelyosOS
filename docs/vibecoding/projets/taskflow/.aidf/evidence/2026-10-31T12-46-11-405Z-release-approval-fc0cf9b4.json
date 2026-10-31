@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-10-31T12-46-11-403Z-fe0c99",
+  "type": "release-approval",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "v0.1.0 acceptee pour usage local (10/10 tests, gate testing-exit PASS x2, revue securite faite)",
+  "note": "v0.1.0 acceptee pour usage local (10/10 tests, gate testing-exit PASS x2, revue securite faite)",
+  "createdBy": "human",
+  "humanApproval": true,
+  "approvedBy": "Jeremy",
+  "createdAt": "2026-10-31T12:46:11.403Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "PASS",
+      "reason": "Approved by Jeremy"
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [],
+  "previous": "ea2b2328a1d00ddcd00aecf9be1731af0b772b23ea7a552de1406e2559625891",
+  "hash": "fc0cf9b4378a4c44e4b25251734f8402636e6d8356954cb69377d73d1f3984d2"
+}

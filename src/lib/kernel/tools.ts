@@ -17,6 +17,12 @@ import path from "node:path";
 import { z } from "zod";
 import { KernelError } from "./errors";
 import { SCOPE } from "./types";
+// LOT 4 / LOT 5 — enregistrements RÉELS. Import STATIQUE : sous ESM (Vitest, runtime Node
+// sans `require`), le `require("./tools-dev")` levait une exception silencieusement avalée par
+// le `catch` : le registre perdait 7 outils sans que rien ne le dise (constaté feature 017,
+// `src/lib/catalogue/evidence.test.ts`). Un registre d'outils ne doit pas être optionnel.
+import { DEV_TOOLS } from "./tools-dev";
+import { SPECIALIZED_TOOLS } from "./tools-specialized";
 
 /** Server-provided context handed to every tool. `root` is never caller-controlled. */
 export interface ToolRunContext {
@@ -189,22 +195,11 @@ export function buildDefaultRegistry(): ToolRegistry {
   if (process.env.NODE_ENV !== "production") {
     r.set(testSleep.id, testSleep);
   }
-  // LOT 4 — development tools (code.execute, test.run, file.write)
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { DEV_TOOLS } = require("./tools-dev") as { DEV_TOOLS: ToolDefinition[] };
-    for (const t of DEV_TOOLS) r.set(t.id, t);
-  } catch {
-    // tools-dev not available (e.g. unit test isolating base tools) → skip
-  }
-  // LOT 5 — specialized tools (skill.load, doc.query, image.analyze, code.analyze)
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { SPECIALIZED_TOOLS } = require("./tools-specialized") as { SPECIALIZED_TOOLS: ToolDefinition[] };
-    for (const t of SPECIALIZED_TOOLS) r.set(t.id, t);
-  } catch {
-    // tools-specialized not available → skip
-  }
+  // LOT 4 — développement (code.execute, test.run, file.write) et LOT 5 — spécialisés
+  // (skill.load, doc.query, image.analyze, code.analyze). Aucun `try/catch` : si un module
+  // manque, l'échec doit être bruyant, pas un registre amputé.
+  for (const t of DEV_TOOLS as ToolDefinition[]) r.set(t.id, t);
+  for (const t of SPECIALIZED_TOOLS as ToolDefinition[]) r.set(t.id, t);
   return r;
 }
 

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-10-31T12-46-11-567Z-e417b4",
+  "type": "gate-run",
+  "status": "PASS",
+  "gate": "release-exit",
+  "phase": "release",
+  "summary": "release-exit (exit) -> PASS",
+  "note": "",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-10-31T12:46:11.567Z",
+  "checks": [
+    {
+      "id": "prior-gates",
+      "type": "previous-gate",
+      "status": "PASS",
+      "reason": "Prior gates PASS: intake-exit, discovery-exit, specification-exit, planning-exit, implementation-exit, testing-exit, security-exit.",
+      "evidence": null
+    },
+    {
+      "id": "build-command",
+      "type": "command",
+      "status": "NOT_APPLICABLE",
+      "reason": "No \"build\" command is configured.",
+      "evidence": null
+    },
+    {
+      "id": "release-human-approval",
+      "type": "evidence",
+      "status": "PASS",
+      "reason": "Found 1 matching evidence record(s).",
+      "evidence": [
+        ".aidf/evidence/2026-10-31T12-46-11-405Z-release-approval-fc0cf9b4.json"
+      ]
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [],
+  "previous": "fc0cf9b4378a4c44e4b25251734f8402636e6d8356954cb69377d73d1f3984d2",
+  "hash": "1d92efa5ea9dc0e63b7cbcfd273c9cad63ac0a588d043782c06a750783b8aed4"
+}

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-10-31T12-42-46-699Z-21ec80",
+  "type": "gate-run",
+  "status": "PASS",
+  "gate": "planning-exit",
+  "phase": "planning",
+  "summary": "planning-exit (exit) -> PASS",
+  "note": "",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-10-31T12:42:46.699Z",
+  "checks": [
+    {
+      "id": "trd-plan-validated",
+      "type": "doc-status",
+      "status": "PASS",
+      "reason": "TRD: TRD is VALIDATED. PLAN: PLAN is VALIDATED.",
+      "evidence": null
+    },
+    {
+      "id": "backend-not-blocked",
+      "type": "doc-status",
+      "status": "PASS",
+      "reason": "BACKEND: BACKEND is VALIDATED.",
+      "evidence": null
+    },
+    {
+      "id": "plan-human-approval",
+      "type": "evidence",
+      "status": "PASS",
+      "reason": "Found 1 matching evidence record(s).",
+      "evidence": [
+        ".aidf/evidence/2026-10-31T12-42-46-336Z-plan-approval-2f810e2e.json"
+      ]
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [],
+  "previous": "36d1f1838b2a01735c4598b10979801508a9b3af273f693804aa359d3f51e4c7",
+  "hash": "370cac59377216323f81a63fb082b307b44995d045525e5184225db46c78755c"
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-10-31T12-13-32-921Z-c3c1f0",
+  "type": "resource-authorization",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "authorized OWASP ASVS clone+pin (HOST-0004) and MODULES index-only registration",
+  "note": "authorized OWASP ASVS clone+pin (HOST-0004) and MODULES index-only registration",
+  "createdBy": "human",
+  "humanApproval": true,
+  "approvedBy": "Jeremy",
+  "createdAt": "2026-10-31T12:13:32.921Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "PASS",
+      "reason": "Approved by Jeremy"
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [],
+  "previous": "2764c5e73aad72511934942a5982babd957365aa7d99dafdc779d03a8d2105af",
+  "hash": "94f6aa07120040eaf29a896fe1ea99cb6965a8ea4cac77b7edcb0be3d0da73e7"
+}

@@ -1,16 +1,33 @@
-import { NextRequest, NextResponse } from "next/server";
-import { getDb, isDatabaseConfigured, artifacts } from "@/lib/db";
-import { ArtifactSaveSchema } from "@/lib/validators";
-import { desc, eq } from "drizzle-orm";
+import { NextRequest } from "next/server";
 import crypto from "node:crypto";
-import { isS3Configured, putObject, deleteObject, type BucketCategory } from "@/lib/storage/s3";
+import { baseContext, runGuarded } from "@/lib/kernel/http";
+import { requireScope, resolveAuth } from "@/lib/kernel/auth";
+import { defaultStore } from "@/lib/kernel/store";
+import { assertTrustedOrigin, sessionBearer } from "@/lib/kernel/cookies";
+import { mustParse, PaginationSchema, paramsToObject } from "@/lib/kernel/contracts";
+import { KernelError } from "@/lib/kernel/errors";
+import { SCOPE } from "@/lib/kernel/types";
+import { ArtifactSaveSchema } from "@/lib/validators";
+import {
+  artifactInTenant,
+  deleteArtifact,
+  listArtifacts,
+  missionInTenant,
+  saveArtifact,
+  type ArtifactMetadata,
+} from "@/lib/persistence/artifact-repository";
+import { projectInTenant } from "@/lib/persistence/mission-repository";
+import { deleteObject, isS3Configured, putObject, type BucketCategory } from "@/lib/storage/s3";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 // Au-delà de cette taille, l'artefact est aussi téléversé dans Neon S3 Storage
-// (base d'objets). La colonne `content` Neon reste la source de vérité ;
+// (base d'objets). La colonne `content` reste la source de vérité ;
 // `metadata.storageKey`/`storageUrl`/`storageBucket` pointent vers l'objet binaire.
 const LARGE_ARTIFACT_BYTES = 64 * 1024;
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Route chaque type d'artefact vers le bucket Neon qui convient.
 function categoryForType(type: string): BucketCategory {
@@ -30,137 +47,133 @@ function categoryForType(type: string): BucketCategory {
   }
 }
 
+/**
+ * /api/artifacts — persistance des artefacts GOUVERNÉE (feature 015).
+ *
+ *  GET    → artefacts du tenant, filtrables par mission ou espace (scope `mission:read`)
+ *  POST   → enregistre un artefact dans ce tenant             (scope `mission:write`)
+ *  DELETE → supprime un artefact de ce tenant                 (scope `mission:write`)
+ *
+ * Un artefact est la production d'une mission : il est donc régi par les portées
+ * `mission:*` plutôt que par un vocabulaire de portées inventé pour l'occasion.
+ *
+ * Ce qui change par rapport à la route précédente : session obligatoire, portée
+ * décidée en base, tenant jamais lu depuis la requête (il est le premier argument du
+ * dépôt), garde d'origine sur les écritures, enveloppe gouvernée. Les liens
+ * `projectId` / `missionId` sont VÉRIFIÉS dans le tenant avant écriture : un tenant ne
+ * peut pas rattacher son artefact à l'espace ou à la mission d'un autre.
+ */
 export async function GET(req: NextRequest) {
-  if (!isDatabaseConfigured()) {
-    return NextResponse.json(
-      { error: "Base de données Neon non configurée. Définissez DATABASE_URL dans .env.local." },
-      { status: 503 }
-    );
-  }
+  const ctx = baseContext(req);
+  return runGuarded(ctx, async (c) => {
+    const auth = await resolveAuth(sessionBearer(req), defaultStore());
+    requireScope(auth.principal, SCOPE.missionRead);
+    c.auth = auth;
 
-  try {
-    const { searchParams } = new URL(req.url);
-    const missionId = searchParams.get("missionId");
-    const projectId = searchParams.get("projectId");
-
-    const db = getDb();
-    let query = db.select().from(artifacts).orderBy(desc(artifacts.createdAt)).limit(100);
-
-    if (missionId) {
-      // @ts-expect-error Drizzle filter
-      query = query.where(eq(artifacts.missionId, missionId));
-    } else if (projectId) {
-      // @ts-expect-error Drizzle filter
-      query = query.where(eq(artifacts.projectId, projectId));
+    const { limit } = mustParse(PaginationSchema, paramsToObject(req.nextUrl.searchParams));
+    const missionId = req.nextUrl.searchParams.get("missionId");
+    const projectId = req.nextUrl.searchParams.get("projectId");
+    if (missionId !== null && !UUID_RE.test(missionId)) {
+      throw KernelError.invalidInput("Identifiant de mission invalide.");
+    }
+    if (projectId !== null && !UUID_RE.test(projectId)) {
+      throw KernelError.invalidInput("Identifiant d'espace invalide.");
     }
 
-    const list = await query;
-    return NextResponse.json(list);
-  } catch (error) {
-    console.error("GET /api/artifacts error:", error);
-    return NextResponse.json({ error: "Erreur lors de la récupération des artefacts" }, { status: 500 });
-  }
+    const rows = await listArtifacts(auth.tenant.id, {
+      limit,
+      missionId: missionId ?? undefined,
+      kernelProjectId: projectId ?? undefined,
+    });
+    return { count: rows.length, artifacts: rows };
+  });
 }
 
 export async function POST(req: NextRequest) {
-  if (!isDatabaseConfigured()) {
-    return NextResponse.json(
-      { error: "Base de données Neon non configurée. Définissez DATABASE_URL dans .env.local." },
-      { status: 503 }
-    );
-  }
+  const ctx = baseContext(req);
+  return runGuarded(ctx, async (c) => {
+    assertTrustedOrigin(req);
+    const auth = await resolveAuth(sessionBearer(req), defaultStore());
+    requireScope(auth.principal, SCOPE.missionWrite);
+    c.auth = auth;
 
-  try {
-    const body = await req.json();
-    const parsed = ArtifactSaveSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json({ error: parsed.error.format() }, { status: 400 });
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      throw KernelError.invalidInput("Corps JSON invalide.");
+    }
+    const input = mustParse(ArtifactSaveSchema, body);
+    const tenantId = auth.tenant.id;
+
+    let kernelProjectId: string | null = null;
+    if (input.projectId) {
+      if (!(await projectInTenant(tenantId, input.projectId))) {
+        throw KernelError.notFound("Espace introuvable.");
+      }
+      kernelProjectId = input.projectId;
+    }
+    if (input.missionId && !(await missionInTenant(tenantId, input.missionId))) {
+      throw KernelError.notFound("Mission introuvable.");
+    }
+    if (input.id && (await artifactInTenant(tenantId, input.id))) {
+      throw KernelError.conflict("Un artefact porte déjà cet identifiant.");
     }
 
-    const { id, projectId, missionId, title, type, filePath, content, version, metadata } = parsed.data;
-
-    // Calcul systématique du checksum SHA-256 pour vérifier l'intégrité
-    const checksum = crypto.createHash("sha256").update(content, "utf8").digest("hex");
-
     // Miroir objet : téléverser les gros artefacts dans Neon S3 Storage (best-effort).
-    let enrichedMeta = metadata;
-    const byteLength = Buffer.byteLength(content, "utf8");
+    let enrichedMeta = (input.metadata ?? null) as ArtifactMetadata | null;
+    const byteLength = Buffer.byteLength(input.content, "utf8");
     if (isS3Configured() && byteLength > LARGE_ARTIFACT_BYTES) {
       try {
-        const category = categoryForType(type);
-        const safeName = (filePath || `${type}.md`).replace(/[^\w.\-/]+/g, "_");
+        const category = categoryForType(input.type);
+        const safeName = (input.filePath || `${input.type}.md`).replace(/[^\w.\-/]+/g, "_");
         const up = await putObject(
           `artifacts/${crypto.randomUUID()}-${safeName}`,
-          content,
+          input.content,
           "text/markdown",
           category,
         );
-        enrichedMeta = { ...(metadata ?? {}), storageKey: up.key, storageUrl: up.url, storageBucket: up.bucket };
+        enrichedMeta = {
+          ...(enrichedMeta ?? {}),
+          storageKey: up.key,
+          storageUrl: up.url,
+          storageBucket: up.bucket,
+        };
       } catch (err) {
         console.warn("Miroir S3 de l'artefact non critique:", err);
       }
     }
 
-    const db = getDb();
-
-    // Insertion ou mise à jour
-    const [saved] = await db
-      .insert(artifacts)
-      .values({
-        id: id ?? undefined,
-        projectId: projectId ?? null,
-        missionId: missionId ?? null,
-        title,
-        type,
-        filePath: filePath ?? null,
-        content,
-        version,
-        checksum,
-        metadata: enrichedMeta,
-      })
-      .returning();
-
-    return NextResponse.json(saved, { status: 201 });
-  } catch (error) {
-    console.error("POST /api/artifacts error:", error);
-    return NextResponse.json({ error: "Erreur lors de la sauvegarde de l'artefact" }, { status: 500 });
-  }
+    const artifact = await saveArtifact(tenantId, input, kernelProjectId, enrichedMeta);
+    return { artifact };
+  });
 }
 
-/**
- * DELETE /api/artifacts?id=<uuid> — supprime un artefact et, s'il existe, son
- * miroir dans Neon S3 Storage (metadata.storageKey/storageBucket).
- */
 export async function DELETE(req: NextRequest) {
-  if (!isDatabaseConfigured()) {
-    return NextResponse.json(
-      { error: "Base de données Neon non configurée. Définissez DATABASE_URL dans .env.local." },
-      { status: 503 }
-    );
-  }
+  const ctx = baseContext(req);
+  return runGuarded(ctx, async (c) => {
+    assertTrustedOrigin(req);
+    const auth = await resolveAuth(sessionBearer(req), defaultStore());
+    requireScope(auth.principal, SCOPE.missionWrite);
+    c.auth = auth;
 
-  const id = new URL(req.url).searchParams.get("id");
-  if (!id) return NextResponse.json({ error: "Paramètre 'id' requis" }, { status: 400 });
+    const raw = req.nextUrl.searchParams.get("id");
+    if (!raw) throw KernelError.invalidInput("Paramètre 'id' requis.");
+    if (!UUID_RE.test(raw)) throw KernelError.invalidInput("Identifiant d'artefact invalide.");
 
-  try {
-    const db = getDb();
-    const [row] = await db.select().from(artifacts).where(eq(artifacts.id, id)).limit(1);
-    if (!row) return NextResponse.json({ error: "Artefact introuvable" }, { status: 404 });
+    const removed = await deleteArtifact(auth.tenant.id, raw);
+    // `null` couvre indistinctement « inexistant » et « appartient à un autre tenant ».
+    if (!removed) throw KernelError.notFound("Artefact introuvable.");
 
-    // Purge best-effort de l'objet S3 miroir (ne bloque pas la suppression DB).
-    const meta = (row.metadata ?? {}) as { storageKey?: string; storageBucket?: string };
-    if (isS3Configured() && meta.storageKey) {
+    // Purge best-effort de l'objet S3 miroir (après la suppression en base).
+    if (isS3Configured() && removed.storageKey) {
       try {
-        await deleteObject(meta.storageKey, meta.storageBucket);
+        await deleteObject(removed.storageKey, removed.storageBucket);
       } catch (err) {
         console.warn("Purge S3 de l'artefact non critique:", err);
       }
     }
 
-    await db.delete(artifacts).where(eq(artifacts.id, id));
-    return NextResponse.json({ ok: true, deleted: row.id, s3Purged: Boolean(meta.storageKey) });
-  } catch (error) {
-    console.error("DELETE /api/artifacts error:", error);
-    return NextResponse.json({ error: "Suppression de l'artefact impossible" }, { status: 500 });
-  }
+    return { deleted: removed.id, s3Purged: Boolean(removed.storageKey) };
+  });
 }

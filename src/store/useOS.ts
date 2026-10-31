@@ -4,6 +4,7 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { nanoid } from "nanoid";
 import { APP_MAP, type AppId, type WallpaperId } from "@/lib/apps";
+import type { NavTarget } from "@/lib/navigation/target";
 
 export interface Win {
   id: string;
@@ -59,9 +60,19 @@ interface OSState {
   voiceMode: boolean;
   notifs: Notif[];
   settings: Settings;
+  /**
+   * Feature 023 (P058) — intention de navigation EN ATTENTE, éphémère par construction :
+   * jamais persistée (le `partialize` ne garde que `settings`), consommée une seule fois,
+   * et refusée dès que l'epoch de session ne correspond plus (D1/D4).
+   */
+  navTarget: NavTarget | null;
 
   setBooted: (b: boolean) => void;
-  openApp: (appId: AppId) => void;
+  /** Ouvre (ou ramène) l'application ; `target` ne concerne QUE `appId`, sinon il est écarté. */
+  openApp: (appId: AppId, target?: NavTarget | null) => void;
+  /** Consomme la cible si elle vise `appId` sous `epoch` ; la purge dans tous les cas. */
+  consumeNavTarget: (appId: AppId, epoch: number) => NavTarget | null;
+  clearNavTarget: () => void;
   closeWin: (id: string) => void;
   focusWin: (id: string) => void;
   minimizeWin: (id: string) => void;
@@ -121,15 +132,21 @@ export const useOS = create<OSState>()(
       voiceMode: false,
       notifs: [],
       settings: DEFAULT_SETTINGS,
+      navTarget: null,
 
       setBooted: (b) => set({ booted: b }),
 
-      openApp: (appId) => {
+      openApp: (appId, target) => {
+        // Une cible qui ne vise pas cette application est ÉCARTÉE : mieux vaut une fenêtre
+        // ouverte sans repère qu'un repère appliqué au mauvais écran. L'epoch, lui, est
+        // vérifié à la consommation — c'est le seul juge de la visibilité (D4).
+        const pending = target === undefined ? get().navTarget : target && target.to === appId ? target : null;
         const existing = get().wins.find((w) => w.appId === appId);
         const z = get().topZ + 1;
         if (existing) {
           set((s) => ({
             topZ: z,
+            navTarget: pending,
             wins: s.wins.map((w) =>
               w.id === existing.id ? { ...w, minimized: false, z } : w,
             ),
@@ -150,11 +167,33 @@ export const useOS = create<OSState>()(
           maximized: false,
           launchAt: Date.now(),
         };
-        set((s) => ({ wins: [...s.wins, win], topZ: z }));
+        set((s) => ({ wins: [...s.wins, win], topZ: z, navTarget: pending }));
       },
 
-      closeWin: (id) =>
-        set((s) => ({ wins: s.wins.filter((w) => w.id !== id) })),
+      consumeNavTarget: (appId, epoch) => {
+        const target = get().navTarget;
+        if (!target) return null;
+        // Une cible qui ne vise PAS cette application n'est pas consommée : elle reste en attente
+        // pour son destinataire. La purger ici ferait qu'un écran ouvert en arrière-plan volerait
+        // l'intention d'un autre (défaut constaté en preuve navigateur : le CRM consommait la cible
+        // destinée à la facturation, qui ne recevait plus rien).
+        if (target.to !== appId) return null;
+        // Le destinataire, lui, la vit UNE fois : elle est purgée qu'elle soit honorée ou périmée.
+        set({ navTarget: null });
+        return target.epoch === epoch ? target : null;
+      },
+
+      clearNavTarget: () => set({ navTarget: null }),
+
+      closeWin: (id) => {
+        const closing = get().wins.find((w) => w.id === id);
+        const target = get().navTarget;
+        set((s) => ({
+          wins: s.wins.filter((w) => w.id !== id),
+          // Fermer l'application visée emporte l'intention : personne ne la recevra plus.
+          navTarget: closing && target?.to === closing.appId ? null : target,
+        }));
+      },
 
       focusWin: (id) => {
         const z = get().topZ + 1;

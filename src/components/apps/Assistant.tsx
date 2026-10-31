@@ -184,6 +184,16 @@ export default function Assistant() {
                 <>
                   <Markdown text={m.text || "…"} />
                   {m.streaming && <span className="caret" />}
+                  {/* Feature 024 (FR-020) — une réponse simulée est étiquetée à l'écran.
+                      Le fait vient du store (`engine`, décidé à la source), pas d'une heuristique. */}
+                  {!m.streaming && m.engine === "sim" && (
+                    <span
+                      className="mt-1.5 block text-[10px] uppercase tracking-wider text-amber-300/80"
+                      data-testid="chat-sim-label"
+                    >
+                      réponse simulée — aucun modèle réel n&apos;a répondu
+                    </span>
+                  )}
                 </>
               )}
             </div>

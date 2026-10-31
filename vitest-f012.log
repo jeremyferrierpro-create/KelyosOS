@@ -1,0 +1,1253 @@
+﻿
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.7 [39m[90mD:/ALL_JARVIS/aria[39m
+
+node : [90mstderr[2m | src/store/useKelyos.orchestrated.test.ts[2m > [22m[2museKelyos.runGovernedOrchestrated ÔÇö 
+pilotage r├®el du noyau gouvern├®[2m > [22m[2m(a)+(b) orchestre et rend le JOURNAL R├ëEL ; mission r├®ussie ÔåÆ done
+Au caractère Ligne:1 : 24
++ ... ALL_JARVIS\aria; node node_modules/vitest/vitest.mjs run 2>&1 | Out-F ...
++                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([90mstderr[2m...®ussie ÔåÆ done:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.orchestrated.test.ts[2m > [22m[2museKelyos.runGovernedOrchestrated ÔÇö 
+pilotage r├®el du noyau gouvern├®[2m > [22m[2m(a)+(b) orchestre et rend le JOURNAL R├ëEL ; mission r├®ussie ÔåÆ done
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.continuation.test.ts[2m > [22m[2museKelyos.acceptGovernedContinuation ÔÇö 
+acceptation gouvern├®e + tracking enfant[2m > [22m[2menfant accept├® ÔåÆ mission enfant cr├®├®e avec lign├®e, 
+polling, journal rendu tel quel
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstdout[2m | src/lib/kernel/async-execution.test.ts[2m > [22m[2mLOT 12 ÔÇö Async submit + run[2m > [22m[2mrunOrchestratedMission[2m > [22m[2mrejects claim if mission already running
+[22m[39m[orchestrated] claim rejected for 621c28fa-53c3-4608-81d4-4420b57bd6e7: invalid_transition:running->running
+
+[90mstdout[2m | src/lib/kernel/async-execution.test.ts[2m > [22m[2mLOT 12 ÔÇö Async submit + run[2m > [22m[2mrunOrchestratedMission[2m > [22m[2mrejects claim if mission already cancelled
+[22m[39m[orchestrated] claim rejected for 63484e76-822e-4b17-b4c8-a14f99d44e2b: already_terminal:cancelled
+
+[90mstdout[2m | src/lib/kernel/async-execution.test.ts[2m > [22m[2mLOT 12 ÔÇö Async submit + run[2m > [22m[2mrunOrchestratedMission[2m > [22m[2mfinalizes to cancelled if cancel_requested before claim
+[22m[39m[orchestrated] claim rejected for 464a6281-d3f3-4cfa-8d89-929e84bdda0b: invalid_transition:cancel_requested->running
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.orchestrated.test.ts[2m > [22m[2museKelyos.runGovernedOrchestrated ÔÇö 
+pilotage r├®el du noyau gouvern├®[2m > [22m[2m(a)+(b) orchestre et rend le JOURNAL R├ëEL ; mission r├®ussie ÔåÆ done
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-os', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.orchestrated.test.ts[2m > [22m[2museKelyos.runGovernedOrchestrated ÔÇö 
+pilotage r├®el du noyau gouvern├®[2m > [22m[2m(c) ├®tape uncertain ÔåÆ rendue incertaine, statut failed, JAMAIS de 
+succ├¿s fabriqu├®
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.orchestrated.test.ts[2m > [22m[2museKelyos.runGovernedOrchestrated ÔÇö 
+pilotage r├®el du noyau gouvern├®[2m > [22m[2m(c) ├®tape uncertain ÔåÆ rendue incertaine, statut failed, JAMAIS de 
+succ├¿s fabriqu├®
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.continuation.test.ts[2m > [22m[2museKelyos.acceptGovernedContinuation ÔÇö 
+acceptation gouvern├®e + tracking enfant[2m > [22m[2menfant accept├® ÔåÆ mission enfant cr├®├®e avec lign├®e, 
+polling, journal rendu tel quel
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-os', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.continuation.test.ts[2m > [22m[2museKelyos.acceptGovernedContinuation ÔÇö 
+acceptation gouvern├®e + tracking enfant[2m > [22m[2m409 idempotence (enfant d├®j├á cr├®├®) ÔåÆ rejected rendu SANS 
+mission enfant ni succ├¿s simul├®
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.continuation.test.ts[2m > [22m[2museKelyos.acceptGovernedContinuation ÔÇö 
+acceptation gouvern├®e + tracking enfant[2m > [22m[2menfant `timed_out` (├®tape uncertain au journal) ÔåÆ rendu 
+honn├¬te failed, jamais un succ├¿s
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.continuation.test.ts[2m > [22m[2museKelyos.acceptGovernedContinuation ÔÇö 
+acceptation gouvern├®e + tracking enfant[2m > [22m[2menfant `timed_out` (├®tape uncertain au journal) ÔåÆ rendu 
+honn├¬te failed, jamais un succ├¿s
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-os', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+ [32mÔ£ô[39m src/store/useKelyos.continuation.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 838[2mms[22m[39m
+     [33m[2mÔ£ô[22m[39m enfant accept├® ÔåÆ mission enfant cr├®├®e avec lign├®e, polling, journal rendu tel quel [33m 822[2mms[22m[39m
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstdout[2m | src/lib/kernel/lot17-reliability.test.ts[2m > [22m[2mLOT 17 US1 ÔÇö reconcileIncoherentMissions (m├®moire, conservateur)[2m > [22m[2minconsist-reconcile: mission terminale avec ├®tape pending ÔåÆ blocked, sans relance (SM4)
+[22m[39m[orchestrated] reconciled 1 mission/journal inconsistency(ies).
+
+[90mstdout[2m | src/lib/kernel/lot17-reliability.test.ts[2m > [22m[2mLOT 17 US1 ÔÇö reconcileIncoherentMissions (m├®moire, conservateur)[2m > [22m[2minconsist-reconcile: running avec toutes ├®tapes terminales ÔåÆ mission blocked
+[22m[39m[orchestrated] reconciled 1 mission/journal inconsistency(ies).
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstdout[2m | src/lib/kernel/async-execution.test.ts[2m > [22m[2mLOT 12 ÔÇö Async submit + run[2m > [22m[2mConcurrent claims (memory mode)[2m > [22m[2monly one of two concurrent runs executes the mission
+[22m[39m[orchestrated] claim rejected for d25749ff-cda7-4295-be50-ab5377a2ded1: invalid_transition:running->running
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+ [32mÔ£ô[39m src/lib/kernel/cancellation.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 293[2mms[22m[39m
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.orchestrated.test.ts[2m > [22m[2museKelyos.runGovernedOrchestrated ÔÇö 
+pilotage r├®el du noyau gouvern├®[2m > [22m[2m(c) ├®tape uncertain ÔåÆ rendue incertaine, statut failed, JAMAIS de 
+succ├¿s fabriqu├®
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-os', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.orchestrated.test.ts[2m > [22m[2museKelyos.runGovernedOrchestrated ÔÇö 
+pilotage r├®el du noyau gouvern├®[2m > [22m[2m(d) ├®chec gouvern├® ÔåÆ statut failed avec code r├®el, aucune sortie 
+simul├®e
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.orchestrated.test.ts[2m > [22m[2museKelyos.runGovernedOrchestrated ÔÇö 
+pilotage r├®el du noyau gouvern├®[2m > [22m[2m(d) ├®chec gouvern├® ÔåÆ statut failed avec code r├®el, aucune sortie 
+simul├®e
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.orchestrated.test.ts[2m > [22m[2museKelyos.runGovernedOrchestrated ÔÇö 
+pilotage r├®el du noyau gouvern├®[2m > [22m[2m(LOT 19) double soumission ÔåÆ une seule mission cr├®├®e, un seul 
+submit kernel
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+ [32mÔ£ô[39m src/lib/kernel/lot17-reliability.test.ts [2m([22m[2m25 tests[22m[2m)[22m[33m 785[2mms[22m[39m
+[90mstderr[2m | src/store/useKelyos.orchestrated.test.ts[2m > [22m[2museKelyos.runGovernedOrchestrated ÔÇö 
+pilotage r├®el du noyau gouvern├®[2m > [22m[2m(LOT 19) double soumission ÔåÆ une seule mission cr├®├®e, un seul 
+submit kernel
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.orchestrated.test.ts[2m > [22m[2museKelyos.runGovernedOrchestrated ÔÇö 
+pilotage r├®el du noyau gouvern├®[2m > [22m[2m(LOT 19) double soumission ÔåÆ une seule mission cr├®├®e, un seul 
+submit kernel
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-os', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.orchestrated.test.ts[2m > [22m[2museKelyos.runGovernedOrchestrated ÔÇö 
+pilotage r├®el du noyau gouvern├®[2m > [22m[2m(LOT 19) la mission pilot├®e est marqu├®e orchestrated (UI annulable)
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.orchestrated.test.ts[2m > [22m[2museKelyos.runGovernedOrchestrated ÔÇö 
+pilotage r├®el du noyau gouvern├®[2m > [22m[2m(LOT 19) la mission pilot├®e est marqu├®e orchestrated (UI annulable)
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.orchestrated.test.ts[2m > [22m[2museKelyos.runGovernedOrchestrated ÔÇö 
+pilotage r├®el du noyau gouvern├®[2m > [22m[2m(LOT 19) la mission pilot├®e est marqu├®e orchestrated (UI annulable)
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-os', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+ [32mÔ£ô[39m src/store/useKelyos.orchestrated.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 1647[2mms[22m[39m
+     [33m[2mÔ£ô[22m[39m (a)+(b) orchestre et rend le JOURNAL R├ëEL ; mission r├®ussie ÔåÆ done [33m 821[2mms[22m[39m
+     [33m[2mÔ£ô[22m[39m (c) ├®tape uncertain ÔåÆ rendue incertaine, statut failed, JAMAIS de succ├¿s fabriqu├® [33m 817[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/kernel/orchestrator.test.ts [2m([22m[2m25 tests[22m[2m)[22m[33m 1655[2mms[22m[39m
+     [33m[2mÔ£ô[22m[39m timeout d'├®tape ÔåÆ TIMED_OUT et ├®tapes en aval BLOCKED [33m 511[2mms[22m[39m
+     [33m[2mÔ£ô[22m[39m mission timeout global ÔåÆ ├®tapes restantes TIMED_OUT [33m 1009[2mms[22m[39m
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+ [32mÔ£ô[39m src/lib/kernel/async-execution.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 1264[2mms[22m[39m
+       [33m[2mÔ£ô[22m[39m only one of two concurrent runs executes the mission [33m 1016[2mms[22m[39m
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+ [32mÔ£ô[39m src/lib/kernel/state-machine.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 231[2mms[22m[39m
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+ [32mÔ£ô[39m src/lib/kernel/credentials.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 183[2mms[22m[39m
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+ [32mÔ£ô[39m scripts/launch.test.ts [2m([22m[2m42 tests[22m[2m)[22m[32m 215[2mms[22m[39m
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+ [32mÔ£ô[39m src/lib/kernel/step-journal-lot16.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 237[2mms[22m[39m
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+ [32mÔ£ô[39m src/lib/catalogue/catalogue.test.ts [2m([22m[2m54 tests[22m[2m)[22m[32m 47[2mms[22m[39m
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+ [32mÔ£ô[39m src/lib/kernel/fail-closed.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/kernel/session.test.ts [2m([22m[2m27 tests[22m[2m)[22m[32m 78[2mms[22m[39m
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+ [32mÔ£ô[39m src/lib/kernel/foundation.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+ [32mÔ£ô[39m src/lib/kernel/execution.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 134[2mms[22m[39m
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+ [32mÔ£ô[39m src/lib/kernel/auth.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 60[2mms[22m[39m
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+ [32mÔ£ô[39m src/lib/kernel/tools-specialized.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 60[2mms[22m[39m
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstdout[2m | src/lib/kernel/orchestrated-integration.test.ts[2m > [22m[2mLOT 8 Campagne A ÔÇö POST route via service layer[2m > [22m[2mretourne la m├¬me mission pour une cl├® d'idempotence r├®p├®t├®e
+[22m[39m[orchestrated] late write rejected for 1ea6da5e-458e-45ec-b5e8-845dac287969: already_terminal:succeeded
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+ [32mÔ£ô[39m src/lib/kernel/orchestrated-integration.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 48[2mms[22m[39m
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+
+[90mstderr[2m | src/store/useKelyos.test.ts[2m > [22m[2museKelyos Store - Mission Artifact Integrity (P0 Fix)[2m 
+> [22m[2mshould create full artifact without empty sections when mission completes
+[22m[39m[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-data', the given storage is currently unavailable.
+[zustand persist middleware] Unable to update item 'kelyos-os', the given storage is currently unavailable.
+
+ [32mÔ£ô[39m src/store/useKelyos.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 4698[2mms[22m[39m
+     [33m[2mÔ£ô[22m[39m should create full artifact without empty sections when mission completes [33m 4689[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/kernel/session-lifecycle.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 47[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/kernel/orchestrated-store.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 37[2mms[22m[39m
+ [32mÔ£ô[39m src/app/api/planner/mission/route.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 69[2mms[22m[39m
+ [32mÔ£ô[39m src/app/api/memory/recall/route.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 39[2mms[22m[39m
+ [32mÔ£ô[39m src/app/api/runtime/decision/explain/route.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 47[2mms[22m[39m
+ [32mÔ£ô[39m src/app/api/runtime/engines/route.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 52[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/kernel/decision-service.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/validators/index.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/catalogueClient.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/context/context.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 35[2mms[22m[39m
+ [32mÔ£ô[39m src/app/api/memory/route.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 39[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/kernel/step-journal.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/kernel/approval-gate.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32mÔ£ô[39m src/app/api/cognitive/context/route.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/kernel/continuation-service.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/kernel/operator.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/kernel/continuation.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/rag/chunking.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/kernel/reliability.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/kernel/decision.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32mÔ£ô[39m src/app/api/runtime/catalogue/route.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/kernel/approval-binding.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/kernel/approval-decide.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/simEngine.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/kernel/approval.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/planner/planner.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/kernel/audit-service.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/boot/diagnostic.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32mÔ£ô[39m src/app/api/runtime/catalogue/skills/route.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/memory/memory-service.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/rag/ingest.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/kernel/audit.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32mÔ£ô[39m src/store/useKelyos.code.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/memory/memory.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/kernel/approvalstore.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/planner/providers/ollama.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/kernel/state-machine.rules.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/boot/engine-health.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/boot/capabilities.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/decisionClient.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/planner/admission.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/orchestratedView.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/context/context-service.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/memoryClient.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/rag/retrieve.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/kernel/ratelimit.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/auditClient.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/planner/deterministic.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/rag/context.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/runtime/tools.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/rag/store.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/kernel/login.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/kernel/login.separation.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/db/schema.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32mÔ£ô[39m src/lib/dwwm/scanner.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [2m[90mÔåô[39m[22m src/lib/kernel/fail-closed.integration.test.ts [2m([22m[2m6 tests[22m[2m | [22m[33m6 skipped[39m[2m)[22m
+ [2m[90mÔåô[39m[22m src/lib/kernel/login.integration.test.ts [2m([22m[2m7 tests[22m[2m | [22m[33m7 skipped[39m[2m)[22m
+ [2m[90mÔåô[39m[22m src/lib/kernel/session-lifecycle.integration.test.ts [2m([22m[2m5 tests[22m[2m | [22m[33m5 skipped[39m[2m)[22m
+ [2m[90mÔåô[39m[22m src/lib/rag/rag.integration.test.ts [2m([22m[2m4 tests[22m[2m | [22m[33m4 skipped[39m[2m)[22m
+
+[2m Test Files [22m [1m[32m74 passed[39m[22m[2m | [22m[33m4 skipped[39m[90m (78)[39m
+[2m      Tests [22m [1m[32m858 passed[39m[22m[2m | [22m[33m22 skipped[39m[90m (880)[39m
+[2m   Start at [22m 15:16:03
+[2m   Duration [22m 15.72s[2m (transform 7.27s, setup 0ms, import 58.57s, tests 13.67s, environment 18ms)[22m
+

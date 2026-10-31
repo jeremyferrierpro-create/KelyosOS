@@ -1,12 +1,23 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useOS } from "@/store/useOS";
 import { useKelyos } from "@/store/useKelyos";
 import { api, apiKeySettingKey } from "@/lib/api";
 import { WALLPAPERS } from "@/lib/apps";
 import Icon from "@/components/ui/Icon";
+import {
+  CompanyClientError,
+  emissionReasonLabel,
+  loadCompanyProfile,
+  requestCompanyLookup,
+  saveCompanyProfile,
+  type CompanyProfileView,
+  type EmissionVerdict,
+} from "@/lib/companyClient";
+import { centsToEuroInput, parseEuroAmount } from "@/lib/company/capital";
+import { reseedOnReload } from "@/lib/company/form-reload";
 import {
   LOCAL_MODELS,
   loadLocalModel,
@@ -106,6 +117,536 @@ function LocalBrainPanel() {
     </>
   );
 }
+
+/**
+ * T033 — section « Entreprise » : l'identité légale du VENDEUR, gouvernée.
+ *
+ * Ce que cet écran ne fait PAS, et pourquoi c'est écrit ici plutôt que laissé implicite :
+ *   - il n'écrit **jamais** dans `/api/settings`. Cette surface rend un inventaire de paires
+ *     `{key, value}` sans garde ni isolation par tenant : une identité légale y lirait les
+ *     factures de tous les espaces, ou serait modifiable par un compte sans droit. Le profil
+ *     vient de `kernel_tenants`, par la session, sous `company:read` / `company:write`.
+ *   - il ne bloque **pas** l'enregistrement d'un profil incomplet : un manque refuse l'ÉMISSION,
+ *     une valeur mal formée refuse l'ÉCRITURE. Les deux listes sont affichées séparément.
+ *   - le bouton « Pré-remplir par annuaire » **propose** : il remplit le formulaire, jamais la
+ *     base. `written: false` est rappelé à l'utilisateur, qui doit relire avant d'enregistrer.
+ *   - il n'affiche **aucun** champ qu'il ne peut pas enregistrer. La taille d'entreprise
+ *     (GE/ETI vs PME/micro) n'a aucune colonne gouvernée : elle est dite absente, pas simulée.
+ * Les libellés sont en français parce qu'une mention légale s'écrit dans la langue du document.
+ */
+
+/** Les 18 mentions textuelles saisissables (les 20 écritables moins le capital et l'option TVA). */
+type CompanyTextKey =
+  | "legalName"
+  | "legalForm"
+  | "addressLine1"
+  | "addressLine2"
+  | "postalCode"
+  | "city"
+  | "countryCode"
+  | "siren"
+  | "siret"
+  | "vatNumber"
+  | "rcs"
+  | "capitalCurrency"
+  | "iban"
+  | "bic"
+  | "locale"
+  | "email"
+  | "phone"
+  | "website";
+
+/** `Record` complet : oublier un champ ici est une erreur de compilation, pas un oubli d'écran. */
+const COMPANY_FIELD_LABELS: Record<CompanyTextKey, { label: string; hint?: string }> = {
+  legalName: { label: "Dénomination légale", hint: "Telle qu'au registre" },
+  legalForm: { label: "Forme juridique", hint: "SAS, SARL, micro-entreprise…" },
+  siren: { label: "SIREN", hint: "9 chiffres" },
+  siret: { label: "SIRET du siège", hint: "14 chiffres, commence par le SIREN" },
+  vatNumber: { label: "N° de TVA intracommunautaire", hint: "FR + clé + SIREN" },
+  rcs: { label: "RCS", hint: "Ville + numéro d'immatriculation" },
+  capitalCurrency: { label: "Devise du capital", hint: "Code ISO à 3 lettres" },
+  addressLine1: { label: "Adresse", hint: "Numéro, voie" },
+  addressLine2: { label: "Complément d'adresse" },
+  postalCode: { label: "Code postal" },
+  city: { label: "Ville" },
+  countryCode: { label: "Pays", hint: "ISO 2 lettres — clé de toutes les règles fiscales" },
+  email: { label: "E-mail de facturation" },
+  phone: { label: "Téléphone" },
+  website: { label: "Site web" },
+  locale: { label: "Langue", hint: "fr-FR" },
+  iban: { label: "IBAN", hint: "Facultatif : quand il est posé, il devient le compte du bénéficiaire (BG-17) au gel d'émission" },
+  bic: { label: "BIC", hint: "8 ou 11 caractères" },
+};
+
+const COMPANY_GROUPS: { title: string; keys: CompanyTextKey[] }[] = [
+  {
+    title: "Identité légale",
+    keys: ["legalName", "legalForm", "siren", "siret", "vatNumber", "rcs", "capitalCurrency"],
+  },
+  {
+    title: "Coordonnées du siège",
+    keys: ["addressLine1", "addressLine2", "postalCode", "city", "countryCode", "email", "phone", "website", "locale"],
+  },
+  { title: "Coordonnées bancaires", keys: ["iban", "bic"] },
+];
+
+/**
+ * Trois états, pas deux. « Non déclaré » n'est PAS « non » : la première valeur bloque
+ * l'émission (`vat_on_debits_undeclared`), la seconde la déclare expressément. Rendre le choix
+ * binaire serait faire décider l'option fiscale par le formulaire.
+ */
+const VAT_CHOICES = ["unset", "false", "true"] as const;
+type VatChoice = (typeof VAT_CHOICES)[number];
+const VAT_CHOICE_LABELS: Record<VatChoice, string> = {
+  unset: "Non déclaré",
+  false: "Non appliquée",
+  true: "Sur les débits",
+};
+
+type CompanyForm = Record<CompanyTextKey, string> & { capital: string; vat: VatChoice };
+
+/**
+ * La forme saisie ET la forme servie par le serveur, dans un seul état. Le second terme n'est
+ * pas un luxe : c'est le seul qui permette, au moment où une relecture arrive, de dire quels
+ * champs l'opérateur a touchés. Les stocker séparément laisserait les deux états diverger — et
+ * c'est exactement la fenêtre dans laquelle une réponse en retard écrase une saisie.
+ */
+type ServedForm = { served: CompanyForm; current: CompanyForm };
+
+function vatChoiceOf(value: boolean | null): VatChoice {
+  if (value === null) return "unset";
+  return value ? "true" : "false";
+}
+
+/** Le profil relu devient l'état du formulaire. Les `null` rendent une zone vide, pas un repli. */
+function formFromProfile(profile: CompanyProfileView): CompanyForm {
+  const texts = Object.fromEntries(
+    (Object.keys(COMPANY_FIELD_LABELS) as CompanyTextKey[]).map((key) => [key, profile[key] ?? ""]),
+  ) as Record<CompanyTextKey, string>;
+  return { ...texts, capital: centsToEuroInput(profile.capitalCents), vat: vatChoiceOf(profile.vatOnDebits) };
+}
+
+const COMPANY_INPUT_CLASS =
+  "w-56 rounded-lg border border-line bg-black/30 px-2.5 py-1.5 text-[12px] text-text0 outline-none focus:border-accent";
+
+const UNKNOWN_CLIENT_ERROR = new CompanyClientError("unknown", "Échec inattendu.", 0);
+
+function CompanyIdentityPanel() {
+  const [profile, setProfile] = useState<CompanyProfileView | null>(null);
+  const [emission, setEmission] = useState<EmissionVerdict | null>(null);
+  const [formState, setFormState] = useState<ServedForm | null>(null);
+  const form = formState?.current ?? null;
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [failure, setFailure] = useState<CompanyClientError | null>(null);
+  const [refusals, setRefusals] = useState<string[]>([]);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [savedNote, setSavedNote] = useState<string | null>(null);
+  const [lookupQuery, setLookupQuery] = useState("");
+  const [lookupBusy, setLookupBusy] = useState(false);
+  const [lookupNote, setLookupNote] = useState<string | null>(null);
+  const [lookupError, setLookupError] = useState<string | null>(null);
+
+  /** Saisie locale : seule `current` bouge. `served` reste la référence de ce qui a été servi. */
+  const editForm = useCallback((fn: (f: CompanyForm) => CompanyForm) => {
+    setFormState((s) => (s ? { served: s.served, current: fn(s.current) } : s));
+  }, []);
+
+  /**
+   * Relecture serveur : elle remplace ce que l'opérateur n'a pas touché, jamais le reste.
+   * Sans ce filtre, le rejouement StrictMode (DEUX `GET /api/company` mesurés sur le serveur de
+   * développement) resservait la forme sur un profil vide et effaçait la dénomination et la forme
+   * juridiques en cours de frappe — le PATCH partait ensuite SANS ces mentions.
+   */
+  const seedFromRead = useCallback((read: CompanyProfileView, verdict: EmissionVerdict) => {
+    const seed = formFromProfile(read);
+    setProfile(read);
+    setEmission(verdict);
+    setFormState((s) =>
+      s === null
+        ? { served: seed, current: seed }
+        : { served: seed, current: reseedOnReload({ seeded: s.served, current: s.current, next: seed }) },
+    );
+  }, []);
+
+  /**
+   * ÉCRITURE confirmée : la forme devient exactement ce que la base contient. Ici l'annulation
+   * de la saisie est voulue — afficher « fr » alors que la base garde « FR » serait montrer une
+   * valeur qu'aucun document ne reprendra.
+   */
+  const seedFromWrite = useCallback((read: CompanyProfileView, verdict: EmissionVerdict) => {
+    const seed = formFromProfile(read);
+    setProfile(read);
+    setEmission(verdict);
+    setFormState({ served: seed, current: seed });
+  }, []);
+
+  const load = useCallback(async () => {
+    // Un rechargement ne vide pas l'écran : retirer les champs sous les doigts de l'opérateur
+    // est la seconde moitié du même défaut que `reseedOnReload` répare.
+    setStatus((s) => (s === "ready" ? "ready" : "loading"));
+    setFailure(null);
+    try {
+      const res = await loadCompanyProfile();
+      seedFromRead(res.profile, res.emission);
+      setStatus("ready");
+    } catch (e) {
+      setFailure(e instanceof CompanyClientError ? e : UNKNOWN_CLIENT_ERROR);
+      setStatus("error");
+    }
+  }, [seedFromRead]);
+
+  useEffect(() => {
+    if (!IS_STATIC) void load();
+  }, [load]);
+
+  /**
+   * Le parsing du capital est DÉRIVÉ, pas stocké : une erreur de saisie doit disparaître dès
+   * que l'utilisateur corrige, sans effet de bord ni remise à zéro manuelle.
+   */
+  const capitalParse = useMemo(() => parseEuroAmount(form?.capital ?? ""), [form]);
+  const capitalError = capitalParse.ok ? null : capitalParse.error;
+
+  /**
+   * Seules les clés QUI ONT CHANGÉ partent dans le PATCH. C'est ce qui préserve la distinction
+   * absent / effacement : une zone vidée envoie `null` (effacement volontaire), une zone
+   * jamais touchée n'est pas soumise du tout.
+   */
+  const patch = useMemo(() => {
+    const next: Partial<Record<keyof CompanyProfileView, string | number | boolean | null>> = {};
+    if (!profile || !form) return next;
+    for (const key of Object.keys(COMPANY_FIELD_LABELS) as CompanyTextKey[]) {
+      const value = form[key];
+      if (value === (profile[key] ?? "")) continue;
+      next[key] = value.trim().length === 0 ? null : value;
+    }
+    if (form.vat !== vatChoiceOf(profile.vatOnDebits)) {
+      next.vatOnDebits = form.vat === "unset" ? null : form.vat === "true";
+    }
+    if (capitalParse.ok && capitalParse.cents !== profile.capitalCents) {
+      next.capitalCents = capitalParse.cents;
+    }
+    return next;
+  }, [profile, form, capitalParse]);
+
+  const dirtyCount = Object.keys(patch).length;
+
+  const save = async () => {
+    if (dirtyCount === 0 || capitalError !== null) return;
+    setSaving(true);
+    setRefusals([]);
+    setSaveError(null);
+    setSavedNote(null);
+    try {
+      const res = await saveCompanyProfile(patch);
+      seedFromWrite(res.profile, res.emission);
+      setSavedNote(
+        res.updated.length > 0
+          ? `${res.updated.length} mention(s) enregistrée(s) : ${res.updated.join(", ")}.`
+          : "Aucune différence à enregistrer.",
+      );
+    } catch (e) {
+      const err = e instanceof CompanyClientError ? e : UNKNOWN_CLIENT_ERROR;
+      const invalid = (err.details as { invalid?: unknown } | undefined)?.invalid;
+      if (err.code === "invalid_input" && Array.isArray(invalid)) {
+        setRefusals(invalid.filter((x): x is string => typeof x === "string"));
+      } else {
+        setSaveError(`${err.message} (code ${err.code}${err.status ? `, HTTP ${err.status}` : ""})`);
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const lookup = async () => {
+    const q = lookupQuery.trim();
+    setLookupNote(null);
+    setLookupError(null);
+    if (q.length === 0) {
+      setLookupError("Saisis un SIREN (9 chiffres) ou un SIRET (14 chiffres).");
+      return;
+    }
+    setLookupBusy(true);
+    try {
+      const res = await requestCompanyLookup(q);
+      editForm((current) => {
+        const next = { ...current };
+        for (const [key, value] of Object.entries(res.proposal)) {
+          // Deux filtres, pas un : seulement les mentions TEXTE saisissables, et seulement
+          // celles que la source a réellement rendues. Une proposition muette ne remplit rien.
+          if (typeof value !== "string") continue;
+          if (!(key in COMPANY_FIELD_LABELS)) continue;
+          next[key as CompanyTextKey] = value;
+        }
+        return next;
+      });
+      const etat = res.etatLabel ? ` · statut : ${res.etatLabel}` : "";
+      setLookupNote(
+        `Proposition de ${res.source}${etat} — rien n'est enregistré. Relis, corrige, puis Enregistre.`,
+      );
+    } catch (e) {
+      const err = e instanceof CompanyClientError ? e : UNKNOWN_CLIENT_ERROR;
+      setLookupError(
+        err.code === "not_found"
+          ? "Aucun établissement pour ce numéro dans l'annuaire — rien n'est proposé, rien n'est deviné."
+          : err.code === "unavailable"
+            ? "Annuaire injoignable : aucune proposition. Le formulaire reste remplissable à la main."
+            : `${err.message} (code ${err.code})`,
+      );
+    } finally {
+      setLookupBusy(false);
+    }
+  };
+
+  if (IS_STATIC) {
+    return (
+      <Row
+        title="Identité légale du vendeur"
+        desc="Version statique (GitHub Pages) : le serveur est absent, rien ne peut être lu ni enregistré."
+      >
+        <span className="text-[11px] text-text3">Indisponible</span>
+      </Row>
+    );
+  }
+
+  if (status === "loading") {
+    return (
+      <Row title="Identité légale du vendeur" desc="Lecture du profil gouverné…">
+        <span className="flex items-center gap-1.5 text-[11px] text-text3">
+          <Icon name="Loader" size={13} className="animate-spin-slow" /> Chargement…
+        </span>
+      </Row>
+    );
+  }
+
+  if (status === "error" && failure) {
+    // Un 401 n'est PAS « ce vendeur n'a pas d'identité ». Les deux se lisent différemment.
+    return (
+      <Row
+        title="Identité légale du vendeur"
+        desc={
+          failure.code === "unauthorized"
+            ? "Session expirée : ouvre une session pour lire et enregistrer cette identité."
+            : failure.code === "forbidden"
+              ? "Portée insuffisante : ce compte n'a pas le droit de lire l'identité légale."
+              : failure.message
+        }
+      >
+        <div className="flex items-center gap-2">
+          <span className="text-[10px] text-text3">
+            {failure.code}
+            {failure.correlationId ? ` · ${failure.correlationId}` : ""}
+          </span>
+          <button
+            onClick={() => void load()}
+            className="flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-[12px] text-text1 hover:bg-white/5"
+          >
+            <Icon name="RotateCcw" size={12} /> Réessayer
+          </button>
+        </div>
+      </Row>
+    );
+  }
+
+  if (!profile || !form) return null;
+
+  return (
+    <>
+      {profile.isTestData !== false && (
+        <div
+          data-testid="company-test-banner"
+          className="border-l-2 border-warn/60 bg-warn/10 px-3 py-2 text-[11px] text-warn"
+        >
+          <span className="font-medium">Données de test.</span>{" "}
+          {profile.isTestData === null
+            ? "Le serveur n'a pas précisé si cette identité est réelle : considère-la comme non opposable."
+            : "KelyOS n'est pas immatriculé : ce vendeur est semé pour prouver la chaîne, ses mentions (SIREN 000000000, code postal 00000) ne peuvent pas être celles d'une entreprise réelle."}
+        </div>
+      )}
+
+      {emission && (
+        <div
+          data-testid="company-emission"
+          className={`border-l-2 px-3 py-2 text-[11px] ${
+            emission.ready ? "border-good/60 bg-good/10 text-good" : "border-bad/60 bg-bad/10 text-bad"
+          }`}
+        >
+          {emission.ready ? (
+            "Identité complète pour le vendeur : l'émission d'un document ne sera pas refusée de ce fait."
+          ) : (
+            <>
+              <span className="font-medium">
+                Émission refusée : {emissionReasonLabel(emission.reason) ?? "motif inconnu"}.
+              </span>
+              {emission.missing.length > 0 && (
+                <div className="mt-1 text-text2">
+                  À saisir : {emission.missing.map((f) => COMPANY_MISSING_LABEL[f] ?? f).join(", ")}.
+                </div>
+              )}
+              {emission.invalid.length > 0 && (
+                <div className="mt-1 text-text2">
+                  Mal formé : {emission.invalid.join(" · ")} — ces valeurs ne sont pas acceptées.
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
+
+      <div className="py-3">
+        <div className="flex flex-wrap items-end gap-2">
+          <div className="flex-1 min-w-[220px]">
+            <div className="text-[13px] text-text0">Pré-remplir depuis l&apos;annuaire officiel</div>
+            <div className="text-[11px] text-text3">
+              SIREN ou SIRET. Une proposition, pas une écriture : l&apos;annuaire ne fournit jamais de
+              numéro de TVA, il reste à saisir.
+            </div>
+          </div>
+          <input
+            value={lookupQuery}
+            onChange={(e) => setLookupQuery(e.target.value)}
+            placeholder="552100554"
+            aria-label="SIREN ou SIRET à rechercher dans l'annuaire des entreprises"
+            className={COMPANY_INPUT_CLASS}
+          />
+          <button
+            data-testid="company-lookup"
+            onClick={() => void lookup()}
+            disabled={lookupBusy}
+            className="flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-[12px] text-text1 hover:bg-white/5 disabled:opacity-50"
+          >
+            <Icon name={lookupBusy ? "Loader" : "Search"} size={13} className={lookupBusy ? "animate-spin-slow" : ""} />
+            {lookupBusy ? "Recherche…" : "Rechercher"}
+          </button>
+        </div>
+        {lookupNote && (
+          <div data-testid="company-lookup-note" className="mt-2 text-[11px] text-accent2">
+            {lookupNote}
+          </div>
+        )}
+        {lookupError && (
+          <div data-testid="company-lookup-error" className="mt-2 text-[11px] text-bad">
+            {lookupError}
+          </div>
+        )}
+      </div>
+
+      {COMPANY_GROUPS.map((group) => (
+        <div key={group.title}>
+          <div className="pt-3 text-[10px] font-semibold uppercase tracking-wide text-text3">
+            {group.title}
+          </div>
+          {group.keys.map((key) => (
+            <Row key={key} title={COMPANY_FIELD_LABELS[key].label} desc={COMPANY_FIELD_LABELS[key].hint}>
+              <input
+                value={form[key]}
+                onChange={(e) => editForm((f) => ({ ...f, [key]: e.target.value }))}
+                aria-label={COMPANY_FIELD_LABELS[key].label}
+                className={COMPANY_INPUT_CLASS}
+              />
+            </Row>
+          ))}
+        </div>
+      ))}
+
+      <Row title="Capital social" desc="En euros, deux décimales. Stocké en centimes, sans arrondi.">
+        <div>
+          <input
+            value={form.capital}
+            onChange={(e) => editForm((f) => ({ ...f, capital: e.target.value }))}
+            aria-label="Capital social en euros"
+            placeholder="1 000,00"
+            className={COMPANY_INPUT_CLASS}
+          />
+          {capitalError && <div className="mt-1 text-right text-[10px] text-bad">{capitalError}</div>}
+        </div>
+      </Row>
+
+      <Row
+        title="Option TVA sur les débits"
+        desc="Non déclaré = l'émission est refusée. Ce n'est pas un « non »."
+      >
+        <div className="flex gap-1 rounded-lg bg-white/5 p-0.5">
+          {VAT_CHOICES.map((choice) => (
+            <button
+              key={choice}
+              onClick={() => editForm((f) => ({ ...f, vat: choice }))}
+              aria-pressed={form.vat === choice}
+              className={`rounded-md px-2.5 py-1 text-[12px] ${
+                form.vat === choice ? "bg-accent text-white" : "text-text2 hover:text-text0"
+              }`}
+            >
+              {VAT_CHOICE_LABELS[choice]}
+            </button>
+          ))}
+        </div>
+      </Row>
+
+      <div className="flex flex-wrap items-center gap-2 py-3">
+        <button
+          data-testid="company-save"
+          onClick={() => void save()}
+          disabled={saving || dirtyCount === 0 || capitalError !== null}
+          className="flex items-center gap-1.5 rounded-lg accent-grad px-3 py-1.5 text-[12px] font-medium text-white disabled:opacity-50"
+        >
+          <Icon name={saving ? "Loader" : "Check"} size={13} className={saving ? "animate-spin-slow" : ""} />
+          {saving ? "Enregistrement…" : dirtyCount > 0 ? `Enregistrer (${dirtyCount})` : "Enregistrer"}
+        </button>
+        {dirtyCount === 0 && !savedNote && (
+          <span className="text-[11px] text-text3">Aucune modification en attente.</span>
+        )}
+        <button
+          data-testid="company-cancel"
+          onClick={() => {
+            // Annuler = revenir à la dernière forme SERVIE, pas à une valeur inventée.
+            setFormState((s) => (s ? { served: s.served, current: s.served } : s));
+            setRefusals([]);
+            setSavedNote(null);
+          }}
+          disabled={dirtyCount === 0}
+          className="flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-[12px] text-text1 hover:bg-white/5 disabled:opacity-40"
+        >
+          <Icon name="RotateCcw" size={12} /> Annuler les changements
+        </button>
+      </div>
+
+      {savedNote && (
+        <div data-testid="company-saved" className="pb-2 text-[11px] text-good">
+          {savedNote}
+        </div>
+      )}
+      {saveError && <div className="pb-2 text-[11px] text-bad">{saveError}</div>}
+      {refusals.length > 0 && (
+        <div
+          data-testid="company-refusals"
+          className="mb-2 border-l-2 border-bad/60 bg-bad/10 px-3 py-2 text-[11px] text-bad"
+        >
+          <span className="font-medium">Écriture refusée — rien n&apos;a été enregistré.</span>
+          <div className="mt-1 text-text2">{refusals.join(" · ")}</div>
+        </div>
+      )}
+
+      <div className="pb-2 text-[10px] leading-relaxed text-text3">
+        Non enregistré ici, et pour cause : la <span className="text-text2">taille d&apos;entreprise</span>{" "}
+        (GE/ETI, PME/micro) n&apos;a aucune colonne gouvernée — elle n&apos;affecte qu&apos;un texte d&apos;échéance.
+        La <span className="text-text2">marque « données de test »</span> n&apos;est pas saisissable : un
+        formulaire ne peut pas blanchir une identité fabriquée.
+      </div>
+    </>
+  );
+}
+
+/** Le serveur nomme les champs en camelCase ; l'écran doit les dire en français. */
+const COMPANY_MISSING_LABEL: Record<string, string> = {
+  countryCode: "pays",
+  legalName: "dénomination légale",
+  legalForm: "forme juridique",
+  addressLine1: "adresse",
+  postalCode: "code postal",
+  city: "ville",
+  vatOnDebits: "option TVA sur les débits",
+  "identifiant fiscal (SIREN, SIRET ou TVA)": "identifiant fiscal (SIREN, SIRET ou TVA)",
+};
 
 function Row({
   title,
@@ -356,6 +897,10 @@ export default function Settings() {
               )}
             </>
           )}
+        </Section>
+
+        <Section title="Entreprise">
+          <CompanyIdentityPanel />
         </Section>
 
         <Section title="Danger zone">

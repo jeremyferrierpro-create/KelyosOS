@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-10-31T12-45-50-804Z-a74cae",
+  "type": "security-review",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "revue SECURITY.md corrigee: aucune donnee perso (pas de RGPD applicable), JSON corrumpu -> exit 2 sans ecriture (P-1 verifie par test), pas de shell/reseau; baseline ASVS 5.0 citee",
+  "note": "revue SECURITY.md corrigee: aucune donnee perso (pas de RGPD applicable), JSON corrumpu -> exit 2 sans ecriture (P-1 verifie par test), pas de shell/reseau; baseline ASVS 5.0 citee",
+  "createdBy": "human",
+  "humanApproval": true,
+  "approvedBy": "Jeremy",
+  "createdAt": "2026-10-31T12:45:50.804Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "PASS",
+      "reason": "Approved by Jeremy"
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [],
+  "previous": "b5628519e19c733fa1e530c1a5822a4c7675a03364fbc0a41534ddb4856f3b59",
+  "hash": "d9ca754b0855eedcf595cce1545260535674006ef1843d1aaad581940e435ffe"
+}

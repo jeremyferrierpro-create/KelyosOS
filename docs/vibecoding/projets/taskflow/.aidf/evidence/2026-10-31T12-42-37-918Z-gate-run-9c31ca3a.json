@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-10-31T12-42-37-917Z-a89969",
+  "type": "gate-run",
+  "status": "NOT_PROVEN",
+  "gate": "specification-exit",
+  "phase": "specification",
+  "summary": "specification-exit (exit) -> NOT_PROVEN",
+  "note": "",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-10-31T12:42:37.917Z",
+  "checks": [
+    {
+      "id": "prd-validated",
+      "type": "doc-status",
+      "status": "PASS",
+      "reason": "PRD: PRD is VALIDATED. APPFLOW: APPFLOW is VALIDATED.",
+      "evidence": null
+    },
+    {
+      "id": "security-not-contradictory",
+      "type": "doc-status",
+      "status": "PASS",
+      "reason": "SECURITY: SECURITY is VALIDATED.",
+      "evidence": null
+    },
+    {
+      "id": "spec-human-validation",
+      "type": "evidence",
+      "status": "NOT_PROVEN",
+      "reason": "No PASS evidence of type \"spec-validation\" with human approval.",
+      "evidence": null
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [],
+  "previous": "ccd306acb82851dd095d8ac47074fb2ba9f0b70ed839fb0f82f4ff1b6b2a1b37",
+  "hash": "9c31ca3acdf79c2cf7633deb98722d66643582ac2e4add524244176ca4a17b83"
+}

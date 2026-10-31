@@ -1,69 +1,97 @@
-import { NextRequest, NextResponse } from "next/server";
-import { getDb, isDatabaseConfigured, missions } from "@/lib/db";
+import { NextRequest } from "next/server";
+import { baseContext, runGuarded } from "@/lib/kernel/http";
+import { requireScope, resolveAuth } from "@/lib/kernel/auth";
+import { defaultStore } from "@/lib/kernel/store";
+import { assertTrustedOrigin, sessionBearer } from "@/lib/kernel/cookies";
+import { mustParse, PaginationSchema, paramsToObject } from "@/lib/kernel/contracts";
+import { KernelError } from "@/lib/kernel/errors";
+import { SCOPE } from "@/lib/kernel/types";
 import { MissionCreateSchema } from "@/lib/validators";
-import { desc, eq } from "drizzle-orm";
+import {
+  createMission,
+  listMissions,
+  projectInTenant,
+} from "@/lib/persistence/mission-repository";
 
+export const dynamic = "force-dynamic";
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * /api/missions — persistance des missions GOUVERNÉE (feature 015).
+ *
+ *  GET  → missions du TENANT de l'appelant, filtrables par espace (scope `mission:read`)
+ *  POST → crée une mission dans ce tenant                      (scope `mission:write`)
+ *
+ * CE QUI A CHANGÉ, ET POURQUOI. Cette route écrivait dans `missions` sans session,
+ * sans portée et sans propriétaire : toute mission insérée était visible de tous, et
+ * n'importe quel visiteur pouvait en créer. Elle est désormais authentifiée par la
+ * session (cookie HttpOnly), autorisée par portée, bornée au tenant de la session, et
+ * protégée en écriture par la garde d'origine.
+ *
+ * Elle referme aussi une régression réelle introduite par la feature 014 : le
+ * `projectId` reçu est un identifiant de `kernel_projects`, qui ne satisfaisait pas la
+ * clé étrangère historique de `missions.project_id` (→ insertion refusée). Le lien de
+ * workspace est maintenant écrit dans `kernel_project_id`, après vérification qu'il
+ * appartient bien au tenant appelant ; la colonne legacy `project_id` reste gelée.
+ */
 export async function GET(req: NextRequest) {
-  if (!isDatabaseConfigured()) {
-    return NextResponse.json(
-      { error: "Base de données Neon non configurée. Définissez DATABASE_URL dans .env.local." },
-      { status: 503 }
-    );
-  }
+  const ctx = baseContext(req);
+  return runGuarded(ctx, async (c) => {
+    const auth = await resolveAuth(sessionBearer(req), defaultStore());
+    requireScope(auth.principal, SCOPE.missionRead);
+    c.auth = auth;
 
-  try {
-    const { searchParams } = new URL(req.url);
-    const projectId = searchParams.get("projectId");
-
-    const db = getDb();
-    let query = db.select().from(missions).orderBy(desc(missions.createdAt)).limit(50);
-    if (projectId) {
-      // @ts-expect-error Drizzle where clause
-      query = query.where(eq(missions.projectId, projectId));
+    const { limit } = mustParse(PaginationSchema, paramsToObject(req.nextUrl.searchParams));
+    const rawProject = req.nextUrl.searchParams.get("projectId");
+    if (rawProject !== null && !UUID_RE.test(rawProject)) {
+      throw KernelError.invalidInput("Identifiant d'espace invalide.");
     }
 
-    const list = await query;
-    return NextResponse.json(list);
-  } catch (error) {
-    console.error("GET /api/missions error:", error);
-    return NextResponse.json({ error: "Erreur lors de la récupération des missions" }, { status: 500 });
-  }
+    // Pas de vérification d'appartenance en lecture : le filtre tenant est toujours
+    // appliqué, donc un identifiant d'espace tiers rend simplement une liste vide.
+    const rows = await listMissions(auth.tenant.id, limit, rawProject ?? undefined);
+    return { count: rows.length, missions: rows };
+  });
 }
 
 export async function POST(req: NextRequest) {
-  if (!isDatabaseConfigured()) {
-    return NextResponse.json(
-      { error: "Base de données Neon non configurée. Définissez DATABASE_URL dans .env.local." },
-      { status: 503 }
-    );
-  }
+  const ctx = baseContext(req);
+  return runGuarded(ctx, async (c) => {
+    assertTrustedOrigin(req);
+    const auth = await resolveAuth(sessionBearer(req), defaultStore());
+    requireScope(auth.principal, SCOPE.missionWrite);
+    c.auth = auth;
 
-  try {
-    const body = await req.json();
-    const parsed = MissionCreateSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json({ error: parsed.error.format() }, { status: 400 });
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      throw KernelError.invalidInput("Corps JSON invalide.");
+    }
+    // `mustParse` ne retient que les champs du contrat : un `tenantId` envoyé par le
+    // client n'atteint jamais le dépôt, il n'existe pas dans le schéma.
+    const input = mustParse(MissionCreateSchema, body);
+
+    let kernelProjectId: string | null = null;
+    if (input.projectId) {
+      if (!(await projectInTenant(auth.tenant.id, input.projectId))) {
+        throw KernelError.notFound("Espace introuvable.");
+      }
+      kernelProjectId = input.projectId;
     }
 
-    const { projectId, title, goal, plan, status, currentAgent } = parsed.data;
-
-    const db = getDb();
-    const [created] = await db
-      .insert(missions)
-      .values({
-        projectId: projectId ?? null,
-        title,
-        goal,
-        plan,
-        status,
-        currentAgent,
-        startedAt: new Date(),
-      })
-      .returning();
-
-    return NextResponse.json(created, { status: 201 });
-  } catch (error) {
-    console.error("POST /api/missions error:", error);
-    return NextResponse.json({ error: "Erreur lors de la création de la mission" }, { status: 500 });
-  }
+    const mission = await createMission(
+      auth.tenant.id,
+      {
+        title: input.title,
+        goal: input.goal,
+        plan: input.plan,
+        status: input.status,
+        currentAgent: input.currentAgent,
+      },
+      kernelProjectId,
+    );
+    return { mission };
+  });
 }

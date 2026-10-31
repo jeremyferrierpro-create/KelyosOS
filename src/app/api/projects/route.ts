@@ -1,85 +1,115 @@
-import { NextRequest, NextResponse } from "next/server";
-import { getDb, isDatabaseConfigured, projects } from "@/lib/db";
-import { ProjectCreateSchema } from "@/lib/validators";
-import { desc, eq } from "drizzle-orm";
+import { NextRequest } from "next/server";
+import { baseContext, runGuarded } from "@/lib/kernel/http";
+import { resolveAuth, requireScope } from "@/lib/kernel/auth";
+import { defaultStore } from "@/lib/kernel/store";
+import { assertTrustedOrigin, sessionBearer } from "@/lib/kernel/cookies";
+import { mustParse, paramsToObject, PaginationSchema } from "@/lib/kernel/contracts";
+import { KernelError } from "@/lib/kernel/errors";
+import { SCOPE } from "@/lib/kernel/types";
+import { ProjectCreateInputSchema, ProjectUpdateInputSchema } from "@/lib/projects/project-input";
+import { deleteProject, ensureProject, listProjects, updateProject } from "@/lib/projects/repository";
 
+export const dynamic = "force-dynamic";
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * /api/projects — socle Projet/Workspace GOUVERNÉ (feature 014).
+ *
+ *  GET    → liste les projets du TENANT de l'appelant   (scope `project:read`)
+ *  POST   → crée (ou retrouve) un projet dans ce tenant (scope `project:write`)
+ *  PATCH  → renomme / décrit / archive un projet        (scope `project:write`)
+ *  DELETE → supprime un projet de ce tenant             (scope `project:write`)
+ *
+ * CE QUI A CHANGÉ, ET POURQUOI. Cette route servait auparavant la table `projects`
+ * sans session, sans portée et sans tenant : n'importe quel visiteur pouvait lister,
+ * créer et supprimer, et le slug était unique globalement. Elle est désormais :
+ *   - authentifiée (`sessionBearer` → `resolveAuth`) : sans session, 401 ;
+ *   - autorisée par portée : `project:read` / `project:write`, décidées en base ;
+ *   - bornée au tenant de la session : le tenant n'est JAMAIS lu dans la requête, il
+ *     est le premier argument du dépôt — un `tenantId` envoyé par le client est ignoré
+ *     faute d'être lu quelque part ;
+ *   - protégée en écriture par la garde d'origine (CSRF same-origin) ;
+ *   - rendue dans l'enveloppe gouvernée (corrélation, code d'erreur, aucun secret).
+ *
+ * La suppression ne distingue pas « inexistant » de « appartient à un autre tenant » :
+ * les deux répondent 404. Un tenant ne peut donc pas sonder l'existence d'un espace tiers.
+ */
 export async function GET(req: NextRequest) {
-  if (!isDatabaseConfigured()) {
-    return NextResponse.json(
-      { error: "Base de données Neon non configurée. Définissez DATABASE_URL dans .env.local." },
-      { status: 503 }
-    );
-  }
+  const ctx = baseContext(req);
+  return runGuarded(ctx, async (c) => {
+    const auth = await resolveAuth(sessionBearer(req), defaultStore());
+    requireScope(auth.principal, SCOPE.projectRead);
+    c.auth = auth;
 
-  try {
-    const db = getDb();
-    const list = await db.select().from(projects).orderBy(desc(projects.createdAt)).limit(50);
-    return NextResponse.json(list);
-  } catch (error) {
-    console.error("GET /api/projects error:", error);
-    return NextResponse.json({ error: "Erreur lors de la récupération des projets" }, { status: 500 });
-  }
+    const { limit } = mustParse(PaginationSchema, paramsToObject(req.nextUrl.searchParams));
+    const projects = await listProjects(auth.tenant.id, limit);
+    return { count: projects.length, projects };
+  });
 }
 
 export async function POST(req: NextRequest) {
-  if (!isDatabaseConfigured()) {
-    return NextResponse.json(
-      { error: "Base de données Neon non configurée. Définissez DATABASE_URL dans .env.local." },
-      { status: 503 }
-    );
-  }
+  const ctx = baseContext(req);
+  return runGuarded(ctx, async (c) => {
+    assertTrustedOrigin(req);
+    const auth = await resolveAuth(sessionBearer(req), defaultStore());
+    requireScope(auth.principal, SCOPE.projectWrite);
+    c.auth = auth;
 
-  try {
-    const body = await req.json();
-    const parsed = ProjectCreateSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json({ error: parsed.error.format() }, { status: 400 });
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      throw KernelError.invalidInput("Corps JSON invalide.");
     }
+    const input = mustParse(ProjectCreateInputSchema, body);
 
-    const { name, description, clientName, status, metadata } = parsed.data;
-    const slug = parsed.data.slug || name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-
-    const db = getDb();
-    const [created] = await db
-      .insert(projects)
-      .values({
-        name,
-        slug,
-        description,
-        clientName,
-        status,
-        metadata,
-      })
-      .returning();
-
-    return NextResponse.json(created, { status: 201 });
-  } catch (error) {
-    console.error("POST /api/projects error:", error);
-    return NextResponse.json({ error: "Erreur lors de la création du projet" }, { status: 500 });
-  }
+    const { project, created } = await ensureProject(auth.tenant.id, input, auth.principal.id);
+    // `created:false` = le projet de même nom existait déjà dans ce tenant : idempotent.
+    return { project, created };
+  });
 }
 
-/**
- * DELETE /api/projects?id=<uuid> — supprime un projet.
- * Les artefacts/missions rattachés sont supprimés en cascade (FK onDelete: cascade).
- */
+export async function PATCH(req: NextRequest) {
+  const ctx = baseContext(req);
+  return runGuarded(ctx, async (c) => {
+    assertTrustedOrigin(req);
+    const auth = await resolveAuth(sessionBearer(req), defaultStore());
+    requireScope(auth.principal, SCOPE.projectWrite);
+    c.auth = auth;
+
+    const raw = req.nextUrl.searchParams.get("id");
+    if (!raw) throw KernelError.invalidInput("Paramètre 'id' requis.");
+    if (!UUID_RE.test(raw)) throw KernelError.invalidInput("Identifiant de projet invalide.");
+
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      throw KernelError.invalidInput("Corps JSON invalide.");
+    }
+    const patch = mustParse(ProjectUpdateInputSchema, body);
+
+    const project = await updateProject(auth.tenant.id, raw, patch);
+    if (!project) throw KernelError.notFound("Projet introuvable.");
+    return { project };
+  });
+}
+
 export async function DELETE(req: NextRequest) {
-  if (!isDatabaseConfigured()) {
-    return NextResponse.json(
-      { error: "Base de données Neon non configurée. Définissez DATABASE_URL dans .env.local." },
-      { status: 503 }
-    );
-  }
+  const ctx = baseContext(req);
+  return runGuarded(ctx, async (c) => {
+    assertTrustedOrigin(req);
+    const auth = await resolveAuth(sessionBearer(req), defaultStore());
+    requireScope(auth.principal, SCOPE.projectWrite);
+    c.auth = auth;
 
-  const id = new URL(req.url).searchParams.get("id");
-  if (!id) return NextResponse.json({ error: "Paramètre 'id' requis" }, { status: 400 });
+    const raw = req.nextUrl.searchParams.get("id");
+    if (!raw) throw KernelError.invalidInput("Paramètre 'id' requis.");
+    if (!UUID_RE.test(raw)) throw KernelError.invalidInput("Identifiant de projet invalide.");
 
-  try {
-    const [deleted] = await getDb().delete(projects).where(eq(projects.id, id)).returning({ id: projects.id });
-    if (!deleted) return NextResponse.json({ error: "Projet introuvable" }, { status: 404 });
-    return NextResponse.json({ ok: true, deleted: deleted.id });
-  } catch (error) {
-    console.error("DELETE /api/projects error:", error);
-    return NextResponse.json({ error: "Suppression du projet impossible" }, { status: 500 });
-  }
+    const deleted = await deleteProject(auth.tenant.id, raw);
+    if (!deleted) throw KernelError.notFound("Projet introuvable.");
+    return { deleted: raw };
+  });
 }

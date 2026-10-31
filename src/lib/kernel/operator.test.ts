@@ -118,6 +118,25 @@ describe("A · machine à états (déterministe)", () => {
     expect(canTransition("cancelled", "queued")).toBe(false);
   });
 
+  it("#09 — awaiting_approval additif : transitions légales et reprise humaine", () => {
+    // non terminal
+    expect(isTerminal("awaiting_approval")).toBe(false);
+    // garde : queued → awaiting_approval
+    expect(canTransition("queued", "awaiting_approval")).toBe(true);
+    // reprise humaine : awaiting_approval → running | cancelled | failed
+    expect(canTransition("awaiting_approval", "running")).toBe(true);
+    expect(canTransition("awaiting_approval", "cancelled")).toBe(true);
+    expect(canTransition("awaiting_approval", "failed")).toBe(true);
+    // aucune sortie directe vers un succès ; le running reste requis
+    expect(canTransition("awaiting_approval", "completed")).toBe(false);
+    // aucune resurrection depuis un terminal
+    expect(canTransition("completed", "awaiting_approval")).toBe(false);
+    expect(canTransition("failed", "awaiting_approval")).toBe(false);
+    // les transitions EXISTANTES restent inchangées (non-régression)
+    expect(canTransition("queued", "running")).toBe(true);
+    expect(canTransition("running", "completed")).toBe(true);
+  });
+
   it("les états terminaux n'ont aucune transition sortante", () => {
     for (const s of MISSION_STATES) {
       if (isTerminal(s)) {

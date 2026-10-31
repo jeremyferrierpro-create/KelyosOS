@@ -58,8 +58,8 @@ export class KernelError extends Error {
   static invalidInput(msg = "Requête invalide.", details?: Record<string, unknown>) {
     return new KernelError("invalid_input", msg, details);
   }
-  static notFound(msg = "Ressource introuvable.") {
-    return new KernelError("not_found", msg);
+  static notFound(msg = "Ressource introuvable.", details?: Record<string, unknown>) {
+    return new KernelError("not_found", msg, details);
   }
   static conflict(msg = "Transition ou état incompatible.", details?: Record<string, unknown>) {
     return new KernelError("conflict", msg, details);
@@ -67,8 +67,8 @@ export class KernelError extends Error {
   static rateLimited(msg = "Trop de tentatives. Réessayez plus tard.", retryAfterMs?: number) {
     return new KernelError("rate_limited", msg, retryAfterMs != null ? { retryAfterMs } : undefined);
   }
-  static unavailable(msg = "Service temporairement indisponible.") {
-    return new KernelError("unavailable", msg);
+  static unavailable(msg = "Service temporairement indisponible.", details?: Record<string, unknown>) {
+    return new KernelError("unavailable", msg, details);
   }
   static timeout(msg = "L'opération a dépassé son délai maximal.") {
     return new KernelError("timeout", msg);

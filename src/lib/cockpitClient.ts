@@ -7,7 +7,38 @@
  * no secret or privileged code can reach the bundle.
  */
 
-export type GovernedState = "queued" | "running" | "completed" | "failed" | "cancelled";
+export type { ApprovalView } from "./approvalClient";
+
+import { readSessionState } from "./session/sessionClient";
+import { decideSessionGate, type SessionGateRequirement } from "./session/session-gate";
+
+/**
+ * Feature 020 (P055) — le vocabulaire du client est celui du **serveur**, ni plus ni
+ * moins. Deux divergences mesurées (T005) sont corrigées ici et verrouillées par test
+ * (`contract-parity.test.ts`, FR-006) : un client **plus étroit** que le serveur
+ * transformait une attente de décision humaine en refus apparent à l'écran.
+ */
+export const GOVERNED_STATES = [
+  "queued",
+  "running",
+  "awaiting_approval",
+  "completed",
+  "failed",
+  "cancelled",
+] as const;
+export type GovernedState = (typeof GOVERNED_STATES)[number];
+
+export const GOVERNED_EVENT_TYPES = [
+  "created",
+  "started",
+  "cancelled",
+  "completed",
+  "failed",
+  "approval_required",
+  "approved",
+  "denied",
+] as const;
+export type GovernedEventType = (typeof GOVERNED_EVENT_TYPES)[number];
 
 export interface GovernedMission {
   id: string;
@@ -24,7 +55,8 @@ export interface GovernedMission {
 export interface GovernedEvent {
   id: string;
   missionId: string;
-  type: "created" | "started" | "cancelled" | "completed" | "failed";
+  /** Les trois événements d'approbation (#09) sont servis par la route `?history=1`. */
+  type: GovernedEventType;
   fromState: GovernedState | null;
   toState: GovernedState;
   at: string;
@@ -77,6 +109,27 @@ export function ensureDemoSession(): Promise<{ mode: string; principal: string; 
   return call("POST", "/api/session");
 }
 
+/**
+ * Porte d'exécution : s'assure qu'une session EXPLOITABLE est présentée, en donnant la
+ * priorité à la session réelle. Mesuré en navigateur (30/10/2026) : les six voies du
+ * cockpit appelaient directement `ensureDemoSession()`, donc sans `KELYOS_DEMO_ENABLED`
+ * l'application était inexécutable **même pour un opérateur connecté**.
+ *
+ * Aucun affaiblissement ici : la décision vient de la projection assainie de
+ * `GET /api/session` (module pur `session-gate`), le serveur reste seul juge des
+ * portées, et un refus est levé **nommément** plutôt que masqué par une simulation.
+ */
+export async function ensureExecutionSession(requirement: SessionGateRequirement): Promise<void> {
+  const read = await readSessionState();
+  const gate = decideSessionGate(read.ok ? read.data : null, requirement);
+  if (gate.kind === "use-existing") return;
+  if (gate.kind === "activate-demo") {
+    await ensureDemoSession();
+    return;
+  }
+  throw new GovernedError(gate.code, gate.message, gate.code === "insufficient_scope" ? 403 : 401);
+}
+
 export function logoutDemoSession(): Promise<{ revoked: boolean }> {
   return call("DELETE", "/api/session");
 }
@@ -88,16 +141,55 @@ export function createGovernedMission(
   return call("POST", "/api/cockpit/missions", { request, idempotencyKey });
 }
 
+/**
+ * Feature 020 (P055) — vue d'approbation servie par `/execute` (projection `sanitizeApproval`).
+ * **Distincte** de `ApprovalView` (liste `GET /approvals`) : le serveur n'y envoie ni
+ * `missionId` ni `decidedAt`. Frapper `ExecuteOutcome.approval` du type large serait
+ * promettre à l'écran deux champs que le runtime ne renvoie pas — le défaut exact que
+ * FR-006 interdit. La parité est verrouillée par `contract-parity.test.ts`.
+ */
+export interface ExecutionApprovalView {
+  id: string;
+  tool: string;
+  risk: string;
+  status: string;
+  requestedAt: string;
+  expiresAt: string;
+}
+
+/**
+ * Feature 020 (P055) — issue d'un `/execute` gouverné. La route renvoie **déjà** la
+ * vue d'approbation quand la garde #09 bloque (`approvalRequired` + `approval`) : le
+ * client doit la remonter, sinon l'opérateur ne peut pas savoir quelle décision on
+ * attend de lui. Additif : `mission` et `outcome` gardent leur sens et leur forme.
+ */
+export interface ExecuteOutcome {
+  mission: GovernedMission;
+  outcome: GovernedState;
+  /** Présent quand l'outil à risque n'a **pas** été appelé (zéro octet écrit). */
+  approvalRequired?: boolean;
+  approval?: ExecutionApprovalView;
+}
+
 export function executeGovernedMission(
   id: string,
   tool: string,
   args?: unknown,
-): Promise<{ mission: GovernedMission; outcome: GovernedState }> {
+): Promise<ExecuteOutcome> {
   return call("POST", `/api/cockpit/missions/${encodeURIComponent(id)}/execute`, { tool, args });
 }
 
 export function readGovernedMission(id: string, withHistory = false): Promise<{ mission: GovernedMission; events?: GovernedEvent[] }> {
   return call("GET", `/api/cockpit/missions/${encodeURIComponent(id)}${withHistory ? "?history=1" : ""}`);
+}
+
+/**
+ * Feature 013 (P048) — liste des missions GOUVERNÉES du tenant courant (lecture seule).
+ * Additif : aucune fonction existante n'est modifiée. Sans identité, la route répond
+ * 401 et le panneau affiche « Session requise » au lieu d'un faux « aucune mission ».
+ */
+export function listGovernedMissions(limit = 50): Promise<{ count: number; missions: GovernedMission[] }> {
+  return call("GET", `/api/cockpit/missions?limit=${limit}`);
 }
 
 /* ─────── LOT 7 — Missions orchestrées multi-étapes ─────── */
@@ -172,6 +264,27 @@ export function submitOrchestratedMission(input: CreateOrchestratedInput): Promi
 /** Synchronous fallback: pass ?sync=1 for legacy behavior. */
 export function createAndExecuteOrchestratedSync(input: CreateOrchestratedInput): Promise<{ mission: OrchestratedMissionDTO }> {
   return call("POST", "/api/cockpit/missions/orchestrated?sync=1", input);
+}
+
+/** Plan renvoyé par le planificateur gouverné (Feature 006). Ne crée aucune mission. */
+export interface PlannedSteps {
+  goal: string;
+  /** Origine de la décision — rendue honnêtement (cerveau local vs repli). */
+  origin: "llm-local" | "deterministic-fallback";
+  rationale: string;
+  steps: CreateOrchestratedInput["steps"];
+  limits?: CreateOrchestratedInput["limits"];
+  /** Outils refusés par admission (traçabilité ; jamais expédiés). */
+  rejectedTools: string[];
+}
+
+/**
+ * POST /api/planner/mission — demande un plan pour un objectif (cerveau local
+ * Ollama + admission fail-closed + repli déterministe étiqueté). Additif : la
+ * soumission réelle passe ensuite par `submitOrchestratedMission` (inchangée).
+ */
+export function planGovernedMission(goal: string): Promise<PlannedSteps> {
+  return call("POST", "/api/planner/mission", { goal });
 }
 
 export interface CancelResult {

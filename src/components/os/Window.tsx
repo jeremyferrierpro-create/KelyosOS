@@ -74,8 +74,12 @@ export default function Window({ win, active = true }: { win: Win; active?: bool
       window.addEventListener("pointerup", up);
     };
 
+  // Repères de fenêtre (feature 023, P058) : le parcours navigateur doit pouvoir compter les
+  // fenêtres d'une application SANS dépendre d'un intitulé traduisible.
   return (
     <motion.div
+      data-win-app={win.appId}
+      data-win-id={win.id}
       className="absolute flex flex-col overflow-hidden rounded-xl glass shadow-2xl"
       style={{
         left: win.x,

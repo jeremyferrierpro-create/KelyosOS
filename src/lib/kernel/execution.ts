@@ -19,7 +19,13 @@ import { KernelError } from "./errors";
 import { getMission, startMission, recordTerminal } from "./operator";
 import { TOOL_EXECUTE_SCOPE, type ToolDefinition, type ToolRegistry } from "./tools";
 import { validateToolExecution } from "./catalogue-bridge";
-import type { MissionRecord, MissionState } from "./mission";
+import {
+  approvalTtlMs,
+  argsHash,
+  riskRequiresApproval,
+} from "./approval";
+import type { ApprovalRecord, ApprovalStore } from "./approvalstore";
+import { isTerminal, type MissionRecord, type MissionState } from "./mission";
 import type { MissionStore } from "./missionstore";
 import type { AuthContext } from "./types";
 
@@ -40,11 +46,33 @@ export interface ExecuteDeps {
   root: string;
   /** Optional external abort (e.g. request signal). */
   signal?: AbortSignal;
+  /**
+   * Feature 008 (#09) — magasin des approbations (garde d'écriture par palier).
+   * Requis pour un outil high-risk : absent (`null`), la garde échoue fail-closed
+   * `unavailable` (jamais d'exécution high-risk sans persistance d'approbation).
+   */
+  approvals?: ApprovalStore | null;
 }
 
 export interface ExecutionOutcome {
   mission: MissionRecord;
   outcome: MissionState;
+  /** vrai quand l'exécution est bloquée derrière une approbation humaine (high-risk). */
+  approvalRequired?: boolean;
+  /** vue ASSAINIE de la demande (aucun élargissement, aucun contenu d'args exposé). */
+  approval?: {
+    id: string;
+    tool: string;
+    risk: string;
+    status: string;
+    requestedAt: string;
+    expiresAt: string;
+  };
+}
+
+/** Projette une approbation en une vue client sûre (identifiants/empreinte non exposés). */
+function sanitizeApproval(a: ApprovalRecord): NonNullable<ExecutionOutcome["approval"]> {
+  return { id: a.id, tool: a.tool, risk: a.risk, status: a.status, requestedAt: a.requestedAt, expiresAt: a.expiresAt };
 }
 
 /** Maps any thrown value to a structured, client-safe mission error (never leaks internals). */
@@ -70,7 +98,7 @@ function validateArgs(tool: ToolDefinition, rawArgs: unknown): unknown {
  * the mission is `running`, the outcome is always persisted and returned (not thrown).
  */
 export async function executeMission(deps: ExecuteDeps): Promise<ExecutionOutcome> {
-  const { store, registry, auth, correlationId, missionId, input, root, signal } = deps;
+  const { store, registry, auth, correlationId, missionId, input, root, signal, approvals } = deps;
 
   // Tenant-scoped read + existence (throws not_found / unavailable) BEFORE any change.
   await getMission(store, auth, missionId);
@@ -100,6 +128,75 @@ export async function executeMission(deps: ExecuteDeps): Promise<ExecutionOutcom
 
   // 3) input contract validated against the tool schema (pre-dispatch).
   const args = validateArgs(tool, input.args);
+
+  // 3b) Feature 008 (#09) — GARDE D'ÉCRITURE PAR PALIER DE RISQUE (ADR-0005).
+  // Un outil high-risk (écriture réelle, ex. `file.write`) ne peut être dispatché
+  // sans approbation humaine VALIDE pour CETTE invocation exacte (empreinte
+  // outil+args). Sans approbation : la demande `pending` est persistée, la mission
+  // passe `queued → awaiting_approval`, l'outil n'est JAMAIS appelé, et on renvoie
+  // un résultat NON terminal `awaiting_approval` (jamais un faux succès). Low/medium
+  // : chemin actuel inchangé (non-régression). La reprise est TOUJOURS humaine :
+  // après approbation, un NOUVEL appel à `executeMission` trouve l'approbation valide
+  // et poursuit (CAS `awaiting_approval → running` dans `startMission`).
+  if (riskRequiresApproval(tool.risk)) {
+    const current = await getMission(store, auth, missionId);
+    // Une mission DÉJÀ terminale (ex. `failed` après un refus) ne relance jamais la
+    // garde : on laisse le chemin normal `startMission` signaler le conflit d'état
+    // illégal, SANS créer de nouvelle demande d'approbation.
+    if (!isTerminal(current.state)) {
+      const hash = argsHash(tool.id, args);
+      const now = new Date();
+      const valid =
+        (await approvals?.findValidApproved(auth.tenant.id, missionId, tool.id, hash, now)) ?? null;
+      if (!valid) {
+        // Fail-closed : un high-risk exige une persistance d'approbation.
+        if (!approvals) {
+          throw KernelError.unavailable(
+            "Persistance des approbations indisponible : exécution à risque élevé bloquée.",
+          );
+        }
+        const rec = await approvals.ensurePendingRequest({
+          tenantId: auth.tenant.id,
+          missionId,
+          correlationId,
+          tool: tool.id,
+          argsHash: hash,
+          risk: tool.risk,
+          requestedBy: auth.principal.id,
+          expiresAt: new Date(now.getTime() + approvalTtlMs()),
+        });
+        // Mettre la mission en attente UNIQUEMENT si elle est encore `queued`
+        // (re-appel pendant l'attente → idempotent, aucune transition en double).
+        let mission = current;
+        if (current.state === "queued") {
+          const moved = await store!.casState({
+            id: missionId,
+            tenantId: auth.tenant.id,
+            fromState: "queued",
+            toState: "awaiting_approval",
+          });
+          if (moved) {
+            await store!.addEvent({
+              missionId,
+              type: "approval_required",
+              fromState: "queued",
+              toState: "awaiting_approval",
+              correlationId,
+            });
+            mission = moved;
+          }
+        }
+        return {
+          mission,
+          outcome: "awaiting_approval",
+          approvalRequired: true,
+          approval: sanitizeApproval(rec),
+        };
+      }
+      // Approbation valide : poursuite vers le dispatch réel (l'empreinte est contrôlée
+      // ci-dessus — jamais un simple « approuvé pour cette mission »).
+    }
+  }
 
   // 4) dispatch queued → running (CAS + `started` event; illegal state → 409, never runs).
   await startMission(store, auth, correlationId, missionId);

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-10-31T12-40-22-417Z-5b4ae3",
+  "type": "gate-run",
+  "status": "PASS",
+  "gate": "intake-entry",
+  "phase": "intake",
+  "summary": "intake-entry (entry) -> PASS",
+  "note": "",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-10-31T12:40:22.417Z",
+  "checks": [
+    {
+      "id": "manifest-present",
+      "type": "file-exists",
+      "status": "PASS",
+      "reason": ".aidf/manifest.json exists.",
+      "evidence": null
+    },
+    {
+      "id": "constitution-present",
+      "type": "file-exists",
+      "status": "PASS",
+      "reason": ".aidf/docs/constitution.md exists.",
+      "evidence": null
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [],
+  "previous": "50863737dca699f82fc1ef841c23d2af939f0e69b518c11a8defd3d12641f9f1",
+  "hash": "bc97ba6c93670b728db1c8d2c7d5e02264d4467b3083c09a6f8927131862c90f"
+}

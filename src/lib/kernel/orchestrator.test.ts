@@ -255,7 +255,9 @@ describe("LOT 6 Campagne B — Résilience", () => {
   });
 
   it("intégration dispatcher : outil BLOCKED par catalogue → FAILED", async () => {
-    // proactive-engine is PLANNED → blocked. Add a tool to it.
+    // `proactive-engine` était l'exemple PLANNED ; il est PROVEN depuis la feature 021, donc ce
+    // test ne s'appuie plus sur lui : il monte un outil qui ne mappe que des moteurs réellement
+    // exécutables, et vérifie le chemin nominal (ce que le commentaire d'origine décrivait de travers).
     const reg = buildDefaultRegistry();
     // The tool "image_gen" references engines that are PROVEN, let's create a custom
     // that only maps to a blocked engine

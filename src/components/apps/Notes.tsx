@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useKelyos } from "@/store/useKelyos";
 import Icon from "@/components/ui/Icon";
+import MemoryPanel from "@/components/apps/MemoryPanel";
 
 export default function Notes() {
   const files = useKelyos((s) => s.files);
@@ -29,7 +30,9 @@ export default function Notes() {
   const firstLine = (c: string) => c.split("\n")[0].slice(0, 40) || "Empty note";
 
   return (
-    <div className="flex h-full bg-bg1/40">
+    <div className="flex h-full flex-col bg-bg1/40">
+      <MemoryPanel />
+      <div className="flex min-h-0 flex-1">
       <div className="flex w-52 shrink-0 flex-col border-r border-line">
         <div className="flex items-center justify-between px-3 py-2.5">
           <span className="text-[11px] font-semibold uppercase tracking-wide text-text3">
@@ -101,6 +104,7 @@ export default function Notes() {
             </div>
           </div>
         )}
+      </div>
       </div>
     </div>
   );

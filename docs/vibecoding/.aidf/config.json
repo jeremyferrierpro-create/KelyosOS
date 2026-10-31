@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "name": "vibecoding",
+    "slug": "vibecoding",
+    "description": ""
+  },
+  "framework": {
+    "name": "aidf",
+    "version": "0.1.0",
+    "channel": "local"
+  },
+  "adapter": "qoder",
+  "commands": {
+    "test": "node --test aidf/tests/*.test.mjs",
+    "build": null,
+    "lint": null,
+    "securityAudit": null
+  },
+  "documents": {
+    "PRD": {
+      "status": "VALIDATED",
+      "validatedBy": "Jeremy",
+      "validatedAt": "2026-10-31T12:13:24.342Z",
+      "note": "Generated at installation. Must be completed from real project analysis."
+    },
+    "TRD": {
+      "status": "VALIDATED",
+      "validatedBy": "Jeremy",
+      "validatedAt": "2026-10-31T12:13:24.510Z",
+      "note": "Generated at installation. Must be completed from real project analysis."
+    },
+    "APPFLOW": {
+      "status": "VALIDATED",
+      "validatedBy": "Jeremy",
+      "validatedAt": "2026-10-31T12:13:24.665Z",
+      "note": "Generated at installation. Must be completed from real project analysis."
+    },
+    "UI-UX": {
+      "status": "NOT_APPLICABLE",
+      "validatedBy": null,
+      "validatedAt": null,
+      "note": "CLI-only product surface in 0.1.0"
+    },
+    "BACKEND": {
+      "status": "VALIDATED",
+      "validatedBy": "Jeremy",
+      "validatedAt": "2026-10-31T12:13:24.814Z",
+      "note": "Generated at installation. Must be completed from real project analysis."
+    },
+    "PLAN": {
+      "status": "VALIDATED",
+      "validatedBy": "Jeremy",
+      "validatedAt": "2026-10-31T12:13:24.975Z",
+      "note": "Generated at installation. Must be completed from real project analysis."
+    },
+    "SECURITY": {
+      "status": "VALIDATED",
+      "validatedBy": "Jeremy",
+      "validatedAt": "2026-10-31T12:13:25.132Z",
+      "note": "Generated at installation. Must be completed from real project analysis."
+    },
+    "CONVENTIONS": {
+      "status": "VALIDATED",
+      "validatedBy": "Jeremy",
+      "validatedAt": "2026-10-31T12:13:25.294Z",
+      "note": "Generated at installation. Must be completed from real project analysis."
+    },
+    "constitution": {
+      "status": "VALIDATED",
+      "validatedBy": "Jeremy",
+      "validatedAt": "2026-10-31T12:13:24.181Z",
+      "note": "Generated at installation. Must be completed from real project analysis."
+    },
+    "DECISIONS": {
+      "status": "VALIDATED",
+      "validatedBy": "Jeremy",
+      "validatedAt": "2026-10-31T12:13:25.547Z",
+      "note": "Generated at installation. Must be completed from real project analysis."
+    },
+    "CHANGELOG": {
+      "status": "VALIDATED",
+      "validatedBy": "Jeremy",
+      "validatedAt": "2026-10-31T12:13:25.732Z",
+      "note": "Generated at installation. Must be completed from real project analysis."
+    }
+  },
+  "workflow": {
+    "currentPhase": "intake",
+    "history": []
+  },
+  "skills": {
+    "roots": [],
+    "maxActive": 5
+  },
+  "context": {
+    "maxDocuments": 8,
+    "maxSkills": 5,
+    "alwaysInclude": [
+      "constitution",
+      "CONVENTIONS"
+    ]
+  },
+  "security": {
+    "allowCommandExecution": false,
+    "allowedCommands": [],
+    "allowNetwork": false,
+    "allowedHosts": [],
+    "protectSecrets": true,
+    "requireHumanApprovalFor": [
+      "security",
+      "release"
+    ]
+  },
+  "specKit": {
+    "enabled": "auto",
+    "integration": "qodercli",
+    "constitutionSync": "copy-with-hash"
+  },
+  "evidence": {
+    "directory": ".aidf/evidence",
+    "retentionDays": 365
+  },
+  "createdAt": "2026-10-31T12:08:21.874Z",
+  "updatedAt": "2026-10-31T13:25:53.400Z"
+}

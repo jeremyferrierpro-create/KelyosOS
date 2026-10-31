@@ -81,6 +81,7 @@ describe("assertTrustedOrigin() — complementary CSRF guard (not identity)", ()
     expect(() => assertTrustedOrigin(fakeReq({ headers: { "sec-fetch-site": "cross-site" } }))).toThrow(KernelError);
   });
   it("rejects an Origin that does not match the host", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const req = fakeReq({ headers: { origin: "https://evil.example" }, host: "localhost:3000" });
     let threw = false;
     try {
@@ -90,6 +91,7 @@ describe("assertTrustedOrigin() — complementary CSRF guard (not identity)", ()
       expect((e as KernelError).status).toBe(403);
     }
     expect(threw).toBe(true);
+    warn.mockRestore();
   });
   it("allows a same-origin request (Origin host == request host)", () => {
     const req = fakeReq({ headers: { origin: "http://localhost:3000" }, host: "localhost:3000" });
@@ -97,6 +99,40 @@ describe("assertTrustedOrigin() — complementary CSRF guard (not identity)", ()
   });
   it("allows a non-browser call (no Origin) through to the real edge", () => {
     expect(() => assertTrustedOrigin(fakeReq({}))).not.toThrow();
+  });
+  it("accepts an Origin matching the inbound Host even when nextUrl is normalized to the binding", () => {
+    // Régression 2026-10-28 : serveur lié à `localhost`, utilisateur adressant `127.0.0.1`.
+    // `nextUrl.host` valait `localhost:3000` ⇒ tout login en 127.0.0.1 était refusé en 403.
+    const req = fakeReq({
+      headers: { origin: "http://127.0.0.1:3000", host: "127.0.0.1:3000" },
+      host: "localhost:3000",
+    });
+    expect(() => assertTrustedOrigin(req)).not.toThrow();
+  });
+  it("rejects an Origin matching neither the inbound Host nor the binding", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const req = fakeReq({
+      headers: { origin: "https://evil.example", host: "127.0.0.1:3000" },
+      host: "localhost:3000",
+    });
+    expect(() => assertTrustedOrigin(req)).toThrow(KernelError);
+    warn.mockRestore();
+  });
+  it("normalizes host case and a trailing dot", () => {
+    const req = fakeReq({ headers: { origin: "http://LOCALHOST:3000", host: "localhost:3000." }, host: "" });
+    expect(() => assertTrustedOrigin(req)).not.toThrow();
+  });
+  it("rejects an opaque Origin (`null`) instead of crashing", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const req = fakeReq({ headers: { origin: "null", host: "localhost:3000" }, host: "localhost:3000" });
+    expect(() => assertTrustedOrigin(req)).toThrow(KernelError);
+    warn.mockRestore();
+  });
+  it("rejects when no host can be established at all", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const req = fakeReq({ headers: { origin: "http://localhost:3000" }, host: "" });
+    expect(() => assertTrustedOrigin(req)).toThrow(KernelError);
+    warn.mockRestore();
   });
 });
 
@@ -131,9 +167,25 @@ describe("session write adapter — fail-closed without prerequisites", () => {
     await expect(revokeDemoSession("tok")).rejects.toMatchObject({ code: "unavailable" });
   });
   it("grants ONLY the least-privilege demo scopes (no admin, no cross-tenant)", () => {
-    expect(DEMO_SCOPES).toEqual(["mission:read", "mission:write", "tool:execute"]);
+    // Feature 021 (décision écrite 3) : la liste est ÉPINGLÉE, donc tout élargissement se lit
+    // ici et nulle part ailleurs. `notification:*` entre par la porte serveur pour rendre la
+    // capacité atteignable depuis l'écran ; elle n'ouvre AUCUN domaine métier.
+    expect(DEMO_SCOPES).toEqual([
+      "mission:read",
+      "mission:write",
+      "tool:execute",
+      "notification:read",
+      "notification:write",
+      // Feature 022 : LECTURE seule du mail — écrire exige `erp:read`, que la démo n'a pas.
+      "mail:read",
+    ]);
     expect(DEMO_SCOPES).not.toContain("identity:read");
     expect(DEMO_SCOPES.every((s) => !s.includes("admin"))).toBe(true);
+    // L'invariant qui justifie la décision : lire ses alertes ne donne pas accès à la
+    // facturation, à la production ou au pipeline du tenant.
+    for (const domain of ["erp:", "production:", "crm:", "project:", "runtime:", "identity:"]) {
+      expect(DEMO_SCOPES.some((s) => s.startsWith(domain))).toBe(false);
+    }
   });
 });
 

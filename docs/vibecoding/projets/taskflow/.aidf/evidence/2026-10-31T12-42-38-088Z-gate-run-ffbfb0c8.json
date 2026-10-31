@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-10-31T12-42-38-087Z-4029dc",
+  "type": "gate-run",
+  "status": "NOT_PROVEN",
+  "gate": "planning-exit",
+  "phase": "planning",
+  "summary": "planning-exit (exit) -> NOT_PROVEN",
+  "note": "",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-10-31T12:42:38.087Z",
+  "checks": [
+    {
+      "id": "trd-plan-validated",
+      "type": "doc-status",
+      "status": "PASS",
+      "reason": "TRD: TRD is VALIDATED. PLAN: PLAN is VALIDATED.",
+      "evidence": null
+    },
+    {
+      "id": "backend-not-blocked",
+      "type": "doc-status",
+      "status": "PASS",
+      "reason": "BACKEND: BACKEND is VALIDATED.",
+      "evidence": null
+    },
+    {
+      "id": "plan-human-approval",
+      "type": "evidence",
+      "status": "NOT_PROVEN",
+      "reason": "No PASS evidence of type \"plan-approval\" with human approval.",
+      "evidence": null
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [],
+  "previous": "9c31ca3acdf79c2cf7633deb98722d66643582ac2e4add524244176ca4a17b83",
+  "hash": "ffbfb0c867c337139001b63d66bb730d40b5f0a2215ba61764bcfad96b998cf0"
+}

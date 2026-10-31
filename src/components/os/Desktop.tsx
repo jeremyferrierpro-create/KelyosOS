@@ -15,6 +15,7 @@ import Spotlight from "./Spotlight";
 import ControlCenter from "./ControlCenter";
 import Notifications from "./Notifications";
 import VoiceOrb from "./VoiceOrb";
+import { useSession } from "@/lib/session/useSession";
 import { asset } from "@/lib/env";
 
 export default function Desktop() {
@@ -40,6 +41,12 @@ export default function Desktop() {
         .hydrateFromNeon()
         .then(() => useKelyos.getState().rehydrateGoverned());
     }
+  }, [booted]);
+
+  // Feature 013 (P048) : l'état de session est lu AU DÉMARRAGE, avant toute requête
+  // métier. L'interface connaît donc son identité sans essuyer un 401.
+  useEffect(() => {
+    if (booted) void useSession.getState().refresh();
   }, [booted]);
 
   // sync accent into the CSS custom property

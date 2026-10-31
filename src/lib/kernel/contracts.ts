@@ -8,8 +8,16 @@
 import { z } from "zod";
 import { KernelError } from "./errors";
 
+/**
+ * Borne UNIQUE de la pagination (défaut CRM mesuré feature 018) : un client qui
+ * demanderait plus que cette valeur recevrait un `400` — et l'écran ne chargerait
+ * plus. Elle n'existe qu'ici ; `crmClient` et `erpClient` exposent leur propre
+ * constante et un test compare les deux (`src/lib/crmClient.pagination.test.ts`).
+ */
+export const PAGINATION_MAX_LIMIT = 100;
+
 export const PaginationSchema = z.object({
-  limit: z.coerce.number().int().min(1).max(100).default(50),
+  limit: z.coerce.number().int().min(1).max(PAGINATION_MAX_LIMIT).default(50),
 });
 export type Pagination = z.infer<typeof PaginationSchema>;
 
@@ -30,6 +38,30 @@ export const MissionExecuteSchema = z.object({
   args: z.unknown().optional(),
 });
 export type MissionExecute = z.infer<typeof MissionExecuteSchema>;
+
+/**
+ * Feature 008 (#09) — body contract d'une décision humaine sur une demande
+ * d'approbation. Strictement `approve`/`deny` ; toute autre valeur est un
+ * `invalid_input` fail-closed (la décision n'est jamais devinée).
+ */
+export const ApprovalDecisionSchema = z.object({
+  decision: z.enum(["approve", "deny"]),
+});
+export type ApprovalDecisionBody = z.infer<typeof ApprovalDecisionSchema>;
+
+/**
+ * Feature 010 (#02) — body contract d'EXPLICATION d'une décision d'admission.
+ * Borné et STRICTEMENT en lecture : `tool` requis (≤80), `missionId?` (≤64, servant
+ * UNIQUEMENT à borner la lecture tenant-isolée des approbations), `args` loose
+ * (jamais rendu/loggé — utilisé uniquement pour reproduire l'empreinte #09). Aucun champ
+ * d'élargissement de scope n'existe : la demande n'approuve et n'exécute rien.
+ */
+export const DecisionExplainSchema = z.object({
+  tool: z.string().trim().min(1, "Outil requis.").max(80, "Identifiant d'outil trop long."),
+  missionId: z.string().trim().max(64).optional(),
+  args: z.unknown().optional(),
+});
+export type DecisionExplainBody = z.infer<typeof DecisionExplainSchema>;
 
 /** Parses `data` with a schema or throws a fail-closed invalid_input. */
 export function mustParse<S extends z.ZodTypeAny>(schema: S, data: unknown): z.infer<S> {

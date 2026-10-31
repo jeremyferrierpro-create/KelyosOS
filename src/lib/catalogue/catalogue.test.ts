@@ -118,10 +118,10 @@ describe("Catalogue — Cross-References", () => {
   it("un skill référencé par un moteur est bidirectionnel", () => {
     for (const mapping of ENGINE_TO_SKILLS) {
       for (const skillId of mapping.skillIds) {
-        const backEngines = enginesForSkill(skillId);
-        // Le moteur devrait apparaître dans les engineRefs du skill
-        // (Note: bidirectionnalité est une convention, pas une exigence stricte
-        //  car un moteur peut référencer un skill sans que le skill sache qu'il est utilisé)
+        // Un skill référencé par un moteur doit être ATTEIGNABLE depuis le skill : la table
+        // croisée est construite dans les deux sens (`crossref.ts`). La donnée `engineRefs`,
+        // elle, peut rester asymétrique — `validate.ts` §5b en fait un AVERTISSEMENT.
+        expect(enginesForSkill(skillId).length).toBeGreaterThan(0);
         expect(SKILL_MAP[skillId]).toBeDefined();
       }
     }
@@ -189,9 +189,12 @@ describe("Catalogue — Coverage Report", () => {
     expect(report.engineStatusBreakdown["PROVEN-LIVE"]).toBeGreaterThanOrEqual(3);
   });
 
-  it("MISSING engines sont identifiés (proactive, mail, notification)", () => {
+  // Mesure feature 019 → 022 : `#16`, `#8`, `#27` puis `#18 mail-integrations` ont quitté MISSING
+  // (preuves exactes, puis preuve live exécutée sur Neon). Le catalogue ne contient donc plus AUCUNE
+  // entrée déclarée sans statut de validation — l'invariant ne porte plus sur un compte, mais sur zéro.
+  it("aucun moteur MISSING : le catalogue ne contient plus d'entrée non validée", () => {
     const report = generateCoverageReport();
-    expect(report.engineStatusBreakdown["MISSING"]).toBe(3);
+    expect(report.engineStatusBreakdown["MISSING"]).toBe(0);
   });
 });
 
@@ -202,17 +205,27 @@ describe("LOT 2 — resolveForExecution", () => {
 
   it("moteur inconnu → ENGINE_NOT_FOUND", () => {
     expect(() => resolveForExecution("nonexistent", null, fullScopes)).toThrow(EngineResolutionError);
-    try { resolveForExecution("ghost", null, fullScopes); } catch (e: any) {
-      expect(e.code).toBe("ENGINE_NOT_FOUND");
+    try { resolveForExecution("ghost", null, fullScopes); } catch (e) {
+      expect((e as { code?: string }).code).toBe("ENGINE_NOT_FOUND");
     }
   });
 
   it("moteur PLANNED → ENGINE_BLOCKED", () => {
-    const planned = ENGINES.find((e) => e.implementationStatus === "PLANNED")!;
+    // Plus AUCUN moteur du catalogue n'est `PLANNED` depuis la feature 022 : le cas se teste donc sur
+    // une entrée SYNTHÉTIQUE, exactement comme pour `BLOCKED` — le refus fail-closed ne doit pas
+    // dépendre de l'état du catalogue du jour.
+    const planned = { ...ENGINE_MAP["mail-integrations"], implementationStatus: "PLANNED" as const };
     expect(() => resolveForExecution(planned.id, planned, fullScopes)).toThrow(EngineResolutionError);
-    try { resolveForExecution(planned.id, planned, fullScopes); } catch (e: any) {
-      expect(e.code).toBe("ENGINE_BLOCKED");
+    try { resolveForExecution(planned.id, planned, fullScopes); } catch (e) {
+      expect((e as { code?: string }).code).toBe("ENGINE_BLOCKED");
     }
+  });
+
+  it("aucun moteur PLANNED : une promesse non construite a disparu du catalogue", () => {
+    // L'invariant que la feature 022 rend vrai : le catalogue ne contient plus de moteur déclaré
+    // « responsabilité définie, aucune implémentation ». Il n'est pas décoratif — `#18` y vivait
+    // depuis l'origine, et sa sortie est un fait mesuré, pas une réécriture de libellé.
+    expect(ENGINES.filter((e) => e.implementationStatus === "PLANNED")).toEqual([]);
   });
 
   it("moteur PROVEN avec scopes suffisants → OK", () => {
@@ -224,9 +237,10 @@ describe("LOT 2 — resolveForExecution", () => {
   it("scopes manquants → SCOPE_DENIED", () => {
     const engine = ENGINE_MAP["operator-core"];
     expect(() => resolveForExecution("operator-core", engine, [])).toThrow(EngineResolutionError);
-    try { resolveForExecution("operator-core", engine, []); } catch (e: any) {
-      expect(e.code).toBe("SCOPE_DENIED");
-      expect(e.message).toContain("tool:execute");
+    try { resolveForExecution("operator-core", engine, []); } catch (e) {
+      const err = e as { code?: string; message?: string };
+      expect(err.code).toBe("SCOPE_DENIED");
+      expect(err.message).toContain("tool:execute");
     }
   });
 });
@@ -355,7 +369,22 @@ describe("LOT 3 — Catalogue bridge: tool→engine resolution", () => {
     expect(summaries).toHaveLength(29);
   });
 
-  it("getEngineSummaries: un moteur PLANNED a canExecuteNow=false", () => {
+  it("getEngineSummaries: mail-integrations exige ses portées de domaine", () => {
+    // `#18` a quitté PLANNED en feature 022 — mais `canExecuteNow` ne lit pas la prose : il lit les
+    // PORTÉES. Un principal qui ne porte que les portées de démonstration ne rend pas le moteur
+    // exécutable, car `mail:read`/`mail:write`/`erp:read`/`crm:read` manquent (même règle que D7).
+    const bare = getEngineSummaries(["tool:execute", "mission:write", "runtime:read"]);
+    expect(bare.find((s) => s.id === "mail-integrations")!.canExecuteNow).toBe(false);
+    // Réciproque : avec ses quatre portées il devient exécutable — sans quoi l'assertion ci-dessus
+    // passerait aussi pour un moteur qui ne le serait jamais, pour n'importe quelle raison.
+    const scoped = getEngineSummaries(["mail:read", "mail:write", "erp:read", "crm:read"]);
+    expect(scoped.find((s) => s.id === "mail-integrations")!.canExecuteNow).toBe(true);
+  });
+
+  // `#8 proactive-engine` a quitté PLANNED en feature 021 — mais `canExecuteNow` ne dépend pas de
+  // la prose : il dépend des portées. Un principal qui ne porte que les portées de démonstration
+  // (aucune portée de domaine) ne rend PAS le moteur exécutable. C'est la deuxième moitié de D7.
+  it("getEngineSummaries: proactive-engine exige ses portées de domaine", () => {
     const summaries = getEngineSummaries(["tool:execute", "mission:write", "runtime:read"]);
     const proactive = summaries.find((s) => s.id === "proactive-engine");
     expect(proactive!.canExecuteNow).toBe(false);

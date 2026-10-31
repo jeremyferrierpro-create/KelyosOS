@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-10-31T12-42-46-190Z-3911a4",
+  "type": "spec-validation",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "PRD FR-1..FR-6 + APPFLOW approuves; JSON local sans serveur; pas de chiffrement requis",
+  "note": "PRD FR-1..FR-6 + APPFLOW approuves; JSON local sans serveur; pas de chiffrement requis",
+  "createdBy": "human",
+  "humanApproval": true,
+  "approvedBy": "Jeremy",
+  "createdAt": "2026-10-31T12:42:46.190Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "PASS",
+      "reason": "Approved by Jeremy"
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [],
+  "previous": "ffbfb0c867c337139001b63d66bb730d40b5f0a2215ba61764bcfad96b998cf0",
+  "hash": "d67f86f4df5f8867ce6e33b91a4f9c5880ebf40e6be573bd59cd09fc0d5ce13a"
+}

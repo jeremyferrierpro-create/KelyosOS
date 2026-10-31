@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "currentPhase": "release",
+  "completed": true,
+  "updatedAt": "2026-10-31T12:46:11.576Z",
+  "gates": {
+    "intake-entry": {
+      "status": "PASS",
+      "at": "2026-10-31T12:40:22.415Z",
+      "evidence": ".aidf/evidence/2026-10-31T12-40-22-419Z-gate-run-bc97ba6c.json"
+    },
+    "intake-exit": {
+      "status": "PASS",
+      "at": "2026-10-31T12:42:29.155Z",
+      "evidence": ".aidf/evidence/2026-10-31T12-42-29-158Z-gate-run-e46c10f6.json"
+    },
+    "discovery-exit": {
+      "status": "PASS",
+      "at": "2026-10-31T12:42:37.751Z",
+      "evidence": ".aidf/evidence/2026-10-31T12-42-37-754Z-gate-run-ccd306ac.json"
+    },
+    "specification-exit": {
+      "status": "PASS",
+      "at": "2026-10-31T12:42:46.508Z",
+      "evidence": ".aidf/evidence/2026-10-31T12-42-46-510Z-gate-run-36d1f183.json"
+    },
+    "planning-exit": {
+      "status": "PASS",
+      "at": "2026-10-31T12:42:46.698Z",
+      "evidence": ".aidf/evidence/2026-10-31T12-42-46-699Z-gate-run-370cac59.json"
+    },
+    "implementation-exit": {
+      "status": "PASS",
+      "at": "2026-10-31T12:45:23.356Z",
+      "evidence": ".aidf/evidence/2026-10-31T12-45-23-358Z-gate-run-ce263a92.json"
+    },
+    "testing-exit": {
+      "status": "PASS",
+      "at": "2026-10-31T12:45:38.016Z",
+      "evidence": ".aidf/evidence/2026-10-31T12-45-38-018Z-gate-run-55d8ec3c.json"
+    },
+    "security-exit": {
+      "status": "PASS",
+      "at": "2026-10-31T12:45:50.964Z",
+      "evidence": ".aidf/evidence/2026-10-31T12-45-50-965Z-gate-run-ea2b2328.json"
+    },
+    "release-exit": {
+      "status": "PASS",
+      "at": "2026-10-31T12:46:11.566Z",
+      "evidence": ".aidf/evidence/2026-10-31T12-46-11-568Z-gate-run-1d92efa5.json"
+    }
+  },
+  "history": [
+    {
+      "ts": "2026-10-31T12:42:29.165Z",
+      "event": "exit",
+      "phase": "intake",
+      "gate": "intake-exit",
+      "status": "PASS"
+    },
+    {
+      "ts": "2026-10-31T12:42:37.761Z",
+      "event": "exit",
+      "phase": "discovery",
+      "gate": "discovery-exit",
+      "status": "PASS"
+    },
+    {
+      "ts": "2026-10-31T12:42:46.523Z",
+      "event": "exit",
+      "phase": "specification",
+      "gate": "specification-exit",
+      "status": "PASS"
+    },
+    {
+      "ts": "2026-10-31T12:42:46.708Z",
+      "event": "exit",
+      "phase": "planning",
+      "gate": "planning-exit",
+      "status": "PASS"
+    },
+    {
+      "ts": "2026-10-31T12:45:23.364Z",
+      "event": "exit",
+      "phase": "implementation",
+      "gate": "implementation-exit",
+      "status": "PASS"
+    },
+    {
+      "ts": "2026-10-31T12:45:38.027Z",
+      "event": "exit",
+      "phase": "testing",
+      "gate": "testing-exit",
+      "status": "PASS"
+    },
+    {
+      "ts": "2026-10-31T12:45:50.973Z",
+      "event": "exit",
+      "phase": "security",
+      "gate": "security-exit",
+      "status": "PASS"
+    },
+    {
+      "ts": "2026-10-31T12:46:11.576Z",
+      "event": "exit",
+      "phase": "release",
+      "gate": "release-exit",
+      "status": "PASS"
+    }
+  ]
+}

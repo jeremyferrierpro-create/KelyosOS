@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-10-31T12:13:32.927Z",
+  "lastHash": "94f6aa07120040eaf29a896fe1ea99cb6965a8ea4cac77b7edcb0be3d0da73e7",
+  "entries": [
+    {
+      "id": "ev-2026-10-31T12-13-32-775Z-fb1cab",
+      "type": "doc-validation",
+      "status": "PASS",
+      "gate": null,
+      "phase": null,
+      "createdAt": "2026-10-31T12:13:32.775Z",
+      "humanApproval": true,
+      "approvedBy": "Jeremy",
+      "file": ".aidf/evidence/2026-10-31T12-13-32-775Z-doc-validation-2764c5e7.json",
+      "hash": "2764c5e73aad72511934942a5982babd957365aa7d99dafdc779d03a8d2105af"
+    },
+    {
+      "id": "ev-2026-10-31T12-13-32-921Z-c3c1f0",
+      "type": "resource-authorization",
+      "status": "PASS",
+      "gate": null,
+      "phase": null,
+      "createdAt": "2026-10-31T12:13:32.921Z",
+      "humanApproval": true,
+      "approvedBy": "Jeremy",
+      "file": ".aidf/evidence/2026-10-31T12-13-32-922Z-resource-authorization-94f6aa07.json",
+      "hash": "94f6aa07120040eaf29a896fe1ea99cb6965a8ea4cac77b7edcb0be3d0da73e7"
+    }
+  ]
+}

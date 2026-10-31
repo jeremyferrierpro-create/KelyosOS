@@ -141,8 +141,29 @@ const TestRunInput = z
 type TestRunInputT = z.infer<typeof TestRunInput>;
 
 /**
- * Exécute `npx vitest run` sur une cible du dépôt. Lit la VRAIE sortie des tests.
- * Ne fabrique aucun résultat. Échec de test = ok=false dans la sortie.
+ * Exécute les tests Vitest du dépôt et rend la VRAIE sortie.
+ *
+ * Trois choses mesurées par la preuve live feature 020 (T-L) commandent ce code :
+ *  1. `npx` est un shim `.cmd` sur Windows : l'invoquer directement en `execFile` y lève
+ *     `ENOENT`, donc **un lanceur shell ne peut pas être le chemin gouverné** sur la machine
+ *     du développeur. On
+ *     relance le CLI Vitest **du dépôt** via le runtime Node déjà en vie
+ *     (`process.execPath` + `node_modules/vitest/vitest.mjs`) — aucune dépendance au PATH,
+ *     aucun shell, même discipline que `scripts/` et `package.json`.
+ *  2. Un échec de **lancement** n'est pas un échec de **test** : l'ancienne version demandait
+ *     si la propriété de sortie standard était « présente » sur l'objet erreur — toujours vrai sur
+ *     `execFile` (tampons vides) — et
+ *     publiait « 0 passed, 0 failed » pour un process jamais démarré — un faux chiffre présenté
+ *     comme une mesure (mandat §11.3). La distinction est désormais faite sur la nature de
+ *     l'erreur.
+ *  3. Vitest écrit son résumé sur **stderr** en mode CI : les comptes se lisent donc sur la
+ *     sortie **combinée** (celle qui est persistée et affichée), et une sortie sans ligne de
+ *     résumé est dite « non mesurée » plutôt que convertie en zéros.
+ *  4. Mesuré aussi : le lanceur **émet des codes d'échappement ANSI** même avec
+ *     `FORCE_COLOR=0` dans l'environnement de l'enfant. Sans nettoyage, la ligne de résumé est
+ *     illisible (`\u001b[2m Tests \u001b[22m …`) et le compte tombe en « non mesuré » ; ces codes
+ *     sont donc ôtés **avant** la lecture et avant la persistance — le texte rendu reste le
+ *     texte réel, moins de présentation.
  */
 const testRun: ToolDefinition<TestRunInputT> = {
   id: "test.run",
@@ -158,58 +179,139 @@ const testRun: ToolDefinition<TestRunInputT> = {
     if (ctx.signal.aborted) throw KernelError.timeout("Exécution de tests annulée.");
 
     const root = path.resolve(ctx.root);
-    const args = ["vitest", "run", "--reporter=verbose"];
+    const runner = path.join(root, "node_modules", "vitest", "vitest.mjs");
+    if (!fs.existsSync(runner)) {
+      throw new KernelError(
+        "unavailable",
+        "Lanceur de tests local introuvable (node_modules/vitest/vitest.mjs) : aucun test n'a été exécuté.",
+      );
+    }
+    const args = [runner, "run", "--reporter=verbose"];
     if (input.path) {
-      const target = resolveWithinRoot(root, input.path);
-      args.push(target);
+      // La VALIDATION de périmètre (anti-traversal, chemin absolu interdit) reste faite sur le
+      // chemin résolu ; le FILTRE passé à Vitest est le chemin RELATIF en slashs POSIX : Vitest
+      // filtre en regex sur des chemins relatifs à la racine, un absolu Windows à anti-obliques
+      // ne rapproche rien et « 0 test trouvé » serait alors un faux négatif.
+      resolveWithinRoot(root, input.path);
+      args.push(input.path.replace(/\\/g, "/"));
     }
     if (input.testNamePattern) {
       args.push("-t", input.testNamePattern);
     }
 
     const t0 = Date.now();
+    let stdout = "";
+    let stderr = "";
+    let exitCode = 0;
     try {
-      const { stdout, stderr } = await execFileAsync("npx", args, {
+      const res = await execFileAsync(process.execPath, args, {
         cwd: root,
         timeout: input.timeoutMs,
         signal: ctx.signal,
         maxBuffer: 5 * 1024 * 1024,
-        env: { ...process.env, CI: "true", FORCE_COLOR: "0" },
+        env: { ...process.env, CI: "true", FORCE_COLOR: "0", NO_COLOR: "1" },
       });
-      const durationMs = Date.now() - t0;
-      const output = stdout + (stderr ? "\n" + stderr : "");
-      const passed = (stdout.match(/(\d+) passed/g) || []).pop() || "0 passed";
-      const failed = (stdout.match(/(\d+) failed/g) || []).pop() || "0 failed";
-      return {
-        tool: "test.run",
-        real: true,
-        ok: !stdout.includes("FAIL"),
-        summary: `${passed}, ${failed}`,
-        durationMs,
-        output: output.slice(-4_000),
-      };
+      stdout = res.stdout;
+      stderr = res.stderr;
     } catch (err: unknown) {
-      const durationMs = Date.now() - t0;
-      // vitest exits 1 when tests fail — still a VALID result (not a tool error)
-      if (err && typeof err === "object" && "stdout" in err) {
-        const e = err as { stdout?: string; stderr?: string };
-        const output = (e.stdout || "") + (e.stderr ? "\n" + e.stderr : "");
-        const passed = (output.match(/(\d+) passed/g) || []).pop() || "0 passed";
-        const failed = (output.match(/(\d+) failed/g) || []).pop() || "0 failed";
-        return {
-          tool: "test.run",
-          real: true,
-          ok: false,
-          summary: `${passed}, ${failed}`,
-          durationMs,
-          output: output.slice(-4_000),
-        };
+      const e = err as {
+        code?: unknown; killed?: unknown; signal?: unknown; stdout?: unknown; stderr?: unknown; message?: unknown;
+      };
+      if (ctx.signal.aborted) throw KernelError.timeout("Exécution de tests interrompue (annulation).");
+      if (e.killed || typeof e.signal === "string") {
+        throw KernelError.timeout("Exécution de tests interrompue (délai dépassé).");
       }
-      const message = err instanceof Error ? err.message : String(err);
-      throw new KernelError("internal", `Échec d'exécution des tests : ${message}`);
+      // `ENOENT`, `EPERM`, `EACCES`… : le process n'a jamais démarré → échec de LANCEMENT,
+      // rendu comme tel. Les tests n'ont pas été exécutés, aucun compte n'est publiable.
+      if (typeof e.code === "string") {
+        throw new KernelError(
+          "unavailable",
+          `Le lanceur de tests n'a pas pu démarrer (${String(e.code)}) : aucun test n'a été exécuté.`,
+        );
+      }
+      // Vitest sort 1 quand des tests sont rouges : c'est un RÉSULTAT valide, pas une panne.
+      stdout = typeof e.stdout === "string" ? e.stdout : "";
+      stderr = typeof e.stderr === "string" ? e.stderr : "";
+      exitCode = typeof e.code === "number" ? e.code : 1;
     }
+    const durationMs = Date.now() - t0;
+    // Codes d'échappement ôtés MESURÉS ici (cf. point 4 ci-dessus) : la lecture des comptes et
+    // le texte persisté travaillent sur le même contenu, celui que l'humain relira.
+    const output = stripAnsi(stdout + (stderr ? "\n" + stderr : ""));
+    const verdict = summarizeVitestRun(output, exitCode);
+    return {
+      tool: "test.run",
+      real: true,
+      ok: verdict.ok,
+      summary: verdict.summary,
+      exitCode,
+      countsRead: verdict.countsRead,
+      durationMs,
+      output: output.slice(-4_000),
+    };
   },
 };
+
+/**
+ * Résumé **pur** d'une exécution de Vitest, lu sur la sortie COMBINÉE (stdout + stderr) : le
+ * même texte que celui persisté et affiché. Aucun compte n'est inventé — si la ligne de résumé
+ * n'est pas là, le résultat le DIT (`countsRead: false`) au lieu de publier des zéros.
+ *
+ * Fonction exportée pour être testée sans lancer un process : la logique de lecture est pure,
+ * seul le dispatch est I/O.
+ */
+export interface VitestRunSummary {
+  ok: boolean;
+  countsRead: boolean;
+  summary: string;
+}
+
+/**
+ * Séquences de contrôle ANSI (CSI/SGR et OSC) — la sortie d'un lanceur réel en charrie,
+ * mesuré feature 020 (T-L). Fonction **pure** exportée : la lecture des comptes et le texte
+ * persisté passent par le MÊME nettoyage, sinon « 0 test lu » serait un artefact de présentation.
+ */
+const ANSI_SEQUENCE = /\u001B\[[0-9;?!\/]*[ -\/]*[@-~]|\u001B\][^\u0007\u001B]*(?:\u0007|\u001B\\)/g;
+
+export function stripAnsi(text: string): string {
+  return text.replace(ANSI_SEQUENCE, "");
+}
+
+function countAfter(line: RegExp, output: string): number | null {
+  const m = line.exec(output);
+  return m ? Number(m[1]) : null;
+}
+
+/** Lit `N passed` / `N failed` SUR LA MÊME LIGNE de résumé (ordre d'affichage variable). */
+function countsOnLine(label: string, output: string): { passed: number | null; failed: number | null } {
+  const m = new RegExp(`^\\s*${label}\\s+(.+)$`, "m").exec(output);
+  if (!m) return { passed: null, failed: null };
+  const seg = m[1];
+  const passed = countAfter(/(\d+) passed/, seg);
+  const failed = countAfter(/(\d+) failed/, seg);
+  return { passed: passed === null ? null : passed, failed };
+}
+
+export function summarizeVitestRun(output: string, exitCode: number): VitestRunSummary {
+  const tests = countsOnLine("Tests", output);
+  const files = countsOnLine("Test Files", output);
+  const countsRead = tests.passed !== null || tests.failed !== null || files.passed !== null || files.failed !== null;
+  if (!countsRead) {
+    return {
+      ok: false,
+      countsRead: false,
+      summary: `aucun résumé vitest relu (sortie ${output.length} octets, code ${exitCode}) — compte non mesuré`,
+    };
+  }
+  const summary =
+    `Tests ${tests.passed ?? 0} passed, ${tests.failed ?? 0} failed · ` +
+    `Test Files ${files.passed ?? 0} passed, ${files.failed ?? 0} failed`;
+  // Un succès affirmé exige : sortie 0, comptes lus, ZÉRO échoué lu, et aucun `FAIL` dans la
+  // sortie (le reporter verbeux marque de ce mot les fichiers en échec).
+  const ok =
+    exitCode === 0 && (tests.failed ?? 0) === 0 && (files.failed ?? 0) === 0 && !output.includes("FAIL");
+  return { ok, countsRead: true, summary };
+}
 
 /* ─────────────────────────── file.write ─────────────────────────── */
 
@@ -229,6 +331,11 @@ type FileWriteInputT = z.infer<typeof FileWriteInput>;
  * Écrit un fichier dans le périmètre autorisé (root-bounded).
  * createOnly=true refuse d'écraser un fichier existant.
  * Valide le chemin strictement contre traversal.
+ *
+ * Ce qui est AFFIRMÉ dans le résultat a été MESURÉ avant l'écriture : `created`/`overwritten`
+ * disent ce que le disque disait juste avant (`fs.existsSync`). L'ancien champ rendu était une
+ * expression structurellement constante : invariablement vrai, donc menteur sur un écrasement
+ * (défaut révélé par la preuve live feature 020, verrouillé depuis par invariant de source).
  */
 const fileWrite: ToolDefinition<FileWriteInputT> = {
   id: "file.write",
@@ -252,7 +359,9 @@ const fileWrite: ToolDefinition<FileWriteInputT> = {
       throw KernelError.forbidden("Écriture interdite dans node_modules/ ou .git/.");
     }
 
-    if (input.createOnly && fs.existsSync(target)) {
+    // Existence jugée AVANT d'écrire : c'est la seule base honnête pour `created`/`overwritten`.
+    const existedBefore = fs.existsSync(target);
+    if (input.createOnly && existedBefore) {
       throw KernelError.conflict(`Le fichier existe déjà : ${input.subpath}`);
     }
 
@@ -271,7 +380,8 @@ const fileWrite: ToolDefinition<FileWriteInputT> = {
       ok: true,
       subpath: input.subpath,
       bytesWritten: stat.size,
-      created: !input.createOnly || true,
+      created: !existedBefore,
+      overwritten: existedBefore,
       generatedAt: new Date().toISOString(),
     };
   },

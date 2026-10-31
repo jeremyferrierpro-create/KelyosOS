@@ -75,6 +75,7 @@ import {
   readDevLock,
   isPidAlive,
   healthAt,
+  sameLoopbackHost,
   getVersion,
   loadConfig,
 } from "./launch";
@@ -175,10 +176,12 @@ describe("KelyOS Launcher", () => {
   // ─── Configuration ────────────────────────────────────────────────────────
 
   describe("loadConfig()", () => {
-    it("retourne le port 3000 par défaut", () => {
+    it("retourne le port 3777 par défaut (le port de travail de Kelyos)", () => {
       delete process.env.PORT;
       const cfg = loadConfig();
-      expect(cfg.port).toBe(3000);
+      // 3000 faisait croire le lanceur seul sur son port pendant qu'une instance
+      // servait sur 3777 : le `next dev` enfant était tué par le verrou de projet.
+      expect(cfg.port).toBe(3777);
     });
 
     it("respecte PORT personnalisé", () => {
@@ -332,20 +335,25 @@ describe("KelyOS Launcher", () => {
       expect(source.toLowerCase()).not.toContain("aria_os");
     });
 
-    it("ne tue pas automatiquement de processus étranger", () => {
+    it("ne tue que ses PROPRES processus (enfant lancé ou PID de notre verrou), jamais un PID étranger", () => {
       const source = fs.readFileSync(
         path.resolve(__dirname, "launch.ts"),
         "utf8",
       );
-      // taskkill ne doit être utilisé que dans le contexte de shutdown
-      // du processus enfant créé par le lanceur
-      const taskkillMatches = source.match(/taskkill/g);
-      if (taskkillMatches) {
-        // taskkill peut apparaître 2 fois : commentaire + appel réel
-        expect(taskkillMatches.length).toBeLessThanOrEqual(2);
-        // Et il doit référencer childProcess.pid
-        expect(source).toContain("childProcess.pid");
+      // Gouvernance : le lanceur ne tue JAMAIS un processus arbitraire/étranger. Chaque appel
+      // RÉEL à `spawn("taskkill", …)` ne peut cibler que (a) l'enfant qu'il a lui-même lancé
+      // (`childProcess.pid`) ou (b) NOTRE propre verrou de développement (`.next/dev/lock`,
+      // donc `lock.pid`) — la réclamation d'une instance dégradée du même projet.
+      const killCalls = [...source.matchAll(/spawn\(\s*"taskkill"[\s\S]*?\[([^\]]*)\]/g)].map(
+        (m) => m[1],
+      );
+      expect(killCalls.length).toBeGreaterThanOrEqual(1);
+      for (const args of killCalls) {
+        const targetsOwn = args.includes("childProcess.pid") || args.includes("lock.pid");
+        expect(targetsOwn).toBe(true);
       }
+      // L'arrêt propre de l'enfant lancé doit rester prévu.
+      expect(source).toContain("childProcess.pid");
     });
 
     it("n'affiche pas les valeurs des variables sensibles dans les logs", () => {
@@ -428,14 +436,28 @@ describe("KelyOS Launcher", () => {
   // ─── Verrou de projet Next 16 (correctif « ne démarre pas ») ──────────────
 
   describe("Verrou de projet Next 16 (readDevLock/isPidAlive/healthAt)", () => {
-    it("readDevLock() retourne null ou un verrou {pid:number, port:number}", () => {
-      const lock = readDevLock();
+    it("readDevLock() retourne null ou un verrou {pid:number, port:number}", async () => {
+      const lock = await readDevLock();
       if (lock === null) {
         expect(lock).toBeNull();
       } else {
         expect(typeof lock.pid).toBe("number");
         expect(typeof lock.port).toBe("number");
       }
+    });
+
+    it("readDevLock() est ASYNCHRONE — une lecture verrouillée est re-tentée, jamais niée", () => {
+      // Le `next dev` vivant détient .next/dev/lock : un `catch` muet qui renvoie null
+      // fait croire qu'aucun serveur ne tourne et le lanceur en spawn un second.
+      const source = fs.readFileSync(path.resolve(__dirname, "launch.ts"), "utf8");
+      const fn = source.slice(
+        source.indexOf("async function readDevLock"),
+        source.indexOf("/** Le PID existe-t-il encore"),
+      );
+      expect(fn).toContain("async function readDevLock");
+      expect(fn).toMatch(/for \(let attempt/);        // re-tentatives explicites
+      expect(fn).toContain("logWarn");                 // illisible = DIT, pas tu
+      expect(fn).not.toMatch(/catch \{\s*return null;\s*\}/); // pas de catch muet
     });
 
     it("isPidAlive() confirme que le PID courant est vivant (signal 0, ne tue pas)", () => {
@@ -471,6 +493,51 @@ describe("KelyOS Launcher", () => {
       // Réutilise l'instance saine au lieu de lancer une seconde.
       expect(body).toContain('action: "existing"');
       expect(body).toContain("healthAt(liveUrl)");
+    });
+
+    it("launchServer() sonde 127.0.0.1 ET localhost sur le port cible", () => {
+      // L'instance peut être liée sur l'autre nom ; un seul test ferait croire le port libre.
+      const source = fs.readFileSync(path.resolve(__dirname, "launch.ts"), "utf8");
+      const body = source.slice(
+        source.indexOf("async function launchServer"),
+        source.indexOf("async function waitForReady"),
+      );
+      expect(body).toContain('["127.0.0.1", "localhost"]');
+    });
+
+    it("waitForReady() reprend l'instance existante quand Next refuse la seconde", () => {
+      // « Another next dev server is already running » + code 1 : ce n'est pas une panne.
+      const source = fs.readFileSync(path.resolve(__dirname, "launch.ts"), "utf8");
+      const body = source.slice(
+        source.indexOf("async function waitForReady"),
+        source.indexOf("// ─── Ouverture du navigateur"),
+      );
+      expect(body).toContain("adoptExisting");
+      // La reprise est tentée AVANT d'annoncer l'arrêt prématuré.
+      expect(body.indexOf("adoptExisting()")).toBeLessThan(
+        body.indexOf("s'est arrêté prématurément"),
+      );
+    });
+  });
+
+  // ─── Normalisation boucle (localhost vs 127.0.0.1) ────────────────────────
+
+  describe("sameLoopbackHost()", () => {
+    it("traite localhost et 127.0.0.1 comme la même cible", () => {
+      expect(sameLoopbackHost("localhost", "127.0.0.1")).toBe(true);
+      expect(sameLoopbackHost("127.0.0.1", "LOCALHOST")).toBe(true);
+      expect(sameLoopbackHost("::1", "localhost")).toBe(true);
+      expect(sameLoopbackHost("[::1]", "localhost")).toBe(true);
+    });
+
+    it("refuse de confondre boucle et hôte distant", () => {
+      expect(sameLoopbackHost("localhost", "192.168.1.12")).toBe(false);
+      expect(sameLoopbackHost("example.org", "localhost")).toBe(false);
+    });
+
+    it("un hôte non précisé n'est pas une cause de refus", () => {
+      expect(sameLoopbackHost(undefined, "127.0.0.1")).toBe(true);
+      expect(sameLoopbackHost("192.168.0.9", undefined)).toBe(true);
     });
   });
 

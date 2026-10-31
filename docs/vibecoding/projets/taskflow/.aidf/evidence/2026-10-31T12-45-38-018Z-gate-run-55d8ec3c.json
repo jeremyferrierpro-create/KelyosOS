@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-10-31T12-45-38-017Z-57be11",
+  "type": "gate-run",
+  "status": "PASS",
+  "gate": "testing-exit",
+  "phase": "testing",
+  "summary": "testing-exit (exit) -> PASS",
+  "note": "",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-10-31T12:45:38.017Z",
+  "checks": [
+    {
+      "id": "test-command",
+      "type": "command",
+      "status": "PASS",
+      "reason": "Command exited 0 in 573ms.",
+      "evidence": null
+    },
+    {
+      "id": "test-evidence",
+      "type": "evidence",
+      "status": "PASS",
+      "reason": "Found 1 matching evidence record(s).",
+      "evidence": [
+        ".aidf/evidence/2026-10-31T12-45-37-285Z-test-run-a8f53893.json"
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "key": "test",
+      "command": "node --test tests/*.test.mjs",
+      "exitCode": 0,
+      "durationMs": 573,
+      "stdout": "✔ addTask assigne des ids croissants et la priorite par defaut (2.0467ms)\n✔ addTask refuse un texte vide et une priorite inconnue (0.5438ms)\n✔ sortTasks: en cours d abord, priorite, puis recentes d abord, faites a la fin (0.7581ms)\n✔ completeTask horodate, idempotent (0.215ms)\n✔ completeTask et removeTask sur id inconnu -> NotFoundError (0.2025ms)\n✔ removeTask ne retire que la cible, ids jamais reutilises (0.1683ms)\n✔ formatList: comptage et colonnes (0.2705ms)\n✔ store: sauvegarde puis rechargement identique (4.8144ms)\n✔ store: fichier corrompt pas -> DataError, rien ecrit (2.0485ms)\n✔ CLI de bout en bout: add, list, done, persist (sous-processus reel) (357.6849ms)\nℹ tests 10\nℹ suites 0\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 482.8587\n",
+      "stderr": ""
+    }
+  ],
+  "files": [],
+  "limitations": [],
+  "previous": "a8f538936fee0145cbe7c181e0145020afd6d9c0828aba72df6ed620e50d4625",
+  "hash": "55d8ec3cc6a4c7d5319b82f29b969fc404c3eaaec60f5f942c0568ccb9371595"
+}

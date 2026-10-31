@@ -1,0 +1,1026 @@
+{
+  "schemaVersion": 1,
+  "framework": {
+    "name": "aidf",
+    "version": "0.1.0"
+  },
+  "project": {
+    "name": "taskflow",
+    "slug": "taskflow"
+  },
+  "adapter": "qoder",
+  "installedAt": "2026-10-31T12:39:54.259Z",
+  "updatedAt": "2026-10-31T13:25:56.259Z",
+  "files": {
+    ".aidf/framework/src/cli.mjs": {
+      "sha256": "5447ac39270ce9894c5fabcdd0c0a3de39875e89fde0675b08349154c4894433",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.296Z"
+    },
+    ".aidf/framework/src/commands/config.mjs": {
+      "sha256": "29a43d00d7f3b90b41dbb0259fd9c2901f76b259c748d2e5b82e6e03761bd489",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.298Z"
+    },
+    ".aidf/framework/src/commands/context.mjs": {
+      "sha256": "8425e592d0b151325a84b3d78e4c247b1b7027903bd7695124d5ea5fbefafa19",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.301Z"
+    },
+    ".aidf/framework/src/commands/docs.mjs": {
+      "sha256": "cc491270c82826e7c0c44357ebff4dd3b9ce6874b5a15ab07b099079db7bea3e",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.304Z"
+    },
+    ".aidf/framework/src/commands/doctor.mjs": {
+      "sha256": "acdc6eb4ac2684ba89f8db0e3ad593b36302f70f0ea2194486f2084a1a7fbd31",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.307Z",
+      "updatedAt": "2026-10-31T13:25:56.040Z"
+    },
+    ".aidf/framework/src/commands/evidence.mjs": {
+      "sha256": "f6303f6ace93750d1abee2990bad0e12b2220019bac942a6a69b9656a7b4ffc0",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.310Z"
+    },
+    ".aidf/framework/src/commands/install.mjs": {
+      "sha256": "695a825dd2e84aa3582cc8aa751bf78890349156f0b0f096d7710bd211556bd0",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.315Z"
+    },
+    ".aidf/framework/src/commands/resources.mjs": {
+      "sha256": "440b5ea39bf2595a64da70bf28f3f4ac6904549e90b50636db06e686359034cd",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.322Z"
+    },
+    ".aidf/framework/src/commands/scan.mjs": {
+      "sha256": "1854f87f7a06e15295ebeca3e88e28ace3e9bea903296abc682a6aa2d6906c04",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.327Z"
+    },
+    ".aidf/framework/src/commands/setup.mjs": {
+      "sha256": "22576e63018df965ab20ab1efb5382b8a304a82ed91ebf9c63ccd6c6a631dcec",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.330Z"
+    },
+    ".aidf/framework/src/commands/skills.mjs": {
+      "sha256": "f7b3d4aa8cd0b9a147325ca1fdeca6822271b8383df8c6e59e41da33680ed2c7",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.333Z"
+    },
+    ".aidf/framework/src/commands/speckit.mjs": {
+      "sha256": "9a9d9354b0ff65d9582778415893d4c388e50ad75df158928f6db28f9b2828f1",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.339Z"
+    },
+    ".aidf/framework/src/commands/uninstall.mjs": {
+      "sha256": "4a6df60261264f733a4273efd194686b62d517578d6be8d9e9f651256306d91e",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.342Z"
+    },
+    ".aidf/framework/src/commands/validate.mjs": {
+      "sha256": "6995b799ec7f3a0800b135c9fbde76c5618eccdecb24326934ed62aff7236471",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.345Z"
+    },
+    ".aidf/framework/src/commands/workflow.mjs": {
+      "sha256": "bef397d15e75e3cd859abf313485abd85d97c399b5631f21bc875724e30da63a",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.347Z"
+    },
+    ".aidf/framework/src/core/adapters/base.mjs": {
+      "sha256": "60eb07b96edb8e0cda3a95de7deb152ea0ab579623eb7a93492f293f45ffc6a4",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.349Z"
+    },
+    ".aidf/framework/src/core/adapters/generic.mjs": {
+      "sha256": "574634f23611a24bca06c4e7accd1b8d604b1dcce5ef34d33256859c481991f8",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.353Z"
+    },
+    ".aidf/framework/src/core/adapters/index.mjs": {
+      "sha256": "099636e784ceec7116abf634e19622d1d767a567cb1bb048090480184fad3464",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.356Z"
+    },
+    ".aidf/framework/src/core/adapters/qoder.mjs": {
+      "sha256": "04a721dd6f2ddde2734c34fb7856cafa0a04b5b28d88a31d056cd6f7d23245df",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.358Z"
+    },
+    ".aidf/framework/src/core/bootstrap.mjs": {
+      "sha256": "c445cf9027530099cba58b78b1acf9608eaa3ad685fc7af4c9955d53d257ef6a",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.361Z",
+      "updatedAt": "2026-10-31T13:25:56.065Z"
+    },
+    ".aidf/framework/src/core/config.mjs": {
+      "sha256": "819729827d3c29da318b113513090562f06be1d6471e463840897b71460969d2",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.363Z"
+    },
+    ".aidf/framework/src/core/context.mjs": {
+      "sha256": "1c27560ac699c556a8db34f9cdf9d0620e790f2f5f39aef9dbf256aecde5eab9",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.365Z"
+    },
+    ".aidf/framework/src/core/detect.mjs": {
+      "sha256": "5cf122875b5fe558e0b25bee18ea4d4e96e2b940b3c11d8fa719cfb980063301",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.368Z"
+    },
+    ".aidf/framework/src/core/evidence.mjs": {
+      "sha256": "f2feac07d89dbcf26734c979da318d440cca7dbc1ecd63905db4d3bd1d012a5b",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.372Z"
+    },
+    ".aidf/framework/src/core/installer.mjs": {
+      "sha256": "29848fbd4415e6dc57e3886d79650f5ff7e94538aa2e047bcc4ba2ad7b4de893",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.375Z",
+      "updatedAt": "2026-10-31T13:25:56.072Z"
+    },
+    ".aidf/framework/src/core/manifest.mjs": {
+      "sha256": "1ae187fd5938d8f1dd9e3ddbcda5b5ae85fd89f0b133171bcc0912d1d6174602",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.377Z"
+    },
+    ".aidf/framework/src/core/paths.mjs": {
+      "sha256": "75f89e518a80bcae75afb7be3b6de1b753ddb0dbd1c5efed3d6c84b739c5b48e",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.379Z"
+    },
+    ".aidf/framework/src/core/resources.mjs": {
+      "sha256": "d16cfcc7d23788b04698096fea3f2d0a405f6168c082f9edf6bc3f3a3031febb",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.381Z"
+    },
+    ".aidf/framework/src/core/skills.mjs": {
+      "sha256": "76e74bff824f6b870d60f22a133ff178d6f5b13cee9610471eb76167eac8530f",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.385Z"
+    },
+    ".aidf/framework/src/core/speckit.mjs": {
+      "sha256": "49369fc23005ac755576d638483eb978647d81d7ebe78887024d0283a40bdc1e",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.390Z"
+    },
+    ".aidf/framework/src/core/workflow.mjs": {
+      "sha256": "383941c21b1887c97b17a290796cbf16402e7ea9d24204c15ae89b8e23107d25",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.393Z"
+    },
+    ".aidf/framework/src/util/args.mjs": {
+      "sha256": "9c1fea0bda0c23c41afd51c018c0abdbd22a82536257073edbef54633230624a",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.395Z"
+    },
+    ".aidf/framework/src/util/frontmatter.mjs": {
+      "sha256": "a974a11c6a02c3872e0d7676bb0a0d02a4cdf2e1a5b3951b075a53c012cf7a65",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.397Z"
+    },
+    ".aidf/framework/src/util/fsx.mjs": {
+      "sha256": "f120df7ed5482d19d34beeb3e1367d60ffdbb005a3b2c4cb9db35966a7189538",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.399Z"
+    },
+    ".aidf/framework/src/util/logger.mjs": {
+      "sha256": "a4ea27726170bb02aca4c9dd997171ea96721b42a66a9dfc2a32488f01f18db4",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.403Z"
+    },
+    ".aidf/framework/src/util/text.mjs": {
+      "sha256": "56ac61fdf91f1251d6817a4bfa057287cb6ffd72ee2b68d0634447c56c1a43fc",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.408Z"
+    },
+    ".aidf/framework/src/util/yaml.mjs": {
+      "sha256": "89f816f6450fc2931ea9ace6241514823ef2b38aa57c04c3ba70c79e9c66ea4d",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.410Z"
+    },
+    ".aidf/framework/assets/adapters/qoder/agents/aidf-orchestrator.md": {
+      "sha256": "136abef0008cfea586da542c6879557b7c999830671e720549882ae861d7ea50",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.414Z"
+    },
+    ".aidf/framework/assets/adapters/qoder/rules/00-core.md": {
+      "sha256": "0215abdab299dd45d8aced7b1a84c7d5b2868ba37de489b273fc04bb321bcf57",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.416Z"
+    },
+    ".aidf/framework/assets/adapters/qoder/rules/10-security.md": {
+      "sha256": "f46b8db6bf4cd5de92265df7c7e949a3896aeb4a556a34dfea102e147a40284d",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.421Z"
+    },
+    ".aidf/framework/assets/adapters/qoder/rules/20-context.md": {
+      "sha256": "992413f3f96babf88a2c4d0a35ca4fce53c1483e501637009ab76ffcb0760845",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.424Z"
+    },
+    ".aidf/framework/assets/core/AGENTS.fragment.md": {
+      "sha256": "712928dfb74c3f651c0b674fe001af9506cc4b10900316a8303a8291b042ea4d",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.427Z"
+    },
+    ".aidf/framework/assets/core/AIDF.md": {
+      "sha256": "43d36a73e05e13aaa7c55e4730cc45ebb1a6688e7409d15dec947923ecc64574",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.429Z"
+    },
+    ".aidf/framework/assets/docs/APPFLOW.md": {
+      "sha256": "8f550903ba6fa94a745358881d92fdf4e8d7d2e3b5298a4161df7c77f3c576e5",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.431Z"
+    },
+    ".aidf/framework/assets/docs/BACKEND.md": {
+      "sha256": "b7edbaf007f2c722a99196b88815d0fdf69832e9b3538f99b6c148f7eb11bb1c",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.434Z"
+    },
+    ".aidf/framework/assets/docs/CHANGELOG.md": {
+      "sha256": "cb970d24835c20b643d5f78a44825cfb87c83890c1717526a76e578d9156d364",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.438Z"
+    },
+    ".aidf/framework/assets/docs/constitution.md": {
+      "sha256": "2da5c5fcd6eab781fbb3865a39e31eda39c534c8a9ce5d813499f70550caf412",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.445Z"
+    },
+    ".aidf/framework/assets/docs/CONVENTIONS.md": {
+      "sha256": "e29cf861b66216eee68731417179208fbcf8a6ce211830adbe3246c55e667341",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.449Z"
+    },
+    ".aidf/framework/assets/docs/DECISIONS.md": {
+      "sha256": "9d71f663ca60568cfaeec77aec1a6d6ad8d7aa09cf978aa2c16b2a6ba467f9a0",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.457Z"
+    },
+    ".aidf/framework/assets/docs/PLAN.md": {
+      "sha256": "c8db03ffa56b1b013a66744414345edf5c16328a5b5d1a08770a331acaa96c74",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.461Z"
+    },
+    ".aidf/framework/assets/docs/PRD.md": {
+      "sha256": "68a77e67fa7f6565183ca1a714d9533c50738d658f2a00e4c6a837ae23fd0659",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.464Z"
+    },
+    ".aidf/framework/assets/docs/SECURITY.md": {
+      "sha256": "e449efbfff02588430c74b221c3687171640c820871db4eea55cff7b4033fa1f",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.469Z"
+    },
+    ".aidf/framework/assets/docs/TRD.md": {
+      "sha256": "b24dcfc5ac4447999c6a2d153c024815b8e77cb33a8f5aefccee7da16db26261",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.474Z"
+    },
+    ".aidf/framework/assets/docs/UI-UX.md": {
+      "sha256": "504bde4567ea4df10fd9c729f7d7e233d26ae2154c7d78c688e5b8e55b010d9c",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.480Z"
+    },
+    ".aidf/framework/assets/hooks/audit.mjs": {
+      "sha256": "5b79637ad363ce69560a6bd02f0df8150d458e283aa8d1e8443e4425214511c2",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.486Z"
+    },
+    ".aidf/framework/assets/hooks/session-context.mjs": {
+      "sha256": "9af0249067912df81c05f60ac6bbf5eca627c76866c559e7abe0c761b24bbf09",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.490Z"
+    },
+    ".aidf/framework/assets/integrations/spec-kit/mapping.yaml": {
+      "sha256": "027106433a783286b336edb4ef8b62d84846b44a5d7f85cd0836cf9f57cb92b7",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.494Z"
+    },
+    ".aidf/framework/assets/knowledge/best-practices/testing.md": {
+      "sha256": "9eeb01251d453f051470aa80a6acbfab597475f9957188ef372db6961ba72f8b",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.498Z"
+    },
+    ".aidf/framework/assets/knowledge/best-practices/web-dev-baseline.md": {
+      "sha256": "f879867b9cce6564584675067ec9e5003c790b30a91af1fb14e83783a40fa19c",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.503Z",
+      "updatedAt": "2026-10-31T13:25:56.131Z"
+    },
+    ".aidf/framework/assets/knowledge/rules/api.md": {
+      "sha256": "623d39bf32515d6ef05179d53fb7a678f46bdada6590be477e36d4bae38eefec",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.507Z"
+    },
+    ".aidf/framework/assets/knowledge/rules/sql.md": {
+      "sha256": "61ee30a6b619839932b153c21e1ca15d8de579c20bac9ffaf38ef00cbe1ceb5e",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.510Z"
+    },
+    ".aidf/framework/assets/knowledge/rules/typescript.md": {
+      "sha256": "ceb1b546ae6c2e50dff60b87b4e5e7e8694ba8ba0d6ab9bb01f26805b93e0af4",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.513Z"
+    },
+    ".aidf/framework/assets/knowledge/security-references/owasp-baseline.md": {
+      "sha256": "f714be635fe6bef7b516f77298d00123431fd8c638f2c390cb12a5ab9e64bde6",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.516Z"
+    },
+    ".aidf/framework/assets/registry/activation-map.yaml": {
+      "sha256": "c8c93a020698346a1c5682c8939898420cde3d38e51aacb7f2501492f5aa6b78",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.523Z"
+    },
+    ".aidf/framework/assets/registry/dependencies.yaml": {
+      "sha256": "504fc7abc65cfb86162616111674198f24d28be8335e68678b3f639951e93b7c",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.526Z"
+    },
+    ".aidf/framework/assets/registry/skills.yaml": {
+      "sha256": "1667eaca3d258499c71aa2c679ea2790fbbbc25dee82f1345ac6f652d026f4ab",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.528Z"
+    },
+    ".aidf/framework/assets/registry/sources.yaml": {
+      "sha256": "91ee335f3c606756b7a9fb3c4143af78d79c504d1934c49a32d46afebd331d00",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.530Z",
+      "updatedAt": "2026-10-31T13:25:56.145Z"
+    },
+    ".aidf/framework/assets/skills/aidf-architecture-review/SKILL.md": {
+      "sha256": "ad155a5d1245a970178ab092ee272d6530d9d82b9a9d0ae0ea68328d22354b76",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.533Z"
+    },
+    ".aidf/framework/assets/skills/aidf-backend-implementation/SKILL.md": {
+      "sha256": "e8c4753064c4af8201ffc9e3f4c02b645c62a3e400403bc0da1832fd8f4d5951",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.537Z"
+    },
+    ".aidf/framework/assets/skills/aidf-database-design/SKILL.md": {
+      "sha256": "fc69fe9baf8b851eea9e9a7c448a8026d00790e877d5a970ef63802698a86398",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.540Z"
+    },
+    ".aidf/framework/assets/skills/aidf-devops-engineering/SKILL.md": {
+      "sha256": "c46c0cb034639a9e66449b39db3ae34d4373b22c775ea05bccf333f67d26d7d4",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.543Z"
+    },
+    ".aidf/framework/assets/skills/aidf-documentation-maintenance/SKILL.md": {
+      "sha256": "51ea5a3e839388b398625f905b1a0fce4ad2e7a304ee5b41379edfbd32ce4d1c",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.545Z"
+    },
+    ".aidf/framework/assets/skills/aidf-frontend-implementation/SKILL.md": {
+      "sha256": "c124def19b8325e51675efc910e91dbe25775b7d9247a53ac93acbdd547156ca",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.547Z"
+    },
+    ".aidf/framework/assets/skills/aidf-phase-transition/SKILL.md": {
+      "sha256": "92c1da654c1e90f97ed1a5d5bae8b2c6f60c25a5052912d3ef36e918d8477723",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.550Z"
+    },
+    ".aidf/framework/assets/skills/aidf-product-analysis/SKILL.md": {
+      "sha256": "eadf5ea6ed73d2ccb052a8886c77aaa3d5f7639d3af4afe6508a52ec5aa7a048",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.554Z"
+    },
+    ".aidf/framework/assets/skills/aidf-project-context/SKILL.md": {
+      "sha256": "c8a58f628ee11c3c0aac79c4016d51a80480af673999c51e0f79b0bfe6dd927f",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.557Z"
+    },
+    ".aidf/framework/assets/skills/aidf-requirements-engineering/SKILL.md": {
+      "sha256": "d777fa1b09dcd33e9a25245f922038ffd6f5a639dac6744068d77bec6eb49e53",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.560Z"
+    },
+    ".aidf/framework/assets/skills/aidf-security-review/SKILL.md": {
+      "sha256": "e2d0671437e89bed01fa4b26f50ad354b7d896f6e9fba7b26f49c55dde8174f0",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.562Z"
+    },
+    ".aidf/framework/assets/skills/aidf-testing-validation/SKILL.md": {
+      "sha256": "3470fabb81ebac449d09a6b3b29dd23b52262f38b8d9043a986c269f1e48f0dd",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.564Z"
+    },
+    ".aidf/framework/assets/skills/aidf-ui-ux-implementation/SKILL.md": {
+      "sha256": "ca40763336d7d779a6842750f4fa32fc62263c7a61c7d6ba9dcd7e1b1af65398",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.567Z"
+    },
+    ".aidf/framework/assets/workflows/gates.yaml": {
+      "sha256": "7f6f91f862a9fea44b9b5dce9f6f3c6bd732121449a533fa7f622d538c067c70",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.571Z"
+    },
+    ".aidf/framework/assets/workflows/phases.yaml": {
+      "sha256": "32d5ba74584d54c76717eeed1702ee2b89b2885b846bb4705b30f023fd58338d",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.574Z"
+    },
+    ".aidf/framework/package.json": {
+      "sha256": "cc68d1706c514500d843e1a8dfbe2c71648d5f1c0cb1f5f4cfaa6e84a100c415",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.576Z"
+    },
+    ".aidf/framework/README.md": {
+      "sha256": "f4e62bc8cf4d26b844b6ff06a8aa1b0a0f0ba75b4fcb1368bcfd1d1707a62f27",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.579Z",
+      "updatedAt": "2026-10-31T13:03:07.925Z"
+    },
+    ".aidf/framework/LICENSE": {
+      "sha256": "6a270413742e69b403e986f49391cc0509cb2099d2685f26d419afaba863daba",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.581Z"
+    },
+    ".aidf/bin/aidf.mjs": {
+      "sha256": "8f22ee2614f2a3ad1c5ce9837e32c69dfc822f1084cee645c8e0e596ff0933c7",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.582Z"
+    },
+    ".aidf/AIDF.md": {
+      "sha256": "43d36a73e05e13aaa7c55e4730cc45ebb1a6688e7409d15dec947923ecc64574",
+      "category": "instructions",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.587Z"
+    },
+    ".aidf/docs/APPFLOW.md": {
+      "sha256": "8f550903ba6fa94a745358881d92fdf4e8d7d2e3b5298a4161df7c77f3c576e5",
+      "category": "documents",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.590Z",
+      "updatedAt": "2026-10-31T12:47:06.171Z"
+    },
+    ".aidf/docs/BACKEND.md": {
+      "sha256": "b7edbaf007f2c722a99196b88815d0fdf69832e9b3538f99b6c148f7eb11bb1c",
+      "category": "documents",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.592Z",
+      "updatedAt": "2026-10-31T12:47:06.175Z"
+    },
+    ".aidf/docs/CHANGELOG.md": {
+      "sha256": "cb970d24835c20b643d5f78a44825cfb87c83890c1717526a76e578d9156d364",
+      "category": "documents",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.595Z",
+      "updatedAt": "2026-10-31T12:47:06.179Z"
+    },
+    ".aidf/docs/constitution.md": {
+      "sha256": "2da5c5fcd6eab781fbb3865a39e31eda39c534c8a9ce5d813499f70550caf412",
+      "category": "documents",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.597Z",
+      "updatedAt": "2026-10-31T12:47:06.183Z"
+    },
+    ".aidf/docs/CONVENTIONS.md": {
+      "sha256": "e29cf861b66216eee68731417179208fbcf8a6ce211830adbe3246c55e667341",
+      "category": "documents",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.599Z",
+      "updatedAt": "2026-10-31T12:47:06.189Z"
+    },
+    ".aidf/docs/DECISIONS.md": {
+      "sha256": "9d71f663ca60568cfaeec77aec1a6d6ad8d7aa09cf978aa2c16b2a6ba467f9a0",
+      "category": "documents",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.602Z",
+      "updatedAt": "2026-10-31T12:47:06.194Z"
+    },
+    ".aidf/docs/PLAN.md": {
+      "sha256": "c8db03ffa56b1b013a66744414345edf5c16328a5b5d1a08770a331acaa96c74",
+      "category": "documents",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.605Z",
+      "updatedAt": "2026-10-31T12:47:06.198Z"
+    },
+    ".aidf/docs/PRD.md": {
+      "sha256": "68a77e67fa7f6565183ca1a714d9533c50738d658f2a00e4c6a837ae23fd0659",
+      "category": "documents",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.608Z",
+      "updatedAt": "2026-10-31T12:47:06.204Z"
+    },
+    ".aidf/docs/SECURITY.md": {
+      "sha256": "e449efbfff02588430c74b221c3687171640c820871db4eea55cff7b4033fa1f",
+      "category": "documents",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.610Z",
+      "updatedAt": "2026-10-31T12:47:06.209Z"
+    },
+    ".aidf/docs/TRD.md": {
+      "sha256": "b24dcfc5ac4447999c6a2d153c024815b8e77cb33a8f5aefccee7da16db26261",
+      "category": "documents",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.612Z",
+      "updatedAt": "2026-10-31T12:47:06.213Z"
+    },
+    ".aidf/docs/UI-UX.md": {
+      "sha256": "504bde4567ea4df10fd9c729f7d7e233d26ae2154c7d78c688e5b8e55b010d9c",
+      "category": "documents",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.614Z",
+      "updatedAt": "2026-10-31T12:47:06.216Z"
+    },
+    ".aidf/registry/sources.yaml": {
+      "sha256": "b399ba773c19eb5d5150e5a14e03758d016e62e7bad161e6b83b4ce716b50531",
+      "category": "registry",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.617Z"
+    },
+    ".aidf/registry/activation-map.yaml": {
+      "sha256": "c8c93a020698346a1c5682c8939898420cde3d38e51aacb7f2501492f5aa6b78",
+      "category": "registry",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.622Z"
+    },
+    ".aidf/registry/dependencies.yaml": {
+      "sha256": "504fc7abc65cfb86162616111674198f24d28be8335e68678b3f639951e93b7c",
+      "category": "registry",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.625Z"
+    },
+    ".aidf/workflows/phases.yaml": {
+      "sha256": "32d5ba74584d54c76717eeed1702ee2b89b2885b846bb4705b30f023fd58338d",
+      "category": "workflows",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.628Z"
+    },
+    ".aidf/workflows/gates.yaml": {
+      "sha256": "7f6f91f862a9fea44b9b5dce9f6f3c6bd732121449a533fa7f622d538c067c70",
+      "category": "workflows",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.630Z"
+    },
+    ".aidf/knowledge/best-practices/testing.md": {
+      "sha256": "9eeb01251d453f051470aa80a6acbfab597475f9957188ef372db6961ba72f8b",
+      "category": "knowledge",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.633Z"
+    },
+    ".aidf/knowledge/best-practices/web-dev-baseline.md": {
+      "sha256": "d2dc8b2a9b957c4f01d3c0306da328fb2abd97495ad728b1ce5393b68892deb5",
+      "category": "knowledge",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.638Z"
+    },
+    ".aidf/knowledge/rules/api.md": {
+      "sha256": "623d39bf32515d6ef05179d53fb7a678f46bdada6590be477e36d4bae38eefec",
+      "category": "knowledge",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.641Z"
+    },
+    ".aidf/knowledge/rules/sql.md": {
+      "sha256": "61ee30a6b619839932b153c21e1ca15d8de579c20bac9ffaf38ef00cbe1ceb5e",
+      "category": "knowledge",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.644Z"
+    },
+    ".aidf/knowledge/rules/typescript.md": {
+      "sha256": "ceb1b546ae6c2e50dff60b87b4e5e7e8694ba8ba0d6ab9bb01f26805b93e0af4",
+      "category": "knowledge",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.647Z"
+    },
+    ".aidf/knowledge/security-references/owasp-baseline.md": {
+      "sha256": "f714be635fe6bef7b516f77298d00123431fd8c638f2c390cb12a5ab9e64bde6",
+      "category": "knowledge",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.649Z"
+    },
+    ".aidf/.gitignore": {
+      "sha256": "efc94bf9be2000cd7b72019daa98fd294db1ac244f0b88309c7fd74dcb97fcfd",
+      "category": "config",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.654Z"
+    },
+    "AGENTS.md": {
+      "sha256": "5e321650f5bc5cc66425db3c143cbad3629fd7394aaa23afd2df417509a80db9",
+      "category": "instructions",
+      "owner": "aidf",
+      "managedBlock": "default",
+      "installedAt": "2026-10-31T12:39:54.661Z"
+    },
+    ".qoder/rules/aidf-00-core.md": {
+      "sha256": "0215abdab299dd45d8aced7b1a84c7d5b2868ba37de489b273fc04bb321bcf57",
+      "category": "ide-rules",
+      "owner": "aidf",
+      "forced": true,
+      "installedAt": "2026-10-31T12:47:33.689Z"
+    },
+    ".qoder/rules/aidf-10-security.md": {
+      "sha256": "f46b8db6bf4cd5de92265df7c7e949a3896aeb4a556a34dfea102e147a40284d",
+      "category": "ide-rules",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.665Z"
+    },
+    ".qoder/rules/aidf-20-context.md": {
+      "sha256": "992413f3f96babf88a2c4d0a35ca4fce53c1483e501637009ab76ffcb0760845",
+      "category": "ide-rules",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.667Z"
+    },
+    ".qoder/skills/aidf-project-context/SKILL.md": {
+      "sha256": "c8a58f628ee11c3c0aac79c4016d51a80480af673999c51e0f79b0bfe6dd927f",
+      "category": "skills",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.673Z"
+    },
+    ".qoder/skills/aidf-product-analysis/SKILL.md": {
+      "sha256": "eadf5ea6ed73d2ccb052a8886c77aaa3d5f7639d3af4afe6508a52ec5aa7a048",
+      "category": "skills",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.675Z"
+    },
+    ".qoder/skills/aidf-requirements-engineering/SKILL.md": {
+      "sha256": "d777fa1b09dcd33e9a25245f922038ffd6f5a639dac6744068d77bec6eb49e53",
+      "category": "skills",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.677Z"
+    },
+    ".qoder/skills/aidf-architecture-review/SKILL.md": {
+      "sha256": "ad155a5d1245a970178ab092ee272d6530d9d82b9a9d0ae0ea68328d22354b76",
+      "category": "skills",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.679Z"
+    },
+    ".qoder/skills/aidf-database-design/SKILL.md": {
+      "sha256": "fc69fe9baf8b851eea9e9a7c448a8026d00790e877d5a970ef63802698a86398",
+      "category": "skills",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.681Z"
+    },
+    ".qoder/skills/aidf-frontend-implementation/SKILL.md": {
+      "sha256": "c124def19b8325e51675efc910e91dbe25775b7d9247a53ac93acbdd547156ca",
+      "category": "skills",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.683Z"
+    },
+    ".qoder/skills/aidf-backend-implementation/SKILL.md": {
+      "sha256": "e8c4753064c4af8201ffc9e3f4c02b645c62a3e400403bc0da1832fd8f4d5951",
+      "category": "skills",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.689Z"
+    },
+    ".qoder/skills/aidf-ui-ux-implementation/SKILL.md": {
+      "sha256": "ca40763336d7d779a6842750f4fa32fc62263c7a61c7d6ba9dcd7e1b1af65398",
+      "category": "skills",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.692Z"
+    },
+    ".qoder/skills/aidf-security-review/SKILL.md": {
+      "sha256": "e2d0671437e89bed01fa4b26f50ad354b7d896f6e9fba7b26f49c55dde8174f0",
+      "category": "skills",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.694Z"
+    },
+    ".qoder/skills/aidf-testing-validation/SKILL.md": {
+      "sha256": "3470fabb81ebac449d09a6b3b29dd23b52262f38b8d9043a986c269f1e48f0dd",
+      "category": "skills",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.696Z"
+    },
+    ".qoder/skills/aidf-devops-engineering/SKILL.md": {
+      "sha256": "c46c0cb034639a9e66449b39db3ae34d4373b22c775ea05bccf333f67d26d7d4",
+      "category": "skills",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.698Z"
+    },
+    ".qoder/skills/aidf-documentation-maintenance/SKILL.md": {
+      "sha256": "51ea5a3e839388b398625f905b1a0fce4ad2e7a304ee5b41379edfbd32ce4d1c",
+      "category": "skills",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.700Z"
+    },
+    ".qoder/skills/aidf-phase-transition/SKILL.md": {
+      "sha256": "92c1da654c1e90f97ed1a5d5bae8b2c6f60c25a5052912d3ef36e918d8477723",
+      "category": "skills",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.705Z"
+    },
+    ".qoder/agents/aidf-orchestrator.md": {
+      "sha256": "136abef0008cfea586da542c6879557b7c999830671e720549882ae861d7ea50",
+      "category": "ide-agents",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.707Z"
+    },
+    ".aidf/hooks/session-context.mjs": {
+      "sha256": "9af0249067912df81c05f60ac6bbf5eca627c76866c559e7abe0c761b24bbf09",
+      "category": "hooks",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.709Z"
+    },
+    ".aidf/hooks/audit.mjs": {
+      "sha256": "5b79637ad363ce69560a6bd02f0df8150d458e283aa8d1e8443e4425214511c2",
+      "category": "hooks",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T12:39:54.711Z"
+    },
+    ".qoder/settings.json": {
+      "sha256": "6b14585307c027544579c383188c0507f72ec8739ef3193154eddaffe8a790a7",
+      "category": "ide-settings",
+      "owner": "aidf",
+      "mergeJson": true,
+      "installedAt": "2026-10-31T12:39:54.713Z"
+    },
+    ".aidf/framework/docs/aidf/ARCHITECTURE.md": {
+      "sha256": "ed3fbba9239f0913803735c59fa2b7752722cfa66f1b5d165e9f08bb16052d91",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T13:03:07.879Z"
+    },
+    ".aidf/framework/docs/aidf/COMPATIBILITY.md": {
+      "sha256": "f6e70bf05a9758a7076f2b185ad06fd72acdeba973e03c8187c4df095f7f6514",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T13:03:07.882Z"
+    },
+    ".aidf/framework/docs/aidf/DECISIONS.md": {
+      "sha256": "13e9aa868e6067c8c78fbb3eb8296c6c53218458da91fff74e88a5e47c4ed7f6",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T13:03:07.890Z"
+    },
+    ".aidf/framework/docs/aidf/FRAMEWORK.md": {
+      "sha256": "b16a8b6e3c7b8fc59a8b7650ac33ba81ae766e22f74404d768a52cb03f651460",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T13:03:07.893Z"
+    },
+    ".aidf/framework/docs/aidf/IDE-QODER.md": {
+      "sha256": "ba886de2fa621dd3c4a1d9288863d61319b2ac513e60151d7fb081ab7dd92ad5",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T13:03:07.897Z"
+    },
+    ".aidf/framework/docs/aidf/INSTALL.md": {
+      "sha256": "083ac61fecb51dd2744775d16e41769c44445491eb14588dbd2a0f52abd2d061",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T13:03:07.900Z"
+    },
+    ".aidf/framework/docs/aidf/INVENTORY.md": {
+      "sha256": "0a4ff4a56c3a157bcc23d44d496d5381dcb368a67c30211fc9217e4ebc3d9745",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T13:03:07.902Z",
+      "updatedAt": "2026-10-31T13:25:56.182Z"
+    },
+    ".aidf/framework/docs/aidf/LIMITATIONS.md": {
+      "sha256": "f1a5b3cb607d4c3bbfaa8be84c45c09dc8990120b6d814221d49bc48df639684",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T13:03:07.907Z"
+    },
+    ".aidf/framework/docs/aidf/SECURITY.md": {
+      "sha256": "aeeb23d4d69f2f5e876066c961a607dbcd0050081358658595103cd16cf1995e",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T13:03:07.909Z"
+    },
+    ".aidf/framework/docs/aidf/SKILLS.md": {
+      "sha256": "c2efadc3434d6299349cc91cfdf9536dc3a7167d938d6e3bc11d4c728a3221da",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T13:03:07.912Z"
+    },
+    ".aidf/framework/docs/aidf/SPECKIT.md": {
+      "sha256": "f3c182a0bc41d944639538d57cf9d531ca63ec69573f407e9ffbfe2c31bbba8f",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T13:03:07.914Z"
+    },
+    ".aidf/framework/docs/aidf/USAGE.md": {
+      "sha256": "88e9584caba12c72556fbf64f6879f0065475d5b39093f6f34cbb9397f03e092",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T13:03:07.916Z"
+    },
+    ".aidf/framework/docs/aidf/VALIDATION.md": {
+      "sha256": "f3d4bcee5e8d7102a0a2bee77fdf83e4060dc970dd48190a686adb2c58f999f1",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T13:03:07.918Z"
+    },
+    ".aidf/framework/INSTALLATION.md": {
+      "sha256": "7f5d19213dc06fd9bf722896cbd20ca9d906188b03080990065395a6eb798365",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T13:03:07.931Z"
+    },
+    ".aidf/framework/UTILISATION.md": {
+      "sha256": "01b408976f6e2094f651a1f20a3d339b4d76d836ebd94a2bc77d2ded7667606b",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T13:03:07.933Z"
+    },
+    ".aidf/framework/QODER.md": {
+      "sha256": "5970f1ebe1e2f7c8ad18fc4a46e3384abe0afb62af7fcf1fe2cceb6316703532",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T13:03:07.935Z"
+    },
+    ".aidf/framework/CHANGELOG.md": {
+      "sha256": "3054c928ed7e6f1d08decb8f7e293f6e8de2617428be3d0ec9b0e16354df920e",
+      "category": "framework",
+      "owner": "aidf",
+      "installedAt": "2026-10-31T13:03:07.938Z"
+    }
+  },
+  "managedBlocks": {},
+  "links": {},
+  "backups": [
+    {
+      "path": ".qoder/rules/aidf-00-core.md",
+      "backup": ".aidf/backups/2026-10-31T12-47-33-616Z/.qoder/rules/aidf-00-core.md",
+      "ts": "2026-10-31T12:47:33.685Z"
+    }
+  ],
+  "history": [
+    {
+      "ts": "2026-10-31T12:39:54.716Z",
+      "event": "install",
+      "version": "0.1.0",
+      "adapter": "qoder",
+      "summary": {
+        "created": 135,
+        "updated": 0,
+        "unchanged": 0,
+        "conflicts": 0,
+        "failed": 0,
+        "linked": 0,
+        "would": 0
+      }
+    },
+    {
+      "ts": "2026-10-31T12:47:06.269Z",
+      "event": "install",
+      "version": "0.1.0",
+      "adapter": "qoder",
+      "summary": {
+        "created": 0,
+        "updated": 11,
+        "unchanged": 35,
+        "conflicts": 1,
+        "failed": 0,
+        "linked": 0,
+        "would": 0
+      }
+    },
+    {
+      "ts": "2026-10-31T12:47:20.495Z",
+      "event": "install",
+      "version": "0.1.0",
+      "adapter": "qoder",
+      "summary": {
+        "created": 0,
+        "updated": 0,
+        "unchanged": 46,
+        "conflicts": 1,
+        "failed": 0,
+        "linked": 0,
+        "would": 0
+      }
+    },
+    {
+      "ts": "2026-10-31T12:47:33.712Z",
+      "event": "install",
+      "version": "0.1.0",
+      "adapter": "qoder",
+      "summary": {
+        "created": 0,
+        "updated": 1,
+        "unchanged": 46,
+        "conflicts": 0,
+        "failed": 0,
+        "linked": 0,
+        "would": 0
+      }
+    },
+    {
+      "ts": "2026-10-31T13:03:08.010Z",
+      "event": "install",
+      "version": "0.1.0",
+      "adapter": "qoder",
+      "summary": {
+        "created": 17,
+        "updated": 2,
+        "unchanged": 133,
+        "conflicts": 0,
+        "failed": 0,
+        "linked": 0,
+        "would": 0
+      }
+    },
+    {
+      "ts": "2026-10-31T13:25:56.259Z",
+      "event": "install",
+      "version": "0.1.0",
+      "adapter": "qoder",
+      "summary": {
+        "created": 0,
+        "updated": 6,
+        "unchanged": 146,
+        "conflicts": 0,
+        "failed": 0,
+        "linked": 0,
+        "would": 0
+      }
+    }
+  ]
+}

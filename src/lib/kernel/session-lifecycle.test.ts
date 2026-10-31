@@ -18,6 +18,7 @@ import { computeRenewedExpiry, DEMO_SCOPES } from "./session";
 import { DEFAULT_REAL_USER_SCOPES } from "./identities";
 import { demoSessionTtlMs, realSessionAbsoluteTtlMs, realSessionTtlMs } from "./config";
 import type { Principal, Session, Tenant } from "./types";
+import { SCOPE } from "./types";
 
 const SECRET = "unit-lifecycle-secret-0123456789abcdef-0123456789abcdef";
 const HOUR = 60 * 60 * 1000;
@@ -165,5 +166,50 @@ describe("real ↔ demo separation — bounded lifecycle boundaries", () => {
     expect(DEFAULT_REAL_USER_SCOPES).not.toContain("tool:execute");
     expect(DEMO_SCOPES).toContain("tool:execute");
     expect(DEFAULT_REAL_USER_SCOPES).not.toEqual(DEMO_SCOPES);
+  });
+
+  it("Features 021 + 022 : les listes RÉELLES sont épinglées, et aucun domaine métier n'est ouvert en écriture", () => {
+    // Ce test importe le module véritable : c'est LUI qui tient la promesse, pas la copie
+    // mockée de `scripts/provision-operator.test.ts`.
+    expect(DEMO_SCOPES).toEqual([
+      "mission:read",
+      "mission:write",
+      "tool:execute",
+      "notification:read",
+      "notification:write",
+      // Feature 022 : LECTURE seule de la boîte d'envoi. `mail:write` exige `erp:read`.
+      "mail:read",
+    ]);
+    expect(DEFAULT_REAL_USER_SCOPES).toEqual([
+      "identity:read",
+      "mission:read",
+      "notification:read",
+      // Feature 022 : lire la boîte d'envoi, jamais décider un envoi.
+      "mail:read",
+    ]);
+
+    // L'élargissement de la portée de réveil ne donne AUCUNE lecture métier : sans `erp:read`,
+    // `production:read` ou `crm:read`, le scan doit déclarer ces sources non lues. `mail:read`
+    // (022) est la SEULE ouverture ajoutée, et elle ne lit que la boîte d'envoi du tenant —
+    // aucune donnée ERP, CRM ni production n'est atteignable autrement que par ces portées.
+    for (const s of DEMO_SCOPES) {
+      expect(s.startsWith("erp:")).toBe(false);
+      expect(s.startsWith("production:")).toBe(false);
+      expect(s.startsWith("crm:")).toBe(false);
+      expect(s.startsWith("project:")).toBe(false);
+      expect(s.startsWith("runtime:")).toBe(false);
+      expect(s.startsWith("identity:")).toBe(false);
+    }
+    // Toute autre portée nouvelle est une LECTURE : c'est la règle que 021 puis 022 ont suivie.
+    expect(DEMO_SCOPES.filter((s) => s.startsWith("mail:"))).toEqual(["mail:read"]);
+    expect(DEFAULT_REAL_USER_SCOPES.filter((s) => s.startsWith("mail:"))).toEqual(["mail:read"]);
+    // `mail:read` (022) n'ouvre pas l'écriture : décider un envoi exige `mail:write`, accordé
+    // uniquement en base aux porteurs de `mission:write` ET `erp:read` (migration 0021).
+    expect(DEMO_SCOPES).not.toContain("mail:write");
+    expect(DEFAULT_REAL_USER_SCOPES).not.toContain("mail:write");
+    expect(SCOPE.mailWrite).toBe("mail:write");
+    // Le compte provisionné « moindre privilège » ne peut ni écrire une alerte ni exécuter.
+    expect(DEFAULT_REAL_USER_SCOPES).not.toContain("notification:write");
+    expect(DEFAULT_REAL_USER_SCOPES).not.toContain("mission:write");
   });
 });

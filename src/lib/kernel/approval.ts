@@ -1,0 +1,118 @@
+/**
+ * KelyOS kernel — Feature 008 (moteur #09) : classification du risque et
+ * empreinte d'invocation.
+ *
+ * Ce module est PUR et DÉTERMINISTE : aucun appel LLM/provider (ADR-0001),
+ * aucune I/O base. Il fournit ce qui gouverne le portail d'approbation :
+ *  - la décision de palier de risque (posture « par palier de risque ») ;
+ *  - l'empreinte (SHA-256) liant une approbation à une invocation EXACTE
+ *    (outil + arguments canoniques), pour empêcher tout rejeu.
+ *
+ * La règle lit le champ `risk` du contrat d'outil (générique), JAMAIS une liste
+ * d'identifiants codée en dur : elle s'applique donc d'office à tout futur outil
+ * high-risk. Traverser la garde n'accorde aucun scope supplémentaire (principe III).
+ */
+import { createHash } from "node:crypto";
+import { KernelError } from "./errors";
+
+/**
+ * Vocabulaire de l'approbation — **listes exécutées, sources des types** (Feature 020,
+ * FR-006) : le client navigateur peut être comparé au serveur par test, pas copié « en
+ * faisant confiance ». Les unions résultantes sont strictement identiques à celles
+ * déclarées auparavant (`low|medium|high`, `pending|approved|denied|expired`,
+ * `approve|deny`) ; seul le sens de définition change.
+ */
+export const RISK_TIERS = ["low", "medium", "high"] as const;
+export type RiskTier = (typeof RISK_TIERS)[number];
+
+export const APPROVAL_STATUSES = ["pending", "approved", "denied", "expired"] as const;
+export type ApprovalStatus = (typeof APPROVAL_STATUSES)[number];
+
+export const APPROVAL_DECISIONS = ["approve", "deny"] as const;
+export type ApprovalDecision = (typeof APPROVAL_DECISIONS)[number];
+
+export type GateDecision = "auto" | "require_approval";
+
+/** Ce que la garde exige, par palier : high → approbation humaine ; low/medium → auto. */
+export function riskRequiresApproval(risk: RiskTier): boolean {
+  return risk === "high";
+}
+
+/** Décision de garde pour un outil (à partir de son contrat de risque). */
+export function gateForTool(tool: { id: string; risk: RiskTier; readOnly: boolean }): {
+  decision: GateDecision;
+  reason: string;
+} {
+  if (riskRequiresApproval(tool.risk)) {
+    return {
+      decision: "require_approval",
+      reason: `Outil à risque élevé (${tool.id}) : approbation humaine requise avant exécution.`,
+    };
+  }
+  return { decision: "auto", reason: `Palier « ${tool.risk} » : poursuite automatique.` };
+}
+
+/**
+ * Forme canonique des arguments : clés triées récursivement pour que deux objets
+ * sémantiquement égaux (ordre de clés différent) produisent la MÊME empreinte.
+ * Échoue fail-closed sur un cycle (non canonnisable) — on n'approuve jamais sur
+ * une empreinte ambiguë.
+ */
+function canonicalize(value: unknown, seen: Set<object>): unknown {
+  if (value === null || typeof value !== "object") return value ?? null;
+  if (seen.has(value as object)) {
+    throw KernelError.invalidInput("Arguments non canonnisables (structure cyclique).");
+  }
+  seen.add(value as object);
+  if (Array.isArray(value)) return value.map((v) => canonicalize(v, seen));
+  const out: Record<string, unknown> = {};
+  for (const key of Object.keys(value as Record<string, unknown>).sort()) {
+    out[key] = canonicalize((value as Record<string, unknown>)[key], seen);
+  }
+  seen.delete(value as object);
+  return out;
+}
+
+/** Borne de volume de la forme canonique (anti-DoS sur le hachage). */
+const MAX_CANONICAL_BYTES = 64 * 1024;
+
+export function canonicalizeArgs(args: unknown): string {
+  const canonical = canonicalize(args ?? {}, new Set());
+  const json = JSON.stringify(canonical);
+  if (typeof json !== "string") {
+    throw KernelError.invalidInput("Arguments non sérialisables pour l'empreinte.");
+  }
+  if (json.length > MAX_CANONICAL_BYTES) {
+    throw KernelError.invalidInput("Arguments trop volumineux pour l'empreinte.");
+  }
+  return json;
+}
+
+/**
+ * Empreinte d'invocation = SHA-256 hex de `tool + NUL + canonical(args)`.
+ * Lie une approbation à EXACTEMENT une invocation (outil + arguments) :
+ * des arguments différents → empreinte différente → nouvelle approbation requise.
+ */
+export function argsHash(tool: string, args: unknown): string {
+  const canonical = canonicalizeArgs(args);
+  return createHash("sha256").update(`${tool}\u0000${canonical}`, "utf8").digest("hex");
+}
+
+/* ───────────────────────── Échéance fail-closed (FR-009) ───────────────────────── */
+
+const DEFAULT_APPROVAL_TTL_MS = 15 * 60 * 1000; // 15 min (V1)
+const MIN_APPROVAL_TTL_MS = 60 * 1000; // 1 min
+const MAX_APPROVAL_TTL_MS = 24 * 60 * 60 * 1000; // 24 h
+
+/**
+ * Durée de validité d'une approbation. Défaut 15 min ; `APPROVAL_TTL_MS` permet
+ * la surcharge (typée et bornée) — une valeur invalide retombe sur le défaut.
+ * Sans lecture/affichage du contenu de `.env`.
+ */
+export function approvalTtlMs(): number {
+  const raw = process.env.APPROVAL_TTL_MS;
+  if (!raw) return DEFAULT_APPROVAL_TTL_MS;
+  const n = Number.parseInt(raw, 10);
+  if (!Number.isFinite(n) || n <= 0) return DEFAULT_APPROVAL_TTL_MS;
+  return Math.min(MAX_APPROVAL_TTL_MS, Math.max(MIN_APPROVAL_TTL_MS, n));
+}

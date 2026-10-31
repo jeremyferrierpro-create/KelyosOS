@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { useOS } from "@/store/useOS";
 import { useKelyos } from "@/store/useKelyos";
 import { AGENT_LIST } from "@/lib/agents";
+import { splitByPersistence, counterLabel } from "@/lib/inventory/counters";
 import AgentAvatar from "@/components/ui/AgentAvatar";
 import Icon from "@/components/ui/Icon";
 
@@ -14,6 +15,12 @@ export default function DesktopWidgets() {
   const files = useKelyos((s) => s.files);
   const status = useKelyos((s) => s.agentStatus);
   const working = Object.values(status).filter((v) => v === "working").length;
+
+  // Échappatoire VII fermée : le widget rend l'UNITÉ serveur (missions/artéfacts réellement
+  // persistés dans le noyau, porteurs d'un `remoteId`), et l'appoint du cache local est
+  // nommément distingué — jamais additionné sous une étiquette qui prétendrait dire le serveur.
+  const missionSplit = splitByPersistence(missions);
+  const fileSplit = splitByPersistence(files);
 
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
@@ -92,13 +99,33 @@ export default function DesktopWidgets() {
         transition={{ delay: 0.6 }}
         className="grid grid-cols-2 gap-3"
       >
-        <div className="rounded-2xl glass p-3 text-center shadow-xl">
-          <div className="text-[20px] font-semibold text-white">{missions.length}</div>
-          <div className="text-[10px] text-text3">missions</div>
+        <div
+          className="rounded-2xl glass p-3 text-center shadow-xl"
+          title={counterLabel("missions", missionSplit)}
+        >
+          <div className="text-[20px] font-semibold tabular-nums text-white">
+            {missionSplit.persisted}
+            {missionSplit.localOnly > 0 && (
+              <span className="ml-1 text-[11px] font-normal text-text3" title="En cache local, non écrit dans le noyau">
+                +{missionSplit.localOnly} local
+              </span>
+            )}
+          </div>
+          <div className="text-[10px] text-text3">missions · serveur</div>
         </div>
-        <div className="rounded-2xl glass p-3 text-center shadow-xl">
-          <div className="text-[20px] font-semibold text-white">{files.length}</div>
-          <div className="text-[10px] text-text3">artifacts</div>
+        <div
+          className="rounded-2xl glass p-3 text-center shadow-xl"
+          title={counterLabel("artéfacts", fileSplit)}
+        >
+          <div className="text-[20px] font-semibold tabular-nums text-white">
+            {fileSplit.persisted}
+            {fileSplit.localOnly > 0 && (
+              <span className="ml-1 text-[11px] font-normal text-text3" title="En cache local, non écrit dans le noyau">
+                +{fileSplit.localOnly} local
+              </span>
+            )}
+          </div>
+          <div className="text-[10px] text-text3">artifacts · serveur</div>
         </div>
       </motion.div>
     </div>

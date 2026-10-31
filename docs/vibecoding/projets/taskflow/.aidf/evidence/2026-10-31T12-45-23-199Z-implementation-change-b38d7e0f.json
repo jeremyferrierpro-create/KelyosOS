@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-10-31T12-45-23-198Z-4cd69a",
+  "type": "implementation-change",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "taskflow 0.1.0: src/store.mjs (atomique, corruption->exit2), src/tasks.mjs (domaine pur), bin/taskflow.mjs (CLI), tests 10/10 verts apres fix NPE done-id",
+  "note": "taskflow 0.1.0: src/store.mjs (atomique, corruption->exit2), src/tasks.mjs (domaine pur), bin/taskflow.mjs (CLI), tests 10/10 verts apres fix NPE done-id",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": "agent",
+  "createdAt": "2026-10-31T12:45:23.198Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "370cac59377216323f81a63fb082b307b44995d045525e5184225db46c78755c",
+  "hash": "b38d7e0fb88fbef343828c7037a15ff0ab9ec5bda9d709cdca7abd1760c73b29"
+}

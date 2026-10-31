@@ -3,6 +3,7 @@ import { baseContext, runGuarded } from "@/lib/kernel/http";
 import { resolveAuth } from "@/lib/kernel/auth";
 import { defaultStore } from "@/lib/kernel/store";
 import { defaultMissionStore } from "@/lib/kernel/missionstore";
+import { defaultApprovalStore } from "@/lib/kernel/approvalstore";
 import { executeMission } from "@/lib/kernel/execution";
 import { buildDefaultRegistry } from "@/lib/kernel/tools";
 import { mustParse, MissionExecuteSchema } from "@/lib/kernel/contracts";
@@ -35,7 +36,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     }
     const input = mustParse(MissionExecuteSchema, body);
     const { id } = await params;
-    const { mission } = await executeMission({
+    const result = await executeMission({
       store: defaultMissionStore(),
       registry: buildDefaultRegistry(),
       auth,
@@ -44,7 +45,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       input,
       root: process.cwd(),
       signal: req.signal,
+      approvals: defaultApprovalStore(),
     });
-    return { mission, outcome: mission.state };
+    return {
+      mission: result.mission,
+      outcome: result.outcome,
+      ...(result.approvalRequired ? { approvalRequired: true, approval: result.approval } : {}),
+    };
   });
 }

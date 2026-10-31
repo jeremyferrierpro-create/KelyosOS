@@ -59,3 +59,12 @@ test-results/
 /dev-lot23.log
 kelyos-hidden.vbs
 /public/screenshots/ux-boot-*.png
+
+# corpus documentaires — jamais versionnés (volume, licences, matière personnelle)
+#   docs/MODULES : 43 003 fichiers de cours (propriété du propriétaire, secrets de TP,
+#   STAGE/ = deux projets étudiants complets). docs/vibecoding/resources : ~45 000 fichiers
+#   dont un clone complet de MODULES, spec-kit et une source de licence INCONNUE
+#   (dictionary-of-ai-coding, status BLOCKED dans aidf/assets/registry/sources.yaml).
+#   Les deux se référencent par manifeste (empreinte SHA-256), jamais par copie.
+/docs/MODULES/
+/docs/vibecoding/resources/

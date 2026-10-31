@@ -7,6 +7,7 @@ import { useOS } from "@/store/useOS";
 import { useKelyos } from "@/store/useKelyos";
 import { APP_MAP } from "@/lib/apps";
 import Icon from "@/components/ui/Icon";
+import SessionMenu from "@/components/os/SessionMenu";
 import { asset } from "@/lib/env";
 
 function useClock() {
@@ -149,7 +150,9 @@ export default function MenuBar() {
         <button
           onClick={() => useOS.getState().setVoiceMode(true)}
           className="rounded-md p-1 text-accent2 hover:bg-white/10"
-          title="Voice mode"
+          title="Mode voix"
+          aria-label="Ouvrir le mode voix"
+          data-testid="voice-trigger"
         >
           <Icon name="AudioLines" size={15} />
         </button>
@@ -181,6 +184,8 @@ export default function MenuBar() {
         >
           <Icon name="SlidersHorizontal" size={15} />
         </button>
+        {/* Feature 013 (P048) — état de session lisible sans essuyer un 401 métier. */}
+        <SessionMenu />
         <span className="ml-1 tabular-nums text-text0">
           {now
             ? now.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })

@@ -60,6 +60,53 @@ export const SCOPE = {
   missionRead: "mission:read",
   missionWrite: "mission:write",
   toolExecute: "tool:execute",
+  // Feature 014 — le Projet/Workspace est un domaine à part du cycle de mission :
+  // on ne donne pas `project:write` à qui n'a que `mission:read`.
+  projectRead: "project:read",
+  projectWrite: "project:write",
+  // Feature 016 — le CRM est un domaine métier à part entière : il a ses propres
+  // portées plutôt que d'emprunter celles des missions. Un opérateur peut suivre
+  // des contacts sans piloter d'exécution, et l'inverse.
+  crmRead: "crm:read",
+  crmWrite: "crm:write",
+  // Feature 018 — la facturation engage l'entreprise : elle a ses portées propres,
+  // distinctes du CRM. Lire un pipeline ne donne pas le droit d'émettre une facture,
+  // et suivre des affaires ne permet pas d'enregistrer un encaissement.
+  erpRead: "erp:read",
+  erpWrite: "erp:write",
+  // Feature 019 — le suivi de production (livrables, temps, avancement) est un domaine à
+  // part : lire l'avancement d'un espace ne donne pas le droit d'y enregistrer un temps,
+  // et piloter des missions ne permet pas de clôturer un livrable. Rendues effectives en
+  // base par la migration 0019 (grants additifs aux porteurs de `project:write`).
+  productionRead: "production:read",
+  productionWrite: "production:write",
+  // Feature 021 — le réveil borné (notifications dérivées de l'état déjà écrit par le noyau)
+  // est une capacité à part : LIRE des alertes ne donne le droit de lire AUCUN domaine métier.
+  // C'est ce qui empêche une centrale de notifications de devenir une porte dérobée vers la
+  // facturation d'un tenant : chaque source n'est scannée que si le principal porte la portée
+  // de lecture de SON domaine, sinon elle est dite non lue (`skippedSources`). Rendues
+  // effectives en base par la migration 0020 (grants additifs aux porteurs de `mission:read`
+  // et `mission:write`) — donc pas de blanc-seing implicite.
+  notificationRead: "notification:read",
+  notificationWrite: "notification:write",
+  // Feature 022 — le mail est une capacité de COMMUNICATION, pas une lecture de domaine. Elle a
+  // ses portées propres pour une raison mesurée : `mail:write` sert à demander l'envoi d'un devis,
+  // et le dépôt exige EN PLUS `erp:read` (on n'envoie pas un document qu'on n'a pas le droit de
+  // lire) et `crm:read` (le destinataire est le contact du devis). `mail:read` s'arrête à la file.
+  // Rendues effectives en base par la migration 0021 : `mail:read` aux porteurs de `mission:read`,
+  // `mail:write` UNIQUEMENT aux porteurs de `mission:write` ET `erp:read` — jamais dans une liste
+  // codée en dur, pour qu'aucun compte ne puisse envoyer sans le domaine commercial.
+  mailRead: "mail:read",
+  mailWrite: "mail:write",
+  // Feature 027 — l'identité LÉGALE du vendeur est un domaine à part, distinct du CRM et de la
+  // facturation, pour une raison mesurée : avant la migration 0022 elle n'existait nulle part,
+  // et ce sont des mentions obligatoires opposables (SIREN, TVA, adresse, capital). Écrire ici
+  // change ce que porte TOUTE facture émise ensuite — ce n'est pas un réglage d'affichage, donc
+  // pas la portée `crm:write` d'un commercial ni `erp:write` d'un comptable. Rendues effectives
+  // en base par 0022 bloc 9 : `company:read` aux porteurs de `mission:read`, `company:write`
+  // UNIQUEMENT aux porteurs de `mission:write` ET `erp:write` — jamais dans une liste codée.
+  companyRead: "company:read",
+  companyWrite: "company:write",
 } as const;
 
 export function hasScope(p: Principal, scope: string): boolean {

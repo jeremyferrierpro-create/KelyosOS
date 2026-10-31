@@ -24,6 +24,7 @@ vi.mock("@/lib/cockpitClient", () => {
   return {
     GovernedError,
     ensureDemoSession: vi.fn().mockResolvedValue({ mode: "demo", principal: "p", expiresAt: "" }),
+    ensureExecutionSession: vi.fn().mockResolvedValue(undefined),
     createGovernedMission: vi.fn(),
     executeGovernedMission: vi.fn(),
     readGovernedMission: vi.fn(),

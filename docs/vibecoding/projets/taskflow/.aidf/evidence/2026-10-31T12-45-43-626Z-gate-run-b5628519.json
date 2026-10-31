@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-10-31T12-45-43-626Z-41932e",
+  "type": "gate-run",
+  "status": "NOT_PROVEN",
+  "gate": "security-exit",
+  "phase": "security",
+  "summary": "security-exit (exit) -> NOT_PROVEN",
+  "note": "",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-10-31T12:45:43.626Z",
+  "checks": [
+    {
+      "id": "security-doc-validated",
+      "type": "doc-status",
+      "status": "PASS",
+      "reason": "SECURITY: SECURITY is VALIDATED.",
+      "evidence": null
+    },
+    {
+      "id": "security-audit",
+      "type": "command",
+      "status": "NOT_APPLICABLE",
+      "reason": "No \"securityAudit\" command is configured.",
+      "evidence": null
+    },
+    {
+      "id": "security-human-approval",
+      "type": "evidence",
+      "status": "NOT_PROVEN",
+      "reason": "No PASS evidence of type \"security-review\" with human approval.",
+      "evidence": null
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [],
+  "previous": "55d8ec3cc6a4c7d5319b82f29b969fc404c3eaaec60f5f942c0568ccb9371595",
+  "hash": "b5628519e19c733fa1e530c1a5822a4c7675a03364fbc0a41534ddb4856f3b59"
+}

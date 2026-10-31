@@ -1,0 +1,28 @@
+﻿
+[1] rememberMemory A ÔåÆ fragments vectoris├®s (768) + persist├®s dans rag_chunks
+  Ô£ô 1 fragment(s) persist├®(s) via #22
+  Ô£ô dimension d'embedding r├®ellement 768
+  Ô£ô memoryId = documentId #22 d├®riv├® du `source` encod├® (idempotent)
+  Ô£ô fragments r├®ellement pr├®sents en base (compte DB = chunksPersisted)
+
+[2] re-remember M├èME contenu ÔåÆ m├¬me memoryId, compte stable (pas de duplication)
+  Ô£ô memoryId identique (empreinte de contenu = cl├® d'idempotence)
+  Ô£ô compte de fragments stable (1) ÔÇö upsert #22 sans duplication
+
+[3] recallMemories A (requ├¬te proche) ÔåÆ souvenir retrouv├®, m├®tadonn├®es restaur├®es
+  Ô£ô rappel : 1 entr├®e(s)
+  Ô£ô souvenir m├®moris├® retrouv├® (similarit├® cosinus #22 en vif)
+  Ô£ô kind + tags RESTAUR├ëS depuis le `source` (projection #05)
+  Ô£ô score de similarit├® coh├®rent (0.8128)
+
+[4] isolation : B ne voit pas le souvenir de A ; m├¬me contenu en B ÔåÆ memoryId distinct
+  Ô£ô B ne rappelle AUCUN souvenir de A (filtre tenant SQL #22)
+  Ô£ô m├¬me contenu en B ÔåÆ memoryId DISTINCT (documentId sel├® par tenant)
+  Ô£ô les fragments de B existent sous son seul tenant
+
+[5] assainissement : ni embedding, ni tenantId dans la projection
+  Ô£ô projection m├®moire assainie (aucun embedding ni tenantId)
+
+┬À cleanup : tenants ├®ph├®m├¿res supprim├®s (cascade rag_chunks) ; r├®sidu A = 0.
+
+Ô£à PREUVE LIVE #05 ÔÇö 14 PASS / 0 FAIL

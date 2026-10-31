@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-10-31T12-40-22-257Z-f87933",
+  "type": "project-scan",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "Project scan: unknown stack; no test runner detected.",
+  "note": "",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-10-31T12:40:22.257Z",
+  "checks": [
+    {
+      "id": "languages",
+      "status": "NOT_PROVEN",
+      "reason": ""
+    },
+    {
+      "id": "tests",
+      "status": "NOT_PROVEN",
+      "reason": ""
+    },
+    {
+      "id": "secrets",
+      "status": "PASS",
+      "reason": "No secret files detected at the scanned depth."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Detection is based on known marker files and manifests; absence is not proof that a technology is unused.",
+    "Secret detection reports file names only and is not exhaustive."
+  ],
+  "previous": null,
+  "hash": "50863737dca699f82fc1ef841c23d2af939f0e69b518c11a8defd3d12641f9f1"
+}

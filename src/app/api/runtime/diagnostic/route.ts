@@ -29,12 +29,21 @@ import type { Diagnostic, DiagnosticFrame } from "@/lib/boot/diagnostic";
 
 export const dynamic = "force-dynamic";
 
-/** Tables que le schéma KelyOS est censé contenir (source : db/schema.ts). */
+/**
+ * Tables que le schéma KelyOS est censé contenir (source : db/schema.ts + migrations).
+ *
+ * Feature 014 — liste RECALÉE sur la base réelle (information_schema, 2026-10-28). Deux
+ * noms faux y figuraient : `kernel_mission_steps` alors que la table est
+ * `kernel_orchestrated_mission_steps` (d'où l'alerte « 14/15 » permanente), et rien ne
+ * vérifiait `kernel_mission_approvals`, `rag_chunks` ni `kernel_projects`.
+ */
 const EXPECTED_TABLES = [
   "projects", "missions", "artifacts", "agent_logs", "settings",
-  "dwwm_modules", "dwwm_chunks",
+  "dwwm_modules", "dwwm_chunks", "rag_chunks",
   "kernel_tenants", "kernel_principals", "kernel_sessions", "kernel_identities",
-  "kernel_credentials", "kernel_missions", "kernel_mission_events", "kernel_mission_steps",
+  "kernel_credentials", "kernel_missions", "kernel_orchestrated_missions",
+  "kernel_mission_events", "kernel_orchestrated_mission_steps", "kernel_mission_approvals",
+  "kernel_projects",
 ];
 
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
@@ -103,13 +112,15 @@ async function* scan(): AsyncGenerator<Diagnostic> {
     }
 
     // 6. migrations — nombre de migrations appliquées (table de journalisation).
+    // Le journal vit dans le SCHÉMA `drizzle` : sans qualification, la requête échouait
+    // et affichait « Journal non trouvé » alors que 9 migrations étaient enregistrées.
     try {
       const q = neon(dbUrl()!);
-      const rows = (await withTimeout(q`SELECT count(*)::int AS c FROM __drizzle_migrations`, 8000)) as Array<{ c: number }>;
+      const rows = (await withTimeout(q`SELECT count(*)::int AS c FROM drizzle.__drizzle_migrations`, 8000)) as Array<{ c: number }>;
       const c = rows?.[0]?.c ?? 0;
       yield { id: "migrations", label: "Migrations", category: "data", status: c > 0 ? "ok" : "warn", value: String(c), detail: c > 0 ? "Journal à jour" : "Aucune migration tracée", blocking: false };
     } catch {
-      yield { id: "migrations", label: "Migrations", category: "data", status: "unavailable", detail: "Journal non trouvé", blocking: false };
+      yield { id: "migrations", label: "Migrations", category: "data", status: "unavailable", detail: "Journal drizzle illisible", blocking: false };
     }
 
     // 7. dwwm — référentiel DWWM réellement compté en base.

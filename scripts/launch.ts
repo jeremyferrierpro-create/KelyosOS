@@ -15,7 +15,9 @@
  * - Aucune dépendance lourde ajoutée (utilise uniquement Node.js natif + deps déjà présentes)
  * - Respecte NO_COLOR, TERM=dumb, CI
  * - Ne crée jamais de .env.local fictif
- * - Ne tue jamais automatiquement un processus étranger
+ * - Ne tue JAMAIS un processus étranger ; peut en revanche réclamer l'instance DÉGRADÉE de
+ *   CE projet (le PID consigné dans son propre verrou `.next/dev/lock`) pour repartir sur un
+ *   serveur sain. Une instance HTTP-200 au socket HMR mort est un piège à écran noir.
  * - Ne lance qu'un seul processus Next.js
  * - Gère SIGINT/SIGTERM proprement sur Windows
  */
@@ -48,7 +50,10 @@ function loadConfig() {
     dotenv.config({ path: ENV_FILE });
   }
 
-  const port = parseInt(String(process.env.PORT || "3000"), 10);
+  // 3777 et non 3000 : le port de travail de Kelyos est 3777. Viser 3000 faisait
+  // croire au lanceur que « son » port était libre pendant qu'une instance servait
+  // déjà ailleurs — le `next dev` enfant était alors tué par le verrou de projet.
+  const port = parseInt(String(process.env.PORT || "3777"), 10);
   const host = process.env.KELYOS_DEV_HOST || "127.0.0.1";
   const noOpen = process.env.KELYOS_NO_OPEN === "1" || process.env.CI === "true";
 
@@ -478,6 +483,36 @@ async function isKelyosServer(port: number, host: string): Promise<{ isKelyos: b
   }
 }
 
+/**
+ * Deux noms désignent la même cible sur une machine locale : `localhost` (ce que Next
+ * écrit dans son verrou) et `127.0.0.1` (ce que le lanceur lie). Les comparer tels quels
+ * ferait rejeter la reprise d'une instance saine — d'où la normalisation boucle.
+ */
+function sameLoopbackHost(a: string | undefined, b: string | undefined): boolean {
+  if (a === undefined || a === null || b === undefined || b === null) return true;
+  const norm = (h: string) => {
+    const host = h.toLowerCase().replace(/^\[/, "").replace(/\]$/, "");
+    return host === "localhost" || host === "127.0.0.1" || host === "::1" ? "loopback" : host;
+  };
+  return norm(a) === norm(b);
+}
+
+/**
+ * Reprise d'une instance KelyOS déjà vivante et saine.
+ * @param probe si absent, toute instance répondant 200 sur le port convient ;
+ *              si présent, l'URL doit passer son test (garde d'origine).
+ */
+async function reuseIfHealthy(
+  lock: DevLock,
+  probe?: (url: string) => boolean,
+): Promise<ServerLaunchResult | null> {
+  const liveUrl = (lock.appUrl || `http://${lock.hostname || "localhost"}:${lock.port}`).replace(/\/$/, "");
+  if (probe && !probe(liveUrl)) return null;
+  if (!(await healthAt(liveUrl))) return null;
+  logOk(`Instance KelyOS confirmée saine sur ${liveUrl}`);
+  return { action: "existing", url: liveUrl, message: "Instance KelyOS réutilisée (verrou projet)" };
+}
+
 interface ServerLaunchResult {
   action: "launched" | "existing" | "error";
   url: string;
@@ -494,16 +529,40 @@ interface DevLock {
   startedAt?: number;
 }
 
-function readDevLock(): DevLock | null {
-  try {
-    const j = JSON.parse(fs.readFileSync(DEV_LOCK, "utf8"));
-    if (typeof j.pid === "number" && typeof j.port === "number") {
-      return { pid: j.pid, port: j.port, hostname: j.hostname, appUrl: j.appUrl, startedAt: j.startedAt };
+/**
+ * Lit le verrou de projet. Le `next dev` courant peut détenir le fichier en exclusivité :
+ * une erreur de lecture est donc RE-TENTÉE, jamais interprétée comme « aucun serveur ».
+ * Retourne null seulement après épuisement des tentatives (verrou réellement absent).
+ */
+async function readDevLock(): Promise<DevLock | null> {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    let raw: string | null = null;
+    try {
+      raw = fs.readFileSync(DEV_LOCK, "utf8");
+    } catch (err) {
+      // Fichier verrouillé par l'instance vivante : la cause est à dire, pas à taire.
+      logWarn(
+        `Verrou projet illisible (${(err as NodeJS.ErrnoException).code || "erreur"}) — nouvelle tentative…`,
+      );
     }
-    return null;
-  } catch {
-    return null;
+    if (raw) {
+      try {
+        const j = JSON.parse(raw);
+        if (typeof j.pid === "number" && typeof j.port === "number") {
+          return { pid: j.pid, port: j.port, hostname: j.hostname, appUrl: j.appUrl, startedAt: j.startedAt };
+        }
+        logWarn("Verrou projet sans PID/port exploitables — verrou ignoré.");
+        return null;
+      } catch {
+        logWarn("Verrou projet ne contient pas du JSON — verrou ignoré.");
+        return null;
+      }
+    }
+    // Windows : la libération du verrou est différée — on attend avant de relire.
+    await new Promise((r) => setTimeout(r, 200 * (attempt + 1)));
   }
+  logWarn("Verrou projet définitivement illisible — détection par port utilisée en repli.");
+  return null;
 }
 
 /** Le PID existe-t-il encore ? (signal 0 = test d'existence, ne tue jamais le processus). */
@@ -529,6 +588,101 @@ async function healthAt(appUrl: string): Promise<boolean> {
   }
 }
 
+/** Socket minimal pour sonder le HMR sans dépendre du typage global WebSocket. */
+interface HmrProbeSocket {
+  close(): void;
+  addEventListener?(type: string, listener: () => void): void;
+  onopen?: (() => void) | null;
+  onerror?: (() => void) | null;
+  onclose?: (() => void) | null;
+}
+
+/**
+ * Sonde le WebSocket de rechargement à chaud (HMR) d'une instance. Un serveur résiduel peut
+ * répondre 200 en HTTP mais refuser ou refermer le socket `/_next/webpack-hmr` : la page se
+ * charge alors sans jamais s'hydrater (écran noir). Si l'environnement ne fournit PAS d'API
+ * WebSocket, on ne sonde pas et on renvoie `true` — on ne tue jamais une instance qu'on n'a pas
+ * pu prouver dégradée (principe : ne pas détruire sur un signal muet).
+ */
+async function hmrSocketHealthy(port: number, host: string): Promise<boolean> {
+  const WSImpl = (globalThis as { WebSocket?: new (url: string) => HmrProbeSocket }).WebSocket;
+  if (typeof WSImpl !== "function") return true;
+  return await new Promise<boolean>((resolve) => {
+    let settled = false;
+    let ws: HmrProbeSocket | undefined;
+    const finish = (ok: boolean) => {
+      if (settled) return;
+      settled = true;
+      try {
+        ws?.close();
+      } catch {
+        /* déjà fermé */
+      }
+      resolve(ok);
+    };
+    try {
+      ws = new WSImpl(`ws://${host}:${port}/_next/webpack-hmr`);
+    } catch {
+      resolve(false);
+      return;
+    }
+    const timer = setTimeout(() => finish(false), 4000);
+    const open = () => {
+      clearTimeout(timer);
+      finish(true);
+    };
+    const fail = () => {
+      clearTimeout(timer);
+      finish(false);
+    };
+    if (typeof ws.addEventListener === "function") {
+      ws.addEventListener("open", open);
+      ws.addEventListener("error", fail);
+      ws.addEventListener("close", fail);
+    } else {
+      ws.onopen = open;
+      ws.onerror = fail;
+      ws.onclose = fail;
+    }
+  });
+}
+
+/**
+ * Réclame l'instance de CE projet : tue le PID consigné dans NOTRE propre verrou de
+ * développement (jamais un PID étranger) et attend la libération du port. Vrai si le port est
+ * libre à la fin.
+ */
+async function reclaimOwnInstance(lock: DevLock, host: string): Promise<boolean> {
+  if (isPidAlive(lock.pid)) {
+    try {
+      const killer = spawn("taskkill", ["/PID", String(lock.pid), "/T", "/F"], { stdio: "ignore" });
+      await new Promise<void>((res) => {
+        killer.on("exit", () => res());
+        killer.on("error", () => res());
+        setTimeout(res, 3000);
+      });
+    } catch {
+      /* taskkill indisponible : on retombe sur l'attente du port */
+    }
+  }
+  const probes = host === "127.0.0.1" ? ["127.0.0.1", "localhost"] : [host];
+  const t0 = Date.now();
+  while (Date.now() - t0 < 8000) {
+    if (!isPidAlive(lock.pid)) {
+      let stillUsed = false;
+      for (const h of probes) {
+        if (await isPortInUse(lock.port, h)) {
+          stillUsed = true;
+          break;
+        }
+      }
+      if (!stillUsed) return true;
+    }
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  return !isPidAlive(lock.pid);
+}
+
 async function launchServer(port: number, host: string): Promise<ServerLaunchResult> {
   const t0 = performance.now();
   const url = `http://${host}:${port}`;
@@ -536,9 +690,11 @@ async function launchServer(port: number, host: string): Promise<ServerLaunchRes
 
   // 0. Verrou de projet Next 16 : un seul `next dev` est autorisé par répertoire.
   //    Si une instance de CE projet tourne déjà (même sur un port non standard, ex. 3777),
-  //    on la réutilise au lieu d'en lancer une seconde que Next tuerait — c'est la cause
-  //    du « ne démarre pas » : le lanceur visait 3000 pendant que Kelyos servait déjà ailleurs.
-  const lock = readDevLock();
+  //    on la réutilise seulement APRÈS avoir vérifié qu'elle est réellement saine — HTTP ET socket
+  //    HMR. Une instance HTTP-200 au HMR mort est un zombie (écran noir) : on la réclame
+  //    (tuer NOTRE PID du verrou) et on repart neuf, au lieu de piéger l'utilisateur.
+  const forceRestart = process.env.KELYOS_RESTART === "1";
+  const lock = await readDevLock();
   if (lock && isPidAlive(lock.pid)) {
     const liveUrl = lock.appUrl || `http://${lock.hostname || host}:${lock.port}`;
     logWarn(`Serveur de développement KelyOS déjà actif pour ce projet (PID ${lock.pid}).`);
@@ -549,34 +705,74 @@ async function launchServer(port: number, host: string): Promise<ServerLaunchRes
       await new Promise((r) => setTimeout(r, 1000));
       ready = await healthAt(liveUrl);
     }
-    if (ready) {
-      logOk(`Instance KelyOS confirmée saine sur ${liveUrl}`);
+    const hmrOk = ready ? await hmrSocketHealthy(lock.port, host) : false;
+    if (ready && hmrOk && !forceRestart) {
+      logOk(`Instance KelyOS confirmée saine (HTTP + HMR) sur ${liveUrl}`);
       recordStep("Serveur Next.js", "ok", `Réutilisé ${liveUrl} (PID ${lock.pid})`, performance.now() - t0);
-    } else {
-      logWarn(`Instance encore en compilation sur ${liveUrl} — seconde instance non lancée (verrou).`);
-      recordStep("Serveur Next.js", "warn", `En cours ${liveUrl}`, performance.now() - t0);
+      return { action: "existing", url: liveUrl, message: "Instance KelyOS réutilisée (verrou projet)" };
     }
-    return { action: "existing", url: liveUrl, message: "Instance KelyOS réutilisée (verrou projet)" };
-  }
-  if (lock) {
+    // Dégradée (HMR mort) ou redémarrage forcé : réclamer NOTRE instance et repartir neuf.
+    const why = forceRestart ? "KELYOS_RESTART=1" : ready ? "socket HMR mort (instance dégradée)" : "instance jamais prête";
+    logWarn(`Réclamation de l'instance de ce projet (PID ${lock.pid}) — ${why}.`);
+    const reclaimed = await reclaimOwnInstance(lock, host);
+    if (!reclaimed) {
+      logErr(`Impossible de libérer le port ${lock.port} (PID ${lock.pid} récalcitrant).`);
+      logInfo(`Piste manuelle : taskkill /PID ${lock.pid} /T /F puis relancez.`);
+      recordStep("Serveur Next.js", "fail", `Réclamation échouée (PID ${lock.pid})`, performance.now() - t0);
+      return { action: "error", url: liveUrl, message: `Réclamation de l'instance dégradée impossible (PID ${lock.pid})` };
+    }
+    logOk(`Port ${lock.port} libéré — démarrage d'une instance neuve.`);
+    // Poursuite vers le lancement neuf ci-dessous (le verrou vivant n'est plus).
+  } else if (lock) {
     logWarn(`Verrou projet obsolète (PID ${lock.pid} inactif) — verrou ignoré, démarrage neuf.`);
   }
 
-  // 1. Vérifier si le port est déjà occupé
-  const portUsed = await isPortInUse(port, host);
+  // 1. Vérifier si le port est déjà occupé. L'instance peut être liée sur l'autre nom
+  //    d'hôte (127.0.0.1 vs localhost) : les DEUX cibles sont sondées, sinon le lanceur
+  //    croit son port libre et `next dev` se fait tuer par le verrou de projet.
+  const probes = host === "127.0.0.1" ? ["127.0.0.1", "localhost"] : [host];
+  let portUsed = false;
+  let usedHost = host;
+  for (const h of probes) {
+    if (await isPortInUse(port, h)) {
+      portUsed = true;
+      usedHost = h;
+      break;
+    }
+  }
   if (portUsed) {
-    logWarn(`Le port ${port} est déjà occupé sur ${host}`);
+    logWarn(`Le port ${port} est déjà occupé sur ${usedHost}`);
 
-    // Tenter d'identifier si c'est KelyOS
-    const identity = await isKelyosServer(port, host);
+    // Tenter d'identifier si c'est KelyOS — et s'il est RÉELLEMENT sain (HTTP + HMR).
+    const identity = await isKelyosServer(port, usedHost);
     if (identity.isKelyos) {
-      logOk(`Un serveur KelyOS est déjà actif sur ${url}`);
-      logInfo("Aucun second serveur ne sera lancé.");
-      recordStep("Serveur Next.js", "ok", `Déjà actif sur ${url}`, performance.now() - t0);
-      return { action: "existing", url, message: "Serveur KelyOS déjà actif" };
+      const found = `http://${usedHost}:${port}`;
+      const hmrOk = await hmrSocketHealthy(port, usedHost);
+      if (hmrOk && process.env.KELYOS_RESTART !== "1") {
+        logOk(`Un serveur KelyOS est déjà actif et sain (HTTP + HMR) sur ${found}`);
+        logInfo("Aucun second serveur ne sera lancé.");
+        recordStep("Serveur Next.js", "ok", `Déjà actif sur ${found}`, performance.now() - t0);
+        return { action: "existing", url: found, message: "Serveur KelyOS déjà actif" };
+      }
+      // KelyOS répond en HTTP mais le HMR est mort (ou redémarrage forcé) et le verrou est
+      // illisible : on ne peut identifier le PID sûrement, donc on ne tue pas à l'aveugle.
+      logWarn(`Serveur KelyOS sur ${port} ${process.env.KELYOS_RESTART === "1" ? "(redémarrage forcé)" : "au socket HMR mort"} — verrou projet illisible, PID non identifié.`);
+      logInfo(`Libération manuelle : netstat -ano | findstr :${port} puis taskkill /PID <pid> /T /F`);
+      recordStep("Serveur Next.js", "fail", `Instance dégradée sur ${port}`, performance.now() - t0);
+      return { action: "error", url, message: `Instance KelyOS dégradée sur ${port} (HMR mort, verrou illisible)` };
     }
 
-    // Port occupé par autre chose
+    // Port occupé par autre chose — dernière chance : le verrou vient peut-être de se poser
+    // depuis la première lecture (instance démarrée entre-temps).
+    const lockNow = await readDevLock();
+    if (lockNow && isPidAlive(lockNow.pid)) {
+      const reused = await reuseIfHealthy(lockNow);
+      if (reused) {
+        recordStep("Serveur Next.js", "ok", `Réutilisé ${reused.url} (PID ${lockNow.pid})`, performance.now() - t0);
+        return reused;
+      }
+    }
+
     logErr(`Le port ${port} est occupé par un processus non identifié comme KelyOS.`);
     logInfo("Options :");
     logInfo(`  ${SYM.arrow} Arrêtez le processus qui occupe le port ${port}`);
@@ -625,6 +821,7 @@ async function waitForReady(
   url: string,
   childProcess: ChildProcess | undefined,
   timeoutMs: number = 45000,
+  expectedHost?: string,
 ): Promise<boolean> {
   const t0 = performance.now();
   logStep(6, 6, "Vérification de la disponibilité");
@@ -632,9 +829,31 @@ async function waitForReady(
   const healthUrl = `${url}/api/runtime/health`;
   const start = Date.now();
 
+  /** Le verrou de projet désigne-t-il une instance saine que nous POURONS réutiliser ? */
+  const adoptExisting = async (): Promise<boolean> => {
+    const lock = await readDevLock();
+    if (!lock || !isPidAlive(lock.pid)) return false;
+    const reused = await reuseIfHealthy(lock, (u) => {
+      if (expectedHost === undefined) return true;
+      try {
+        return sameLoopbackHost(new URL(u).hostname, expectedHost);
+      } catch {
+        return false;
+      }
+    });
+    if (!reused) return false;
+    logOk(`Seconde instance refusée par Next.js : instance existante réutilisée à la place.`);
+    logInfo(`URL retenue : ${reused.url}`);
+    recordStep("Disponibilité", "ok", `Réutilisé ${reused.url} (PID ${lock.pid})`, performance.now() - t0);
+    return true;
+  };
+
   while (Date.now() - start < timeoutMs) {
     // Vérifier que le processus enfant est toujours vivant
     if (childProcess && childProcess.exitCode !== null) {
+      // « Another next dev server is already running » : ce n'est PAS une panne si
+      // l'instance déjà là est saine et conforme à l'hôte attendu.
+      if (await adoptExisting()) return true;
       logErr(`Le processus Next.js s'est arrêté prématurément (code: ${childProcess.exitCode})`);
       recordStep("Disponibilité", "fail", "Processus terminé prématurément", performance.now() - t0);
       return false;
@@ -656,6 +875,9 @@ async function waitForReady(
 
     await new Promise((r) => setTimeout(r, 800));
   }
+
+  // Délai dépassé — dernière tentative de reprise avant de déclarer l'échec.
+  if (await adoptExisting()) return true;
 
   logErr(`Délai de disponibilité dépassé (${formatDuration(timeoutMs)})`);
   logInfo("Le serveur n'a pas répondu à /api/runtime/health dans le délai imparti.");
@@ -857,7 +1079,7 @@ async function main() {
 
   // Étape 6 : Vérification de disponibilité
   if (serverResult.action === "launched") {
-    const ready = await waitForReady(serverResult.url, serverResult.childProcess);
+    const ready = await waitForReady(serverResult.url, serverResult.childProcess, 45000, config.host);
     if (!ready) {
       printFailureSummary("Disponibilité", "Le serveur n'a pas répondu dans le délai", "Vérifiez les logs ci-dessus");
       // Ne pas exit — le processus enfant peut encore être en train de démarrer lentement
@@ -870,6 +1092,15 @@ async function main() {
       openBrowser(serverResult.url);
     }
   } else if (serverResult.action === "existing") {
+    // L'instance reprise était peut-être encore en compilation : on attend sa santé,
+    // sinon l'annonce « opérationnel » serait un mensonge.
+    const healthy = await healthAt(serverResult.url);
+    if (!healthy) {
+      logWarn(`Instance existante sur ${serverResult.url} encore en compilation — santé non confirmée.`);
+      recordStep("Disponibilité", "warn", "Instance existante non encore saine", 0);
+      printSummary(serverResult.url, dbStatus, performance.now() - totalStart, true);
+      return;
+    }
     recordStep("Disponibilité", "ok", "Serveur déjà disponible", 0);
     // Kelyos tourne déjà : on l'ouvre (une seule fois) pour que l'utilisateur le voie.
     if (!config.noOpen) {
@@ -916,6 +1147,10 @@ export {
   readDevLock,
   isPidAlive,
   healthAt,
+  sameLoopbackHost,
+  reuseIfHealthy,
+  hmrSocketHealthy,
+  reclaimOwnInstance,
   getVersion,
   banner,
   checkNodeVersion,

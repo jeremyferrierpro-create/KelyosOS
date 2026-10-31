@@ -4,6 +4,9 @@ export type AppId =
   | "assistant"
   | "agents"
   | "dashboard"
+  | "workspaces"
+  | "crm"
+  | "erp"
   | "code"
   | "terminal"
   | "files"
@@ -57,6 +60,43 @@ export const APPS: AppMeta[] = [
     h: 620,
     minW: 600,
     minH: 440,
+    dock: true,
+  },
+  {
+    id: "workspaces",
+    name: "Espaces",
+    icon: "Layers",
+    color: "#f472b6",
+    w: 760,
+    h: 600,
+    minW: 520,
+    minH: 400,
+    dock: true,
+  },
+  {
+    id: "crm",
+    name: "CRM",
+    icon: "Users",
+    color: "#38bdf8",
+    w: 1020,
+    h: 680,
+    minW: 700,
+    minH: 460,
+    dock: true,
+  },
+  {
+    // L'ERP est l'application « entreprise » : la Facturation n'en est qu'UNE fonction,
+    // plus la préparation de la PDP (plateforme de dématérialisation). Le `id` reste `erp`
+    // (stabilité des sélecteurs `data-dock-item='erp'` et des cibles de navigation) ; seul
+    // le libellé visible change — « Facturation » devient un onglet à l'intérieur de l'ERP.
+    id: "erp",
+    name: "ERP",
+    icon: "Building2",
+    color: "#c084fc",
+    w: 1080,
+    h: 720,
+    minW: 760,
+    minH: 500,
     dock: true,
   },
   {

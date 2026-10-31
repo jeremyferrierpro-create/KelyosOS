@@ -89,6 +89,12 @@ export interface ChatMessage {
   streaming?: boolean;
   /** if this message kicked off a mission, link it */
   missionId?: string;
+  /**
+   * Feature 024 (P059) — quel moteur a RÉELLEMENT produit ce texte, décidé **à la source**
+   * (`null` renvoyé par `think` ⇒ `"sim"`). Absent = texte d'auteur (accusé de réception,
+   * consigne), qu'aucun moteur n'a généré : l'absence est une information, pas un trou.
+   */
+  engine?: Mission["engine"];
 }
 
 export interface FileDoc {

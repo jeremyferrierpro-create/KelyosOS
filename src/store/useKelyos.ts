@@ -25,16 +25,29 @@ import { searchWeb, formatResearch, generateImageUrl } from "@/lib/runtime/tools
 import { runJs } from "@/lib/runtime/exec";
 import { localComplete, localReady } from "@/lib/runtime/localBrain";
 import { useOS, type Settings } from "./useOS";
-import { speak } from "@/lib/voice";
+import { speak, withEngineLabel } from "@/lib/voice";
 import {
-  api,
-  fromRemoteMission,
+  VOICE_HELP,
+  governedStateLabel,
+  parseVoiceCommand,
+  voiceIdempotencyKey,
+  type VoiceOutcome,
+} from "@/lib/voice/commands";
+import {
+  createRemoteMission,
   fromRemoteArtifact,
+  fromRemoteMission,
+  listRemoteArtifacts,
+  listRemoteMissions,
+  saveRemoteArtifact,
   toRemoteSubtask,
-} from "@/lib/api";
+} from "@/lib/persistenceClient";
 import { queryDwwmKnowledge } from "@/lib/dwwm/competencies";
+import { ensureWorkspaceProject, listWorkspaceProjects } from "@/lib/projectsClient";
+import { useSession } from "@/lib/session/useSession";
+import { SCOPE } from "@/lib/kernel/types";
 import {
-  ensureDemoSession,
+  ensureExecutionSession,
   createGovernedMission,
   executeGovernedMission,
   readGovernedMission,
@@ -45,12 +58,21 @@ import {
   cancelOrchestratedMission,
   getContinuationProposal,
   acceptContinuation,
+  type ExecutionApprovalView,
   type GovernedMission,
   type CreateOrchestratedInput,
   type OrchestratedMissionDTO,
   type StepJournalResult,
   type ContinuationProposalResult,
 } from "@/lib/cockpitClient";
+import {
+  listMissionApprovals,
+  decideApproval,
+  ApprovalError,
+  type ApprovalView,
+} from "@/lib/approvalClient";
+import { interpretToolResult, readPersisted, type ToolVerdict } from "@/lib/devtools/verdict";
+import { renderJournal } from "@/lib/devtools/journal";
 import {
   renderOrchestratedReport,
   isTerminalMission,
@@ -120,6 +142,51 @@ export type GovernedCodeOutcome =
     }
   | { status: "rejected"; code: string; message: string; missionId?: string };
 
+/**
+ * Feature 020 (P055) — entrée d'une exécution gouvernée **générique** d'outil du
+ * registre (`code.execute`, `test.run`, `project.analyze`, `code.analyze`, `system.info`,
+ * `file.write`). `missionId` fourni = **relance** après décision humaine : le contrat #09
+ * veut que la reprise soit un NOUVEL appel humain à `/execute` sur la MÊME mission —
+ * jamais un automatisme du runtime.
+ */
+export interface GovernedToolRunInput {
+  tool: string;
+  args?: unknown;
+  /** Libellé de la commande : sert de `request` persisté (traçabilité de la mission). */
+  label: string;
+  missionId?: string;
+}
+
+/**
+ * Issue RÉELLE d'un outil gouverné, telle que relue du noyau. Quatre canaux, jamais
+ * confondus : le **verdict** interprété (`verdict.ts`), le **journal** persisté rendu
+ * (`journal.ts`), la **demande d'approbation** en attente s'il y en a une, et l'**erreur
+ * de transport** (code et message du serveur TELS QUELS, FR-017). `verdict === null`
+ * signifie « aucune mission lisible » — jamais « succès ».
+ */
+export interface GovernedToolRunResult {
+  missionId: string | null;
+  verdict: ToolVerdict | null;
+  journal: string[];
+  /** Demande dont la décision humaine est attendue (`/execute` ou relecture de la liste). */
+  pending: ExecutionApprovalView | ApprovalView | null;
+  error: { code: string; message: string } | null;
+}
+
+/** Liste des demandes d'approbation d'une mission — refus typé, jamais une liste vide maquillée. */
+export type GovernedApprovalListOutcome =
+  | { kind: "listed"; approvals: ApprovalView[] }
+  | { kind: "rejected"; code: string; message: string };
+
+/**
+ * Décision HUMAINE enregistrée (CAS serveur `pending → approved|denied`). `resumed:
+ * false` est un **contrat** prouvé en #09 : le runtime ne relance jamais seul — c'est
+ * à l'opérateur de relancer la commande (`runGovernedTool` avec `missionId`).
+ */
+export type GovernedApprovalDecisionOutcome =
+  | { kind: "decided"; approval: ApprovalView; resumed: false }
+  | { kind: "rejected"; code: string; message: string };
+
 /** Maps the governed kernel lifecycle state to the cockpit's Mission status. */
 function governedStatus(state: GovernedMission["state"]): Mission["status"] {
   switch (state) {
@@ -168,6 +235,16 @@ function renderGoverned(m: GovernedMission): string {
     ];
     return lines.join("\n");
   }
+  if (m.state === "awaiting_approval") {
+    return [
+      "### En attente de ta décision humaine",
+      `- Mission gouvernée \`${m.id}\` · corrélation \`${m.correlationId}\``,
+      "- La garde d'écriture à risque (#09) a bloqué l'outil : **il n'a pas été appelé, aucun octet n'a été écrit**.",
+      "- Une demande d'approbation est persistée. Décide (approuver/refuser), puis relance la commande.",
+      "",
+      "_Ni succès ni refus : le système attend une décision humaine._",
+    ].join("\n");
+  }
   if (m.state === "failed" || m.state === "cancelled") {
     const code = m.error?.code ?? "unknown";
     const message = m.error?.message ?? "Échec sans détail.";
@@ -184,49 +261,52 @@ function renderGoverned(m: GovernedMission): string {
 
 /**
  * LOT 22 — Interprète le résultat PERSISTÉ d'une mission gouvernée ayant invoqué
- * l'outil `code.execute`. Distingue trois réalités sans jamais les confondre :
- * succès réel (ok:true), erreur d'exécution réelle (ok:false), et échec/refus
- * gouverné (mission failed/queued). Un succès n'est jamais affirmé sans `ok:true`
- * relu du noyau.
+ * `code.execute`, sous le contrat à trois statuts de `GovernedCodeOutcome`.
+ *
+ * Feature 020 (P055) T020 : l'arithmétique du verdict n'est plus DUPLIQUÉE ici — elle
+ * vient du module PUR `interpretToolResult` (qui distingue cinq réalités) et ce bloc
+ * n'est qu'un **adaptateur** de forme. Conséquence mesurée, corrigeant le défaut T005
+ * côté écran : un `awaiting_approval` n'est plus jamais rendu comme une exécution
+ * échouée ni comme un succès, mais comme l'attente d'une décision humaine.
  */
 function interpretCodeResult(m: GovernedMission): GovernedCodeOutcome {
-  if (m.state === "failed" || m.state === "cancelled") {
-    return {
-      status: "rejected",
-      code: m.error?.code ?? "failed",
-      message: m.error?.message ?? "Exécution gouvernée échouée.",
-      missionId: m.id,
-    };
-  }
-  if (m.state !== "completed" || !m.result) {
-    return {
-      status: "rejected",
-      code: m.state,
-      message: "Résultat gouverné indisponible (mission non terminée).",
-      missionId: m.id,
-    };
-  }
-  const r = m.result as { audit?: Record<string, unknown>; output?: Record<string, unknown> };
-  const out = (r.output ?? {}) as Record<string, unknown>;
-  const audit = r.audit ?? {};
-  const durationMs =
-    typeof out.durationMs === "number"
-      ? out.durationMs
-      : typeof audit.durationMs === "number"
-        ? audit.durationMs
-        : null;
-  const consoleOut = typeof out.output === "string" ? out.output : "";
-  if (out.ok === true) {
+  const v = interpretToolResult(m);
+  const p = readPersisted(m.result);
+  const consoleOut = typeof p.output?.output === "string" ? p.output.output : "";
+
+  if (v.kind === "success") {
+    const r = p.output?.result;
     const returned =
-      out.result === undefined || out.result === null
-        ? null
-        : typeof out.result === "string"
-          ? out.result
-          : String(out.result);
-    return { status: "success", output: consoleOut, returned, durationMs, missionId: m.id, correlationId: m.correlationId };
+      r === undefined || r === null ? null : typeof r === "string" ? r : String(r);
+    return {
+      status: "success",
+      output: consoleOut,
+      returned,
+      durationMs: v.durationMs,
+      missionId: m.id,
+      correlationId: m.correlationId,
+    };
   }
-  const errorMsg = typeof out.error === "string" ? out.error : "Le code a échoué côté serveur.";
-  return { status: "runtime-error", output: consoleOut, error: errorMsg, durationMs, missionId: m.id, correlationId: m.correlationId };
+  if (v.kind === "runtime-error") {
+    const errorMsg =
+      typeof p.output?.error === "string" ? p.output.error : v.message ?? "Le code a échoué côté serveur.";
+    return {
+      status: "runtime-error",
+      output: consoleOut,
+      error: errorMsg,
+      durationMs: v.durationMs,
+      missionId: m.id,
+      correlationId: m.correlationId,
+    };
+  }
+  // `governed-refusal` | `awaiting-decision` | `incomplete` → refus typé, code et message
+  // relus tels quels (contrat LOT 22 : trois statuts, aucun succès inventé).
+  return {
+    status: "rejected",
+    code: v.code ?? m.state,
+    message: v.message ?? v.title,
+    missionId: m.id,
+  };
 }
 
 type Turn = { role: "user" | "assistant"; content: string };
@@ -301,24 +381,44 @@ function dwwmContext(prompt: string, taskTitle: string): string {
   )}\nAppuie-toi explicitement sur ces compétences de le Titre Pro DWWM.`;
 }
 
-// Cache du projet Neon par défaut (créé à la demande, tolérant hors-ligne).
-let defaultProjectId: string | null | undefined;
+const DEFAULT_PROJECT_NAME = "Workspace KelyOS";
+const DEFAULT_PROJECT_DESCRIPTION = "Projet par défaut du copilote KelyOS";
+
+// Cache du projet Neon par défaut (créé à la demande, tolérant au refus).
+// Feature 014 : la clé de cache est le TENANT de la session courante. Un cache global
+// réutiliserait l'identifiant d'un espace après un changement de session — exactement
+// la fuite que le socle gouverné ferme côté serveur.
+let defaultProjectCache: { tenant: string; id: string } | undefined;
 // Phase 4F : garde une seule relecture gouvernée par montage (non persistée).
 let governedHydrated = false;
+
+/**
+ * Identifiant du projet par défaut du tenant courant, ou `null` si le runtime refuse.
+ *
+ * Le slug n'est plus envoyé : il est dérivé du nom côté serveur. Et surtout, on ne
+ * fabrique jamais d'identifiant quand le serveur refuse (401/403/503) : la mission est
+ * alors persistée sans projet plutôt qu'avec un identifiant qui n'existe pas.
+ */
 async function ensureDefaultProject(): Promise<string | null> {
-  if (defaultProjectId !== undefined) return defaultProjectId;
-  const projects = await api.fetchProjects();
-  if (projects && projects.length) {
-    defaultProjectId = projects[0].id;
-    return defaultProjectId;
+  const tenant = useSession.getState().state?.tenant?.slug ?? "";
+  if (defaultProjectCache && defaultProjectCache.tenant === tenant) return defaultProjectCache.id;
+  try {
+    const projects = await listWorkspaceProjects();
+    const id =
+      projects.length > 0
+        ? projects[0].id
+        : (
+            await ensureWorkspaceProject({
+              name: DEFAULT_PROJECT_NAME,
+              description: DEFAULT_PROJECT_DESCRIPTION,
+            })
+          ).project.id;
+    defaultProjectCache = { tenant, id };
+    return id;
+  } catch (err) {
+    console.warn("Projet par défaut indisponible :", err instanceof Error ? err.message : String(err));
+    return null;
   }
-  const created = await api.createProject({
-    name: "Workspace KelyOS",
-    slug: "workspace-kelyos",
-    description: "Projet par défaut du copilote KelyOS",
-  });
-  defaultProjectId = created?.id ?? null;
-  return defaultProjectId;
 }
 
 interface KelyosState {
@@ -334,11 +434,31 @@ interface KelyosState {
   hydrated: boolean;
 
   sendChat: (text: string, spoken?: boolean) => Promise<void>;
+  /**
+   * Feature 024 (P059) — exécute une commande vocale/écrite par la grammaire fermée.
+   * Crée une mission (persistée puis RELUE), ouvre une application, ou refuse avec un motif.
+   * N'exécute JAMAIS une mission : c'est un geste humain explicite.
+   */
+  runVoiceCommand: (text: string) => Promise<VoiceOutcome>;
   runMission: (prompt: string) => Promise<string>;
   runGovernedMission: (prompt: string) => Promise<void>;
   runGovernedOrchestrated: (prompt: string) => Promise<void>;
   /** LOT 22 — exécution JS via la voie gouvernée (`code.execute`), résultat relu honnêtement. */
   runGovernedCode: (code: string) => Promise<GovernedCodeOutcome>;
+  /**
+   * Feature 020 (P055) T020 — exécution gouvernée **générique** d'un outil du registre,
+   * puis relecture de la mission **avec son journal persisté**. `missionId` fourni =
+   * relance après décision humaine (contrat #09 : un nouvel appel humain, pas un automatisme).
+   */
+  runGovernedTool: (input: GovernedToolRunInput) => Promise<GovernedToolRunResult>;
+  /** Liste les demandes d'approbation persistées d'une mission gouvernée (`mission:read`). */
+  listGovernedApprovals: (missionId: string) => Promise<GovernedApprovalListOutcome>;
+  /** Enregistre une décision HUMAINE (approve|deny). Ne relance JAMAIS rien lui-même. */
+  decideGovernedApproval: (
+    missionId: string,
+    approvalId: string,
+    decision: "approve" | "deny",
+  ) => Promise<GovernedApprovalDecisionOutcome>;
   cancelGovernedOrchestrated: (remoteId: string) => Promise<GovernedCancelOutcome>;
   proposeGovernedContinuation: (remoteId: string) => Promise<GovernedContinuationProposalOutcome>;
   acceptGovernedContinuation: (
@@ -440,22 +560,29 @@ export const useKelyos = create<KelyosState>()(
         if (get().hydrated) return;
         set({ hydrated: true });
 
-        const [remoteMissions, remoteArtifacts] = await Promise.all([
-          api.fetchMissions(),
-          api.fetchArtifacts(),
-        ]);
-        if (!remoteMissions && !remoteArtifacts) return;
+        // Les routes gouvernées refusent (401/403) sans session : un refus doit être
+        // DIT et non converti en « base vide ». On garde donc l'état local tel quel.
+        let remoteMissions: Awaited<ReturnType<typeof listRemoteMissions>>;
+        let remoteArtifacts: Awaited<ReturnType<typeof listRemoteArtifacts>>;
+        try {
+          [remoteMissions, remoteArtifacts] = await Promise.all([
+            listRemoteMissions(),
+            listRemoteArtifacts(),
+          ]);
+        } catch (err) {
+          console.warn(
+            "Hydratation Neon ignorée :",
+            err instanceof Error ? err.message : String(err),
+          );
+          return;
+        }
 
         const state = get();
         const seenM = new Set(state.missions.map((m) => m.remoteId ?? m.id));
-        const addMissions = (remoteMissions || [])
-          .map(fromRemoteMission)
-          .filter((m) => !seenM.has(m.id));
+        const addMissions = remoteMissions.map(fromRemoteMission).filter((m) => !seenM.has(m.id));
 
         const seenF = new Set(state.files.map((f) => f.remoteId ?? f.id));
-        const addFiles = (remoteArtifacts || [])
-          .map(fromRemoteArtifact)
-          .filter((f) => !seenF.has(f.id));
+        const addFiles = remoteArtifacts.map(fromRemoteArtifact).filter((f) => !seenF.has(f.id));
 
         if (addMissions.length)
           set((s) => ({ missions: [...s.missions, ...addMissions] }));
@@ -493,11 +620,11 @@ export const useKelyos = create<KelyosState>()(
               m.id === kelyosMsg.id ? { ...m, text: txt } : m,
             ),
           }));
-        const finishKelyos = (missionId?: string) =>
+        const finishKelyos = (missionId?: string, engine?: Mission["engine"]) =>
           set((s) => ({
             chat: s.chat.map((m) =>
               m.id === kelyosMsg.id
-                ? { ...m, streaming: false, missionId }
+                ? { ...m, streaming: false, missionId, engine }
                 : m,
             ),
           }));
@@ -567,10 +694,105 @@ export const useKelyos = create<KelyosState>()(
         }`;
         const llm = await think(os.settings, sys, trimmed, history);
         const reply = llm ?? smallTalk(trimmed, ctx);
+        // Feature 024 (D8) — le moteur est étiqueté À LA SOURCE, là où l'on sait encore
+        // qui a répondu. `think` rend `null` quand le cerveau réel a échoué ou n'est pas
+        // configuré : le repli simulé est alors DIT, jamais déguisé en réponse réelle.
+        const engine: Mission["engine"] =
+          llm === null
+            ? "sim"
+            : os.settings.brain === "local"
+              ? "local"
+              : "real";
         await typeStream(reply, patchKelyos);
-        finishKelyos();
+        finishKelyos(undefined, engine);
         set({ busy: false });
-        if (spoken && os.settings.voiceEnabled) speak(reply);
+        // FR-020 — une réponse simulée est prononcée AVEC sa nature, jamais sans.
+        if (spoken && os.settings.voiceEnabled) speak(withEngineLabel(reply, engine));
+      },
+
+      // Feature 024 (P059) — la voix PILOTE par une grammaire fermée et des contrats déjà
+      // prouvés. Ce que fait cette action, et ce qu'elle ne fait pas :
+      //   - `mission.create` → `createGovernedMission` (mission:write) PUIS `readGovernedMission`
+      //     (mission:read) : aucun `created` sans relecture réussie du noyau ;
+      //   - `app.open` → `openApp(appId)`, état client, aucune écriture ;
+      //   - `mission.execute` et `unknown` → refus motivé, zéro appel réseau ;
+      //   - refus serveur (401, 403 démo, 403 portée) → rendu MOT POUR MOT, code compris.
+      // Aucune route, portée, table ni champ de contrat n'est ajouté par cette action.
+      runVoiceCommand: async (text) => {
+        const command = parseVoiceCommand(text);
+
+        if (command.kind === "help") {
+          return { status: "help", command, message: VOICE_HELP };
+        }
+
+        if (command.kind === "mission.execute" || command.kind === "unknown") {
+          // Refus LOCAL : la commande n'a jamais atteint le réseau (D1/D3).
+          return {
+            status: "refused",
+            command,
+            message: command.reason ?? VOICE_HELP,
+            code: command.kind,
+          };
+        }
+
+        if (command.kind === "app.open") {
+          const appId = command.appId;
+          if (!appId) {
+            return {
+              status: "refused",
+              command,
+              message: command.reason ?? VOICE_HELP,
+              code: "app-unknown",
+            };
+          }
+          useOS.getState().openApp(appId);
+          return {
+            status: "opened",
+            command,
+            appId,
+            message: `${command.label} — la fenêtre est ouverte.`,
+          };
+        }
+
+        const request = command.request ?? "";
+        const key = voiceIdempotencyKey(command);
+        try {
+          const { mission } = await createGovernedMission(request, key);
+          try {
+            const { mission: reread } = await readGovernedMission(mission.id);
+            const state = governedStateLabel(reread.state);
+            return {
+              status: "created",
+              command,
+              missionId: reread.id,
+              missionState: reread.state,
+              message: `Mission créée et persistée (${state}) : ${request}`,
+            };
+          } catch (err) {
+            // La mission EXISTE (le serveur a répondu), mais nous ne pouvons pas la relire :
+            // c'est un échec de PREUVE, pas un succès. On nomme l'identifiant réel.
+            const ge = err instanceof GovernedError ? err : null;
+            return {
+              status: "error",
+              command,
+              missionId: mission.id,
+              code: ge?.code ?? "reread-failed",
+              message: `La mission ${mission.id} a été créée mais n'a pas pu être relue : ${ge?.message ?? "le noyau n'a pas répondu."}`,
+            };
+          }
+        } catch (err) {
+          // Refus AUTHENTIQUE du serveur : rendu tel quel, jamais maquillé (§7.2).
+          const ge =
+            err instanceof GovernedError
+              ? err
+              : new GovernedError("internal", "Le noyau gouverné n'a pas pu traiter la commande.", 0);
+          return {
+            status: "error",
+            command,
+            code: ge.code,
+            message: ge.message,
+          };
+        }
       },
 
       runMission: async (prompt) => {
@@ -797,44 +1019,40 @@ export const useKelyos = create<KelyosState>()(
         if (typeof window !== "undefined") {
           (async () => {
             const projectId = await ensureDefaultProject();
-            const remoteMission = await api.createMission({
+            const remoteMission = await createRemoteMission({
               projectId: projectId ?? undefined,
               title,
               goal: prompt,
               status: "completed",
               plan: { subtasks: resolvedSubtasks.map(toRemoteSubtask) },
             });
-            const missionId = remoteMission?.id;
-            if (missionId) {
-              set((s) => ({
-                missions: s.missions.map((m) =>
-                  m.id === mid ? { ...m, remoteId: missionId } : m,
-                ),
-              }));
-            }
-            const saved = await api.saveArtifact({
+            const missionId = remoteMission.id;
+            set((s) => ({
+              missions: s.missions.map((m) =>
+                m.id === mid ? { ...m, remoteId: missionId } : m,
+              ),
+            }));
+            const saved = await saveRemoteArtifact({
               projectId: projectId ?? undefined,
-              missionId: missionId ?? undefined,
+              missionId,
               title: `${title} (Rapport)`,
               type: "doc",
               content: artifactContent,
               filePath: `${slug || "mission"}.md`,
               metadata: { authorAgent: "atlas" },
             });
-            if (saved) {
-              set((s) => ({
-                files: s.files.map((f) =>
-                  f.missionId === mid && f.name === `${slug || "mission"}.md`
-                    ? {
-                        ...f,
-                        remoteId: saved.id,
-                        missionId,
-                        projectId: saved.projectId ?? undefined,
-                      }
-                    : f,
-                ),
-              }));
-            }
+            set((s) => ({
+              files: s.files.map((f) =>
+                f.missionId === mid && f.name === `${slug || "mission"}.md`
+                  ? {
+                      ...f,
+                      remoteId: saved.id,
+                      missionId,
+                      projectId: saved.projectId ?? undefined,
+                    }
+                  : f,
+              ),
+            }));
           })().catch((err) => console.warn("Sync Neon non critique:", err));
         }
 
@@ -894,8 +1112,12 @@ export const useKelyos = create<KelyosState>()(
           }));
 
         try {
-          // 1) explicit, bounded demo session (server decides identity/scope)
-          await ensureDemoSession();
+          // 1) session exploitable : la RÉELLE d'abord, la démo seulement si le serveur
+          //    la déclare disponible (identités et portées décidées côté serveur)
+          await ensureExecutionSession({
+            action: "exécuter une mission gouvernée",
+            scopes: [SCOPE.missionRead, SCOPE.missionWrite, SCOPE.toolExecute],
+          });
           // 2) create a governed, persisted mission (server idempotency guards doubles)
           const { mission: created } = await createGovernedMission(t, nanoid(12));
           patchMission({ remoteId: created.id });
@@ -930,9 +1152,11 @@ export const useKelyos = create<KelyosState>()(
             `- Message : ${ge.message}`,
             ge.correlationId ? `- Corrélation : \`${ge.correlationId}\`` : "",
             "",
-            ge.code === "unauthorized"
-              ? "Session de démonstration absente ou expirée — réactivez la démo."
-              : "_Aucune sortie simulée n'est substituée à l'échec réel._",
+            ge.code === "unauthorized" || ge.code === "session_required"
+              ? "Aucune session exploitable : ouvrez une session dans la barre de menus."
+              : ge.code === "insufficient_scope"
+                ? "Portées insuffisantes sur ce compte — l'élargissement se décide à l'administration, pas à l'écran."
+                : "_Aucune sortie simulée n'est substituée à l'échec réel._",
           ]
             .filter(Boolean)
             .join("\n");
@@ -958,7 +1182,10 @@ export const useKelyos = create<KelyosState>()(
         // Périmètre gouverné : uniquement JavaScript (l'outil serveur est JS-only).
         // La voie navegador (Pyodide) reste disponible pour Python, NON gouvernée.
         try {
-          await ensureDemoSession();
+          await ensureExecutionSession({
+            action: "exécuter du code gouverné",
+            scopes: [SCOPE.missionRead, SCOPE.missionWrite, SCOPE.toolExecute],
+          });
           const { mission: created } = await createGovernedMission(
             `Exécution JS gouvernée · ${src.slice(0, 48)}`,
             nanoid(12),
@@ -974,6 +1201,108 @@ export const useKelyos = create<KelyosState>()(
             status: "rejected",
             code: "internal",
             message: "Le noyau gouverné n'a pas pu traiter la demande.",
+          };
+        }
+      },
+
+      // Feature 020 (P055) T020 — voie GOUVERNÉE GÉNÉRIQUE du shell développeur : le même
+      // contrat kernel PROUVÉ (#09/#13), session démo → mission persistée → `/execute` →
+      // RELECTURE de la mission avec son journal. N'introduit AUCUN endpoint, ne contourne
+      // ni le kernel ni SocGuard ni le Tool Registry, et n'affirme JAMAIS un succès sans
+      // verdict relu du persisté. Une écriture à risque rend la DEMANDE d'approbation à la
+      // place d'un résultat (zéro octet écrit, décision humaine attendue).
+      runGovernedTool: async (input) => {
+        const label = (input.label ?? "").trim() || input.tool;
+        // Garde anti double-soumission CONSERVÉE (identique à `runGovernedCode`).
+        if (get().activeMissionId != null)
+          return {
+            missionId: input.missionId ?? null,
+            verdict: null,
+            journal: [],
+            pending: null,
+            error: { code: "busy", message: "Une mission est déjà en cours." },
+          };
+
+        let missionId: string | null = input.missionId ?? null;
+        try {
+          if (!missionId) {
+            await ensureExecutionSession({
+              action: "exécuter un outil enregistré du noyau",
+              scopes: [SCOPE.missionRead, SCOPE.missionWrite, SCOPE.toolExecute],
+            });
+            const { mission: created } = await createGovernedMission(label, nanoid(12));
+            missionId = created.id;
+          }
+          // `missionId` fourni = relance HUMAINE après décision : le runtime ne reprend jamais seul.
+          const exec = await executeGovernedMission(missionId, input.tool, input.args);
+          const { mission: reloaded, events } = await readGovernedMission(missionId, true);
+          const verdict = interpretToolResult(reloaded);
+          const journal = renderJournal(
+            {
+              missionId: reloaded.id,
+              correlationId: reloaded.correlationId,
+              state: reloaded.state,
+              createdAt: reloaded.createdAt,
+              finishedAt: reloaded.finishedAt,
+            },
+            events ?? [],
+          );
+          // La demande attendue vient de `/execute` (vue immédiate) ou du journal persisté ;
+          // dans les deux cas elle est exposée pour la décision — sinon `null`, jamais une invention.
+          let pending: ExecutionApprovalView | ApprovalView | null =
+            exec.approvalRequired ? (exec.approval ?? null) : null;
+          if (!pending && journal.some((l) => l.includes("en attente de ta décision"))) {
+            try {
+              const rows = await listMissionApprovals(missionId);
+              pending = rows.find((a) => a.status === "pending") ?? null;
+            } catch {
+              pending = null; // le journal dit l'attente ; la liste n'est pas relue — rien n'est fabricable
+            }
+          }
+          return { missionId, verdict, journal, pending, error: null };
+        } catch (err) {
+          // Échec HONNÊTE : code et message du serveur rendus TELS QUELS (FR-017).
+          const ge = err instanceof GovernedError || err instanceof ApprovalError ? err : null;
+          return {
+            missionId,
+            verdict: null,
+            journal: [],
+            pending: null,
+            error: {
+              code: ge?.code ?? "internal",
+              message: ge?.message ?? "Le noyau gouverné n'a pas pu traiter la commande.",
+            },
+          };
+        }
+      },
+
+      // Feature 020 (P055) T022 — surface de lecture des demandes persistées. Un échec de
+      // lecture est un refus TYPÉ, jamais une liste vide qui ferait croire à « rien à décider ».
+      listGovernedApprovals: async (missionId) => {
+        try {
+          return { kind: "listed", approvals: await listMissionApprovals(missionId) };
+        } catch (err) {
+          const ae = err instanceof ApprovalError ? err : null;
+          return {
+            kind: "rejected",
+            code: ae?.code ?? "internal",
+            message: ae?.message ?? "Lecture des demandes d'approbation impossible.",
+          };
+        }
+      },
+
+      // Feature 020 (P055) T022 — décision HUMAINE enregistrée (CAS serveur). Ce store ne
+      // relance RIEN : la reprise est un nouvel appel `/execute` de l'opérateur.
+      decideGovernedApproval: async (missionId, approvalId, decision) => {
+        try {
+          const res = await decideApproval(missionId, approvalId, decision);
+          return { kind: "decided", approval: res.approval, resumed: false };
+        } catch (err) {
+          const ae = err instanceof ApprovalError ? err : null;
+          return {
+            kind: "rejected",
+            code: ae?.code ?? "internal",
+            message: ae?.message ?? "Le runtime a refusé la décision.",
           };
         }
       },
@@ -1032,10 +1361,16 @@ export const useKelyos = create<KelyosState>()(
           }));
 
         try {
-          await ensureDemoSession();
-          // Plan DÉTERMINISTE d'outils réels read-only (system.info) : exerce le VRAI
-          // chemin gouverné (DAG + dépendance + journal + verdicts LOT 17) sans coût ni
-          // effet externe. La sélection de plan par LLM reste BLOCKED (décision D6).
+          await ensureExecutionSession({
+            action: "lancer une mission orchestrée",
+            scopes: [SCOPE.missionRead, SCOPE.missionWrite, SCOPE.toolExecute],
+          });
+          // Voie gouvernée pilotée depuis le cockpit — plan déterministe read-only
+          // PROVEN (LOT 19/20). Intentionnellement inchangé (principe VI : ne pas
+          // régresser un lot prouvé ni rendre non-déterministe cette voie). La
+          // production de plan par le cerveau local (#3, Feature 006) est SERVIE par
+          // la route gouvernée /api/planner/mission et PROUVÉE en vif par e2e dédiée ;
+          // son branchement sur une commande UI explicite est un suivi additif.
           const input: CreateOrchestratedInput = {
             goal: t,
             steps: [
@@ -1048,7 +1383,7 @@ export const useKelyos = create<KelyosState>()(
           const { mission: submitted } = await submitOrchestratedMission(input);
           patchMission({ remoteId: submitted.id });
           patchTask({
-            output: `Mission orchestrée créée (id ${submitted.id}) · état ${submitted.state}. Polling borné…`,
+            output: `Mission créée (id ${submitted.id}) · état ${submitted.state}. Polling borné…`,
           });
 
           // Attente bornée de l'état terminal (aucune invention si plafond atteint).
@@ -1188,7 +1523,10 @@ export const useKelyos = create<KelyosState>()(
           };
         }
         try {
-          await ensureDemoSession();
+          await ensureExecutionSession({
+            action: "reprendre une mission",
+            scopes: [SCOPE.missionRead, SCOPE.missionWrite, SCOPE.toolExecute],
+          });
           const accepted = await acceptContinuation(remoteId, overrides);
           const child = accepted.mission;
           const parent = get().missions.find((m) => m.remoteId === remoteId);

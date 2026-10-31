@@ -4,8 +4,18 @@ import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useOS, type Notif } from "@/store/useOS";
 import Icon from "@/components/ui/Icon";
+import ServerNotifications from "./ServerNotifications";
 
-/** Transient toasts (auto-dismiss) + the notification center panel. */
+/**
+ * Transient toasts (auto-dismiss) + the notification center panel.
+ *
+ * Feature 021 / P056 — ADDITIVE, pas reconstructive : le centre existant (toasts de session, en
+ * mémoire) garde sa place et son libellé ; la section `Serveur — persisté` s'ajoute AU-DESSUS, avec
+ * SON étiquette. Les deux origines ne sont jamais fusionnées sous un seul titre (FR-013, FR-014) : un
+ * toast local ne survit pas à un rechargement (`persist.partialize` ne conserve que `settings`, mesure
+ * `useOS.ts:243`), une alerte du serveur, si — les mélanger ferait croire à une persistance qui
+ * n'existe pas. Aucune `AppId`, aucun thème, aucune fenêtre nouvelle.
+ */
 export default function Notifications() {
   const notifs = useOS((s) => s.notifs);
   const dismiss = useOS((s) => s.dismissNotif);
@@ -84,6 +94,13 @@ export default function Notifications() {
                 )}
               </div>
               <div className="max-h-[60vh] space-y-2 overflow-y-auto scroll-thin">
+                {/* ÉTAGE SERVEUR — le relevé persisté, dérivé des écritures déjà posées par le noyau. */}
+                <ServerNotifications />
+
+                {/* ÉTAGE LOCAL — ce qui n'existe que dans cet onglet, étiqueté comme tel. */}
+                <div className="px-1 text-[10px] uppercase tracking-wide text-text3">
+                  Session — toasts de mémoire, non persistés
+                </div>
                 {notifs.length === 0 && (
                   <div className="grid place-items-center gap-2 py-10 text-center text-text3">
                     <Icon name="BellOff" size={22} />

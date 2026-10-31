@@ -35,8 +35,27 @@ import { SCOPE } from "./types";
 /** Dedicated demo tenant slug + principal label — never a real/shared identity. */
 export const DEMO_TENANT_SLUG = "kelyos-cockpit-demo";
 export const DEMO_PRINCIPAL_LABEL = "cockpit-demo";
-/** Least privilege for the demo path: create + read missions, execute the read-only tools. */
-export const DEMO_SCOPES: string[] = [SCOPE.missionRead, SCOPE.missionWrite, SCOPE.toolExecute];
+/**
+ * Least privilege for the demo path: create + read missions, execute the read-only tools,
+ * and READ/SCAN the tenant's own derived alerts. Feature 021 (décision écrite 3, arbitrage D7) :
+ * sans `notification:*` serveur-seule, la capacité serait spécifiée mais INATTEIGNABLE depuis
+ * l'écran ARIA (§11.3 du mandat : « implémenté » veut dire atteignable). Ces deux portées
+ * n'ouvrent AUCUN domaine métier — le compte démo ne porte ni `erp:read`, ni `production:read`,
+ * ni `crm:read`, et verra donc ces sources déclarées non lues plutôt que lues par surprise.
+ * Le test qui épingle cette liste (`session.test.ts`) est mis à jour dans la MÊME décision.
+ */
+export const DEMO_SCOPES: string[] = [
+  SCOPE.missionRead,
+  SCOPE.missionWrite,
+  SCOPE.toolExecute,
+  SCOPE.notificationRead,
+  SCOPE.notificationWrite,
+  // Feature 022 — LECTURE seule, et c'est mesuré : `mail:write` n'est accordé qu'aux principaux
+  // portant DÉJÀ `erp:read` (migration 0021), or le compte de démonstration ne porte aucun domaine
+  // commercial (décision 018, épinglée ci-dessous). Le donner quand même rendrait la capacité
+  // « atteignable » sans qu'elle puisse aboutir — une promesse creuse, pas une livraison.
+  SCOPE.mailRead,
+];
 
 function needDb() {
   if (!isDatabaseConfigured()) {

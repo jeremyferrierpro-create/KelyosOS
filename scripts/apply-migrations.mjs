@@ -25,6 +25,8 @@ const sql = neon(url);
 const MIGRATIONS = [
   { file: "drizzle/0002_kernel_foundation.sql", when: 1792780369789, applyNow: false }, // tables already exist
   { file: "drizzle/0003_kernel_missions.sql", when: 1792781607996, applyNow: true },
+  { file: "drizzle/0013_rag_chunks.sql", when: 1793200000000, applyNow: true }, // Feature 007 RAG (additive)
+  { file: "drizzle/0014_mission_approvals.sql", when: 1793300000000, applyNow: true }, // Feature 008 #09 approvals (additive)
 ];
 
 const existing = await sql`select hash from drizzle.__drizzle_migrations`;

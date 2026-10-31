@@ -25,6 +25,7 @@ vi.mock("@/lib/cockpitClient", () => {
   return {
     GovernedError,
     ensureDemoSession: vi.fn().mockResolvedValue({ mode: "demo", principal: "p", expiresAt: "" }),
+    ensureExecutionSession: vi.fn().mockResolvedValue(undefined),
     createGovernedMission: vi.fn(),
     executeGovernedMission: vi.fn(),
     readGovernedMission: vi.fn(),
@@ -82,7 +83,7 @@ describe("runGovernedCode — appel du contrat gouverné attendu", () => {
 
     const outcome = await useKelyos.getState().runGovernedCode("console.log('hello'); return 42;");
 
-    expect(client.ensureDemoSession).toHaveBeenCalled();
+    expect(client.ensureExecutionSession).toHaveBeenCalled();
     expect(client.createGovernedMission).toHaveBeenCalled();
     expect(client.executeGovernedMission).toHaveBeenCalledWith(
       MID,

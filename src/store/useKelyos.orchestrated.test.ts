@@ -23,6 +23,7 @@ vi.mock("@/lib/cockpitClient", () => {
   return {
     GovernedError,
     ensureDemoSession: vi.fn().mockResolvedValue({ mode: "demo", principal: "p", expiresAt: "" }),
+    ensureExecutionSession: vi.fn().mockResolvedValue(undefined),
     createGovernedMission: vi.fn(),
     executeGovernedMission: vi.fn(),
     readGovernedMission: vi.fn(),
@@ -86,7 +87,7 @@ describe("useKelyos.runGovernedOrchestrated — pilotage réel du noyau gouvern�
 
     await useKelyos.getState().runGovernedOrchestrated("Générer le rapport mensuel");
 
-    expect(client.ensureDemoSession).toHaveBeenCalledTimes(1);
+    expect(client.ensureExecutionSession).toHaveBeenCalledTimes(1);
     expect(client.submitOrchestratedMission).toHaveBeenCalledTimes(1);
     expect(client.getOrchestratedMission).toHaveBeenCalled();
     expect(client.getMissionStepJournal).toHaveBeenCalledWith("orch-1");

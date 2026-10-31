@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-10-31T12-46-53-964Z-196053",
+  "type": "conflict-resolution",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "speckit constitution EXTERNAL conserve (decisions TF-0006); AIDF n'ecrit jamais sur du contenu Spec Kit; mapping.md crée",
+  "note": "speckit constitution EXTERNAL conserve (decisions TF-0006); AIDF n'ecrit jamais sur du contenu Spec Kit; mapping.md crée",
+  "createdBy": "human",
+  "humanApproval": true,
+  "approvedBy": "Jeremy",
+  "createdAt": "2026-10-31T12:46:53.964Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "PASS",
+      "reason": "Approved by Jeremy"
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [],
+  "previous": "1d92efa5ea9dc0e63b7cbcfd273c9cad63ac0a588d043782c06a750783b8aed4",
+  "hash": "2b4387f0b58697c13f3330907e35b4a318f730c723ef5e285f757a2ce1fb032f"
+}

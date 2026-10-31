@@ -86,12 +86,53 @@ export function clearSessionCookie(res: NextResponse, secure: boolean): void {
   });
 }
 
+/** Lowercased `host[:port]` (trailing dot stripped), or null when there is nothing usable. */
+function normalizeHost(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const trimmed = value.trim().toLowerCase().replace(/\.+$/, "");
+  return trimmed === "" ? null : trimmed;
+}
+
+/** `host[:port]` of an absolute Origin, or null when the value is not a parseable URL (`"null"`). */
+function originHostOf(origin: string): string | null {
+  try {
+    return normalizeHost(new URL(origin).host);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Hosts a same-origin browser request may legitimately carry.
+ *
+ * `req.nextUrl.host` ALONE is not trustworthy here: Next normalizes it to the server's
+ * own binding name, so a server bound to `localhost` rejected EVERY request addressed by
+ * the user as `127.0.0.1` — `POST /api/auth/login` answered `403 forbidden` while the same
+ * body with `Origin: http://localhost:3000` reached the Argon2id check (reproduced live on
+ * :3000). The inbound `host` header is how the client actually addressed us, which is the
+ * same lesson already encoded in `assertDemoReachable` (Phase 4F): prefer the inbound
+ * `host`, and keep the bound name as a fallback for adapters that omit it. A forwarded
+ * host is honored only when the operator explicitly declared a trusted proxy.
+ */
+function acceptedOriginHosts(req: NextRequest): string[] {
+  const hosts = new Set<string>();
+  const inbound = normalizeHost(req.headers.get("host"));
+  if (inbound) hosts.add(inbound);
+  const bound = normalizeHost(req.nextUrl.host);
+  if (bound) hosts.add(bound);
+  if (isTrustedProxyEnabled()) {
+    const forwarded = normalizeHost(req.headers.get("x-forwarded-host")?.split(",")[0] ?? null);
+    if (forwarded) hosts.add(forwarded);
+  }
+  return [...hosts];
+}
+
 /**
  * Complementary CSRF guard for state-changing (mutating) requests. Rejects a request
- * whose `Origin` is present but does not match the target `Host`, or whose
- * `Sec-Fetch-Site` is explicitly `cross-site`. Same-origin local requests (Origin ==
- * Host) and non-browser calls (no Origin) are allowed through to the real edge, where
- * the server-validated session remains the actual authority.
+ * whose `Origin` is present but does not match a host the request was addressed to, or
+ * whose `Sec-Fetch-Site` is explicitly `cross-site`. Same-origin local requests and
+ * non-browser calls (no Origin) are allowed through to the real edge, where the
+ * server-validated session remains the actual authority.
  */
 export function assertTrustedOrigin(req: NextRequest): void {
   const fetchSite = req.headers.get("sec-fetch-site");
@@ -99,17 +140,15 @@ export function assertTrustedOrigin(req: NextRequest): void {
     throw KernelError.forbidden("Origine de requête non autorisée.");
   }
   const origin = req.headers.get("origin");
-  if (origin) {
-    let originHost: string | null = null;
-    try {
-      originHost = new URL(origin).host;
-    } catch {
-      originHost = null;
-    }
-    const reqHost = req.nextUrl.host || req.headers.get("host");
-    if (!originHost || !reqHost || originHost !== reqHost) {
-      throw KernelError.forbidden("Origine de requête non autorisée.");
-    }
+  if (!origin) return;
+
+  const originHost = originHostOf(origin);
+  const accepted = acceptedOriginHosts(req);
+  if (!originHost || accepted.length === 0 || !accepted.includes(originHost)) {
+    // Server-side only: hostnames are not secrets, and a silent refusal here once cost
+    // a full debugging round because the browser showed the same generic message.
+    console.warn("[kelyos] origine refusée", { originHost, accepted });
+    throw KernelError.forbidden("Origine de requête non autorisée.");
   }
 }
 

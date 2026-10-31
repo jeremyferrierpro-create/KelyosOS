@@ -3,6 +3,8 @@
 import { useRef, useState } from "react";
 import { useKelyos, type GovernedCodeOutcome } from "@/store/useKelyos";
 import { runCode, type ExecResult } from "@/lib/runtime/exec";
+import MissionAudit from "@/components/apps/MissionAudit";
+import DecisionExplainer from "@/components/apps/DecisionExplainer";
 import Icon from "@/components/ui/Icon";
 
 type Lang = "python" | "javascript";
@@ -254,6 +256,18 @@ export default function Code() {
                 </div>
               )}
             </div>
+          )}
+
+          {/* Feature 009 (#24) — audit ordonné et VÉRIFIÉ de la mission gouvernée
+              réellement créée (lecture seule, aucune mutation). Additif : rendu
+              seulement si le noyau a produit une mission (missionId présent). */}
+          {govOutcome && govOutcome.missionId && <MissionAudit missionId={govOutcome.missionId} />}
+
+          {/* Feature 010 (#02) — explication factorisée de la DÉCISION d'admission de
+              l'outil gouverné réellement invoqué (`code.execute`). STRICTEMENT lecture
+              seule : n'exécute, n'approuve et ne mute rien. Additif, même place que #24. */}
+          {govOutcome && govOutcome.missionId && (
+            <DecisionExplainer tool="code.execute" missionId={govOutcome.missionId} />
           )}
 
           {/* Voie locale (navigateur) — inchangée, préservée. */}

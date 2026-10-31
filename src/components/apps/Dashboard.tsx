@@ -1,19 +1,33 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useKelyos } from "@/store/useKelyos";
 import { AGENTS, AGENT_LIST } from "@/lib/agents";
 import { AreaChart, Bars, Ring, Sparkline } from "@/components/ui/Charts";
 import Icon from "@/components/ui/Icon";
 import CatalogueSection from "@/components/apps/CatalogueSection";
+import { useSession } from "@/lib/session/useSession";
+import {
+  panelCopy,
+  panelErrorFacts,
+  panelStateFromError,
+  panelStateFromResult,
+  truncationLabel,
+  type PanelState,
+} from "@/lib/session/mission-panel";
 import {
   listOrchestratedMissions,
+  listGovernedMissions,
   cancelOrchestratedMission,
   getMissionStepJournal,
   type OrchestratedMissionDTO,
   type OrchMissionState,
   type StepJournalEntry,
+  type GovernedMission,
 } from "@/lib/cockpitClient";
+
+/** Taille de page des panneaux de missions (valeur historique conservée). */
+const MISSION_PANEL_LIMIT = 10;
 
 function Kpi({
   icon,
@@ -191,6 +205,9 @@ export default function Dashboard() {
         </div>
       </div>
 
+      {/* Feature 013 (P048) — missions gouvernées réellement visibles (lecture seule) */}
+      <GovernedMissionsSection />
+
       {/* LOT 7 — Orchestrated Missions */}
       <OrchestratedSection />
 
@@ -200,47 +217,176 @@ export default function Dashboard() {
   );
 }
 
+/**
+ * Feature 013 (P048) — rendu unique des états « non-data ».
+ * Un refus d'accès (401/403) n'est jamais présenté comme un vide.
+ */
+function MissionPanelNotice({ panel, emptyLabel }: { panel: PanelState<unknown>; emptyLabel: string }) {
+  const copy = panelCopy(panel);
+  const tone =
+    panel.kind === "unauthorized" ? "text-warn" : panel.kind === "unavailable" ? "text-bad" : "text-text2";
+  return (
+    <div className="py-4 text-center text-[12px]">
+      <p className={tone}>{panel.kind === "empty" ? emptyLabel : copy.title}</p>
+      {panel.kind !== "empty" && copy.detail && <p className="mt-0.5 text-[11px] text-text3">{copy.detail}</p>}
+      {panel.kind === "unavailable" && <p className="mt-0.5 text-[10px] text-text3">{panel.code}</p>}
+      {panel.kind === "unauthorized" && (
+        <p className="mt-1 text-[11px] text-text3">Connexion : barre de menus, en haut à droite.</p>
+      )}
+    </div>
+  );
+}
+
+/** Couleurs d'état des missions gouvernées (mêmes teintes que le reste du bureau). */
+const GOVERNED_STATE_COLOR: Record<GovernedMission["state"], string> = {
+  queued: "#5b6275",
+  running: "#22d3ee",
+  // Feature 020 (P055) — attente d'une DÉCISION HUMAINE : ni succès (vert), ni refus (rouge).
+  awaiting_approval: "#f59e0b",
+  completed: "#34d399",
+  failed: "#ef4444",
+  cancelled: "#6b7280",
+};
+
+/**
+ * Feature 013 (P048) — missions GOUVERNÉES du tenant courant, en LECTURE SEULE.
+ * 155 missions étaient persistées et invisibles : sans session la route répond 401,
+ * et l'écran le dit au lieu d'afficher « aucune mission ». Le panneau se vide dès que
+ * la session change (FR-020) — jamais de données d'une autre identité.
+ */
+function GovernedMissionsSection() {
+  const [panel, setPanel] = useState<PanelState<GovernedMission>>({ kind: "loading" });
+  const epoch = useSession((s) => s.epoch);
+  const authed = useSession((s) => s.state?.authenticated ?? false);
+
+  const load = useCallback(() => {
+    listGovernedMissions(MISSION_PANEL_LIMIT)
+      .then((r) => setPanel(panelStateFromResult(r.missions, r.count, MISSION_PANEL_LIMIT)))
+      .catch((e) => setPanel(panelStateFromError<GovernedMission>(e)));
+  }, []);
+
+  useEffect(() => {
+    if (!authed) {
+      const sessionUnknown = useSession.getState().status === "unknown";
+      setPanel(
+        sessionUnknown
+          ? {
+              kind: "unavailable",
+              code: "session_unknown",
+              message: "État de session inconnu : visibilité des missions suspendue.",
+            }
+          : { kind: "unauthorized" },
+      );
+      return;
+    }
+    setPanel({ kind: "loading" });
+    load();
+  }, [epoch, authed, load]);
+
+  const truncated = panel.kind === "data" ? truncationLabel(panel.count, MISSION_PANEL_LIMIT) : null;
+
+  return (
+    <div className="mt-3 rounded-2xl border border-line bg-white/[0.03] p-4">
+      <div className="mb-3 flex items-center justify-between">
+        <span className="text-[13px] font-medium text-text1">Missions gouvernées</span>
+        <span className="text-[11px] text-text3">{truncated ?? "kernel_missions"}</span>
+      </div>
+      {panel.kind === "loading" && <div className="h-4 animate-pulse rounded bg-white/5" aria-busy="true" />}
+      {panel.kind !== "loading" && panel.kind !== "data" && (
+        <MissionPanelNotice panel={panel} emptyLabel="Aucune mission gouvernée." />
+      )}
+      {panel.kind === "data" && (
+        <div className="space-y-1.5">
+          {panel.items.map((m) => {
+            const color = GOVERNED_STATE_COLOR[m.state] ?? "#5b6275";
+            return (
+              <div key={m.id} className="flex items-center gap-2 text-[12px]">
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: color }} />
+                <span className="flex-1 truncate text-text1" title={m.request}>
+                  {m.request}
+                </span>
+                <span
+                  className="shrink-0 rounded px-1.5 py-0.5 text-[10px] capitalize"
+                  style={{ background: `${color}22`, color }}
+                >
+                  {m.state}
+                </span>
+                <span className="shrink-0 tabular-nums text-[10px] text-text3">
+                  {m.createdAt.slice(0, 16).replace("T", " ")}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function OrchestratedSection() {
-  const [missions, setMissions] = useState<OrchestratedMissionDTO[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  // Feature 013 (P048) — quatre états distincts : chargement, session requise,
+  // runtime indisponible, réellement vide. Un refus d'accès n'est plus « 0 mission ».
+  const [panel, setPanel] = useState<PanelState<OrchestratedMissionDTO>>({ kind: "loading" });
+  const [actionError, setActionError] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState<string | null>(null);
   // LOT 16: which mission's step journal is expanded (null = none)
   const [expanded, setExpanded] = useState<string | null>(null);
 
-  const refresh = () => {
-    listOrchestratedMissions(10)
-      .then((r) => setMissions(r.missions))
-      .catch((e) => setError(e.message ?? "Erreur API"))
-      .finally(() => setLoading(false));
-  };
+  // Visibilité liée à la session : `epoch` change quand l'identité change, quand on
+  // se déconnecte, et dès qu'une session authentifiée devient illisible.
+  const epoch = useSession((s) => s.epoch);
+  const authed = useSession((s) => s.state?.authenticated ?? false);
 
-  // LOT 12: poll while any mission is non-terminal
-  useEffect(() => {
-    refresh();
+  const load = useCallback(() => {
+    listOrchestratedMissions(MISSION_PANEL_LIMIT)
+      .then((r) => setPanel(panelStateFromResult(r.missions, r.count, MISSION_PANEL_LIMIT)))
+      .catch((e) => setPanel(panelStateFromError<OrchestratedMissionDTO>(e)));
   }, []);
 
+  useEffect(() => {
+    if (!authed) {
+      // FR-020 : plus de session ⇒ plus une seule ligne d'une autre identité.
+      const sessionUnknown = useSession.getState().status === "unknown";
+      setPanel(
+        sessionUnknown
+          ? {
+              kind: "unavailable",
+              code: "session_unknown",
+              message: "État de session inconnu : visibilité des missions suspendue.",
+            }
+          : { kind: "unauthorized" },
+      );
+      setExpanded(null);
+      return;
+    }
+    setPanel({ kind: "loading" });
+    load();
+  }, [epoch, authed, load]);
+
+  const missions = panel.kind === "data" ? panel.items : [];
   const TERMINAL = new Set(["succeeded", "partial", "failed", "blocked", "timed_out", "cancelled"]);
   const hasActiveMissions = missions.some((m) => !TERMINAL.has(m.state));
 
+  // LOT 12: poll while any mission is non-terminal — uniquement si la session tient.
   useEffect(() => {
-    if (!hasActiveMissions) return;
+    if (!authed || !hasActiveMissions) return;
     const interval = setInterval(() => {
-      listOrchestratedMissions(10)
-        .then((r) => setMissions(r.missions))
+      listOrchestratedMissions(MISSION_PANEL_LIMIT)
+        .then((r) => setPanel(panelStateFromResult(r.missions, r.count, MISSION_PANEL_LIMIT)))
         .catch(() => {});
     }, 3000);
     return () => clearInterval(interval);
-  }, [hasActiveMissions]);
+  }, [authed, hasActiveMissions]);
 
   const handleCancel = async (id: string) => {
     if (!confirm("Annuler cette mission ? Cette action est irréversible.")) return;
     setCancelling(id);
+    setActionError(null);
     try {
       await cancelOrchestratedMission(id);
-      refresh();
+      load();
     } catch (e) {
-      setError((e as Error).message ?? "Échec annulation");
+      setActionError(panelErrorFacts(e).message);
     } finally {
       setCancelling(null);
     }
@@ -262,15 +408,19 @@ function OrchestratedSection() {
     <div className="mt-3 rounded-2xl border border-line bg-white/[0.03] p-4">
       <div className="mb-3 flex items-center justify-between">
         <span className="text-[13px] font-medium text-text1">Orchestrated Missions</span>
-        <span className="text-[11px] text-text3">{hasActiveMissions ? "live" : "LOT 12"}</span>
+        <span className="text-[11px] text-text3">
+          {hasActiveMissions
+            ? "live"
+            : (panel.kind === "data" ? truncationLabel(panel.count, MISSION_PANEL_LIMIT) : null) ?? "LOT 12"}
+        </span>
       </div>
-      {loading && <div className="py-4 text-center text-[12px] text-text3">Loading…</div>}
-      {error && <div className="py-4 text-center text-[12px] text-bad">{error}</div>}
-      {!loading && !error && missions.length === 0 && (
-        <div className="py-4 text-center text-[12px] text-text3">
-          No orchestrated missions yet.
-        </div>
+      {panel.kind === "loading" && (
+        <div className="h-4 animate-pulse rounded bg-white/5" aria-busy="true" />
       )}
+      {panel.kind !== "loading" && panel.kind !== "data" && (
+        <MissionPanelNotice panel={panel} emptyLabel="Aucune mission orchestrée." />
+      )}
+      {actionError && <div className="py-1 text-center text-[11px] text-bad">{actionError}</div>}
       <div className="space-y-1.5">
         {missions.map((m) => {
           const steps = (m.declaration as { steps?: unknown[] }).steps?.length ?? 0;

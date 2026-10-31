@@ -1,0 +1,137 @@
+/**
+ * Feature 021 / P056 — T020 : l'INVARIANT DE RAPPEL (FR-003).
+ *
+ * La règle gouvernance est nette : le réveil ne réécrit pas l'arithmétique du retard, il RAPPELLE
+ * les fonctions déjà prouvées en vif par les features 018 (`erp/schedule.ts`) et 019
+ * (`production/progress.ts`). Deux preuves, parce qu'une seule laisserait un trou :
+ *
+ *  1. prouve le COMPORTEMENT : sur une matrice de dates, le nombre de jours rendu par le signal est
+ *     ÉGALE à celui que la fonction rappelée calcule sur la même entrée. Si une formule locale
+ *     dérivait d'un seul jour (un arrondi, un fuseau, un `+ 1` de comptage inclus), ce test tombe.
+ *  2. prouve la SOURCE : le module ne contient aucune primitive de calcul de jours. Une égalité
+ *     fortuite sur une matrice ne prouve pas l'absence de seconde implémentation — les deux
+ *     pourraient dériver séparément plus tard. Le scan de texte ferme cette porte.
+ *
+ * Le scan de texte est lu depuis le module voisin par `import.meta.url` : si `signals.ts` changeait
+ * de nom ou de dossier, le test échoue bruyamment — c'est le comportement souhaité, pas une fragilité.
+ */
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { describe, it, expect } from "vitest";
+import { daysBetween, isOverdue, overdueDays } from "@/lib/erp/schedule";
+import { isDeliverableOverdue } from "@/lib/production/progress";
+import { deriveSignals, type ErpDocInput } from "./signals";
+
+const NOW = new Date("2026-06-15T12:00:00.000Z");
+
+/**
+ * Matrice choisie pour couvrir les coutures qui cassent d'habitude : mois différent, année
+ * bissextile de part et d'autre, passage février/mars, échéance du jour, et une échéance
+ * déjà lointaine. `addDaysIso`/`daysBetween` n'étant pas les mêmes chemins qu'un calcul par
+ * `Date` local, un fuseau introduit ici se verrait tout de suite.
+ */
+const CASES: { todayIso: string; dueOn: string }[] = [
+  { todayIso: "2026-03-01", dueOn: "2026-02-20" },
+  { todayIso: "2026-03-01", dueOn: "2026-02-28" },
+  { todayIso: "2026-03-01", dueOn: "2026-03-01" },
+  { todayIso: "2026-03-01", dueOn: "2026-02-01" },
+  { todayIso: "2028-03-01", dueOn: "2028-02-28" }, // année bissextile : 29 février intercalé
+  { todayIso: "2026-01-01", dueOn: "2025-12-31" }, // changement d'année
+  { todayIso: "2026-12-31", dueOn: "2026-07-01" },
+];
+
+function invoice(dueOn: string): ErpDocInput {
+  return {
+    id: "aaaaaaaa-0000-4000-8000-000000000001",
+    kind: "invoice",
+    number: "FA-2026-0007",
+    status: "sent",
+    dueOn,
+    paidCents: 0,
+    totalCents: 100_000,
+    projectId: null,
+  };
+}
+
+describe("invariant FR-003 — le nombre de jours vient de `erp/schedule.ts`", () => {
+  it.each(CASES)("`daysOverdue` égale `overdueDays()` sur $dueOn → $todayIso", ({ todayIso, dueOn }) => {
+    const scheduleInput = {
+      kind: "invoice" as const,
+      status: "sent",
+      dueOn,
+      paidCents: 0,
+      totalCents: 100_000,
+      todayIso,
+    };
+    const { signals } = deriveSignals({ todayIso, now: NOW, erpDocuments: [invoice(dueOn)] });
+
+    // Ce que la fonction du domaine répond : le signal suit, y compris dans ses silences.
+    // `isOverdue` dit non ne veut pas dire « rien à signaler » : une échéance du jour ou à venir
+    // produit un `invoice_due_soon`. L'invariant porte sur le kind de RETARD et son chiffre.
+    if (!isOverdue(scheduleInput)) {
+      expect(signals.find((s) => s.kind === "invoice_overdue")).toBeUndefined();
+      return;
+    }
+    const overdueSignal = signals.find((s) => s.kind === "invoice_overdue");
+    expect(overdueSignal).toBeDefined();
+    expect(overdueSignal!.daysOverdue).toBe(overdueDays(scheduleInput));
+  });
+
+  it("les jours À VENIR aussi viennent de `daysBetween()` (aucun comptage maison)", () => {
+    const todayIso = "2026-03-01";
+    for (const dueOn of ["2026-03-02", "2026-03-05", "2026-03-08"]) {
+      const { signals } = deriveSignals({ todayIso, now: NOW, erpDocuments: [invoice(dueOn)] });
+      expect(signals[0].kind).toBe("invoice_due_soon");
+      expect(signals[0].daysRemaining).toBe(daysBetween(todayIso, dueOn));
+    }
+  });
+
+  it("le retard d'un livrable se juge par `production/progress`, pas par une comparaison locale", () => {
+    const todayIso = "2026-03-01";
+    for (const state of ["todo", "in_progress", "review", "blocked", "done"]) {
+      for (const dueOn of ["2026-02-10", todayIso, "2026-02-20"]) {
+        const { signals } = deriveSignals({
+          todayIso,
+          now: NOW,
+          // `blocked` est signalé par son état avant toute échéance : exclu de cette matrice.
+          deliverables: [{ id: "dl", projectId: null, title: "t", state, dueOn: state === "blocked" ? null : dueOn }],
+        });
+        const overdueSignal = signals.find((s) => s.kind === "deliverable_overdue");
+        const scheduleSaysOverdue = state !== "blocked" && isDeliverableOverdue({ state, dueOn, todayIso });
+        expect(Boolean(overdueSignal)).toBe(scheduleSaysOverdue);
+        if (overdueSignal) expect(overdueSignal.daysOverdue).toBe(daysBetween(dueOn, todayIso));
+      }
+    }
+  });
+});
+
+describe("invariant FR-003 — aucune arithmétique de jours n'est réécrite dans `signals.ts`", () => {
+  const raw = readFileSync(fileURLToPath(new URL("./signals.ts", import.meta.url)), "utf8");
+  // Les commentaires sont ôtés avant le scan : ce qui est INTERDIT est une primitive dans le CODE,
+  // et le module documente justement ce qu'il ne fait pas (« jamais `new Date()` ici »). Scanner
+  // les commentaires ferait échouer le test sur une phrase qui dit exactement la vérité.
+  const source = raw.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^[ \t]*\/\/.*$/gm, "");
+
+  it("le module importe bien les fonctions du domaine (le rappel existe, il n'est pas décoratif)", () => {
+    expect(source).toMatch(/from "@\/lib\/erp\/schedule"/);
+    expect(source).toMatch(/from "@\/lib\/production\/progress"/);
+    expect(source).toMatch(/overdueDays\s*\(/);
+    expect(source).toMatch(/isDeliverableOverdue\(/);
+  });
+
+  it("aucune primitive de calcul temporel n'apparaît dans le module", () => {
+    // `86_400_000` et `Date.UTC(` sont les deux signatures d'un comptage de jours écrit à la main ;
+    // `setUTCDate`/`setDate` en sont la variante par mutation d'un objet Date.
+    for (const forbidden of ["86_400_000", "Date.UTC(", "setUTCDate", "setDate(", "getFullYear(", "getMonth("]) {
+      expect(source.includes(forbidden)).toBe(false);
+    }
+  });
+
+  it("le module ne demande jamais l'heure au système (jour et horodatage sont injectés)", () => {
+    // ADR-0001 : un module PUR qui appellerait `new Date()` cesserait d'être rejouable, et son
+    // relevé changerait selon l'heure du test.
+    expect(source).not.toMatch(/new Date\(/);
+    expect(source).not.toMatch(/Date\.now\(/);
+    expect(source).not.toMatch(/todayIsoUtc\(/);
+  });
+});

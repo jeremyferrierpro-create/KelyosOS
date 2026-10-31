@@ -191,6 +191,63 @@ Reprendre l'implémentation « à 100 % des moteurs » dans l'ordre du registre 
 
 ---
 
+## Addendum du 29 octobre 2026 — chiffres corrigés, affirmations dépassées
+
+Cet audit reste valable sur son diagnostic de fond (infrastructure réelle, cognition et métier
+à construire). Trois de ses chiffres et affirmations doivent être corrigés, avec la méthode qui
+a produit la correction.
+
+**1. §6 « 34 références de preuve pointent hors du dépôt » — chiffre surévalué par la méthode.**
+Le contrôle d'alors comparait chaque chaîne `evidence:` à un chemin, y compris quand elle
+désignait de la prose annotée (« `kernel/auth.test.ts` (181 tests) », « `src/lib/rag/*.test.ts
+(unit)` », une phrase entière). Une nouvelle mesure, faite en distinguant quatre buckets
+(chemin **exact** / fichier trouvé **sous un autre chemin** / **introuvable** / **prose** non
+vérifiable), donne, sur les 111 preuves déclarées des 29 moteurs :
+
+```
+chemin exact résolu ............. 63
+citation imprécise (nom seul) ... 15
+introuvable dans le dépôt ....... 23
+prose non vérifiable ............ 10
+moteurs COMPLETE / PARTIELLE / SANS chemin exact : 13 / 4 / 12
+```
+
+**Conséquence la plus importante : aucun des 16 moteurs annoncés `PROVEN`/`PROVEN-LIVE` n'est
+sans preuve exacte.** La phrase « dont 5 portés PROVEN » et l'exemple du §6
+(« `context-engine` (**PROVEN**) : `context-resolver.ts`, `context-graph.ts`… introuvables »)
+ne se vérifient plus : ces moteurs ont depuis été livrés avec leurs fichiers réels, et leurs
+preuves citées résolvent. L'outil est reproduisible :
+`node node_modules/tsx/dist/cli.mjs scripts/audit-catalogue-evidence.ts` ; matrice complète
+dans [`docs/kelyos-transformation/REGISTRE-MOTEURS-MESURE.md`](kelyos-transformation/REGISTRE-MOTEURS-MESURE.md).
+La conclusion de fond du §6 demeure valable pour les moteurs non prouvés : 23 références
+fantômes, et **un** moteur (`#28 api-integration-gateway`) annonce `PROVEN` sans aucune preuve
+résolue — c'est la seule sur-annonce de maturité restante.
+
+**2. §3 « Le planificateur n'existe pas » — faux depuis la Feature 006 (P041).**
+`src/lib/planner/` existe (fournisseur Ollama réel génération + embeddings, admission
+fail-closed contre `buildDefaultRegistry()`, repli déterministe étiqueté) avec route gouvernée
+`/api/planner/mission`, ses tests unitaires (`src/lib/planner/planner.test.ts`) et un E2E
+Playwright (`e2e/planner-ollama.spec.ts`, 4/4 consigné en P041).
+`#3 planner-goal` et `#19 local-llm` sont `PROVEN`/`PROVEN-LIVE`. La « Phase 2 — cerveau » du §8
+est donc **engagée**, pas à faire ; reste la boucle d'observation et la file persistante (§8.5,
+§8.6), qui ne sont pas prouvées.
+
+**3. §2 et §5 — inventaires dépassés.** Les mini-apps montées sont **10** (et non 8) :
+se sont ajoutées Espaces (P049-P050) et CRM (P051). Le schéma déclare **21** tables. Les lignes
+§4 « `projects` = 0 », `artifacts` = 0 » Concernaient la voie *legacy* ; la voie gouvernée
+`kernel_projects` est pleine et prouvée en vif (27/27), de même que la persistance
+missions/artéfacts (34/34) et le CRM (67 assertions, 0 résidu). Les références fantômes
+`project-vertical.ts` et `crm-vertical.ts`, citées en §6, ont été levées du catalogue.
+
+**Point d'entrée actuel pour piloter :**
+[`docs/kelyos-transformation/PLAN-IMPLEMENTATION-GLOBAL.md`](kelyos-transformation/PLAN-IMPLEMENTATION-GLOBAL.md)
+(phases G1→G9 et première phase exécutable),
+[`RISQUES-ET-BLOCAGES.md`](kelyos-transformation/RISQUES-ET-BLOCAGES.md) (R-01 à R-12),
+[`AUDIT-SYSTEME-VOCAL.md`](kelyos-transformation/AUDIT-SYSTEME-VOCAL.md) (les 14 étapes),
+[`SUIVI-COUVERTURE.md`](kelyos-transformation/SUIVI-COUVERTURE.md) (dénominateurs).
+
+---
+
 ## Annexe — risque immédiat relevé
 
 `git status` montre **36 fichiers modifiés et 44 chemins non suivis jamais commités** : les lots 17, 18, 20 et 23 (reprise contrôlée, authentification réelle `kernel_identities`/`kernel_credentials`, migrations `0011`/`0012`, machine à états, ratelimit, voie gouvernée du cockpit) ne vivent que dans l'arbre de travail. Le dernier commit poussé (`b4a5d2c`) ne contient que le travail Integrity Engine. Une perte de disque ou un `reset` mal placé détruirait plusieurs lots déclarés `PROVEN-LIVE` dans `specs/REGISTRE.md`. À traiter avant tout nouveau chantier (commit fractionné, sur ta demande explicite uniquement).

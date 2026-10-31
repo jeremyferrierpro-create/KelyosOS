@@ -14,6 +14,7 @@
 | `src/lib/catalogue/engines.ts` | **Source de vérité runtime** des 28 moteurs (dérivée du §E + phases 4F→4M) : contrats E/S, dépendances, `toolRefs`, permissions, `implementationStatus`/`validationStatus`, limitations. |
 | `src/lib/catalogue/types.ts` | Typage `EngineEntry`, maturité (PLANNED→PROVEN), validation (incl. `CONTRACT-PROVEN`, `NOT_PROVEN`). |
 | `specs/REGISTRE.md` | Registre des **unités de travail** (phases/track/LOT 1–17) ; règle d'admission 17+ (FR-004 Spec Kit). |
+| `docs/kelyos-transformation/REGISTRE-MOTEURS-MESURE.md` | **Ajout 29/10/2026 — matrice de couverture mesurée** : chaque chaîne `evidence:` du catalogue est confrontée au disque (`scripts/audit-catalogue-evidence.ts`). Ce document ne remplace ni le présent registre ni `engines.ts` ; il répond à une question que ni l'un ni l'autre ne traite : *la preuve citée existe-t-elle ?* Nombre de moteurs constaté : **29** (les « 28 » de la ligne 13 et 14 correspondent à l'état d'avant l'`integrity-engine`, seul moteur sans numéro d'héritage). |
 | `docs/adr/0001`, `docs/adr/0002` | Cerveau **agnostique** (simulé = repli légitime, non un bug) ; **effets réels en mode simulé encadré**. |
 | `docs/adr/0003` | Consolidation LOT 21 : catalogue 28 strict + matrice 29–60 (§6), modèle gouverné des skills, critères d'intégration frontend (§7), phasage. |
 | `conductor/product-guidelines.md`, `README.md`, `ARCHITECTURE.md` | Vision produit (copilote agence web DWWM, OS navigateur). |
@@ -34,8 +35,19 @@ gouvernance (SocGuard), et 28 moteurs. (README, ARIA vision, §A du Phase 0.)
 - **D4** — principal + tenant + session pour le cockpit (**livré** : kernel auth/sessions, PROVEN).
 - **D5** — frontière d'exécution : les outils navigateur (JS/Python/image/search côté client)
   sont un **repli étiqueté**, à terme remplacés par le **Tool Registry gouverné**.
+  **→ Bascule faite pour le shell de développement (Feature 020 / P055, 2026-10-29)** :
+  `Terminal.tsx` dispatche **par défaut** la voie gouvernée (`runGovernedTool` → mission →
+  `execute` → relecture journalisée), le repli navigateur devient un **opt-in étiqueté**
+  `--local`. Preuve live **13 OK / 0 KO** sur Neon réel. La décision LOT 23 §8 (Code.tsx)
+  n'est **pas** remise en cause par 020 : `Code.tsx` conserve sa double voie déjà séparée (FR-012).
 - **D6** — politique local/cloud (Ollama / clés) — **non tranchée**, bloque les moteurs d'inférence.
 - **D7** — moteurs absents à **construire** : Proactive (#8), Notification/Event (#27), Mail (#18).
+  → **Les trois sont construits** (unités 021 et 022, 29/10/2026). `#27` et `#8` sont
+  `PROVEN`/`PROVEN-LIVE` (`scripts/verify-notifications-live.ts` 14 OK/0 KO) ; `#18` est
+  `IMPLEMENTED`/**`CONTRACT-PROVEN`** (`scripts/verify-mail-live.ts` 33 OK/0 KO) : la boîte d'envoi,
+  la déduplication, la décision humaine et la péremption sont prouvées, et l'**absence** de
+  fournisseur est **persistée** (`blocked` + `smtp_not_configured`) au lieu d'être simulée.
+  Plus aucun moteur du catalogue n'est `PLANNED`.
 
 **Avancement consolidé** : les LOT 7→17 ont bâti et **prouvé** le noyau d'orchestration gouverné
 dans le dépôt (missions multi-étapes, persistance Neon, journal d'étapes, fiabilité/annulation/
@@ -47,6 +59,12 @@ demeure `CONTRACT-PROVEN`/`BLOCKED`, et les moteurs « à construire » sont `NO
 Ce que le dépôt **ne définit pas** et qui empêche de déclarer un moteur opérationnel :
 - **Périmètre fonctionnel précis par moteur absent** : le §E donne une finalité + un « manque »,
   mais pas de cahier de charges d'acceptation pour Proactive, Notification, Mail (D7). → à spécifier.
+  **Levée pour les trois moteurs** : `specs/021-reveil-proactif-notifications/spec.md` porte 6 US,
+  FR-001..FR-017, SC-001..SC-008 et un § Décisions **tranché par la mesure** (réveil à la demande
+  borné, jamais planifié ; le retard reste dérivé ; `delivery_failed` reste un contrat **non
+  exercé**), et `specs/022-mail-gouverne/spec.md` porte le compte-rendu de mail gouverné avec son
+  **critère d'acceptation à deux branches** (envoi réel **ou** contrat isolé + `BLOCKED` assumé).
+  Il ne reste **aucun** moteur sans cahier des charges d'acceptation.
 - **D6 non tranchée** : aucun moteur d'inférence (Local/Cloud LLM, #19/#20) ne peut être `PROVEN`
   sans fournisseur actif (coût/clé/latence). Ce n'est **pas** une hypothèse à lever seul.
 - **Frontière d'autorité de donnée (D3)** : aucune règle écrite de réconciliation entre
@@ -84,7 +102,7 @@ réels) · `UNIT-PASSED` · `CONTRACT-PROVEN` · `NOT_PROVEN` · `MISSING`.
 | 3 | Planner / Goal (`planner-goal`) | Décomposer une mission en DAG de sous-tâches + routage | cloud-llm-gateway | IMPLEMENTED / CONTRACT-PROVEN | Plan ancré sur LLM réel `BLOCKED` (D6). Repli : plan **déterministe** gouverné prouvable maintenant. |
 | 4 | Execution / Observation Loop (`execution-observation-loop`) | Boucle déterministe + observation + réentrée ; 9 outils | operator-core, planner | **PROVEN** / PROVEN-LIVE | Retry/itération autonome **volontairement absents** (choix gouverné, §LOT 17). |
 | 7 | Workflow / Persistent Operator (`workflow-persistent`) | Continuité, persistance d'état, reprise | operator-core | **PROVEN** / **PROVEN-LIVE** (LOT 20 — feature 004 clôturée) | Critère atteint : reprise contrôlée prouvée en réel (`e2e/lot20-continuation.spec.ts` 5/5, filiation 0011). Reste : pas de reprise in-memory d'un run en cours, pas d'éditeur d'overrides dans l'UI, pas d'API de lecture par conversation. |
-| 8 | Proactive Engine (`proactive-engine`) | Détection échéances/blocages, réveil borné | notification, workflow | **PLANNED** / MISSING | **À construire** (D7) + scheduler. Critère : non documenté → à spécifier. |
+| 8 | Proactive Engine (`proactive-engine`) | Détection échéances/blocages, réveil borné | notification, workflow | **PROVEN** / **PROVEN-LIVE** (unité 021) | Critère **atteint** : une échéance ERP, un livrable bloqué ou une demande d'approbation sont **dérivés** du dépôt déjà écrit, **persistés**, **dédupliqués** et **éteints** quand le fait disparaît — preuve live 14 OK/0 KO sur Neon. Reste : **aucun scheduler** (réveil à la demande, mesuré), et aucune exécution automatique **par construction**. |
 | 13 | Agent Orchestrator (`agent-orchestrator`) | Coordination multi-agents (DAG, dispatch, agrégation) | planner | IMPLEMENTED / CONTRACT-PROVEN | DAG dynamique PARTIAL ; cockpit⇄runtime NOT_PROVEN (→ #1). |
 
 ### Famille C — Contexte, connaissance, mémoire
@@ -99,7 +117,7 @@ réels) · `UNIT-PASSED` · `CONTRACT-PROVEN` · `NOT_PROVEN` · `MISSING`.
 
 | # | Moteur (id) | Finalité | Dépend | État | Travaux → critères |
 |--|--|--|--|--|--|
-| 17 | Browser / Dev Tools (`browser-dev-tools`) | Code exec, git, workspace, scaffolding (5 outils) | tool-registry, operator | IMPLEMENTED / CONTRACT-PROVEN | Outils navigateur **non gouvernés** (D5). Critère : passer par #1/#21. |
+| 17 | Browser / Dev Tools (`browser-dev-tools`) | Code exec, git, workspace, scaffolding (5 outils) | tool-registry, operator | **PROVEN / PROVEN-LIVE** (Feature 020, 2026-10-29) | **Bascule D5 faite et mesurée** : 6 commandes du shell résolvent un outil **enregistré** (`buildDefaultRegistry()`, 10 outils) avec `risk`/`readOnly` identiques, exécution **réelle**, résultat **journalisé et relu** ; repli navigateur = opt-in `--local` étiqueté ; Python gouverné `BLOCKED` (non simulé). Portées corrigées : `tool:execute` **et** `mission:write` **et** `mission:read`. Reste : pas d'orchestration multi-étapes dans le shell, `git` non promis, preuve navigateur (écran capturé) hors périmètre. |
 | 23 | Project / Workspace (`project-workspace`) | Cycle de vie projets/espaces, livrables | identity | SCAFFOLDED / CONTRACT-PROVEN | Workspace implicite unique ; **UI cockpit MISSING**. |
 | 25 | Artifact / Document (`artifact-document`) | Stockage artefacts + intégrité SHA-256 | project, tool-registry | IMPLEMENTED / CONTRACT-PROVEN | Aller-retour objet **`BLOCKED`** (creds S3/upload réels non démontrés en session). |
 
@@ -119,8 +137,8 @@ réels) · `UNIT-PASSED` · `CONTRACT-PROVEN` · `NOT_PROVEN` · `MISSING`.
 | 14 | CRM Engine (`crm-engine`) | Prospects/pipeline/contacts | identity, project | SCAFFOLDED / CONTRACT-PROVEN | Passer sous edge gouverné (D2). |
 | 15 | ERP Engine (`erp-engine`) | Factures/devis/commandes/finance | crm, identity | SCAFFOLDED / CONTRACT-PROVEN | Réconciliation vNext↔legacy sous gouvernance. |
 | 16 | Production Engine (`production-engine`) | Livrables/temps/progression | project, artifact | SCAFFOLDED / CONTRACT-PROVEN | Progression sur données réelles = PARTIAL. |
-| 18 | Mail / Integrations (`mail-integrations`) | SMTP + connecteurs | identity | **PLANNED** / MISSING | **À construire** (D7) + fournisseur/comptes. |
-| 27 | Notification / Event (`notification-event`) | Notif. autonome : déclencheurs/échéances | observability, workflow | **PLANNED** / MISSING | **À construire** (D7) ; `events.ts` = passif. |
+| 18 | Mail / Integrations (`mail-integrations`) | Boîte d'envoi gouvernée : compose, décide, confronte au transport | identity, erp, crm | **IMPLEMENTED** / **CONTRACT-PROVEN** (unité 022) | Critère **tenu par sa seconde branche** : `kernel_mail_outbox` (0021, 10 `CHECK` dont `expires_at > created_at`, index unique **partiel** de déduplication, 2 FK composites), 3 routes gouvernées (`api/mail`), 6 modules purs + dépôt tenant-first, `mailClient` pur, vue additive, preuve live 33 OK/0 KO. Reste : **aucun** transport (l'expédition écrit `blocked`), aucune réception, aucune pièce jointe, aucun renvoi automatique, `provider_unavailable` jamais observé en vif. |
+| 27 | Notification / Event (`notification-event`) | Notif. autonome : déclencheurs/échéances | observability, workflow | **PROVEN** / **PROVEN-LIVE** (unité 021) | Critère **atteint** : `kernel_notifications` (0020), déduplication par index unique **partiel**, cycle lue/écartée/révoquée, 2 routes gouvernées, client pur, preuve live 14 OK/0 KO. Reste : **aucune livraison sortante** (ni mail, ni push) — 022 a livré la **file** d'envoi gouvernée de `#18`, pas un transport ; `delivery_failed` reste un contrat **non exercé**. |
 | 28 | API / Integration Gateway (`api-integration-gateway`) | Passerelle unifiée : auth edge, erreurs, timeout | identity, governance | PROVEN / CONTRACT-PROVEN | Config CORS client cockpit à définir. |
 
 ## 3. Fondations transversales (déjà portées par les exigences, non réinventées)
@@ -135,10 +153,17 @@ réels) · `UNIT-PASSED` · `CONTRACT-PROVEN` · `NOT_PROVEN` · `MISSING`.
 
 ## 4. Synthèse de maturité
 
-- **10 moteurs PROVEN en maturité** (noyau/gouvernance/orchestration/outils/identité/passeroles + workflow persisté) dont plusieurs **PROVEN-LIVE** via e2e + Neon (LOT 13/15/16/17/19/20).
-- **~8 IMPLEMENTED** mais intégration cockpit/observabilité non démontrée → dépendances de #1/#24.
-- **~7 SCAFFOLDED** `CONTRACT-PROVEN` (inférence, verticales) — beaucoup **`BLOCKED`** par fournisseurs externes (D6) ou non re-homed (D2).
-- **4 réellement absents/à construire** : Proactive (#8), Notification (#27), Mail (#18), + Voice/Vision **non gouvernés** côté vNext.
+- **24 moteurs PROVEN en maturité** (mesure du 29/10 après unité 022 : `implementationStatus` =
+  PROVEN **24**, IMPLEMENTED **4**, SCAFFOLDED **1**, PLANNED **0** sur 29). Validation mesurée :
+  **`PROVEN-LIVE` 23** (dont `#27` notification), **`CONTRACT-PROVEN` 2** (`#18` mail, `#28` passerelle
+  HTTP — la logique est prouvée, pas une intégration réelle de bout en bout : aucun transport pour
+  `#18`, aucun client CORS défini pour `#28`), **`UNIT-PASSED` 2** (`#12`, `#11`), **`NOT_PROVEN` 2**
+  (`#10`, `#20`).
+- **4 IMPLEMENTED** mais intégration cockpit/observabilité non démontrée : `#10` voix, `#11` vision,
+  `#18` mail (contrat seul, aucun transport), `#28` passerelle HTTP.
+- **1 SCAFFOLDED** `#20` cloud-llm-gateway, `BLOCKED` par D6 (fournisseur d'inférence).
+- **0 moteur réellement absent** : Mail (#18) est **sorti de cette liste** en unité 022, comme
+  Proactive (#8) et Notification (#27) en unité 021. Voice/Vision restent **non gouvernés** côté vNext.
 
 Ce n'est **pas** « 28 moteurs terminés ». Les deux plus forts déblocages par moteur déjà prouvé
 ont été exécutés : l'**intégration cockpit↔noyau (#1, LOT 19)** a converti la limitation
@@ -163,12 +188,12 @@ spécialisée supplémentaire (ADR-0003 D-CAT-4).
 |--|--|--|--|--|
 | PHASE MOTEUR 01 | Operator Core | `operator-core` | — (fondations #12/#21/#26 prouvées) | **PROVEN** (noyau + cockpit, LOT 19) — **clôturée** |
 | PHASE MOTEUR 02 | Decision Engine | `decision-engine` | #12 | PROVEN (admission) — reste : explicabilité/traçabilité enrichies |
-| PHASE MOTEUR 03 | Planner / Goal | `planner-goal` | **#20 (D6)** | BLOCKED (plan LLM réel) — repli déterministe gouverné prouvé via #01 |
+| PHASE MOTEUR 03 | Planner / Goal | `planner-goal` | #20 (D6 **ratifiée**) | **PROVEN-LIVE** (Feature 006 : `src/lib/planner` + route `/api/planner/mission`, cerveau Ollama local produit un plan gouverné admis fail-closed, exécuté par la voie orchestrée #01 — e2e `e2e/planner-ollama.spec.ts` 4/4 sur serveur réel+Ollama). Reste : branchement sur une commande UI cockpit explicite (additif, volontairement non fait — ne régresse pas la voie déterministe prouvée LOT 19/20) |
 | PHASE MOTEUR 04 | Execution / Observation Loop | `execution-observation-loop` | #1, #3 | PROVEN-LIVE (boucle + journal persistant LOT 15/16) |
 | PHASE MOTEUR 05 | Memory / Second Brain | `memory-second-brain` | — (rappel sémantique → #22) | IMPLEMENTED / CONTRACT-PROVEN |
 | PHASE MOTEUR 06 | Context Engine | `context-engine` | #5 | PROVEN (unit) |
 | PHASE MOTEUR 07 | Workflow / Persistent Operator | `workflow-persistent` | #1 | **PROVEN-LIVE** (feature 004, LOT 20) — **clôturée** |
-| PHASE MOTEUR 08 | Proactive Engine | `proactive-engine` | #27, #7 | MISSING — exigences non documentées (D7) → à spécifier avec le décideur |
+| PHASE MOTEUR 08 | Proactive Engine | `proactive-engine` | #27, #7 | **PROVEN-LIVE** (unité 021 / `specs/021`) — le réveil est déterministe et borné, **sans scheduler** ; reste à en faire une **cadence** si le produit en décide un jour (D7 résiduel) |
 | PHASE MOTEUR 09 | Approval / Risk Engine | `approval-risk-engine` | #12, #2 | PROVEN (read-only) — reste : gate sur outils d'écriture |
 | PHASE MOTEUR 10 | Voice Engine | `voice-engine` | #20, #19 | BLOCKED / USER-PROVEN REQUIRED (services locaux + matériel) |
 | PHASE MOTEUR 11 | Vision Engine | `vision-engine` | #20, #25 | PARTIAL — OCR/vision sémantique BLOCKED (modèle) |
@@ -177,9 +202,9 @@ spécialisée supplémentaire (ADR-0003 D-CAT-4).
 | PHASE MOTEUR 14 | CRM Engine | `crm-engine` | #26, #23 | SCAFFOLDED — re-homing sous edge gouverné (D2) |
 | PHASE MOTEUR 15 | ERP Engine | `erp-engine` | #14, #26 | SCAFFOLDED |
 | PHASE MOTEUR 16 | Production Engine | `production-engine` | #23, #25 | SCAFFOLDED |
-| PHASE MOTEUR 17 | Browser / Dev Tools | `browser-dev-tools` | #21, #1 | PARTIAL — outils navigateur non gouvernés (D5) |
-| PHASE MOTEUR 18 | Mail / intégrations | `mail-integrations` | #26 | MISSING — exigences + fournisseur non documentés (D7) |
-| PHASE MOTEUR 19 | Local LLM / Local Brain | `local-llm` | #20 (D6) | BLOCKED — Ollama/modèles non vérifiés |
+| PHASE MOTEUR 17 | Browser / Dev Tools | `browser-dev-tools` | #21, #1 | **PROVEN-LIVE** — bascule D5 **livrée** par Feature 020 (2026-10-29) : `specs/020-bascule-outils-dev-gouvernes`, `scripts/verify-devtools-live.ts` 13 OK/0 KO |
+| PHASE MOTEUR 18 | Mail / intégrations | `mail-integrations` | #26, #15, #14 | **CONTRACT-PROVEN** — unité 022 (`specs/022-mail-gouverne`, 2026-10-29) : exigences écrites, contrat `MailTransport` **isolé**, composition/déduplication/décision humaine/péremption dérivée **prouvées en vif** (33 OK/0 KO) ; l'expédition écrit `blocked` + `smtp_not_configured` — le fournisseur reste **absent, jamais simulé** |
+| PHASE MOTEUR 19 | Local LLM / Local Brain | `local-llm` | #20 (D6 **ratifiée**) | **PROVEN** (Feature 006 : `src/lib/planner/providers/ollama.ts` — fournisseur local RÉEL exécuté dans le dépôt, génération JSON + embeddings `nomic-embed-text` 768 dims, testé en unitaire ET en vif via l'e2e planificateur ; remplace la référence fantôme). Reste : consommation effective des embeddings par le RAG #22 (phase séparée) |
 | PHASE MOTEUR 20 | Cloud LLM Gateway / Model Router | `cloud-llm-gateway` | #12 (D6) | BLOCKED — clés/coût ; goulot cognitif de #03/#10/#11/#13/#19 |
 | PHASE MOTEUR 21 | Tool Registry / Exec | `tool-registry` | #12, #26 | PROVEN-LIVE |
 | PHASE MOTEUR 22 | RAG / Knowledge | `rag-knowledge` | #6, #21 (+ embeddings) | PARTIAL — index vectoriel BLOCKED (provider inactif) |
@@ -187,7 +212,7 @@ spécialisée supplémentaire (ADR-0003 D-CAT-4).
 | PHASE MOTEUR 24 | Observability / Audit | `observability-audit` | #1 | IMPLEMENTED — reconstruction depuis l'UI restante |
 | PHASE MOTEUR 25 | Artifact / Document | `artifact-document` | #23, #21 (+ S3) | PARTIAL — aller-retour objet à re-prouver |
 | PHASE MOTEUR 26 | Identity / Permissions | `identity-permissions` | — | PROVEN-LIVE |
-| PHASE MOTEUR 27 | Notification / Event | `notification-event` | #24, #7 | MISSING — exigences non documentées (D7) |
+| PHASE MOTEUR 27 | Notification / Event | `notification-event` | #24, #7 | **PROVEN-LIVE** (unité 021) — persistance gouvernée et cycle de vie prouvés ; la **diffusion** (mail/push/webhook) reste hors périmètre (unité 022) |
 | PHASE MOTEUR 28 | API / Integration Gateway | `api-integration-gateway` | #26, #12 | PROVEN (vNext) — hors périmètre dépôt aria, CORS à définir |
 
 **Règle de sélection des prochaines phases** (dérivée de l'état réel ci-dessus) : une phase
@@ -197,8 +222,10 @@ externe non tranché (D6/D7) sans décision du décideur. État : **01 et 07 son
 l'UI — dépend #1, prouvé ; convertit aussi les sorties des autres moteurs en preuves
 observables), puis **02/09** (enrichissements gouvernance — dépendent #12/#2 prouvés ; le
 gate d'écriture de 09 conditionne l'ouverture des phases de développement 17/21), puis
-**05/06** (mémoire/contexte réels). Les phases 03,
-08, 10, 11, 18, 19, 20, 22, 27 restent **BLOCKED/faute de décision documentée** (D6/D7/provider) —
+**05/06** (mémoire/contexte réels). **Mise à jour Feature 006 (2026-10-28) : D6 étant
+ratifiée et le service Ollama vérifié, les phases 03 et 19 sont passées `PROVEN`/`PROVEN-LIVE`
+et sortent de la liste bloquée.** Les phases
+08, 10, 11, 18, 20, 22, 27 restent **BLOCKED/faute de décision documentée** (D6 résiduelle/cloud, D7/provider) —
 les spécifier exige un arbitrage du décideur, pas une hypothèse de l'implémenteur.
 
 ## 6. Catalogue consolidé — candidats spécialisés 29–60 (matrice de non-duplication, LOT 21)
@@ -223,7 +250,7 @@ répertoires) ; `scripts/verify-skill-inventory.mjs` ; `SKILLS` = 37 entrées, 3
 | 31 | UI & Design System | SKILL → CAPACITÉ #17 | `tailwind-design-system`, `design-system-selector` ; `postcss.config.mjs` réel | Le dépôt possède déjà la pile design system ; la « génération de système » est un savoir-faire, pas un sous-système. |
 | 32 | Figma & Prototyping | MOTEUR AUTONOME CANDIDAT (différé) | #28 API Gateway (futur connecteur) | Dépend d'une API tierce + comptes non documentés ; devient une intégration du gateway, pas un moteur, tant que le fournisseur n'est pas décidé. |
 | 33 | Software Architecture | SKILL | `backend-architect`, `database-architect` | Expertise de conseil sans boucle d'exécution propre ; les décisions vivent dans `docs/adr/`. |
-| 34 | Frontend Development | CAPACITÉ #17 | `browser-dev-tools` (`file.write`, `code.execute`) + skills TS/Next | Outils et boucle d'exécution existants (`tool-registry` PROVEN-LIVE) ; écran `Code.tsx` présent (voie non gouvernée, D5). |
+| 34 | Frontend Development | CAPACITÉ #17 | `browser-dev-tools` (`file.write`, `code.execute`) + skills TS/Next | Outils et boucle d'exécution existants (`tool-registry` PROVEN-LIVE) ; écran `Code.tsx` présent (double voie séparée, D5). Depuis 020, le **shell** (`Terminal.tsx`) pilote la voie gouvernée **par défaut**. |
 | 35 | Backend & API Development | CAPACITÉ #17/#21 + SKILL | `api-design-principles`, `nodejs-backend-patterns` | idem 34 ; la conception d'API est documentée par skill. |
 | 36 | Database Engineering | SKILL → CAPACITÉ #22/#23 | `postgresql`, `sql-optimization-patterns`, `database-admin` ; Drizzle/Neon réels | Le schéma et les migrations sont un atelier, pas un moteur ; l'accès données passe l'autorité kernel (#3 D3). |
 | 37 | Code Generation & Refactoring | CAPACITÉ #17/#4 | forge `run_js`, `execution-observation-loop` PROVEN-LIVE | Existe (ADR-0002 effets réels) ; reste à basculer sous voie gouvernée #1 (critère phase 17). |
@@ -238,12 +265,12 @@ répertoires) ; `scripts/verify-skill-inventory.mjs` ; `SKILLS` = 37 entrées, 3
 | 46 | Business Document | CAPACITÉ #25 + #15 (devis/factures) | ERP scaffoldé (`erp-engine`) | les documents métier sont des artefacts ; la verticale ERP attend son re-homing D2. |
 | 47 | DevOps & Release | CAPACITÉ #16 | `production-engine` (SCAFFOLDED), `.github/workflows` | la chaîne existe (CI + porte déploiement P029 `BLOCKED` — contradiction à solder, décision décideur). |
 | 48 | External Integration | DOUBLON assumé → #28 | `api-integration-gateway` | c'est la définition même du #28 ; écarté pour éviter un jumeau. |
-| 49 | Runtime Diagnostics & Recovery | CAPACITÉ #24 | réconciliation/crash recovery **prouvés** (`reconcile-incoherence-real.ts` 11/11, journal LOT 15/16) | la reprise existe côté kernel ; le diagnostic actif (détection→alerte) reste travail de la phase 24 + #27. |
+| 49 | Runtime Diagnostics & Recovery | CAPACITÉ #24 | réconciliation/crash recovery **prouvés** (`reconcile-incoherence-real.ts` 11/11, journal LOT 15/16) | la reprise existe côté kernel ; la détection d'**échéance/blocage** est livrée (021 : #27+#8), mais la détection d'**anomalies runtime** reste travail de la phase 24. |
 | 50 | Estimation & Quotation | CAPACITÉ #15 | ERP (devis) | même domaine métier que l'ERP ; pas de responsabilité distincte. |
-| 51 | Scheduling & Capacity | CAPACITÉ #8/#27 (futurs) | Proactive/Notification `PLANNED` (D7) | l'ordonancement exige un scheduler + exigences D7 non documentées → suit la phase 08/27, pas une phase propre. |
+| 51 | Scheduling & Capacity | CAPACITÉ #8/#27 (futurs) | Proactive/Notification sont **livrés** (021) ; la **cadence** (`scheduler + file`) reste absente | le réveil prouvé est **à la demande** : planifier exige une infrastructure que le dépôt n'a pas, et le prompt déclencheur n'en promet pas — suit la phase 08/27, pas une phase propre. |
 | 52 | Client Portal & Collaboration | MOTEUR AUTONOME CANDIDAT (différé) | extension #26 (principal « client ») + #23 multi-workspaces | exige un modèle d'identité multi-tenant-client non documenté (D4 étendu) ; décision décideur requise. |
 | 53 | Business Analytics | CAPACITÉ #24 | étendues de requêtes sur les tables kernel | analytics = lecture journalisée sur les données verticales (#14–16) ; rien d'exécutoire de neuf. |
-| 54 | Support & Incident | CAPACITÉ #18 (futur) | Mail `PLANNED` D7 | un ticketing sans canal de réception (mail) est une coquille ; attend #18. |
+| 54 | Support & Incident | CAPACITÉ #18 | Mail **`CONTRACT-PROVEN`** (022) : l'**émission** est gouvernée, la **réception** reste absente | un ticketing exige un canal de **réception** : #18 livre une boîte d'**envoi** bornée et décidée, pas la lecture d'une boîte entrante (ni IMAP ni webhook entrant) ; la coquille n'est donc levée qu'à moitié. |
 | 55 | Skill Management | SERVICE PARTAGÉ (déjà en cours) | `src/lib/catalogue/` : `SKILLS` (37) + `validateSkillLoad` + `/api/runtime/catalogue/skills` | c'est une compilation de services catalogue existants ; reste la **journalisation d'utilisation** (étape 7, `NOT_PROVEN`) à livrer en capacité #12/#24 — voir ADR-0003 D-CAT-2. |
 | 56 | Prompt & Model Evaluation | MOTEUR AUTONOME CANDIDAT (différé) | #20 Cloud LLM Gateway | évaluer des prompts exige une activité LLM réelle mesurable → `BLOCKED` D6 (aucune consommation de crédits en mission de consolidation). |
 | 57 | OCR & Document Intelligence | DOUBLON → #11 | `vision-engine` (OCR déjà consigné `BLOCKED` modèle) | le candidat et son blocage sont exactement ceux du #11 ; fusion. |

@@ -44,6 +44,19 @@ export function demoEnabled(): boolean {
   return true;
 }
 
+/**
+ * Bootstrap flag for the ONE-SHOT creation of the first operator account (013bis).
+ *
+ * By default the initial registration is reachable from the loopback only; this flag is
+ * the explicit, auditable way to allow it on a remote deployment (first boot of a hosted
+ * instance). It never re-opens an instance that already has an account — that decision
+ * belongs to `bootstrapAvailability`, not here. Kept OUT of the demo flag on purpose:
+ * the demo path is refused in production, the bootstrap is not.
+ */
+export function bootstrapEnabled(): boolean {
+  return process.env.KELYOS_BOOTSTRAP_ENABLED?.trim() === "1";
+}
+
 /** Short-lived demo session TTL (ms). Bounded server-side; the client cannot extend it. */
 export function demoSessionTtlMs(): number {
   const raw = Number(process.env.KELYOS_DEMO_TTL_MS ?? "");

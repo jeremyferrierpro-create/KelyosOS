@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-10-31T12-45-37-284Z-b25211",
+  "type": "test-run",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "node --test tests/*.test.mjs: 10/10 pass, exit 0, 577ms (see gate-run 2062ff2b realtime command evidence)",
+  "note": "node --test tests/*.test.mjs: 10/10 pass, exit 0, 577ms (see gate-run 2062ff2b realtime command evidence)",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": "agent",
+  "createdAt": "2026-10-31T12:45:37.284Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "2062ff2b3876fac10afa7c3ec67fa451e6b384d93b1c3b2fc59b7cbfe55d8401",
+  "hash": "a8f538936fee0145cbe7c181e0145020afd6d9c0828aba72df6ed620e50d4625"
+}

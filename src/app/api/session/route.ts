@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { baseContext } from "@/lib/kernel/http";
+import { baseContext, runGuarded } from "@/lib/kernel/http";
 import { ok, fail, statusOf } from "@/lib/kernel/envelope";
 import { KernelError } from "@/lib/kernel/errors";
-import { CORRELATION_HEADER, demoEnabled, demoSessionTtlMs } from "@/lib/kernel/config";
+import {
+  CORRELATION_HEADER,
+  demoEnabled,
+  demoSessionTtlMs,
+  isAuthConfigured,
+} from "@/lib/kernel/config";
 import {
   DEMO_PRINCIPAL_LABEL,
   ensureDemoIdentity,
@@ -13,12 +18,79 @@ import {
   assertTrustedOrigin,
   clearSessionCookie,
   isSecureRequest,
+  sessionBearer,
   sessionToken,
   setSessionCookie,
   assertDemoReachable,
 } from "@/lib/kernel/cookies";
+import { resolveAuth } from "@/lib/kernel/auth";
+import { defaultStore } from "@/lib/kernel/store";
+import { isDatabaseConfigured } from "@/lib/db";
+import {
+  anonymousSession,
+  capabilitiesFor,
+  projectSessionState,
+  reasonOfAuthenticationFailure,
+  type CapabilityFacts,
+} from "@/lib/session/session-state";
 
 export const dynamic = "force-dynamic";
+
+/**
+ * GET /api/session — LECTURE d'état de session (Feature 013 / P048).
+ *
+ * Répond **toujours 200** avec une vue ASSAINIE : ni jeton, ni hachage, ni mot de
+ * passe, ni identifiant interne. Une absence de session n'est PAS une erreur : c'est
+ * une réponse légitime (« je ne suis pas connecté, et voici pourquoi, et voici ce qui
+ * est disponible pour entrer »). C'est précisément ce qui manquait à l'interface, qui
+ * ne découvrait son état qu'en essuyant un 401 sur une route métier.
+ *
+ * GARDE ANTI-RÉGRESSION (FR-004) : ce handler est STRICTEMENT en lecture seule. Il ne
+ * doit JAMAIS appeler `ensureDemoIdentity`, `issueDemoSession`, `revokeSession` ni
+ * `renewSession` — aucune émission, aucun rafraîchissement, aucune révocation. Les
+ * chemins d'écriture restent POST (démo) et DELETE (démo) ci-dessous, inchangés.
+ */
+export async function GET(req: NextRequest) {
+  const ctx = baseContext(req);
+  return runGuarded(ctx, async (c) => {
+    // 1. Capacités d'entrée dérivées de faits serveur — lues SANS jamais lever :
+    //    une démo indisponible est un ÉTAT à expliquer, pas une erreur à propager.
+    let demoReachable = true;
+    let demoUnreachableReason: string | null = null;
+    try {
+      assertDemoReachable(req);
+    } catch (err) {
+      demoReachable = false;
+      demoUnreachableReason = err instanceof Error ? err.message : null;
+    }
+
+    const facts: CapabilityFacts = {
+      authConfigured: isAuthConfigured(),
+      dbConfigured: isDatabaseConfigured(),
+      demoFlag: demoEnabled(),
+      demoReachable,
+      demoUnreachableReason,
+    };
+    const capabilities = capabilitiesFor(facts);
+    const observedAt = new Date().toISOString();
+
+    // 2. Aucun cookie → anonyme explicite (motif fermé, jamais un 401).
+    const bearer = sessionBearer(req);
+    if (!bearer) return anonymousSession(capabilities, "no_cookie", observedAt);
+
+    // 3. Cookie présent → résolution réelle. Un échec (expirée, révoquée, inconnue,
+    //    identité irrésolue, persistance absente) DÉGRADE en anonyme motivé : la
+    //    lecture d'état ne fabrique jamais d'acteur et ne renvoie jamais 401.
+    try {
+      const auth = await resolveAuth(bearer, defaultStore());
+      c.auth = auth;
+      return projectSessionState(auth, capabilities, observedAt);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : null;
+      return anonymousSession(capabilities, reasonOfAuthenticationFailure(message), observedAt);
+    }
+  });
+}
 
 /**
  * /api/session — isolated DEMO browser session (Phase 4).
