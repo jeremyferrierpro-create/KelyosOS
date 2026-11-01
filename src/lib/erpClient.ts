@@ -100,10 +100,13 @@ export interface DocumentReferenceDraftInput {
 }
 
 /**
- * Champs d'enrichissement du document (livraison, conditions, pénalités, références) — communs à la
- * création et à la modification. Aucun n'est un total : ce sont des faits déclarés, jugés à l'émission.
+ * Champs d'enrichissement du document (nature, livraison, conditions, pénalités, références) —
+ * communs à la création et à la modification. Aucun n'est un total : ce sont des faits déclarés,
+ * jugés à l'émission.
  */
 export interface DocumentEnrichmentInput {
+  /** Liste fermée du `CHECK` de la base ; sans valeur posée, l'envoi est refusé (garde T015). */
+  operationNature?: "goods" | "services" | "mixed" | null;
   deliveryDate?: string | null;
   deliveryPeriodStart?: string | null;
   deliveryPeriodEnd?: string | null;

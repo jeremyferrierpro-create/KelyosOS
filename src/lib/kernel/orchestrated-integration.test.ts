@@ -13,6 +13,20 @@ import type { AuthContext } from "./types";
 import { SCOPE } from "./types";
 import { KernelError } from "./errors";
 
+// 039 T007 — la résolution de la racine d'atelier est un COLLÈGUE de l'exécution, éprouvé pour
+// lui-même ailleurs : `workspace/service.test.ts` (refus nommés) et `orchestrated-store.test.ts`
+// (refus TERMINAL, 0 outil exécuté). Ces tests LOT 8 portent sur les MÉCANIQUES du magasin (POST
+// qui exécute, idempotence, persistance et lecture du rapport, `unknown_tool` consigné au
+// registre). En mode mémoire aucune base ne fournit de racine ; on branche donc le collègue sur un
+// succès de résolution pour éprouver ces mécaniques — sans affaiblir la garantie de confinement,
+// qui vit dans les tests cités et la preuve live Neon (T014).
+vi.mock("@/lib/workspace/service", () => ({
+  resolveRootForMission: async () => {
+    const os = await import("node:os");
+    return { ok: true, root: os.tmpdir(), relative: "." };
+  },
+}));
+
 function makeAuth(tenantId = "t-lot8", principalId = "p-lot8"): AuthContext {
   const now = new Date().toISOString();
   return {

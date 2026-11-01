@@ -8,7 +8,7 @@
  * Campaign E: Conservative recovery (stale steps → blocked)
  * Campaign F: Mission-step consistency
  */
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterAll } from "vitest";
 import { randomUUID } from "node:crypto";
 import type { AuthContext } from "./types";
 import type { MissionDef } from "./orchestrator";
@@ -22,6 +22,11 @@ import {
   TERMINAL_STEP_STATES,
 } from "./step-journal";
 import { storageMode } from "./orchestrated-store";
+import { makeTempRoot, removeTempRoot } from "./test-root";
+
+// T006 — racine d'atelier temporaire, jamais le dépôt (cf. ./test-root).
+const TMP_ROOT = makeTempRoot();
+afterAll(() => removeTempRoot(TMP_ROOT));
 
 // --- Fixtures ---------------------------------------------------------------
 
@@ -194,7 +199,7 @@ describe("LOT 15 Campaign C: Orchestrator journal hooks", () => {
     await orchestrateMission(def, {
       registry: buildDefaultRegistry(),
       auth,
-      root: process.cwd(),
+      root: TMP_ROOT,
       signal: new AbortController().signal,
       onStepStart: async (stepId) => {
         started.push(stepId);
@@ -236,7 +241,7 @@ describe("LOT 15 Campaign C: Orchestrator journal hooks", () => {
     await orchestrateMission(def, {
       registry: buildDefaultRegistry(),
       auth,
-      root: process.cwd(),
+      root: TMP_ROOT,
       signal: new AbortController().signal,
       onStepStart: async (sid) => { await claimStep(mid, auth.tenant.id, sid); },
       onStepComplete: async (result) => {

@@ -51,6 +51,20 @@ CONTRACT-PROVEN (artefact contractuel présent, exécution non revécue) ·
 BLOCKED (bloqué délibérément) · NOT_PROVEN (faute de preuve vérifiable).
 Les nuances (« Terminée », « Done »…) vivent dans Notes, jamais dans Statut.
 
+## Radiations motivées (arbitrage du propriétaire, 01/11/2026 — passe C-104/C-106)
+
+**Objet : la re-preuve des LOT `NOT_PROVEN` du socle (P020, P021, P023–P027, P032) est RADIÉE
+avec motif, non effacée.** Le contenu de ces unités de session est **repris par la chaîne G**
+(G1 → G8, unités P033 et suivantes — voir `CHANTIERS.md`, blocs C-002 et suivants), avec
+**épreuves nommées sur les unités G** : les capacités du socle non reconsolidé sont aujourd'hui
+exercées par des tests et preuves live rattachés aux unités G, pas aux anciens lots. Conséquences :
+
+- la dette de re-preuve unitaire sur ces lots est **close** — elle n'est plus une exigence ouverte ;
+- les entrées P020/P021/P023–P027/P032 **restent `NOT_PROVEN`** à l'échelle VII : aucune
+  complaisance de statut, aucun chiffre fantôme — la radiation porte sur l'exigence de re-preuve,
+  pas sur le constat d'absence de preuve propre à chaque ancien lot ;
+- rien n'est effacé de l'historique : sources, alias et notes d'origine demeurent.
+
 ## Index
 
 | id | alias principaux | type | statut | feature |
@@ -117,8 +131,14 @@ Les nuances (« Terminée », « Done »…) vivent dans Notes, jamais dans Stat
 
 | P058-parcours-unique-applications | CHAÎNE G7 · assemblage apps · specs/023 | feature-sdd | **PROVEN-LIVE** | specs/023-parcours-unique-applications — un **seul chemin** relie les applications : CRM → devis → espace/production → facture, sous **une seule session**. Admise ici **avant** tout plan (règle FR-004), puis spécifiée le 2026-10-29 (`spec.md` FR-001..FR-020, SC-001..SC-008, décisions D1..D8, 0 `NEEDS CLARIFICATION`) + `checklists/requirements.md`. **Terrain mesuré** : 11 `AppId`, **2** dossiers de route seulement (`about`, `api` → aucune URL, pas de lien profond), `openApp(appId)` **sans cible**, **3** appels `openApp(` dans les applications dont **0** hors `Terminal`, `erp_documents.kernel_project_id` **existant mais jamais envoyé** par l'écran, **aucun** filtre `projectId` sur la route documents, `sourceQuoteId` **jamais rendu**, `epoch` écouté par **2** consommateurs sur **9** composants gouvernés. **Deux constats du propriétaire instruits sans les maquiller** : applications de développement web **absentes par décision** (ADR-0003 classe les capacités dev en `#17` + `Terminal`/`Code`) et **12** clés d'environnement (`GOOGLE_*`, `FIGMA_TOKEN`, `SERPAPI`, `XAI`, `GROQ`, `GEMINI`, `OPENROUTER`, `SPOTIFY`, `YOUTUBE`) lues par **0** ligne de `src/` — une clé n'implémente rien ; **25** clés de `.env.local` sont d'ailleurs absentes de `.env.example`. Les deux sont renvoyés à une **unité distincte** (FR-004), pas absorbés par G7. Aucun moteur relevé au catalogue (6 restent non `PROVEN-LIVE`). **Cycle complet exécuté le 29/10/2026** (T001–T026) : `tsc` EXIT 0, vitest **2001** verts, `verify-navigation-live.ts` **28/28** (résidu 0), E2E **4/4** sur serveur + Neon réels avec **opérateur réel** ; **1 défaut RÉEL** levé par la preuve navigateur (le magasin consommait la cible destinée à une autre application — test unitaire qui l'entérinait compris). Voir § P058. |
 | P059-voix-verite-pilotage | CHAÎNE G8 · Voice #10 · specs/024 | feature-sdd | **PROVEN-LIVE** | specs/024-voix-verite-pilotage — la voix **cesse de mentir** et **pilote** ARIA : une commande vocale **crée** une mission réellement persistée, et ne l'exécute **jamais**. Admise ici **avant** tout plan (règle FR-004), puis spécifiée le 29/10/2026 (`spec.md` FR-001..FR-022, SC-001..SC-008, décisions **D1..D10**, 0 `NEEDS CLARIFICATION`) + `checklists/requirements.md`. **Terrain mesuré** : **2** fichiers / **377** lignes, **0** test vocal, `rec.lang = "en-US"` **codé en dur**, **5** voix **anglophones** en dur, troncature **600** caractères **non annoncée**, `onend` **et** `onerror` sur le **même** rappel, erreurs **avalées** (`onError → idle` muet, `catch {}` vide), **6** chaînes anglaises, **1** seul `sendChat` et **0** `openApp`/mission. **Réemploi sans création** : `POST`/`GET /api/cockpit/missions` (`mission:write`/`mission:read`, idempotence `findByIdempotencyKey`), navigation P058. **Aucune** portée, aucun groupe de route, aucune table, aucune `AppId`, **aucun moteur relevé** (`#10` reste `IMPLEMENTED`/`NOT_PROVEN` : ni service local, ni micro dans la chaîne de preuve). **Cycle complet exécuté le 29/10/2026** (T001–T027) : `tsc` EXIT 0, vitest **2094** verts (socle 2001 jamais cassé), `scripts/verify-voice-live.ts` **25 OK / 0 KO** (résidu 0), E2E **4/4** contre serveur + Neon réels — reconnaissance **remplacée** par un faux moteur. **1 défaut d'épreuve** levé et corrigé (Chromium expose `SpeechRecognition` **non préfixée** et `listen()` la préfère : le premier faux moteur ne remplaçait que `webkitSpeechRecognition`, le service **réel** tournait). **Aucun** défaut du produit cette fois. L'écoute continue / barge-in / local reste **024-C** (G9). Voir § P059. |
-| P061-passarelle-connecteurs-gouvernes | SUITE G8 · connecteurs sortants + **11 clés orphelines** · specs/025 | feature-sdd | Admise · **Spécifié · Planifié** (implémentation non ouverte) | specs/025-passarelle-connecteurs-gouvernes — **le dépôt sort sur Internet sans garde** : trois routes font un appel tiers avec `guard=0` (`/api/chat` 2 `fetch`, `/api/search` 3, `/api/image` 1), **aucun** `middleware.ts`, et `/api/chat` accepte **la clé stockée côté serveur** (`settings`, table **globale** sans tenant) **sans session** — un anonyme peut donc dépenser la clé du service. **Terrain mesuré (29/10/2026)** : **105** `fetch(` dans `src/lib` + `src/app/api` sans point de passage unique ; **0** usage exécutable d'`AbortSignal.timeout` (la seule occurrence du motif est la phrase de limitation du catalogue `#28`) ; **18** portées, **aucune** pour une intégration sortante ; **11** clés de `.env.local` lues par **0** ligne de `src/` (toutes **non vides**, longueurs 11→84) ; `#20` `SCAFFOLDED`/`NOT_PROVEN` et `#28` `CONTRACT-PROVEN` dont la **propre** limitation dit que la passerelle d'intégration externe n'existe pas ; **11** `AppId`, aucun atelier. **Livraison visée** : une **serrure avant une porte** (D1) — passerelle de connecteurs à **liste fermée** (D2), clés **serveur uniquement** (D3/D14), `blocked` nommant la clé (**jamais** de simulation ni de repli silencieux, D5), délai réel, taille bornée, trace **non persistée** (D6), lecture seule (D7), portée dédiée **`connector:read`** (`SCOPE` **18 → 19**, D8) et section « Connecteurs » **additive** dans **Réglages** (D10 : aucun `AppId`, **aucune migration**). **Rupture assumée** : `/api/chat` refuse désormais la clé du **navigateur** et exige une session (D4). **Note de numérotation** : le plan réservait `specs/025` à G9 ; G9 étant **bloqué par mesure** (aucun STT/TTS local), il est renuméroté **`specs/026`** et cette unité prend **025**. **Aucun** statut de moteur relevé par complaisance (D9). Voir § P061. |
-| P062-crm-erp-conformes-europe | CRM/ERP conformes Europe · e-facture · specs/027 · **C-106** | feature-sdd | Admise · **Spécifiée** · **Planifiée** · **Partiellement livrée** (modèle + identité acheteure saisissable + voie d'émission **Factur‑X par défaut** éprouvée via les vraies routes, preuves exécutées le 30/10/2026 ; reste `erp/inbound`/`PdpTransport`/E2E‑1‑2) | specs/027-crm-erp-conformes-europe — mandat du 30/10 : le CRM doit être un **vrai CRM** (particuliers **et** professionnels), l'ERP doit porter taxes, TVA et obligations légales, et les deux doivent être **100 % adaptables à l'Europe**. Admise **avant** tout plan (FR-004). Spécifiée le 30/10/2026 (`spec.md` FR-001..FR-021, SC-001..SC-010, décisions **D1..D17**, 0 `NEEDS CLARIFICATION`) + `plan.md` (2 migrations `0022`/`0023`, 13 modules purs, 7 routes, semences **FR** et **BE** sourcées) + `tasks.md` (29 tâches) + `checklists/requirements.md`. **Terrain mesuré** : `kernel_tenants` = `id, slug, name, is_demo, created_at` → **aucune** identité du **vendeur** ; `crm_contacts` sans adresse, sans SIREN, sans TVA, sans distinction particulier/professionnel ; **1** seule occurrence des motifs `siren\|tva\|address` dans **toutes** les migrations (un commentaire sur les taux) ; `erp_documents` sans nature d'opération, sans type de document, sans adresse de livraison ; `CHECK tax_bps IN (0,550,1000,2000)` **et** `TAX_RATES_BPS` fermé → contrainte **française** qui interdit l'Europe ; **0** bibliothèque PDF ou XML dans `package.json` ; `canTransition` renvoie déjà un refus motivé (point d'accroche, **aucune** route nouvelle) ; portées `crm:*`/`erp:*` **existantes** (aucune portée à créer). **Livraison visée** : migration **0022** additive — identité légale du vendeur, `party_type`, identifiants fiscaux **en lignes** (`scheme`+`value`), adresses **en lignes** (`role`), `ref_country_packs`, `ref_tax_rates`, mentions de document, **gel d'identité** (`erp_document_parties`), réception (`erp_inbound_documents`) ; modèle canonique **EN 16931** sérialisé en **CII** et **UBL** ; garde d'émission nommant chaque manque ; contrat `PdpTransport` (`blocked` nommé). **Retrait unique et justifié** : le `CHECK` des taux, remplacé par une FK vers `ref_tax_rates` (contrôle plus strict). **Limites écrites d'avance** : **conformité** PDF/A-3 non certifiée (aucun validateur ; la **structure** est prouvée), validation PDP non exécutée, **25** packs pays non livrés et **refusés nommément**. **Dépendance PDF installée le 30/10/2026** : `@pdfme/pdf-lib@6.2.8` (21/10/2026) + `@pdf-lib/fontkit@1.1.1`. Voir § P062. |
+| P061-passarelle-connecteurs-gouvernes | SUITE G8 · connecteurs sortants + **11 clés orphelines** · specs/025 | feature-sdd | Admise · Spécifié · Planifié · **IMPLÉMENTÉE ET PROUVÉE** (T001–T023 joués 01/11/2026 ; preuve live **EXIT 0**, E2E **3/3**, catalogue **0 violation** ; case T022 à la porte agrégée 0.5 : la suite complète garde **8** rouges **préexistants de C-106**, pas des régressions de cette unité) | specs/025-passarelle-connecteurs-gouvernes — **le dépôt sort sur Internet sans garde** : trois routes font un appel tiers avec `guard=0` (`/api/chat` 2 `fetch`, `/api/search` 3, `/api/image` 1), **aucun** `middleware.ts`, et `/api/chat` accepte **la clé stockée côté serveur** (`settings`, table **globale** sans tenant) **sans session** — un anonyme peut donc dépenser la clé du service. **Terrain mesuré (29/10/2026)** : **105** `fetch(` dans `src/lib` + `src/app/api` sans point de passage unique ; **0** usage exécutable d'`AbortSignal.timeout` (la seule occurrence du motif est la phrase de limitation du catalogue `#28`) ; **18** portées, **aucune** pour une intégration sortante ; **11** clés de `.env.local` lues par **0** ligne de `src/` (toutes **non vides**, longueurs 11→84) ; `#20` `SCAFFOLDED`/`NOT_PROVEN` et `#28` `CONTRACT-PROVEN` dont la **propre** limitation dit que la passerelle d'intégration externe n'existe pas ; **11** `AppId`, aucun atelier. **Livraison visée** : une **serrure avant une porte** (D1) — passerelle de connecteurs à **liste fermée** (D2), clés **serveur uniquement** (D3/D14), `blocked` nommant la clé (**jamais** de simulation ni de repli silencieux, D5), délai réel, taille bornée, trace **non persistée** (D6), lecture seule (D7), portée dédiée **`connector:read`** (`SCOPE` **18 → 19**, D8) et section « Connecteurs » **additive** dans **Réglages** (D10 : aucun `AppId`, **aucune migration**). **Rupture assumée** : `/api/chat` refuse désormais la clé du **navigateur** et exige une session (D4). **Note de numérotation** : le plan réservait `specs/025` à G9 ; G9 étant **bloqué par mesure** (aucun STT/TTS local), il est renuméroté **`specs/026`** et cette unité prend **025**. **Aucun** statut de moteur relevé par complaisance (D9). **Livré et mesuré le 01/11/2026** : passerelle `callUpstream` = seul `fetch` sortant de connecteur (délai réel `AbortSignal.timeout`, taille bornée, erreurs typées, trace sans secret) ; table **fermée** des **11** connecteurs en lecture seule ; portée `connector:read` ; route `/api/connectors` gouvernée rendue **à la racine** contre le contrat § 1/§ 2.1 ; D4 fermé sur `chat`/`search`/`image` (**6** `fetch` directs → **0**) ; garde structurelle `src/app/api/egress.test.ts` (liste d'exceptions écrite **vide**) ; écran Réglages additif à trois états honnêtes ; preuve live **EXIT 0** (**200 RÉELS** gemini/groq/openrouter ; xai 400 et figma 401 **relayés typés et assainis**) ; E2E **3/3** sur serveur + Neon réels ; catalogue `#28` `CONTRACT-PROVEN →` **`PROVEN-LIVE`**, `#20` maintenu **`NOT_PROVEN`** (D9). Voir § P061. |
+| P062-crm-erp-conformes-europe | CRM/ERP conformes Europe · e-facture · specs/027 · **C-106** | feature-sdd | Admise · **Spécifiée** · **Planifiée** · **Partiellement livrée** (modèle + identité acheteure saisissable + voie d'émission **Factur‑X par défaut** éprouvée via les vraies routes, preuves 30–31/10/2026 ; **réception entrante T022 LIVRÉE–PROUVÉE le 01/11/2026** — serveur‑first, aller‑retour émission→réception, E2E‑4 3/3, cible P062 15/15, défaut `operation_nature` trouvé et corrigé de bout en bout ; reste l'activation PDP réelle + le champ `operationNature` à l'écran Facturation) | specs/027-crm-erp-conformes-europe — mandat du 30/10 : le CRM doit être un **vrai CRM** (particuliers **et** professionnels), l'ERP doit porter taxes, TVA et obligations légales, et les deux doivent être **100 % adaptables à l'Europe**. Admise **avant** tout plan (FR-004). Spécifiée le 30/10/2026 (`spec.md` FR-001..FR-021, SC-001..SC-010, décisions **D1..D17**, 0 `NEEDS CLARIFICATION`) + `plan.md` (2 migrations `0022`/`0023`, 13 modules purs, 7 routes, semences **FR** et **BE** sourcées) + `tasks.md` (29 tâches) + `checklists/requirements.md`. **Terrain mesuré** : `kernel_tenants` = `id, slug, name, is_demo, created_at` → **aucune** identité du **vendeur** ; `crm_contacts` sans adresse, sans SIREN, sans TVA, sans distinction particulier/professionnel ; **1** seule occurrence des motifs `siren\|tva\|address` dans **toutes** les migrations (un commentaire sur les taux) ; `erp_documents` sans nature d'opération, sans type de document, sans adresse de livraison ; `CHECK tax_bps IN (0,550,1000,2000)` **et** `TAX_RATES_BPS` fermé → contrainte **française** qui interdit l'Europe ; **0** bibliothèque PDF ou XML dans `package.json` ; `canTransition` renvoie déjà un refus motivé (point d'accroche, **aucune** route nouvelle) ; portées `crm:*`/`erp:*` **existantes** (aucune portée à créer). **Livraison visée** : migration **0022** additive — identité légale du vendeur, `party_type`, identifiants fiscaux **en lignes** (`scheme`+`value`), adresses **en lignes** (`role`), `ref_country_packs`, `ref_tax_rates`, mentions de document, **gel d'identité** (`erp_document_parties`), réception (`erp_inbound_documents`) ; modèle canonique **EN 16931** sérialisé en **CII** et **UBL** ; garde d'émission nommant chaque manque ; contrat `PdpTransport` (`blocked` nommé). **Retrait unique et justifié** : le `CHECK` des taux, remplacé par une FK vers `ref_tax_rates` (contrôle plus strict). **Limites écrites d'avance** : **conformité** PDF/A-3 non certifiée (aucun validateur ; la **structure** est prouvée), validation PDP non exécutée, **25** packs pays non livrés et **refusés nommément**. **Dépendance PDF installée le 30/10/2026** : `@pdfme/pdf-lib@6.2.8` (21/10/2026) + `@pdf-lib/fontkit@1.1.1`. Voir § P062. |
+| P063-sandbox-projet-isole | **D-FK-06** · décision **D1** · specs/039 · **C-118** | feature-sdd | Admise · **Spécifiée · Planifiée** · **Partiellement livrée** (P0–P3 **faits** : migration `0026` appliquée sur Neon, gardes **éprouvées en base**, résolveur **pur** + **15** tests verts, `tsc` EXIT 0) | specs/039-sandbox-projet-isole — `spec.md` (FR-001..FR-017, SC-001..SC-007, décisions D1..D7, 0 `NEEDS CLARIFICATION`) + `plan.md` (migration additive `0026`, module **pur** de résolution à probes injectées, `ExecutionContext.root` **obligatoire**, 55 sites de test repris, 2 routes, panneau **additif** dans *Espaces*) + `tasks.md` (**19** tâches, P3→P7) écrits le 31/10/2026. **T001/T002 faits et prouvés** : `drizzle/0026_project_workspace.sql` appliqué (`APPLY_EXIT=0`, `hash=6d8f3c271a1c`, 2ᵉ exécution `SKIP` **EXIT 0**) et **4 gardes éprouvées par insertion** (`''`, `'   '`, relatif, sans racine) + 2 chemins absolus relus à l'identique, **résidu 0 compté** (3 lignes avant = après), **aucun backfill** (D4) ; `src/lib/db/schema.ts` aligné — **le plan l'avait oublié**, la colonne aurait existé sans être atteignable par le modèle typé. **T003/T004 faits et prouvés** : `src/lib/workspace/root.ts` + `root.test.ts` → **15 passed / 0 failed**, `tsc --noEmit` **EXIT 0** — dont **11** refus/confinement couverts, **zéro** dossier créé. **Écran compris** (exigence du propriétaire) : 4 états **lus** au serveur, provisionnement depuis l'écran, refus nommés en clair. Défaut **D-FK-08** trouvé et corrigé au passage (`tsc` **EXIT 2** à cause du corpus `docs/vibecoding`) |
+| P064-referentiel-gouvernance-verifiable | **AIDF → Kelyos** · specs/040 · **C-119** | feature-sdd | Admise · **À spécifier** | specs/040-referentiel-gouvernance-verifiable |
+| P065-audit-catalogue-moteurs | **D-FK-07** · décision **D12** · specs/041 · **C-120** | feature-sdd | Admise · **À spécifier** | specs/041-audit-catalogue-moteurs |
+| P066-production-web | **D11** · specs/042 · **C-121** | feature-sdd | Admise · **Redéfinie** (cadrage du 31/10, `docs/CHAINE-PRODUCTION-CLIENT.md`) · **À cadrer** | specs/042-production-web — **hub de la chaîne client** (brief → CDC → maquettes → prix → devis → acompte → livraison) qui **envoie** ses données au CRM et à l'ERP. ~~Section « Production » à promouvoir en application~~ : **corrigé le 31/10** sur recadrage du propriétaire — la promotion d'écran était le mauvais niveau ; les 4 données du hub (prix, échéances, relances, prestation) **n'existent pas encore** en base |
+| P067-moteur-services-tarification | **D11/D13/D14** · specs/043 · **C-122** · moteur **`#29`** | feature-sdd | Admise · **À spécifier** · **périmètre élargi le 31/10 (D14 : deux écrans)** | specs/043-moteur-services-tarification — l'ERP **n'a pas le modèle de l'argent** : **0** table de prestation, **0** table de TJM/taux horaire, **0** table de coût, `prd_time_entries` porte des **minutes** sans taux. Moteur **déterministe** (`#29` = entrée **30**, pas « 31ᵉ » : catalogue mesuré à **29** entrées, `legacyNumber` max **28**), **13** familles de calcul nommées, **ne calcule jamais avec un LLM**. **D14 (31/10)** : les tarifs ne me seront **pas fournis en conversation** — **section « Paramétrage tarifaire » dans Réglages** (cartes de taux **versionnées par date de départ**, marge cible, modalités par défaut) et **onglet « Services » dans l'ERP** (prestations au cas par cas, récupérables dans un devis comme prestation de base). Patrons mesurés : `Erp.tsx` = conteneur `MODULES` (`role="tablist"`, `data-testid="erp-module-…"`), section Entreprise de Réglages (`T033`, écrit `kernel_tenants`, **jamais** `settings` — D-FK-04). Aucun lien service→ligne de devis aujourd'hui (`erp_document_lines` **ni `service_id` ni `cost_cents`**, colonnes relevées). `EXCLUDE USING gist` sur période **prouvé opérationnel sur Neon** ; `btree_gist` `1.8` **proposé mais non installé**, rôle `neondb_owner` non superuser → parade écrite au §9.3 du document de chaîne. Aucune portée nouvelle (`erp:write` couvre). Voir § P067 et §9 de `docs/CHAINE-PRODUCTION-CLIENT.md` |
+| P068-pipeline-relances-echeancier | **D11** · specs/044 · **C-123** | feature-sdd | Admise · **À spécifier** | specs/044-pipeline-relances-echeancier — `crm_deals.stage` = `varchar(30)` DEFAULT `'new'` **sans `CHECK`** (aucun pipeline réel) ; `erp_documents` n'a qu'**une** `due_on` (pas d'échéancier) ; `kernel_mail_outbox.state` = `'approval_required'` → la relance automatique exige une **décision de cadence**, pas un `fetch` improvisé |
 
 ## Équivalences (FR-008)
 
@@ -346,7 +366,7 @@ Les nuances (« Terminée », « Done »…) vivent dans Notes, jamais dans Stat
 | Sources | `archive/conductor/index.md` |
 | Portes | non |
 | Feature | — |
-| Notes | Unité de session antérieure à la reprise de contexte ; spec unitaire non archivée, preuve unitaire à relier si l'opérateur la fournit. |
+| Notes | Unité de session antérieure à la reprise de contexte ; spec unitaire non archivée, preuve unitaire à relier si l'opérateur la fournit. **RADIÉ le 01/11/2026** (voir § Radiations motivées) : contenu repris par la chaîne G, épreuves nommées sur les unités G. |
 
 ### P021-lot-6 — LOT 6 (périmètre non reconsolidé)
 | champ | valeur |
@@ -357,7 +377,7 @@ Les nuances (« Terminée », « Done »…) vivent dans Notes, jamais dans Stat
 | Sources | `archive/conductor/index.md` |
 | Portes | non |
 | Feature | — |
-| Notes | Idem P020. |
+| Notes | Idem P020. **RADIÉ le 01/11/2026** (voir § Radiations motivées) : contenu repris par la chaîne G, épreuves nommées sur les unités G. |
 
 ### P022-lot-7-orchestrateur-gouverne — LOT 7 : orchestrateur multi-étapes gouverné
 | champ | valeur |
@@ -379,7 +399,7 @@ Les nuances (« Terminée », « Done »…) vivent dans Notes, jamais dans Stat
 | Sources | `archive/conductor/index.md` |
 | Portes | non |
 | Feature | — |
-| Notes | Contenu connu par mémoire de session seulement ; preuve à relier. |
+| Notes | Contenu connu par mémoire de session seulement ; preuve à relier. **RADIÉ le 01/11/2026** (voir § Radiations motivées) : contenu repris par la chaîne G, épreuves nommées sur les unités G. |
 
 ### P024-lot-9 — LOT 9 (périmètre non reconsolidé)
 | champ | valeur |
@@ -390,6 +410,7 @@ Les nuances (« Terminée », « Done »…) vivent dans Notes, jamais dans Stat
 | Sources | `archive/conductor/index.md` |
 | Portes | non |
 | Feature | — |
+| Notes | **RADIÉ le 01/11/2026** (voir § Radiations motivées) : contenu repris par la chaîne G, épreuves nommées sur les unités G. |
 
 ### P025-lot-10 — LOT 10 (périmètre non reconsolidé — campagne sécurité transport)
 | champ | valeur |
@@ -400,7 +421,7 @@ Les nuances (« Terminée », « Done »…) vivent dans Notes, jamais dans Stat
 | Sources | `scripts/tls-client-4j.mjs` , `scripts/tls-server-4j.mjs` |
 | Portes | non |
 | Feature | — |
-| Notes | Les scripts TLS existent (preuves plausibles) mais l'attribution unitaire LOT 10 n'est pas établie nommément ; à relier. |
+| Notes | Les scripts TLS existent (preuves plausibles) mais l'attribution unitaire LOT 10 n'est pas établie nommément ; à relier. **RADIÉ le 01/11/2026** (voir § Radiations motivées) : contenu repris par la chaîne G, épreuves nommées sur les unités G. |
 
 ### P026-lot-11 — LOT 11 (périmètre non reconsolidé)
 | champ | valeur |
@@ -411,6 +432,7 @@ Les nuances (« Terminée », « Done »…) vivent dans Notes, jamais dans Stat
 | Sources | `archive/conductor/index.md` |
 | Portes | non |
 | Feature | — |
+| Notes | **RADIÉ le 01/11/2026** (voir § Radiations motivées) : contenu repris par la chaîne G, épreuves nommées sur les unités G. |
 
 ### P027-lot-12 — LOT 12 (périmètre non reconsolidé — API tenant/kernel)
 | champ | valeur |
@@ -421,6 +443,7 @@ Les nuances (« Terminée », « Done »…) vivent dans Notes, jamais dans Stat
 | Sources | `archive/conductor/index.md` |
 | Portes | non |
 | Feature | — |
+| Notes | **RADIÉ le 01/11/2026** (voir § Radiations motivées) : contenu repris par la chaîne G, épreuves nommées sur les unités G. |
 
 ### P028-lot-13-fiabilite-async — LOT 13 : exécution async fiable, réconciliation atomique, identification exécuteur
 | champ | valeur |
@@ -475,7 +498,7 @@ Les nuances (« Terminée », « Done »…) vivent dans Notes, jamais dans Stat
 | Sources | `specs/001-migration-registre-des/spec.md` |
 | Portes | non |
 | Feature | — |
-| Notes | Émancipée : la phase 17 est ouverte comme feature Spec Kit 002 (LOT 17, voir P033). Cette entrée reste l'emplacement historique de la règle d'admission. |
+| Notes | Émancipée : la phase 17 est ouverte comme feature Spec Kit 002 (LOT 17, voir P033). Cette entrée reste l'emplacement historique de la règle d'admission. **RADIÉ le 01/11/2026** (voir § Radiations motivées) : le programme de la phase 17 est repris par la chaîne G, épreuves nommées sur les unités G. |
 
 ### P033-lot-17-fiabilite-moteur — LOT 17 : fiabilité opérationnelle du moteur de missions
 | champ | valeur |
@@ -867,6 +890,12 @@ sans source mesurée » oblige aussi à écrire ce que la mesure a **pris en dé
 en dehors de l'unité en cours. Rien n'est corrigé ici : la correction naîtra comme feature
 à part entière (admission FR-004) et portera son propre critère d'acceptation.
 
+**Note de numérotation (31/10/2026).** `specs/CHANTIERS.md` §5 (ligne du 30/10, C-106 · C-102 ·
+C-117) employait déjà « **D-FK-04** » pour une 4ᵉ route de C-102 et « **D-FK-05** » pour C-117,
+**sans les définir ici**. Les deux défauts mesurés le 31/10 prennent donc **D-FK-06** et
+**D-FK-07** ; les identifiants antérieurs restent attachés à leurs chantiers respectifs, sans
+réécriture silencieuse.
+
 ### D-FK-01 — deux clés étrangères composites `ON DELETE SET NULL` cassent une suppression promise
 
 | Champ | Contenu mesuré |
@@ -903,6 +932,124 @@ en dehors de l'unité en cours. Rien n'est corrigé ici : la correction naîtra 
 | À vérifier avant correction | Le **régime** de l'entreprise (GE/ETI = émission 2026, PME/micro = 2027), l'option **TVA sur les débits**, le choix d'une **PDP** (impossible à créer : seule une plateforme immatriculée par la DGFiP l'est), et si le PDF/A-3 doit être validé par un outil externe (veraPDF) ou seulement relu par notre parseur. |
 | Effort/budget | Deux migrations, un module pur de mapping + parseur XML, un rendu **PDF effectif** (dépendance `@pdfme/pdf-lib@6.2.8` **installée le 30/10/2026** et exercée : `attach`, `embedFont`, `€` mesuré), un contrat de transport, et les tests de refus (mention manquante → refus nommé). **Aucune preuve live possible** tant que l'identité légale et le compte PDP ne sont pas fournis par le propriétaire : la partie prouvable s'arrête au fichier généré et relu. |
 
+### D-FK-06 — les outils d'écriture écrivent dans le répertoire de travail du serveur, pas dans un espace de projet
+
+| Champ | Contenu mesuré |
+|-------|----------------|
+| Symptôme | `file.write`, et par ricochet `code.execute` et `test.run`, reçoivent `ctx.root = process.cwd()`. Une mission **approuvée par un opérateur** écrit donc dans le **dépôt Kelyos lui-même**. Aucun projet n'est un espace isolé. |
+| Preuve (31/10/2026, lecture du dépôt) | `process.cwd()` : **57** occurrences dans `src/lib/kernel/*.ts` — **2** en production, toutes deux `root: process.cwd()` (`orchestrated-store.ts` L586 et L684), **55** dans des tests. `kernel_projects` (migration `0015`) porte exactement `id, tenant_id, slug, name, description, status, created_by, created_at, updated_at` : **aucune** colonne de racine. `file.write` (`tools-dev.ts`) résout `path.resolve(ctx.root)` puis `resolveWithinRoot` : la garde protège **le dépôt** contre `..`, elle ne protège pas **le projet** contre le reste du dépôt. |
+| Ce que la preuve existante a réellement prouvé | `verify-devtools-live.ts` (P055) a mesuré « **0** octet écrit avant décision, **exactement 1** après approbation, **0** après refus », avec résidu compté à 0. C'est vrai — dans la racine du **serveur**. Le chiffre ne dit rien de la cible. |
+| Pourquoi les unités livrées ne le couvrent pas | P049/P050 bornent les **lignes** par tenant (`kernel_projects`, `kernel_project_id`) ; #17 borne l'**outil** par portée et approbation. Ni l'une ni l'autre ne définit **où** s'écrit un octet. |
+| Portée réelle du risque | Un opérateur qui approuve une écriture « dans son projet » peut modifier `package.json`, `drizzle/*.sql`, `src/**` de Kelyos. C'est une **élévation de privilège par le chemin**, pas par la portée : l'approbation est réelle, la cible est fausse. Décision **D1** du propriétaire : « sandbox par projet, sans exception. Bloquant. » |
+| Correction visée | `specs/039` — racine **en données** par projet (`kernel_projects.workspace_root` + confinement sous une racine d'atelier unique), résolution **fail-closed** (`null` → refus nommé, **jamais** de repli sur `process.cwd()`), `ctx.root` jamais déduit du processus, refus nommés (projet inconnu, racine absente, hors atelier, chemin absolu, `..`, `node_modules`, `.git`), isolation inter-tenant prouvée en vif, et preuve que le dépôt Kelyos reçoit **0 octet**. |
+| À vérifier avant correction | L'emplacement de la racine d'atelier (par défaut **hors dépôt**), le sort d'un projet **sans** racine (refus vs provisionnement explicite), et la reprise des **55** appels de test qui passent `root: process.cwd()` vers une racine temporaire. |
+| Effort/budget | Une colonne additive + contrainte, un module pur de résolution, **2** sites de production corrigés, ~**55** appels de test à reprendre, **6** tests de refus, **1** preuve live 2 tenants / 2 projets. ~~**Aucun écran touché** : pas d'E2E.~~ **Corrigé le 31/10/2026** : le propriétaire exige que l'**interface** soit prévue → **15** tests unitaires (et non 6), **1 E2E** (et non 0), panneau **additif** dans *Espaces* (FR-015..FR-017, décision **D7**). Le chiffre barré reste visible : il était **faux**, pas prudent. |
+
+### D-FK-07 — le catalogue porte deux limitations que le dépôt vient de démentir
+
+| Champ | Contenu mesuré |
+|-------|----------------|
+| Symptôme | `src/lib/catalogue/engines.ts` porte encore « Réusabilité = provider Feature 006, **non committé** (arbre de travail) » (#19 `local-llm`) et « Feature 008 **non committée** (arbre de travail) » (#9 `approval-risk-engine`). Depuis le **31/10/2026** ces deux phrases sont **fausses**. |
+| Preuve | Commit de consolidation `35635f6` (1096 entrées, `git status --porcelain` = **0**), consigné en § journal des chantiers sous C-118/C-119/C-120. Les deux chaînes sont citées dans `engines.ts`. |
+| Pourquoi ce n'est pas cosmétique | Le registre se réclame d'un principe écrit (`specs/CHANTIERS.md` §6.10 : « le catalogue dit la vérité ») et la preuve P052 en a fait une **propriété testée**. Une limitation périmée n'échoue **aucun** test : le garde vérifie les **chemins de preuve**, pas la **fraîcheur des limitations**. |
+| Correction visée | `specs/041` — audit du catalogue (décision **D12**) : chaque limitation revérifiée contre l'état réel, plus **un test** qui refuse une limitation contenant un marqueur de péremption (« non committé », « arbre de travail ») lorsque l'arbre est propre. |
+| Effort/budget | Aucune migration. Réécriture des limitations concernées + **2** tests (garde de fraîcheur, cohérence statut ↔ preuve). |
+
+### D-FK-08 — la copie du corpus dans `docs/vibecoding` cassait la porte TypeScript
+
+| Champ | Contenu mesuré |
+|-------|----------------|
+| Symptôme | `tsc --noEmit` rendait **EXIT 2** avec des erreurs dans `docs/vibecoding/resources/…` (`STAGE/COAB` : `Property 'env' does not exist on type 'ImportMeta'`, `prisma/config` introuvable, `~/threads/*` introuvable, **2** `noImplicitAny`). |
+| Preuve | `tsconfig.json` n'excluait que `node_modules` et `docs/MODULES` ; `include` porte `**/*.ts` et `**/*.tsx`. L'audit AIDF du 31/10 a copié `docs/vibecoding/` dans le dépôt avec **ses** sources TypeScript : elles sont entrées dans le programme de compilation. |
+| Pourquoi ce n'est pas cosmétique | La porte `tsc` est un critère de succès de **toutes** les unités (SC-006 de 039). Un `EXIT 2` dû à du corpus rend la porte **inutilisable** : on ne peut plus distinguer une vraie régression d'un bruit de corpus. Le défaut était **dormant** avant le 31/10 (le corpus n'était pas dans le dépôt). |
+| Correction appliquée | `tsconfig.json` : `"exclude": ["node_modules", "docs/MODULES", "docs/vibecoding"]`. Même traitement que `docs/MODULES`, pour la même raison (corpus documentaire, pas du produit). **Vérifié** : `tsc --noEmit` → **EXIT 0** le 31/10/2026. |
+| Leçon réutilisable | Copier un dossier dans un dépôt, ce n'est pas seulement l'ignorer côté git : il faut aussi le **sortir du programme de compilation**. `.gitignore` et `tsconfig.exclude` sont deux garde-fous **distincts** ; le second ne se déduit jamais du premier. |
+
+### D-FK-09 — le même corpus faisait **planter** la porte `eslint`, pas seulement la signaler
+
+| Champ | Contenu mesuré |
+|-------|----------------|
+| Symptôme | `eslint` (celui de `npm run lint`) sortait **EXIT 2** avec une pile d'appel dans `lib/shared/text-table.js:67` via `formatters/stylish.js` : le **formateur** plantait, donc **aucune** liste de problèmes n'était rendue. Un gate qui plante sans dire quoi est **pire** qu'un gate rouge. |
+| Preuve | `eslint.config.mjs` : `globalIgnores` contenait `.next`, `out`, `build`, `next-env.d.ts`, `scripts` — **aucun** `docs/**`. Le dépôt local contient `docs/MODULES` (43 003 fichiers) et `docs/vibecoding/resources` (~45 000) : le lint traversait ~**88 000** fichiers de tiers. |
+| Correction appliquée | `globalIgnores` += `docs/MODULES/**` et `docs/vibecoding/**`. **Vérifié** : `eslint` ne plante plus et rend `61 problems (13 erreurs, 48 avertissements)`, ce qui a exposed le défaut suivant. |
+| Portée réelle | Ce défaut n'existait **qu'en local** : les deux corpus ne sont pas suivis par git, donc un checkout CI ne les contient pas. Autrement dit : la machine de l'auteur et la CI n'exécutaient **pas la même porte**. |
+
+### D-FK-10 — la porte `lint` du dépôt est rouge sur du code **committé** : 13 erreurs
+
+**Statut : FERMÉ** (31/10/2026, T019) — `eslint` dépôt entier **0 erreur** (`ESLINT_EXIT=0`), réparé par les types/`&apos;`, **aucun** `eslint-disable` ; `tsc` **EXIT 0**, `vitest` **2523 passed / 0 échec** inchangée.
+
+| Champ | Contenu mesuré |
+|-------|----------------|
+| Symptôme | `eslint` (nu, tel que le lance `npm run lint`) sort **EXIT 1** avec **13** erreurs et **48** avertissements. |
+| Les 13 erreurs, fichier par fichier | `@typescript-eslint/no-explicit-any` × **10** : `src/app/api/company/lookup/route.test.ts` (2), `src/app/api/company/route.test.ts` (2), `src/lib/kernel/async-execution.test.ts` (4), `src/lib/rag/ingest.test.ts` (1), `src/lib/rag/retrieve.test.ts` (1). `react/no-unescaped-entities` × **3** : `src/components/apps/Agents.tsx` (l. 425, 427), `src/components/apps/CatalogueSection.tsx` (l. 174) — du **texte rendu à l'écran**. |
+| Ces erreurs ne viennent pas d'aujourd'hui | `git status --porcelain src` = **0** fichier modifié (seul `src/lib/workspace/` est nouveau et passe `eslint` **EXIT 0** en ciblé). Les 13 siègent donc dans `35635f6`. |
+| Ce que cela fait au pipeline | `.github/workflows/ci.yml` exécute `npm ci` → `npm run lint` → `npm test` → `npm run build`. La CI ne contient pas les corpus (non suivis) : elle atteignait donc les **13** erreurs → `npm run lint` sort **1**. **Inféré** de la config et de la mesure locale, **non vérifié** contre une exécution GitHub. |
+| Pourquoi les « `eslint` EXIT 0 » déjà écrits ne valent pas preuve | Ils ne nomment **aucune** commande. Selon le périmètre lancé (`eslint` nu, `eslint src/lib/…`, un seul fichier), le résultat change. Un gate sans commande exacte n'est pas une preuve — c'est le défaut que corrige `specs/041` (D-FK-07) pour les limitations, et la même exigence s'applique aux portes. |
+| Correction visée | **13** réparations mécaniques : types explicites dans les **6** fichiers de test (le `any` de test se remplace par le type du doublé), `&apos;` ou restructuration du texte dans les **3** composants. Attachée au chemin critique de `specs/039` (tâche **T019**) parce que SC-006 de cette unité exige `eslint` **EXIT 0** et ne peut pas être signée tant que 13 erreurs siègent dans le dépôt. |
+
+### D-FK-11 — la garde d'approbation humaine ne s'applique qu'au chemin « un seul outil », pas au chemin orchestré
+
+| Champ | Contenu mesuré |
+|-------|----------------|
+| Symptôme | La liaison d'approbation (`riskRequiresApproval` → `argsHash` → `findValidApproved` → mise en attente `awaiting_approval`) n'existe **que** sur le chemin mono-outil `executeMission`. Un palier `high` déclenché **à l'intérieur d'une mission orchestrée** s'exécute **sans jamais passer par cette garde** : T008 (portée projet de l'approbation `file.write`) ne protège donc **que** les missions mono-outil. |
+| Preuve (31/10/2026, lecture du dépôt) | Chemin **gardé** : `execution.ts` L149 `if (riskRequiresApproval(tool.risk))`, L156 `const hash = argsHash(tool.id, args, scope)`, L159 `findValidApproved(...)` — c'est le **seul** point d'application de la garde. Chemin **non gardé** : `orchestrator.ts` `executeStep` L291 `registry.get(step.tool)` → L315 `requireScope(auth.principal, TOOL_EXECUTE_SCOPE, ...tool.permissions)` → L348 `tool.run(parsed.data, { signal, root })`. Les trois fichiers du chemin orchestré (`orchestrator.ts`, `async-execution.ts`, `orchestrated-store.ts`) contiennent **0** occurrence de `argsHash`, `riskRequiresApproval`, `findValidApproved`, `awaiting_approval` ou `approval` (`git grep`, filtré hors tests). Second lecteur d'`argsHash` (`decision-service.ts` L53/L82) : route `decision/explain`, **explication** d'une décision, **pas** application. |
+| Distinction importante (ce qui EST vérifié côté orchestré) | Le chemin orchestré **applique bien** les permissions/portées (`requireScope` L315) et le **confinement de racine** (`root` résolu puis passé à `tool.run` L348, repris par T007). Le trou est **spécifiquement** l'absence de **pause pour approbation humaine liée à l'empreinte des arguments** : un `file.write` `high` planifié dans un scénario orchestré écrit dès la première exécution, sans `awaiting_approval`. |
+| Pourquoi ce n'est pas cosmétique | D-FK-06 (décision **D1** « sandbox par projet, sans exception. Bloquant. ») repose sur l'idée qu'**aucune** écriture à risque n'a lieu sans une décision humaine traçable. Si l'approbation ne s'applique qu'à un des deux chemins d'exécution, la promesse « bloquant » est **conditionnée à la forme de la mission** (mono-outil vs orchestrée), ce qui n'est pas ce que dit D1. |
+| Ce que T008 a réellement livré (borné, pas exagéré) | T008 lie l'approbation `file.write` au `projectId` **sur le chemin où la garde existe déjà**. Il n'a **pas** à être crédité d'une applicabilité orchestrée qu'il ne touche pas ; l'écarter d'une fausse généralisation est le but de ce défaut. |
+| Correction visée | **À soumettre au propriétaire** comme unité distincte (admission FR-004) : décider si l'approbation humaine doit s'appliquer (a) à chaque palier `high` **aussi** dans le dispatcher orchestré (`executeStep` avant `tool.run`), ou (b) au **plan** orchestré dans son ensemble (une approbation porte l'exécution de la séquence). Les deux formes ont des conséquences différentes sur l'`argsHash` (par pas vs par plan) et sur l'UX d'attente. Hors périmètre de `039`, qui ferme la **racine** (D-FK-06), pas l'**applicabilité** de la garde. |
+| Effort/budget | Une décision de conception + l'intégration de la garde dans `executeStep` (ou au niveau du plan) + les tests de refus sur le chemin orchestré (aujourd'hui **absents** : les **4** tests de `approval-project-scope.test.ts` de T008 testent `executeMission`, pas l'orchestrateur). Aucune migration tant que la forme (a)/(b) n'est pas tranchée. |
+
+### D-FK-12 — le confinement de racine (`D-FK-06`) n'a pas été appliqué au chemin d'exécution **directe** (2 sites de production supplémentaires) — **FERMÉ le 31/10/2026 (T020)**
+
+| Champ | Contenu mesuré |
+|-------|----------------|
+| Symptôme | T007 a confiné les **2** sites de production mesurés (`orchestrated-store.ts` L586/L684, chemin **orchestré**). Deux **autres** sites de production passent encore `root: process.cwd()` : `src/app/api/cockpit/missions/[id]/execute/route.ts` L46 et son jumeau bearer `src/app/api/runtime/missions/[id]/execute/route.ts` L43. Ces deux BFF appellent `executeMission` (chemin **direct** Phase 3, `execution.ts`), qui transfère `root` à `tool.run` (L219) — y compris `file.write` `high`. Une écriture approuvée par cette voie atteint donc le dépôt Kelyos. |
+| Preuve (31/10/2026) | `grep root: process.cwd() src/app/api/**` → **2** hits (cockpit L46, runtime L43). Atteignabilité **UI** : `src/lib/cockpitClient.ts` L179 `POST /api/cockpit/missions/${id}/execute`, consommé par `src/store/useKelyos.ts` (chemin gouverné prouvé #09/#13/#20) ; `/api/runtime/...` = le jumeau bearer « Same governed contract ». Ancre **absente** côté direct : `MissionRecord` (`src/lib/kernel/mission.ts`) = **0** occurrence `projectId`/`kernel_project_id` ; la migration **`0027`** n'a ancré **que** `kernel_orchestrated_missions`, **pas** `kernel_missions`. |
+| Pourquoi §1 ne l'a pas vu | §1 mesurait « `process.cwd()` dans `src/lib/kernel/*.ts` ». Les routes sont sous `src/app/api/**` — **hors du périmètre grepé**. Le décompte initial (« 2 en production ») était donc **faux par omission** — exactement ce que §8 prévoit : « Un troisième site découvert plus tard rouvrirait ce chantier. » |
+| Conséquence sur D1 | D1 (« sandbox par projet, **sans exception**. Bloquant. ») n'est **pas** satisfaite tant qu'une voie de production écrit sur `process.cwd()`. La clôture `039` est **suspendue** (non pas « réservée ») : c'est une **réouverture**, pas une réserve. |
+| Correction visée — **fork au propriétaire** | Confier le chemin direct comme T007 a confiné l'orchestré suppose la **même chaîne d'ancre** que T005 mais pour `kernel_missions` : (1) migration `0028` (`kernel_missions.kernel_project_id`, nullable, FK `set null`) ; (2) la **création** de mission directe accepte un `projectId` ; (3) les 2 routes résolvent la racine via `resolveRootForMission` et **refusent** (`project_root_missing`) au lieu de `process.cwd()`. **Conséquence produit à trancher** : une mission directe **sans projet** (démo, `useKelyos`, `contract-parity.test.ts`, `useKelyos.devtools.test.ts`) qui appelle un outil d'écriture se verrait **refusée** — soit on **provisionne** une racine pour la démo, soit on **réserve** la démo à une racine d'atelier explicite. Ce n'est pas une décision prenable en silence sur une unité « bloquante ». |
+| Effort/budget | 1 migration additive + 1 champ de contrat de création + 2 routes + reprise des tests directs ; ordre de grandeur = T005+T007 **réitérés** sur la seconde table. |
+| **Fermeture (31/10/2026, T020)** | Fork propriétaire ratifié (« Confine[r] dans 039 » + « Atelier de démo explicite ») puis **corrigé sur les 2 sites directs**. (1) migration **`0028`** (`kernel_missions.kernel_project_id` uuid nullable, FK `ON DELETE SET NULL`, index `(tenant_id, kernel_project_id)`) `apply-0028.mjs` **FK éprouvée en base, résidu 0, EXIT 0** ; (2) `MissionRecord.projectId` + `NewMissionInput.projectId?` + contrat de création + **garde d'appartenance tenant** (`project_not_owned`) aux 2 routes de création ; (3) module `src/lib/kernel/direct-root.ts` — discriminant **FR-007** `{file.write, code.execute, test.run}` (module pur `capability-tools.ts`), `resolveConfinedRootOrRefuse` lit la mission (tenant-scopée) puis résout via `resolveRootForMission` et **lève `unprocessable` Nommé AVANT dispatch** (machine interdit `queued→failed` → mission reste `queued`, 0 outil, 0 octet) ; les 2 routes branchent la garde et passent `projectId` au moteur (**SC-005**). Lectures dépôt hors capacité → `process.cwd()` (exemption T006). Démo : atelier **explicite** seedée (`demo-atelier.ts`, endpoint `GET /api/cockpit/demo-atelier`, `useKelyos` ancre les flux capability). **Preuve LIVE** `scripts/verify-sandbox-t020-live.ts` **100 % OK / EXIT 0 / résidu 0** (D1 `file.write` approuvé → atelier, `src/` 490=490 ; D2 sans atelier → `project_root_missing`, reste `queued`, 0 octet ; D3 cross-tenant `not_found` ; D4 empreinte scopée≠hors-scope ; ACC 0 littéral `root: process.cwd()`). Gates : `tsc`/`eslint` **EXIT 0**, `vitest` **2531/22/0**, E2E `workspace-root` **1/1**. **D1 « sans exception » désormais couverte sur les 4 sites de production mesurés** → clôture `039` autorisée (T018 fait). |
+
+---
+
+## P061 — Passerelle de connecteurs gouvernés (feature `specs/025`, livraison mesurée 01/11/2026)
+
+**Statut** : admise · spécifiée · planifiée · **implémentée et prouvée** (T001–T023 joués le 01/11/2026).
+Preuve live **EXIT 0** (`log/logs-p061-live5.log`), E2E **3/3** en 18,9 s (`log/logs-p061-e2e.log`),
+`audit-catalogue-evidence.ts` **0 violation**, catalogue **109/109** verts, `tsc` **EXIT 0**, `eslint`
+**0 erreur** sur les fichiers touchés, vitest ciblé **80/80**.
+**Écart mesuré restant, dit plutôt que masqué** : la suite complète rend **2621 passés / 8 échoués /
+22 ignorés** — les **8** échoués sont les rouges **préexistants de C-106** (`src/lib/erp/inbound.test.ts`
+×7, `src/lib/erp/repository.test.ts` ×1), **aucune** régression de cette unité ; la verte complète est
+attestée à la porte agrégée de la tranche 0, après C-106. T022 reste donc **ouverte** à ce seul titre.
+
+**Ce qui est livré et prouvé** :
+
+| Champ | Ce qui est établi (fichiers cités) |
+|-------|-------------------------------------|
+| Portée | `SCOPE.connectorRead = "connector:read"` dans `src/lib/kernel/types.ts` (**18 → 19** ; écart mesuré : la table comptait en réalité **20** clés → **21**, consigné au test épinglé). `DEFAULT_REAL_USER_SCOPES` **inchangé** (A3) — un test échoue si la portée y entre. |
+| Table fermée | `src/lib/connectors/declarations.ts` : **11** connecteurs (6 opérateurs `serpapi/gemini/groq/openrouter/xai/figma` + 5 produits `openai/anthropic/duckduckgo/wikipedia/pollinations`), `mode: "read"` uniquement, **aucune** opération mutante, **aucune** URL fournie par le client ; les **11** clés orphelines sont **soldées** (6 consommées, 2 URI, 3 OAuth). |
+| Passerelle | `gateway.ts` : `callUpstream(decl, op, params, credential, options)` = **seul** `fetch` sortant de connecteur ; délai réel `AbortSignal.timeout(timeoutMs)` ; taille bornée (`boundBody` → `upstream_too_large`, **jamais** de troncature muette) ; erreurs typées (`upstream_timeout`/`upstream_too_large`/`upstream_error`/`upstream_unreachable`) ; `trace` (durée, taille, corrélation) **sans secret** (`sanitize.ts` : `redactSecrets`, `assertNoSecret`, `sanitizeUpstreamError`). |
+| Service | `service.ts` : `listConnectors()` (états serveur `configured`/`blocked`+clé nommée/`reserved`) et `runConnector(id, op, params)` ; politique `kind` → portée (`operator` ⇒ `connector:read`, `product` ⇒ session seule) ; refus nommés (`connector_unknown`/`op_unknown`/`mode_mutant`) ; `blocked` **avant** tout `fetch` (0 appel réseau si absent — prouvé par test à fetch injecté). |
+| Route gouvernée | `src/app/api/connectors/route.ts` : `GET` (liste) + `POST` (exécution) sous `runGuarded`, `assertTrustedOrigin`, session obligatoire (401 anonyme), refus du noyau **verbatim** (403), `400` si `url` fourni. **Défaut de contrat trouvé et corrigé pendant la livraison** : `runGuarded` **enveloppe** un retour plat ; le succès § 1/§ 2.1 doit être rendu **à la racine** (`NextResponse` brut) — route, client et tests alignés sur le contrat écrit (`contracts/connector-gateway.md`). |
+| Client pur | `src/lib/connectorClient.ts` : `parseConnectorList` lit la **racine** `{connectors, generatedAt}` (une enveloppe `{ok:true,…}` n'est **pas** une liste — testé) ; `parseConnectorResult` distingue **6** formes (`ok`/`blocked`/`refused`/`invalid`/`upstream_error`/`unparseable`) ; fail-fermé : un corps inattendu n'est **jamais** un succès. |
+| D4 — fermeture des trois voies (6 `fetch` directs → 0) | `/api/chat` : session obligatoire, `apiKey` du navigateur **refusé** `400` au motif écrit `apiKey_navigateur`, clé **serveur uniquement** (`settings` chiffré / env), appel conduit par la passerelle (`llm.openai`/`llm.anthropic`). **Écart mesuré** : l'ancienne route n'avait **aucun** limiter — « `ratelimit` conservé » est devenu « limiter ajouté », consigné dans l'en-tête du fichier. `/api/search` : session + chemin déclaré `duckduckgo`/`wikipedia` ; **écart consigné** : `search.tavily` n'existe **pas** dans la table fermée. `/api/image` : session, hôte **constant déclaré** `image.pollinations.ai`, paramètres bornés, seule sortie **binaire** tolérée. `realEngine.ts` n'envoie plus `apiKey` ; un 401 est **dit** à l'écran (sentinelle `AUTH_LOST`). |
+| Garde structurelle | `src/app/api/egress.test.ts` : scan statique de `src/app/api/**` — **aucun** `fetch(` direct hors passerelle ; liste d'exceptions **écrite et vide** (pollinations passe désormais par la passerelle). C'est la garde permanente contre la réouverture d'une voie. |
+| Écran | `src/components/apps/ConnectorsSection.tsx` (montée dans `Settings.tsx`, rien d'autre) : trois états honnêtes, **aucun** secret affiché, **aucun** appel au montage hors ouverture de l'écran, bouton « Éprouver » borné à la table fermée `TEST_OPS` (operations non intrusives `models`/`me`) ; un connecteur sans essai non intrusif **n'a pas de bouton** et la raison est affichée. |
+
+**Preuves exécutées (01/11/2026)** — scorecard nommée, pas de complaisance :
+
+- **Live** `scripts/verify-connectors-live.ts`, **EXIT 0** : opérateur **réel** provisionné **avec** `connector:read` ; 401 anonyme + mouchard réseau **0** ; `blocked` sans clé + mouchard **0** — rendu observable par **retrait temporaire** de `SERPAPI_API_KEY` du process (les six clés opérateurs sont présentes) et restauration vérifiée ; appels **réels** minimaux (`models`/`me`, aucun prompt, aucune donnée) : **200 RÉELS** sur gemini/groq/openrouter ; xai **400** et figma **401 relayés typés et assainis** (l'erreur de l'amont ne se maquille pas en succès) ; isolation 2 tenants ; **résidu 0** compté ; sortie **sans clé**.
+- **Défaut mesuré corrigé en direct** : openrouter `413` sur le catalogue réel (> 512 KiB) → `maxBytes` porté à **8 MiB** avec le motif mesuré en commentaire. La borne n'a pas été retirée, elle a été **justifiée par mesure**.
+- **E2E** `e2e/connectors-settings.spec.ts` **3/3** contre serveur de dev + Neon **réels**, sans interception réseau : onze lignes et leurs états ; **anti-fuite** DOM/`localStorage` comparée aux valeurs **réelles** des clés ; refus nommé sans portée ; anonyme 401. Nettoyage résidu SQL après run.
+- **Catalogue** `src/lib/catalogue/engines.ts` : `#28` `CONTRACT-PROVEN →` **`PROVEN-LIVE`** (passerelle livrée, preuves exactes cheminant vers des fichiers qui existent) ; `#20` **reste `SCAFFOLDED`/`NOT_PROVEN`** — limitation réécrite **sans** relève de statut par proximité (D9) : le conducteur d'appel est prouvé, le **routage à politique/budget/fallback** reste **sans implémentation ni preuve**. `audit-catalogue-evidence.ts` **0 violation** ; **109/109** tests catalogue verts.
+- **Portes** : `tsc --noEmit` **EXIT 0** ; `eslint` **0 erreur** sur les 14 emplacements touchés ; vitest ciblé phases 3–5 **80/80** ; suite complète **2621 passés** (≥ socle 2094), **8 échoués = C-106 préexistant**.
+
+**Limites dites, pas masquées** : lecture seule uniquement (D7 — aucune opération mutante) ; les clés opérateurs sont des clés **d'environnement globales** — l'isolation tenant est prouvée sur le **chemin** (session, portée, route), pas sur la **facturation fournisseur** ; les **5** connecteurs produits sont `reserved` (déclarés, non éprouvés) ; pas de routing à politique, de budget, de quota ni de fallback (le `#20` reste NOT_PROVEN) ; les autres routes sans garde (`settings`, `storage`, `dwwm`…) restent ouvertes sous **D-FK-02** — unité distincte ; `trace` non persistée (D6).
+
+**Journaux** : temporaires d'itérations supprimés ; `log/logs-p061-live5.log` et `log/logs-p061-e2e.log` conservés comme preuves citées. **AUCUN commit/push** (la ratification du commit de consolidation relève de la porte agrégée 0.5).
+
 ---
 
 ## P062 — CRM et ERP conformes Europe (admission 30/10/2026)
@@ -912,7 +1059,8 @@ en dehors de l'unité en cours. Rien n'est corrigé ici : la correction naîtra 
 d'émission **Factur‑X par défaut** éprouvée de bout en bout via les vraies routes) · **socle
 sémantique EN 16931 complet CODÉ + gates verts + PREUVES LIVE REJOUES** (31/10/2026 : additif
 `0025`, P9 T035–T042 ; `verify-einvoicing-live.ts` étendu **12 étapes vertes / résidu 0**, E2E‑1/2/3
-**12 passed**, et **démonstration navigateur humaine** réelle ; `PdpTransport` désormais **préparé** (inerte, `pdp_not_configured`) ; reste `erp/inbound` en hors-périmètre).
+**12 passed**, et **démonstration navigateur humaine** réelle ; `PdpTransport` désormais **préparé** (inerte, `pdp_not_configured`)) · **RÉCEPTION ENTRANTE T022 LIVRÉE–PROUVÉE le 01/11/2026**
+(C‑106 tranche 0 — voir l'ajout du 01/11 ci‑dessous).
 **Chantier** : `C-106` — **23 étapes · 21 tests unitaires attendus (2 exécutés : 20 et 21 ; le 19
 partiel ; + 7 cas `form-reload` hors plan) · 3 E2E exécutées en live le 31/10 (E2E‑1 I1/I2/I3,
 E2E‑2 V1/V2/V3, E2E‑3 S1..S6 = 12 jambes vertes, `PW_EXIT=0`)**.
@@ -1091,7 +1239,63 @@ portée accordée **par l'outil du dépôt** (`scripts/operator-account.ts --gra
 EXIT 0), bandeau disparu. **Gates** : `tsc` 0 · `eslint` 0 · `vitest` **2444 passés / 0 échec / 22
 ignorés** · captures `.acc-00…13-*.png`.
 
-**Ce qui manque encore** : parseur `erp/inbound` + `GET`/`POST` documents entrants. Le contrat
+**Ajout du 01/11 (C‑106 — réception entrante T022, tranche 0)** : la dernière brique hors‑périmètre
+est livrée. **`erp/inbound.ts` réécrit serveur‑first** (FR‑011) : le serveur analyse les **octets**
+(CII/UBL/Factur‑X via `inbound-parse`), persiste les champs **tels quels**, refuse en **nommant**
+(illisible → `inbound_file_unreadable`, **zéro écriture**) ; doublon (index unique
+`tenant+file_sha256`) → conflit **dit**, jamais un id réinventé. Route `GET`/`POST
+/api/erp/inbound` sous l'enveloppe `runGuarded` (écart consigné : la mouture entamée acceptait des
+champs « déjà analysés côté client » et répondait hors enveloppe — les deux sont corrigés) ; écran
+`Reception.tsx` (troisième onglet de l'ERP) qui n'envoie **que** les octets et rend les libellés
+serveur **tels quels**. **Tests** : `inbound.test.ts` refondu (**18** verts — sha256 épinglé,
+aller‑retour CII/UBL réels, Factur‑X embarqué, refus nommés avec écriture **jamais tentée** prouvée
+par journal du faux dépôt, doublon 23505 via `.cause`, PDP inerte) + `route.test.ts` (**12** verts —
+401/403 origine/403 portée/400 base64 hors forme/nominal tenant **session**/400 nommé/409 doublon/GET
+borné troncature DITE) ; la fausse voie `src/lib/erp/pdp-transport.ts` (dupli, hors contrat) est
+**supprimée**. Migration `0024` : sonde lecture seule **avant** rejeu → déjà appliquée (`SKIP`,
+VÉRIFICATION OK, EXIT 0) — aucun effet de bord non prouvé.
+
+**Défaut RÉEL trouvé par la preuve live et corrigé de bout en bout** : la garde d'émission T015
+(code entamé de cette passe) exige `operation_nature`, mais **aucune voie d'écriture** de cette
+colonne n'existait (contrat `erp-input`, INSERT du dépôt, client) — toute émission par la voie réelle
+était donc refusée `409 operation_nature_missing` ; les preuves des 30–31/10 dataient d'avant la
+garde. Correctif **additif** : `OPERATION_NATURES` liste fermée dans le contrat zod + `DocumentDraft`
++ `draftFromCreate` ; colonne à l'INSERT + patch et `COALESCE` à l'enrichissement + `convertQuote`
+(`null`) ; champ `operationNature` au client typé ; preuve live et E2E posent « services ». En
+cours de route : `p062-erp-invoice` **V1 régularisé** — la garde juge **dès la transition**
+`draft → sent` (409 nommé `buyer_address_missing`) au lieu d'attendre la préparation XML ; le refus
+nommé est désormais vérifié au point réel où le produit le pose.
+
+**Preuves** : `verify-einvoicing-live.ts` étendu (étapes 7b–7e) **EXIT 0, TOUS LES TESTS PASSENT** —
+aller‑retour émission→réception sur des octets **réellement émis par le serveur** (CII capturé à
+l'étape 6, avant l'équilibre), ligne `received` avec champs lus **du fichier**, empreinte stockée =
+sha256 des octets, numéro reçu = numéro émis **relu** (aucun inventé), 400 nommé `total (BT-112)`
+base inchangée, 409 doublon une seule ligne, journal borné. **E2E‑4 nouveau**
+`e2e/p062-reception.spec.ts` **3/3** (R1 import réel + persistance relue en base après rechargement,
+R2 refus affiché TEL QUEL zéro écriture SQL, R3 doublon 409 dit) ; porte E2E ciblée P062
+(erp‑invoice + reception + crm‑party + company‑settings) **15/15**, `PW_EXIT=0`
+(`log/gate-e2e-p062-c106.log`). **Gates agrégés tranche 0** : `tsc --noEmit` **EXIT 0** · `eslint`
+**0 erreur** (48 warnings préexistants, aucun dans les fichiers de la passe) · vitest **SUITE
+COMPLETE 2649 passés / 22 ignorés / 0 échec** (les 8 rouges C‑106 cités par P061 sont verts).
+**Écart d'environnement dit plutôt que masqué** : la suite Playwright **complète** rend 17 rouges sur le
+chemin **missions** (`journal-steps`, `cockpit-orchestrated`, `lot17/18/20/23`, `navigation`,
+`planner`) — tous sur `project_root_missing` : l'atelier de démonstration n'est pas seedé dans la
+base « historique à zéro » (décision du 31/10 : le provisionnement est un acte opérateur gouverné,
+`seedDemoAtelier`, jamais un repli silencieux). Ces specs ne sont **pas** dans le périmètre C‑104/C‑106
+et ce diff ne touche **aucun** fichier `kernel/`/orchestration/`workspace/` — cause vérifiée en live
+(sonde `POST /orchestrated?sync=1` → `error.code = project_root_missing`). Le serveur de dev de cette
+passe tournait par ailleurs sans `KELYOS_DEMO_ENABLED` (la voie démo est un choix de config
+processus ; les specs LOT 10–23 en dépendent) — relancé avec le flag pour la mesure.
+**Limites restantes, dites** : (1) l'écran **Facturation** ne poste pas encore `operationNature` —
+l'émission depuis l'UI reste bloquée par le refus nommé T015 jusqu'à l'ajout du champ (suivi additif
+hors T022) ; (2) `verify-erp-live.ts`/`verify-notifications-live.ts`/`verify-navigation-live.ts`
+passent `draft → sent` sans `operationNature` et **échoueraient s'ils étaient relancés** — non
+relancés dans ces portes, écart consigné ici ; (3) l'activation PDP réelle et T034 (GE/ETI vs PME)
+restent ouvertes comme dit plus haut.
+
+**Ce qui manque encore** : ~~parseur `erp/inbound` + `GET`/`POST` documents entrants~~ — **livré et
+prouvé le 01/11 (ajout ci‑dessus)**. L'écran Facturation doit encore exposer `operationNature` pour
+que l'émission depuis le dock franchisse la garde T015 (suivi additif dit). Le contrat
 `PdpTransport` est désormais **posé** (inerte, `pdp_not_configured`) et sa préparation est jugée par
 `pdp/readiness.ts` — l'**activation** réelle attend une immatriculation (SIREN réel hors test) et un
 IBAN compatible, plus le choix d'une PDP agréée. Les **preuves live du lot P9 sont jouées** (voir ci‑dessus :
@@ -1099,6 +1303,194 @@ IBAN compatible, plus le choix d'une PDP agréée. Les **preuves live du lot P9 
 de `apply-0025.mjs` lui‑même n'est pas rejoué à chaque preuve, ses tables étant exercées en écriture/
 lecture par la preuve live. Un écart de mandat reste ouvert en **T034** : la distinction GE/ETI vs
 PME/micro demandée le 30/10 n'est portée par **aucune FR**.
+
+---
+
+## P063 — Sandbox par projet, sans exception (admission 31/10/2026)
+
+**Statut** : admise · **spécifiée** le 31/10/2026 (`spec.md` : FR-001..FR-017, SC-001..SC-007,
+décisions **D1..D7**, 0 `NEEDS CLARIFICATION`) · **planifiée** le 31/10/2026 (`plan.md`, `tasks.md` :
+**19→20** tâches (T001–T020), P3→P7) · **LIVRÉE–PROUVÉE le 31/10/2026** — **T001–T020 faites** ; le 31/10,
+la vérification avant clôture avait découvert **2 sites de production `root: process.cwd()`** dans les routes
+directes `/api/{cockpit,runtime}/missions/[id]/execute` (hors du périmètre mesuré de §1 qui ne grepait que
+`src/lib/kernel/*.ts`) → défaut **D-FK-12**, **§8 : un troisième site découvert rouvre le chantier** →
+fermé **par T020** (migration `0028` + contrat de création + `direct-root.ts` + preuve live) → **§8 satisfaite
+sur les 4 sites de production mesurés** (2 orchestrés T007 + 2 directs T020) —
+résolveur **pur** `src/lib/workspace/root.ts` + `root.test.ts` **15 passed** ; migrations **`0026`**
+(colonne `workspace_root` + 2 `CHECK`, **4 gardes éprouvées en base**, résidu 0) et **`0027`**
+(**ancre mission → projet** : `kernel_orchestrated_missions.kernel_project_id`, FK **éprouvée**
+uuid bidon refusé / NULL accepté / réel relu, résidu 0) **appliquées sur Neon** `APPLY_EXIT=0` ;
+`MissionDef.projectId?` + `OrchestratedMissionCreateSchema.projectId` (UUID validé) + garde
+d'**appartenance tenant fail-closed** à la persistance (`project_not_owned`). **T007 — résolution réelle de la racine aux 2 sites de production** (`runOrchestratedMission`, `executeOrchestratedMission`) via `resolveRootForMission` (service `src/lib/workspace/service.ts` + getter `workshopRoot()` dans `config.ts`) : la racine est **lue depuis `kernel_projects`, scopé tenant** (0 ligne → `project_not_found`, anti-énumération), un `projectId` absent ou une racine non provisionnée est un **refus terminal nommé** (`project_root_missing`, `workshop_root_missing`, …) et **aucun outil ne s'exécute** (`root: resolution.root`, plus **jamais** `process.cwd()`) — l'ancre T005 devient **confinement effectif**. **Correction
+mesurée** : la tâche T005 d'origine (« `ExecutionContext.root` optionnel → obligatoire ») reposait
+sur une **prémisse fausse** (`ExecutionContext` n'existe pas, `root` est **déjà** obligatoire) ;
+le vrai bloqueur était l'**absence d'ancre** — re-scope accepté par le propriétaire (fork « replier
+dans 039 » + « refuser mission sans projet »). Gates du 31/10 : `tsc` **EXIT 0**, `eslint` ciblé
+**EXIT 0**, `vitest kernel+workspace` **507 passed / 18 skipped / 0 échec**, complet **2459**.
+**Preuves T007** : `tsc` **EXIT 0**, `eslint` **EXIT 0** (3 avertissements préexistants), `vitest`
+complet **2466 passed / 22 skipped / 0 échec** (**+7** `workspace/service.test.ts` ; 3 tests
+`orchestrated-store.test.ts` **repris au contrat de refus terminal**, `report` **nul** = 0 outil) ;
+**LIVE Neon + disque** `scripts/verify-sandbox-t007-live.ts` **100 % OK**, `EXIT 0`, **résidu 0**
+(atelier **HORS dépôt**, `file.write` **confiné**, dépôt à **0 octet**, cross-tenant→`project_not_found`,
+ancre étrangère→`project_not_owned`) ; **démo navigateur HUMAINE** (opérateur autorisé, « Orchestré »
+→ `POST 202` → `failed` / `project_root_missing`, `kernelProjectId` **nul**, **aucun faux succès**).
+**Preuves T006** (reprise des sites de test sur racine temporaire) : helper `src/lib/kernel/test-root.ts` +
+**10 fichiers** branchés (`afterAll` = `rmSync`), **51 sites** `root: process.cwd()` → `root: TMP_ROOT` ;
+les **`process.cwd()` restants** sont **uniquement** les lectures réelles du dépôt (`tools-dev.test.ts`
+source ; `execution.test.ts` `project.analyze`/`runAnalyze` sur `src`) — exception nommée. `tsc` **EXIT 0**,
+`eslint` ciblé **0 erreur** (8 warnings préexistants), `vitest src/lib/kernel` **492 passed / 18 skipped /
+0 échec**, complet **2466 passed / 22 skipped / 0 échec** `VITEST_EXIT=0`.
+**Preuves T008** (liaison d'approbation `file.write` au projet) : module pur `approval.ts`
+`argsHash(tool, args, scope?)` — segment `NUL + canonical(scope)` ajouté **seulement** si une clé
+est définie → empreinte **identique** sinon (rétro-compat **preuves 008/055**) ; règle pure
+`toolRequiresProjectScope`/`approvalScopeForTool` (`file.write` uniquement) ; `ExecuteDeps.projectId?`
+replié dans l'empreinte de la garde (cross-projet / sans-projet → garde **non franchie**, 0 écriture).
+`tsc` **EXIT 0**, `eslint` ciblé **0 erreur/0 warning**, `vitest src/lib/kernel` **503 passed / 18 skipped /
+0 échec** (+11 : +7 purs, +4 `approval-project-scope.test.ts`), complet **2477 passed / 22 skipped / 0 échec**.
+**Preuves T009** (modules purs d'entrée + client fail-fermé, étape 7) : `src/lib/projects/workspace-input.ts`
+(`validateWorkspaceFolderName` — refus nommés `folder_name_missing`/`absolute`/`traversal`/`reserved`/`invalid`,
+`WORKSPACE_FOLDER_MAX` 128, segments réservés `node_modules`/`.git` ; `WorkspaceProvisionInputSchema` zod ;
+`parseProvisionBody`) et `src/lib/projects/workspace-client.ts` (`WORKSPACE_STATES` = 4 états ; `parseWorkspaceState`
+**fail-fermé** — inconnu/partiel/mal typé/**contradiction** → `unreadable`, **jamais** un `provisioned` supposé, ne
+lève jamais, aucune clé interdite acceptée ; `parseProvisionSuccess`, `canProvision` vrai **que** sur `missing`,
+`workspaceStatusLabel` rend le motif nommé tel quel). Les deux modules sont ** Purs** (aucune I/O, aucun
+`process.cwd()`, aucune lecture d'environnement). `tsc` **EXIT 0**, `eslint` ciblé 4 fichiers **EXIT 0**, `vitest
+src/lib/projects` **62 passed / 0 échec** dont **25 nouveaux** (`workspace-input.test.ts` **10** + `workspace-client.test.ts` **15**),
+complet **2502 passed / 22 skipped / 0 échec** `VITEST_EXIT=0`. **Aucun effet écran** : brique en amont des routes.
+**Preuves T010–T013** (routes gouvernées + écran additif, étapes 7–8) : `src/app/api/projects/[id]/workspace/route.ts` —
+`GET` (`project:read`, `runGuarded`, tenant de la SESSION, anti-énumération : id inconnu et projet d'un autre tenant →
+**le MÊME `404`** ; les **4 états** sont projetés tels que lus, `unreadable` rendu **nu**, `id` non-UUID → `400`) et
+`POST` (`project:write`, `assertTrustedOrigin` **avant** résolution, corps validé par la règle **pure**
+`parseProvisionBody` → `422` nommé **sans** écriture ; réclamation **atomique** `UPDATE … WHERE workspace_root IS NULL
+RETURNING` → `201`+en-tête corrélation / `409` `already_provisioned` / `422` refus nommé / `404`). Service serveur
+`src/lib/workspace/admin.ts` : `readWorkspaceState` (base scopée `id`**ET**`tenant_id`, branche le module pur `root.ts`
+sur le fs réel) ; `provisionWorkspaceRoot` (tout refus **avant** toute écriture, `mkdir` seulement **après** réclamation
+réussie, rollback de la colonne sinon). Ajout **additif** à la taxonomie : `KernelError.unprocessable` (**422**).
+Écran : `WorkspaceRootPanel.tsx` (`"use client"`, patron `ProductionSection`) **ne déduit jamais** — il lit la projection
+serveuse (`workspaceClient.ts` → `parseWorkspaceState`) et rend le modèle **PUR** `workspace-view.ts::projectWorkspaceView`
+; bouton d'écriture **seulement** si `missing` **ET** `project:write` (lu de `useSession`), sinon on **DIT** pourquoi ;
+refus affiché **TEL QUEL** ; provisionnement en **deux étapes**. Contrainte **mesurée** : `vitest.config.ts` en environnement
+`node`, `@testing-library/react` absent, `.test.tsx` non collecté → la **décision** d'écran est testée en module pur, le
+**rendu** écran est renvoyé à l'E2E T015. `route.test.ts` **16** (8 GET + 8 POST) + `workspace-view.test.ts` **5** = **21
+nouveaux** ; `tsc` **EXIT 0**, `eslint` ciblé 9 fichiers **EXIT 0**, complet **2523 passed / 22 skipped / 0 échec**
+`VITEST_EXIT=0` (2502 **+21**), `next build` **EXIT 0** (route `/api/projects/[id]/workspace` enregistrée). **Effet écran
+nommé** : la carte d'un espace affiche l'état de son atelier et provisionne depuis l'écran (D7).
+**Preuves T014–T015** (preuve live + E2E écran, étapes 9–10) : `scripts/verify-sandbox-live.ts` (Neon + vrai disque) rend **20/20 checks OK**, `PROOF_EXIT=0`, **résidu 0** — les **7 refus nommés de FR-005 un par un** (`absolute_path_refused`/`traversal_refused`/`root_not_a_directory`/`root_outside_workshop`/`reserved_path_refused` par la résolution réelle `resolveProjectRoot`+fs vrai, `project_not_found` cross-tenant ≡ id inventé, `project_root_missing`), + **STOCK** (la base rejette une racine relative à la persistance, contrainte `..._absolute`), **ISO** (lecture d'un projet B depuis A = `found:false`), **PRV** (provisionnement confiné, relecture `provisioned`, second → `already_provisioned`, dossier non vide → `folder_not_empty` **0 octet**), **ILL** (atelier absent → `unreadable`, 0 répertoire créé), **ZERO** (`src/` **485 fichiers avant = après** = dépôt à 0 octet, SC-002). `e2e/workspace-root.spec.ts` (Playwright, serveur réel) rend **1 passed / EXIT 0** (SC-007) : l'écran **lit** « Atelier non provisionné. », provisionne **en deux étapes**, passe à « Atelier provisionné — <chemin> » (chemin affiché), le formulaire **disparaît** (second refus à l'écran), **0** erreur console, **0** requête `/workspace` ≥ 400, résidu 0. Gates : `tsc` **EXIT 0**, suite complète **2523 passed / 22 skipped / 0 échec** (inchangée — les preuves ajoutent une scène live et un E2E, pas des tests vitest).
+**Fait découvert consigné puis formalisé** (hors périmètre de `039`) : l'exécution **orchestrée** n'emprunte **pas**
+la garde `argsHash` (chemin `executeMission` seulement) — **désormais défaut mesuré `D-FK-11`** (preuve : `orchestrator.ts`
+L315 `requireScope` + L348 `tool.run`, **0** occurrence d'`argsHash`/`approval` sur le chemin orchestré ; fork de
+conception soumis au propriétaire). Les routes directes `/missions/[id]/execute` passent encore `root: process.cwd()`
+**sans** `projectId` — la **généralisation** de la liaison + la **preuve live** relèvent de T014.
+**Reste (clôture)** — **FAITE le 31/10/2026** : T001–T020 faites, **D-FK-12 FERMÉ par T020**. **T016 fait** (gates agrégés), **T017 fait** (catalogue `#17` — 4ᵉ limitation « confinement de chemin ≠ isolement d'exécution », `vitest src/lib/catalogue` **109/0**), **T019 fait** (13 `eslint` D-FK-10 réparées **sans** `eslint-disable` : dépôt **0 erreur**), **T018 fait** (registre clôture, `grep root: process.cwd() src/app/api/**` → **0**), **T020 fait** (confinement du chemin direct : migration `0028` + contrat de création + `direct-root.ts` + preuve live `verify-sandbox-t020-live.ts` **100 % OK / résidu 0**). Les **4** sites de production mesurés (2 orchestrés T007 + 2 directs T020) sont confinés → D1 « sans exception » couverte. Preuves d'exécution : T014 live **20/20 résidu 0**, T015 E2E **1/1**, T020 live **100 % OK**. Gates de clôture : `tsc` **EXIT 0**, `eslint` **0 erreur / 47 warnings** préexistants **EXIT 0**, `vitest` **2531 passed / 22 skipped / 0 échec** `VITEST_EXIT=0`, E2E `workspace-root` **1 passed / EXIT 0**. **D-FK-11** (applicabilité de la garde d'approbation au chemin orchestré) **reste OUVERT, hors périmètre de `039`** — fork de conception soumis au propriétaire, non corrigé ici.
+**Décision D1** du propriétaire : « sandbox par projet, sans exception. **Bloquant** » ; **D7**
+(exigence du même jour) : l'écran **lit** l'état de la racine et le provisionnement se fait **depuis
+l'écran**. **Chantier C-118**. Défaut d'origine : **D-FK-06**. Défauts trouvés en chemin : **D-FK-08**
+(corpus `docs/vibecoding` dans le programme TypeScript, corrigé), **D-FK-09**/**D-FK-10** (`eslint`
+nu, voir journal C-118), **D-FK-11** (garde d'approbation applicable au seul chemin `executeMission`, pas au
+chemin orchestré — ouvert le 31/10, **non corrigé**, fork soumis au propriétaire).
+
+| champ | valeur |
+|-------|--------|
+| Entrée | Réponse du propriétaire du 31/10/2026 aux décisions **D1** à **D12**. D1 était la condition posée par l'audit : un coder ne doit pas pouvoir écrire hors de son projet. |
+| Fait mesuré | `root: process.cwd()` en **production** à **2** endroits (`orchestrated-store.ts` L586 et L684) ; **55** occurrences dans des tests ; `kernel_projects` **sans** colonne de racine. |
+| Conséquence actuelle | Une écriture approuvée atteint le **dépôt Kelyos**. `resolveWithinRoot` protège le dépôt contre le `..` ; il ne protège pas le projet contre le reste du dépôt. |
+| Livraison visée | Racine **en données** par projet, résolution **fail-closed**, `ctx.root` jamais déduit du processus, refus **nommés**, isolation inter-tenant prouvée en vif, preuve que le dépôt reçoit **0 octet**. |
+| Non-livraison assumée | **Aucun** bac à sable système (conteneur, VM, chroot) en V1 : la sandbox est un **confinement de chemin** servi par un processus de confiance. Un isolement d'**exécution** est une unité distincte, à nommer le jour où elle s'ouvre — elle n'est pas promise ici. |
+| Dépendances | Aucune. **Précède** `specs/033` (atelier — codage multi-fichiers) : on n'ouvre pas un atelier avant d'avoir fermé la porte. |
+
+---
+
+## P064 — Référentiel de gouvernance vérifiable (AIDF → Kelyos) (admission 31/10/2026)
+
+**Statut** : admise · **À spécifier** (`specs/040`). **Chantier C-119**. Admise avant
+`/speckit.plan` (FR-004).
+
+| champ | valeur |
+|-------|--------|
+| Entrée | Audit du 31/10/2026 de `docs/vibecoding/aidf` : **44/44** tests verts, `doctor` **EXIT 1**. AIDF est un **gouverneur déterministe** — 8 phases, **16** portes, **6** types de vérification, chaîne de preuves chaînée — et il ne génère **jamais** une ligne de code. La valeur importable est donc le **référentiel**, pas le moteur. |
+| Fait mesuré | `doctor --json` : **FAIL** sur `documents`, **11/11** divergences (`file=DRAFT config=VALIDATED`) ; **10** documents « VALIDATED par Jeremy » écrits en **1,55 s** ; approbations `createdBy:"human"` avec `commands:[]` et `files:[]` ; `implementation-exit` **sans aucune commande** ; `securityAudit` et `build` **non bloquants** et `null` en configuration ; `manual` renvoie **toujours** `NOT_PROVEN` (donc une porte qui en dépend ne peut **jamais** passer). |
+| Ce qui est repris | Les **8** phases et les **16** portes comme **données** (jamais du code) ; les **6** types de vérification ; la précédence `FAIL > BLOCKED > NOT_PROVEN > PASS` ; le contexte assemblé **déterministe** (carte d'activation, plafonds de documents et de compétences) ; l'article I de sa constitution : « une déclaration d'agent n'est pas une preuve ». |
+| Ce qui est corrigé en reprenant | L'approbation humaine **liée à un principal** (portée vérifiée + artefact haché), jamais un nom en texte libre ; la chaîne de preuves **vérifiée** de bout en bout (AIDF ne recalcule que le hash **local**) ; `manual` **supprimé** (décision **D10**) ; l'environnement des commandes de porte **filtré** (AIDF transmet tout `process.env`) ; les portes ne passent plus avec **0** commande. |
+| Dépendances | `specs/039` — le référentiel note des écritures ; il lui faut une racine sûre d'abord. |
+| Non-livraison assumée | Aucun « agent qui code tout seul » : le référentiel **juge**, il ne produit pas. La production viendra de `specs/033` (atelier) et d'un moteur dédié, pas d'ici. |
+
+---
+
+## P065 — Audit du catalogue des moteurs (admission 31/10/2026)
+
+**Statut** : admise · **À spécifier** (`specs/041`). **Chantier C-120**. **Décision D12** :
+« le moteur catalogue engine devra être audité, mis à jour avec améliorations. »
+
+| champ | valeur |
+|-------|--------|
+| Fait mesuré | **29** entrées, dont `integrity-engine` en `legacyNumber: null` ; **aucun** moteur de développement ; le garde P052 (`evidence.test.ts`) vérifie les **chemins de preuve**, jamais la **fraîcheur des limitations**. |
+| Défaut immédiatement visible | **D-FK-07** : `#19` et `#9` portent encore « non committé (arbre de travail) » alors que l'arbre a été consolidé le 31/10/2026 (commit `35635f6`). Le catalogue se trompe sur deux lignes, en silence. |
+| Livraison visée | Chaque statut re-mesuré contre une preuve **nommée** ; entrée `dev-delivery` ajoutée (`PLANNED`, `legacyNumber: null`) ; limitations réécrites ; **un** test qui refuse une limitation périmée quand l'arbre est propre ; rapport d'audit daté. |
+| Ce que ce chantier ne fait pas | Il ne **relève** aucun statut par confort. Une **baisse** (`PROVEN-LIVE` → `IMPLEMENTED`) est un résultat acceptable — et c'est même le seul résultat crédible quand la preuve n'est plus rejouable. |
+| Note de numérotation | `specs/028` à `specs/038` sont **déjà réservés** par le tableau maître de `specs/CHANTIERS.md` (C-107 à C-117). Les unités ouvertes le 31/10/2026 prennent donc **039**, **040** et **041** : un plan antérieur qui parlait de « F028 » à « F032 » pour ces sujets employait une numérotation **libre et fausse**, corrigée ici. |
+| Dépendances | Aucune. Peut être mené en parallèle de `specs/039`. |
+
+---
+
+## P066 — Production web (admission 31/10/2026)
+
+**Statut** : admise · **À cadrer** (`specs/042`) — le chiffrage est volontairement laissé à
+l'ouverture. **Chantier C-121**. **Décision D11** : « créer l'application de production web branchée
+aux autres applications de Kelyos (**CRM + ERP** + les futures concernées) », avec la règle du
+propriétaire du 31/10 : « l'application **Livraison** doit être analysée et, si elle est compatible
+à être mise à jour, alors elle deviendra **Production web** ».
+
+| champ | valeur |
+|-------|--------|
+| Fait mesuré | **Il n'existe aucune application nommée « Livraison »** : `src/lib/apps.ts` déclare **11** `AppId` (Kelyos, Agents, Dashboard, Espaces, CRM, ERP, Code Runner, Terminal, Files, Notes, Settings) et la chaîne « Livraison » apparaît **0** fois dans `src/`. |
+| Ce qui existe réellement | Une **section** « Production » **embarquée** dans l'application **Espaces** (feature 019, T029) : `ProductionSection.tsx` (**445** lignes) plus `src/lib/production/` (**6** modules : `repository.ts` 27 789 o, `states.ts`, `time.ts`, `progress.ts`, `production-input.ts`, et **2** fichiers de test) et **3** routes gouvernées (`/api/production/projects/[id]/{deliverables,time-entries,summary}`), sous les portées `production:read`/`production:write`. |
+| Verdict de compatibilité | **Compatible par promotion, pas par réécriture.** Données, portées, dépôt et routes existent déjà ; il manque une `AppId`, une entrée de dock, des onglets (client **CRM**, devis/facture **ERP**, étapes de livraison web) et un parcours de bout en bout. |
+| Livraison visée (à préciser au P1) | Application `production-web` qui **héberge** la section existante sans la casser ; le repère de *Espaces* **ouvre** l'application (patron P058) ; lecture du client par `crm:*` et du devis/facture par `erp:*`, **sans** nouvelle table tant que le besoin n'est pas nommé. |
+| Écran | **Obligatoire** (exigence du propriétaire du 31/10 : « ne pas oublier de prévoir de mettre à jour l'interface ») : ce chantier **est** un écran. |
+| Dépendances | `specs/038` (CRM complet) et `specs/027` (ERP/e-facture) fournissent les données branchées ; `specs/039` fournit la racine d'atelier des livrables. Aucune n'est un prérequis dur : l'application peut naître en lecture avant elles. |
+| Non-livraison assumée | Aucune promesse d'« application finie » avant l'analyse : C-121 est admis **sans chiffrage** parce qu'un nombre posé avant l'analyse serait une estimation déguisée en engagement (règle des totaux de `CHANTIERS.md`). |
+
+**Correction du 31/10/2026 (recadrage du propriétaire)** : « je pense que tu es parti dans le mauvais
+sens ». Le verdict « compatible par promotion d'écran » était au **mauvais niveau** : le hub ne se
+résume pas à héberger `ProductionSection`. Il **orchestre** une chaîne de 12 segments et **écrit**
+dans le CRM et dans l'ERP. Or trois de ces segments n'ont **aucun sol de données** (prix, échéances,
+relances) : d'où **C-122** et **C-123**, ouverts **avant** C-121. Cadrage complet : `docs/CHAINE-PRODUCTION-CLIENT.md`.
+
+---
+
+## P067 — Moteur de services, coûts et tarification (admission 31/10/2026)
+
+**Statut** : admise · **À spécifier** (`specs/043`). **Chantier C-122**. Moteur **`#29`** (entrée **30**
+du catalogue). Admise avant `/speckit.plan` (FR-004).
+
+| champ | valeur |
+|-------|--------|
+| Entrée | Décision **D11** du propriétaire : « l'ERP en l'état **n'est pas opérationnel** : aucune gestion des services (création, mise à jour, refactor ou modernisation de site, formation d'une équipe, maintenance annuelle…), pas de prix des services, pas de TJM, pas de coût de production pour calculer le prix d'un projet par homme et par jour. Pour cet aspect il faut créer un 31ᵉ moteur enrichi de tous les cas de figure, tous les calculs. » |
+| Note de numérotation | Le catalogue est mesuré à **29** entrées (`id: "` × 29), `legacyNumber` maximum **28**. Le moteur demandé est donc l'**entrée 30, numéro `#29`**, et non une « 31ᵉ » : l'intuition (il manque un moteur) est juste, l'inventaire la recale. Écart **consigné**, pas corrigé en silence. |
+| Fait mesuré | **45** tables dans `drizzle/` : **aucune** de prestation, service, tarif, TJM, coût. `ref_*` = `country_packs`, `currencies`, `tax_rates`, `unit_codes` seulement. `prd_time_entries` porte `minutes_int` (> 0, borné à une journée) : **la matière du coût existe, le taux qui la convertit en argent n'existe pas**. `crm_deals.amount_cents` = une **intention saisie à la main**, pas un calcul. |
+| Ce que le moteur est | **Déterministe**, piloté par les **données** (familles de prestations bornées par `CHECK`, cartes de taux **versionnées dans le temps**, lignes d'estimation). Aucun appel réseau, aucun disque, **aucun LLM**. Sortie = prix **re-calculable** avec la trace des entrées, des cartes de taux et de la version du moteur. |
+| Les 13 familles de calcul | forfait · régie (jours × TJM par rôle) · coût interne réalisé (minutes × taux de coût) · marge (cible → prix et prix → marge, refus si marge = 10 000 bps) · **versions de prix** · reprise/refonte (% de l'existant) · maintenance annuelle récurrente · formation (stagiaire/jour/session, déplacement) · TVA par **pack pays** · multi-devises (taux **apporté**, jamais inventé) · échéancier (somme des pourcentages = **exactement 10 000 bps**) · intérêts et pénalités de retard (déjà en base) · arrondis (**entier de centimes**, règle unique écrite) |
+| Écran | **Obligatoire** (invariant §6.11 de `CHANTIERS.md`), **précisé par D14 du 31/10** : (1) **Réglages › « Paramétrage tarifaire »** — cartes de taux **versionnées par date de départ**, marge cible par famille, modalités de paiement par défaut, devise ; (2) **ERP › onglet « Services »** — création des prestations **au cas par cas**, récupérables dans un devis comme **prestation de base** ; (3) chiffrage et **versions de prix** dans **Production web** (C-121). Tout écran **lit** le calcul du serveur et n'en recompose jamais un morceau côté client. Patron mesuré du conteneur : `Erp.tsx` `MODULES` + `role="tablist"` + `data-testid="erp-module-…"` (Facturation et PDP y vivent déjà) ; patron de section gouvernée : Réglages › Entreprise (`T033`) |
+| D14 (31/10/2026) | **Retour du propriétaire sur ma demande de chiffres** : « dans les paramétrages de l'entreprise, tu crées une section me permettant de paramétrer tout ça… au moindre changement je peux intervenir sur les tarifs. Pour les prestations, tu dois créer dans l'ERP une section de gestion des services… lorsque l'ERP fera un devis ces services pourront être récupérés et utilisés pour créer une prestation de base. » Conséquences : les tarifs **ne transitent plus par la conversation** (une valeur recopiée dans une semence est figée et fausse à la première évolution) ; **une carte de taux ne se modifie pas, elle se remplace à compter d'une date** ; un document émis porte sa **propre copie** (gel à l'émission), le lien `service_id` restant **pour la trace, pas pour le calcul** |
+| Garde mesurée du non-chevauchement | `EXCLUDE USING gist` sur une période : **prouvé opérationnel** sur le Neon du dépôt (chevauchement refusé en `exclusion_violation`, bloc `DO $$` + table `TEMP`, résidu 0). `btree_gist` **1.8** est **proposé** par `pg_available_extensions` mais **non installé** (`pg_extension` = `plpgsql`, `vector`), rôle `neondb_owner` **non superuser** : la portée **par rôle et par tenant** de l'exclusion est `[à vérifier]` au P2, avec parade écrite d'avance (`UNIQUE (tenant_id, rôle, valid_from)` + contrôle dans un **module pur** + insertion sérialisée — un `CHECK` ne voit pas les autres lignes, précédent `isLegalRate()` feature 027) |
+| Dépendances | `specs/027` (modèle `erp_documents`, pays, TVA, montants en centimes — **réutilisé, pas redessiné**). **Précède** `specs/042` : un hub sans moteur de prix n'a rien à orchestrer |
+| Non-livraison assumée | Aucune **certification** comptable ou fiscale : le moteur calcule, il ne prétend pas garantir la légalité d'un devis. Aucun **connecteur de change** : un taux de change entrant est une donnée apportée, pas un appel. |
+
+---
+
+## P068 — Pipeline, relances et échéancier (admission 31/10/2026)
+
+**Statut** : admise · **À spécifier** (`specs/044`). **Chantier C-123**. Admise avant `/speckit.plan` (FR-004).
+
+| champ | valeur |
+|-------|--------|
+| Entrée | Décision **D11** : « Kelyos se met en **veille de prospection** en attente de retour du client et **gère les relances automatiquement**, jusqu'à la validation du devis ou son refus. Si le client valide, **l'échéancier est généré** et la production est lancée. Kelyos gère les relances de paiement selon les modalités et la production de 100 % des livrables. » |
+| Fait mesuré | `crm_deals.stage` = `varchar(30)` DEFAULT `'new'`, **aucun `CHECK`** : le pipeline n'est pas une donnée, c'est une chaîne libre. `erp_documents` : **une** `due_on` + `payment_term_days` DEFAULT 30 → pas de multi-échéances. `erp_payments` : un règlement (`amount_cents > 0`, `paid_on`, méthode parmi 5) **sans rattachement** à une échéance. `kernel_mail_outbox.state` DEFAULT `'approval_required'` avec `dedupe_key`, `expires_at`, `attempts` : la file existe et est **gouvernée** — donc une relance automatique n'est **pas** techniquement libre aujourd'hui |
+| Décision à trancher au P1 | La relance part-elle **sans approbation unitaire** ? (a) chaque mail approuvé **au cas par cas** (lent, strictement conforme à feature 022) ; (b) **cadence pré-approuvée** (politique signée : modèle + intervalle + nombre maximal, trace). Recommandation de l'agent : **(b)** — « automatiquement » est dans le mandat, et une politique signée une fois reste plus gouvernée qu'une file que personne ne regarde. **La décision appartient au propriétaire, pas à l'agent** |
+| Livraison visée | pipeline **borné** (`new` → `qualified` → `quoted` → `relance_1..3` → `won`/`lost`/`dead`, transitions refusées hors liste) · `crm_followups` (canal, échéance, modèle, résultat) · **échéancier** en lignes (acompte/solde, **pourcentage OU montant** exclusifs, somme = 10 000 bps, déclencheur `on_acceptance`/`on_delivery`/date) · rapprochement échéance ↔ `erp_payments` · **la production démarre à l'acompte encaissé constaté par un humain**, pas à l'acceptation du devis |
+| Écran | Vue **pipeline** dans CRM (C-117), échéancier dans **ERP**, relances à venir dans **Production web** + notifications (`kernel_notifications`, 0020) |
+| Dépendances | **C-122** (les montants viennent du moteur, pas d'une saisie libre) · `specs/022` (outbox, réemploi sans route nouvelle) · `specs/027` (devis `accepted`/`refused` **déjà existants**) |
+| Non-livraison assumée | **Aucun encaissement automatique** : pas de PSP, pas de prélèvement, pas de virement initié. L'humain constate le paiement, la base l'enregistre. Aucune relance **hors gouvernance** : `crm_followups` → outbox, jamais un `fetch` dans un écran |
 
 
 

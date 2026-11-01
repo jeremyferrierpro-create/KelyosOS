@@ -12,6 +12,7 @@ export type KernelErrorCode =
   | "unauthorized" // 401 — no valid identity/session
   | "forbidden" // 403 — identity valid but scope/tenant denied
   | "invalid_input" // 400 — malformed / failed validation
+  | "unprocessable" // 422 — syntactically valid, semantically refused (named refusal, e.g. workspace provisioning)
   | "not_found" // 404
   | "conflict" // 409 — illegal state transition / duplicate
   | "rate_limited" // 429 — too many login attempts (temporary, progressive)
@@ -24,6 +25,7 @@ const STATUS: Record<KernelErrorCode, number> = {
   unauthorized: 401,
   forbidden: 403,
   invalid_input: 400,
+  unprocessable: 422,
   not_found: 404,
   conflict: 409,
   rate_limited: 429,
@@ -57,6 +59,10 @@ export class KernelError extends Error {
   }
   static invalidInput(msg = "Requête invalide.", details?: Record<string, unknown>) {
     return new KernelError("invalid_input", msg, details);
+  }
+  /** Feature 039 (C-118) — refus sémantique NOMMÉ (provisionnement d'atelier) : 422 + code machine. */
+  static unprocessable(msg = "Opération refusée.", details?: Record<string, unknown>) {
+    return new KernelError("unprocessable", msg, details);
   }
   static notFound(msg = "Ressource introuvable.", details?: Record<string, unknown>) {
     return new KernelError("not_found", msg, details);

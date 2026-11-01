@@ -10,7 +10,7 @@
  * NOTE: These run in-memory (no DB in vitest). They prove CONTRACT correctness.
  *       Real Neon crash recovery is proven separately by the DB integration test.
  * --------------------------------------------------------------------------- */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { randomUUID } from "node:crypto";
 import type { AuthContext } from "./types";
 import type { MissionDef } from "./orchestrator";
@@ -27,6 +27,17 @@ import {
   sanitizeStepError,
   memoryJournal,
 } from "./step-journal";
+
+// 039 T007 — collègue de résolution de racine branché sur un succès : ces tests LOT 16 éprouvent
+// le JOURNAL d'étapes du chemin synchrone (une ligne par étape, `unknown_tool`, blocage en
+// cascade, estampille executorId), ce qui exige que l'exécution aille jusqu'au registre. Le
+// confinement, lui, est éprouvé dans `workspace/service.test.ts` et `orchestrated-store.test.ts`.
+vi.mock("@/lib/workspace/service", () => ({
+  resolveRootForMission: async () => {
+    const os = await import("node:os");
+    return { ok: true, root: os.tmpdir(), relative: "." };
+  },
+}));
 
 // --- Fixtures ---------------------------------------------------------------
 

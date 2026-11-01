@@ -43,6 +43,11 @@ export async function createMission(
     contractVersion: MISSION_CONTRACT_VERSION,
     request: input.request.trim(),
     idempotencyKey: key,
+    // Feature 039 (C-118, D-FK-12) — ancre mission → projet. La garde d'appartenance tenant
+    // (`projectInTenant`) est appliquée À LA ROUTE avant cet appel ; le port reste pur et se
+    // contente de persister l'ancre déjà vérifiée. `null` = mission sans projet (sans droit
+    // d'écrire une capacité FR-007).
+    projectId: input.projectId ?? null,
   });
   await s.addEvent({ missionId: created.id, type: "created", fromState: null, toState: "queued", correlationId });
   return created;

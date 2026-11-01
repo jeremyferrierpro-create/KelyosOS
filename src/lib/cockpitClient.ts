@@ -137,8 +137,41 @@ export function logoutDemoSession(): Promise<{ revoked: boolean }> {
 export function createGovernedMission(
   request: string,
   idempotencyKey?: string,
+  projectId?: string | null,
 ): Promise<{ mission: GovernedMission }> {
-  return call("POST", "/api/cockpit/missions", { request, idempotencyKey });
+  // Feature 039 (C-118, D-FK-12) — `projectId` optionnel : l'ancre mission → projet, fournie
+  // seulement quand la démo s'appuie explicitement sur son atelier (capacité FR-007). Absent,
+  // le corps reste identique à avant (rétro-compat) — jamais un `projectId: undefined` envoyé.
+  return call("POST", "/api/cockpit/missions", {
+    request,
+    idempotencyKey,
+    ...(projectId ? { projectId } : {}),
+  });
+}
+
+/**
+ * Feature 039 (C-118, D-FK-12) — état LU de l'atelier de démo, projeté côté serveur.
+ * Le client ne DÉDUIT rien : `provisioned` vient du serveur, tout le reste est un refus
+ * honnête (jamais un atelier supposé). Forme volontairement étroite (le client n'a pas
+ * besoin des motifs internes de `readWorkspaceState`).
+ */
+export interface DemoAtelierPointer {
+  projectId: string;
+  workspaceState: "provisioned" | "missing" | "refused" | "unreadable" | "not_found";
+}
+
+export async function getDemoAtelier(): Promise<DemoAtelierPointer> {
+  const raw = await call<{ projectId: string; workspace: { found?: boolean; state?: string } }>(
+    "GET",
+    "/api/cockpit/demo-atelier",
+  );
+  const w = raw?.workspace ?? null;
+  const workspaceState =
+    w && w.found === true &&
+    ["provisioned", "missing", "refused", "unreadable"].includes(String(w.state))
+      ? (String(w.state) as DemoAtelierPointer["workspaceState"])
+      : "not_found";
+  return { projectId: raw.projectId, workspaceState };
 }
 
 /**

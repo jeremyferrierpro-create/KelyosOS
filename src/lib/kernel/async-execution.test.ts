@@ -2,7 +2,7 @@
  * LOT 12 — Unit tests for async execution (submit + run split).
  * Tests the submitOrchestratedMission, runOrchestratedMission, and claim semantics.
  */
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import {
   submitOrchestratedMission,
   runOrchestratedMission,
@@ -16,11 +16,21 @@ import {
 import type { AuthContext } from "./types";
 import type { MissionDef } from "./orchestrator";
 
+// 039 T007 — collègue de résolution de racine branché sur un succès : ces tests LOT 12 portent
+// sur la revendication atomique, le registre in-flight et l'annulation, non sur le confinement
+// (éprouvé dans `workspace/service.test.ts` et `orchestrated-store.test.ts`).
+vi.mock("@/lib/workspace/service", () => ({
+  resolveRootForMission: async () => {
+    const os = await import("node:os");
+    return { ok: true, root: os.tmpdir(), relative: "." };
+  },
+}));
+
 // Use a minimal test auth context (memory mode — no real DB)
 const testAuth: AuthContext = {
-  principal: { id: "test-principal", scopes: ["mission:write", "tool:execute"] } as any,
-  tenant: { id: "test-tenant-1" } as any,
-  session: { id: "test-session" } as any,
+  principal: { id: "test-principal", scopes: ["mission:write", "tool:execute"] } as unknown as AuthContext["principal"],
+  tenant: { id: "test-tenant-1" } as unknown as AuthContext["tenant"],
+  session: { id: "test-session" } as unknown as AuthContext["session"],
 };
 
 function makeDef(overrides?: Partial<MissionDef>): MissionDef {
@@ -58,7 +68,7 @@ describe("LOT 12 — Async submit + run", () => {
 
     it("isolation between tenants", async () => {
       const def = makeDef();
-      const otherAuth = { ...testAuth, tenant: { id: "other-tenant" } as any };
+      const otherAuth = { ...testAuth, tenant: { id: "other-tenant" } as unknown as AuthContext["tenant"] };
       const m = await submitOrchestratedMission(testAuth, "corr-tenant-a", def);
       await expect(getOrchestratedMission(m.id, "other-tenant")).rejects.toThrow();
       // Same tenant works

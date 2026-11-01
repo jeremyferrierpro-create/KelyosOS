@@ -4,6 +4,7 @@ import { resolveAuth, requireScope } from "@/lib/kernel/auth";
 import { defaultStore } from "@/lib/kernel/store";
 import { defaultMissionStore } from "@/lib/kernel/missionstore";
 import { createMission, listMissions } from "@/lib/kernel/operator";
+import { projectInTenant } from "@/lib/projects/repository";
 import { mustParse, paramsToObject, PaginationSchema, MissionCreateSchema } from "@/lib/kernel/contracts";
 import { KernelError } from "@/lib/kernel/errors";
 import { SCOPE } from "@/lib/kernel/types";
@@ -47,6 +48,12 @@ export async function POST(req: NextRequest) {
       throw KernelError.invalidInput("Corps JSON invalide.");
     }
     const input = mustParse(MissionCreateSchema, body);
+    // Feature 039 (C-118, D-FK-12) — garde d'appartenance fail-closed : un `projectId` fourni
+    // DOIT exister SOUS CE tenant. Un id tiers ou inventé rend le MÊME refus qu'un id unknown
+    // (pas de fuite d'existence), jamais une liaison silencieuse à un projet d'autrui.
+    if (input.projectId && !(await projectInTenant(auth.tenant.id, input.projectId))) {
+      throw KernelError.notFound("Espace introuvable.");
+    }
     const mission = await createMission(defaultMissionStore(), auth, ctx.correlationId, input);
     return { mission };
   });

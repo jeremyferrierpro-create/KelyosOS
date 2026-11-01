@@ -5,7 +5,7 @@
  * Campaign B: Concurrent state transitions + persistence
  * Campaign C: Security of cancel endpoint
  * ------------------------------------------------------------------------- */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, afterAll } from "vitest";
 import { randomUUID } from "node:crypto";
 import { orchestrateMission, type MissionDef } from "./orchestrator";
 import { buildDefaultRegistry, type ToolRegistry, type ToolDefinition, type ToolRunContext } from "./tools";
@@ -21,6 +21,11 @@ import {
   listOrchestratedMissions,
   storageMode,
 } from "./orchestrated-store";
+import { makeTempRoot, removeTempRoot } from "./test-root";
+
+// T006 — racine d'atelier temporaire, jamais le dépôt (cf. ./test-root).
+const TMP_ROOT = makeTempRoot();
+afterAll(() => removeTempRoot(TMP_ROOT));
 
 // --- Fixtures ---------------------------------------------------------------
 
@@ -88,7 +93,7 @@ describe("LOT 9 Campaign A: Functional Cancellation", () => {
 
     const report = await orchestrateMission(
       mdef([step("a1", "fast-a"), step("a2", "slow-a", {})]),
-      { registry: reg, auth, root: process.cwd(), signal: ctrl.signal },
+      { registry: reg, auth, root: TMP_ROOT, signal: ctrl.signal },
     );
 
     // First should succeed (completes instantly), second interrupted by abort.
@@ -104,7 +109,7 @@ describe("LOT 9 Campaign A: Functional Cancellation", () => {
 
     const report = await orchestrateMission(
       mdef([step("s1", "t"), step("s2", "t")]),
-      { registry: reg, auth, root: process.cwd(), signal: ctrl.signal },
+      { registry: reg, auth, root: TMP_ROOT, signal: ctrl.signal },
     );
 
     // All steps should be BLOCKED, SKIPPED, or TIMED_OUT (not executed)
@@ -124,7 +129,7 @@ describe("LOT 9 Campaign A: Functional Cancellation", () => {
     const reg = buildReg([makeTool("fast")]);
     const report = await orchestrateMission(
       mdef([step("s1", "fast")]),
-      { registry: reg, auth, root: process.cwd() },
+      { registry: reg, auth, root: TMP_ROOT },
     );
     expect(report.overallState).toBe("SUCCEEDED");
   });
@@ -142,7 +147,7 @@ describe("LOT 9 Campaign A: Functional Cancellation", () => {
 
     const report = await orchestrateMission(
       mdef([step("s1", "instant"), step("s2", "slow-1"), { id: "s3", tool: "after-slow", args: {}, dependsOn: ["s2"] }]),
-      { registry: reg, auth, root: process.cwd(), signal: ctrl.signal },
+      { registry: reg, auth, root: TMP_ROOT, signal: ctrl.signal },
     );
 
     expect(report.steps[0].state).toBe("SUCCEEDED");
@@ -199,7 +204,7 @@ describe("LOT 9 Campaign B: Concurrency and State Transitions", () => {
 
     const report = await orchestrateMission(
       mdef([step("s1", "abortable")]),
-      { registry: reg, auth, root: process.cwd(), signal: ctrl.signal },
+      { registry: reg, auth, root: TMP_ROOT, signal: ctrl.signal },
     );
 
     expect(report).toBeDefined();
@@ -252,7 +257,7 @@ describe("LOT 9 Campaign C: Cancellation Security", () => {
     const reg = buildReg([makeTool("safe-tool")]);
     const report = await orchestrateMission(
       mdef([step("s", "safe-tool")]),
-      { registry: reg, auth, root: process.cwd() },
+      { registry: reg, auth, root: TMP_ROOT },
     );
     expect(report.steps[0].state).toBe("SUCCEEDED");
   });
@@ -261,7 +266,7 @@ describe("LOT 9 Campaign C: Cancellation Security", () => {
     const reg = buildReg([]);
     const report = await orchestrateMission(
       mdef([step("s1", "ghost-tool-xyz")]),
-      { registry: reg, auth, root: process.cwd() },
+      { registry: reg, auth, root: TMP_ROOT },
     );
     expect(report.steps[0].state).toBe("FAILED");
     expect(report.steps[0].error?.code).toBe("unknown_tool");

@@ -51,6 +51,7 @@ import {
   createGovernedMission,
   executeGovernedMission,
   readGovernedMission,
+  getDemoAtelier,
   GovernedError,
   submitOrchestratedMission,
   getOrchestratedMission,
@@ -65,6 +66,7 @@ import {
   type StepJournalResult,
   type ContinuationProposalResult,
 } from "@/lib/cockpitClient";
+import { isProjectCapabilityTool } from "@/lib/kernel/capability-tools";
 import {
   listMissionApprovals,
   decideApproval,
@@ -80,6 +82,22 @@ import {
 } from "@/lib/orchestratedView";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Feature 039 (C-118, D-FK-12) — pointeur de l'atelier de DÉMONSTRATION, lu côté serveur.
+ * Rends le `projectId` de l'atelier UNIQUEMENT s'il est `provisioned` ; sinon `null` (atelier
+ * absent/non seedé, route injoignable, refus). Passing `null` laisse la route d'exécution
+ * refuser nommément la capacité (`project_root_missing`) : le client ne DÉDUIT jamais une
+ * racine, et n'écrira jamais dans le dépôt. Échec de lecture = `null`, jamais une lève.
+ */
+async function resolveDemoAtelierProjectId(): Promise<string | null> {
+  try {
+    const pointer = await getDemoAtelier();
+    return pointer.workspaceState === "provisioned" ? pointer.projectId : null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Feature 003 (LOT 19) — Issue RÉELLE d'une commande d'annulation orchestrée.
@@ -313,9 +331,13 @@ type Turn = { role: "user" | "assistant"; content: string };
 
 /**
  * Brain-agnostic completion. Tries the selected real brain (local in-browser
- * model, or BYO-key API); returns null to signal "fall back to the simulated
- * engine". Agents are written once and run on whichever brain is active.
+ * model, or server-key API through the governed gateway); returns null to signal
+ * "fall back to the simulated engine". Agents are written once and run on
+ * whichever brain is active. T013 (D4) : plus d'`apiKey` envoyée du navigateur ; un `401`
+ * n'est plus un échec MUET — il rend le sentinel `AUTH_LOST`, que l'appelant DIT à l'écran.
  */
+const AUTH_LOST = "__auth_lost__";
+
 async function think(
   settings: Settings,
   system: string,
@@ -334,14 +356,14 @@ async function think(
       return await callReal(
         {
           provider: settings.apiProvider,
-          apiKey: settings.apiKey,
           model: settings.apiModel || undefined,
         },
         system,
         prompt,
         history,
       );
-    } catch {
+    } catch (e) {
+      if (e instanceof Error && e.message.startsWith("Session expirée")) return AUTH_LOST;
       return null;
     }
   }
@@ -693,6 +715,16 @@ export const useKelyos = create<KelyosState>()(
           ctx.name ? ` The user's name is ${ctx.name}.` : ""
         }`;
         const llm = await think(os.settings, sys, trimmed, history);
+        // T013 — un 401 est DIT à l'écran, jamais avalé dans un repli simulé muet.
+        if (llm === AUTH_LOST) {
+          await typeStream(
+            "🔒 Session expirée — reconnecte-toi pour que le cerveau réel réponde. (Repli simulé désactivé sur ce tour.)",
+            patchKelyos,
+          );
+          finishKelyos(undefined, "sim");
+          set({ busy: false });
+          return;
+        }
         const reply = llm ?? smallTalk(trimmed, ctx);
         // Feature 024 (D8) — le moteur est étiqueté À LA SOURCE, là où l'on sait encore
         // qui a répondu. `think` rend `null` quand le cerveau réel a échoué ou n'est pas
@@ -886,14 +918,14 @@ export const useKelyos = create<KelyosState>()(
               ag.system,
               `Mission: ${prompt}\n\nYou ran a web_search and got these LIVE results:\n\n${research}\n\nDeliver your subtask "${task.title}": synthesize the key findings in tight bullets and cite the sources.${dw}`,
             );
-            full = llm ?? research;
+            full = llm === null || llm === AUTH_LOST ? research : llm;
           } else {
             const llm = await think(
               os.settings,
               ag.system,
               `Mission: ${prompt}\n\nYour subtask: ${task.title}\nRespond as ${ag.name} (${ag.role}).${dw}`,
             );
-            full = llm ?? simulateOutput(task.agentId, prompt);
+            full = llm === null || llm === AUTH_LOST ? simulateOutput(task.agentId, prompt) : llm;
           }
 
           // Real tool use: Forge actually RUNS the JS it writes.
@@ -1189,6 +1221,10 @@ export const useKelyos = create<KelyosState>()(
           const { mission: created } = await createGovernedMission(
             `Exécution JS gouvernée · ${src.slice(0, 48)}`,
             nanoid(12),
+            // `code.execute` est une capacité FR-007 : elle s'ancre EXPLICITEMENT à l'atelier
+            // de démo (jamais `process.cwd()` du dépôt). Atelier indisponible → `null`, la route
+            // refusera `project_root_missing` — refus honnête remonté, jamais d'écriture dépôt.
+            await resolveDemoAtelierProjectId(),
           );
           await executeGovernedMission(created.id, "code.execute", { code: src, language: "javascript" });
           // Relit le résultat PERSISTÉ (preuve de persistance ; pas de succès supposé).
@@ -1230,7 +1266,10 @@ export const useKelyos = create<KelyosState>()(
               action: "exécuter un outil enregistré du noyau",
               scopes: [SCOPE.missionRead, SCOPE.missionWrite, SCOPE.toolExecute],
             });
-            const { mission: created } = await createGovernedMission(label, nanoid(12));
+            // Capacité FR-007 → ancre explicite à l'atelier de démo ; lecture dépôt (ex. system.info)
+            // → `null` (exemption T006, la route garde `process.cwd()` pour les non-capacités).
+            const atelierProjectId = isProjectCapabilityTool(input.tool) ? await resolveDemoAtelierProjectId() : null;
+            const { mission: created } = await createGovernedMission(label, nanoid(12), atelierProjectId);
             missionId = created.id;
           }
           // `missionId` fourni = relance HUMAINE après décision : le runtime ne reprend jamais seul.

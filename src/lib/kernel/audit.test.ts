@@ -19,6 +19,7 @@ function mission(overrides: Partial<MissionRecord> = {}): MissionRecord {
     request: "démo",
     state: "completed" as MissionState,
     idempotencyKey: null,
+    projectId: null,
     result: null,
     error: null,
     createdAt: "2026-10-28T10:00:00.000Z",

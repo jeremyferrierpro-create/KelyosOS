@@ -162,6 +162,8 @@ Légende de l'état mesuré : **P** = prouvé en vif · **U** = prouvé par test
 | Devis → facture | P (CTE atomique) | idem | « transforme le devis en facture » |
 | Encaissements | P (ajout/suppression) | idem | « enregistre un paiement de 3 000 € » |
 | Envoyer par mail | **C** (boîte d'envoi `blocked`, aucun transport) | **envoi réel via Gmail** | « envoie la facture à Marie » |
+| **Catalogue des services** (prestations) | **A** — mesuré le 31/10/2026 : **45** tables, **aucune** table de prestation, aucun écran | **onglet « Services » dans le conteneur ERP** (`MODULES` de `Erp.tsx`, patron existant de PDP/Facturation) : création au cas par cas, famille bornée, mode forfait/régie/récurrent, unité, durée typique, prix de vente | « ajoute la prestation maintenance annuelle » |
+| Service → ligne de devis | **A** : `erp_document_lines` n'a **aucun** lien vers une prestation (colonnes mesurées : `description`, `quantity_hundredths`, `unit_price_cents`, `tax_bps`, `unit_code`, `item_*`, `tax_rate_id` — **ni `service_id`, ni `cost_cents`**) | le service **remplit** la ligne (libellé, unité, TVA, prix) puis la ligne devient **copie gelée** ; lien additif `service_id` conservé pour la **trace**, pas pour le calcul | « reprends la prestation Dupont dans le devis » |
 
 ### 4.7 `mail` — **nouvelle application** (Messagerie Gmail)
 
@@ -206,6 +208,7 @@ Gmail comme transport réel. Détail complet : **§6**.
 | Clés d'API chiffrées | P **mais route non gouvernée** (D-FK-02) | session + portée obligatoires | — |
 | Voix (interrupteur) | P | + **langue**, + **écoute continue / mot-clé** (D-P3), + seuil | « active l'écoute continue » |
 | État des connecteurs | **A** | liste des clés présentes/manquantes, sans valeur | « quels connecteurs sont prêts ? » |
+| **Paramétrage tarifaire de l'entreprise** | **A** — aucun TJM, aucune carte de taux nulle part (mesuré 31/10/2026) | **nouvelle section dans Réglages**, à côté de « Entreprise » (patron `T033`) : cartes de taux **versionnées dans le temps** (`valid_from`/`valid_to`), marges cibles, modalités de paiement par défaut (acompte %, solde, J+30), devise. Écriture sur les **tables gouvernées du tenant**, **jamais** dans `settings` (table globale sans `tenant_id`, D-FK-04) | « passe le TJM développeur à 550 € à partir de janvier » |
 
 ---
 
@@ -527,6 +530,18 @@ externe.
    HTML/CSS pur ? Dis-le, sinon je tranche en `specs/032`.
 
 Le **moteur de mot-clé** ne bloque rien : je le tranche en `specs/028` par la mesure.
+
+> **Réponse du 31/10/2026 sur le point « chiffres de tarification »** (chaîne client,
+> `docs/CHAINE-PRODUCTION-CLIENT.md`) : je demandais de **recevoir** le TJM, les prestations, les
+> marges et les modalités. Le propriétaire a répondu **autrement, et c'est mieux** : il veut une
+> **section de paramétrage dans Réglages** pour intervenir lui-même « au moindre changement, à la
+> moindre évolution de l'activité », et une **section de gestion des services dans l'ERP** pour créer
+> des prestations au cas par cas, récupérables dans le devis. Conséquence de registre : ces deux
+> écrans appartiennent au périmètre de `specs/043` (C-122) — un modèle de l'argent sans écran de
+> saisie serait une capacité absente (Invariant 11 de `specs/CHANTIERS.md`). Les chiffres **ne me
+> sont donc plus fournis en conversation** : ils sont saisis dans l'application, et mes tests
+> n'utilisent que des cartes de taux explicitement marquées « jeu de test », jamais vos chiffres.
+> Voir §9 du document de chaîne pour le contrat des deux écrans.
 
 ### 10.1 API Gmail — chemin conservé pour mémoire (déclaré **fait** le 29/10/2026)
 

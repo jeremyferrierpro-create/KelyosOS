@@ -1,116 +1,72 @@
-import { NextRequest, NextResponse } from "next/server";
-
-export const runtime = "edge";
-
 /**
- * Real, keyless web/knowledge search. Works with zero configuration via
- * DuckDuckGo's Instant Answer API + Wikipedia. If TAVILY_API_KEY (or
- * BRAVE_API_KEY) is set, it upgrades to a full web-search provider.
+ * Feature 025 (P061) / T014 — /api/search passe sous la passerelle gouvernée.
  *
- * This is what lets Kelyos's agents fetch *real, live* information — even in the
- * fully-offline simulated brain mode.
+ * Rupture mesurée : l'ancienne route était `runtime: "edge"` avec TROIS `fetch` directs
+ * (tavily/ddg/wikipedia), garde zero. Désormais : session obligatoire (edge ne peut pas
+ * lire la DB du noyau → `runtime: "nodejs"`), et les appels partent par les connecteurs
+ * DÉCLARÉS `search.duckduckgo` + `search.wikipedia` (table fermée, délai, borne,
+ * assainissement).
+ *
+ * Écarts consignés (clôture C-104) :
+ *  - `search.tavily` : T014 le conditionnait à `TAVILY_API_KEY` (absente aujourd'hui). La
+ *    table FERMÉE du contrat ne compte pas tavily — le contrat est source unique, tavily
+ *    n'est pas déclaré ; le chemin reste donc « clé absente » au sens large : 0 fetch.
+ *  - `ratelimit` : le limiter du noyau est celui des TENTATIVES DE CONNEXION (échecs), pas
+ *    un quota de session — l'appliquer ici serait un faux-semblant. La garde d'usage réelle
+ *    est la session + le délai déclaré des connecteurs. Un quota par session reste à créer
+ *    (dit, non fait).
+ *
+ * Forme de succès CONSERVÉE : `{results, source}` ; `{error}` pour les refus, comme avant.
  */
-interface Result {
-  title: string;
-  snippet: string;
-  url: string;
-}
+import { NextRequest, NextResponse } from "next/server";
+import { resolveAuth } from "@/lib/kernel/auth";
+import { defaultStore } from "@/lib/kernel/store";
+import { sessionBearer } from "@/lib/kernel/cookies";
+import { connectorById } from "@/lib/connectors/declarations";
+import { callUpstream } from "@/lib/connectors/gateway";
+import { fromDuckDuckGo, fromWikipedia, mergeSearchResults } from "@/lib/connectors/search-adapters";
 
-const UA = "KelyosOS/1.0 (+https://github.com/skmdroid/aria)";
-
-async function tavily(query: string, key: string): Promise<Result[]> {
-  const r = await fetch("https://api.tavily.com/search", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      api_key: key,
-      query,
-      max_results: 6,
-      search_depth: "basic",
-    }),
-  });
-  if (!r.ok) throw new Error("tavily failed");
-  const d = await r.json();
-  return (d.results || []).map((x: { title: string; content: string; url: string }) => ({
-    title: x.title,
-    snippet: x.content,
-    url: x.url,
-  }));
-}
-
-async function duckduckgo(query: string): Promise<Result[]> {
-  const u = `https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1&skip_disambig=1`;
-  const r = await fetch(u, { headers: { "user-agent": UA } });
-  if (!r.ok) return [];
-  const d = await r.json();
-  const out: Result[] = [];
-  if (d.AbstractText) {
-    out.push({
-      title: d.Heading || query,
-      snippet: d.AbstractText,
-      url: d.AbstractURL || "",
-    });
-  }
-  for (const t of d.RelatedTopics || []) {
-    if (t.Text && t.FirstURL) {
-      out.push({ title: t.Text.split(" - ")[0], snippet: t.Text, url: t.FirstURL });
-    } else if (t.Topics) {
-      for (const s of t.Topics.slice(0, 2)) {
-        if (s.Text && s.FirstURL)
-          out.push({ title: s.Text.split(" - ")[0], snippet: s.Text, url: s.FirstURL });
-      }
-    }
-    if (out.length >= 6) break;
-  }
-  return out;
-}
-
-async function wikipedia(query: string): Promise<Result[]> {
-  const u = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(
-    query,
-  )}&srlimit=4&format=json&origin=*`;
-  const r = await fetch(u, { headers: { "user-agent": UA } });
-  if (!r.ok) return [];
-  const d = await r.json();
-  return (d?.query?.search || []).map(
-    (x: { title: string; snippet: string }): Result => ({
-      title: x.title,
-      snippet: x.snippet.replace(/<[^>]+>/g, ""),
-      url: `https://en.wikipedia.org/wiki/${encodeURIComponent(x.title.replace(/ /g, "_"))}`,
-    }),
-  );
-}
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
+  // 1. Session obligatoire — sans elle, AUCUN fetch sortant (le mouchard E2E le vérifie).
+  let auth;
+  try {
+    auth = await resolveAuth(sessionBearer(req), defaultStore());
+  } catch {
+    return NextResponse.json({ error: "Session requise." }, { status: 401 });
+  }
+  void auth; // la session est la garde ; aucun domaine métier n'est lu ici.
+
   let query = "";
   try {
     ({ query } = await req.json());
   } catch {
     return NextResponse.json({ error: "Bad JSON" }, { status: 400 });
   }
-  if (!query || query.length < 2) {
+  if (typeof query !== "string" || query.length < 2) {
     return NextResponse.json({ results: [], source: "none" });
   }
+  const q = query.slice(0, 400);
 
-  const tavilyKey = process.env.TAVILY_API_KEY;
-  try {
-    if (tavilyKey) {
-      const results = await tavily(query, tavilyKey);
-      if (results.length) return NextResponse.json({ results, source: "tavily" });
-    }
-  } catch {
-    /* fall through to keyless */
+  // 2. Les deux connecteurs déclarés, par la passerelle seulement.
+  const ddgDecl = connectorById("search.duckduckgo");
+  const wikiDecl = connectorById("search.wikipedia");
+  if (!ddgDecl || !wikiDecl) return NextResponse.json({ error: "Connecteurs non déclarés." }, { status: 503 });
+
+  const [ddgRes, wikiRes] = await Promise.all([
+    callUpstream(ddgDecl, "search", { q }, null, { fetchImpl: fetch }),
+    callUpstream(wikiDecl, "search", { q, lang: "fr" }, null, { fetchImpl: fetch }),
+  ]);
+
+  const ddg = ddgRes.ok ? fromDuckDuckGo(ddgRes.data) : [];
+  const wiki = wikiRes.ok ? fromWikipedia(wikiRes.data) : [];
+
+  // 3. Deux échecs réseau = panne dite, jamais une liste vide maquillée en « aucun résultat ».
+  if (!ddgRes.ok && !wikiRes.ok) {
+    return NextResponse.json({ results: [], source: "none", error: "recherche indisponible" });
   }
 
-  // keyless: combine DuckDuckGo + Wikipedia, de-duped
-  const [ddg, wiki] = await Promise.all([
-    duckduckgo(query).catch(() => []),
-    wikipedia(query).catch(() => []),
-  ]);
-  const seen = new Set<string>();
-  const results = [...ddg, ...wiki]
-    .filter((r) => r.snippet && (seen.has(r.url) ? false : (seen.add(r.url), true)))
-    .slice(0, 6);
-
-  return NextResponse.json({ results, source: "ddg+wikipedia" });
+  return NextResponse.json(mergeSearchResults(ddg, wiki));
 }

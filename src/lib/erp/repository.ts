@@ -28,7 +28,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { executeRows } from "@/lib/db/execute-rows";
 import { pgErrorConstraint, pgErrorCode } from "@/lib/db/pg-error";
-import { erpDocumentLines, erpDocuments, erpPayments, crmContacts, kernelTenants, refTaxRates, erpDocumentReferences, erpDocumentAllowances, erpLineAllowances, erpDocumentAttachments } from "@/lib/db/schema";
+import { erpDocumentLines, erpDocuments, erpPayments, crmContacts, kernelTenants, refTaxRates, erpDocumentReferences, erpDocumentAllowances, erpLineAllowances, erpDocumentAttachments, crmPartyAddresses, crmPartyTaxIds } from "@/lib/db/schema";
 import { KernelError } from "@/lib/kernel/errors";
 import { projectInTenant } from "@/lib/projects/repository";
 import { contactInTenant } from "@/lib/crm/repository";
@@ -52,6 +52,7 @@ import {
 } from "./transitions";
 import type { DocumentAllowanceInput, DocumentAttachmentInput, DocumentDraft, DocumentLineInput, DocumentReferenceInput, PaymentCreateInput } from "./erp-input";
 import type { FinanceDocument } from "./finance-view";
+import { checkEmissionReadiness } from "@/lib/en16931/guard";
 
 // --- Projections -------------------------------------------------------------
 
@@ -441,7 +442,8 @@ export async function createDocument(
           "tax_cents", "total_cents", "notes", "created_by",
           "delivery_date", "delivery_period_start", "delivery_period_end", "payment_terms",
           "discount_terms_bps", "discount_due_date", "late_payment_interest_bps",
-          "late_penalty_flat_cents", "late_penalty_percent_bps", "payment_reference"
+          "late_penalty_flat_cents", "late_penalty_percent_bps", "payment_reference",
+          "operation_nature"
         )
         SELECT
           ${tenantId}, ${draft.projectId}::uuid, ${draft.contactId}::uuid, ${draft.kind},
@@ -457,7 +459,10 @@ export async function createDocument(
           ${draft.deliveryDate}::date, ${draft.deliveryPeriodStart}::date, ${draft.deliveryPeriodEnd}::date,
           ${draft.paymentTerms}::text, ${draft.discountTermsBps}::int, ${draft.discountDueDate}::date,
           ${draft.latePaymentInterestBps}::int, ${draft.latePenaltyFlatCents}::int, ${draft.latePenaltyPercentBps}::int,
-          ${draft.paymentReference}::text
+          ${draft.paymentReference}::text,
+          -- La nature de l'opération n'a aucun défaut ici : NULL tant que le vendeur ne l'a pas
+          -- déclarée, et la garde d'émission (T015) refuse l'envoi jusque-là.
+          ${draft.operationNature}::text
           FROM seq s
         RETURNING "id"
       ), ins AS (
@@ -626,6 +631,7 @@ export async function updateDocument(
     status?: string;
     lines?: DocumentLineInput[];
     // --- Additif EN 16931 (migration 0025) : livraison, paiement, conditions, collections ---
+    operationNature?: string | null;
     deliveryDate?: string | null;
     deliveryPeriodStart?: string | null;
     deliveryPeriodEnd?: string | null;
@@ -656,6 +662,82 @@ export async function updateDocument(
       lineCount: nextLines ? nextLines.length : current.lineCount,
     });
     if (!check.ok) return { ok: false, reason: "illegal_transition", message: check.reason };
+
+    // T015 : garde d'émission EN 16931 (draft → sent uniquement)
+    if (nextStatus === "sent" && current.status === "draft") {
+      // Lire les données du vendeur (tenant)
+      const [tenant] = await getDb()
+        .select({
+          countryCode: kernelTenants.countryCode,
+        })
+        .from(kernelTenants)
+        .where(eq(kernelTenants.id, tenantId))
+        .limit(1);
+
+      // Lire les données de l'acheteur (contact)
+      const [contact] = await getDb()
+        .select({
+          legalForm: crmContacts.legalForm,
+        })
+        .from(crmContacts)
+        .where(and(eq(crmContacts.tenantId, tenantId), eq(crmContacts.id, current.contactId)))
+        .limit(1);
+
+      // Lire l'identifiant fiscal prioritaire de l'acheteur
+      const [taxId] = await getDb()
+        .select({
+          scheme: crmPartyTaxIds.scheme,
+          value: crmPartyTaxIds.value,
+        })
+        .from(crmPartyTaxIds)
+        .where(
+          and(
+            eq(crmPartyTaxIds.tenantId, tenantId),
+            eq(crmPartyTaxIds.contactId, current.contactId),
+          ),
+        )
+        .orderBy(sql`CASE "scheme" WHEN 'EU_VAT' THEN 0 WHEN 'FR_SIREN' THEN 1 ELSE 2 END`)
+        .limit(1);
+
+      // Lire l'adresse de facturation de l'acheteur
+      const [address] = await getDb()
+        .select({
+          countryCode: crmPartyAddresses.countryCode,
+        })
+        .from(crmPartyAddresses)
+        .where(
+          and(
+            eq(crmPartyAddresses.tenantId, tenantId),
+            eq(crmPartyAddresses.contactId, current.contactId),
+            eq(crmPartyAddresses.role, "billing"),
+          ),
+        )
+        .limit(1);
+
+      // Lire la nature de l'opération du document
+      const [doc] = await getDb()
+        .select({
+          operationNature: erpDocuments.operationNature,
+        })
+        .from(erpDocuments)
+        .where(and(eq(erpDocuments.tenantId, tenantId), eq(erpDocuments.id, id)))
+        .limit(1);
+
+      const emissionCheck = checkEmissionReadiness({
+        sellerCountryCode: tenant?.countryCode ?? null,
+        buyerTaxId: taxId?.value ?? null,
+        buyerTaxScheme: taxId?.scheme ?? null,
+        buyerCountryCode: address?.countryCode ?? null,
+        operationNature: doc?.operationNature ?? null,
+        lineCount: nextLines ? nextLines.length : current.lineCount,
+      });
+
+      if (!emissionCheck.ok) {
+        const { reason, missing } = emissionCheck;
+        const message = `Émission refusée : ${reason}${missing.length > 0 ? ` (${missing.join(", ")})` : ""}`;
+        return { ok: false, reason: "illegal_transition", message };
+      }
+    }
   }
 
   // Des lignes ne se réécrivent que sur un brouillon — y compris si le statut ne bouge pas.
@@ -705,6 +787,7 @@ export async function updateDocument(
   // : un `NULL` nu dans un `COALESCE` lèverait 42725 « operator is not unique » en base — le même
   // piège que le total de `createDocument`, documenté là-bas et évité ici par le même moyen.
   const enrich = sql`,
+    "operation_nature" = COALESCE(${patch.operationNature ?? null}::text, "operation_nature"),
     "delivery_date" = COALESCE(${patch.deliveryDate ?? null}::date, "delivery_date"),
     "delivery_period_start" = COALESCE(${patch.deliveryPeriodStart ?? null}::date, "delivery_period_start"),
     "delivery_period_end" = COALESCE(${patch.deliveryPeriodEnd ?? null}::date, "delivery_period_end"),
@@ -1034,9 +1117,10 @@ export async function convertQuote(
     // La trace du devis d'origine part dans la MÊME instruction que la création : il ne peut
     // plus exister de facture issue d'une conversion sans lien avec son devis.
     sourceQuoteId: quoteId,
-    // La conversion recopie le CŒUR commercial du devis. Les mentions addititives (livraison,
+    // La conversion recopie le CŒUR commercial du devis. Les mentions addititives (nature, livraison,
     // conditions, références, remises) se reprennent sur la facture `draft` avant l'envoi : une
     // conversion ne ré-invente aucune donnée fiscale, elle ne fait que nommer le devis accepté.
+    operationNature: null,
     deliveryDate: null,
     deliveryPeriodStart: null,
     deliveryPeriodEnd: null,

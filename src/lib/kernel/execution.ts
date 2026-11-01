@@ -22,6 +22,7 @@ import { validateToolExecution } from "./catalogue-bridge";
 import {
   approvalTtlMs,
   argsHash,
+  approvalScopeForTool,
   riskRequiresApproval,
 } from "./approval";
 import type { ApprovalRecord, ApprovalStore } from "./approvalstore";
@@ -44,6 +45,13 @@ export interface ExecuteDeps {
   input: ExecuteInput;
   /** Read-only filesystem boundary handed to tools (server repo root). */
   root: string;
+  /**
+   * Feature 039 (C-118) — ancre mission → projet, **pour la liaison d'approbation**
+   * (FR-009) uniquement. `undefined` = pas de scope (rétro-compatibilité preuves 008/055).
+   * Présent, l'empreinte d'un `file.write` porte le `projectId` : une approbation d'un
+   * AUTRE projet, ou SANS projet, ne la rejoue jamais (garde non franchie → nouvelle demande).
+   */
+  projectId?: string;
   /** Optional external abort (e.g. request signal). */
   signal?: AbortSignal;
   /**
@@ -144,7 +152,8 @@ export async function executeMission(deps: ExecuteDeps): Promise<ExecutionOutcom
     // garde : on laisse le chemin normal `startMission` signaler le conflit d'état
     // illégal, SANS créer de nouvelle demande d'approbation.
     if (!isTerminal(current.state)) {
-      const hash = argsHash(tool.id, args);
+      const scope = approvalScopeForTool(tool.id, deps.projectId);
+      const hash = argsHash(tool.id, args, scope);
       const now = new Date();
       const valid =
         (await approvals?.findValidApproved(auth.tenant.id, missionId, tool.id, hash, now)) ?? null;

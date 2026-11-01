@@ -34,7 +34,7 @@ describe("rag/ingest — US1 ingestion persistée", () => {
     expect(res.chunksPersisted).toBeGreaterThan(1);
     expect(res.embeddingDimension).toBe(4);
     expect(calls).toHaveLength(1);
-    for (const row of calls[0] as any[]) {
+    for (const row of calls[0] as Record<string, unknown>[]) {
       expect(row.tenantId).toBe("T1");
       expect(row.embeddingModel).toBe("nomic-embed-text");
       expect(row.embeddingDimension).toBe(4);

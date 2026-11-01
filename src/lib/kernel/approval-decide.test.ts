@@ -7,7 +7,7 @@
  * `executeMission` (membre humain ultérieur) qui franchit la garde si l'approbation
  * est valide. Outil high à echo d'args → empreinte liée à l'invocation exacte.
  */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, afterAll } from "vitest";
 import { InMemoryMissionStore } from "@/lib/kernel/missionstore";
 import { InMemoryApprovalStore } from "@/lib/kernel/approvalstore";
 import { createMission, getMission, recordTerminal } from "@/lib/kernel/operator";
@@ -16,6 +16,12 @@ import { buildDefaultRegistry, type ToolDefinition, type ToolRegistry } from "@/
 import { KernelError } from "@/lib/kernel/errors";
 import { SCOPE } from "@/lib/kernel/types";
 import type { AuthContext } from "@/lib/kernel/types";
+
+import { makeTempRoot, removeTempRoot } from "./test-root";
+
+// T006 — racine d'atelier temporaire, jamais le dépôt (cf. ./test-root).
+const TMP_ROOT = makeTempRoot();
+afterAll(() => removeTempRoot(TMP_ROOT));
 
 const CORR = "corr-decide-0001";
 
@@ -59,7 +65,7 @@ async function blockFirst(store: InMemoryMissionStore, approvals: InMemoryApprov
     correlationId: CORR,
     missionId,
     input: { tool: "test.write", args },
-    root: process.cwd(),
+    root: TMP_ROOT,
     approvals,
   });
 }
@@ -75,7 +81,7 @@ describe("US2 · approve → reprise manuelle franchit la garde (exécution UNE 
 
     const blocked = await executeMission({
       store, registry: registryWith(echoWriteTool(ran)), auth: a, correlationId: CORR,
-      missionId: m.id, input: { tool: "test.write", args }, root: process.cwd(), approvals,
+      missionId: m.id, input: { tool: "test.write", args }, root: TMP_ROOT, approvals,
     });
     expect(blocked.outcome).toBe("awaiting_approval");
     expect(ran.count).toBe(0);
@@ -88,7 +94,7 @@ describe("US2 · approve → reprise manuelle franchit la garde (exécution UNE 
     // Reprise MANUELLE : nouvel appel d'exécution → garde franchie, outil exécuté une fois.
     const resumed = await executeMission({
       store, registry: registryWith(echoWriteTool(ran)), auth: a, correlationId: CORR,
-      missionId: m.id, input: { tool: "test.write", args }, root: process.cwd(), approvals,
+      missionId: m.id, input: { tool: "test.write", args }, root: TMP_ROOT, approvals,
     });
     expect(resumed.outcome).toBe("completed");
     expect(ran.count).toBe(1);
@@ -105,7 +111,7 @@ describe("US2 · approve → reprise manuelle franchit la garde (exécution UNE 
 
     await executeMission({
       store, registry: registryWith(echoWriteTool(ran)), auth: a, correlationId: CORR,
-      missionId: m.id, input: { tool: "test.write", args }, root: process.cwd(), approvals,
+      missionId: m.id, input: { tool: "test.write", args }, root: TMP_ROOT, approvals,
     });
     const pending = (await approvals.listForMission("tA", m.id))[0];
     await approvals.decide({ id: pending.id, tenantId: "tA", decision: "deny", decidedBy: "pDec", now: new Date() });
@@ -116,7 +122,7 @@ describe("US2 · approve → reprise manuelle franchit la garde (exécution UNE 
     await expect(
       executeMission({
         store, registry: registryWith(echoWriteTool(ran)), auth: a, correlationId: CORR,
-        missionId: m.id, input: { tool: "test.write", args }, root: process.cwd(), approvals,
+        missionId: m.id, input: { tool: "test.write", args }, root: TMP_ROOT, approvals,
       }),
     ).rejects.toThrow();
     expect(ran.count).toBe(0);

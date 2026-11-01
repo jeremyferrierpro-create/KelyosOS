@@ -9,6 +9,8 @@ import {
   canonicalizeArgs,
   argsHash,
   approvalTtlMs,
+  toolRequiresProjectScope,
+  approvalScopeForTool,
 } from "./approval";
 import { KernelError } from "./errors";
 
@@ -71,6 +73,49 @@ describe("argsHash — empreinte liant l'approbation à l'invocation exacte", ()
   });
   it("outil différent, mêmes args → empreinte différente (salage par outil)", () => {
     expect(argsHash("file.write", { x: 1 })).not.toBe(argsHash("other.tool", { x: 1 }));
+  });
+});
+
+describe("argsHash — scope de projet (039 FR-009, rétro-compatible)", () => {
+  const ARGS = { subpath: "a.txt", content: "x", createOnly: false };
+  it("SANS scope → empreinte STRICTEMENT identique à l'aujourd'hui (preuves 008/055)", () => {
+    // La forme à 2 args est la référence historique : octets d'avant.
+    expect(argsHash("file.write", ARGS, undefined)).toBe(argsHash("file.write", ARGS));
+    // Un scope entièrement vide ne change PAS l'empreinte non plus.
+    expect(argsHash("file.write", ARGS, {})).toBe(argsHash("file.write", ARGS));
+    expect(argsHash("file.write", ARGS, { projectId: undefined })).toBe(argsHash("file.write", ARGS));
+  });
+  it("AVEC projectId → empreinte DIFFÉRENTE du sans-scope (une approbation sans projet ne rejoue pas)", () => {
+    const withScope = argsHash("file.write", ARGS, { projectId: "11111111-1111-1111-1111-111111111111" });
+    expect(withScope).not.toBe(argsHash("file.write", ARGS));
+    expect(withScope).toMatch(/^[0-9a-f]{64}$/);
+  });
+  it("deux projets distincts, mêmes args → empreintes distinctes (cross-projet non rejouable)", () => {
+    const a = argsHash("file.write", ARGS, { projectId: "aaaaaaaa-0000-0000-0000-000000000000" });
+    const b = argsHash("file.write", ARGS, { projectId: "bbbbbbbb-0000-0000-0000-000000000000" });
+    expect(a).not.toBe(b);
+  });
+  it("même projectId, mêmes args → même empreinte (déterminisme de la liaison)", () => {
+    const p = { projectId: "cccccccc-0000-0000-0000-000000000000" };
+    expect(argsHash("file.write", ARGS, p)).toBe(argsHash("file.write", ARGS, { ...p }));
+  });
+});
+
+describe("approvalScopeForTool / toolRequiresProjectScope — la règle pure", () => {
+  it("seul file.write exige le scope de projet", () => {
+    expect(toolRequiresProjectScope("file.write")).toBe(true);
+    expect(toolRequiresProjectScope("code.execute")).toBe(false);
+    expect(toolRequiresProjectScope("system.info")).toBe(false);
+  });
+  it("file.write AVEC projectId → scope { projectId } ; SANS → undefined (rétro-compat)", () => {
+    expect(approvalScopeForTool("file.write", "p1")).toEqual({ projectId: "p1" });
+    expect(approvalScopeForTool("file.write", undefined)).toBeUndefined();
+    expect(approvalScopeForTool("file.write", null)).toBeUndefined();
+    expect(approvalScopeForTool("file.write", "")).toBeUndefined();
+  });
+  it("un outil hors projet n'a JAMAIS de scope, même avec un projectId", () => {
+    expect(approvalScopeForTool("code.execute", "p1")).toBeUndefined();
+    expect(approvalScopeForTool("test.write", "p1")).toBeUndefined();
   });
 });
 

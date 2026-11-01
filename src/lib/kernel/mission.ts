@@ -82,6 +82,13 @@ export interface MissionRecord {
   request: string;
   state: MissionState;
   idempotencyKey: string | null;
+  /**
+   * Feature 039 (C-118, D-FK-12) — ancre mission → projet (miroir du chemin orchestré).
+   * `null` = mission sans projet : elle ne peut écrire AUCUN octet (la route de capacité
+   * FR-007 la refuse `project_root_missing`, décision propriétaire du 31/10). Jamais un
+   * repli silencieux sur le dépôt (D3).
+   */
+  projectId: string | null;
   result: unknown | null;
   error: { code: string; message: string } | null;
   createdAt: string;
@@ -124,4 +131,10 @@ export interface MissionEvent {
 export interface NewMissionInput {
   request: string;
   idempotencyKey?: string | null;
+  /**
+   * Feature 039 (C-118, D-FK-12) — ancre mission → projet, optionnelle à la création.
+   * Validée UUID par le contrat de route ; la garde d'appartenance tenant est appliquée
+   * dans `createMission` (fail-closed : un projet d'un autre tenant est refusé, non lié).
+   */
+  projectId?: string | null;
 }

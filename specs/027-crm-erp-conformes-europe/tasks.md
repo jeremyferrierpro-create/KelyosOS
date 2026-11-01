@@ -202,8 +202,26 @@ attente.
       relit les **parties gelées**, valide via `toCanonical`, et renvoie un **422 nommé**
       (`buyer_identity_incomplete`) sans acheteur. Preuve live `verify-einvoicing-live.ts` étapes
       6/6b/6c/7 vertes sur Neon réel.
-- [ ] **T022** `POST /api/erp/inbound` + `PdpTransport` (refus nommé sans compte)
-      → *prouvé par* : tests 17 et 18 — **NON EXÉCUTÉ**.
+- [x] **T022** `POST /api/erp/inbound` + `PdpTransport` (refus nommé sans compte) — **LIVRÉE–PROUVÉE
+      le 01/11/2026 (tranche 0)**. `erp/inbound.ts` réécrit **serveur‑first** (FR‑011) : le serveur
+      analyse les **octets** (CII/UBL/Factur‑X), persiste les champs **tels quels**, refuse en
+      **nommant** (`inbound_file_unreadable`, **zéro écriture**) ; doublon (index unique
+      `tenant+file_sha256`) → conflit **dit**. Route sous `runGuarded` (la mouture entamée qui
+      acceptait des champs « déjà analysés côté client » et répondait hors enveloppe est
+      **remplacée**, écart consigné en‑tête de fichier) ; écran `Reception.tsx` (3ᵉ onglet ERP) qui
+      n'envoie **que** les octets. `PdpTransport` = contrat **inerte** `pdp_not_configured` (la
+      fausse voie dupliquée `src/lib/erp/pdp-transport.ts` est **supprimée**).
+      → *prouvé par* : tests 17 et 18 — `inbound.test.ts` **18 verts** (sha256 épinglé, aller‑retour
+      CII/UBL réels, refus nommés avec écriture **jamais tentée** prouvée par journal du faux dépôt,
+      doublon 23505 via `.cause`, PDP inerte) + `route.test.ts` **12 verts** (401/403 origine/403
+      portée/400 hors forme/nominal tenant **session**/400 nommé/409 doublon/GET borné troncature
+      DITE) ; preuve live `verify-einvoicing-live.ts` étapes **7b–7e vertes, EXIT 0** (aller‑retour
+      émission→réception sur le CII **réellement émis**, 400 nommé `total (BT-112)` base inchangée,
+      409 doublon une seule ligne, journal borné) ; **E2E‑4** `e2e/p062-reception.spec.ts` **3/3**
+      (R1 import réel + persistance relue en base, R2 refus TEL QUEL zéro écriture SQL, R3 doublon
+      dit). **Défaut RÉEL trouvé par la preuve live et corrigé** : `operation_nature` (exigé par la
+      garde T015) n'avait **aucune voie d'écriture** — contrat, dépôt, client complétés ; E2E‑2 V1
+      régularisé (la garde juge dès la transition `draft → sent`, 409 nommé).
 - [x] **T032** `src/lib/company/lookup.ts` — contrat `CompanyLookup` + adaptateur
       `recherche-entreprises.api.gouv.fr` (source mesurée le 30/10/2026, HTTP 200) + route
       `POST /api/company/lookup` (une **seule** sortie réseau, **aucune** écriture)
@@ -215,13 +233,18 @@ attente.
 
 ## Phase P5 — Écran
 
-- [ ] **T023** champs CRM (bascule particulier/pro, identifiants, deux adresses) et
+- [x] **T023** champs CRM (bascule particulier/pro, identifiants, deux adresses) et
       bannière de refus nommé sur l'écran ERP — **additif**, états vides et d'erreur dits
-      → *prouvé en partie* (30/10 suite 3) : panneau **« Identité »** dépliable dans `Crm.tsx`
-      (type particulier/entreprise, forme juridique, prénom/nom, adresse de facturation, TVA + SIREN)
-      écrivant via la **vraie** route `/crm/contacts/identity` — voie d'écriture **livrée et prouvée
-      live** (voir T020). **Reste ouvert** : la **capture navigateur** `e2e/p062-crm-party.spec.ts`
-      (E2E‑1, T024) et la bannière de refus nommé côté écran ERP.
+      → *prouvé* (30/10 suite 3 + 31/10 P9 + 01/11) : panneau **« Identité »** dépliable dans `Crm.tsx`
+      (type particulier/entreprise, forme juridique, prénom/nom, adresse de facturation **et** de
+      livraison, TVA + SIREN, électronique, contact) écrivant via la **vraie** route
+      `/crm/contacts/identity` — voie d'écriture **livrée et prouvée live** (voir T020) ; capture
+      navigateur `e2e/p062-crm-party.spec.ts` (E2E‑1 I1/I2/I3) **verte** (rejouée le 01/11, cible
+      P062 15/15) ; refus de garde affiché **tel quel** sur `Facturation.tsx` (P9) et sur
+      `Reception.tsx` (T022, refus serveur nommé jamais reformulé). **Suivi additif dit, hors du
+      périmètre de cette tâche** : l'écran Facturation n'expose pas encore le champ
+      `operationNature` — l'émission depuis l'UI reste bloquée par le refus nommé T015 jusqu'à
+      l'ajout du champ (consigné au REGISTRE § P062, limites du 01/11).
 - [x] **T033** section **Entreprise** dans `src/components/apps/Settings.tsx` (identité,
       coordonnées, banque, option TVA) + bouton « Pré-remplir par annuaire » qui **propose**
       sans écrire, + bandeau « données de test »

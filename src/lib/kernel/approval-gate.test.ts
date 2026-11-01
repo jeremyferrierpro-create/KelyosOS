@@ -7,7 +7,7 @@
  * (non-régression) ; refus pré-dispatch avant la garde ; fail-closed si le magasin
  * d'approbations est absent pour un high.
  */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, afterAll } from "vitest";
 import { InMemoryMissionStore } from "@/lib/kernel/missionstore";
 import { InMemoryApprovalStore } from "@/lib/kernel/approvalstore";
 import { createMission, getMission } from "@/lib/kernel/operator";
@@ -16,6 +16,12 @@ import { buildDefaultRegistry, type ToolDefinition, type ToolRegistry } from "@/
 import { KernelError } from "@/lib/kernel/errors";
 import { SCOPE } from "@/lib/kernel/types";
 import type { AuthContext } from "@/lib/kernel/types";
+
+import { makeTempRoot, removeTempRoot } from "./test-root";
+
+// T006 — racine d'atelier temporaire, jamais le dépôt (cf. ./test-root).
+const TMP_ROOT = makeTempRoot();
+afterAll(() => removeTempRoot(TMP_ROOT));
 
 const CORR = "corr-gate-0001";
 
@@ -83,7 +89,7 @@ describe("US1 · garde high-risk bloque l'écriture derrière awaiting_approval"
       correlationId: CORR,
       missionId: m.id,
       input: { tool: "test.write", args: { subpath: "out/x.txt" } },
-      root: process.cwd(),
+      root: TMP_ROOT,
       approvals,
     });
 
@@ -112,7 +118,7 @@ describe("US1 · garde high-risk bloque l'écriture derrière awaiting_approval"
       correlationId: CORR,
       missionId: m.id,
       input: { tool: "test.write", args: { subpath: "out/x.txt" } },
-      root: process.cwd(),
+      root: TMP_ROOT,
       approvals,
     };
     await executeMission(deps);
@@ -135,7 +141,7 @@ describe("US1 · garde high-risk bloque l'écriture derrière awaiting_approval"
         correlationId: CORR,
         missionId: m.id,
         input: { tool: "test.write", args: {} },
-        root: process.cwd(),
+        root: TMP_ROOT,
         approvals: null,
       });
       throw new Error("should have thrown");
@@ -162,7 +168,7 @@ describe("US1 · non-régression low/medium (exécution immédiate)", () => {
       correlationId: CORR,
       missionId: m.id,
       input: { tool: "test.read" },
-      root: process.cwd(),
+      root: TMP_ROOT,
       approvals,
     });
     expect(outcome).toBe("completed");
@@ -182,7 +188,7 @@ describe("US1 · non-régression low/medium (exécution immédiate)", () => {
       correlationId: CORR,
       missionId: m.id,
       input: { tool: "system.info" },
-      root: process.cwd(),
+      root: TMP_ROOT,
       approvals,
     });
     expect(outcome).toBe("completed");
@@ -204,7 +210,7 @@ describe("US1 · refus pré-dispatch AVANT la garde (aucune demande créée)", (
         correlationId: CORR,
         missionId: m.id,
         input: { tool: "outil.fantome" },
-        root: process.cwd(),
+        root: TMP_ROOT,
         approvals,
       }),
     ).rejects.toThrow();

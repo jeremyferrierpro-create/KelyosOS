@@ -9,7 +9,7 @@
  * Correspondance admise : allowed ↔ atteinte du dispatch (completed/failed),
  * blocked_awaiting_approval ↔ awaiting_approval, denied ↔ throw pré-dispatch.
  */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, afterAll } from "vitest";
 import { InMemoryMissionStore } from "@/lib/kernel/missionstore";
 import { InMemoryApprovalStore } from "@/lib/kernel/approvalstore";
 import { createMission } from "@/lib/kernel/operator";
@@ -18,6 +18,12 @@ import { explainToolDecision } from "@/lib/kernel/decision-service";
 import { buildDefaultRegistry, type ToolDefinition, type ToolRegistry } from "@/lib/kernel/tools";
 import { SCOPE } from "@/lib/kernel/types";
 import type { AuthContext } from "@/lib/kernel/types";
+
+import { makeTempRoot, removeTempRoot } from "./test-root";
+
+// T006 — racine d'atelier temporaire, jamais le dépôt (cf. ./test-root).
+const TMP_ROOT = makeTempRoot();
+afterAll(() => removeTempRoot(TMP_ROOT));
 
 const CORR = "corr-decision-svc";
 
@@ -138,7 +144,7 @@ describe("Fidélité SC-002 · issue expliquée ↔ outcome réel de executeMiss
     const approvals = new InMemoryApprovalStore();
     const m = await createMission(store, a, CORR, { request: "x" });
     const trace = await explainToolDecision({ registry: registryWith([]), auth: a, tool: "system.info", correlationId: CORR });
-    const exec = await observedOutcome({ store, registry: registryWith([]), auth: a, correlationId: CORR, missionId: m.id, input: { tool: "system.info" }, root: process.cwd(), approvals });
+    const exec = await observedOutcome({ store, registry: registryWith([]), auth: a, correlationId: CORR, missionId: m.id, input: { tool: "system.info" }, root: TMP_ROOT, approvals });
     expect(trace.outcome).toBe("allowed");
     expect(exec).toBe("completed");
   });
@@ -151,7 +157,7 @@ describe("Fidélité SC-002 · issue expliquée ↔ outcome réel de executeMiss
     const reg = registryWith([mediumTool(ran)]);
     const m = await createMission(store, a, CORR, { request: "x" });
     const trace = await explainToolDecision({ registry: reg, auth: a, tool: "test.read", correlationId: CORR });
-    const exec = await observedOutcome({ store, registry: reg, auth: a, correlationId: CORR, missionId: m.id, input: { tool: "test.read" }, root: process.cwd(), approvals });
+    const exec = await observedOutcome({ store, registry: reg, auth: a, correlationId: CORR, missionId: m.id, input: { tool: "test.read" }, root: TMP_ROOT, approvals });
     expect(trace.outcome).toBe("allowed");
     expect(exec).toBe("completed");
   });
@@ -164,7 +170,7 @@ describe("Fidélité SC-002 · issue expliquée ↔ outcome réel de executeMiss
     const reg = registryWith([highWriteTool(ran)]);
     const m = await createMission(store, a, CORR, { request: "x" });
     const trace = await explainToolDecision({ registry: reg, auth: a, tool: "test.write", correlationId: CORR, missionId: m.id, args: HIGH_ARGS, approvals });
-    const exec = await observedOutcome({ store, registry: reg, auth: a, correlationId: CORR, missionId: m.id, input: { tool: "test.write", args: HIGH_ARGS }, root: process.cwd(), approvals });
+    const exec = await observedOutcome({ store, registry: reg, auth: a, correlationId: CORR, missionId: m.id, input: { tool: "test.write", args: HIGH_ARGS }, root: TMP_ROOT, approvals });
     expect(trace.outcome).toBe("blocked_awaiting_approval");
     expect(exec).toBe("awaiting_approval");
     expect(ran.count).toBe(0);
@@ -178,7 +184,7 @@ describe("Fidélité SC-002 · issue expliquée ↔ outcome réel de executeMiss
     const reg = registryWith([highWriteTool(ran)]);
     const m = await createMission(store, a, CORR, { request: "x" });
     // Blocage initial réel → demande pending en base.
-    await executeMission({ store, registry: reg, auth: a, correlationId: CORR, missionId: m.id, input: { tool: "test.write", args: HIGH_ARGS }, root: process.cwd(), approvals });
+    await executeMission({ store, registry: reg, auth: a, correlationId: CORR, missionId: m.id, input: { tool: "test.write", args: HIGH_ARGS }, root: TMP_ROOT, approvals });
     const pending = (await approvals.listForMission("tA", m.id))[0];
     await approvals.decide({ id: pending.id, tenantId: "tA", decision: "approve", decidedBy: "pA", now: new Date() });
     // Expliquer APRÈS approbation → approved.
@@ -186,7 +192,7 @@ describe("Fidélité SC-002 · issue expliquée ↔ outcome réel de executeMiss
     expect(trace.outcome).toBe("allowed");
     expect(trace.factors.find((f) => f.code === "approval")?.status).toBe("pass");
     // Reprise réelle de la mission → completed (l'outil est invoqué une fois).
-    const exec = await observedOutcome({ store, registry: reg, auth: a, correlationId: CORR, missionId: m.id, input: { tool: "test.write", args: HIGH_ARGS }, root: process.cwd(), approvals });
+    const exec = await observedOutcome({ store, registry: reg, auth: a, correlationId: CORR, missionId: m.id, input: { tool: "test.write", args: HIGH_ARGS }, root: TMP_ROOT, approvals });
     expect(exec).toBe("completed");
     expect(ran.count).toBe(1);
   });
@@ -199,7 +205,7 @@ describe("Fidélité SC-002 · issue expliquée ↔ outcome réel de executeMiss
     const reg = registryWith([mediumTool(ran)]);
     const m = await createMission(store, a, CORR, { request: "x" });
     const trace = await explainToolDecision({ registry: reg, auth: a, tool: "test.read", correlationId: CORR });
-    const exec = await observedOutcome({ store, registry: reg, auth: a, correlationId: CORR, missionId: m.id, input: { tool: "test.read" }, root: process.cwd(), approvals });
+    const exec = await observedOutcome({ store, registry: reg, auth: a, correlationId: CORR, missionId: m.id, input: { tool: "test.read" }, root: TMP_ROOT, approvals });
     expect(trace.outcome).toBe("denied");
     expect(exec).toBe("throw");
     expect(ran.count).toBe(0);
@@ -211,7 +217,7 @@ describe("Fidélité SC-002 · issue expliquée ↔ outcome réel de executeMiss
     const approvals = new InMemoryApprovalStore();
     const m = await createMission(store, a, CORR, { request: "x" });
     const trace = await explainToolDecision({ registry: registryWith([]), auth: a, tool: "outil.fantome", correlationId: CORR });
-    const exec = await observedOutcome({ store, registry: registryWith([]), auth: a, correlationId: CORR, missionId: m.id, input: { tool: "outil.fantome" }, root: process.cwd(), approvals });
+    const exec = await observedOutcome({ store, registry: registryWith([]), auth: a, correlationId: CORR, missionId: m.id, input: { tool: "outil.fantome" }, root: TMP_ROOT, approvals });
     expect(trace.outcome).toBe("denied");
     expect(exec).toBe("throw");
   });

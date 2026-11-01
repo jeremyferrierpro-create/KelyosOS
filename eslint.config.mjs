@@ -23,6 +23,11 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // headless-Chrome screenshot helpers, not app code
     "scripts/**",
+    // Corpus documentaires : matiere de reference, pas du code de Kelyos. Sans cette
+    // exclusion, `npm run lint` traverse ~88 000 fichiers de cours et d'exemples et
+    // son formatter plante (defaut D-FK-09). Meme traitement que tsconfig.exclude.
+    "docs/MODULES/**",
+    "docs/vibecoding/**",
   ]),
 ]);
 

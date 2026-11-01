@@ -16,6 +16,11 @@
  * bords — refus nommé tant que l'acheteur est incomplet, acceptation dès l'identité posée, et le
  * taux hors pack refusé AU DÉPÔT. Le juge est double : réponse HTTP (200 `application/pdf` / 422
  * `missing`) et SQL relu (`erp_document_references`, `erp_document_tax_breakdown`, parties).
+ *
+ * ⚠️ RÉGULARISÉ le 01/11 (tranche 0 C-106) : la garde d'émission T015 (achevée dans cette passe)
+ * juge DÈS LA TRANSITION `draft → sent` — un acheteur sans adresse est refusé là, en nommant le
+ * manque (409), au lieu d'attendre la préparation XML. V1 est adaptée à CE comportement, plus
+ * strict que celui du 31/10 : le refus nommé est vérifié au point réel où le produit le pose.
  */
 import path from "node:path";
 import {
@@ -106,6 +111,8 @@ const invoiceBody = (contactId: string) => ({
   currency: "EUR",
   issuedOn: "2026-10-30",
   paymentTermDays: 30,
+  // Nature déclarée par le vendeur — exigée par la garde d'émission (T015) au `draft → sent`.
+  operationNature: "services",
   deliveryDate: "2026-10-20",
   paymentTerms: "Paiement à 30 jours.",
   latePaymentInterestBps: 300,
@@ -167,18 +174,28 @@ test.describe("P062 E2E-2 — ERP · émission Factur-X multi-taux, refusée pui
     }
   });
 
-  test("V1 : acheteur incomplet → émission REFUSÉE, manque NOMMÉ, PDF jamais produit", async () => {
+  test("V1 : acheteur incomplet → transition draft→sent REFUSÉE (garde T015), manque NOMMÉ, PDF jamais produit", async () => {
     const contactId = await createContact(issuer.api, "Acheteur Incomplet");
     const id = await createInvoice(issuer.api, contactId);
-    await transitionSent(issuer.api, id);
 
-    const res = await issuer.api.get(`/api/erp/documents/${id}/factur-x`);
-    expect(res.status(), "l'émission d'un acheteur incomplet doit être refusée").toBe(422);
-    const body = await res.json();
+    // La garde d'émission T015 juge À LA TRANSITION : le refus est un objet typé qui NOMME le
+    // manque (`buyer_address_missing`), jamais un 500 muet — et le document reste `draft`.
+    const sent = await issuer.api.patch(`/api/erp/documents?id=${id}`, {
+      data: { status: "sent" },
+      headers: { origin: BASE },
+    });
+    expect(sent.status(), "un acheteur sans adresse bloque l'envoi").toBe(409);
+    const body = await sent.json();
     expect(body.ok).toBe(false);
-    expect(body.reason).toBe("buyer_party_incomplete");
-    // Le refus NOMME le champ manquant — réparable par l'opérateur, pas un « Erreur ».
-    expect(JSON.stringify(body.missing)).toContain("buyer.");
+    expect(JSON.stringify(body)).toContain("buyer_address_missing");
+
+    // Le refus au point de non-retour protège aussi l'émission : aucun PDF n'est jamais produit.
+    const res = await issuer.api.get(`/api/erp/documents/${id}/factur-x`);
+    expect(res.status(), "un document resté draft ne s'émet pas").not.toBe(200);
+    if (res.status() === 422) {
+      const xml = await res.json();
+      expect(JSON.stringify(xml.missing ?? xml)).toContain("buyer");
+    }
   });
 
   test("V2 : acheteur complet → émission ACCEPTÉE (Factur-X PDF), mentions additives relues en base", async () => {

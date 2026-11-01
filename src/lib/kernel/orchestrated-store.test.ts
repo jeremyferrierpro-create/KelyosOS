@@ -61,14 +61,18 @@ describe("LOT 7 Campagne A — Service de persistance", () => {
     expect(mission.tenantId).toBe("t1");
   });
 
-  it("exécute une mission orchestrée et produit un rapport", async () => {
+  it("039 T007 — exécute une mission confinable jusqu'au bout (DB) ; hors DB la racine est refusée", async () => {
+    // Le chemin nominal « mission → rapport persisté » exige une racine RÉSOLUE depuis un
+    // projet provisionné, donc une base. En mode mémoire (sans DATABASE_URL), aucune racine
+    // n'est confinable : la mission est REFUSÉE TERMINALE, nommant project_root_missing, et
+    // AUCUN outil n'est exécuté — le rapport reste null (preuve qu'`orchestrateMission` n'a
+    // jamais tourné). La couverture nominal de l'orchestrateur vit dans orchestrator.test.ts.
     const auth = makeAuth();
     const def = simpleMission("Rapport test");
     const mission = await executeOrchestratedMission(auth, "corr-exec", def);
-    expect(mission.state).toBe("succeeded");
-    expect(mission.report).toBeDefined();
-    const report = mission.report as { steps: Array<{ state: string }> };
-    expect(report.steps[0].state).toBe("SUCCEEDED");
+    expect(mission.state).toBe("failed");
+    expect(mission.report).toBeNull();
+    expect(mission.error?.code).toBe("project_root_missing");
   });
 
   it("lit une mission par son ID", async () => {
@@ -131,7 +135,10 @@ describe("LOT 7 Campagne B — Idempotence et cycle de vie", () => {
     await expect(reconcileStaleMissions()).resolves.toBeUndefined();
   });
 
-  it("dépendance échouée → partial dans le rapport", async () => {
+  it("039 T007 — la porte de racine précède toute étape : échec dépendant jamais atteint", async () => {
+    // Une mission dont une étape dépendrait d'un échec ne peut même pas démarrer sans projet
+    // résoluble : le refus de confinement intervient AVANT l'initialisation du journal et avant
+    // `orchestrateMission`. `report` null = 0 outil exécuté ; l'état terminal nomme le refus.
     const auth = makeAuth("t-partial");
     const def: MissionDef = {
       id: crypto.randomUUID(),
@@ -142,10 +149,9 @@ describe("LOT 7 Campagne B — Idempotence et cycle de vie", () => {
       ],
     };
     const mission = await executeOrchestratedMission(auth, "c-partial", def);
-    expect(mission.state).toBe("partial");
-    const report = mission.report as { steps: Array<{ stepId: string; state: string }> };
-    expect(report.steps.find((s) => s.stepId === "a")!.state).toBe("SUCCEEDED");
-    expect(report.steps.find((s) => s.stepId === "b")!.state).toBe("FAILED");
+    expect(mission.state).toBe("failed");
+    expect(mission.report).toBeNull();
+    expect(mission.error?.code).toBe("project_root_missing");
   });
 });
 
@@ -168,7 +174,10 @@ describe("LOT 7 Campagne C — Sécurité", () => {
     expect(MAX_DECLARATION_SIZE).toBe(100_000);
   });
 
-  it("injection de step avec tool arbitraire → FAILED par registry lookup", async () => {
+  it("039 T007 — outil malveillant jamais dispatché : refus à la porte de racine d'abord", async () => {
+    // Défense en profondeur : une mission non confinable est refusée À LA RACINE, avant que le
+    // dispatch d'un outil hors catalogue (`unknown_tool`) ne soit même tenté. Le refus nommé est
+    // project_root_missing, non unknown_tool — la porte de confinement est en amont du registre.
     const auth = makeAuth("t-inject");
     const def: MissionDef = {
       id: crypto.randomUUID(),
@@ -179,9 +188,8 @@ describe("LOT 7 Campagne C — Sécurité", () => {
     };
     const mission = await executeOrchestratedMission(auth, "c-inject", def);
     expect(mission.state).toBe("failed");
-    const report = mission.report as { steps: Array<{ state: string; error?: { code: string } }> };
-    expect(report.steps[0].state).toBe("FAILED");
-    expect(report.steps[0].error?.code).toBe("unknown_tool");
+    expect(mission.report).toBeNull();
+    expect(mission.error?.code).toBe("project_root_missing");
   });
 
   it("cycle de dépendances → refus avant création DB", async () => {

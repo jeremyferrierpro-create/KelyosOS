@@ -126,6 +126,8 @@ async function main() {
         contactId,
         issuedOn: "2026-10-30",
         currency: "EUR",
+        // Nature déclarée par le vendeur — la garde d'émission (T015) refuse l'envoi sans elle.
+        operationNature: "services",
         // Multi-taux (20 % + 5,5 %) + article normé + unité : prouve le breakdown persisté.
         lines: [
           {
@@ -274,7 +276,10 @@ async function main() {
     console.log("    → référence + destinataire + payee IBAN + électronique gelés");
   });
 
-  // 6. XML CII seul (opt-in explicite `?format=xml`)
+  // 6. XML CII seul (opt-in explicite `?format=xml`). On CONSERVE le corps émis : c'est ce texte
+  //    EXACT qui sert de fixture à la réception (7b) — un aller-retour émission→réception sur des
+  //    octets réellement produits par le serveur, capture avant que l'étape 7 ne gèle plus rien.
+  let ciiXml = "";
   await step("GET /factur-x?format=xml → XML CII seul", async () => {
     const res = await fetch(`${BASE}/api/erp/documents/${docId}/factur-x?format=xml`, {
       headers: { cookie: `kelyos_session=${token}` },
@@ -285,6 +290,7 @@ async function main() {
       throw new Error(`refus 422: ${json.reason} — missing=[${json.missing}] invalid=[${json.invalid}]`);
     }
     if (!res.ok) throw new Error(`HTTP ${res.status}: ${body.slice(0, 300)}`);
+    ciiXml = body;
 
     // Valide la structure CII
     if (!body.includes("CrossIndustryInvoice")) throw new Error("XML sans élément CrossIndustryInvoice");
@@ -409,6 +415,88 @@ async function main() {
     if (!json.reason?.includes("buyer_identity_incomplete") && !json.reason?.includes("buyer")) {
       throw new Error(`reason inattendu: ${json.reason}`);
     }
+  });
+
+  // 7b. RÉCEPTION C-106 (T022) : le serveur LIT les octets reçus et enregistre les champs TELS
+  //     QUELS (FR-011). On exerce la réception avec le CII capturé à l'étape 6 — un aller-retour
+  //     émission→réception sur des octets réels, pas une fixture à la main.
+  await step("POST /api/erp/inbound (CII réel) → une ligne 'received', champs extraits par le SERVEUR", async () => {
+    if (!ciiXml) throw new Error("CII de préparation indisponible (étape 6 échouée)");
+    if (!ciiXml.includes("CrossIndustryInvoice")) throw new Error("le CII émis n'est pas un CrossIndustryInvoice");
+
+    const res = await fetch(`${BASE}/api/erp/inbound`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", cookie: `kelyos_session=${token}` },
+      body: JSON.stringify({ fileBase64: Buffer.from(ciiXml, "utf-8").toString("base64") }),
+    });
+    if (!res.ok) throw new Error(`inbound HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
+    const json = await res.json();
+    const inbound = json.data?.inbound;
+    if (!inbound || inbound.status !== "received") throw new Error(`ligne 'received' attendue : ${JSON.stringify(json).slice(0, 200)}`);
+    // Les champs viennent du FICHIER (émis à l'étape 4), pas du requérant — vérification FR-011.
+    if (inbound.issuerName !== "KELYOS E-Invoicing Test SARL") throw new Error(`émetteur lu inattendu : ${inbound.issuerName}`);
+    if (typeof inbound.totalCents !== "number" || inbound.totalCents <= 0) throw new Error(`total lu absent : ${inbound.totalCents}`);
+    if (inbound.format !== "cii") throw new Error(`format attendu cii, reçu ${inbound.format}`);
+    const sha = await import("node:crypto").then((m) => m.createHash("sha256").update(Buffer.from(ciiXml, "utf-8")).digest("hex"));
+    if (inbound.fileSha256 !== sha) throw new Error("empreinte stockée ≠ sha256 des octets envoyés");
+    // Le numéro reçu est CELUI que le serveur a émis (aller-retour sans écriture de contrôle) —
+    // on relit le document émis, rien n'est supposé.
+    const docRes = await fetch(`${BASE}/api/erp/documents?id=${docId}`, {
+      headers: { cookie: `kelyos_session=${token}` },
+    });
+    const docJson = await docRes.json();
+    const emittedNumber = docJson.data?.document?.number ?? docJson.data?.number;
+    if (!emittedNumber || inbound.number !== emittedNumber) {
+      throw new Error(`numéro reçu (${inbound.number}) ≠ numéro émis (${emittedNumber})`);
+    }
+    const [cnt] = await sql.query(`SELECT count(*)::int AS n FROM erp_inbound_documents WHERE tenant_id='${tenantId}'`);
+    if (cnt.n !== 1) throw new Error(`UNE écriture attendue, compté ${cnt.n}`);
+    console.log(`    → reçu : ${inbound.number} / ${inbound.issuerName} / ${inbound.totalCents} ct / sha ${inbound.fileSha256.slice(0, 12)}…`);
+  });
+
+  // 7c. Illisible → 400 NOMMÉ et ZÉRO écriture (FR-011) : on retire le total du CII ; le refus
+  //     doit nommer `total (BT-112)` et la table ne doit PAS avoir bougé.
+  await step("POST /api/erp/inbound (CII sans total) → 400 nommé 'total (BT-112)', zéro écriture", async () => {
+    if (!ciiXml) throw new Error("CII de préparation indisponible (étape 7b échouée)");
+    const broken = ciiXml.replace(/<ram:GrandTotalAmount>[\d.]+<\/ram:GrandTotalAmount>/, "");
+    const res = await fetch(`${BASE}/api/erp/inbound`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", cookie: `kelyos_session=${token}` },
+      body: JSON.stringify({ fileBase64: Buffer.from(broken, "utf-8").toString("base64") }),
+    });
+    if (res.status !== 400) throw new Error(`attendu 400, reçu ${res.status}`);
+    const json = await res.json();
+    const message = JSON.stringify(json);
+    if (!message.includes("total (BT-112)")) throw new Error(`refus ne nommant pas le manque : ${message.slice(0, 300)}`);
+    const [cnt] = await sql.query(`SELECT count(*)::int AS n FROM erp_inbound_documents WHERE tenant_id='${tenantId}'`);
+    if (cnt.n !== 1) throw new Error(`le refus a écrit : ${cnt.n} lignes au lieu de 1`);
+  });
+
+  // 7d. Doublon réel : MÊMES octets → 409 DIT (index unique tenant+sha256), toujours une seule ligne.
+  await step("POST /api/erp/inbound (mêmes octets) → 409 doublon dit, pas de seconde écriture", async () => {
+    if (!ciiXml) throw new Error("CII de préparation indisponible (étape 7b échouée)");
+    const res = await fetch(`${BASE}/api/erp/inbound`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", cookie: `kelyos_session=${token}` },
+      body: JSON.stringify({ fileBase64: Buffer.from(ciiXml, "utf-8").toString("base64") }),
+    });
+    if (res.status !== 409) throw new Error(`attendu 409, reçu ${res.status}`);
+    const [cnt] = await sql.query(`SELECT count(*)::int AS n FROM erp_inbound_documents WHERE tenant_id='${tenantId}'`);
+    if (cnt.n !== 1) throw new Error(`doublon a écrit : ${cnt.n} lignes au lieu de 1`);
+  });
+
+  // 7e. Journal borné, tenant de session : GET rend LA ligne reçue et dit sa troncature ; aucun
+  //     `tenantId` du corps ni du fichier n'entre en ligne (FR-013 — isolation vérifiée en base).
+  await step("GET /api/erp/inbound → journal du tenant de session, borné", async () => {
+    const res = await fetch(`${BASE}/api/erp/inbound?limit=10`, {
+      headers: { cookie: `kelyos_session=${token}` },
+    });
+    if (!res.ok) throw new Error(`GET inbound HTTP ${res.status}`);
+    const json = await res.json();
+    if (json.data?.count !== 1 || json.data?.truncated !== false) {
+      throw new Error(`journal attendu 1/non tronqué : ${JSON.stringify(json.data).slice(0, 200)}`);
+    }
+    console.log(`    → journal : ${json.data.count} ligne(s), n° ${json.data.inbound[0].number}`);
   });
 
   // Balayage

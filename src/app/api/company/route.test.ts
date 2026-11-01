@@ -67,8 +67,18 @@ function req(method: string, body?: unknown, headers: Record<string, string> = {
   });
 }
 
-async function jsonOf(res: Response): Promise<Record<string, any>> {
-  return (await res.json()) as Record<string, any>;
+/** Enveloppe JSON servie par `/api/company` (typée au champ près pour les assertions). */
+type Envelope = {
+  ok: boolean;
+  data: {
+    profile: { isTestData: boolean };
+    emission: { ready: boolean; reason: string; missing: string[] };
+  };
+  error: { code: string; details: { invalid: string[] } };
+};
+
+async function jsonOf(res: Response): Promise<Envelope> {
+  return (await res.json()) as Envelope;
 }
 
 beforeEach(() => {

@@ -37,6 +37,7 @@ vi.mock("@/lib/cockpitClient", () => {
     createGovernedMission: vi.fn(),
     executeGovernedMission: vi.fn(),
     readGovernedMission: vi.fn(),
+    getDemoAtelier: vi.fn(),
     submitOrchestratedMission: vi.fn(),
     getOrchestratedMission: vi.fn(),
     getMissionStepJournal: vi.fn(),
@@ -121,6 +122,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   fn(client.createGovernedMission).mockResolvedValue({ mission: mission() });
   fn(client.readGovernedMission).mockResolvedValue({ mission: mission({ state: "completed" }), events });
+  // 039 D-FK-12 — atelier de démo provisionné par défaut : les capacités FR-007 s'y ancrent.
+  fn(client.getDemoAtelier).mockResolvedValue({ projectId: "atelier-demo", workspaceState: "provisioned" });
   useKelyos.setState({ missions: [], files: [], activeMissionId: null });
 });
 
@@ -147,7 +150,9 @@ describe("runGovernedTool — contrat gouverné appelé dans le bon ordre", () =
     });
 
     expect(client.ensureExecutionSession).toHaveBeenCalledTimes(1);
-    expect(client.createGovernedMission).toHaveBeenCalledWith("js console.log(1)", expect.any(String));
+    // 039 D-FK-12 — `code.execute` est une capacité FR-007 : la mission de démo s'ancre
+    // EXPLICITEMENT à l'atelier provisionné (3ᵉ argument = projectId de l'atelier).
+    expect(client.createGovernedMission).toHaveBeenCalledWith("js console.log(1)", expect.any(String), "atelier-demo");
     expect(client.executeGovernedMission).toHaveBeenCalledWith(MID, "code.execute", {
       code: "console.log(1)",
       language: "javascript",
@@ -187,6 +192,41 @@ describe("runGovernedTool — contrat gouverné appelé dans le bon ordre", () =
     const res = await useKelyos.getState().runGovernedTool({ tool: "test.run", args: {}, label: "test" });
     expect(res.verdict?.kind).toBe("incomplete");
     expect(res.verdict?.lines.join(" ")).toContain("Aucun succès");
+  });
+});
+
+describe("runGovernedTool — ancre atelier de la capacité FR-007 (039 D-FK-12)", () => {
+  it("capacité SANS atelier provisionné → mission créée SANS projectId (la route refusera, 0 octet)", async () => {
+    fn(client.executeGovernedMission).mockResolvedValue({ mission: mission(), outcome: "completed" });
+    fn(client.getDemoAtelier).mockResolvedValue({ projectId: "atelier-demo", workspaceState: "missing" });
+
+    await useKelyos.getState().runGovernedTool({
+      tool: "file.write",
+      args: { subpath: "notes/a.txt", content: "x", createOnly: true },
+      label: "write",
+    });
+    // Atelier non `provisioned` → `null` passé : le client ne devine JAMAIS une racine.
+    expect(client.createGovernedMission).toHaveBeenCalledWith("write", expect.any(String), null);
+  });
+
+  it("lecture hors capacité (system.info) → l'atelier n'est PAS résolu (exemption dépôt T006)", async () => {
+    fn(client.executeGovernedMission).mockResolvedValue({ mission: mission(), outcome: "completed" });
+    fn(client.readGovernedMission).mockResolvedValue({
+      mission: mission({ state: "completed", result: { audit: { tool: "system.info", real: true }, output: { tool: "system.info", real: true, platform: "win32", cpus: 8 } } }),
+      events,
+    });
+
+    await useKelyos.getState().runGovernedTool({ tool: "system.info", args: {}, label: "inspect" });
+    expect(client.getDemoAtelier).not.toHaveBeenCalled();
+    expect(client.createGovernedMission).toHaveBeenCalledWith("inspect", expect.any(String), null);
+  });
+
+  it("échec de lecture de l'atelier → `null`, jamais une lève qui interromprait la voie gouvernée", async () => {
+    fn(client.executeGovernedMission).mockResolvedValue({ mission: mission(), outcome: "completed" });
+    fn(client.getDemoAtelier).mockRejectedValue(new Error("transport"));
+
+    await useKelyos.getState().runGovernedTool({ tool: "code.execute", args: { code: "1" }, label: "js" });
+    expect(client.createGovernedMission).toHaveBeenCalledWith("js", expect.any(String), null);
   });
 });
 

@@ -22,6 +22,7 @@ interface RawMission {
   request: string;
   state: string;
   idempotencyKey: string | null;
+  kernelProjectId: string | null;
   result: unknown | null;
   error: { code: string; message: string } | null;
   createdAt: Date;
@@ -40,6 +41,7 @@ function toMission(r: RawMission): MissionRecord {
     request: r.request,
     state: r.state as MissionState,
     idempotencyKey: r.idempotencyKey,
+    projectId: r.kernelProjectId ?? null,
     result: r.result ?? null,
     error: r.error ?? null,
     createdAt: r.createdAt.toISOString(),
@@ -56,6 +58,8 @@ export interface InsertMissionArgs {
   contractVersion: number;
   request: string;
   idempotencyKey: string | null;
+  /** Feature 039 (C-118, D-FK-12) — ancre mission → projet (null = mission sans projet). */
+  projectId: string | null;
 }
 
 export interface CasStateArgs {
@@ -102,6 +106,7 @@ export function postgresMissionStore(): MissionStore {
           request: a.request,
           state: "queued",
           idempotencyKey: a.idempotencyKey,
+          kernelProjectId: a.projectId,
         })
         .returning();
       return toMission(row as RawMission);
@@ -200,6 +205,7 @@ export class InMemoryMissionStore implements MissionStore {
       request: a.request,
       state: "queued",
       idempotencyKey: a.idempotencyKey,
+      projectId: a.projectId ?? null,
       result: null,
       error: null,
       createdAt: now,

@@ -6,6 +6,7 @@ import { useSession } from "@/lib/session/useSession";
 import { useNav } from "@/lib/navigation/useNav";
 import Facturation from "@/components/apps/Facturation";
 import Pdp from "@/components/apps/Pdp";
+import Reception from "@/components/apps/Reception";
 
 /**
  * ERP — l'application « entreprise ». La Facturation n'en est qu'UNE fonction ; s'y ajoute la
@@ -17,10 +18,11 @@ import Pdp from "@/components/apps/Pdp";
  * aux routes gouvernées que chaque fonction appelle déjà sous son propre périmètre.
  */
 
-type Module = "facturation" | "pdp";
+type Module = "facturation" | "pdp" | "reception";
 
 const MODULES: Array<{ id: Module; label: string; icon: string }> = [
   { id: "facturation", label: "Facturation", icon: "Receipt" },
+  { id: "reception", label: "Réception", icon: "Inbox" },
   { id: "pdp", label: "PDP", icon: "CloudUpload" },
 ];
 
@@ -68,7 +70,13 @@ export default function Erp() {
       </div>
 
       <div className="min-h-0 flex-1">
-        {module === "facturation" ? <Facturation embedded /> : <Pdp />}
+        {module === "facturation" ? (
+          <Facturation embedded />
+        ) : module === "reception" ? (
+          <Reception />
+        ) : (
+          <Pdp />
+        )}
       </div>
     </div>
   );

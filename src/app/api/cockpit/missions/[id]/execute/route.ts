@@ -5,6 +5,7 @@ import { defaultStore } from "@/lib/kernel/store";
 import { defaultMissionStore } from "@/lib/kernel/missionstore";
 import { defaultApprovalStore } from "@/lib/kernel/approvalstore";
 import { executeMission } from "@/lib/kernel/execution";
+import { requiresProjectRoot, resolveConfinedRootOrRefuse } from "@/lib/kernel/direct-root";
 import { buildDefaultRegistry } from "@/lib/kernel/tools";
 import { mustParse, MissionExecuteSchema } from "@/lib/kernel/contracts";
 import { KernelError } from "@/lib/kernel/errors";
@@ -36,14 +37,25 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     }
     const input = mustParse(MissionExecuteSchema, body);
     const { id } = await params;
+    const store = defaultMissionStore();
+    // Feature 039 (C-118, D-FK-12) — une capacité FR-007 (`file.write`/`code.execute`/`test.run`)
+    // s'exécute dans la racine CONFINÉE de l'atelier du projet de la mission, jamais dans
+    // `process.cwd()` (le dépôt Kelyos). Un refus de résolution est NOMMÉ et levé AVANT dispatch
+    // : la mission reste `queued`, 0 outil appelé, 0 octet écrit. Les lectures dépôt non-capables
+    // (`system.info`, `project.analyze`) gardent `process.cwd()` (exemption T006). `projectId` est
+    // transmis au moteur pour la liaison d'approbation SC-005 (l'empreinte porte le projet).
+    const confined = requiresProjectRoot(input.tool)
+      ? await resolveConfinedRootOrRefuse(store, auth, id)
+      : null;
     const result = await executeMission({
-      store: defaultMissionStore(),
+      store,
       registry: buildDefaultRegistry(),
       auth,
       correlationId: ctx.correlationId,
       missionId: id,
       input,
-      root: process.cwd(),
+      root: confined ? confined.root : process.cwd(),
+      ...(confined ? { projectId: confined.projectId } : {}),
       signal: req.signal,
       approvals: defaultApprovalStore(),
     });

@@ -18,6 +18,7 @@ import {
 } from "@/lib/companyClient";
 import { centsToEuroInput, parseEuroAmount } from "@/lib/company/capital";
 import { reseedOnReload } from "@/lib/company/form-reload";
+import ConnectorsSection from "@/components/apps/ConnectorsSection";
 import {
   LOCAL_MODELS,
   loadLocalModel,
@@ -901,6 +902,12 @@ export default function Settings() {
 
         <Section title="Entreprise">
           <CompanyIdentityPanel />
+        </Section>
+
+        {/* Feature 025 (T018) — la section connecteurs monte ici et nulle part ailleurs : son
+            appel GET au montage n'existe que quand cet écran est ouvert. Rien d'autre n'est ajouté. */}
+        <Section title="Connecteurs">
+          <ConnectorsSection />
         </Section>
 
         <Section title="Danger zone">

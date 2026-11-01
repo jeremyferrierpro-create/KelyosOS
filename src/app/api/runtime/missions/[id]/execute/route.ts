@@ -5,6 +5,7 @@ import { defaultStore } from "@/lib/kernel/store";
 import { defaultMissionStore } from "@/lib/kernel/missionstore";
 import { defaultApprovalStore } from "@/lib/kernel/approvalstore";
 import { executeMission } from "@/lib/kernel/execution";
+import { requiresProjectRoot, resolveConfinedRootOrRefuse } from "@/lib/kernel/direct-root";
 import { buildDefaultRegistry } from "@/lib/kernel/tools";
 import { mustParse, MissionExecuteSchema } from "@/lib/kernel/contracts";
 import { KernelError } from "@/lib/kernel/errors";
@@ -33,14 +34,23 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     }
     const input = mustParse(MissionExecuteSchema, body);
     const { id } = await params;
+    const store = defaultMissionStore();
+    // Feature 039 (C-118, D-FK-12) — miroir exact de la route cockpit : une capacité FR-007
+    // (`file.write`/`code.execute`/`test.run`) s'exécute dans la racine CONFINÉE de l'atelier
+    // du projet, jamais `process.cwd()`. Refus nommé levé AVANT dispatch (mission reste
+    // `queued`, 0 octet). Lectures dépôt non-capables : `process.cwd()` (exemption T006).
+    const confined = requiresProjectRoot(input.tool)
+      ? await resolveConfinedRootOrRefuse(store, auth, id)
+      : null;
     const result = await executeMission({
-      store: defaultMissionStore(),
+      store,
       registry: buildDefaultRegistry(),
       auth,
       correlationId: ctx.correlationId,
       missionId: id,
       input,
-      root: process.cwd(),
+      root: confined ? confined.root : process.cwd(),
+      ...(confined ? { projectId: confined.projectId } : {}),
       signal: req.signal,
       approvals: defaultApprovalStore(),
     });

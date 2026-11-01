@@ -33,6 +33,15 @@ export type ApprovalDecision = (typeof APPROVAL_DECISIONS)[number];
 
 export type GateDecision = "auto" | "require_approval";
 
+/**
+ * Feature 039 (C-118) — scope d'approbation. Seul `projectId` est porté
+ * aujourd'hui : c'est l'ancre qui rend une approbation d'écriture **non rejouable
+ * d'un projet à l'autre**. `undefined` = pas de scope (comportement d'avant, proofs 008/055).
+ */
+export interface ApprovalScope {
+  projectId?: string;
+}
+
 /** Ce que la garde exige, par palier : high → approbation humaine ; low/medium → auto. */
 export function riskRequiresApproval(risk: RiskTier): boolean {
   return risk === "high";
@@ -88,14 +97,55 @@ export function canonicalizeArgs(args: unknown): string {
   return json;
 }
 
+/** Un objet a au moins une clé **définie** (≠ `undefined`) — pour distinguer un vrai scope d'un `{}`. */
+function hasDefinedKey(obj: ApprovalScope): boolean {
+  return Object.keys(obj).some((k) => obj[k as keyof ApprovalScope] !== undefined);
+}
+
 /**
- * Empreinte d'invocation = SHA-256 hex de `tool + NUL + canonical(args)`.
- * Lie une approbation à EXACTEMENT une invocation (outil + arguments) :
- * des arguments différents → empreinte différente → nouvelle approbation requise.
+ * Outils dont l'approbation doit être **liée au projet** (confinement FR-009).
+ * `file.write` uniquement : son empreinte porte le `projectId` pour qu'une approbation
+ * ne soit **jamais** rejouée sur un autre projet, ni sans projet. Un outil hors projet
+ * (lecture, `code.execute` sandboxé) n'a pas de scope de projet.
  */
-export function argsHash(tool: string, args: unknown): string {
+export function toolRequiresProjectScope(toolId: string): boolean {
+  return toolId === "file.write";
+}
+
+/**
+ * Scope d'approbation effectif d'un outil, **rétro-compatible** : `undefined` sauf pour
+ * `file.write` **avec** un `projectId` résolu. Un `file.write` sans `projectId` reste
+ * sans scope (empreinte d'aujourd'hui) : la garde de projet **s'ajoute**, elle ne réécrit
+ * pas l'histoire (preuves 008/055 non touchées).
+ */
+export function approvalScopeForTool(
+  toolId: string,
+  projectId?: string | null,
+): ApprovalScope | undefined {
+  if (toolRequiresProjectScope(toolId) && projectId) return { projectId };
+  return undefined;
+}
+
+/**
+ * Empreinte d'invocation = SHA-256 hex de `tool + NUL + canonical(args)`
+ * (+ `NUL + canonical(scope)` **seulement** si un `scope` est porté).
+ *
+ * Lie une approbation à EXACTEMENT une invocation (outil + arguments [+ scope]) :
+ * des arguments différents → empreinte différente → nouvelle approbation requise.
+ *
+ * Feature 039 (C-118) — FR-009 : pour un outil lié au projet (`file.write`), le
+ * `scope` porte le `projectId`. Ainsi une approbation **d'un autre projet**, ou
+ * **sans projet**, ne **rejoue jamais** l'empreinte d'un `file.write` projet-scopé.
+ * **Rétro-compatibilité** (preuves 008/055) : `scope` absent ou entièrement vide →
+ * l'empreinte est **strictement identique** à celle d'aujourd'hui (mêmes octets).
+ */
+export function argsHash(tool: string, args: unknown, scope?: ApprovalScope): string {
   const canonical = canonicalizeArgs(args);
-  return createHash("sha256").update(`${tool}\u0000${canonical}`, "utf8").digest("hex");
+  let payload = `${tool}\u0000${canonical}`;
+  if (scope && hasDefinedKey(scope)) {
+    payload += `\u0000${canonicalizeArgs(scope)}`;
+  }
+  return createHash("sha256").update(payload, "utf8").digest("hex");
 }
 
 /* ───────────────────────── Échéance fail-closed (FR-009) ───────────────────────── */

@@ -13,6 +13,20 @@ export function runtimeSecret(): string | null {
   return raw && raw.length >= 32 ? raw : null;
 }
 
+/**
+ * Feature 039 (C-118) — RACINE MÈRE de l'atelier (FR-002). Une seule valeur côté serveur,
+ * lue depuis `KELYOS_WORKSHOP_ROOT`, sous laquelle VIT chaque racine de projet. Elle DOIT
+ * être **hors du dépôt** (FR-010, D2) : sinon la sandbox retomberait sur le défaut qu'elle
+ * ferme. **Fail-closed** (FR-014) : absente/vide → `null`, la résolution dira
+ * `workshop_root_missing` et **n'écrira rien** — jamais un repli sur `process.cwd()`.
+ * Le module ne valide pas ici le caractère absolu : c'est la résolution pure
+ * (`resolveProjectRoot`) qui nomme le refus, pour garder la règle à un seul endroit.
+ */
+export function workshopRoot(): string | null {
+  const raw = process.env.KELYOS_WORKSHOP_ROOT?.trim();
+  return raw && raw.length > 0 ? raw : null;
+}
+
 /** True when the governed kernel can authenticate session tokens. */
 export function isAuthConfigured(): boolean {
   return runtimeSecret() !== null;

@@ -25,6 +25,10 @@ export type Pagination = z.infer<typeof PaginationSchema>;
 export const MissionCreateSchema = z.object({
   request: z.string().trim().min(1, "La demande est requise.").max(4000, "Demande trop longue."),
   idempotencyKey: z.string().trim().min(1).max(200).optional(),
+  // Feature 039 (C-118, D-FK-12) — ancre mission → projet. Optionnelle (rétro-compat : les
+  // appels existants passent sans). Validée UUID : un id mal formé est refusé AU SEUIL, jamais
+  // transmis au dépôt. L'appartenance tenant est gardée fail-closed à la route (`projectInTenant`).
+  projectId: z.string().uuid("Identifiant d'espace invalide.").optional(),
 });
 export type MissionCreate = z.infer<typeof MissionCreateSchema>;
 

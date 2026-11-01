@@ -1,129 +1,115 @@
+/**
+ * Feature 025 (P061) / T012 — /api/chat réécrite MINCE. Rupture ratifiée D4 (29/10/2026) :
+ *
+ *   - `apiKey` REFUSÉ depuis le navigateur : un corps qui le porte → `400 invalid_request`,
+ *     motif écrit « la clé ne peut pas venir du navigateur ». La clé vient du SERVEUR only
+ *     (`credentials.readCredential` → settings chiffrés AES‑256‑GCM, déplacé depuis ici) ;
+ *   - session OBLIGATOIRE : sans session → `401` du noyau, avant le moindre fetch sortant ;
+ *   - l'appel part par la PASSERELLE (`llm.openai`/`llm.anthropic` : déclaration, délai,
+ *     borne, assainissement — plus de `fetch` direct dans ce fichier) ;
+ *   - la forme de SUCCÈS est conservée : `{text}` (contrat § 5 — seul le refus s'ajoute).
+ *
+ * Écarts consignés (clôture C-104) : `ratelimit` « conservé » — mesuré : l'ancienne route
+ * n'en portait AUCUN et le limiter du noyau est celui des tentatives de connexion ; la garde
+ * d'usage réelle ici est la session + le timeout déclaré du connecteur. Le `model` du
+ * navigateur reste accepté : il n'est ni une destination ni un secret (liste fermée = suite).
+ */
 import { NextRequest, NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
-import { getDb, isDatabaseConfigured, settings } from "@/lib/db";
-import { decryptSecret, apiKeySettingKey } from "@/lib/crypto/secrets";
+import { baseContext, runGuarded } from "@/lib/kernel/http";
+import { resolveAuth } from "@/lib/kernel/auth";
+import { defaultStore } from "@/lib/kernel/store";
+import { assertTrustedOrigin, sessionBearer } from "@/lib/kernel/cookies";
+import { KernelError } from "@/lib/kernel/errors";
+import { connectorById } from "@/lib/connectors/declarations";
+import { readCredential } from "@/lib/connectors/credentials";
+import { callUpstream } from "@/lib/connectors/gateway";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
-/**
- * Bring-your-own-key proxy. La clé peut venir (1) du navigateur — jamais persistée
- * en clair — ou (2) du serveur : elle est alors stockée chiffrée (AES-256-GCM) dans
- * la table `settings` et déchiffrée uniquement ici, côté serveur. Providers : OpenAI/Anthropic.
- */
-interface Msg {
-  role: "user" | "assistant";
-  content: string;
+/** Erreurs dans l'ancienne forme `{error}` de la route : la chaîne appelante est préservée. */
+function legacyError(message: string, status: number): NextResponse {
+  return NextResponse.json({ error: message }, { status });
 }
 
-interface Body {
-  provider: "openai" | "anthropic";
-  apiKey?: string;
-  model?: string;
-  system: string;
-  prompt: string;
-  /** optional prior turns for conversational memory */
-  history?: Msg[];
-}
-
-/** Clé API stockée chiffrée côté serveur (AC 6) ; null si absente/indispo. */
-async function resolveServerApiKey(provider: "openai" | "anthropic"): Promise<string | null> {
-  if (!isDatabaseConfigured()) return null;
-  try {
-    const rows = await getDb()
-      .select({ value: settings.value, encrypted: settings.isEncrypted })
-      .from(settings)
-      .where(eq(settings.key, apiKeySettingKey(provider)))
-      .limit(1);
-    const row = rows[0];
-    if (!row) return null;
-    return row.encrypted ? await decryptSecret(row.value) : row.value;
-  } catch (e) {
-    console.warn("resolveServerApiKey:", e);
-    return null;
+/** Extrait le texte assistant de la réponse assainie du fournisseur, par provider. */
+function extractText(provider: "openai" | "anthropic", data: unknown): string {
+  const d = data as Record<string, unknown>;
+  if (provider === "anthropic") {
+    const content = Array.isArray(d.content) ? d.content : [];
+    return content.map((c) => ((c as { text?: string }).text ?? "")).join("");
   }
+  const choices = Array.isArray(d.choices) ? d.choices : [];
+  return ((choices[0] as { message?: { content?: string } })?.message?.content ?? "");
 }
 
 export async function POST(req: NextRequest) {
-  let body: Body;
-  try {
-    body = (await req.json()) as Body;
-  } catch {
-    return NextResponse.json({ error: "Bad JSON" }, { status: 400 });
-  }
+  const ctx = baseContext(req);
+  return runGuarded(ctx, async () => {
+    assertTrustedOrigin(req);
+    // 1. Session obligatoire — fail-closed avant tout fetch sortant (contrat § 4.1 transposé).
+    // Le contexte résolu n'est pas consommé ici : seul l'effet compte (401 du noyau par throw).
+    await resolveAuth(sessionBearer(req), defaultStore());
 
-  const { provider, system, prompt } = body;
-  const history = (body.history || []).slice(-10);
-  const prov: "openai" | "anthropic" = provider || "openai";
-  // Clé du navigateur (prioritaire), sinon clé stockée chiffrée côté serveur (AC 6).
-  const apiKey = body.apiKey?.trim() || (await resolveServerApiKey(prov));
-  if (!apiKey) {
-    return NextResponse.json(
-      { error: "Clé API absente — saisis-la ou stocke-la sur le serveur (Réglages → clé chiffrée)." },
-      { status: 400 },
-    );
-  }
-
-  try {
-    if (prov === "anthropic") {
-      const model = body.model || "claude-3-5-haiku-latest";
-      const r = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          "x-api-key": apiKey,
-          "anthropic-version": "2023-06-01",
-        },
-        body: JSON.stringify({
-          model,
-          max_tokens: 1024,
-          system,
-          messages: [...history, { role: "user", content: prompt }],
-        }),
+    // 2. Corps : `{provider, system, prompt, history}` conservés ; `apiKey` REFUSÉ (D4).
+    let body: Record<string, unknown>;
+    try {
+      const parsed = await req.json();
+      body = (typeof parsed === "object" && parsed !== null ? parsed : {}) as Record<string, unknown>;
+    } catch {
+      throw KernelError.invalidInput("Corps JSON invalide.", { code: "invalid_request" });
+    }
+    if ("apiKey" in body) {
+      throw KernelError.invalidInput("Refusé : la clé ne peut pas venir du navigateur. Elle se stocke côté serveur (Réglages → clé chiffrée).", {
+        code: "invalid_request",
+        reason: "apiKey_navigateur",
       });
-      const data = await r.json();
-      if (!r.ok) {
-        return NextResponse.json(
-          { error: data?.error?.message || "Anthropic error" },
-          { status: r.status },
-        );
-      }
-      const text =
-        data?.content?.map((c: { text?: string }) => c.text || "").join("") ||
-        "";
-      return NextResponse.json({ text });
+    }
+    const provider: "openai" | "anthropic" = body.provider === "anthropic" ? "anthropic" : "openai";
+    const system = typeof body.system === "string" ? body.system : "";
+    const prompt = typeof body.prompt === "string" ? body.prompt : "";
+    const history = Array.isArray(body.history) ? body.history.slice(-10) : [];
+    const model = typeof body.model === "string" ? body.model.slice(0, 80) : undefined;
+    if (!prompt.trim()) {
+      throw KernelError.invalidInput("Prompt requis.", { code: "invalid_request" });
     }
 
-    // default: OpenAI
-    const model = body.model || "gpt-4o-mini";
-    const r = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model,
-        max_tokens: 1024,
-        messages: [
-          { role: "system", content: system },
-          ...history,
-          { role: "user", content: prompt },
-        ],
-      }),
-    });
-    const data = await r.json();
-    if (!r.ok) {
-      return NextResponse.json(
-        { error: data?.error?.message || "OpenAI error" },
-        { status: r.status },
+    // 3. Clé serveur only (déplacée depuis ici — même priorité env → settings chiffrés).
+    const keyName = provider === "openai" ? "OPENAI_API_KEY" : "ANTHROPIC_API_KEY";
+    const cred = await readCredential(keyName);
+    if (!cred.ok) {
+      return legacyError(
+        "Clé API absente — stocke-la sur le serveur (Réglages → clé chiffrée).",
+        400,
       );
     }
-    const text = data?.choices?.[0]?.message?.content || "";
-    return NextResponse.json({ text });
-  } catch (e) {
-    return NextResponse.json(
-      { error: e instanceof Error ? e.message : "Upstream error" },
-      { status: 502 },
-    );
-  }
+
+    // 4. Appel par la PASSERELLE : déclaration fermée, délai réel, borne, assainissement.
+    const decl = connectorById(provider === "openai" ? "llm.openai" : "llm.anthropic");
+    if (!decl) throw new KernelError("unavailable", "Connecteur non déclaré.");
+    const params: Record<string, unknown> = { system, prompt, history, ...(model ? { model } : {}) };
+    const outcome = await callUpstream(decl, "complete", params, cred.value, {
+      fetchImpl: fetch,
+      correlationId: ctx.correlationId,
+    });
+
+    if (!outcome.ok) {
+      if (outcome.reason === "blocked") {
+        return legacyError("Clé API absente — stocke-la sur le serveur (Réglages → clé chiffrée).", 400);
+      }
+      if (outcome.reason === "upstream_timeout") {
+        return legacyError("Le fournisseur a dépassé son délai déclaré.", 504);
+      }
+      if (outcome.reason === "upstream_too_large") {
+        return legacyError("La réponse du fournisseur dépasse la borne déclarée.", 413);
+      }
+      if (outcome.reason === "upstream_error") {
+        return legacyError(outcome.message || "Erreur du fournisseur.", 502);
+      }
+      return legacyError(outcome.reason === "upstream_unreachable" ? outcome.message : "Passerelle : appel impossible.", 502);
+    }
+
+    // 5. Succès : ANCIENNE forme préservée — NextResponse passe through `runGuarded`.
+    return NextResponse.json({ text: extractText(provider, outcome.data) });
+  });
 }

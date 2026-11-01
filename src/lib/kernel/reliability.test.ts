@@ -9,7 +9,7 @@
  * NOTE: These tests use the in-memory store (no DB connection). They test
  *       CONTRACT correctness, not real crash behavior.
  * --------------------------------------------------------------------------- */
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, vi, afterAll } from "vitest";
 import { randomUUID } from "node:crypto";
 import type { AuthContext } from "./types";
 import type { MissionDef } from "./orchestrator";
@@ -21,6 +21,11 @@ import {
   EXECUTOR_ID,
 } from "./orchestrated-store";
 import { buildDefaultRegistry } from "./tools";
+import { makeTempRoot, removeTempRoot } from "./test-root";
+
+// T006 — racine d'atelier temporaire, jamais le dépôt (cf. ./test-root).
+const TMP_ROOT = makeTempRoot();
+afterAll(() => removeTempRoot(TMP_ROOT));
 
 // --- Fixtures ---------------------------------------------------------------
 
@@ -202,7 +207,7 @@ describe("LOT 13 Campaign C: Tool governance (test.sleep)", () => {
       registry,
       auth,
       signal: new AbortController().signal,
-      root: process.cwd(),
+      root: TMP_ROOT
     });
     // Step should fail because tool not found
     expect(report.overallState).toBe("FAILED");

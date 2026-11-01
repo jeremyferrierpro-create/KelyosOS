@@ -422,9 +422,9 @@ export default function Agents() {
                         {continuation.proposal.proposal.danglingRefs.length > 0 && (
                           <div className="text-warn">
                             Références pendantes $ref vers des étapes non ré-exécutées :{" "}
-                            {continuation.proposal.proposal.danglingRefs.join(", ")} — l'échec
+                            {continuation.proposal.proposal.danglingRefs.join(", ")} — l&apos;échec
                             REF_NOT_FOUND sera rendu honnêtement sauf correction explicite
-                            (l'UI ne devine aucun correctif).
+                            (l&apos;UI ne devine aucun correctif).
                           </div>
                         )}
                         <button

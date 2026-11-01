@@ -9,7 +9,7 @@
  * sont des tests SIMULÉS (non exécutés sur une base réelle). La chaîne réelle est
  * couverte par e2e/lot17-cancel-timeout.spec.ts et les scripts race/crash.
  * ------------------------------------------------------------------------- */
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterAll } from "vitest";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { AuthContext } from "./types";
@@ -37,6 +37,11 @@ import {
 import { withTimeoutTracked } from "./asyncutil";
 import { KernelError } from "./errors";
 import { verdictToJournalState } from "./state-machine";
+import { makeTempRoot, removeTempRoot } from "./test-root";
+
+// T006 — racine d'atelier temporaire, jamais le dépôt (cf. ./test-root).
+const TMP_ROOT = makeTempRoot();
+afterAll(() => removeTempRoot(TMP_ROOT));
 
 function makeAuth(tenantId = `t-${randomUUID().slice(0, 8)}`): AuthContext {
   const now = new Date().toISOString();
@@ -362,7 +367,7 @@ describe("LOT 17 US3/US2 — intégration orchestrateMission (§2/§3)", () => {
       ],
       limits: { stepTimeoutMs: 100, missionTimeoutMs: 5000 },
     };
-    const report = await orchestrateMission(def, { registry: registryWith([stubbornTool]), auth: baseAuthFull(), root: process.cwd() });
+    const report = await orchestrateMission(def, { registry: registryWith([stubbornTool]), auth: baseAuthFull(), root: TMP_ROOT });
     expect(report.steps[0].state).toBe("UNCERTAIN");
     // Le lateResult n'est JAMAIS exposé comme succès de l'étape.
     expect(report.steps[0].output).toBeUndefined();
@@ -378,7 +383,7 @@ describe("LOT 17 US3/US2 — intégration orchestrateMission (§2/§3)", () => {
       steps: [{ id: "s1", tool: "test.coop", args: {}, dependsOn: [] }],
       limits: { stepTimeoutMs: 100, missionTimeoutMs: 5000 },
     };
-    const report = await orchestrateMission(def, { registry: registryWith([coopTool]), auth: baseAuthFull(), root: process.cwd() });
+    const report = await orchestrateMission(def, { registry: registryWith([coopTool]), auth: baseAuthFull(), root: TMP_ROOT });
     expect(report.steps[0].state).toBe("TIMED_OUT");
     expect(report.uncertainSteps).toBe(0);
   }, 10000);
@@ -392,7 +397,7 @@ describe("LOT 17 US3/US2 — intégration orchestrateMission (§2/§3)", () => {
       limits: { stepTimeoutMs: 5000, missionTimeoutMs: 10000 },
     };
     const t0 = Date.now();
-    const report = await orchestrateMission(def, { registry: registryWith([stubbornLow]), auth: baseAuthFull(), root: process.cwd() });
+    const report = await orchestrateMission(def, { registry: registryWith([stubbornLow]), auth: baseAuthFull(), root: TMP_ROOT });
     const dt = Date.now() - t0;
     // Borné par tool.timeoutMs (120) + grâce, PAS par le budget étape (5000).
     expect(dt).toBeLessThan(2000);
@@ -408,7 +413,7 @@ describe("LOT 17 US3/US2 — intégration orchestrateMission (§2/§3)", () => {
     };
     setTimeout(() => ac.abort(), 80);
     const report = await orchestrateMission(def, {
-      registry: registryWith([coopTool]), auth: baseAuthFull(), root: process.cwd(), signal: ac.signal,
+      registry: registryWith([coopTool]), auth: baseAuthFull(), root: TMP_ROOT, signal: ac.signal,
     });
     expect(report.steps[0].state).toBe("CANCELLED");
     expect(report.uncertainSteps).toBe(0);

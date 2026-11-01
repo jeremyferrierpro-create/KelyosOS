@@ -171,7 +171,7 @@ function EnginesPanel({
 
       <p className="mb-2 text-[11px] text-text3" role="status" aria-live="polite" data-testid="engine-status-caption">
         {shown.length} moteur{shown.length > 1 ? "s" : ""} affiché{shown.length > 1 ? "s" : ""} sur{" "}
-        {engines?.length ?? 0} (catalogue runtime — 28 audités + moteur d'intégrité prouvé, candidats fictifs 29–60 exclus).
+        {engines?.length ?? 0} (catalogue runtime — 28 audités + moteur d&apos;intégrité prouvé, candidats fictifs 29–60 exclus).
       </p>
 
       {shown.length === 0 ? (

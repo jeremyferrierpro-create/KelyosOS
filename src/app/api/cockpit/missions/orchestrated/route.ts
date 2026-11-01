@@ -22,6 +22,11 @@ export const dynamic = "force-dynamic";
 /** Zod schema for the POST body — validates the orchestrated mission declaration. */
 const OrchestratedMissionCreateSchema = z.object({
   goal: z.string().trim().min(1, "Objectif requis.").max(2000),
+  // Feature 039 (C-118) — ancre mission → projet. Optionnelle (rétro-compat : les appels
+  // existants passent sans). Validée UUID : un id mal formé est refusé AU DÉPÔT, jamais
+  // laissé filtrer jusqu'à la FK. L'appartenance au tenant du porteur est vérifiée à la
+  // résolution de racine (T007), pas ici — le corps n'est jamais une autorité de tenant.
+  projectId: z.string().uuid("projectId doit être un UUID.").optional(),
   steps: z.array(
     z.object({
       id: z.string().trim().min(1).max(80),
@@ -88,6 +93,7 @@ export async function POST(req: NextRequest) {
     const def: MissionDef = {
       id: crypto.randomUUID(),
       goal: input.goal,
+      projectId: input.projectId,
       steps: input.steps.map((s) => ({
         id: s.id,
         tool: s.tool,

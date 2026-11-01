@@ -107,6 +107,11 @@ export const SCOPE = {
   // UNIQUEMENT aux porteurs de `mission:write` ET `erp:write` — jamais dans une liste codée.
   companyRead: "company:read",
   companyWrite: "company:write",
+  // Feature 025 (passerelle de connecteurs) — sortir du dépôt est un domaine à part : `connector:read`
+  // ne donne à lire AUCUN domaine métier et n'entre JAMAIS dans DEFAULT_REAL_USER_SCOPES (A3) —
+  // elle est délivrée explicitement, au compte-gouttes. Elle ne gouverne que les connecteurs
+  // `kind: "operator"` ; les connecteurs `kind: "product"` relèvent de la session seule.
+  connectorRead: "connector:read",
 } as const;
 
 export function hasScope(p: Principal, scope: string): boolean {

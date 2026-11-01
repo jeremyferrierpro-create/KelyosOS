@@ -51,6 +51,13 @@ export interface MissionStepDef {
 export interface MissionDef {
   id: string;
   goal: string;
+  /**
+   * Feature 039 (C-118) — ancre mission → projet. **Nullable** : une mission sans projet ne
+   * peut PAS écrire (la racine de son atelier est refusée `project_root_missing`, décision
+   * propriétaire du 31/10) — elle n'est jamais exécutée sur `process.cwd()`. Un `projectId`
+   * présent permet de résoudre `kernel_projects.workspace_root` avant l'exécution.
+   */
+  projectId?: string;
   steps: MissionStepDef[];
   /** Limites. */
   limits?: {

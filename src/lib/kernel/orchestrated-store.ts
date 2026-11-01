@@ -11,11 +11,12 @@
  * les revendiquer comme persistés durablement.
  */
 import { eq, and, or, desc, inArray, lt, ne, isNull, sql } from "drizzle-orm";
-import { getDb, isDatabaseConfigured, orchestratedMissions } from "@/lib/db";
+import { getDb, isDatabaseConfigured, orchestratedMissions, kernelProjects } from "@/lib/db";
 import type { OrchestratedMission } from "@/lib/db/schema";
 import { validateMission, orchestrateMission, MissionValidationError } from "@/lib/kernel/orchestrator";
 import type { MissionDef, MissionReport, StepResult } from "@/lib/kernel/orchestrator";
 import { buildDefaultRegistry } from "@/lib/kernel/tools";
+import { resolveRootForMission, type MissionRootResolution } from "@/lib/workspace/service";
 import { KernelError } from "@/lib/kernel/errors";
 import type { AuthContext } from "@/lib/kernel/types";
 import { initJournal, claimStep, completeStep } from "@/lib/kernel/step-journal";
@@ -204,10 +205,33 @@ export async function createOrchestratedMission(
 
   const id = generateId();
   const now = new Date();
+
+  // Feature 039 (C-118) — ancre mission → projet. La FK ne vérifie que l'EXISTENCE, pas le
+  // tenant : persister tel quel un `def.projectId` venu du corps serait une FUITE d'isolation
+  // (une mission pourrait porter le projet d'un autre tenant). En mode DB, l'appartenance est
+  // DONC contrôlée ICI, fail-closed : un `projectId` qui n'est pas un projet DU TENANT du
+  // porteur refuse la création plutôt que de stocker une ancre étrangère. En mode mémoire
+  // (tests), la valeur est conservée telle quelle — il n'y a pas de base à consulter.
+  const kernelProjectId: string | null = def.projectId ?? null;
+  if (kernelProjectId && isDatabaseConfigured()) {
+    const owned = await getDb()
+      .select({ id: kernelProjects.id })
+      .from(kernelProjects)
+      .where(and(eq(kernelProjects.id, kernelProjectId), eq(kernelProjects.tenantId, auth.tenant.id)))
+      .limit(1);
+    if (owned.length !== 1) {
+      throw KernelError.invalidInput(
+        "Le projet indiqué n'existe pas ou n'appartient pas à ce tenant.",
+        { code: "project_not_owned" },
+      );
+    }
+  }
+
   const record: OrchestratedMission = {
     id,
     tenantId: auth.tenant.id,
     principalId: auth.principal.id,
+    kernelProjectId,
     correlationId,
     goal: def.goal,
     state: "pending",
@@ -231,6 +255,7 @@ export async function createOrchestratedMission(
       id: record.id,
       tenantId: record.tenantId,
       principalId: record.principalId,
+      kernelProjectId: record.kernelProjectId,
       correlationId: record.correlationId,
       goal: record.goal,
       state: record.state,
@@ -491,6 +516,19 @@ export function getCancellationMetrics(id: string): CancellationMetrics | undefi
  */
 
 /**
+ * Feature 039 (C-118) — un refus de résolution de racine devient un **refus terminal** de
+ * mission : la mission passe en `failed` en NOMMANT le refus (FR-005), et AUCUN outil n'est
+ * exécuté. La racine n'est jamais déduite du processus (D3) — mieux vaut une mission qui
+ * échoue proprement qu'une écriture approuvée qui atteint le dépôt Kelyos.
+ */
+function refusalToMissionError(refusal: string): { code: string; message: string } {
+  return {
+    code: refusal,
+    message: `Racine d'atelier indisponible (${refusal}) : la mission ne peut être confinée à un projet, elle est refusée.`,
+  };
+}
+
+/**
  * Validates and creates a mission in 'pending' state. Returns immediately.
  * Does NOT start execution — that is the responsibility of runOrchestratedMission().
  */
@@ -569,6 +607,18 @@ export async function runOrchestratedMission(
     return;
   }
 
+  // Feature 039 (C-118) — la racine d'atelier est RÉSOLUE depuis le projet de la mission,
+  // jamais depuis `process.cwd()`. Un refus est TERMINAL : la mission passe en `failed` en
+  // NOMMANT le refus et AUCUN outil n'est exécuté (0 appel au registre, 0 octet écrit).
+  const resolution: MissionRootResolution = await resolveRootForMission(auth.tenant.id, def.projectId);
+  if (!resolution.ok) {
+    console.log(`[orchestrated] mission ${missionId} refusée : racine indisponible (${resolution.refusal})`);
+    await updateMissionState(missionId, auth.tenant.id, "failed", {
+      error: refusalToMissionError(resolution.refusal),
+    });
+    return;
+  }
+
   // Register in-flight controller for cancellation
   const ctrl = new AbortController();
   inflightControllers.set(missionId, ctrl);
@@ -583,7 +633,7 @@ export async function runOrchestratedMission(
     report = await orchestrateMission(def, {
       registry,
       auth,
-      root: process.cwd(),
+      root: resolution.root,
       signal: ctrl.signal,
       cancelCheck: async () => isCancellationRequested(missionId, auth.tenant.id),
       // LOT 15/16: Journal hooks (shared with sync path)
@@ -662,6 +712,16 @@ export async function executeOrchestratedMission(
   // Mark running (conditional)
   await updateMissionState(record.id, auth.tenant.id, "running", { executorId: EXECUTOR_ID });
 
+  // Feature 039 (C-118) — la racine est RÉSOLUE depuis le projet, jamais `process.cwd()`.
+  // Refus = TERMINAL : la mission rendue est `failed` avec le refus NOMMÉ, aucun outil exécuté.
+  const resolution: MissionRootResolution = await resolveRootForMission(auth.tenant.id, def.projectId);
+  if (!resolution.ok) {
+    await updateMissionState(record.id, auth.tenant.id, "failed", {
+      error: refusalToMissionError(resolution.refusal),
+    });
+    return getOrchestratedMission(record.id, auth.tenant.id);
+  }
+
   // Register in-flight controller for cancellation
   const ctrl = new AbortController();
   inflightControllers.set(record.id, ctrl);
@@ -681,7 +741,7 @@ export async function executeOrchestratedMission(
     report = await orchestrateMission(def, {
       registry,
       auth,
-      root: process.cwd(),
+      root: resolution.root,
       signal: ctrl.signal,
       // Cross-process cancellation: check DB state between steps
       cancelCheck: async () => isCancellationRequested(record.id, auth.tenant.id),

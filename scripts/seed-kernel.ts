@@ -31,6 +31,7 @@ import { postgresMissionStore } from "../src/lib/kernel/missionstore";
 import { createMission, startMission, recordTerminal, cancelMission } from "../src/lib/kernel/operator";
 import type { AuthContext, Principal, Tenant, Session } from "../src/lib/kernel/types";
 import { SCOPE } from "../src/lib/kernel/types";
+import { seedDemoAtelier } from "../src/lib/workspace/demo-atelier";
 
 dotenv.config({ path: ".env.local" });
 
@@ -167,8 +168,22 @@ async function main() {
   // Foreign mission (tenant B) to demonstrate cross-tenant isolation on tenant A's token.
   const mForeign = await createMission(store, authB, newCorrelationId(), { request: "Mission du tenant B (isolée)", idempotencyKey: "seed-foreign" });
 
+  // Feature 039 (C-118, D-FK-12) — ATELIER de démonstration : un projet réel dont la racine
+  // est provisionnée sous `KELYOS_WORKSHOP_ROOT`. Les écritures de capacité FR-007 de la démo
+  // (browser `code.execute`/`file.write`) s'ancrent EXPLICITEMENT ici, jamais dans le dépôt.
+  // Provisionnement = acte serveur gouverné et unique (D4) : le compte démo ne porte pas
+  // `project:write`. Si la mère est absente, `provisionWorkspaceRoot` refuse sans RIEN écrire.
+  const atelier = await seedDemoAtelier(tenantA.id, principalA.id);
+  const atelierLine =
+    atelier.provision.kind === "provisioned"
+      ? `✓ atelier démo provisionné : projet ${atelier.projectId} → ${atelier.provision.root}`
+      : atelier.provision.kind === "already_provisioned"
+        ? `✓ atelier démo déjà provisionné : projet ${atelier.projectId}`
+        : `· atelier démo NON provisionné (${atelier.provision.kind === "refusal" ? atelier.provision.refusal : "projet introuvable"}) — définir KELYOS_WORKSHOP_ROOT (répertoire existant) puis relancer le seed ; les écritures de démo seront refusées jusqu'alors`;
+
   console.log(`✓ tenants démo : A=${tenantA.id}  B=${tenantB.id}`);
   console.log(`✓ 5 missions démo pour le tenant A (queued/running/completed/failed/cancelled) + 1 mission tenant B (${mForeign.id})`);
+  console.log(atelierLine);
   console.log("\n────────────────────────────────────────────────────────────────");
   console.log("JETONS DE DÉMONSTRATION (à utiliser immédiatement — non stockés en clair) :");
   console.log("  KELYOS_DEMO_TOKEN=" + tokenA);

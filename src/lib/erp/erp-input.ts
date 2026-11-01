@@ -40,6 +40,15 @@ export const LINE_DESCRIPTION_MAX = 500;
 export const DOCUMENT_NOTES_MAX = 2000;
 export const PAYMENT_REFERENCE_MAX = 120;
 
+/**
+ * Nature de l'opération (mention obligatoire de la réforme) — liste fermée du
+ * `CHECK` de la base (`erp_documents_operation_nature_chk`). Elle n'a AUCUNE valeur par défaut :
+ * la garde d'émission (T015) refuse l'envoi tant qu'elle manque ; un défaut inventé serait
+ * un défaut fiscal.
+ */
+export const OPERATION_NATURES = ["goods", "services", "mixed"] as const;
+export type OperationNature = (typeof OPERATION_NATURES)[number];
+
 /** Modes de règlement — liste fermée, comme la base (`erp_payments_method_chk`). */
 export const PAYMENT_METHODS = ["card", "transfer", "cheque", "cash", "other"] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
@@ -159,6 +168,7 @@ const ProjectIdField = z.string().uuid("ID d'espace invalide.").nullish();
  * les pénalités et les collections typées restent des FAITS déclarés, jugés à l'émission.
  */
 const DocumentEnrichmentFields = {
+  operationNature: z.enum(OPERATION_NATURES, { message: "Nature d'opération inconnue : `goods`, `services` ou `mixed`." }).nullish(),
   deliveryDate: IsoDateField,
   deliveryPeriodStart: IsoDateField,
   deliveryPeriodEnd: IsoDateField,
@@ -303,7 +313,8 @@ export interface DocumentDraft {
   projectId: string | null;
   lines: DocumentLineInput[];
   sourceQuoteId: string | null;
-  // --- Additif EN 16931 (migration 0025) : livraison, paiement, conditions, collections ---
+  // --- Additif EN 16931 (migration 0025) : nature, livraison, paiement, conditions, collections ---
+  operationNature: OperationNature | null;
   deliveryDate: string | null;
   deliveryPeriodStart: string | null;
   deliveryPeriodEnd: string | null;
@@ -331,6 +342,7 @@ export function draftFromCreate(input: DocumentCreateInput): DocumentDraft {
     projectId: input.projectId ?? null,
     lines: input.lines ?? [],
     sourceQuoteId: null,
+    operationNature: input.operationNature ?? null,
     deliveryDate: input.deliveryDate ?? null,
     deliveryPeriodStart: input.deliveryPeriodStart ?? null,
     deliveryPeriodEnd: input.deliveryPeriodEnd ?? null,

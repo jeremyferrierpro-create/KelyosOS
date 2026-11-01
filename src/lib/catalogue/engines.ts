@@ -520,6 +520,7 @@ export const ENGINES: EngineEntry[] = [
       "Bascule D5 faite et prouvée en vif pour les outils serveur du registre ; le REPLI NAVIGATEUR reste un opt-in explicite (`--local`) et n'est jamais présenté comme gouverné.",
       "Aucun outil Python gouverné dans le registre : `py` reste dit BLOQUÉ côté gouverné (aucune simulation).",
       "`test.run` filtre par chemin relatif ; un lanceur injoignable est rendu `unavailable` avec « aucun test n'a été exécuté », jamais un compte fabriqué.",
+      "`file.write`, `code.execute` et `test.run` racinent désormais sur la **racine du projet** (atelier confiné sous `KELYOS_WORKSHOP_ROOT`) : un projet sans racine provisionnée est refusé `project_root_missing`, `process.cwd()` n'est plus une racine d'exécution (feature 039, `src/lib/workspace/`, preuve live `scripts/verify-sandbox-live.ts`, E2E `e2e/workspace-root.spec.ts`). C'est un **confinement de chemin** servi par la racine du projet, **pas** un **isolement d'exécution** : aucun conteneur, chroot ni machine virtuelle (hors périmètre, `specs/039` §7).",
     ],
   },
   {
@@ -690,13 +691,17 @@ export const ENGINES: EngineEntry[] = [
     resourceRequirements: ["API keys (OpenAI/Anthropic)", "network access"],
     errorContract: ["rate_limited", "auth_expired", "model_unavailable", "budget_exceeded"],
     evidence: [
-      "src/app/api/chat/route.ts (seul conducteur cloud réellement présent : OpenAI/Anthropic, clé lue côté serveur depuis la table settings)",
+      "src/app/api/chat/route.ts (seul conducteur cloud réellement présent : OpenAI/Anthropic, clé SERVEUR uniquement — D4 : `apiKey` du navigateur est refusé 400, l'appel part par la passerelle `callUpstream`)",
+      "src/lib/connectors/gateway.ts + src/app/api/chat/route.test.ts (le conducteur prouvé : 401 anonyme sans fetch sortant, `apiKey` refusé au motif écrit, forme `{text}` conservée)",
       "hors dépôt (dépôt legacy ARIA, absent de cet espace de travail) : governor/gateway.ts (AIGateway), routing/index.ts, reservation.ts (ModelReservationLedger)",
-      "Aucune passerelle unifiée dans ce dépôt : routing multi-fournisseurs, réservation, budget et fallback n'existent pas (mesuré feature 017)",
+      "Aucune passerelle UNIFIÉE de routage dans ce dépôt : routing multi-fournisseurs à politique, réservation de quota, budget et fallback n'existent pas (mesuré feature 017, inchangé P061 — la passerelle livrée livre UNE opération DÉCLARÉE à un fournisseur CHOISI PAR L'APPELANT, elle ne ROUTE ni ne budgète)",
     ],
     implementationStatus: "SCAFFOLDED",
     validationStatus: "NOT_PROVEN",
-    limitations: ["BLOCKED : clés + e2e réel non exécuté (coût/paiant)"],
+    limitations: [
+      "Le CONDUCTEUR d'appel (route `/api/chat` → passerelle → fournisseur, clé serveur, session obligatoire) est prouvé en vif le 2026-11-01 (preuve live P061, gemini/groq/openrouter en 200 réel) — ce statut-ci n'en hérite PAS (D9 : pas de relève de statut par proximité)",
+      "BLOCKED pour CE moteur tel que déclaré : routing à politique, réservation, budget et fallback restent SANS IMPLÉMENTATION ni preuve — `budget_exceeded` et `model_unavailable` sont des contrats écrits jamais observés",
+    ],
   },
   {
     id: "crm-engine",
@@ -936,13 +941,23 @@ export const ENGINES: EngineEntry[] = [
     evidence: [
       "src/lib/kernel/http.ts (baseContext / authenticatedContext / runGuarded : enveloppe gouvernée de NOS routes)",
       "src/lib/kernel/envelope.ts + src/lib/kernel/errors.ts (erreurs structurées + correlationId)",
-      "src/lib/kernel/ratelimit.ts + src/lib/kernel/ratelimit.test.ts (rate_limited réellement appliquée)",
+      "src/lib/kernel/ratelimit.ts + src/lib/kernel/ratelimit.test.ts (rate_limited réellement appliquée — sur les tentatives de CONNEXION, pas sur les appels API)",
       "src/app/api/{missions,artifacts,projects,crm,planner,rag,memory,runtime,cockpit}/* (19 groupes de routes réellement sous garde, mesuré feature 017)",
+      "src/lib/connectors/{declarations,gateway,service,credentials,sanitize}.ts (+ leurs tests purs) — la passerelle TIER réellement implémentée : table fermée de 11 connecteurs, URL/en-têtes/corps construits côté serveur uniquement, délai déclaré par `AbortSignal.timeout`, borne sur la réponse (413 sans corps partiel), caviardage anti-fuite de clé",
+      "src/app/api/connectors/route.ts + route.test.ts + src/lib/connectorClient.ts + connectorClient.test.ts (contrat HTTP § 1–2.5 figé : 200/400/401/403/503/502/504/413, client fail-fermé)",
+      "src/app/api/egress.test.ts (garde structurelle : aucun `fetch` tiers hors passerelle dans `src/app/api`, liste d'exceptions écrite et vide)",
+      "scripts/verify-connectors-live.ts (Preuve LIVE 2026-11-01, exit 0 : Neon réel, anonyme 401 mouchard 0, blocked 503 mouchard 0, id forgé 403, url 400, produit 403 ; APPELS RÉELS 200 reçus de gemini/groq/openrouter ; xai 400 et figma 401 RELAYÉS typés et assainis ; résidu 0 ; zéro fuite de clé)",
+      "e2e/connectors-settings.spec.ts (preuve navigateur : onze états rendus, refus nommé sans portée, anti-fuite DOM+localStorage comparé aux valeurs réelles)",
       "hors dépôt (dépôt legacy ARIA, absent de cet espace de travail) : server.ts en boucle sur :4101",
     ],
     implementationStatus: "IMPLEMENTED",
-    validationStatus: "CONTRACT-PROVEN",
-    limitations: ["Configuration CORS pour client cockpit reste à définir", "Passerelle d'INTÉGRATION externe (appel d'API tierces avec réservation et fallback) : non implémentée dans ce dépôt. Le périmètre réellement présent est l'enveloppe HTTP gouvernée de nos propres routes.", "« AbortSignal.timeout » cité en preuve : 0 occurrence dans src/ (mesuré feature 017) — les timeouts réels sont portés par les providers (src/lib/planner/providers/ollama.ts, src/lib/rag/gateway.ts)"],
+    validationStatus: "PROVEN-LIVE",
+    limitations: [
+      "Configuration CORS pour client cockpit reste à définir",
+      "La passerelle tier livrée est EN LECTURE SEULE (D7) : aucune opération d'écriture n'existe en v1 ; le routage à politique, la réservation et le fallback relèvent de #20, qui reste NOT_PROVEN (mesuré, pas supposé)",
+      "« AbortSignal.timeout » : l'ancienne limite « 0 occurrence dans src/ » (mesurée feature 017) est LEVÉE à l'exécution — la première occurrence exécutable est `src/lib/connectors/gateway.ts` (P061, 2026-11-01) ; les timeouts des providers (`src/lib/planner/providers/ollama.ts`, `src/lib/rag/gateway.ts`) restent portés par leurs propres délais",
+      "clé du serveur GLOBAL (table `settings`, hors tenant) : deux opérateurs d'espaces différents partagent les mêmes clés fournisseur — l'isolation prouvée est celle des PORTÉES et des DONNÉES, pas des secrets ; limite dite, non masquée",
+    ],
   },
   {
     // Moteur AJOUTÉ via la clause de réversibilité ADR-0003 (legacyNumber:null, sans

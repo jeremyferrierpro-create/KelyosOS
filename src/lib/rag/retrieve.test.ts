@@ -27,7 +27,7 @@ function mkStore(opts: {
   throwSig?: boolean;
   throwSearch?: boolean;
 }) {
-  const seen: any[] = [];
+  const seen: { tenantId: string }[] = [];
   const st: RetrieveStoreLike = {
     tenantEmbeddingSignature: async () => {
       if (opts.throwSig) throw new Error("down");

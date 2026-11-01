@@ -6,7 +6,7 @@
  * (nouvelle demande, aucune exécution). Et qu'approuver n'accorde AUCUN scope : un
  * principal sans `tool:execute` se heurte à `requireScope` AVANT la garde.
  */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, afterAll } from "vitest";
 import { InMemoryMissionStore } from "@/lib/kernel/missionstore";
 import { InMemoryApprovalStore } from "@/lib/kernel/approvalstore";
 import { createMission } from "@/lib/kernel/operator";
@@ -15,6 +15,12 @@ import { buildDefaultRegistry, type ToolDefinition, type ToolRegistry } from "@/
 import { KernelError } from "@/lib/kernel/errors";
 import { SCOPE } from "@/lib/kernel/types";
 import type { AuthContext } from "@/lib/kernel/types";
+
+import { makeTempRoot, removeTempRoot } from "./test-root";
+
+// T006 — racine d'atelier temporaire, jamais le dépôt (cf. ./test-root).
+const TMP_ROOT = makeTempRoot();
+afterAll(() => removeTempRoot(TMP_ROOT));
 
 const CORR = "corr-bind-0001";
 
@@ -58,7 +64,7 @@ describe("US3 · empreinte liée à l'invocation exacte", () => {
     const m = await createMission(store, a, CORR, { request: "x" });
     const deps = (args: unknown) => ({
       store, registry: registryWith(echoWriteTool(ran)), auth: a, correlationId: CORR,
-      missionId: m.id, input: { tool: "test.write", args }, root: process.cwd(), approvals,
+      missionId: m.id, input: { tool: "test.write", args }, root: TMP_ROOT, approvals,
     });
 
     await executeMission(deps({ subpath: "A" }));
@@ -81,7 +87,7 @@ describe("US3 · empreinte liée à l'invocation exacte", () => {
     const m = await createMission(store, a, CORR, { request: "x" });
     const deps = (args: unknown) => ({
       store, registry: registryWith(echoWriteTool(ran)), auth: a, correlationId: CORR,
-      missionId: m.id, input: { tool: "test.write", args }, root: process.cwd(), approvals,
+      missionId: m.id, input: { tool: "test.write", args }, root: TMP_ROOT, approvals,
     });
     await executeMission(deps({ subpath: "A" }));
     const pending = (await approvals.listForMission("tA", m.id))[0];
@@ -104,7 +110,7 @@ describe("US3 · traverser la garde n'élargit AUCUN scope", () => {
 
     await executeMission({
       store, registry: registryWith(echoWriteTool(ran)), auth: a, correlationId: CORR,
-      missionId: m.id, input: { tool: "test.write", args }, root: process.cwd(), approvals,
+      missionId: m.id, input: { tool: "test.write", args }, root: TMP_ROOT, approvals,
     });
     const pending = (await approvals.listForMission("tA", m.id))[0];
     await approvals.decide({ id: pending.id, tenantId: "tA", decision: "approve", decidedBy: "pDec", now: new Date() });
@@ -113,7 +119,7 @@ describe("US3 · traverser la garde n'élargit AUCUN scope", () => {
     try {
       await executeMission({
         store, registry: registryWith(echoWriteTool(ran)), auth: noExec, correlationId: CORR,
-        missionId: m.id, input: { tool: "test.write", args }, root: process.cwd(), approvals,
+        missionId: m.id, input: { tool: "test.write", args }, root: TMP_ROOT, approvals,
       });
       throw new Error("should have thrown");
     } catch (err) {

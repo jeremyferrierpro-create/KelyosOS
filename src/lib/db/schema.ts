@@ -380,6 +380,14 @@ export const kernelMissions = pgTable(
     principalId: uuid("principal_id")
       .notNull()
       .references(() => kernelPrincipals.id, { onDelete: "cascade" }),
+    // Feature 039 (C-118, D-FK-12) — ANCRE mission DIRECTE → projet (miroir de 0027 pour
+    // l'orchestré). NULLABLE exprès : une mission héritée ou sans projet continue de
+    // s'insérer, mais une écriture capability (FR-007 : file.write/code.execute/test.run) lui
+    // est REFUSÉE à la route (`resolveRootForMission` → `project_root_missing`). `ON DELETE
+    // SET NULL` : supprimer un projet préserve l'historique de ses missions (valeur de preuve).
+    kernelProjectId: uuid("kernel_project_id").references(() => kernelProjects.id, {
+      onDelete: "set null",
+    }),
     correlationId: varchar("correlation_id", { length: 64 }).notNull(),
     contractVersion: integer("contract_version").default(1).notNull(),
     request: text("request").notNull(),
@@ -395,6 +403,7 @@ export const kernelMissions = pgTable(
   (table) => [
     index("idx_kernel_missions_tenant_state").on(table.tenantId, table.state),
     index("idx_kernel_missions_correlation").on(table.correlationId),
+    index("idx_kernel_missions_tenant_project").on(table.tenantId, table.kernelProjectId),
     // Idempotence : une même clé par tenant ne crée qu'une seule mission.
     uniqueIndex("uq_kernel_missions_tenant_key").on(table.tenantId, table.idempotencyKey),
   ],
@@ -444,6 +453,13 @@ export const orchestratedMissions = pgTable(
     principalId: uuid("principal_id")
       .notNull()
       .references(() => kernelPrincipals.id, { onDelete: "cascade" }),
+    // Feature 039 (C-118) — ANCRE mission → projet. NULLABLE exprès : une mission héritée ou
+    // sans projet continue de s'insérer, mais une écriture lui est REFUSÉE (résolue plus haut
+    // par `resolveRootForMission` → `project_root_missing`). `ON DELETE SET NULL` : supprimer
+    // un projet préserve l'historique de ses missions (valeur de preuve), l'ancre devient NULL.
+    kernelProjectId: uuid("kernel_project_id").references(() => kernelProjects.id, {
+      onDelete: "set null",
+    }),
     correlationId: varchar("correlation_id", { length: 64 }).notNull(),
     /** Objectif déclaré par l'appelant. */
     goal: text("goal").notNull(),
@@ -479,6 +495,8 @@ export const orchestratedMissions = pgTable(
     index("idx_orch_missions_created").on(table.createdAt),
     index("idx_orch_missions_parent").on(table.parentMissionId),
     index("idx_orch_missions_conversation").on(table.conversationId),
+    // Feature 039 (C-118) — jointure tenant→projet pour la résolution de racine (migration 0027).
+    index("idx_orch_missions_tenant_project").on(table.tenantId, table.kernelProjectId),
     uniqueIndex("uq_orch_missions_tenant_key").on(table.tenantId, table.idempotencyKey),
   ],
 );
@@ -621,6 +639,13 @@ export const kernelProjects = pgTable(
     name: varchar("name", { length: 150 }).notNull(),
     description: text("description"),
     status: varchar("status", { length: 30 }).default("active").notNull(), // active | archived
+    // Feature 039 — C-118 (migration 0026). Racine absolue de l'atelier du projet. `null` =
+    // atelier **non provisionné** (décision D4) : c'est un état honnête, pas une valeur à
+    // deviner. La résolution et les refus sont dans `src/lib/workspace/root.ts` ; l'écriture
+    // se fait par réclamation atomique (`UPDATE … WHERE workspace_root IS NULL`), jamais par
+    // trigger. Une racine **relative** serait refusée en base : elle dépendrait du répertoire
+    // courant, exactement ce que cette unité supprime (`root: process.cwd()`, D-FK-06).
+    workspaceRoot: text("workspace_root"),
     // Auteur : null si le principal est supprimé — l'espace survit à son créateur.
     createdBy: uuid("created_by").references(() => kernelPrincipals.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
@@ -635,6 +660,14 @@ export const kernelProjects = pgTable(
     uniqueIndex("kernel_projects_tenant_id_unique").on(table.tenantId, table.id),
     index("idx_kernel_projects_tenant").on(table.tenantId),
     index("idx_kernel_projects_tenant_created").on(table.tenantId, table.createdAt),
+    check(
+      "kernel_projects_workspace_root_not_empty",
+      sql`${table.workspaceRoot} IS NULL OR btrim(${table.workspaceRoot}) <> ''`,
+    ),
+    check(
+      "kernel_projects_workspace_root_absolute",
+      sql`${table.workspaceRoot} IS NULL OR ${table.workspaceRoot} ~ '^([A-Za-z]:[\\/]|/)'`,
+    ),
   ],
 );
 

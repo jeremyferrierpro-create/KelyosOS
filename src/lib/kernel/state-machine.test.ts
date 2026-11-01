@@ -6,7 +6,7 @@
  * Campaign B: Concurrency + race prevention (memory store)
  * Campaign C: Security + cancel_requested contract
  * ------------------------------------------------------------------------- */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, afterAll } from "vitest";
 import { randomUUID } from "node:crypto";
 import { orchestrateMission, type MissionDef } from "./orchestrator";
 import { buildDefaultRegistry, type ToolRegistry, type ToolDefinition, type ToolRunContext } from "./tools";
@@ -22,6 +22,11 @@ import {
   getCancellationMetrics,
   recordCancelRequested,
 } from "./orchestrated-store";
+import { makeTempRoot, removeTempRoot } from "./test-root";
+
+// T006 — racine d'atelier temporaire, jamais le dépôt (cf. ./test-root).
+const TMP_ROOT = makeTempRoot();
+afterAll(() => removeTempRoot(TMP_ROOT));
 
 // --- Fixtures ---------------------------------------------------------------
 
@@ -198,7 +203,7 @@ describe("LOT 10 Campaign B: Concurrency and Cancellation", () => {
     const report = await orchestrateMission(md, {
       registry: reg,
       auth,
-      root: process.cwd(),
+      root: TMP_ROOT,
       cancelCheck: async () => isCancellationRequested(rec.id, "t1"),
     });
 
@@ -293,7 +298,7 @@ describe("LOT 10 Campaign C: Security and Contract", () => {
     const reg = buildReg([makeTool("ok")]);
     const report = await orchestrateMission(
       mdef([step("s1", "ok")]),
-      { registry: reg, auth, root: process.cwd() },
+      { registry: reg, auth, root: TMP_ROOT },
     );
     expect(report.overallState).toBe("SUCCEEDED");
   });

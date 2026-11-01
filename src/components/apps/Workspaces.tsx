@@ -11,6 +11,7 @@ import {
 } from "@/lib/projectsClient";
 import { buildProjectsView, validateProjectName } from "@/lib/projects/projects-view";
 import ProductionSection from "@/components/apps/ProductionSection";
+import WorkspaceRootPanel from "@/components/apps/WorkspaceRootPanel";
 import { useNav } from "@/lib/navigation/useNav";
 import { NAV_KIND_LABEL } from "@/lib/navigation/target";
 import { displayServerMessage } from "@/lib/session/auth-display";
@@ -381,6 +382,9 @@ export default function Workspaces() {
                       {/* Section additive : la production d'un espace se lit et se travaille ici,
                           par les mêmes fonctions pures que le serveur, sans application nouvelle. */}
                       <ProductionSection project={project} initialOpen={focused} />
+                      {/* Panneau additif : l'état de l'atelier (racine d'exécution du projet) se lit
+                          et se provisionne ici — feature 039, aucune navigation réécrite. */}
+                      <WorkspaceRootPanel project={project} />
                     </div>
 
                     <div className="flex shrink-0 items-center gap-1">

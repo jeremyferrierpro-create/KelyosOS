@@ -62,8 +62,24 @@ function req(body: unknown, headers: Record<string, string> = {}): NextRequest {
   });
 }
 
-async function jsonOf(res: Response): Promise<Record<string, any>> {
-  return (await res.json()) as Record<string, any>;
+/** Enveloppe JSON servie par `/api/company/lookup` (typée au champ près pour les assertions). */
+type Envelope = {
+  data: {
+    written: boolean;
+    source: string;
+    etatAdministratif: string;
+    proposal: {
+      legalName: string;
+      siren: string;
+      vatNumber: string | null;
+      vatOnDebits: string | null;
+    };
+  };
+  error: { code: string; details: { reason: string; source: string } };
+};
+
+async function jsonOf(res: Response): Promise<Envelope> {
+  return (await res.json()) as Envelope;
 }
 
 /** Réponse de l'annuaire : le relevé RÉEL du 30/10/2026 (SIREN 552100554, PEUGEOT SA). */

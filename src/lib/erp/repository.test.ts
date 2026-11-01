@@ -121,6 +121,8 @@ function draft(overrides: Partial<DocumentDraft> = {}): DocumentDraft {
     projectId: null,
     lines: [{ description: "Prestation", quantityHundredths: 150, unitPriceCents: 1200, taxBps: 550 }],
     sourceQuoteId: null,
+    // La nature déclarée par le vendeur : NULL tant que non saisie (la garde d'émission la juge à l'envoi).
+    operationNature: null,
     deliveryDate: null,
     deliveryPeriodStart: null,
     deliveryPeriodEnd: null,
@@ -333,6 +335,14 @@ describe("updateDocument — le garde d'état est dans l'écriture", () => {
 
   it("si le garde n'a rien écrit, le dépôt le DIT au lieu de confirmer un succès", async () => {
     h.rows([documentRow({ status: "draft" })]); // lecture
+    // T015 : la transition draft → sent passe par la garde d'émission, qui LIT cinq fois
+    // avant toute écriture. Le faux dépôt consomme une étape par lecture — les préparer ici,
+    // c'est figer que le chemin testé est bien « garde passée, écriture tentée, 0 ligne ».
+    h.rows([{ countryCode: "FR" }]); // garde : pays du vendeur
+    h.rows([{ legalForm: "company" }]); // garde : forme légale de l'acheteur
+    h.rows([{ scheme: "EU_VAT", value: "FR12345678901" }]); // garde : identifiant fiscal prioritaire
+    h.rows([{ countryCode: "FR" }]); // garde : pays de l'adresse de facturation
+    h.rows([{ operationNature: "services" }]); // garde : nature de l'opération
     h.rows([{ id: null }]); // UPDATE : 0 ligne, l'état a changé entre-temps
     h.rows([documentRow({ status: "sent" })]); // relecture d'état
 

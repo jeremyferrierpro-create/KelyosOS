@@ -12,7 +12,7 @@
  * Déterministe et hors-ligne via InMemoryMissionStore + registres d'outils dédiés.
  * La preuve d'intégration réelle (persistance Neon + HTTP) est apportée en Campagne B.
  */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, afterAll } from "vitest";
 import { InMemoryMissionStore } from "@/lib/kernel/missionstore";
 import { createMission, startMission, cancelMission, getMission } from "@/lib/kernel/operator";
 import { executeMission } from "@/lib/kernel/execution";
@@ -21,7 +21,15 @@ import { KernelError } from "@/lib/kernel/errors";
 import { SCOPE } from "@/lib/kernel/types";
 import type { AuthContext } from "@/lib/kernel/types";
 
+import { makeTempRoot, removeTempRoot } from "./test-root";
+
 const CORR = "corr-exec-0001";
+
+// T006 — les tests d'exécution ne passent plus le dépôt comme racine : ils passent une
+// racine temporaire. Seule exception : les tests de LECTURE RÉELLE du dépôt (analyse de
+// `src/` ci-dessous), qui assument explicitement `process.cwd()` — ils ne rédigent rien.
+const TMP_ROOT = makeTempRoot();
+afterAll(() => removeTempRoot(TMP_ROOT));
 
 function auth(tenantId = "tA", principalId = "pA", scopes: string[] = [SCOPE.toolExecute]): AuthContext {
   const now = new Date().toISOString();
@@ -106,7 +114,7 @@ describe("A · exécution réelle d'un outil de lecture", () => {
       correlationId: CORR,
       missionId: m.id,
       input: { tool: "project.analyze", args: { subpath: "src", maxEntries: 5000 } },
-      root: process.cwd(),
+      root: process.cwd(), // lecture RÉELLE du dépôt (test exempté T006 — il n'écrit rien)
     });
     expect(outcome).toBe("completed");
     expect(mission.state).toBe("completed");
@@ -137,7 +145,7 @@ describe("A · exécution réelle d'un outil de lecture", () => {
       correlationId: CORR,
       missionId: m.id,
       input: { tool: "system.info" },
-      root: process.cwd(),
+      root: TMP_ROOT
     });
     expect(mission.state).toBe("completed");
     const out = (mission.result as { output: Record<string, unknown> }).output;
@@ -157,7 +165,7 @@ describe("A · exécution réelle d'un outil de lecture", () => {
       correlationId: CORR,
       missionId: m.id,
       input: { tool: "test.fail" },
-      root: process.cwd(),
+      root: TMP_ROOT
     });
     expect(outcome).toBe("failed");
     expect(mission.state).toBe("failed");
@@ -178,7 +186,7 @@ describe("A · exécution réelle d'un outil de lecture", () => {
       correlationId: CORR,
       missionId: m.id,
       input: { tool: "test.kernelErr" },
-      root: process.cwd(),
+      root: TMP_ROOT
     });
     expect(mission.state).toBe("failed");
     expect(mission.error?.code).toBe("not_found");
@@ -195,7 +203,7 @@ describe("A · exécution réelle d'un outil de lecture", () => {
       correlationId: CORR,
       missionId: m.id,
       input: { tool: "test.slow" },
-      root: process.cwd(),
+      root: TMP_ROOT
     });
     expect(mission.state).toBe("failed");
     expect(mission.error?.code).toBe("timeout");
@@ -212,7 +220,7 @@ describe("A · exécution réelle d'un outil de lecture", () => {
       correlationId: CORR,
       missionId: m.id,
       input: { tool: "system.info" },
-      root: process.cwd(),
+      root: TMP_ROOT
     });
     const events = await store.listEvents(m.id, 50);
     // listEvents returns newest-first → reverse to read the chronological lifecycle.
@@ -235,7 +243,7 @@ describe("C · vérifications pré-dispatch (la mission ne reste jamais bloquée
         correlationId: CORR,
         missionId: m.id,
         input: { tool: "outil.fantome" },
-        root: process.cwd(),
+        root: TMP_ROOT
       }),
       "invalid_input",
       400,
@@ -255,7 +263,7 @@ describe("C · vérifications pré-dispatch (la mission ne reste jamais bloquée
         correlationId: CORR,
         missionId: m.id,
         input: { tool: "system.info" },
-        root: process.cwd(),
+        root: TMP_ROOT
       }),
       "forbidden",
       403,
@@ -275,7 +283,7 @@ describe("C · vérifications pré-dispatch (la mission ne reste jamais bloquée
         correlationId: CORR,
         missionId: m.id,
         input: { tool: "project.analyze", args: { subpath: 12345 } },
-        root: process.cwd(),
+        root: TMP_ROOT
       }),
       "invalid_input",
       400,
@@ -296,7 +304,7 @@ describe("C · vérifications pré-dispatch (la mission ne reste jamais bloquée
         correlationId: CORR,
         missionId: m.id,
         input: { tool: "system.info" },
-        root: process.cwd(),
+        root: TMP_ROOT
       }),
       "not_found",
       404,
@@ -316,7 +324,7 @@ describe("C · vérifications pré-dispatch (la mission ne reste jamais bloquée
         correlationId: CORR,
         missionId: m.id,
         input: { tool: "system.info" },
-        root: process.cwd(),
+        root: TMP_ROOT
       }),
       "conflict",
       409,
@@ -338,7 +346,7 @@ describe("C · vérifications pré-dispatch (la mission ne reste jamais bloquée
         correlationId: CORR,
         missionId: m.id,
         input: { tool: "system.info" },
-        root: process.cwd(),
+        root: TMP_ROOT
       }),
       "conflict",
       409,
@@ -370,7 +378,7 @@ describe("C · vérifications pré-dispatch (la mission ne reste jamais bloquée
       correlationId: CORR,
       missionId: m.id,
       input: { tool: "test.cancelRace" },
-      root: process.cwd(),
+      root: TMP_ROOT
     });
     // The persisted `cancelled` state is honored, not overwritten to `completed`.
     expect(outcome).toBe("cancelled");
@@ -388,7 +396,7 @@ describe("C · vérifications pré-dispatch (la mission ne reste jamais bloquée
         correlationId: CORR,
         missionId: "does-not-matter",
         input: { tool: "system.info" },
-        root: process.cwd(),
+        root: TMP_ROOT
       }),
       "unavailable",
       503,
@@ -415,7 +423,7 @@ describe("C · périmètre de lecture du système de fichiers", () => {
       correlationId: CORR,
       missionId: m.id,
       input: { tool: "project.analyze", args: { subpath } },
-      root: process.cwd(),
+      root: process.cwd(), // bornes de LECTURE du système de fichiers (test exempté T006)
     });
   }
 

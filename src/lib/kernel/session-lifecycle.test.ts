@@ -212,4 +212,21 @@ describe("real ↔ demo separation — bounded lifecycle boundaries", () => {
     expect(DEFAULT_REAL_USER_SCOPES).not.toContain("notification:write");
     expect(DEFAULT_REAL_USER_SCOPES).not.toContain("mission:write");
   });
+
+  it("Feature 025 (T001) : `connector:read` existe mais n'entre JAMAIS dans la liste par défaut (A3)", () => {
+    // La promesse d'admission : la portée de passerelle est délivrée explicitement, au
+    // compte-gouttes (script d'opérateur), jamais implicitement. Ce test échoue si quiconque
+    // l'ajoute à DEFAULT_REAL_USER_SCOPES — c'est ce qui distingue 025 des ouvertures 021/022.
+    // Écart consigné : T001 écrivait « 18 → 19 » ; la mesure fraîche donne 20 clés avant, 21 après.
+    expect(SCOPE.connectorRead).toBe("connector:read");
+    expect(Object.keys(SCOPE)).toHaveLength(21);
+    expect(DEFAULT_REAL_USER_SCOPES).not.toContain("connector:read");
+    // Épingler la liste réelle telle qu'elle reste après 025 : quatre portées, pas cinq.
+    expect(DEFAULT_REAL_USER_SCOPES).toEqual([
+      "identity:read",
+      "mission:read",
+      "notification:read",
+      "mail:read",
+    ]);
+  });
 });
