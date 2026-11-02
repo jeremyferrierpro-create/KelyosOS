@@ -32,6 +32,21 @@ async function loginAsDemo(request: APIRequestContext): Promise<string> {
   return match ? match[1] : "";
 }
 
+/**
+ * Ancre d'atelier (039/C-118, rejeu T019) — pointeur SERVEUR de l'atelier de démo semé.
+ * Le chemin orchestré confine chaque mission à un projet : sans ancre, `project_root_missing`.
+ * Atelier absent → corps inchangé (le refus nommé reste le comportement gouverné attendu).
+ */
+async function atelierAncre(request: APIRequestContext, token: string): Promise<Record<string, string>> {
+  const res = await request.get(`${BASE}/api/cockpit/demo-atelier`, {
+    headers: { Cookie: `kelyos_session=${token}`, Origin: BASE },
+  });
+  if (!res.ok()) return {};
+  const body = await res.json();
+  const projectId = body?.data?.projectId;
+  return typeof projectId === "string" ? { projectId } : {};
+}
+
 test.describe("LOT 10 E2E: Cockpit API + Orchestrated Missions", () => {
   let sessionToken: string;
 
@@ -56,6 +71,7 @@ test.describe("LOT 10 E2E: Cockpit API + Orchestrated Missions", () => {
       headers: { Cookie: `kelyos_session=${sessionToken}`, Origin: BASE },
       data: {
         goal: "E2E test LOT 10",
+        ...(await atelierAncre(request, sessionToken)),
         steps: [{ id: "s1", tool: "system.info", args: {}, dependsOn: [] }],
       },
     });
@@ -85,6 +101,7 @@ test.describe("LOT 10 E2E: Cockpit API + Orchestrated Missions", () => {
       headers: { Cookie: `kelyos_session=${sessionToken}`, Origin: BASE },
       data: {
         goal: "E2E cancel test",
+        ...(await atelierAncre(request, sessionToken)),
         steps: [{ id: "s1", tool: "system.info", args: {}, dependsOn: [] }],
       },
     });
@@ -108,6 +125,7 @@ test.describe("LOT 10 E2E: Cockpit API + Orchestrated Missions", () => {
       headers: { Cookie: `kelyos_session=${sessionToken}`, Origin: BASE },
       data: {
         goal: "E2E idempotent cancel",
+        ...(await atelierAncre(request, sessionToken)),
         steps: [{ id: "s1", tool: "system.info", args: {}, dependsOn: [] }],
       },
     });
@@ -204,6 +222,7 @@ test.describe("LOT 10 E2E: Cockpit API + Orchestrated Missions", () => {
       headers: { Cookie: `kelyos_session=${token}`, Origin: BASE },
       data: {
         goal: "E10 dashboard test mission",
+        ...(await atelierAncre(context.request, token)),
         steps: [{ id: "s1", tool: "system.info", args: {}, dependsOn: [] }],
         idempotencyKey: `e10-${Date.now()}`,
       },
@@ -240,6 +259,7 @@ test.describe("LOT 10 E2E: Cockpit API + Orchestrated Missions", () => {
       headers: { Cookie: `kelyos_session=${token}`, Origin: BASE },
       data: {
         goal: "E11 cancel test",
+        ...(await atelierAncre(context.request, token)),
         steps: [{ id: "s1", tool: "system.info", args: {}, dependsOn: [] }],
         idempotencyKey: `e11-${Date.now()}`,
       },
@@ -272,6 +292,7 @@ test.describe("LOT 10 E2E: Cockpit API + Orchestrated Missions", () => {
       headers: { Cookie: `kelyos_session=${token}`, Origin: BASE },
       data: {
         goal: "E12 conflict test",
+        ...(await atelierAncre(context.request, token)),
         steps: [{ id: "s1", tool: "system.info", args: {}, dependsOn: [] }],
         idempotencyKey: `e12-${Date.now()}`,
       },
@@ -322,6 +343,7 @@ test.describe("LOT 10 E2E: Cockpit API + Orchestrated Missions", () => {
       headers: { Cookie: `kelyos_session=${sessionToken}`, Origin: BASE },
       data: {
         goal: "LOT12 async test",
+        ...(await atelierAncre(request, sessionToken)),
         steps: [{ id: "s1", tool: "test.sleep", args: { durationMs: 5000 }, dependsOn: [] }],
         idempotencyKey: `lot12-e14-${Date.now()}`,
       },
@@ -352,6 +374,7 @@ test.describe("LOT 10 E2E: Cockpit API + Orchestrated Missions", () => {
       headers: { Cookie: `kelyos_session=${sessionToken}`, Origin: BASE },
       data: {
         goal: "LOT12 running check",
+        ...(await atelierAncre(request, sessionToken)),
         steps: [{ id: "s1", tool: "test.sleep", args: { durationMs: 8000 }, dependsOn: [] }],
         idempotencyKey: `lot12-e15-${Date.now()}`,
       },
@@ -382,6 +405,7 @@ test.describe("LOT 10 E2E: Cockpit API + Orchestrated Missions", () => {
       headers: { Cookie: `kelyos_session=${sessionToken}`, Origin: BASE },
       data: {
         goal: "LOT12 cancel running",
+        ...(await atelierAncre(request, sessionToken)),
         steps: [{ id: "s1", tool: "test.sleep", args: { durationMs: 10_000 }, dependsOn: [] }],
         idempotencyKey: `lot12-e16-${Date.now()}`,
       },
@@ -425,6 +449,7 @@ test.describe("LOT 10 E2E: Cockpit API + Orchestrated Missions", () => {
       headers: { Cookie: `kelyos_session=${token}`, Origin: BASE },
       data: {
         goal: "LOT12 E17 UI cancel target",
+        ...(await atelierAncre(context.request, token)),
         steps: [{ id: "s1", tool: "test.sleep", args: { durationMs: 30_000 }, dependsOn: [] }],
         idempotencyKey: `lot12-e17-${Date.now()}`,
       },

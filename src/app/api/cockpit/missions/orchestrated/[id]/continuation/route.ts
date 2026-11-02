@@ -130,7 +130,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       await stampConversation(id, auth, conversationId);
     }
 
-    const def = continuationMissionDefFrom(proposal, mission.goal);
+    // Ancre héritée du PARENT persisté (rejeu T019 — sans elle, l'enfant serait refusé
+    // `project_root_missing` depuis C-118). La route ne lit le projet QUE via la mission
+    // relue du store ; le corps de la requête n'est jamais une autorité d'ancre.
+    const def = continuationMissionDefFrom(proposal, mission.goal, mission.kernelProjectId);
     const child = await submitOrchestratedMission(auth, ctx.correlationId, def, key, {
       parentMissionId: id,
       conversationId,

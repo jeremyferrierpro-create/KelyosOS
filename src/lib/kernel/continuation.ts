@@ -162,14 +162,25 @@ export function computeContinuationProposal(
   };
 }
 
-/** Reconstruit un `MissionDef` enfant à partir d'une proposition éligible (goal dérivé du parent). */
+/**
+ * Reconstruit un `MissionDef` enfant à partir d'une proposition éligible (goal dérivé du
+ * parent).
+ *
+ * Rejeu T019 (045) — défaut réel mesuré : depuis C-118, CHAQUE mission orchestrée doit
+ * être confinée à un projet ; l'enfant de reprise naissait SANS ancre et se faisait
+ * refuser `project_root_missing`. La continuité de reprise est celle du PARENT : l'ancre
+ * est héritée de la mission persistée (jamais inventée, jamais soumise par le corps).
+ * `undefined` (parent sans projet, mode mémoire) → comportement d'avant.
+ */
 export function continuationMissionDefFrom(
   proposal: ContinuationProposal,
   parentGoal: string,
+  parentProjectId?: string | null,
 ): MissionDef {
   return {
     id: crypto.randomUUID(),
     goal: `${parentGoal} (reprise ${proposal.parentMissionId.slice(0, 8)})`,
+    ...(parentProjectId ? { projectId: parentProjectId } : {}),
     steps: proposal.replaySteps.map((s) => ({ ...s, dependsOn: [...s.dependsOn] })),
   };
 }

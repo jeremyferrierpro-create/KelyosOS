@@ -24,6 +24,15 @@ export function isTerminalMission(state: OrchMissionState): boolean {
   return TERMINAL_MISSION.includes(state);
 }
 
+/**
+ * Feature 045 (C-124) — pause humaine par pas : NON terminal (la reprise est possible),
+ * mais aucune exécution en cours. Le polling du cockpit s'y arrête pour rendre l'attente
+ * honnête au lieu d'un faux « en cours » prolongé ni d'un faux « échoué » sur timeout.
+ */
+export function isAwaitingApproval(state: OrchMissionState): boolean {
+  return state === "awaiting_approval";
+}
+
 /** Seul `succeeded` compte comme succès d'étape. `uncertain` n'EST PAS un succès. */
 export function isSuccessStep(state: StepJournalState): boolean {
   return state === "succeeded";
@@ -39,6 +48,8 @@ const MISSION_LABEL: Record<OrchMissionState, string> = {
   blocked: "bloquée",
   timed_out: "expirée (timeout)",
   cancelled: "annulée",
+  // Feature 045 — la pause attend une décision HUMAINE : ni succès, ni échec, ni exécution.
+  awaiting_approval: "en attente de ta décision humaine",
 };
 
 const STEP_LABEL: Record<StepJournalState, string> = {
@@ -96,6 +107,15 @@ export function renderOrchestratedReport(
   if (mission.state !== "succeeded") {
     lines.push("", "_Aucune sortie simulée n'est substituée à l'issue réelle._");
   }
+
+  if (mission.state === "awaiting_approval") {
+    lines.push(
+      "",
+      "### En attente de ta décision humaine — aucune exécution en cours",
+      "- Le pas à risque n'a **pas** été appelé : aucun effet n'a été produit.",
+      "- Approuve ou refuse la demande, puis **reprends** explicitement — rien ne se relance seul.",
+    );
+  }
   return lines.filter(Boolean).join("\n");
 }
 
@@ -110,6 +130,12 @@ export function orchestratedMissionStatus(state: OrchMissionState): "done" | "fa
     case "timed_out":
     case "partial":
       return "failed";
+    case "awaiting_approval":
+      // Feature 045 — non terminal, la mission attend une main humaine. Le statut cockpit
+      // grossier ne sait pas dire « en attente » : l'honnêteté est rendue par le RAPPORT
+      // (section explicite ci-dessus), le drapeau `awaitingApproval` et le panneau C9 —
+      // jamais par un faux « échoué ». Patron identique au chemin mono (#055, T020).
+      return "running";
     default:
       return "running";
   }

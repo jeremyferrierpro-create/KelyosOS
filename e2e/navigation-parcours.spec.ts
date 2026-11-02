@@ -49,7 +49,15 @@ const SCOPES = [
   "crm:write",
   "erp:read",
   "erp:write",
+  "company:read",
+  "company:write",
 ];
+
+// Identité légale du VENDEUR (patron P062) : depuis C-106, l'appartenance d'un taux au
+// pack légal se juge au dépôt (`sellerTaxRatesBps`) — un vendeur sans pays rend la liste
+// VIDE (fail-closed) et tout devis se refuse. Le pays est donc DÉCLARÉ, jamais deviné.
+const SIREN = "552100554";
+const VAT = "FR96552100554";
 
 interface Seed {
   tenantId: string;
@@ -93,6 +101,26 @@ async function seedParcours(): Promise<Seed> {
     if (!login.ok() || token.length < 10) {
       throw new Error(`session réelle refusée → ${login.status()} ${(await login.text()).slice(0, 300)}`);
     }
+
+    // Le pays du vendeur est une DONNÉE déclarée (feature 027) : sans elle, le pack légal
+    // est vide et le dépôt refuse tout taux — même 20 % français. Saisie par la route
+    // gouvernée, pas en SQL direct ; tout refus est propagé (jamais avalé).
+    await dataOf<{ company?: unknown }>(
+      await api.patch("/api/company", {
+        data: {
+          legalName: "KELYOS E2E P058",
+          legalForm: "SAS",
+          addressLine1: "2 rue du Grand Pont",
+          postalCode: "78140",
+          city: "Vélizy-Villacoublay",
+          countryCode: "fr",
+          siren: SIREN,
+          vatNumber: VAT,
+          vatOnDebits: true,
+        },
+      }),
+      "identité légale du vendeur",
+    );
 
     const project = await dataOf<{ project: { id: string } }>(
       await api.post("/api/projects", { data: { name: `Espace portail ${stamp}` } }),

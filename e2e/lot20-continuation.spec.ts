@@ -46,7 +46,21 @@ const authHeaders = (token: string) => ({
   Origin: BASE,
 });
 
-/** Submit gouverné réel (202) — même route que le cockpit LOT 19. */
+/**
+ * Ancre d'atelier (039/C-118, rejeu T019) — pointeur SERVEUR de l'atelier de démo semé.
+ * Le chemin orchestré confine chaque mission à un projet : sans ancre, `project_root_missing`.
+ */
+async function atelierAncre(request: APIRequestContext, token: string): Promise<Record<string, string>> {
+  const res = await request.get(`${BASE}/api/cockpit/demo-atelier`, {
+    headers: authHeaders(token),
+  });
+  if (!res.ok()) return {};
+  const body = await res.json();
+  const projectId = body?.data?.projectId;
+  return typeof projectId === "string" ? { projectId } : {};
+}
+
+/** Submit gouverné réel (202) — même route que le cockpit LOT 19, ancre atelier incluse. */
 async function submitMission(
   request: APIRequestContext,
   token: string,
@@ -54,7 +68,7 @@ async function submitMission(
 ): Promise<{ id: string; state: string }> {
   const res = await request.post(`${BASE}/api/cockpit/missions/orchestrated`, {
     headers: authHeaders(token),
-    data,
+    data: { ...(await atelierAncre(request, token)), ...data },
   });
   expect(res.status()).toBe(202);
   const mission = (await res.json()).data.mission;

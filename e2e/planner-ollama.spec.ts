@@ -56,6 +56,20 @@ async function loginAsDemo(request: APIRequestContext): Promise<string> {
 }
 
 /**
+ * Ancre d'atelier (039/C-118, rejeu T019) — pointeur SERVEUR de l'atelier de démo semé.
+ * Le chemin orchestré confine chaque mission à un projet : sans ancre, `project_root_missing`.
+ */
+async function atelierAncre(request: APIRequestContext, token: string): Promise<Record<string, string>> {
+  const res = await request.get(`${BASE}/api/cockpit/demo-atelier`, {
+    headers: { Cookie: `kelyos_session=${token}`, Origin: BASE },
+  });
+  if (!res.ok()) return {};
+  const body = await res.json();
+  const projectId = body?.data?.projectId;
+  return typeof projectId === "string" ? { projectId } : {};
+}
+
+/**
  * Réchauffe le modèle de génération une fois (coût à froid ~dizaines de s) depuis le
  * processus de test, pour que la planification serveuse trouve un cerveau chaud et
  * déclare honnêtement "llm-local" plutôt que de retomber en repli pour cause de délai.
@@ -157,6 +171,7 @@ test.describe("Feature 006 E2E : Planificateur gouverné (cerveau local)", () =>
       headers: { Cookie: `kelyos_session=${token}`, Origin: BASE },
       data: {
         goal: plan.goal,
+        ...(await atelierAncre(request, token)),
         steps: plan.steps.map((s: { id: string; tool: string; args?: Record<string, unknown>; dependsOn?: string[] }) => ({
           id: s.id,
           tool: s.tool,

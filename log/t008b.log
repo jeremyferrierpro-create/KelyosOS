@@ -1,0 +1,47 @@
+﻿
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.7 [39m[90mD:/ALL_JARVIS/aria[39m
+
+ [31mÔØ»[39m src/lib/kernel/orchestrator-approval-gate.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 25[2mms[22m[39m
+     [32mÔ£ô[39m gate ┬½ awaiting ┬╗ sur le pas high ÔåÆ outil jamais appel├®, verdict AWAITING_APPROVAL, awaiting port├®[32m 8[2mms[22m[39m
+     [32mÔ£ô[39m la porte re├ºoit les args R├ëSOLUS : le $ref est mat├®rialis├® avant la d├®cision[32m 2[2mms[22m[39m
+     [32mÔ£ô[39m gate transmet stepId, tool et projectId ├á l'impl├®mentation[32m 1[2mms[22m[39m
+     [32mÔ£ô[39m gate auto partout ÔåÆ m├¬me rapport qu'une ex├®cution sans gate (├®tapes, ├®tats, succ├¿s)[32m 2[2mms[22m[39m
+[31m     [31m├ù[31m pas succeeded restaur├® ÔåÆ non r├®ex├®cut├®, $ref r├®solu, pause au PAS SUIVANT seulement[39m[32m 9[2mms[22m[39m
+     [32mÔ£ô[39m tous les pas high d├®j├á approuv├®s (gate auto) ÔåÆ mission SUCCEEDED compl├¿te[32m 2[2mms[22m[39m
+
+node : 
+Au caractère Ligne:1 : 1
++ node node_modules/vitest/vitest.mjs run src/lib/kernel/orchestrator-a ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[31mÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[39m[1m[41m Failed Tests 1 [49m[22m[31mÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m5 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 20:15:36
+[2m   Duration [22m 605ms[2m (transform 198ms, setup 0ms, import 368ms, tests 25ms, environment 0ms)[22m
+
+[41m[1m FAIL [22m[49m src/lib/kernel/orchestrator-approval-gate.test.ts[2m > [22m045 T008 ÔÇö C3 : priorResults 
+restaur├®s ├á la reprise[2m > [22mpas succeeded restaur├® ÔåÆ non r├®ex├®cut├®, $ref r├®solu, pause au PAS SUIVANT 
+seulement
+[31m[1mAssertionError[22m: expected 1 to be +0 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 0[39m
+[31m+ 1[39m
+
+[36m [2mÔØ»[22m src/lib/kernel/orchestrator-approval-gate.test.ts:[2m174:23[22m[39m
+    [90m172|[39m     
+[34mexpect[39m(report[33m.[39moverallState)[33m.[39m[34mtoBe[39m([32m"AWAITING_APPROVAL"[39m)[33m;[39m
+    [90m173|[39m     expect(report.awaiting).toEqual({ stepId: "s2", tool: "fake.write"ÔÇª
+    [90m174|[39m     expect(ran.count).toBe(0); // s1 restaur├®, jamais r├®ex├®cut├® ; s2 jÔÇª
+    [90m   |[39m                       [31m^[39m
+    [90m175|[39m     expect(seen[0]).toEqual({ note: "from-journal" }); // $ref r├®solu ÔÇª
+    [90m176|[39m   })[33m;[39m
+
+[31m[2mÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[1/1]ÔÄ»[22m[39m
+

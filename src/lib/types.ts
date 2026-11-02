@@ -63,6 +63,12 @@ export interface Mission {
    */
   orchestrated?: boolean;
   /**
+   * Feature 045 (C-124, D-FK-11) — la mission orchestrée courante est en pause humaine
+   * (`awaiting_approval` RELU du kernel par la relecture de polling, jamais deviné ni
+   * fabriqué côté UI). Déclenche le panneau additif C9 : demandes, décision, reprise.
+   */
+  awaitingApproval?: boolean;
+  /**
    * Feature 004 (LOT 20): filiation de reprise contrôlée (workflow-persistent).
    * `parentMissionId` = id kernel de la mission reprise ; `conversationId` = fil
    * de conversations persisté côté kernel (colonne 0011). Jamais fabriqué côté UI.

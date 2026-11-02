@@ -14,11 +14,15 @@
 
 /* ─────────────────────────── États de mission ─────────────────────────── */
 
-/** États de mission autorisés en base (cycle de vie + verdicts de rapport). */
+/** États de mission autorisés en base (cycle de vie + verdicts de rapport).
+ * Feature 045 (C-124, D-FK-11) ADDITIF : `awaiting_approval` — la mission orchestrée
+ * est en pause HUMAINE avant un pas à effet. Non terminal : la réconciliation de
+ * staleness ne le touche PAS (principe II — une attente humaine survit au restart). */
 export type OrchMissionState =
   | "pending"
   | "running"
   | "cancel_requested"
+  | "awaiting_approval"
   | "succeeded"
   | "partial"
   | "failed"
@@ -37,8 +41,12 @@ export const MISSION_TERMINAL_STATES: ReadonlySet<string> = new Set([
  */
 export const MISSION_VALID_TRANSITIONS: Readonly<Record<string, ReadonlySet<string>>> = {
   pending: new Set(["running", "cancelled", "cancel_requested", "failed", "blocked"]),
-  running: new Set(["cancel_requested", "succeeded", "partial", "failed", "blocked", "timed_out", "cancelled"]),
-  cancel_requested: new Set(["cancelled", "succeeded", "partial", "failed", "blocked", "timed_out"]),
+  running: new Set(["cancel_requested", "awaiting_approval", "succeeded", "partial", "failed", "blocked", "timed_out", "cancelled"]),
+  // Feature 045 — pause humaine : reprise (`running`), échec governé (`failed`, deny),
+  // annulation demandée pendant l'attente. Aucune sortie vers un rapport de pause.
+  awaiting_approval: new Set(["running", "failed", "cancel_requested"]),
+  // Une annulation demandée pendant l'exécution peut buter sur la garde du pas suivant.
+  cancel_requested: new Set(["awaiting_approval", "cancelled", "succeeded", "partial", "failed", "blocked", "timed_out"]),
   // Terminal states : aucune sortie (immuables)
   succeeded: new Set<string>([]),
   partial: new Set<string>([]),
@@ -118,6 +126,7 @@ export type EngineStepState =
   | "PENDING"
   | "READY"
   | "RUNNING"
+  | "AWAITING_APPROVAL"
   | "SUCCEEDED"
   | "FAILED"
   | "BLOCKED"
@@ -134,7 +143,9 @@ export type EngineStepState =
  * pendant une opération externe ne PRÉTEND PAS que l'opération s'est arrêtée ;
  * son issue est incertaine (§2 LOT 17). `SKIPPED`/`CANCELLED` ↦ cancelled
  * (étape jamais démarrée ou arrêt démontré). RUNNING/PENDING/READY ↦ null
- * (pas d'écriture terminale).
+ * (pas d'écriture terminale). Feature 045 : `AWAITING_APPROVAL` ↦ null — la garde
+ * frappe AVANT le claim du pas : l'étape reste `pending` au journal (C1, jamais de
+ * `running` mensonger pour un pas non démarré).
  */
 export function verdictToJournalState(s: EngineStepState): StepTerminalJournalState | null {
   switch (s) {

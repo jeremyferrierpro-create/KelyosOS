@@ -34,12 +34,18 @@ export type ApprovalDecision = (typeof APPROVAL_DECISIONS)[number];
 export type GateDecision = "auto" | "require_approval";
 
 /**
- * Feature 039 (C-118) — scope d'approbation. Seul `projectId` est porté
+ * Feature 039 (C-118) — scope d'approbation. Seul `projectId` était porté
  * aujourd'hui : c'est l'ancre qui rend une approbation d'écriture **non rejouable
  * d'un projet à l'autre**. `undefined` = pas de scope (comportement d'avant, proofs 008/055).
+ *
+ * Feature 045 (C-124, D-FK-11) — `stepId` ADDITIF : dans le chemin orchestré, l'unité
+ * d'approbation est le **pas**. Un pas `high` aux mêmes arguments qu'un autre pas porte
+ * une empreinte **distincte** grâce au `stepId`. Le chemin mono ne passe jamais de
+ * `stepId` → ses octets d'empreinte sont **inchangés** (rétro-compat prouvée par test).
  */
 export interface ApprovalScope {
   projectId?: string;
+  stepId?: string;
 }
 
 /** Ce que la garde exige, par palier : high → approbation humaine ; low/medium → auto. */
@@ -124,6 +130,20 @@ export function approvalScopeForTool(
 ): ApprovalScope | undefined {
   if (toolRequiresProjectScope(toolId) && projectId) return { projectId };
   return undefined;
+}
+
+/**
+ * Feature 045 (C-124) — scope d'approbation d'un PAS orchestré : le `stepId` rend
+ * l'empreinte distincte entre deux pas `high` de la même mission ; le `projectId`
+ * conserve le confinement FR-009 (non rejouable d'un projet à l'autre) quand il existe.
+ * Un `projectId` absent (`null`/`undefined` — mission hors projet) ne **supprime** pas
+ * la distinctivité du pas : `stepId` reste porté.
+ */
+export function orchestratedApprovalScope(
+  projectId: string | null | undefined,
+  stepId: string,
+): ApprovalScope {
+  return projectId ? { projectId, stepId } : { stepId };
 }
 
 /**

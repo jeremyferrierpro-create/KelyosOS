@@ -85,8 +85,9 @@ export interface StepResult {
 export interface MissionReport {
   missionId: string;
   goal: string;
-  /** État global calculé depuis les étapes. */
-  overallState: "SUCCEEDED" | "PARTIAL" | "FAILED" | "BLOCKED" | "TIMED_OUT";
+  /** État global calculé depuis les étapes. Feature 045 ADDITIF : `AWAITING_APPROVAL`
+   * = pause humaine avant un pas à effet — PAS un terminal, PAS un rapport persisté. */
+  overallState: "SUCCEEDED" | "PARTIAL" | "FAILED" | "BLOCKED" | "TIMED_OUT" | "AWAITING_APPROVAL";
   steps: StepResult[];
   totalDurationMs: number;
   generatedAt: string;
@@ -98,6 +99,12 @@ export interface MissionReport {
    * LOT 6–16, traité comme 0 par les consommateurs.
    */
   uncertainSteps?: number;
+  /**
+   * Feature 045 (C-124, D-FK-11) : pas en attente de décision humaine quand
+   * `overallState === "AWAITING_APPROVAL"`. Le stepId est l'unité d'approbation
+   * (forme « par pas » ratifiée 01/11) ; l'empreinte n'y figure JAMAIS (C5).
+   */
+  awaiting?: { stepId: string; tool: string };
 }
 
 /* ─────────────── Contexte d'exécution ─────────────── */
@@ -127,6 +134,25 @@ export interface OrchestratorDeps {
    * The step MUST be claimed in the journal before execution begins.
    */
   onStepStart?: (stepId: string, tool: string) => Promise<void>;
+  /**
+   * Feature 045 (C-124) — garde d'approbation humaine PAR PAS. Dépendance INJECTÉE
+   * (patron `cancelCheck`) : l'orchestrateur reste sans I/O ; le câblage base/mémoire
+   * appartient à `orchestrated-store.ts`. Appelée APRÈS `resolveArgs` et AVANT le claim
+   * du pas (`onStepStart`) : l'outil n'est jamais appelé et le journal reste `pending`
+   * en cas de pause (C1). `auto` = palier low/medium OU empreinte déjà approuvée valide.
+   */
+  approvalGate?: (args: {
+    stepId: string;
+    tool: string;
+    resolvedArgs: Record<string, unknown>;
+    projectId?: string;
+  }) => Promise<{ decision: "auto" } | { decision: "awaiting" }>;
+  /**
+   * Feature 045 — résultats des étapes DÉJÀ terminées lors d'une reprise après
+   * approbation. Alimenter la table `results` avant la boucle : les `$ref` des pas
+   * suivants se résolvent SANS réexécuter les pas succeeded (C3, reprise conservatrice).
+   */
+  priorResults?: StepResult[];
 }
 
 /* ─────────────── Validation ─────────────── */
@@ -407,11 +433,19 @@ export async function orchestrateMission(
 
   const limits = { ...DEFAULT_LIMITS, ...def.limits };
   const results = new Map<string, StepResult>();
+  // Feature 045 (C3) — reprise après approbation : les étapes déjà terminées sont
+  // restaurées dans la table ; leurs pas ne seront pas réexécutés, leurs `$ref` se résolvent.
+  for (const pr of deps.priorResults ?? []) results.set(pr.stepId, pr);
   const sorted = topoSort(def.steps);
   const missionStart = Date.now();
+  let awaitingPause: { stepId: string; tool: string } | null = null;
 
   // Process each step in topological order
   for (const step of sorted) {
+    // Feature 045 (C3) — étape déjà rendue (restaurée via `priorResults` à la reprise
+    // d'approbation) : on ne la réexécute JAMAIS, on ne re-interroge pas la garde.
+    if (results.has(step.id)) continue;
+
     // Check global timeout
     const elapsed = Date.now() - missionStart;
     if (elapsed >= limits.missionTimeoutMs) {
@@ -508,6 +542,27 @@ export async function orchestrateMission(
       throw e;
     }
 
+    // Feature 045 (C-124, D-FK-11, C1) — garde d'approbation PAR PAS : frappe après
+    // la résolution des arguments (l'empreinte porte les args RÉSOLUS — le $ref doit
+    // être matérialisé avant la décision), AVANT tout claim du pas. Pause = l'outil
+    // n'est jamais appelé, aucune écriture au journal pour ce pas (reste `pending`),
+    // les étapes restantes ne sont pas synthétisées — la reprise les rejouera.
+    if (deps.approvalGate) {
+      const gate = await deps.approvalGate({
+        stepId: step.id,
+        tool: step.tool,
+        resolvedArgs,
+        projectId: def.projectId,
+      });
+      if (gate.decision === "awaiting") {
+        awaitingPause = { stepId: step.id, tool: step.tool };
+        results.set(step.id, {
+          stepId: step.id, state: "AWAITING_APPROVAL", tool: step.tool, durationMs: 0,
+        });
+        break;
+      }
+    }
+
     // LOT 15: Claim step in journal before execution
     if (deps.onStepStart) {
       await deps.onStepStart(step.id, step.tool);
@@ -527,8 +582,11 @@ export async function orchestrateMission(
   }
 
   // Compute overall state
-  const stepResults = sorted.map((s) => results.get(s.id)!);
+  const stepResults = sorted.filter((s) => results.has(s.id)).map((s) => results.get(s.id)!);
   const succeeded = stepResults.filter((r) => r.state === "SUCCEEDED").length;
+  // Feature 045 — pause : le verdict d'attente domine le calcul. La mission n'a PAS
+  // de rapport terminal en pause (C4) ; le store traitera ce verdict sans écrire.
+  const hasAwaiting = awaitingPause !== null || stepResults.some((r) => r.state === "AWAITING_APPROVAL");
   // LOT 17 : une issue INCERTAINE (outil non coopératif) compte comme une issue
   // non résolue au même titre qu'un timeout ; elle n'est jamais un succès.
   const uncertainSteps = stepResults.filter((r) => r.state === "UNCERTAIN").length;
@@ -536,7 +594,8 @@ export async function orchestrateMission(
   const blocked = stepResults.filter((r) => r.state === "BLOCKED").length;
 
   let overallState: MissionReport["overallState"];
-  if (succeeded === stepResults.length) overallState = "SUCCEEDED";
+  if (hasAwaiting) overallState = "AWAITING_APPROVAL";
+  else if (succeeded === stepResults.length) overallState = "SUCCEEDED";
   else if (succeeded > 0) overallState = "PARTIAL";
   else if (blocked === stepResults.length) overallState = "BLOCKED";
   else if (timedOutOrUncertain > 0) overallState = "TIMED_OUT";
@@ -557,5 +616,7 @@ export async function orchestrateMission(
     evidence,
     // LOT 17 (§2/§1) : stats d'incertitude pour la démonstration d'annulation.
     uncertainSteps,
+    // Feature 045 : pas bloquant la reprise, porté uniquement en pause.
+    ...(awaitingPause ? { awaiting: awaitingPause } : {}),
   };
 }

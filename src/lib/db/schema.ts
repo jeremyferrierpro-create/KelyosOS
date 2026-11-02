@@ -544,6 +544,53 @@ export const orchestratedMissionSteps = pgTable(
 export type OrchestratedMissionStep = typeof orchestratedMissionSteps.$inferSelect;
 export type NewOrchestratedMissionStep = typeof orchestratedMissionSteps.$inferInsert;
 
+// --- 11b. KELYOS FEATURE 045 — APPROBATION HUMAINE PAR PAS DU CHEMIN ORCHISTRÉ (D-FK-11) ---
+// Table ADDITIVE et isolée, miroir vérifié de `kernel_mission_approvals` (0014, #008/#055)
+// élargie du `step_id` : la forme ratifiée par le propriétaire (01/11, arbitrage 2) est
+// l'approbation **par pas** dans le dispatcher orchestré. La FK mission de la table mono
+// (`→ kernel_missions`) rendait toute réutilisation structurellement impossible — mesuré
+// `schema.ts` (missionId → kernelMissions). L'index UNIQUE PARTIEL (`WHERE status='pending'`
+// sur mission/step/tool/args_hash) vit en SQL brut dans la migration `0029` (non généré
+// par Drizzle), comme celui de 0014.
+export const kernelOrchestratedMissionApprovals = pgTable(
+  "kernel_orchestrated_mission_approvals",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => kernelTenants.id, { onDelete: "cascade" }),
+    missionId: uuid("mission_id")
+      .notNull()
+      .references(() => orchestratedMissions.id, { onDelete: "cascade" }),
+    /** Identifiant stable du pas dans la déclaration — l'unité d'approbation est le PAS. */
+    stepId: varchar("step_id", { length: 80 }).notNull(),
+    correlationId: varchar("correlation_id", { length: 64 }).notNull(),
+    tool: varchar("tool", { length: 80 }).notNull(),
+    /** Empreinte sha256 (outil + args résolus + scope {projectId, stepId}) — JAMAIS servie. */
+    argsHash: varchar("args_hash", { length: 64 }).notNull(),
+    risk: varchar("risk", { length: 10 }).notNull(),
+    status: varchar("status", { length: 12 }).default("pending").notNull(), // pending | approved | denied | expired
+    requestedBy: uuid("requested_by")
+      .notNull()
+      .references(() => kernelPrincipals.id, { onDelete: "cascade" }),
+    decidedBy: uuid("decided_by").references(() => kernelPrincipals.id, { onDelete: "set null" }),
+    requestedAt: timestamp("requested_at", { withTimezone: true }).defaultNow().notNull(),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    check(
+      "kernel_orchestrated_mission_approvals_status_chk",
+      sql`${table.status} IN ('pending', 'approved', 'denied', 'expired')`,
+    ),
+    index("idx_orch_approvals_tenant_mission").on(table.tenantId, table.missionId),
+    index("idx_orch_approvals_mission_status").on(table.missionId, table.status),
+  ],
+);
+
+export type KernelOrchestratedMissionApproval = typeof kernelOrchestratedMissionApprovals.$inferSelect;
+export type NewKernelOrchestratedMissionApproval = typeof kernelOrchestratedMissionApprovals.$inferInsert;
+
 // --- 12. KELYOS FEATURE 007 — RAG GOUVERNÉ (PHASE MOTEUR 22) ---
 // Table ADDITIVE dédiée, **sans altérer** `dwwm_chunks` (données pédagogiques
 // préservées). L'extension `vector` et l'index HNSW cosine vivent dans la

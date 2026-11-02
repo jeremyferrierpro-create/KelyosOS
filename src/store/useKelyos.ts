@@ -78,8 +78,19 @@ import { renderJournal } from "@/lib/devtools/journal";
 import {
   renderOrchestratedReport,
   isTerminalMission,
+  isAwaitingApproval,
   orchestratedMissionStatus,
 } from "@/lib/orchestratedView";
+// Feature 045 (C-124, D-FK-11) — client PAR PAS fail-fermé (T014) : lecture des demandes,
+// décision humaine (CAS, `resumed:false` contractuel), reprise explicite. Messages serveur
+// propagés TELS QUELS, jamais de réinterprétation ni d'objet à moitié lu.
+import {
+  listOrchestratedMissionApprovals,
+  decideOrchestratedApproval,
+  resumeOrchestratedMissionViaHttp,
+  OrchestratedApprovalError,
+  type OrchestratedApprovalView,
+} from "@/lib/orchestratedApprovalClient";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -203,6 +214,24 @@ export type GovernedApprovalListOutcome =
  */
 export type GovernedApprovalDecisionOutcome =
   | { kind: "decided"; approval: ApprovalView; resumed: false }
+  | { kind: "rejected"; code: string; message: string };
+
+/**
+ * Feature 045 (C-124) — issues des trois gestes humains du chemin ORCHESTRÉ par pas.
+ * Calquées sur les patronnes mono (#055/T022), élargies au `stepId` (vue portée par le
+ * client fail-fermé). `rejected` porte le code et le message du runtime TELS QUELS
+ * (409 `already_decided`/`expired`/`conflict`, 404 anti-énum, réseau) — jamais maquillés.
+ */
+export type OrchestratedApprovalListOutcome =
+  | { kind: "listed"; approvals: OrchestratedApprovalView[] }
+  | { kind: "rejected"; code: string; message: string };
+
+export type OrchestratedApprovalDecisionOutcome =
+  | { kind: "decided"; approval: OrchestratedApprovalView; resumed: false }
+  | { kind: "rejected"; code: string; message: string };
+
+export type OrchestratedResumeOutcome =
+  | { kind: "resumed"; missionId: string; state: string }
   | { kind: "rejected"; code: string; message: string };
 
 /** Maps the governed kernel lifecycle state to the cockpit's Mission status. */
@@ -464,7 +493,15 @@ interface KelyosState {
   runVoiceCommand: (text: string) => Promise<VoiceOutcome>;
   runMission: (prompt: string) => Promise<string>;
   runGovernedMission: (prompt: string) => Promise<void>;
-  runGovernedOrchestrated: (prompt: string) => Promise<void>;
+  /**
+   * Feature 045 (C-124) — `opts.withApprovalStep` ajoute un pas `file.write` (risque `high`)
+   * dans l'atelier démo : la garde par pas doit alors marquer une pause humaine. Sans l'option,
+   * le plan read-only PROVEN (LOT 19/20) est soumis OCTETS POUR OCTETS (C8 non-régression).
+   */
+  runGovernedOrchestrated: (
+    prompt: string,
+    opts?: { withApprovalStep?: boolean },
+  ) => Promise<void>;
   /** LOT 22 — exécution JS via la voie gouvernée (`code.execute`), résultat relu honnêtement. */
   runGovernedCode: (code: string) => Promise<GovernedCodeOutcome>;
   /**
@@ -482,6 +519,18 @@ interface KelyosState {
     decision: "approve" | "deny",
   ) => Promise<GovernedApprovalDecisionOutcome>;
   cancelGovernedOrchestrated: (remoteId: string) => Promise<GovernedCancelOutcome>;
+  /**
+   * Feature 045 T016 — les trois gestes humains PAR PAS du panneau C9. Chaque action
+   * retourne l'issue RÉELLE (succès ou refus typé du runtime) sans réinterprétation ;
+   * aucune ne relance quoi que ce soit sans clic distinct (principe II).
+   */
+  listGovernedOrchestratedApprovals: (remoteId: string) => Promise<OrchestratedApprovalListOutcome>;
+  decideGovernedOrchestratedApproval: (
+    remoteId: string,
+    approvalId: string,
+    decision: "approve" | "deny",
+  ) => Promise<OrchestratedApprovalDecisionOutcome>;
+  resumeGovernedOrchestrated: (remoteId: string) => Promise<OrchestratedResumeOutcome>;
   proposeGovernedContinuation: (remoteId: string) => Promise<GovernedContinuationProposalOutcome>;
   acceptGovernedContinuation: (
     remoteId: string,
@@ -1350,7 +1399,7 @@ export const useKelyos = create<KelyosState>()(
       // depuis le cockpit, via le noyau gouverné (Operator Core). Additif : n'affecte
       // pas `runMission` (repli simulé licite, ADR-0001). Ne fabrique JAMAIS un succès :
       // l'affichage provient de la relecture du kernel (état de mission + journal d'étapes).
-      runGovernedOrchestrated: async (prompt) => {
+      runGovernedOrchestrated: async (prompt, opts) => {
         const t = prompt.trim();
         if (!t) return;
         // Garde anti double-soumission au niveau store : une mission (simulée ou
@@ -1404,6 +1453,15 @@ export const useKelyos = create<KelyosState>()(
             action: "lancer une mission orchestrée",
             scopes: [SCOPE.missionRead, SCOPE.missionWrite, SCOPE.toolExecute],
           });
+          // Feature 045 — ancre d'atelier TOUJOURS résolue AVANT soumission (pointeur
+          // serveur `demo-atelier`, Jamais une racine devinée) : depuis C-118, le chemin
+          // orchestré confine CHAQUE mission à un projet — une soumission sans ancre est
+          // refusée `project_root_missing` (les E2E LOT 19/20 jouaient là-dessus avant
+          // le semis T019). Atelier indisponible → `projectId` absent, et la route refuse
+          // nommément — jamais d'écriture dépôt. C8 : la SEMANTIQUE d'approbation reste
+          // portée par `withApprovalStep` seul (aucune demande créée sans pas `high`).
+          const withApproval = opts?.withApprovalStep === true;
+          const atelierProjectId = await resolveDemoAtelierProjectId();
           // Voie gouvernée pilotée depuis le cockpit — plan déterministe read-only
           // PROVEN (LOT 19/20). Intentionnellement inchangé (principe VI : ne pas
           // régresser un lot prouvé ni rendre non-déterministe cette voie). La
@@ -1412,12 +1470,28 @@ export const useKelyos = create<KelyosState>()(
           // son branchement sur une commande UI explicite est un suivi additif.
           const input: CreateOrchestratedInput = {
             goal: t,
-            steps: [
-              { id: "s1", tool: "system.info", args: {} },
-              { id: "s2", tool: "system.info", args: {}, dependsOn: ["s1"] },
-            ],
+            steps: withApproval
+              ? [
+                  { id: "s1", tool: "system.info", args: {} },
+                  {
+                    id: "s2",
+                    tool: "file.write",
+                    args: {
+                      subpath: `approbation-045-${nanoid(6)}.md`,
+                      content:
+                        "Feature 045 — effet RÉEL écrit uniquement après approbation humaine explicite du pas.\n",
+                      createOnly: true,
+                    },
+                    dependsOn: ["s1"],
+                  },
+                ]
+              : [
+                  { id: "s1", tool: "system.info", args: {} },
+                  { id: "s2", tool: "system.info", args: {}, dependsOn: ["s1"] },
+                ],
             limits: { maxSteps: 8, stepTimeoutMs: 15000, missionTimeoutMs: 40000 },
             idempotencyKey: nanoid(12),
+            ...(atelierProjectId ? { projectId: atelierProjectId } : {}),
           };
           const { mission: submitted } = await submitOrchestratedMission(input);
           patchMission({ remoteId: submitted.id });
@@ -1425,10 +1499,16 @@ export const useKelyos = create<KelyosState>()(
             output: `Mission créée (id ${submitted.id}) · état ${submitted.state}. Polling borné…`,
           });
 
-          // Attente bornée de l'état terminal (aucune invention si plafond atteint).
+          // Attente bornée de l'état terminal OU de la pause humaine (Feature 045 : la
+          // garde par pas gèle la mission jusqu'à décision — le polling s'y arrête pour
+          // rendre l'attente honnête plutôt qu'un faux « en cours » jusqu'au deadline).
           let current: OrchestratedMissionDTO = submitted;
           const deadline = Date.now() + 45000;
-          while (!isTerminalMission(current.state) && Date.now() < deadline) {
+          while (
+            !isTerminalMission(current.state) &&
+            !isAwaitingApproval(current.state) &&
+            Date.now() < deadline
+          ) {
             await sleep(800);
             const { mission: m } = await getOrchestratedMission(submitted.id);
             current = m;
@@ -1444,17 +1524,27 @@ export const useKelyos = create<KelyosState>()(
 
           const text = renderOrchestratedReport(current, journal);
           const status = orchestratedMissionStatus(current.state);
-          patchMission({ status, result: text, remoteId: current.id });
+          const paused = isAwaitingApproval(current.state);
+          patchMission({ status, result: text, remoteId: current.id, awaitingApproval: paused });
           patchTask({ status: status === "done" ? "done" : status === "failed" ? "failed" : "running", output: text });
-          useOS.getState().notify({
-            title:
-              current.state === "succeeded"
-                ? "Mission orchestrée terminée"
-                : `Mission orchestrée : ${current.state}`,
-            body: t.slice(0, 60),
-            icon: current.state === "succeeded" ? "Sparkles" : "X",
-            color: current.state === "succeeded" ? "#34d399" : "#fb7185",
-          });
+          useOS.getState().notify(
+            paused
+              ? {
+                  title: "Mission orchestrée : en attente de ta décision humaine",
+                  body: t.slice(0, 60),
+                  icon: "Clock",
+                  color: "#22d3ee",
+                }
+              : {
+                  title:
+                    current.state === "succeeded"
+                      ? "Mission orchestrée terminée"
+                      : `Mission orchestrée : ${current.state}`,
+                  body: t.slice(0, 60),
+                  icon: current.state === "succeeded" ? "Sparkles" : "X",
+                  color: current.state === "succeeded" ? "#34d399" : "#fb7185",
+                },
+          );
         } catch (err) {
           // Honest failure — NEVER fall back to simulateOutput().
           const ge =
@@ -1513,6 +1603,167 @@ export const useKelyos = create<KelyosState>()(
               ? err
               : new GovernedError("internal", "Erreur inattendue du client gouverné.", 0);
           return { kind: "rejected", code: ge.code, message: ge.message };
+        }
+      },
+
+      // Feature 045 (C-124) T016 — les trois gestes humains PAR PAS, via le client
+      // fail-fermé T014. Aucun ne fabrique de succès : les refus du runtime (409
+      // `already_decided`/`expired`/`conflict`, 404 anti-énum, réseau) sont retournés avec
+      // leur code et leur message TELS QUELS. Principe II : `approve` ne relance RIEN —
+      // la reprise est un clic `/resume` distinct.
+      listGovernedOrchestratedApprovals: async (remoteId) => {
+        if (!remoteId) {
+          return {
+            kind: "rejected",
+            code: "no_remote_id",
+            message: "Aucun identifiant kernel pour cette mission — demandes illisibles.",
+          };
+        }
+        try {
+          const approvals = await listOrchestratedMissionApprovals(remoteId);
+          return { kind: "listed", approvals };
+        } catch (err) {
+          const oe =
+            err instanceof OrchestratedApprovalError
+              ? err
+              : new OrchestratedApprovalError("internal", "Erreur inattendue du client gouverné.", 0);
+          return { kind: "rejected", code: oe.code, message: oe.message };
+        }
+      },
+
+      decideGovernedOrchestratedApproval: async (remoteId, approvalId, decision) => {
+        try {
+          const res = await decideOrchestratedApproval(remoteId, approvalId, decision);
+          // `deny` : le kernel a transitionné la mission en `failed` {code:"denied"} —
+          // on RELIT mission + journal pour rendre l'issue réelle (jamais le seul écho
+          // de la décision). `approve` : la mission reste en attente — aucune relecture
+          // de statut nécessaire, `resumed:false` est le contrat de la route.
+          if (decision === "deny") {
+            try {
+              // Relecture bornée : la route a transitionné `awaiting_approval → failed` AVANT
+              // réponse, mais le pilote HTTP Neon ne garantit pas read-your-writes — une lecture
+              // unique peut encore rendre l'attente. Sonder jusqu'au terminal (ou plafond), puis
+              // rendre le DERNIER état RELU tel quel, jamais réinterprété (patron du polling).
+              let reloaded = (await getOrchestratedMission(remoteId)).mission;
+              const denyDeadline = Date.now() + 15000;
+              while (!isTerminalMission(reloaded.state) && Date.now() < denyDeadline) {
+                await sleep(800);
+                try {
+                  reloaded = (await getOrchestratedMission(remoteId)).mission;
+                } catch {
+                  break;
+                }
+              }
+              let journal: StepJournalResult | null = null;
+              try {
+                journal = await getMissionStepJournal(remoteId);
+              } catch {
+                journal = null;
+              }
+              const text = renderOrchestratedReport(reloaded, journal);
+              const status = orchestratedMissionStatus(reloaded.state);
+              // La carte visible du cockpit rend le SOUS-TÂCHE orchestrée (output du flux
+              // de lancement) ; mission.result n'est affiché qu'au bloc « complete ». Le
+              // patch de relecture met donc les DEUX à jour, avec l'état RELU tel quel.
+              const subStatus = status === "done" ? "done" : status === "failed" ? "failed" : "running";
+              set((s) => ({
+                missions: s.missions.map((m) =>
+                  m.orchestrated && m.remoteId === remoteId
+                    ? {
+                        ...m,
+                        status,
+                        result: text,
+                        awaitingApproval: false,
+                        subtasks: m.subtasks.map((task) => ({ ...task, status: subStatus, output: text })),
+                      }
+                    : m,
+                ),
+              }));
+            } catch {
+              // Relecture best-effort : l'issue de la décision reste rendue telle quelle.
+            }
+          }
+          return { kind: "decided", approval: res.approval, resumed: false };
+        } catch (err) {
+          const oe =
+            err instanceof OrchestratedApprovalError
+              ? err
+              : new OrchestratedApprovalError("internal", "Erreur inattendue du client gouverné.", 0);
+          return { kind: "rejected", code: oe.code, message: oe.message };
+        }
+      },
+
+      resumeGovernedOrchestrated: async (remoteId) => {
+        if (!remoteId) {
+          return {
+            kind: "rejected",
+            code: "no_remote_id",
+            message: "Aucun identifiant kernel pour cette mission — reprise impossible.",
+          };
+        }
+        try {
+          const res = await resumeOrchestratedMissionViaHttp(remoteId);
+          // La route mène l'exécution jusqu'au terminal OU la re-pause (pauses
+          // séquentielles C3) ; polling borné de relecture, aucune invention si le
+          // plafond est atteint — le dernier état RELU est rendu tel quel.
+          let current: OrchestratedMissionDTO | null = null;
+          try {
+            const { mission: m } = await getOrchestratedMission(res.missionId);
+            current = m;
+          } catch {
+            current = null;
+          }
+          const deadline = Date.now() + 45000;
+          while (
+            current &&
+            !isTerminalMission(current.state) &&
+            !isAwaitingApproval(current.state) &&
+            Date.now() < deadline
+          ) {
+            await sleep(800);
+            try {
+              const { mission: m } = await getOrchestratedMission(res.missionId);
+              current = m;
+            } catch {
+              break;
+            }
+          }
+          let journal: StepJournalResult | null = null;
+          if (current) {
+            try {
+              journal = await getMissionStepJournal(res.missionId);
+            } catch {
+              journal = null;
+            }
+          }
+          const paused = current ? isAwaitingApproval(current.state) : false;
+          const text = current
+            ? renderOrchestratedReport(current, journal)
+            : `Reprise transmise au kernel — état ${res.state}, relecture indisponible. Rien n'est réinterprété.`;
+          const status = current ? orchestratedMissionStatus(current.state) : "running";
+          // La carte visible rend le sous-tâche : patch mission + sous-tâche avec l'état
+          // RELU, comme au lancement (jamais un journal de pause persistant après reprise).
+          const subStatus = status === "done" ? "done" : status === "failed" ? "failed" : "running";
+          set((s) => ({
+            missions: s.missions.map((m) =>
+              m.orchestrated && m.remoteId === res.missionId
+                ? {
+                    ...m,
+                    status,
+                    result: text,
+                    awaitingApproval: paused,
+                    subtasks: m.subtasks.map((task) => ({ ...task, status: subStatus, output: text })),
+                  }
+                : m,
+            ),
+          }));
+          return { kind: "resumed", missionId: res.missionId, state: current?.state ?? res.state };
+        } catch (err) {
+          const oe =
+            err instanceof OrchestratedApprovalError
+              ? err
+              : new OrchestratedApprovalError("internal", "Erreur inattendue du client gouverné.", 0);
+          return { kind: "rejected", code: oe.code, message: oe.message };
         }
       },
 
@@ -1612,7 +1863,11 @@ export const useKelyos = create<KelyosState>()(
 
           let current: OrchestratedMissionDTO = child;
           const deadline = Date.now() + 45000;
-          while (!isTerminalMission(current.state) && Date.now() < deadline) {
+          while (
+            !isTerminalMission(current.state) &&
+            !isAwaitingApproval(current.state) &&
+            Date.now() < deadline
+          ) {
             await sleep(800);
             const { mission: m } = await getOrchestratedMission(child.id);
             current = m;
@@ -1625,7 +1880,7 @@ export const useKelyos = create<KelyosState>()(
           }
           const text = renderOrchestratedReport(current, journal);
           const status = orchestratedMissionStatus(current.state);
-          patchChild({ status, result: text });
+          patchChild({ status, result: text, awaitingApproval: isAwaitingApproval(current.state) });
           patchChildTask({
             status: status === "done" ? "done" : status === "failed" ? "failed" : "running",
             output: text,

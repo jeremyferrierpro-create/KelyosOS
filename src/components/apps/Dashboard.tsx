@@ -402,6 +402,8 @@ function OrchestratedSection() {
     blocked: "#8b5cf6",
     timed_out: "#f97316",
     cancelled: "#6b7280",
+    // Feature 045 (C-124) — pause humaine par pas : ni succès, ni échec, couleur d'attente.
+    awaiting_approval: "#eab308",
   };
 
   return (

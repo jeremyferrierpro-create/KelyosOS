@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useKelyos, type GovernedCancelOutcome, type GovernedContinuationProposalOutcome, type GovernedContinuationAcceptOutcome } from "@/store/useKelyos";
+import type { OrchestratedApprovalView } from "@/lib/orchestratedApprovalClient";
 import { AGENTS, AGENT_LIST } from "@/lib/agents";
 import type { Mission, Subtask } from "@/lib/types";
 import AgentAvatar from "@/components/ui/AgentAvatar";
@@ -118,6 +119,10 @@ export default function Agents() {
   const cancelGovernedOrchestrated = useKelyos((s) => s.cancelGovernedOrchestrated);
   const proposeGovernedContinuation = useKelyos((s) => s.proposeGovernedContinuation);
   const acceptGovernedContinuation = useKelyos((s) => s.acceptGovernedContinuation);
+  // Feature 045 (C-124) T016 — les trois gestes humains PAR PAS du panneau C9.
+  const listGovernedOrchestratedApprovals = useKelyos((s) => s.listGovernedOrchestratedApprovals);
+  const decideGovernedOrchestratedApproval = useKelyos((s) => s.decideGovernedOrchestratedApproval);
+  const resumeGovernedOrchestrated = useKelyos((s) => s.resumeGovernedOrchestrated);
 
   const [prompt, setPrompt] = useState("");
   const [view, setView] = useState<"pipeline" | "graph">("pipeline");
@@ -130,13 +135,49 @@ export default function Agents() {
   const [continuationAccept, setContinuationAccept] = useState<GovernedContinuationAcceptOutcome | null>(null);
   const [proposing, setProposing] = useState(false);
   const [accepting, setAccepting] = useState(false);
+  // Feature 045 (C-124) — panneau additif de la garde par pas : demandes lues du kernel
+  // (assainies, sans empreinte), décision et reprise rendues TELLES QUELLES, en français.
+  const [approvals, setApprovals] = useState<OrchestratedApprovalView[] | null>(null);
+  const [approvalsError, setApprovalsError] = useState<string | null>(null);
+  const [approvalOutcome, setApprovalOutcome] = useState<{ tone: "ok" | "refus"; text: string } | null>(null);
+  const [decidingApprovalId, setDecidingApprovalId] = useState<string | null>(null);
+  const [resuming, setResuming] = useState(false);
   const busFeedRef = useRef<HTMLDivElement>(null);
   const running = activeMissionId != null;
   const mission = missions[0];
+  // Pause humaine relue du kernel (drapeau posé par le polling T015 — jamais deviné ici).
+  const pausedForApproval = !!mission?.orchestrated && !!mission.remoteId && mission.awaitingApproval === true;
 
   useEffect(() => {
     busFeedRef.current?.scrollTo({ top: busFeedRef.current.scrollHeight });
   }, [bus]);
+
+  // Feature 045 — à l'entrée en pause, lecture unique des demandes PAR PAS (mission:read).
+  // Une liste illisible ou un refus du runtime est rendu comme une erreur typée, jamais
+  // comme une liste vide inventée (client fail-fermé T014).
+  useEffect(() => {
+    const remoteId = mission?.remoteId;
+    if (!pausedForApproval || !remoteId) {
+      setApprovals(null);
+      setApprovalsError(null);
+      return;
+    }
+    let alive = true;
+    void (async () => {
+      const r = await listGovernedOrchestratedApprovals(remoteId);
+      if (!alive) return;
+      if (r.kind === "listed") {
+        setApprovals(r.approvals);
+        setApprovalsError(null);
+      } else {
+        setApprovals(null);
+        setApprovalsError(`${r.code} : ${r.message}`);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [pausedForApproval, mission?.remoteId, listGovernedOrchestratedApprovals]);
 
   const launch = (p: string) => {
     const t = p.trim();
@@ -164,7 +205,69 @@ export default function Agents() {
     setCancelOutcome(null);
     setContinuation(null);
     setContinuationAccept(null);
+    setApprovals(null);
+    setApprovalsError(null);
+    setApprovalOutcome(null);
     void runGovernedOrchestrated(t);
+  };
+
+  // Feature 045 T016/T018 — démonstration de la garde PAR PAS : même voie gouvernée,
+  // plan à un pas `file.write` (risque `high`) dans l'atelier démo. Le lancement ne vaut
+  // pas approbation : la mission doit marquer la pause 0 effet avant toute décision.
+  const launchGovernedOrchestratedWithGuard = (p: string) => {
+    const t = p.trim();
+    if (!t || running) return;
+    setPrompt("");
+    setCancelOutcome(null);
+    setContinuation(null);
+    setContinuationAccept(null);
+    setApprovals(null);
+    setApprovalsError(null);
+    setApprovalOutcome(null);
+    void runGovernedOrchestrated(t, { withApprovalStep: true });
+  };
+
+  const decideApprovalRow = async (approvalId: string, decision: "approve" | "deny") => {
+    if (!mission?.remoteId) return;
+    setDecidingApprovalId(approvalId);
+    try {
+      const r = await decideGovernedOrchestratedApproval(mission.remoteId, approvalId, decision);
+      if (r.kind === "decided") {
+        // La vue retournée par le kernel remplace l'item (statut décidé, decidedAt) —
+        // aucune réécriture locale du statut.
+        setApprovals((prev) => (prev ? prev.map((a) => (a.id === r.approval.id ? r.approval : a)) : prev));
+        setApprovalOutcome(
+          r.approval.status === "approved"
+            ? {
+                tone: "ok",
+                text: `Décision enregistrée — approuver le pas ${r.approval.stepId}. Le kernel n'a rien relancé (resumed:false) : reprends explicitement.`,
+              }
+            : {
+                tone: "ok",
+                text: `Décision enregistrée — refuser le pas ${r.approval.stepId}. Mission marquée échouée par le kernel (denied), aucun effet produit.`,
+              },
+        );
+      } else {
+        setApprovalOutcome({ tone: "refus", text: `Décision refusée — code ${r.code} : ${r.message}` });
+      }
+    } finally {
+      setDecidingApprovalId(null);
+    }
+  };
+
+  const resumeOrchestrated = async () => {
+    if (!mission?.remoteId) return;
+    setResuming(true);
+    try {
+      const r = await resumeGovernedOrchestrated(mission.remoteId);
+      if (r.kind === "resumed") {
+        setApprovalOutcome({ tone: "ok", text: `Reprise exécutée par le kernel — état relu : ${r.state}.` });
+      } else {
+        setApprovalOutcome({ tone: "refus", text: `Reprise refusée — code ${r.code} : ${r.message}` });
+      }
+    } finally {
+      setResuming(false);
+    }
   };
 
   // Feature 003 (LOT 19): cancel the running orchestrated mission through the kernel
@@ -264,6 +367,19 @@ export default function Agents() {
             >
               <Icon name="Network" size={14} />
               Orchestré
+            </button>
+            {/* Feature 045 T016/T018 — lancement de la démonstration à garde PAR PAS :
+                un pas `file.write` (haut risque) dans l'atelier démo, qui doit marquer
+                la pause humaine 0 effet avant toute décision. */}
+            <button
+              onClick={() => launchGovernedOrchestratedWithGuard(prompt)}
+              disabled={running || !prompt.trim()}
+              data-testid="orchestrated-risky-launch"
+              title="Lancer une mission orchestrée avec un pas à effet (file.write, risque élevé) — la garde par pas exigera ton approbation humaine avant tout octet écrit"
+              className="flex items-center gap-1.5 rounded-xl border border-warn/40 bg-warn/10 px-3 py-1.5 text-[12px] font-medium text-text0 hover:bg-warn/20 disabled:opacity-40"
+            >
+              <Icon name="Ban" size={14} />
+              Orchestré à garde
             </button>
             <button
               onClick={() => launch(prompt)}
@@ -383,6 +499,110 @@ export default function Agents() {
                   {cancelOutcome.kind === "accepted"
                     ? `Annulation acceptée par le kernel — état ${cancelOutcome.state}. ${cancelOutcome.message} L'issue finale (annulée/incertaine) sera rendue par la relecture, jamais comme un succès.`
                     : `Annulation refusée — code ${cancelOutcome.code} : ${cancelOutcome.message}`}
+                </div>
+              )}
+              {/* Feature 045 (C-124) T016 — panneau additif C9 : quand la mission
+                  orchestrée courante est en pause humaine (état RELU du kernel), la liste
+                  assainie des demandes PAR PAS (outil, pas, risque, expiration — jamais
+                  l'empreinte), Approuver/Refuser par demande et Reprendre. Chaque issue
+                  (succès, 409, expiration, erreur réseau) est rendue TELLE QUELLE. */}
+              {pausedForApproval && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  data-testid="orchestrated-approvals-panel"
+                  className="mb-3 rounded-xl border border-warn/40 bg-warn/5 p-3 text-[11px] text-text1"
+                >
+                  <div className="font-semibold text-text0">
+                    Garde d&rsquo;approbation par pas — aucune exécution en cours
+                  </div>
+                  <div className="mt-1 text-text3">
+                    Le pas à risque n&rsquo;a pas été appelé : aucun effet produit. Décide,
+                    puis reprends explicitement — rien ne se relance seul.
+                  </div>
+                  {approvalsError && (
+                    <div className="mt-2 text-rose-400" data-testid="orchestrated-approvals-error">
+                      Lecture des demandes refusée — {approvalsError}
+                    </div>
+                  )}
+                  {approvals?.map((a) => (
+                    <div
+                      key={a.id}
+                      data-testid="orchestrated-approval-item"
+                      data-approval-id={a.id}
+                      className="mt-2 rounded-lg border border-line bg-white/[0.03] p-2"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="text-text0">
+                            Pas <code>{a.stepId}</code> · outil <code>{a.tool}</code> · risque {a.risk}
+                          </div>
+                          <div className="text-text3">
+                            statut {a.status} · expire le {a.expiresAt}
+                          </div>
+                        </div>
+                        {a.status === "pending" && (
+                          <div className="flex shrink-0 gap-1.5">
+                            <button
+                              onClick={() => decideApprovalRow(a.id, "approve")}
+                              disabled={decidingApprovalId === a.id}
+                              data-testid="orchestrated-approval-approve"
+                              title="Enregistrer la décision humaine d'approuver ce pas (aucune exécution déclenchée par cette décision)"
+                              className="flex items-center gap-1.5 rounded-lg border border-good/40 px-2.5 py-1.5 text-[11px] text-good hover:bg-good/10 disabled:opacity-40"
+                            >
+                              <Icon
+                                name={decidingApprovalId === a.id ? "Loader" : "Check"}
+                                size={12}
+                                className={decidingApprovalId === a.id ? "animate-spin-slow" : ""}
+                              />
+                              Approuver
+                            </button>
+                            <button
+                              onClick={() => decideApprovalRow(a.id, "deny")}
+                              disabled={decidingApprovalId === a.id}
+                              data-testid="orchestrated-approval-deny"
+                              title="Refuser ce pas — le kernel marque la mission échouée (denied), sans aucun effet"
+                              className="flex items-center gap-1.5 rounded-lg border border-rose-400/40 px-2.5 py-1.5 text-[11px] text-rose-400 hover:bg-rose-400/10 disabled:opacity-40"
+                            >
+                              <Icon name="X" size={12} />
+                              Refuser
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                  {approvals && approvals.length === 0 && !approvalsError && (
+                    <div className="mt-2 text-text3">
+                      Aucune demande rendue par le kernel pour cette mission — la liste est
+                      réelle, jamais inventée.
+                    </div>
+                  )}
+                  <button
+                    onClick={resumeOrchestrated}
+                    disabled={resuming}
+                    data-testid="orchestrated-resume"
+                    title="Reprise humaine explicite — le kernel ne reprend que les pas approuvés, sans réexécuter les étapes déjà réussies"
+                    className="mt-2 flex items-center gap-1.5 rounded-lg border border-accent/40 px-2.5 py-1.5 text-[11px] text-accent hover:bg-accent/10 disabled:opacity-40"
+                  >
+                    <Icon
+                      name={resuming ? "Loader" : "RotateCcw"}
+                      size={12}
+                      className={resuming ? "animate-spin-slow" : ""}
+                    />
+                    {resuming ? "Reprise en cours…" : "Reprendre (après décision)"}
+                  </button>
+                  {approvalOutcome && (
+                    <div
+                      role="status"
+                      aria-live="polite"
+                      data-testid="orchestrated-approval-outcome"
+                      className="mt-2"
+                      style={{ color: approvalOutcome.tone === "ok" ? "#34d399" : "#fb7185" }}
+                    >
+                      {approvalOutcome.text}
+                    </div>
+                  )}
                 </div>
               )}
               {/* Feature 004 (LOT 20): continuation proposal panel — the kernel's

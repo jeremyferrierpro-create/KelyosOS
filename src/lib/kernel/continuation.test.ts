@@ -119,4 +119,14 @@ describe("continuationMissionDefFrom", () => {
     def.steps[0].dependsOn.push("mutée");
     expect(p.replaySteps[0].dependsOn).not.toContain("mutée");
   });
+
+  it("rejeu T019 — hérite l'ancre projet du parent (sinon l'enfant est refusé project_root_missing)", () => {
+    const p = computeContinuationProposal(mission("partial"), [row("s1", "succeeded"), row("s2", "failed")]);
+    const avecAncre = continuationMissionDefFrom(p, "Objectif parent", "proj-parent");
+    expect(avecAncre.projectId).toBe("proj-parent");
+    // Absence d'ancre (parent sans projet / mode mémoire) → clé ABSENTE, pas de null inventé.
+    const sansAncre = continuationMissionDefFrom(p, "Objectif parent", null);
+    expect("projectId" in sansAncre).toBe(false);
+    expect(continuationMissionDefFrom(p, "Objectif parent").projectId).toBeUndefined();
+  });
 });

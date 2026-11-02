@@ -15,12 +15,15 @@ import { getDb, isDatabaseConfigured, orchestratedMissions, kernelProjects } fro
 import type { OrchestratedMission } from "@/lib/db/schema";
 import { validateMission, orchestrateMission, MissionValidationError } from "@/lib/kernel/orchestrator";
 import type { MissionDef, MissionReport, StepResult } from "@/lib/kernel/orchestrator";
-import { buildDefaultRegistry } from "@/lib/kernel/tools";
+import { buildDefaultRegistry, type ToolRegistry } from "@/lib/kernel/tools";
 import { resolveRootForMission, type MissionRootResolution } from "@/lib/workspace/service";
 import { KernelError } from "@/lib/kernel/errors";
 import type { AuthContext } from "@/lib/kernel/types";
 import { initJournal, claimStep, completeStep } from "@/lib/kernel/step-journal";
 import { listStepJournal, detectMissionJournalInconsistencies } from "@/lib/kernel/step-journal";
+// Feature 045 (C-124, D-FK-11) — garde d'approbation PAR PAS du chemin orchestré.
+import { riskRequiresApproval, argsHash, orchestratedApprovalScope, approvalTtlMs } from "./approval";
+import { defaultOrchestratedApprovalStore, type OrchestratedApprovalStore } from "./orchestrated-approvalstore";
 // LOT 17 (SM1) : les tables de transition sont une autorité UNIQUE, définie dans
 // state-machine.ts. Ce module les importe et ne les redéfinit pas. Ré-export du
 // type OrchMissionState pour les consommateurs existants (kernel/index.ts).
@@ -134,7 +137,10 @@ export function isInflight(missionId: string): boolean {
  * étaient auparavant redéfinies ici ; leur contenu est identique (non-régression).
  */
 
-/** Maps MissionReport.overallState to a DB state. */
+/** Maps MissionReport.overallState to a DB state.
+ * Feature 045 : `AWAITING_APPROVAL` n'est PAS projeté ici — la pause n'écrit AUCUN
+ * rapport (C4) et le transitionneur est traité en amont par `decideFinalOnCancel`.
+ * Le `never` du switch garantit qu'un futur verdict sera traité à la compilation. */
 function reportToState(report: MissionReport): OrchMissionState {
   switch (report.overallState) {
     case "SUCCEEDED": return "succeeded";
@@ -142,7 +148,97 @@ function reportToState(report: MissionReport): OrchMissionState {
     case "FAILED": return "failed";
     case "BLOCKED": return "blocked";
     case "TIMED_OUT": return "timed_out";
+    case "AWAITING_APPROVAL": return "awaiting_approval";
   }
+}
+
+/**
+ * Feature 045 (C-124, D-FK-11) — fabrique de la garde PAR PAS injectée dans
+ * l'orchestrateur (patron `cancelCheck` : l'orchestrateur reste sans I/O, tout ce
+ * qui touche la base vit ici).
+ *
+ * Séquence exacte du pause (miroir de la garde mono `execution.ts` L149–208) :
+ *  1. palier `low`/`medium` → `auto` — la garde ne regarde même pas la base ;
+ *  2. empreinte = `argsHash(tool, args RÉSOLUS, scope {projectId?, stepId})` — liée au
+ *     pas, jamais à la mission entière ; une approbation de s1 ne franchit jamais s2 ;
+ *  3. approbation valide (approved, non expirée, même empreinte de pas) → `auto` — la
+ *     reprise explicite consomme la décision ; la même empreinte n'est consommée
+ *     qu'UNE fois par passe (`consumed` : sinon boucle d'attente jamais satisfaite) ;
+ *  4. sinon demande `pending` persistée + CAS `running → awaiting_approval` + journal
+ *     de l'événement par un log non sensible ; la persistance manquée → `unavailable`
+ *     FAIL-CLOSED (on ne poursuit jamais sans preuve de la demande) ;
+ *  5. l'outil n'est JAMAIS appelé sur la branche `awaiting` (C1 — mesuré par test).
+ */
+export function buildOrchestratedApprovalGate(deps: {
+  missionId: string;
+  auth: AuthContext;
+  registry: ToolRegistry;
+  /** `null` explicite = persistance indisponible (mémoire sans injection) : un pas
+   * `high` atteint la garde → `unavailable` FAIL-CLOSED (D8). Les paliers low/medium
+   * restent exécutable — c'est le périmètre d'avant, non régressé (C8). */
+  approvals: OrchestratedApprovalStore | null;
+  /** Empreintes déjà consommées dans la passe en cours (anti-rerejeu intra-passe). */
+  consumedFingerprints?: Set<string>;
+  now?: () => Date;
+}): { gate: NonNullable<Parameters<typeof orchestrateMission>[1]["approvalGate"]>; lastPause: { awaiting: { stepId: string; tool: string } | null } } {
+  const { missionId, auth, registry, approvals } = deps;
+  const now = deps.now ?? (() => new Date());
+  const consumed = deps.consumedFingerprints ?? new Set<string>();
+  const lastPause = { awaiting: null as { stepId: string; tool: string } | null };
+  const gate: NonNullable<Parameters<typeof orchestrateMission>[1]["approvalGate"]> = async ({ stepId, tool, resolvedArgs, projectId }) => {
+    const def = registry.get(tool);
+    // Outil inconnu : le dispatch lui-même rendra FAILED `unknown_tool` — la garde
+    // n'a rien à approuver sur une invocation que le registre refuse déjà.
+    if (!def) return { decision: "auto" };
+    if (!riskRequiresApproval(def.risk)) return { decision: "auto" };
+    if (!approvals) {
+      // D8 fail-closed : exiger une pause humaine sans savoir l'écrire = refuser.
+      throw KernelError.unavailable("Persistance des approbations indisponible : étape à effet refusée.");
+    }
+
+    const scope = orchestratedApprovalScope(projectId, stepId);
+    const hash = argsHash(tool, resolvedArgs, scope);
+    const at = now();
+    const valid = await approvals.findValidApproved(auth.tenant.id, missionId, stepId, tool, hash, at);
+    if (valid) {
+      // Reprise approuvée : la décision ne vaut que pour LA passe qui la consomme.
+      // Deux pas `high` aux mêmes args ont des empreintes distinctes (stepId) — seul
+      // celui qui a été approuvé passe ; le même pas rejoué dans la MÊME passe ne se
+      // re-consomme pas (sinon pause infinie après expiration pendant l'exécution).
+      if (!consumed.has(hash)) {
+        consumed.add(hash);
+        return { decision: "auto" };
+      }
+    }
+
+    // Pause : demande persistée AVANT le changement d'état (sinon une attente sans
+    // trace écrite serait ingouvernable — échec fail-closed sur `unavailable`).
+    const rec = await approvals.ensurePendingRequest({
+      tenantId: auth.tenant.id,
+      missionId,
+      stepId,
+      correlationId: missionId,
+      tool,
+      argsHash: hash,
+      risk: def.risk,
+      requestedBy: auth.principal.id,
+      expiresAt: new Date(at.getTime() + approvalTtlMs()),
+    });
+    const moved = await updateMissionState(missionId, auth.tenant.id, "awaiting_approval");
+    if (!moved.ok) {
+      // La mission a été annulée/terminée pendant la rédaction de la demande : on ne
+      // force rien (CAS), la boucle rendra son verdict et la réconciliation gardera.
+      console.log(`[orchestrated-approval] CAS refusé ${missionId}/${stepId}: ${moved.reason}`);
+    } else {
+      // Événement d'audit du même nom que le mono (`approval_required`), rendu par
+      // log structuré non sensible : le journal d'events mission vivait kernel_missions,
+      // le chemin orchestré n'en a pas — mesuré, consigné research.md R6.
+      console.log(JSON.stringify({ event: "approval_required", missionId, stepId, tool, approvalId: rec.id }));
+    }
+    lastPause.awaiting = { stepId, tool };
+    return { decision: "awaiting" };
+  };
+  return { gate, lastPause };
 }
 
 /**
@@ -158,6 +254,11 @@ function decideFinalOnCancel(
   wasCancelled: boolean,
   report: MissionReport,
 ): { state: OrchMissionState; error?: { code: string; message: string } } {
+  // Feature 045 (C4) — pause d'approbation : AUCUNE annulation en cours, l'état est
+  // `awaiting_approval` (non terminal) et le rapport de pause N'EST PAS écrit (SM6).
+  if (!wasCancelled && report.overallState === "AWAITING_APPROVAL") {
+    return { state: "awaiting_approval" };
+  }
   if (!wasCancelled) return { state: reportToState(report) };
   const uncertain = report.uncertainSteps ?? 0;
   if (uncertain === 0) {
@@ -592,6 +693,9 @@ export async function runOrchestratedMission(
   missionId: string,
   auth: AuthContext,
   def: MissionDef,
+  approvals?: OrchestratedApprovalStore,
+  /** Feature 045 (C3) — étapes déjà rendues, restaurées depuis le journal à la reprise. */
+  priorResults?: StepResult[],
 ): Promise<void> {
   // ATOMIC claim: only one executor can win 'pending → running'
   const claimed = await updateMissionState(missionId, auth.tenant.id, "running", { executorId: EXECUTOR_ID });
@@ -606,7 +710,24 @@ export async function runOrchestratedMission(
     }
     return;
   }
+  await runClaimedMission(missionId, auth, def, approvals, priorResults);
+}
 
+/**
+ * Feature 045 (T010) — corps d'exécution d'une mission DÉJÀ revendiquée (`running`).
+ * Separé de la revendication pour que la REPRISE après approbation — qui pose son
+ * PROPRE CAS `awaiting_approval → running` (une reprise concurrente doit perdre en
+ * 409, pas se heurter à un `running → running` invalidé) — partage exactement la même
+ * suite que la voie `pending → running` : racine, journal, garde PAR PAS, finalisation.
+ * Le CAS d'entrée est la responsabilité de l'appelant ; ici la mission est `running`.
+ */
+async function runClaimedMission(
+  missionId: string,
+  auth: AuthContext,
+  def: MissionDef,
+  approvals?: OrchestratedApprovalStore,
+  priorResults?: StepResult[],
+): Promise<void> {
   // Feature 039 (C-118) — la racine d'atelier est RÉSOLUE depuis le projet de la mission,
   // jamais depuis `process.cwd()`. Un refus est TERMINAL : la mission passe en `failed` en
   // NOMMANT le refus et AUCUN outil n'est exécuté (0 appel au registre, 0 octet écrit).
@@ -628,6 +749,11 @@ export async function runOrchestratedMission(
 
   // Execute via governed orchestrator with DB-aware cancellation check + journal
   const registry = buildDefaultRegistry();
+  // Feature 045 (D8) — la garde est fail-closed au PAS `high` si aucune persistance
+  // n'est disponible (mode mémoire sans injection) ; les paliers bas restent
+  // exécutables (périmètre d'avant, C8). La fermeture se joue dans la gate elle-même.
+  const approvalStore = approvals === undefined ? defaultOrchestratedApprovalStore() : approvals;
+  const { gate } = buildOrchestratedApprovalGate({ missionId, auth, registry, approvals: approvalStore });
   let report: MissionReport;
   try {
     report = await orchestrateMission(def, {
@@ -638,6 +764,11 @@ export async function runOrchestratedMission(
       cancelCheck: async () => isCancellationRequested(missionId, auth.tenant.id),
       // LOT 15/16: Journal hooks (shared with sync path)
       ...buildJournalHooks(missionId, auth.tenant.id),
+      // Feature 045 : garde PAR PAS injectée (le store reste sans I/O d'approbation).
+      approvalGate: gate,
+      // Feature 045 (C3) — à la reprise, les pas déjà `succeeded` sont restaurés : ils
+      // alimentent les `$ref` sans être réexécutés (boucle `results.has(step.id) continue`).
+      priorResults,
     });
   } catch (execErr) {
     // Unexpected crash during orchestration
@@ -669,6 +800,12 @@ export async function runOrchestratedMission(
   if (wasCancelled) recordMetrics(metrics);
 
   const final = decideFinalOnCancel(wasCancelled, report);
+  // Feature 045 (C4) — pause : la GARDE a déjà posé `awaiting_approval` par CAS. Ici,
+  // aucune écriture : pas de rapport (SM6), pas de réécriture de l'état sur lui-même.
+  if (final.state === "awaiting_approval") {
+    metrics.stateFinalizedAt = Date.now();
+    return;
+  }
   const result = await updateMissionState(missionId, auth.tenant.id, final.state, {
     report,
     declaredStepIds: def.steps.map((s) => s.id),
@@ -695,6 +832,7 @@ export async function executeOrchestratedMission(
   def: MissionDef,
   idempotencyKey?: string,
   externalSignal?: AbortSignal,
+  approvals?: OrchestratedApprovalStore,
 ): Promise<OrchestratedMission> {
   // Validate BEFORE creating
   try {
@@ -736,6 +874,10 @@ export async function executeOrchestratedMission(
 
   // Execute via governed orchestrator with DB-aware cancellation check + journal
   const registry = buildDefaultRegistry();
+  // Feature 045 — garde PAR PAS, mêmes règles que la voie asynchrone (D8 fail-closed
+  // au pas `high` sans persistance ; C8 inchangé pour les paliers bas).
+  const approvalStore = approvals === undefined ? defaultOrchestratedApprovalStore() : approvals;
+  const { gate } = buildOrchestratedApprovalGate({ missionId: record.id, auth, registry, approvals: approvalStore });
   let report: MissionReport;
   try {
     report = await orchestrateMission(def, {
@@ -747,6 +889,8 @@ export async function executeOrchestratedMission(
       cancelCheck: async () => isCancellationRequested(record.id, auth.tenant.id),
       // LOT 16: Journal hooks (shared with async path)
       ...buildJournalHooks(record.id, auth.tenant.id),
+      // Feature 045 : garde PAR PAS injectée.
+      approvalGate: gate,
     });
   } finally {
     inflightControllers.delete(record.id);
@@ -770,6 +914,10 @@ export async function executeOrchestratedMission(
   if (wasCancelled) recordMetrics(metrics);
 
   const final = decideFinalOnCancel(wasCancelled, report);
+  // Feature 045 (C4) — pause : état déjà posé par la garde, AUCUN rapport écrit.
+  if (final.state === "awaiting_approval") {
+    return getOrchestratedMission(record.id, auth.tenant.id);
+  }
   const result = await updateMissionState(record.id, auth.tenant.id, final.state, {
     report,
     declaredStepIds: def.steps.map((s) => s.id),
@@ -945,4 +1093,79 @@ async function remediateMission(
     }
   }
   return n;
+}
+
+/* ═══════════════ Feature 045 (C-124, D-FK-11) — reprise après approbation (T010) ═══════════════ */
+
+/**
+ * Reprise HUMAINE explicite d'une mission en `awaiting_approval` (C3 — aucune reprise
+ * automatique, principe II ; la décision `approve` ne relance rien sans cet appel).
+ *
+ * Séquence gouvernée :
+ *  1. relecture tenant-isolée de la mission (404 anti-énumération, principe III) ;
+ *  2. au moins UNE décision `approved` enregistrée (preuve du go humain) — sinon refus
+ *     typé, rien ne bouge ; le pas bloqué effectif est re-jugé PAR LA GARDE à la reprise ;
+ *  3. CAS `awaiting_approval → running` : une reprise concurrente perd (conflict 409) ;
+ *  4. `priorResults` restaurés depuis le journal (succeeded → output) : les pas TERMINÉS
+ *     ne sont JAMAIS réexécutés, leurs `$ref` se résolvent sans effet de bord ;
+ *  5. poursuite via `runOrchestratedMission` avec la garde : le pas approuvé passe
+ *     (empreinte consommée une fois), un pas `high` suivant NON approuvé repause
+ *     (`awaiting_approval` de nouveau) — les pauses sont séquentielles, c'est la
+ *     sémantique « par pas » ratifiée ;
+ *  6. la passe qui reprend REJOUE la garde : si la décision a expiré entre-temps, la
+ *     garde ne trouve plus d'approbation valide et repause avec une NOUVELLE demande
+ *     (fail-closed — mesuré par le test « reprise après expiration repause », T010).
+ *
+ * Le verdict de la passe (terminal ou nouvelle pause) est écrit par le chemin `run`
+ * déjà gardé (CAS, SM6, aucun rapport en pause) — cette fonction n'écrit rien elle-même
+ * hors le CAS de reprise.
+ */
+export async function resumeOrchestratedMission(
+  missionId: string,
+  auth: AuthContext,
+  approvals?: OrchestratedApprovalStore,
+): Promise<OrchestratedMission> {
+  const store = approvals === undefined ? defaultOrchestratedApprovalStore() : approvals;
+  if (!store) throw KernelError.unavailable("Persistance des approbations indisponible.");
+
+  // 1. Mission tenant-isolée (notFound → 404 anti-énum par la route).
+  const mission = await getOrchestratedMission(missionId, auth.tenant.id);
+  if (mission.state !== "awaiting_approval") {
+    throw KernelError.conflict("La mission n'est pas en attente d'approbation.");
+  }
+
+  // 2. Preuve qu'un humain a dit « aller » : au moins UNE décision `approved` pour cette
+  //    mission. Le pas réellement bloqué est re-jugé PAR LA GARDE à la reprise (empreinte
+  //    de pas) : un pas `high` approuvé passe, tout pas `high` non approuvé repause. On ne
+  //    cherche donc PAS une ligne `pending` ouverte — `decide` fait passer la demande de
+  //    `pending` à `approved` EN PLACE (même id) : exigeur d'un `pending` résiduel casserait
+  //    le chemin nominal (approuver n'efface pas la demande, il la tranche).
+  const rows = await store.listForMission(auth.tenant.id, missionId);
+  const approvedCount = rows.filter((r) => r.status === "approved").length;
+  if (approvedCount === 0) {
+    throw KernelError.conflict("Aucune approbation n'a été enregistrée pour cette mission — rien à reprendre.");
+  }
+  // (Une décision `approved` PÉRIMÉE n'est pas valide au sens de la garde : `findValidApproved`
+  //  la filtre sur l'expiration, la passe de reprise ne trouve plus d'approbation valide et
+  //  REPAUSE avec une NOUVELLE demande — fail-closed, C6.)
+
+  // 3. CAS atomique `awaiting_approval → running` (une seule reprise gagne, principe I).
+  //    La reprise pose ELLE-MÊME le passage à `running` : la voie `runClaimedMission` en
+  //    dessous suppose la mission déjà revendiquée (sinon un `running → running` serait
+  //    invalidé et la mission resterait gelée). Le perdant du CAS reçoit `conflict` (409).
+  const moved = await updateMissionState(missionId, auth.tenant.id, "running", { executorId: EXECUTOR_ID });
+  if (!moved.ok) throw KernelError.conflict(`Reprise refusée (${moved.reason ?? "état"}).`);
+
+  // 4. priorResults depuis le journal : seuls les `succeeded` alimentent les `$ref` ;
+  //    les pas en échec/attitude restent tels que la boucle les recalculera.
+  const journal = await listStepJournal(missionId, auth.tenant.id);
+  const priorResults: StepResult[] = journal
+    .filter((j) => j.state === "succeeded")
+    .map((j) => ({ stepId: j.stepId, state: "SUCCEEDED" as const, tool: j.tool, output: j.result ?? undefined, durationMs: 0 }));
+
+  // 5. Rejeu de la DÉCLARATION originelle (JSONB rejouable) — pas d'invention de plan.
+  const def = mission.declaration as unknown as MissionDef;
+  await runClaimedMission(missionId, auth, def, store, priorResults);
+
+  return getOrchestratedMission(missionId, auth.tenant.id);
 }

@@ -7,6 +7,7 @@
 import { describe, it, expect } from "vitest";
 import {
   isTerminalMission,
+  isAwaitingApproval,
   isSuccessStep,
   renderOrchestratedReport,
   orchestratedMissionStatus,
@@ -121,5 +122,27 @@ describe("orchestratedView — honnêteté des verdicts LOT 17", () => {
     expect(orchestratedMissionStatus("timed_out")).toBe("failed");
     expect(orchestratedMissionStatus("uncertain" as never)).toBe("running"); // état de mission inconnu → prudent
     expect(orchestratedMissionStatus("running")).toBe("running");
+  });
+
+  // Feature 045 (C-124, D-FK-11) T015 — `awaiting_approval` reconnu et rendu HONNÊTE :
+  // ni faux succès, ni faux échec ; l'attente d'une main humaine est dite telles quelles.
+  it("awaiting_approval : non terminal, pause reconnue, reprise possible", () => {
+    expect(isTerminalMission("awaiting_approval")).toBe(false);
+    expect(isAwaitingApproval("awaiting_approval")).toBe(true);
+    expect(isAwaitingApproval("running")).toBe(false);
+    expect(orchestratedMissionStatus("awaiting_approval")).toBe("running");
+  });
+
+  it("report awaiting_approval → dit l'attente humaine, jamais un échec ni un succès", () => {
+    const out = renderOrchestratedReport(
+      mission({ state: "awaiting_approval" }),
+      journal([step({ stepId: "s1" }), step({ order: 2, stepId: "s2", state: "pending" })]),
+    );
+    expect(out).toContain("en attente de ta décision humaine");
+    expect(out).toContain("aucune exécution en cours");
+    expect(out).toContain("aucun effet n'a été produit");
+    expect(out).toContain("rien ne se relance seul");
+    expect(out).not.toContain("échouée");
+    expect(out).not.toContain("expirée");
   });
 });

@@ -32,6 +32,20 @@ async function loginAsDemo(request: APIRequestContext): Promise<string> {
   return match ? match[1] : "";
 }
 
+/**
+ * Ancre d'atelier (039/C-118, rejeu T019) — pointeur SERVEUR de l'atelier de démo semé.
+ * Le chemin orchestré confine chaque mission à un projet : sans ancre, `project_root_missing`.
+ */
+async function atelierAncre(request: APIRequestContext, token: string): Promise<Record<string, string>> {
+  const res = await request.get(`${BASE}/api/cockpit/demo-atelier`, {
+    headers: { Cookie: `kelyos_session=${token}`, Origin: BASE },
+  });
+  if (!res.ok()) return {};
+  const body = await res.json();
+  const projectId = body?.data?.projectId;
+  return typeof projectId === "string" ? { projectId } : {};
+}
+
 async function getMission(request: APIRequestContext, token: string, id: string) {
   const res = await request.get(`${BASE}/api/cockpit/missions/orchestrated/${id}`, {
     headers: { Cookie: `kelyos_session=${token}`, Origin: BASE },
@@ -60,6 +74,7 @@ test.describe("LOT 17 E2E — annulations & timeouts", () => {
       headers: { Cookie: `kelyos_session=${token}`, Origin: BASE },
       data: {
         goal: "LOT17 E1 cancel during",
+        ...(await atelierAncre(request, token)),
         steps: [{ id: "s1", tool: "test.sleep", args: { durationMs: 2500 }, dependsOn: [] }],
         limits: { stepTimeoutMs: 8_000, missionTimeoutMs: 12_000 },
       },
@@ -87,6 +102,7 @@ test.describe("LOT 17 E2E — annulations & timeouts", () => {
       headers: { Cookie: `kelyos_session=${token}`, Origin: BASE },
       data: {
         goal: "LOT17 E2 cancel after",
+        ...(await atelierAncre(request, token)),
         steps: [{ id: "s1", tool: "system.info", args: {}, dependsOn: [] }],
       },
     });
@@ -111,6 +127,7 @@ test.describe("LOT 17 E2E — annulations & timeouts", () => {
       headers: { Cookie: `kelyos_session=${token}`, Origin: BASE },
       data: {
         goal: "LOT17 E3 timeout uncertain",
+        ...(await atelierAncre(request, token)),
         steps: [{ id: "slow", tool: "test.sleep", args: { durationMs: 30_000 }, dependsOn: [] }],
         limits: { stepTimeoutMs: 300, missionTimeoutMs: 5_000 },
       },
@@ -138,6 +155,7 @@ test.describe("LOT 17 E2E — annulations & timeouts", () => {
       headers: { Cookie: `kelyos_session=${token}`, Origin: BASE },
       data: {
         goal: "LOT17 E4 journal regression",
+        ...(await atelierAncre(request, token)),
         steps: [
           { id: "a", tool: "system.info", args: {}, dependsOn: [] },
           { id: "b", tool: "project.analyze", args: { subpath: "src/lib" }, dependsOn: ["a"] },

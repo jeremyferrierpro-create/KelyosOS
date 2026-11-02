@@ -229,7 +229,10 @@ export function listGovernedMissions(limit = 50): Promise<{ count: number; missi
 
 export type OrchMissionState =
   | "pending" | "running" | "cancel_requested" | "succeeded" | "partial"
-  | "failed" | "blocked" | "timed_out" | "cancelled";
+  | "failed" | "blocked" | "timed_out" | "cancelled"
+  // Feature 045 (C-124, D-FK-11) — pause humaine PAR PAS : état NON terminal,
+  // observable par la GET mission ; jamais rendu comme un succès ni un échec.
+  | "awaiting_approval";
 
 export interface OrchestratedStepSummary {
   stepId: string;
@@ -272,6 +275,12 @@ export interface CreateOrchestratedInput {
   }>;
   limits?: { maxSteps?: number; stepTimeoutMs?: number; missionTimeoutMs?: number };
   idempotencyKey?: string;
+  /**
+   * Feature 039 (C-118) — ancre mission → projet (atelier confiné). Fournie seulement
+   * quand la démo s'appuie explicitement sur son atelier ; absent = corps identique
+   * à avant (rétro-compat, jamais un `projectId: undefined` envoyé).
+   */
+  projectId?: string | null;
 }
 
 export function listOrchestratedMissions(limit = 50): Promise<{ count: number; missions: OrchestratedMissionDTO[] }> {

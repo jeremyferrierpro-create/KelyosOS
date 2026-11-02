@@ -25,6 +25,21 @@ async function loginAsDemo(request: APIRequestContext): Promise<string> {
   return match ? match[1] : "";
 }
 
+/**
+ * Ancre d'atelier (039/C-118, rejeu T019) — pointeur SERVEUR de l'atelier de démo déjà
+ * provisionné par le semis. Le chemin orchestré confine chaque mission à un projet : une
+ * soumission sans ancre est refusée `project_root_missing`. `null` si absent → corps inchangé.
+ */
+async function atelierAncre(request: APIRequestContext, token: string): Promise<Record<string, string>> {
+  const res = await request.get(`${BASE}/api/cockpit/demo-atelier`, {
+    headers: { Cookie: `kelyos_session=${token}`, Origin: BASE },
+  });
+  if (!res.ok()) return {};
+  const body = await res.json();
+  const projectId = body?.data?.projectId;
+  return typeof projectId === "string" ? { projectId } : {};
+}
+
 test.describe("LOT 16 E2E: Step journal read API", () => {
   test("S1/S2/S5: sync mission is journaled and readable via steps endpoint", async ({ request }) => {
     const sessionToken = await loginAsDemo(request);
@@ -32,6 +47,7 @@ test.describe("LOT 16 E2E: Step journal read API", () => {
       headers: { Cookie: `kelyos_session=${sessionToken}`, Origin: BASE },
       data: {
         goal: "LOT16 E2E journal",
+        ...(await atelierAncre(request, sessionToken)),
         steps: [
           { id: "a", tool: "system.info", args: {}, dependsOn: [] },
           { id: "b", tool: "project.analyze", args: {}, dependsOn: ["a"] },
