@@ -1,0 +1,946 @@
+◇ injected env (33) from .env.local
+
+Running 81 tests using 4 workers
+
+  x   1 e2e\journal-steps.spec.ts:44:7 › LOT 16 E2E: Step journal read API › S1/S2/S5: sync mission is journaled and readable via steps endpoint (130ms)
+  x   2 e2e\lot17-cancel-timeout.spec.ts:71:7 › LOT 17 E2E — annulations & timeouts › E1: async mission cancelled while running → terminal `cancelled` (démonstratif) (146ms)
+  x   3 e2e\cockpit-orchestrated.spec.ts:58:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E1: List orchestrated missions returns valid envelope (126ms)
+◇ injected env (0) from .env.local
+  x   6 e2e\lot17-cancel-timeout.spec.ts:99:7 › LOT 17 E2E — annulations & timeouts › E2: cancel AFTER terminal → 409 (no late overwrite) (65ms)
+  x   7 e2e\cockpit-orchestrated.spec.ts:69:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E2: Create and execute a mission with system.info (158ms)
+  x   5 e2e\journal-steps.spec.ts:90:7 › LOT 16 E2E: Step journal read API › S3: unauthenticated steps request → 401 (fail-closed) (205ms)
+  x   8 e2e\lot17-cancel-timeout.spec.ts:124:7 › LOT 17 E2E — annulations & timeouts › E3: cooperative tool timeout (?sync=1) → mission `timed_out`, journal step `uncertain` (55ms)
+  x   9 e2e\journal-steps.spec.ts:99:7 › LOT 16 E2E: Step journal read API › S4: unknown/foreign mission id → 404 (no existence leak) (118ms)
+  x  10 e2e\cockpit-orchestrated.spec.ts:98:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E3: Cancel terminal mission returns 409 (137ms)
+  x  11 e2e\lot17-cancel-timeout.spec.ts:152:7 › LOT 17 E2E — annulations & timeouts › E4: sync journal non-regression — one journal row per declared step (66ms)
+  x  13 e2e\cockpit-orchestrated.spec.ts:123:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E4: Idempotent cancel on already-cancel_requested state (62ms)
+◇ injected env (0) from .env.local
+  x  14 e2e\lot20-continuation.spec.ts:129:7 › LOT 20 — Reprise contrôlée workflow-persistent (preuve réelle) › A : parent `partial` RÉEL → proposition éligible calculée depuis le journal persisté (207ms)
+  -  15 e2e\lot20-continuation.spec.ts:159:7 › LOT 20 — Reprise contrôlée workflow-persistent (preuve réelle) › B : POST acceptation (override opérateur) → enfant gouverné réel `succeeded` + lignée persistée
+  -  16 e2e\lot20-continuation.spec.ts:207:7 › LOT 20 — Reprise contrôlée workflow-persistent (preuve réelle) › C : second POST → 409 avec l'enfant EXISTANT — une seule mission enfant, aucune 2ᵉ exécution
+  -  17 e2e\lot20-continuation.spec.ts:234:7 › LOT 20 — Reprise contrôlée workflow-persistent (preuve réelle) › D : `succeeded` → inéligible `already_succeeded` (GET 200 + POST 409) ; non terminale → `not_terminal`
+  -  18 e2e\lot20-continuation.spec.ts:288:7 › LOT 20 — Reprise contrôlée workflow-persistent (preuve réelle) › E : sécurité — 401 sans session (GET/POST), 404 id inconnu sans fuite d'existence
+  x  19 e2e\cockpit-orchestrated.spec.ts:141:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E5: Unauthenticated request returns 401 (243ms)
+  x  21 e2e\cockpit-orchestrated.spec.ts:151:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E6: Unauthenticated cancel returns 401 (366ms)
+  x  22 e2e\cockpit-orchestrated.spec.ts:162:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E7: POST with non-trusted origin is rejected (219ms)
+  ok  4 e2e\connectors-settings.spec.ts:112:7 › P061 E2E — Réglages · section Connecteurs (passerelle gouvernée) › C1 : l'opérateur voit les onze connecteurs avec leurs états honnêtes, et ZÉRO secret (7.0s)
+  x  24 e2e\cockpit-orchestrated.spec.ts:180:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E8: Page loads with boot sequence (123ms)
+  x  25 e2e\cockpit-orchestrated.spec.ts:190:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E9: Dashboard section renders (session required) (180ms)
+  x  26 e2e\cockpit-orchestrated.spec.ts:215:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E10: Dashboard OrchestratedSection renders missions list (389ms)
+  ok 20 e2e\lot23-catalogue-code.spec.ts:59:7 › LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE) › C1 : la section Catalogue est intégrée au Dashboard et charge les moteurs RÉELS (7.7s)
+  ok 23 e2e\connectors-settings.spec.ts:146:7 › P061 E2E — Réglages · section Connecteurs (passerelle gouvernée) › C2 : un compte sans connector:read voit le refus NOMMÉ, jamais une liste vide (5.8s)
+  x  28 e2e\cockpit-orchestrated.spec.ts:253:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E11: Cancel button click triggers confirm dialog and API call (84ms)
+  ok 29 e2e\connectors-settings.spec.ts:154:7 › P061 E2E — Réglages · section Connecteurs (passerelle gouvernée) › C3 : anonyme → 401 du noyau sur la route réelle, aucune donnée servie (57ms)
+◇ injected env (0) from .env.local
+  x  31 e2e\cockpit-orchestrated.spec.ts:286:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E12: Terminal mission conflict via direct API (verified through UI state) (152ms)
+  x  32 e2e\cockpit-orchestrated.spec.ts:320:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E13: Cancel button accessibility (title, disabled state) (74ms)
+  ok 27 e2e\lot23-catalogue-code.spec.ts:87:7 › LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE) › C2 : NON-RÉGRESSION — navigation et applications existantes conservées (4.6s)
+  x  34 e2e\cockpit-orchestrated.spec.ts:341:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E14: POST returns 202 with pending mission (146ms)
+  x  35 e2e\cockpit-orchestrated.spec.ts:372:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E15: Async mission transitions to running (244ms)
+  x  36 e2e\cockpit-orchestrated.spec.ts:402:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E16: Real cancel of running mission via API (108ms)
+  ok 33 e2e\lot23-catalogue-code.spec.ts:101:7 › LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE) › C3 : recherche Moteurs filtre réellement le catalogue (5.2s)
+  x  37 e2e\cockpit-orchestrated.spec.ts:443:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E17: Dashboard real Cancel click on running mission (358ms)
+◇ injected env (0) from .env.local
+  ok 30 e2e\navigation-parcours.spec.ts:198:7 › P058 — parcours unique entre applications › N1 : un contact du CRM ouvre la facturation FILTRÉE sur ce contact (7.9s)
+◇ injected env (0) from .env.local
+  ok 38 e2e\lot23-catalogue-code.spec.ts:117:7 › LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE) › C4 : filtre par statut Moteurs (liste déroulante alimentée par l'API) (6.0s)
+  ok 40 e2e\navigation-parcours.spec.ts:217:7 › P058 — parcours unique entre applications › N2 : une pièce dépliée renvoie vers le CRM sur SON contact (repère visible) (8.6s)
+  x  41 e2e\lot23-catalogue-code.spec.ts:133:7 › LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE) › C5 : onglet Skills charge l'INVENTAIRE RÉEL via /api/runtime/catalogue/skills (7.1s)
+  ok 42 e2e\navigation-parcours.spec.ts:232:7 › P058 — parcours unique entre applications › N3 : un espace ouvre la facturation filtrée sur l'ESPACE (projectId) (8.8s)
+  ok 44 e2e\navigation-parcours.spec.ts:248:7 › P058 — parcours unique entre applications › N4 : ouvrir deux fois la même application ne crée jamais une seconde fenêtre (5.7s)
+◇ injected env (0) from .env.local
+  ok 45 e2e\p062-company-settings.spec.ts:140:7 › P062 E2E-3 — Réglages · section Entreprise (identité légale du vendeur) › S1 : un espace sans identité dit le refus nommé, et n'invente AUCUNE valeur (4.5s)
+  ok 46 e2e\p062-company-settings.spec.ts:158:7 › P062 E2E-3 — Réglages · section Entreprise (identité légale du vendeur) › S2 : la saisie s'enregistre, est relue en base, et le pays est normalisé par le serveur (6.3s)
+  x  43 e2e\lot23-catalogue-code.spec.ts:153:7 › LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE) › C6 : SÉCURITÉ — aucun chemin interne / script / provenance exposé dans le DOM (25.3s)
+  ok 47 e2e\p062-company-settings.spec.ts:207:7 › P062 E2E-3 — Réglages · section Entreprise (identité légale du vendeur) › S3 : « Pré-remplir par annuaire » propose — et n'écrit rien, vérifié en base (5.9s)
+◇ injected env (0) from .env.local
+◇ injected env (0) from .env.local
+  x  39 e2e\orchestrated-approval.spec.ts:66:7 › 045 — garde d'approbation par pas : cérémonie navigateur › A : pause 0 effet → Approuver (clic) → Reprendre (clic) → succeeded + effet dans l'atelier (46.6s)
+  -  50 e2e\orchestrated-approval.spec.ts:120:7 › 045 — garde d'approbation par pas : cérémonie navigateur › B : pause → Refuser (clic) → failed `denied` rendu tel quel, 0 effet
+  ok 49 e2e\p062-company-settings.spec.ts:236:7 › P062 E2E-3 — Réglages · section Entreprise (identité légale du vendeur) › S4 : une valeur mal formée est refusée à l'écriture, nommée, et rien n'est enregistré (8.2s)
+◇ injected env (0) from .env.local
+  x  52 e2e\p062-crm-party.spec.ts:123:7 › P062 E2E-1 — CRM · identité acheteuse additive (livraison, électronique, contact) › I1 : écrire l'identité additive la pose en base (livraison + paire électronique + contact) (368ms)
+  -  53 e2e\p062-crm-party.spec.ts:154:7 › P062 E2E-1 — CRM · identité acheteuse additive (livraison, électronique, contact) › I2 : une paire électronique à moitié vide est refusée à l'entrée, rien n'est écrit
+  -  54 e2e\p062-crm-party.spec.ts:166:7 › P062 E2E-1 — CRM · identité acheteuse additive (livraison, électronique, contact) › I3 : sans crm:write, l'écriture d'identité est REFUSÉE — la lecture reste possible
+◇ injected env (0) from .env.local
+  ok 51 e2e\p062-company-settings.spec.ts:263:7 › P062 E2E-3 — Réglages · section Entreprise (identité légale du vendeur) › S5 : sans company:write, la configuration est REFUSÉE — et la lecture reste possible (5.0s)
+  ok 55 e2e\p062-erp-invoice.spec.ts:177:7 › P062 E2E-2 — ERP · émission Factur-X multi-taux, refusée puis acceptée (SC-007) › V1 : acheteur incomplet → transition draft→sent REFUSÉE (garde T015), manque NOMMÉ, PDF jamais produit (1.0s)
+  x  57 e2e\p062-erp-invoice.spec.ts:201:7 › P062 E2E-2 — ERP · émission Factur-X multi-taux, refusée puis acceptée (SC-007) › V2 : acheteur complet → émission ACCEPTÉE (Factur-X PDF), mentions additives relues en base (429ms)
+  -  58 e2e\p062-erp-invoice.spec.ts:251:7 › P062 E2E-2 — ERP · émission Factur-X multi-taux, refusée puis acceptée (SC-007) › V3 : un taux hors pack du vendeur est refusé AU DÉPÔT (fail-closed), avant toute écriture
+◇ injected env (0) from .env.local
+  x  59 e2e\p062-reception.spec.ts:202:7 › P062 E2E-4 — Réception : aller-retour émission→réception depuis l'écran (FR-011) › R1 : importer le CII réellement émis → ligne 'received' à l'écran, persistance relue en base (0ms)
+  -  60 e2e\p062-reception.spec.ts:233:7 › P062 E2E-4 — Réception : aller-retour émission→réception depuis l'écran (FR-011) › R2 : fichier illisible → refus affiché TEL QUEL nommant « total (BT-112) », zéro écriture
+  -  61 e2e\p062-reception.spec.ts:251:7 › P062 E2E-4 — Réception : aller-retour émission→réception depuis l'écran (FR-011) › R3 : mêmes octets importés deux fois → 409 DIT à l'écran, toujours une seule ligne
+  ok 56 e2e\p062-company-settings.spec.ts:279:7 › P062 E2E-3 — Réglages · section Entreprise (identité légale du vendeur) › S6 : le bandeau « données de test » vient du serveur, et n'est pas saisissable (4.9s)
+  ok 63 e2e\ux-startup-boot.spec.ts:18:7 › LOT UX-STARTUP: moteur d'intégrité › le flux de diagnostic diffuse réellement des vérifications (NDJSON) (153ms)
+  ok 64 e2e\ux-startup-boot.spec.ts:64:7 › LOT UX-STARTUP: moteur d'intégrité › l'écran affiche la grille des sous-systèmes puis atteint le bureau (3.8s)
+◇ injected env (0) from .env.local
+  x  48 e2e\lot23-catalogue-code.spec.ts:177:7 › LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE) › C7 : aucun élément ne permet de lancer un skill arbitraire (informatif strict) (26.7s)
+  x  62 e2e\planner-ollama.spec.ts:110:7 › Feature 006 E2E : Planificateur gouverné (cerveau local) › PL1 : origine étiquetée + étapes formées + zéro outil fantôme (honnêteté) (94ms)
+  x  67 e2e\planner-ollama.spec.ts:135:7 › Feature 006 E2E : Planificateur gouverné (cerveau local) › PL2 : cerveau chaud → plan réel ≠ démo, ≥2 étapes enchaînées (SC-001/SC-005) (128ms)
+  x  68 e2e\planner-ollama.spec.ts:152:7 › Feature 006 E2E : Planificateur gouverné (cerveau local) › PL3 : le plan du cerveau est accepté puis journalisé par la voie gouvernée PROVEN (SC-002) (197ms)
+  x  69 e2e\planner-ollama.spec.ts:218:7 › Feature 006 E2E : Planificateur gouverné (cerveau local) › PL4 : gardes d'accès — 401 sans session, 403 origine non fiable (259ms)
+  ok 66 e2e\lot23-catalogue-code.spec.ts:189:7 › LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE) › C8 : GARDE-FOUS (interception) — erreur API → état d'erreur, JAMAIS de faux succès (5.2s)
+◇ injected env (0) from .env.local
+  x  65 e2e\voice-pilotage.spec.ts:179:7 › P059 — la voix crée une mission réelle et refuse le reste › V1 : une phrase dictée crée une mission PERSISTÉE, retrouvée par l'API (10.1s)
+  -  72 e2e\voice-pilotage.spec.ts:227:7 › P059 — la voix crée une mission réelle et refuse le reste › V2 : une commande écrite ouvre l'application demandée, sans rien créer
+  -  73 e2e\voice-pilotage.spec.ts:253:7 › P059 — la voix crée une mission réelle et refuse le reste › V3 : une demande d'exécution est refusée, et n'écrit rien
+  -  74 e2e\voice-pilotage.spec.ts:274:7 › P059 — la voix crée une mission réelle et refuse le reste › V4 : une phrase hors grammaire est refusée, sans supposition
+◇ injected env (0) from .env.local
+  x  70 e2e\lot23-catalogue-code.spec.ts:206:7 › LOT 23 E2E — Exécution JavaScript GOUVERNÉE (backend RÉEL, no interception) › J1 : parcours nominal — le noyau exécute vraiment le JS et le résultat est relu (201ms)
+◇ injected env (0) from .env.local
+  x  12 e2e\lot18-operator-core.spec.ts:84:7 › LOT 19 — Operator Core piloté depuis le cockpit (preuve réelle) › A : le cockpit déclenche la mission gouvernée et rend le journal RÉEL (1.6m)
+  -  76 e2e\lot18-operator-core.spec.ts:147:7 › LOT 19 — Operator Core piloté depuis le cockpit (preuve réelle) › B : annulation depuis le cockpit — l'issue RÉELLE du kernel est reflétée
+  -  77 e2e\lot18-operator-core.spec.ts:217:7 › LOT 19 — Operator Core piloté depuis le cockpit (preuve réelle) › C : échec réel du transport — jamais affiché comme un succès
+  -  78 e2e\lot18-operator-core.spec.ts:234:7 › LOT 19 — Operator Core piloté depuis le cockpit (preuve réelle) › D : authentification et isolation — 401 fail-closed, 404 sans fuite
+  -  79 e2e\lot18-operator-core.spec.ts:250:7 › LOT 19 — Operator Core piloté depuis le cockpit (preuve réelle) › E : mission terminale — garde UI + refus backend (409 conflict)
+  x  75 e2e\lot23-catalogue-code.spec.ts:241:7 › LOT 23 E2E — Exécution JavaScript GOUVERNÉE (backend RÉEL, no interception) › J2 : erreur runtime RÉELLE — le code lève côté serveur → verdict 'erreur', jamais un succès (264ms)
+  ok 80 e2e\lot23-catalogue-code.spec.ts:258:7 › LOT 23 E2E — Exécution JavaScript GOUVERNÉE (backend RÉEL, no interception) › J3 : Python gouverné BLOCKED — bouton désactivé, aucun succès simulé (4.9s)
+  ok 81 e2e\lot23-catalogue-code.spec.ts:272:7 › LOT 23 E2E — Exécution JavaScript GOUVERNÉE (backend RÉEL, no interception) › J4 : SÉCURITÉ contrat — exécution sans session → refus 401 (le scope n'est pas contournable) (50ms)
+[T015 e2e] nettoyage : tenant 76e5d9f5-5c19-4a9b-ada4-347a387f9e04 + projet + dossier atelier supprimés.
+  x  71 e2e\workspace-root.spec.ts:78:7 › 039 T015 — Atelier (provisionnement confiné) depuis l'écran Espaces › provisionner l'atelier depuis l'écran, relire l'état, et ne plus pouvoir re-provisionner (24.1s)
+
+
+  1) e2e\cockpit-orchestrated.spec.ts:58:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E1: List orchestrated missions returns valid envelope 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      24 |     data: { email: "demo@kelyos.dev", password: "demo" },
+      25 |   });
+    > 26 |   expect(res.ok()).toBeTruthy();
+         |                    ^
+      27 |   const body = await res.json();
+      28 |   expect(body.ok).toBe(true);
+      29 |   // Extract cookie from Set-Cookie header
+        at loginAsDemo (D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:26:20)
+        at D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:54:20
+
+    Error Context: test-results\cockpit-orchestrated-LOT-1-b166b-ions-returns-valid-envelope\error-context.md
+
+  2) e2e\cockpit-orchestrated.spec.ts:69:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E2: Create and execute a mission with system.info 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      24 |     data: { email: "demo@kelyos.dev", password: "demo" },
+      25 |   });
+    > 26 |   expect(res.ok()).toBeTruthy();
+         |                    ^
+      27 |   const body = await res.json();
+      28 |   expect(body.ok).toBe(true);
+      29 |   // Extract cookie from Set-Cookie header
+        at loginAsDemo (D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:26:20)
+        at D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:54:20
+
+    Error Context: test-results\cockpit-orchestrated-LOT-1-24ab2--a-mission-with-system-info\error-context.md
+
+  3) e2e\cockpit-orchestrated.spec.ts:98:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E3: Cancel terminal mission returns 409 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      24 |     data: { email: "demo@kelyos.dev", password: "demo" },
+      25 |   });
+    > 26 |   expect(res.ok()).toBeTruthy();
+         |                    ^
+      27 |   const body = await res.json();
+      28 |   expect(body.ok).toBe(true);
+      29 |   // Extract cookie from Set-Cookie header
+        at loginAsDemo (D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:26:20)
+        at D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:54:20
+
+    Error Context: test-results\cockpit-orchestrated-LOT-1-7bbe3-erminal-mission-returns-409\error-context.md
+
+  4) e2e\cockpit-orchestrated.spec.ts:123:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E4: Idempotent cancel on already-cancel_requested state 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      24 |     data: { email: "demo@kelyos.dev", password: "demo" },
+      25 |   });
+    > 26 |   expect(res.ok()).toBeTruthy();
+         |                    ^
+      27 |   const body = await res.json();
+      28 |   expect(body.ok).toBe(true);
+      29 |   // Extract cookie from Set-Cookie header
+        at loginAsDemo (D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:26:20)
+        at D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:54:20
+
+    Error Context: test-results\cockpit-orchestrated-LOT-1-7b6f5-eady-cancel-requested-state\error-context.md
+
+  5) e2e\cockpit-orchestrated.spec.ts:141:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E5: Unauthenticated request returns 401 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      24 |     data: { email: "demo@kelyos.dev", password: "demo" },
+      25 |   });
+    > 26 |   expect(res.ok()).toBeTruthy();
+         |                    ^
+      27 |   const body = await res.json();
+      28 |   expect(body.ok).toBe(true);
+      29 |   // Extract cookie from Set-Cookie header
+        at loginAsDemo (D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:26:20)
+        at D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:54:20
+
+    Error Context: test-results\cockpit-orchestrated-LOT-1-ec26a-ticated-request-returns-401\error-context.md
+
+  6) e2e\cockpit-orchestrated.spec.ts:151:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E6: Unauthenticated cancel returns 401 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      24 |     data: { email: "demo@kelyos.dev", password: "demo" },
+      25 |   });
+    > 26 |   expect(res.ok()).toBeTruthy();
+         |                    ^
+      27 |   const body = await res.json();
+      28 |   expect(body.ok).toBe(true);
+      29 |   // Extract cookie from Set-Cookie header
+        at loginAsDemo (D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:26:20)
+        at D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:54:20
+
+    Error Context: test-results\cockpit-orchestrated-LOT-1-375c4-nticated-cancel-returns-401\error-context.md
+
+  7) e2e\cockpit-orchestrated.spec.ts:162:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E7: POST with non-trusted origin is rejected 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      24 |     data: { email: "demo@kelyos.dev", password: "demo" },
+      25 |   });
+    > 26 |   expect(res.ok()).toBeTruthy();
+         |                    ^
+      27 |   const body = await res.json();
+      28 |   expect(body.ok).toBe(true);
+      29 |   // Extract cookie from Set-Cookie header
+        at loginAsDemo (D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:26:20)
+        at D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:54:20
+
+    Error Context: test-results\cockpit-orchestrated-LOT-1-59cdd--trusted-origin-is-rejected\error-context.md
+
+  8) e2e\cockpit-orchestrated.spec.ts:180:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E8: Page loads with boot sequence 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      24 |     data: { email: "demo@kelyos.dev", password: "demo" },
+      25 |   });
+    > 26 |   expect(res.ok()).toBeTruthy();
+         |                    ^
+      27 |   const body = await res.json();
+      28 |   expect(body.ok).toBe(true);
+      29 |   // Extract cookie from Set-Cookie header
+        at loginAsDemo (D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:26:20)
+        at D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:54:20
+
+    Error Context: test-results\cockpit-orchestrated-LOT-1-06b0d-ge-loads-with-boot-sequence\error-context.md
+
+  9) e2e\cockpit-orchestrated.spec.ts:190:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E9: Dashboard section renders (session required) 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      24 |     data: { email: "demo@kelyos.dev", password: "demo" },
+      25 |   });
+    > 26 |   expect(res.ok()).toBeTruthy();
+         |                    ^
+      27 |   const body = await res.json();
+      28 |   expect(body.ok).toBe(true);
+      29 |   // Extract cookie from Set-Cookie header
+        at loginAsDemo (D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:26:20)
+        at D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:54:20
+
+    Error Context: test-results\cockpit-orchestrated-LOT-1-af0a0-n-renders-session-required-\error-context.md
+
+  10) e2e\cockpit-orchestrated.spec.ts:215:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E10: Dashboard OrchestratedSection renders missions list 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      24 |     data: { email: "demo@kelyos.dev", password: "demo" },
+      25 |   });
+    > 26 |   expect(res.ok()).toBeTruthy();
+         |                    ^
+      27 |   const body = await res.json();
+      28 |   expect(body.ok).toBe(true);
+      29 |   // Extract cookie from Set-Cookie header
+        at loginAsDemo (D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:26:20)
+        at D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:54:20
+
+    Error Context: test-results\cockpit-orchestrated-LOT-1-b9e3f-ction-renders-missions-list\error-context.md
+
+  11) e2e\cockpit-orchestrated.spec.ts:253:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E11: Cancel button click triggers confirm dialog and API call 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      24 |     data: { email: "demo@kelyos.dev", password: "demo" },
+      25 |   });
+    > 26 |   expect(res.ok()).toBeTruthy();
+         |                    ^
+      27 |   const body = await res.json();
+      28 |   expect(body.ok).toBe(true);
+      29 |   // Extract cookie from Set-Cookie header
+        at loginAsDemo (D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:26:20)
+        at D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:54:20
+
+    Error Context: test-results\cockpit-orchestrated-LOT-1-7d9c2-confirm-dialog-and-API-call\error-context.md
+
+  12) e2e\cockpit-orchestrated.spec.ts:286:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E12: Terminal mission conflict via direct API (verified through UI state) 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      24 |     data: { email: "demo@kelyos.dev", password: "demo" },
+      25 |   });
+    > 26 |   expect(res.ok()).toBeTruthy();
+         |                    ^
+      27 |   const body = await res.json();
+      28 |   expect(body.ok).toBe(true);
+      29 |   // Extract cookie from Set-Cookie header
+        at loginAsDemo (D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:26:20)
+        at D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:54:20
+
+    Error Context: test-results\cockpit-orchestrated-LOT-1-360fd--verified-through-UI-state-\error-context.md
+
+  13) e2e\cockpit-orchestrated.spec.ts:320:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E13: Cancel button accessibility (title, disabled state) 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      24 |     data: { email: "demo@kelyos.dev", password: "demo" },
+      25 |   });
+    > 26 |   expect(res.ok()).toBeTruthy();
+         |                    ^
+      27 |   const body = await res.json();
+      28 |   expect(body.ok).toBe(true);
+      29 |   // Extract cookie from Set-Cookie header
+        at loginAsDemo (D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:26:20)
+        at D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:54:20
+
+    Error Context: test-results\cockpit-orchestrated-LOT-1-68894-ility-title-disabled-state-\error-context.md
+
+  14) e2e\cockpit-orchestrated.spec.ts:341:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E14: POST returns 202 with pending mission 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      24 |     data: { email: "demo@kelyos.dev", password: "demo" },
+      25 |   });
+    > 26 |   expect(res.ok()).toBeTruthy();
+         |                    ^
+      27 |   const body = await res.json();
+      28 |   expect(body.ok).toBe(true);
+      29 |   // Extract cookie from Set-Cookie header
+        at loginAsDemo (D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:26:20)
+        at D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:54:20
+
+    Error Context: test-results\cockpit-orchestrated-LOT-1-ab223-ns-202-with-pending-mission\error-context.md
+
+  15) e2e\cockpit-orchestrated.spec.ts:372:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E15: Async mission transitions to running 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      24 |     data: { email: "demo@kelyos.dev", password: "demo" },
+      25 |   });
+    > 26 |   expect(res.ok()).toBeTruthy();
+         |                    ^
+      27 |   const body = await res.json();
+      28 |   expect(body.ok).toBe(true);
+      29 |   // Extract cookie from Set-Cookie header
+        at loginAsDemo (D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:26:20)
+        at D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:54:20
+
+    Error Context: test-results\cockpit-orchestrated-LOT-1-d9786-sion-transitions-to-running\error-context.md
+
+  16) e2e\cockpit-orchestrated.spec.ts:402:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E16: Real cancel of running mission via API 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      24 |     data: { email: "demo@kelyos.dev", password: "demo" },
+      25 |   });
+    > 26 |   expect(res.ok()).toBeTruthy();
+         |                    ^
+      27 |   const body = await res.json();
+      28 |   expect(body.ok).toBe(true);
+      29 |   // Extract cookie from Set-Cookie header
+        at loginAsDemo (D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:26:20)
+        at D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:54:20
+
+    Error Context: test-results\cockpit-orchestrated-LOT-1-3cdad--of-running-mission-via-API\error-context.md
+
+  17) e2e\cockpit-orchestrated.spec.ts:443:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E17: Dashboard real Cancel click on running mission 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      24 |     data: { email: "demo@kelyos.dev", password: "demo" },
+      25 |   });
+    > 26 |   expect(res.ok()).toBeTruthy();
+         |                    ^
+      27 |   const body = await res.json();
+      28 |   expect(body.ok).toBe(true);
+      29 |   // Extract cookie from Set-Cookie header
+        at loginAsDemo (D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:26:20)
+        at D:\ALL_JARVIS\aria\e2e\cockpit-orchestrated.spec.ts:54:20
+
+    Error Context: test-results\cockpit-orchestrated-LOT-1-0bcc5-el-click-on-running-mission\error-context.md
+
+  18) e2e\journal-steps.spec.ts:44:7 › LOT 16 E2E: Step journal read API › S1/S2/S5: sync mission is journaled and readable via steps endpoint 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      20 |     data: { email: "demo@kelyos.dev", password: "demo" },
+      21 |   });
+    > 22 |   expect(res.ok()).toBeTruthy();
+         |                    ^
+      23 |   const setCookie = res.headers()["set-cookie"] ?? "";
+      24 |   const match = setCookie.match(/kelyos_session=([^;]+)/);
+      25 |   return match ? match[1] : "";
+        at loginAsDemo (D:\ALL_JARVIS\aria\e2e\journal-steps.spec.ts:22:20)
+        at D:\ALL_JARVIS\aria\e2e\journal-steps.spec.ts:45:26
+
+    Error Context: test-results\journal-steps-LOT-16-E2E-S-5d03f-readable-via-steps-endpoint\error-context.md
+
+  19) e2e\journal-steps.spec.ts:90:7 › LOT 16 E2E: Step journal read API › S3: unauthenticated steps request → 401 (fail-closed) 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 401
+    Received: 404
+
+      94 |       { headers: { Origin: BASE } },
+      95 |     );
+    > 96 |     expect(res.status()).toBe(401);
+         |                          ^
+      97 |   });
+      98 |
+      99 |   test("S4: unknown/foreign mission id → 404 (no existence leak)", async ({ request }) => {
+        at D:\ALL_JARVIS\aria\e2e\journal-steps.spec.ts:96:26
+
+    Error Context: test-results\journal-steps-LOT-16-E2E-S-3999e--request-→-401-fail-closed-\error-context.md
+
+  20) e2e\journal-steps.spec.ts:99:7 › LOT 16 E2E: Step journal read API › S4: unknown/foreign mission id → 404 (no existence leak) 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      20 |     data: { email: "demo@kelyos.dev", password: "demo" },
+      21 |   });
+    > 22 |   expect(res.ok()).toBeTruthy();
+         |                    ^
+      23 |   const setCookie = res.headers()["set-cookie"] ?? "";
+      24 |   const match = setCookie.match(/kelyos_session=([^;]+)/);
+      25 |   return match ? match[1] : "";
+        at loginAsDemo (D:\ALL_JARVIS\aria\e2e\journal-steps.spec.ts:22:20)
+        at D:\ALL_JARVIS\aria\e2e\journal-steps.spec.ts:100:26
+
+    Error Context: test-results\journal-steps-LOT-16-E2E-S-6c0d7-id-→-404-no-existence-leak-\error-context.md
+
+  21) e2e\lot17-cancel-timeout.spec.ts:71:7 › LOT 17 E2E — annulations & timeouts › E1: async mission cancelled while running → terminal `cancelled` (démonstratif) 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      27 |     data: { email: "demo@kelyos.dev", password: "demo" },
+      28 |   });
+    > 29 |   expect(res.ok()).toBeTruthy();
+         |                    ^
+      30 |   const setCookie = res.headers()["set-cookie"] ?? "";
+      31 |   const match = setCookie.match(/kelyos_session=([^;]+)/);
+      32 |   return match ? match[1] : "";
+        at loginAsDemo (D:\ALL_JARVIS\aria\e2e\lot17-cancel-timeout.spec.ts:29:20)
+        at D:\ALL_JARVIS\aria\e2e\lot17-cancel-timeout.spec.ts:72:19
+
+    Error Context: test-results\lot17-cancel-timeout-LOT-1-2a4a9-nal-cancelled-démonstratif-\error-context.md
+
+  22) e2e\lot17-cancel-timeout.spec.ts:99:7 › LOT 17 E2E — annulations & timeouts › E2: cancel AFTER terminal → 409 (no late overwrite) 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      27 |     data: { email: "demo@kelyos.dev", password: "demo" },
+      28 |   });
+    > 29 |   expect(res.ok()).toBeTruthy();
+         |                    ^
+      30 |   const setCookie = res.headers()["set-cookie"] ?? "";
+      31 |   const match = setCookie.match(/kelyos_session=([^;]+)/);
+      32 |   return match ? match[1] : "";
+        at loginAsDemo (D:\ALL_JARVIS\aria\e2e\lot17-cancel-timeout.spec.ts:29:20)
+        at D:\ALL_JARVIS\aria\e2e\lot17-cancel-timeout.spec.ts:100:19
+
+    Error Context: test-results\lot17-cancel-timeout-LOT-1-1258d-al-→-409-no-late-overwrite-\error-context.md
+
+  23) e2e\lot17-cancel-timeout.spec.ts:124:7 › LOT 17 E2E — annulations & timeouts › E3: cooperative tool timeout (?sync=1) → mission `timed_out`, journal step `uncertain` 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      27 |     data: { email: "demo@kelyos.dev", password: "demo" },
+      28 |   });
+    > 29 |   expect(res.ok()).toBeTruthy();
+         |                    ^
+      30 |   const setCookie = res.headers()["set-cookie"] ?? "";
+      31 |   const match = setCookie.match(/kelyos_session=([^;]+)/);
+      32 |   return match ? match[1] : "";
+        at loginAsDemo (D:\ALL_JARVIS\aria\e2e\lot17-cancel-timeout.spec.ts:29:20)
+        at D:\ALL_JARVIS\aria\e2e\lot17-cancel-timeout.spec.ts:125:19
+
+    Error Context: test-results\lot17-cancel-timeout-LOT-1-0c0ed-out-journal-step-uncertain-\error-context.md
+
+  24) e2e\lot17-cancel-timeout.spec.ts:152:7 › LOT 17 E2E — annulations & timeouts › E4: sync journal non-regression — one journal row per declared step 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      27 |     data: { email: "demo@kelyos.dev", password: "demo" },
+      28 |   });
+    > 29 |   expect(res.ok()).toBeTruthy();
+         |                    ^
+      30 |   const setCookie = res.headers()["set-cookie"] ?? "";
+      31 |   const match = setCookie.match(/kelyos_session=([^;]+)/);
+      32 |   return match ? match[1] : "";
+        at loginAsDemo (D:\ALL_JARVIS\aria\e2e\lot17-cancel-timeout.spec.ts:29:20)
+        at D:\ALL_JARVIS\aria\e2e\lot17-cancel-timeout.spec.ts:153:19
+
+    Error Context: test-results\lot17-cancel-timeout-LOT-1-d0113-urnal-row-per-declared-step\error-context.md
+
+  25) e2e\lot18-operator-core.spec.ts:84:7 › LOT 19 — Operator Core piloté depuis le cockpit (preuve réelle) › A : le cockpit déclenche la mission gouvernée et rend le journal RÉEL 
+
+    TimeoutError: locator.waitFor: Timeout 90000ms exceeded.
+    Call log:
+      - waiting for getByText('Exécution gouvernée réelle').first() to be visible
+
+
+       97 |
+       98 |     // Résultat : rapport rendu depuis la relecture du kernel + journal d'étapes réel.
+    >  99 |     await page.getByText("Exécution gouvernée réelle").first().waitFor({ timeout: 90_000 });
+          |                                                                ^
+      100 |     const body = await page.textContent("body");
+      101 |     const id = body?.match(UUID_RE)?.[0] ?? "";
+      102 |     expect(id, "le rapport affiche le vrai id kernel").toBeTruthy();
+        at D:\ALL_JARVIS\aria\e2e\lot18-operator-core.spec.ts:99:64
+
+    Error Context: test-results\lot18-operator-core-LOT-19-ad843-née-et-rend-le-journal-RÉEL\error-context.md
+
+    Error Context: test-results\lot18-operator-core-LOT-19-ad843-née-et-rend-le-journal-RÉEL\error-context.md
+
+  26) e2e\lot20-continuation.spec.ts:129:7 › LOT 20 — Reprise contrôlée workflow-persistent (preuve réelle) › A : parent `partial` RÉEL → proposition éligible calculée depuis le journal persisté 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      36 |     data: { email: "demo@kelyos.dev", password: "demo" },
+      37 |   });
+    > 38 |   expect(res.ok()).toBeTruthy();
+         |                    ^
+      39 |   const setCookie = res.headers()["set-cookie"] ?? "";
+      40 |   const match = setCookie.match(/kelyos_session=([^;]+)/);
+      41 |   return match ? match[1] : "";
+        at loginAsDemo (D:\ALL_JARVIS\aria\e2e\lot20-continuation.spec.ts:38:20)
+        at D:\ALL_JARVIS\aria\e2e\lot20-continuation.spec.ts:132:19
+
+    Error Context: test-results\lot20-continuation-LOT-20--8b62c--depuis-le-journal-persisté\error-context.md
+
+    Error Context: test-results\lot20-continuation-LOT-20--8b62c--depuis-le-journal-persisté\error-context.md
+
+  27) e2e\lot23-catalogue-code.spec.ts:133:7 › LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE) › C5 : onglet Skills charge l'INVENTAIRE RÉEL via /api/runtime/catalogue/skills 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+      137 |     // PREUVE BACKEND : le endpoint corrigé en LOT 23 répond 200 avec la liste.
+      138 |     const res = await context.request.get(`${BASE}/api/runtime/catalogue/skills`);
+    > 139 |     expect(res.status()).toBe(200);
+          |                          ^
+      140 |     const body = await res.json();
+      141 |     expect(Array.isArray(body.skills)).toBe(true);
+      142 |     expect(body.skills.length).toBeGreaterThan(0);
+        at D:\ALL_JARVIS\aria\e2e\lot23-catalogue-code.spec.ts:139:26
+
+    Error Context: test-results\lot23-catalogue-code-LOT-2-a9afe-pi-runtime-catalogue-skills\error-context.md
+
+  28) e2e\lot23-catalogue-code.spec.ts:153:7 › LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE) › C6 : SÉCURITÉ — aucun chemin interne / script / provenance exposé dans le DOM 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('skill-card').first()
+    Expected: visible
+    Timeout: 20000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('skill-card').first() with timeout 20000ms
+      - waiting for getByTestId('skill-card').first()
+
+
+      155 |     await openApp(page, "dashboard");
+      156 |     await page.getByRole("tab", { name: "Skills" }).click();
+    > 157 |     await expect(page.getByTestId("skill-card").first()).toBeVisible({ timeout: 20_000 });
+          |                                                          ^
+      158 |
+      159 |     const dom = await page.locator("body").innerText();
+      160 |     // Ni les champs bruts ni leur contenu ne doivent fuiter en UI.
+        at D:\ALL_JARVIS\aria\e2e\lot23-catalogue-code.spec.ts:157:58
+
+    Error Context: test-results\lot23-catalogue-code-LOT-2-8bca8-ovenance-exposé-dans-le-DOM\error-context.md
+
+  29) e2e\lot23-catalogue-code.spec.ts:177:7 › LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE) › C7 : aucun élément ne permet de lancer un skill arbitraire (informatif strict) 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('skill-card').first()
+    Expected: visible
+    Timeout: 20000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('skill-card').first() with timeout 20000ms
+      - waiting for getByTestId('skill-card').first()
+
+
+      179 |     await openApp(page, "dashboard");
+      180 |     await page.getByRole("tab", { name: "Skills" }).click();
+    > 181 |     await expect(page.getByTestId("skill-card").first()).toBeVisible({ timeout: 20_000 });
+          |                                                          ^
+      182 |
+      183 |     const section = page.getByTestId("catalogue-section");
+      184 |     // Pas de bouton d'exécution dans la section catalogue.
+        at D:\ALL_JARVIS\aria\e2e\lot23-catalogue-code.spec.ts:181:58
+
+    Error Context: test-results\lot23-catalogue-code-LOT-2-79570-bitraire-informatif-strict-\error-context.md
+
+  30) e2e\lot23-catalogue-code.spec.ts:206:7 › LOT 23 E2E — Exécution JavaScript GOUVERNÉE (backend RÉEL, no interception) › J1 : parcours nominal — le noyau exécute vraiment le JS et le résultat est relu 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      22 |     data: { email: "demo@kelyos.dev", password: "demo" },
+      23 |   });
+    > 24 |   expect(res.ok()).toBeTruthy();
+         |                    ^
+      25 |   const setCookie = res.headers()["set-cookie"] ?? "";
+      26 |   const match = setCookie.match(/kelyos_session=([^;]+)/);
+      27 |   return match ? match[1] : "";
+        at loginAsDemo (D:\ALL_JARVIS\aria\e2e\lot23-catalogue-code.spec.ts:24:20)
+        at openCockpitAuth (D:\ALL_JARVIS\aria\e2e\lot23-catalogue-code.spec.ts:47:17)
+        at D:\ALL_JARVIS\aria\e2e\lot23-catalogue-code.spec.ts:207:5
+
+    Error Context: test-results\lot23-catalogue-code-LOT-2-030c4--JS-et-le-résultat-est-relu\error-context.md
+
+  31) e2e\lot23-catalogue-code.spec.ts:241:7 › LOT 23 E2E — Exécution JavaScript GOUVERNÉE (backend RÉEL, no interception) › J2 : erreur runtime RÉELLE — le code lève côté serveur → verdict 'erreur', jamais un succès 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      22 |     data: { email: "demo@kelyos.dev", password: "demo" },
+      23 |   });
+    > 24 |   expect(res.ok()).toBeTruthy();
+         |                    ^
+      25 |   const setCookie = res.headers()["set-cookie"] ?? "";
+      26 |   const match = setCookie.match(/kelyos_session=([^;]+)/);
+      27 |   return match ? match[1] : "";
+        at loginAsDemo (D:\ALL_JARVIS\aria\e2e\lot23-catalogue-code.spec.ts:24:20)
+        at openCockpitAuth (D:\ALL_JARVIS\aria\e2e\lot23-catalogue-code.spec.ts:47:17)
+        at D:\ALL_JARVIS\aria\e2e\lot23-catalogue-code.spec.ts:242:5
+
+    Error Context: test-results\lot23-catalogue-code-LOT-2-cfd35-ict-erreur-jamais-un-succès\error-context.md
+
+  32) e2e\orchestrated-approval.spec.ts:66:7 › 045 — garde d'approbation par pas : cérémonie navigateur › A : pause 0 effet → Approuver (clic) → Reprendre (clic) → succeeded + effet dans l'atelier 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('orchestrated-approvals-panel')
+    Expected: visible
+    Timeout: 40000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('orchestrated-approvals-panel') with timeout 40000ms
+      - waiting for getByTestId('orchestrated-approvals-panel')
+
+
+      48 |   // Le polling du cockpit s'arrête sur `awaiting_approval` relu du kernel ; le panneau
+      49 |   // additif C9 apparaît alors — jamais avant (la pause est au POINT d'effet, C1).
+    > 50 |   await expect(page.getByTestId("orchestrated-approvals-panel")).toBeVisible({ timeout: 40_000 });
+         |                                                                  ^
+      51 |   await expect(page.getByTestId("orchestrated-approval-item").first()).toBeVisible();
+      52 | }
+      53 |
+        at launchAndAwaitPause (D:\ALL_JARVIS\aria\e2e\orchestrated-approval.spec.ts:50:66)
+        at D:\ALL_JARVIS\aria\e2e\orchestrated-approval.spec.ts:73:5
+
+    Error Context: test-results\orchestrated-approval-045--7f216-ceeded-effet-dans-l-atelier\error-context.md
+
+    Error Context: test-results\orchestrated-approval-045--7f216-ceeded-effet-dans-l-atelier\error-context.md
+
+  33) e2e\p062-crm-party.spec.ts:123:7 › P062 E2E-1 — CRM · identité acheteuse additive (livraison, électronique, contact) › I1 : écrire l'identité additive la pose en base (livraison + paire électronique + contact) 
+
+    Error: PATCH identité → 404 <!DOCTYPE html><html lang="en" class="geist_a71539c9-module__T19VSG__variable geist_mono_8d43a2aa-module__8Li5zG__variable h-full antialiased"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/chunks/%5Broot-of-the-server%5D__02nfq85._.css" data-precedence="next_static/chunks/[root-of-the-server]__02nfq85._.css"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_10z625~._.js"/><script src="/_next/static/chunks/node_modules_next_dist_compiled_next-devtools_index_0553esy.js" async=""></script><script src="/_next/static/chunks/node_modules_next_dist_compiled_react-dom_058-ah~._.js" async=""></script><script src="/_next/static/chunks/node_modules_next_dist_compiled_react-server-dom-turbopack_0p3wegg._.js" async=""></script><script src="/_next/static/chunks/node_modules_next_dist_compiled_0rpq4pf._.js" async=""></script><script src="/_next/static/chunks/node_modules_next_dist_client_0fhqo1d._.js" async=""></script><script src="/_next/static/chunks/node_modules_next_dist_115brz8._.js" async=""></script><script src="/_next/static/chunks/node_modules_%40swc_helpers_cjs_0-4ujiy._.js" async=""></script><script src="/_next/static/chunks/_0rqeker._.js" async=""></script><script src="/_next/static/chunks/turbopack-_0p44nws._.js" async=""></script><script src="/_next/static/chunks/node_modules_next_dist_0tt2wve._.js" async=""></script><script src="/_next/static/chunks/src_app_layout_tsx_004glpo._.js" async=""></script><script src="/_next/static/chunks/node_modules_next_dist_client_components_builtin_global-error_002ye8~.js" async=""></script><meta name="robots" content="noindex"/><meta name="next-size-adjust" content=""/><title>404: This page could not be found.</title><meta name="theme-color" content="#05060a"/><title>Kelyos — the AI operating system in your browser</title><meta name="description" content="Kelyos is an open-source, macOS-style web desktop with a live multi-agent brain — real tools, live code execution, and a local LLM that runs in your browser via WebGPU. No server, no API key required."/><meta name="application-name" content="Kelyos"/><link rel="author" href="https://sumanthkm.com"/><meta name="author" content="Sumanth Kumar M"/><meta name="keywords" content="AI operating system,multi-agent system,AI agents,web desktop,local LLM,WebGPU LLM,in-browser AI,open source,agent orchestration,Next.js"/><meta name="creator" content="Sumanth Kumar M"/><meta name="category" content="technology"/><link rel="canonical" href="https://sumanthkm.com/aria/"/><meta property="og:title" content="Kelyos — the AI operating system in your browser"/><meta property="og:description" content="Kelyos is an open-source, macOS-style web desktop with a live multi-agent brain — real tools, live code execution, and a local LLM that runs in your browser via WebGPU. No server, no API key required."/><meta property="og:url" content="https://sumanthkm.com/aria/"/><meta property="og:site_name" content="Kelyos"/><meta property="og:image" content="https://sumanthkm.com/aria/og.png"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content="Kelyos — AI operating system"/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Kelyos — the AI operating system in your browser"/><meta name="twitter:description" content="Kelyos is an open-source, macOS-style web desktop with a live multi-agent brain — real tools, live code execution, and a local LLM that runs in your browser via WebGPU. No server, no API key required."/><meta name="twitter:image" content="https://sumanthkm.com/aria/og.png"/><link rel="icon" href="/favicon.ico?favicon.0x3dzn~oxb6tn.ico" sizes="256x256" type="image/x-icon"/><link rel="icon" href="/icon.svg?icon.0bcgycubxfzyz.svg" sizes="any" type="image/svg+xml"/><script src="/_next/static/chunks/node_modules_next_dist_build_polyfills_polyfill-nomodule.js" noModule=""></script></head><body class="h-full overflow-hidden"><div hidden=""><!--$--><!--/$--></div><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Kelyos","applicationCategory":"DeveloperApplication","operatingSystem":"Web (any modern browser)","description":"Kelyos is an open-source, macOS-style web desktop with a live multi-agent brain — real tools, live code execution, and a local LLM that runs in your browser via WebGPU. No server, no API key required.","url":"https://sumanthkm.com/aria/","author":{"@type":"Person","name":"Sumanth Kumar M","url":"https://sumanthkm.com"},"license":"https://www.apache.org/licenses/LICENSE-2.0","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Multi-agent orchestration","In-browser local LLM (WebGPU)","Live web search","Python & JavaScript code execution","AI image generation","Voice mode"],"softwareHelp":"https://sumanthkm.com/aria/about/","codeRepository":"https://github.com/skmdroid/aria"}</script><div style="font-family:system-ui,&quot;Segoe UI&quot;,Roboto,Helvetica,Arial,sans-serif,&quot;Apple Color Emoji&quot;,&quot;Segoe UI Emoji&quot;;height:100vh;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center"><div><style>body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}</style><h1 class="next-error-h1" style="display:inline-block;margin:0 20px 0 0;padding:0 23px 0 0;font-size:24px;font-weight:500;vertical-align:top;line-height:49px">404</h1><div style="display:inline-block"><h2 style="font-size:14px;font-weight:400;line-height:49px;margin:0">This page could not be found.</h2></div></div></div><!--$--><!--/$--><script id="_R_">self.__next_r="bBir8M4Gt7vKimGHbIxbk"</script><script src="/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_10z625~._.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"7:I[\"[project]/node_modules/next/dist/next-devtools/userspace/app/segment-explorer-node.js [app-client] (ecmascript)\",[\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\",\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\"],\"SegmentViewNode\"]\n9:\"$Sreact.fragment\"\n1d:I[\"[project]/node_modules/next/dist/client/components/layout-router.js [app-client] (ecmascript)\",[\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\",\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\"],\"default\"]\n1f:I[\"[project]/node_modules/next/dist/client/components/render-from-template-context.js [app-client] (ecmascript)\",[\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\",\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\"],\"default\"]\n49:I[\"[project]/node_modules/next/dist/lib/framework/boundary-components.js [app-client] (ecmascript)\",[\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\",\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\"],\"OutletBoundary\"]\n4b:\"$Sreact.suspense\"\n5a:I[\"[project]/node_modules/next/dist/lib/framework/boundary-components.js [app-client] (ecmascript)\",[\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\",\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\"],\"ViewportBoundary\"]\n64:I[\"[project]/node_modules/next/dist/lib/framework/boundary-components.js [app-client] (ecmascript)\",[\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\",\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\"],\"MetadataBoundary\"]\n6b:I[\"[project]/node_modules/next/dist/client/components/builtin/global-error.js [app-client] (ecmascript)\",[\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\",\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\",\"/_next/static/chunks/node_modules_next_dist_client_components_builtin_global-error_002ye8~.js\"],\"default\",1]\n8f:I[\"[project]/node_modules/next/dist/lib/metadata/generate/icon-mark.js [app-client] (ecmascript)\",[\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\",\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\"],\"IconMark\"]\n:HL[\"/_next/static/chunks/%5Broot-of-the-server%5D__02nfq85._.css\",\"style\"]\n1:D\"$4\"\n1:D\"$2\"\n1:D\"$5\"\n1:null\nd:D\"$17\"\nd:D\"$e\"\nd:D\"$19\"\n21:D\"$23\"\n21:D\"$22\"\n21:D\"$25\"\n21:D\"$24\"\n21:D\"$26\"\n21:[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"},\"$24\",\"$27\",1],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}},\"$24\",\"$2a\",1],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404},\"$24\",\"$2b\",1],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"},\"$24\",\"$2d\",1]},\"$24\",\"$2c\",1]]},\"$24\",\"$29\",1]},\"$24\",\"$28\",1]]\n"])</script><script>self.__next_f.push([1,"d:[\"$\",\"html\",null,{\"lang\":\"en\",\"className\":\"geist_a71539c9-module__T19VSG__variable geist_mono_8d43a2aa-module__8Li5zG__variable h-full antialiased\",\"children\":[\"$\",\"body\",null,{\"className\":\"h-full overflow-hidden\",\"children\":[[\"$\",\"script\",null,{\"type\":\"application/ld+json\",\"dangerouslySetInnerHTML\":{\"__html\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"SoftwareApplication\\\",\\\"name\\\":\\\"Kelyos\\\",\\\"applicationCategory\\\":\\\"DeveloperApplication\\\",\\\"operatingSystem\\\":\\\"Web (any modern browser)\\\",\\\"description\\\":\\\"Kelyos is an open-source, macOS-style web desktop with a live multi-agent brain — real tools, live code execution, and a local LLM that runs in your browser via WebGPU. No server, no API key required.\\\",\\\"url\\\":\\\"https://sumanthkm.com/aria/\\\",\\\"author\\\":{\\\"@type\\\":\\\"Person\\\",\\\"name\\\":\\\"Sumanth Kumar M\\\",\\\"url\\\":\\\"https://sumanthkm.com\\\"},\\\"license\\\":\\\"https://www.apache.org/licenses/LICENSE-2.0\\\",\\\"isAccessibleForFree\\\":true,\\\"offers\\\":{\\\"@type\\\":\\\"Offer\\\",\\\"price\\\":\\\"0\\\",\\\"priceCurrency\\\":\\\"USD\\\"},\\\"featureList\\\":[\\\"Multi-agent orchestration\\\",\\\"In-browser local LLM (WebGPU)\\\",\\\"Live web search\\\",\\\"Python \u0026 JavaScript code execution\\\",\\\"AI image generation\\\",\\\"Voice mode\\\"],\\\"softwareHelp\\\":\\\"https://sumanthkm.com/aria/about/\\\",\\\"codeRepository\\\":\\\"https://github.com/skmdroid/aria\\\"}\"}},\"$e\",\"$1b\",1],[\"$\",\"$L1d\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L1f\",null,{},null,\"$1e\",1],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[\"$\",\"$L7\",\"c-not-found\",{\"type\":\"not-found\",\"pagePath\":\"__next_builtin__not-found.js\",\"children\":[\"$21\",[]]},null,\"$20\",0],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\",\"segmentViewBoundaries\":[[\"$\",\"$L7\",null,{\"type\":\"boundary:not-found\",\"pagePath\":\"__next_builtin__not-found.js@boundary\"},null,\"$2e\",1],\"$undefined\",\"$undefined\",[\"$\",\"$L7\",null,{\"type\":\"boundary:global-error\",\"pagePath\":\"__next_builtin__global-error.js\"},null,\"$2f\",1]]},null,\"$1c\",1]]},\"$e\",\"$1a\",1]},\"$e\",\"$18\",1]\n"])</script><script>self.__next_f.push([1,"35:D\"$39\"\n35:D\"$36\"\n35:D\"$3b\"\n35:D\"$3a\"\n35:D\"$3c\"\n35:[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"},\"$3a\",\"$3d\",1],[\"$\",\"div\",null,{\"style\":\"$21:1:props:style\",\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}},\"$3a\",\"$40\",1],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":\"$21:1:props:children:props:children:1:props:style\",\"children\":404},\"$3a\",\"$41\",1],[\"$\",\"div\",null,{\"style\":\"$21:1:props:children:props:children:2:props:style\",\"children\":[\"$\",\"h2\",null,{\"style\":\"$21:1:props:children:props:children:2:props:children:props:style\",\"children\":\"This page could not be found.\"},\"$3a\",\"$43\",1]},\"$3a\",\"$42\",1]]},\"$3a\",\"$3f\",1]},\"$3a\",\"$3e\",1]]\n44:D\"$46\"\n44:D\"$45\"\n44:D\"$48\"\n44:[\"$\",\"$L49\",null,{\"children\":[\"$\",\"$4b\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@4c\"},\"$45\",\"$4a\",1]},\"$45\",\"$47\",1]\n4f:D\"$52\"\n4f:D\"$50\"\n4f:D\"$54\"\n4f:[\"$\",\"meta\",null,{\"name\":\"robots\",\"content\":\"noindex\"},\"$50\",\"$53\",1]\n55:D\"$57\"\n55:D\"$56\"\n55:D\"$59\"\n5b:D\"$5d\"\n5b:D\"$5c\"\n55:[\"$\",\"$L5a\",null,{\"children\":\"$L5b\"},\"$56\",\"$58\",1]\n5e:D\"$60\"\n5e:D\"$5f\"\n5e:D\"$62\"\n66:D\"$68\"\n66:D\"$67\"\n5e:[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$L64\",null,{\"children\":[\"$\",\"$4b\",null,{\"name\":\"Next.Metadata\",\"children\":\"$L66\"},\"$5f\",\"$65\",1]},\"$5f\",\"$63\",1]},\"$5f\",\"$61\",1]\n6a:[]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":\"$1\",\"c\":[\"\",\"api\",\"crm\",\"contacts\",\"identity?id=9840d89b-ef7d-486b-8908-ff98170c6c31\"],\"q\":\"?id=9840d89b-ef7d-486b-8908-ff98170c6c31\",\"i\":true,\"f\":[[[\"\",{\"children\":[\"/_not-found\",{\"children\":[\"__PAGE__?{\\\"id\\\":\\\"9840d89b-ef7d-486b-8908-ff98170c6c31\\\"}\",{}]}]},\"$undefined\",\"$undefined\",16],[[\"$\",\"$L7\",\"layout\",{\"type\":\"layout\",\"pagePath\":\"layout.tsx\",\"children\":[\"$\",\"$9\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/%5Broot-of-the-server%5D__02nfq85._.css\",\"precedence\":\"next_static/chunks/[root-of-the-server]__02nfq85._.css\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"},null,\"$a\",0],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\",\"async\":true,\"nonce\":\"$undefined\"},null,\"$b\",0],[\"$\",\"script\",\"script-1\",{\"src\":\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\",\"async\":true,\"nonce\":\"$undefined\"},null,\"$c\",0]],\"$d\"]},null,\"$8\",1]},null,\"$6\",0],{\"children\":[[\"$\",\"$9\",\"c\",{\"children\":[null,[\"$\",\"$L1d\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L1f\",null,{},null,\"$32\",1],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\",\"segmentViewBoundaries\":[\"$undefined\",\"$undefined\",\"$undefined\",\"$undefined\"]},null,\"$31\",1]]},null,\"$30\",0],{\"children\":[[\"$\",\"$9\",\"c\",{\"children\":[[\"$\",\"$L7\",\"c-page\",{\"type\":\"page\",\"pagePath\":\"__next_builtin__not-found.js\",\"children\":\"$35\"},null,\"$34\",1],null,\"$44\"]},null,\"$33\",0],{},null,false,null]},null,false,\"$@4d\"]},null,false,null],[\"$\",\"$9\",\"h\",{\"children\":[\"$4f\",\"$55\",\"$5e\",[\"$\",\"meta\",null,{\"name\":\"next-size-adjust\",\"content\":\"\"},null,\"$69\",1]]},null,\"$4e\",0],false]],\"m\":\"$W6a\",\"G\":[\"$6b\",[\"$\",\"$L7\",\"ge-svn\",{\"type\":\"global-error\",\"pagePath\":\"__next_builtin__global-error.js\",\"children\":[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/%5Broot-of-the-server%5D__02nfq85._.css\",\"precedence\":\"next_static/chunks/[root-of-the-server]__02nfq85._.css\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"},null,\"$6d\",0]]},null,\"$6c\",0]],\"S\":false,\"h\":null,\"s\":\"$undefined\",\"l\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"development\"}\n"])</script><script>self.__next_f.push([1,"6e:[]\n4d:D\"$6f\"\n4d:\"$W6e\"\n5b:D\"$70\"\n5b:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"},\"$45\",\"$71\",0],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"},\"$45\",\"$72\",0],[\"$\",\"meta\",\"2\",{\"name\":\"theme-color\",\"content\":\"#05060a\"},\"$45\",\"$73\",0]]\n4c:D\"$74\"\n4c:null\n66:D\"$75\"\n"])</script><script>self.__next_f.push([1,"66:[[\"$\",\"title\",\"0\",{\"children\":\"Kelyos — the AI operating system in your browser\"},\"$45\",\"$76\",0],[\"$\",\"meta\",\"1\",{\"name\":\"description\",\"content\":\"Kelyos is an open-source, macOS-style web desktop with a live multi-agent brain — real tools, live code execution, and a local LLM that runs in your browser via WebGPU. No server, no API key required.\"},\"$45\",\"$77\",0],[\"$\",\"meta\",\"2\",{\"name\":\"application-name\",\"content\":\"Kelyos\"},\"$45\",\"$78\",0],[\"$\",\"link\",\"3\",{\"rel\":\"author\",\"href\":\"https://sumanthkm.com\"},\"$45\",\"$79\",0],[\"$\",\"meta\",\"4\",{\"name\":\"author\",\"content\":\"Sumanth Kumar M\"},\"$45\",\"$7a\",0],[\"$\",\"meta\",\"5\",{\"name\":\"keywords\",\"content\":\"AI operating system,multi-agent system,AI agents,web desktop,local LLM,WebGPU LLM,in-browser AI,open source,agent orchestration,Next.js\"},\"$45\",\"$7b\",0],[\"$\",\"meta\",\"6\",{\"name\":\"creator\",\"content\":\"Sumanth Kumar M\"},\"$45\",\"$7c\",0],[\"$\",\"meta\",\"7\",{\"name\":\"category\",\"content\":\"technology\"},\"$45\",\"$7d\",0],[\"$\",\"link\",\"8\",{\"rel\":\"canonical\",\"href\":\"https://sumanthkm.com/aria/\"},\"$45\",\"$7e\",0],[\"$\",\"meta\",\"9\",{\"property\":\"og:title\",\"content\":\"Kelyos — the AI operating system in your browser\"},\"$45\",\"$7f\",0],[\"$\",\"meta\",\"10\",{\"property\":\"og:description\",\"content\":\"Kelyos is an open-source, macOS-style web desktop with a live multi-agent brain — real tools, live code execution, and a local LLM that runs in your browser via WebGPU. No server, no API key required.\"},\"$45\",\"$80\",0],[\"$\",\"meta\",\"11\",{\"property\":\"og:url\",\"content\":\"https://sumanthkm.com/aria/\"},\"$45\",\"$81\",0],[\"$\",\"meta\",\"12\",{\"property\":\"og:site_name\",\"content\":\"Kelyos\"},\"$45\",\"$82\",0],[\"$\",\"meta\",\"13\",{\"property\":\"og:image\",\"content\":\"https://sumanthkm.com/aria/og.png\"},\"$45\",\"$83\",0],[\"$\",\"meta\",\"14\",{\"property\":\"og:image:width\",\"content\":\"1200\"},\"$45\",\"$84\",0],[\"$\",\"meta\",\"15\",{\"property\":\"og:image:height\",\"content\":\"630\"},\"$45\",\"$85\",0],[\"$\",\"meta\",\"16\",{\"property\":\"og:image:alt\",\"content\":\"Kelyos — AI operating system\"},\"$45\",\"$86\",0],[\"$\",\"meta\",\"17\",{\"property\":\"og:type\",\"content\":\"website\"},\"$45\",\"$87\",0],[\"$\",\"meta\",\"18\",{\"name\":\"twitter:card\",\"content\":\"summary_large_image\"},\"$45\",\"$88\",0],[\"$\",\"meta\",\"19\",{\"name\":\"twitter:title\",\"content\":\"Kelyos — the AI operating system in your browser\"},\"$45\",\"$89\",0],[\"$\",\"meta\",\"20\",{\"name\":\"twitter:description\",\"content\":\"Kelyos is an open-source, macOS-style web desktop with a live multi-agent brain — real tools, live code execution, and a local LLM that runs in your browser via WebGPU. No server, no API key required.\"},\"$45\",\"$8a\",0],[\"$\",\"meta\",\"21\",{\"name\":\"twitter:image\",\"content\":\"https://sumanthkm.com/aria/og.png\"},\"$45\",\"$8b\",0],[\"$\",\"link\",\"22\",{\"rel\":\"icon\",\"href\":\"/favicon.ico?favicon.0x3dzn~oxb6tn.ico\",\"sizes\":\"256x256\",\"type\":\"image/x-icon\"},\"$45\",\"$8c\",0],[\"$\",\"link\",\"23\",{\"rel\":\"icon\",\"href\":\"/icon.svg?icon.0bcgycubxfzyz.svg\",\"sizes\":\"any\",\"type\":\"image/svg+xml\"},\"$45\",\"$8d\",0],[\"$\",\"$L8f\",\"24\",{},\"$45\",\"$8e\",0]]\n"])</script></body></html>
+
+    expect(received).toBeTruthy()
+
+    Received: false
+
+      136 |       headers: { origin: BASE },
+      137 |     });
+    > 138 |     expect(res.ok(), `PATCH identité → ${res.status()} ${await res.text()}`).toBeTruthy();
+          |                                                                              ^
+      139 |     const body = await res.json();
+      140 |     // La vue relue porte déjà les faits (le serveur est seul juge de la projection).
+      141 |     expect(body.data.identity.deliveryAddress?.countryCode).toBe("FR");
+        at D:\ALL_JARVIS\aria\e2e\p062-crm-party.spec.ts:138:78
+
+    Error Context: test-results\p062-crm-party-P062-E2E-1--6e90c-paire-électronique-contact-\error-context.md
+
+    Error Context: test-results\p062-crm-party-P062-E2E-1--6e90c-paire-électronique-contact-\error-context.md
+
+  34) e2e\p062-erp-invoice.spec.ts:201:7 › P062 E2E-2 — ERP · émission Factur-X multi-taux, refusée puis acceptée (SC-007) › V2 : acheteur complet → émission ACCEPTÉE (Factur-X PDF), mentions additives relues en base 
+
+    Error: identité acheteur → 404 <!DOCTYPE html><html lang="en" class="geist_a71539c9-module__T19VSG__variable geist_mono_8d43a2aa-module__8Li5zG__variable h-full antialiased"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/chunks/%5Broot-of-the-server%5D__02nfq85._.css" data-precedence="next_static/chunks/[root-of-the-server]__02nfq85._.css"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_10z625~._.js"/><script src="/_next/static/chunks/node_modules_next_dist_compiled_next-devtools_index_0553esy.js" async=""></script><script src="/_next/static/chunks/node_modules_next_dist_compiled_react-dom_058-ah~._.js" async=""></script><script src="/_next/static/chunks/node_modules_next_dist_compiled_react-server-dom-turbopack_0p3wegg._.js" async=""></script><script src="/_next/static/chunks/node_modules_next_dist_compiled_0rpq4pf._.js" async=""></script><script src="/_next/static/chunks/node_modules_next_dist_client_0fhqo1d._.js" async=""></script><script src="/_next/static/chunks/node_modules_next_dist_115brz8._.js" async=""></script><script src="/_next/static/chunks/node_modules_%40swc_helpers_cjs_0-4ujiy._.js" async=""></script><script src="/_next/static/chunks/_0rqeker._.js" async=""></script><script src="/_next/static/chunks/turbopack-_0p44nws._.js" async=""></script><script src="/_next/static/chunks/node_modules_next_dist_0tt2wve._.js" async=""></script><script src="/_next/static/chunks/src_app_layout_tsx_004glpo._.js" async=""></script><script src="/_next/static/chunks/node_modules_next_dist_client_components_builtin_global-error_002ye8~.js" async=""></script><meta name="robots" content="noindex"/><meta name="next-size-adjust" content=""/><title>404: This page could not be found.</title><meta name="theme-color" content="#05060a"/><title>Kelyos — the AI operating system in your browser</title><meta name="description" content="Kelyos is an open-source, macOS-style web desktop with a live multi-agent brain — real tools, live code execution, and a local LLM that runs in your browser via WebGPU. No server, no API key required."/><meta name="application-name" content="Kelyos"/><link rel="author" href="https://sumanthkm.com"/><meta name="author" content="Sumanth Kumar M"/><meta name="keywords" content="AI operating system,multi-agent system,AI agents,web desktop,local LLM,WebGPU LLM,in-browser AI,open source,agent orchestration,Next.js"/><meta name="creator" content="Sumanth Kumar M"/><meta name="category" content="technology"/><link rel="canonical" href="https://sumanthkm.com/aria/"/><meta property="og:title" content="Kelyos — the AI operating system in your browser"/><meta property="og:description" content="Kelyos is an open-source, macOS-style web desktop with a live multi-agent brain — real tools, live code execution, and a local LLM that runs in your browser via WebGPU. No server, no API key required."/><meta property="og:url" content="https://sumanthkm.com/aria/"/><meta property="og:site_name" content="Kelyos"/><meta property="og:image" content="https://sumanthkm.com/aria/og.png"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content="Kelyos — AI operating system"/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Kelyos — the AI operating system in your browser"/><meta name="twitter:description" content="Kelyos is an open-source, macOS-style web desktop with a live multi-agent brain — real tools, live code execution, and a local LLM that runs in your browser via WebGPU. No server, no API key required."/><meta name="twitter:image" content="https://sumanthkm.com/aria/og.png"/><link rel="icon" href="/favicon.ico?favicon.0x3dzn~oxb6tn.ico" sizes="256x256" type="image/x-icon"/><link rel="icon" href="/icon.svg?icon.0bcgycubxfzyz.svg" sizes="any" type="image/svg+xml"/><script src="/_next/static/chunks/node_modules_next_dist_build_polyfills_polyfill-nomodule.js" noModule=""></script></head><body class="h-full overflow-hidden"><div hidden=""><!--$--><!--/$--></div><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Kelyos","applicationCategory":"DeveloperApplication","operatingSystem":"Web (any modern browser)","description":"Kelyos is an open-source, macOS-style web desktop with a live multi-agent brain — real tools, live code execution, and a local LLM that runs in your browser via WebGPU. No server, no API key required.","url":"https://sumanthkm.com/aria/","author":{"@type":"Person","name":"Sumanth Kumar M","url":"https://sumanthkm.com"},"license":"https://www.apache.org/licenses/LICENSE-2.0","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Multi-agent orchestration","In-browser local LLM (WebGPU)","Live web search","Python & JavaScript code execution","AI image generation","Voice mode"],"softwareHelp":"https://sumanthkm.com/aria/about/","codeRepository":"https://github.com/skmdroid/aria"}</script><div style="font-family:system-ui,&quot;Segoe UI&quot;,Roboto,Helvetica,Arial,sans-serif,&quot;Apple Color Emoji&quot;,&quot;Segoe UI Emoji&quot;;height:100vh;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center"><div><style>body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}</style><h1 class="next-error-h1" style="display:inline-block;margin:0 20px 0 0;padding:0 23px 0 0;font-size:24px;font-weight:500;vertical-align:top;line-height:49px">404</h1><div style="display:inline-block"><h2 style="font-size:14px;font-weight:400;line-height:49px;margin:0">This page could not be found.</h2></div></div></div><!--$--><!--/$--><script id="_R_">self.__next_r="rixjdHBiZzU4_w53usoBv"</script><script src="/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_10z625~._.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"7:I[\"[project]/node_modules/next/dist/next-devtools/userspace/app/segment-explorer-node.js [app-client] (ecmascript)\",[\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\",\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\"],\"SegmentViewNode\"]\n9:\"$Sreact.fragment\"\n1d:I[\"[project]/node_modules/next/dist/client/components/layout-router.js [app-client] (ecmascript)\",[\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\",\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\"],\"default\"]\n1f:I[\"[project]/node_modules/next/dist/client/components/render-from-template-context.js [app-client] (ecmascript)\",[\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\",\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\"],\"default\"]\n49:I[\"[project]/node_modules/next/dist/lib/framework/boundary-components.js [app-client] (ecmascript)\",[\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\",\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\"],\"OutletBoundary\"]\n4b:\"$Sreact.suspense\"\n5a:I[\"[project]/node_modules/next/dist/lib/framework/boundary-components.js [app-client] (ecmascript)\",[\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\",\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\"],\"ViewportBoundary\"]\n64:I[\"[project]/node_modules/next/dist/lib/framework/boundary-components.js [app-client] (ecmascript)\",[\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\",\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\"],\"MetadataBoundary\"]\n6b:I[\"[project]/node_modules/next/dist/client/components/builtin/global-error.js [app-client] (ecmascript)\",[\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\",\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\",\"/_next/static/chunks/node_modules_next_dist_client_components_builtin_global-error_002ye8~.js\"],\"default\",1]\n8f:I[\"[project]/node_modules/next/dist/lib/metadata/generate/icon-mark.js [app-client] (ecmascript)\",[\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\",\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\"],\"IconMark\"]\n:HL[\"/_next/static/chunks/%5Broot-of-the-server%5D__02nfq85._.css\",\"style\"]\n1:D\"$4\"\n1:D\"$2\"\n1:D\"$5\"\n1:null\nd:D\"$17\"\nd:D\"$e\"\nd:D\"$19\"\n21:D\"$23\"\n21:D\"$22\"\n21:D\"$25\"\n21:D\"$24\"\n21:D\"$26\"\n21:[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"},\"$24\",\"$27\",1],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}},\"$24\",\"$2a\",1],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404},\"$24\",\"$2b\",1],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"},\"$24\",\"$2d\",1]},\"$24\",\"$2c\",1]]},\"$24\",\"$29\",1]},\"$24\",\"$28\",1]]\n"])</script><script>self.__next_f.push([1,"d:[\"$\",\"html\",null,{\"lang\":\"en\",\"className\":\"geist_a71539c9-module__T19VSG__variable geist_mono_8d43a2aa-module__8Li5zG__variable h-full antialiased\",\"children\":[\"$\",\"body\",null,{\"className\":\"h-full overflow-hidden\",\"children\":[[\"$\",\"script\",null,{\"type\":\"application/ld+json\",\"dangerouslySetInnerHTML\":{\"__html\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"SoftwareApplication\\\",\\\"name\\\":\\\"Kelyos\\\",\\\"applicationCategory\\\":\\\"DeveloperApplication\\\",\\\"operatingSystem\\\":\\\"Web (any modern browser)\\\",\\\"description\\\":\\\"Kelyos is an open-source, macOS-style web desktop with a live multi-agent brain — real tools, live code execution, and a local LLM that runs in your browser via WebGPU. No server, no API key required.\\\",\\\"url\\\":\\\"https://sumanthkm.com/aria/\\\",\\\"author\\\":{\\\"@type\\\":\\\"Person\\\",\\\"name\\\":\\\"Sumanth Kumar M\\\",\\\"url\\\":\\\"https://sumanthkm.com\\\"},\\\"license\\\":\\\"https://www.apache.org/licenses/LICENSE-2.0\\\",\\\"isAccessibleForFree\\\":true,\\\"offers\\\":{\\\"@type\\\":\\\"Offer\\\",\\\"price\\\":\\\"0\\\",\\\"priceCurrency\\\":\\\"USD\\\"},\\\"featureList\\\":[\\\"Multi-agent orchestration\\\",\\\"In-browser local LLM (WebGPU)\\\",\\\"Live web search\\\",\\\"Python \u0026 JavaScript code execution\\\",\\\"AI image generation\\\",\\\"Voice mode\\\"],\\\"softwareHelp\\\":\\\"https://sumanthkm.com/aria/about/\\\",\\\"codeRepository\\\":\\\"https://github.com/skmdroid/aria\\\"}\"}},\"$e\",\"$1b\",1],[\"$\",\"$L1d\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L1f\",null,{},null,\"$1e\",1],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[\"$\",\"$L7\",\"c-not-found\",{\"type\":\"not-found\",\"pagePath\":\"__next_builtin__not-found.js\",\"children\":[\"$21\",[]]},null,\"$20\",0],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\",\"segmentViewBoundaries\":[[\"$\",\"$L7\",null,{\"type\":\"boundary:not-found\",\"pagePath\":\"__next_builtin__not-found.js@boundary\"},null,\"$2e\",1],\"$undefined\",\"$undefined\",[\"$\",\"$L7\",null,{\"type\":\"boundary:global-error\",\"pagePath\":\"__next_builtin__global-error.js\"},null,\"$2f\",1]]},null,\"$1c\",1]]},\"$e\",\"$1a\",1]},\"$e\",\"$18\",1]\n"])</script><script>self.__next_f.push([1,"35:D\"$39\"\n35:D\"$36\"\n35:D\"$3b\"\n35:D\"$3a\"\n35:D\"$3c\"\n35:[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"},\"$3a\",\"$3d\",1],[\"$\",\"div\",null,{\"style\":\"$21:1:props:style\",\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}},\"$3a\",\"$40\",1],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":\"$21:1:props:children:props:children:1:props:style\",\"children\":404},\"$3a\",\"$41\",1],[\"$\",\"div\",null,{\"style\":\"$21:1:props:children:props:children:2:props:style\",\"children\":[\"$\",\"h2\",null,{\"style\":\"$21:1:props:children:props:children:2:props:children:props:style\",\"children\":\"This page could not be found.\"},\"$3a\",\"$43\",1]},\"$3a\",\"$42\",1]]},\"$3a\",\"$3f\",1]},\"$3a\",\"$3e\",1]]\n44:D\"$46\"\n44:D\"$45\"\n44:D\"$48\"\n44:[\"$\",\"$L49\",null,{\"children\":[\"$\",\"$4b\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@4c\"},\"$45\",\"$4a\",1]},\"$45\",\"$47\",1]\n4f:D\"$52\"\n4f:D\"$50\"\n4f:D\"$54\"\n4f:[\"$\",\"meta\",null,{\"name\":\"robots\",\"content\":\"noindex\"},\"$50\",\"$53\",1]\n55:D\"$57\"\n55:D\"$56\"\n55:D\"$59\"\n5b:D\"$5d\"\n5b:D\"$5c\"\n55:[\"$\",\"$L5a\",null,{\"children\":\"$L5b\"},\"$56\",\"$58\",1]\n5e:D\"$60\"\n5e:D\"$5f\"\n5e:D\"$62\"\n66:D\"$68\"\n66:D\"$67\"\n5e:[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$L64\",null,{\"children\":[\"$\",\"$4b\",null,{\"name\":\"Next.Metadata\",\"children\":\"$L66\"},\"$5f\",\"$65\",1]},\"$5f\",\"$63\",1]},\"$5f\",\"$61\",1]\n6a:[]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":\"$1\",\"c\":[\"\",\"api\",\"crm\",\"contacts\",\"identity?id=7e2b489c-5fcf-461b-abb9-e29493a4b163\"],\"q\":\"?id=7e2b489c-5fcf-461b-abb9-e29493a4b163\",\"i\":true,\"f\":[[[\"\",{\"children\":[\"/_not-found\",{\"children\":[\"__PAGE__?{\\\"id\\\":\\\"7e2b489c-5fcf-461b-abb9-e29493a4b163\\\"}\",{}]}]},\"$undefined\",\"$undefined\",16],[[\"$\",\"$L7\",\"layout\",{\"type\":\"layout\",\"pagePath\":\"layout.tsx\",\"children\":[\"$\",\"$9\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/%5Broot-of-the-server%5D__02nfq85._.css\",\"precedence\":\"next_static/chunks/[root-of-the-server]__02nfq85._.css\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"},null,\"$a\",0],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\",\"async\":true,\"nonce\":\"$undefined\"},null,\"$b\",0],[\"$\",\"script\",\"script-1\",{\"src\":\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\",\"async\":true,\"nonce\":\"$undefined\"},null,\"$c\",0]],\"$d\"]},null,\"$8\",1]},null,\"$6\",0],{\"children\":[[\"$\",\"$9\",\"c\",{\"children\":[null,[\"$\",\"$L1d\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L1f\",null,{},null,\"$32\",1],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\",\"segmentViewBoundaries\":[\"$undefined\",\"$undefined\",\"$undefined\",\"$undefined\"]},null,\"$31\",1]]},null,\"$30\",0],{\"children\":[[\"$\",\"$9\",\"c\",{\"children\":[[\"$\",\"$L7\",\"c-page\",{\"type\":\"page\",\"pagePath\":\"__next_builtin__not-found.js\",\"children\":\"$35\"},null,\"$34\",1],null,\"$44\"]},null,\"$33\",0],{},null,false,null]},null,false,\"$@4d\"]},null,false,null],[\"$\",\"$9\",\"h\",{\"children\":[\"$4f\",\"$55\",\"$5e\",[\"$\",\"meta\",null,{\"name\":\"next-size-adjust\",\"content\":\"\"},null,\"$69\",1]]},null,\"$4e\",0],false]],\"m\":\"$W6a\",\"G\":[\"$6b\",[\"$\",\"$L7\",\"ge-svn\",{\"type\":\"global-error\",\"pagePath\":\"__next_builtin__global-error.js\",\"children\":[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/%5Broot-of-the-server%5D__02nfq85._.css\",\"precedence\":\"next_static/chunks/[root-of-the-server]__02nfq85._.css\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"},null,\"$6d\",0]]},null,\"$6c\",0]],\"S\":false,\"h\":null,\"s\":\"$undefined\",\"l\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"development\"}\n"])</script><script>self.__next_f.push([1,"6e:[]\n4d:D\"$6f\"\n4d:\"$W6e\"\n5b:D\"$70\"\n5b:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"},\"$45\",\"$71\",0],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"},\"$45\",\"$72\",0],[\"$\",\"meta\",\"2\",{\"name\":\"theme-color\",\"content\":\"#05060a\"},\"$45\",\"$73\",0]]\n4c:D\"$74\"\n4c:null\n66:D\"$75\"\n"])</script><script>self.__next_f.push([1,"66:[[\"$\",\"title\",\"0\",{\"children\":\"Kelyos — the AI operating system in your browser\"},\"$45\",\"$76\",0],[\"$\",\"meta\",\"1\",{\"name\":\"description\",\"content\":\"Kelyos is an open-source, macOS-style web desktop with a live multi-agent brain — real tools, live code execution, and a local LLM that runs in your browser via WebGPU. No server, no API key required.\"},\"$45\",\"$77\",0],[\"$\",\"meta\",\"2\",{\"name\":\"application-name\",\"content\":\"Kelyos\"},\"$45\",\"$78\",0],[\"$\",\"link\",\"3\",{\"rel\":\"author\",\"href\":\"https://sumanthkm.com\"},\"$45\",\"$79\",0],[\"$\",\"meta\",\"4\",{\"name\":\"author\",\"content\":\"Sumanth Kumar M\"},\"$45\",\"$7a\",0],[\"$\",\"meta\",\"5\",{\"name\":\"keywords\",\"content\":\"AI operating system,multi-agent system,AI agents,web desktop,local LLM,WebGPU LLM,in-browser AI,open source,agent orchestration,Next.js\"},\"$45\",\"$7b\",0],[\"$\",\"meta\",\"6\",{\"name\":\"creator\",\"content\":\"Sumanth Kumar M\"},\"$45\",\"$7c\",0],[\"$\",\"meta\",\"7\",{\"name\":\"category\",\"content\":\"technology\"},\"$45\",\"$7d\",0],[\"$\",\"link\",\"8\",{\"rel\":\"canonical\",\"href\":\"https://sumanthkm.com/aria/\"},\"$45\",\"$7e\",0],[\"$\",\"meta\",\"9\",{\"property\":\"og:title\",\"content\":\"Kelyos — the AI operating system in your browser\"},\"$45\",\"$7f\",0],[\"$\",\"meta\",\"10\",{\"property\":\"og:description\",\"content\":\"Kelyos is an open-source, macOS-style web desktop with a live multi-agent brain — real tools, live code execution, and a local LLM that runs in your browser via WebGPU. No server, no API key required.\"},\"$45\",\"$80\",0],[\"$\",\"meta\",\"11\",{\"property\":\"og:url\",\"content\":\"https://sumanthkm.com/aria/\"},\"$45\",\"$81\",0],[\"$\",\"meta\",\"12\",{\"property\":\"og:site_name\",\"content\":\"Kelyos\"},\"$45\",\"$82\",0],[\"$\",\"meta\",\"13\",{\"property\":\"og:image\",\"content\":\"https://sumanthkm.com/aria/og.png\"},\"$45\",\"$83\",0],[\"$\",\"meta\",\"14\",{\"property\":\"og:image:width\",\"content\":\"1200\"},\"$45\",\"$84\",0],[\"$\",\"meta\",\"15\",{\"property\":\"og:image:height\",\"content\":\"630\"},\"$45\",\"$85\",0],[\"$\",\"meta\",\"16\",{\"property\":\"og:image:alt\",\"content\":\"Kelyos — AI operating system\"},\"$45\",\"$86\",0],[\"$\",\"meta\",\"17\",{\"property\":\"og:type\",\"content\":\"website\"},\"$45\",\"$87\",0],[\"$\",\"meta\",\"18\",{\"name\":\"twitter:card\",\"content\":\"summary_large_image\"},\"$45\",\"$88\",0],[\"$\",\"meta\",\"19\",{\"name\":\"twitter:title\",\"content\":\"Kelyos — the AI operating system in your browser\"},\"$45\",\"$89\",0],[\"$\",\"meta\",\"20\",{\"name\":\"twitter:description\",\"content\":\"Kelyos is an open-source, macOS-style web desktop with a live multi-agent brain — real tools, live code execution, and a local LLM that runs in your browser via WebGPU. No server, no API key required.\"},\"$45\",\"$8a\",0],[\"$\",\"meta\",\"21\",{\"name\":\"twitter:image\",\"content\":\"https://sumanthkm.com/aria/og.png\"},\"$45\",\"$8b\",0],[\"$\",\"link\",\"22\",{\"rel\":\"icon\",\"href\":\"/favicon.ico?favicon.0x3dzn~oxb6tn.ico\",\"sizes\":\"256x256\",\"type\":\"image/x-icon\"},\"$45\",\"$8c\",0],[\"$\",\"link\",\"23\",{\"rel\":\"icon\",\"href\":\"/icon.svg?icon.0bcgycubxfzyz.svg\",\"sizes\":\"any\",\"type\":\"image/svg+xml\"},\"$45\",\"$8d\",0],[\"$\",\"$L8f\",\"24\",{},\"$45\",\"$8e\",0]]\n"])</script></body></html>
+
+    expect(received).toBeTruthy()
+
+    Received: false
+
+      102 |     headers: { origin: BASE },
+      103 |   });
+    > 104 |   expect(res.ok(), `identité acheteur → ${res.status()} ${await res.text()}`).toBeTruthy();
+          |                                                                               ^
+      105 | }
+      106 |
+      107 | /** Corps de facture multi-taux + références + livraison + conditions (contrat `erp-input`). */
+        at completeBuyerIdentity (D:\ALL_JARVIS\aria\e2e\p062-erp-invoice.spec.ts:104:79)
+        at D:\ALL_JARVIS\aria\e2e\p062-erp-invoice.spec.ts:203:5
+
+    Error Context: test-results\p062-erp-invoice-P062-E2E--7b092-ns-additives-relues-en-base\error-context.md
+
+    Error Context: test-results\p062-erp-invoice-P062-E2E--7b092-ns-additives-relues-en-base\error-context.md
+
+  35) e2e\p062-reception.spec.ts:202:7 › P062 E2E-4 — Réception : aller-retour émission→réception depuis l'écran (FR-011) › R1 : importer le CII réellement émis → ligne 'received' à l'écran, persistance relue en base 
+
+    Error: identité acheteur → 404 <!DOCTYPE html><html lang="en" class="geist_a71539c9-module__T19VSG__variable geist_mono_8d43a2aa-module__8Li5zG__variable h-full antialiased"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/chunks/%5Broot-of-the-server%5D__02nfq85._.css" data-precedence="next_static/chunks/[root-of-the-server]__02nfq85._.css"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_10z625~._.js"/><script src="/_next/static/chunks/node_modules_next_dist_compiled_next-devtools_index_0553esy.js" async=""></script><script src="/_next/static/chunks/node_modules_next_dist_compiled_react-dom_058-ah~._.js" async=""></script><script src="/_next/static/chunks/node_modules_next_dist_compiled_react-server-dom-turbopack_0p3wegg._.js" async=""></script><script src="/_next/static/chunks/node_modules_next_dist_compiled_0rpq4pf._.js" async=""></script><script src="/_next/static/chunks/node_modules_next_dist_client_0fhqo1d._.js" async=""></script><script src="/_next/static/chunks/node_modules_next_dist_115brz8._.js" async=""></script><script src="/_next/static/chunks/node_modules_%40swc_helpers_cjs_0-4ujiy._.js" async=""></script><script src="/_next/static/chunks/_0rqeker._.js" async=""></script><script src="/_next/static/chunks/turbopack-_0p44nws._.js" async=""></script><script src="/_next/static/chunks/node_modules_next_dist_0tt2wve._.js" async=""></script><script src="/_next/static/chunks/src_app_layout_tsx_004glpo._.js" async=""></script><script src="/_next/static/chunks/node_modules_next_dist_client_components_builtin_global-error_002ye8~.js" async=""></script><meta name="robots" content="noindex"/><meta name="next-size-adjust" content=""/><title>404: This page could not be found.</title><meta name="theme-color" content="#05060a"/><title>Kelyos — the AI operating system in your browser</title><meta name="description" content="Kelyos is an open-source, macOS-style web desktop with a live multi-agent brain — real tools, live code execution, and a local LLM that runs in your browser via WebGPU. No server, no API key required."/><meta name="application-name" content="Kelyos"/><link rel="author" href="https://sumanthkm.com"/><meta name="author" content="Sumanth Kumar M"/><meta name="keywords" content="AI operating system,multi-agent system,AI agents,web desktop,local LLM,WebGPU LLM,in-browser AI,open source,agent orchestration,Next.js"/><meta name="creator" content="Sumanth Kumar M"/><meta name="category" content="technology"/><link rel="canonical" href="https://sumanthkm.com/aria/"/><meta property="og:title" content="Kelyos — the AI operating system in your browser"/><meta property="og:description" content="Kelyos is an open-source, macOS-style web desktop with a live multi-agent brain — real tools, live code execution, and a local LLM that runs in your browser via WebGPU. No server, no API key required."/><meta property="og:url" content="https://sumanthkm.com/aria/"/><meta property="og:site_name" content="Kelyos"/><meta property="og:image" content="https://sumanthkm.com/aria/og.png"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content="Kelyos — AI operating system"/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Kelyos — the AI operating system in your browser"/><meta name="twitter:description" content="Kelyos is an open-source, macOS-style web desktop with a live multi-agent brain — real tools, live code execution, and a local LLM that runs in your browser via WebGPU. No server, no API key required."/><meta name="twitter:image" content="https://sumanthkm.com/aria/og.png"/><link rel="icon" href="/favicon.ico?favicon.0x3dzn~oxb6tn.ico" sizes="256x256" type="image/x-icon"/><link rel="icon" href="/icon.svg?icon.0bcgycubxfzyz.svg" sizes="any" type="image/svg+xml"/><script src="/_next/static/chunks/node_modules_next_dist_build_polyfills_polyfill-nomodule.js" noModule=""></script></head><body class="h-full overflow-hidden"><div hidden=""><!--$--><!--/$--></div><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Kelyos","applicationCategory":"DeveloperApplication","operatingSystem":"Web (any modern browser)","description":"Kelyos is an open-source, macOS-style web desktop with a live multi-agent brain — real tools, live code execution, and a local LLM that runs in your browser via WebGPU. No server, no API key required.","url":"https://sumanthkm.com/aria/","author":{"@type":"Person","name":"Sumanth Kumar M","url":"https://sumanthkm.com"},"license":"https://www.apache.org/licenses/LICENSE-2.0","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Multi-agent orchestration","In-browser local LLM (WebGPU)","Live web search","Python & JavaScript code execution","AI image generation","Voice mode"],"softwareHelp":"https://sumanthkm.com/aria/about/","codeRepository":"https://github.com/skmdroid/aria"}</script><div style="font-family:system-ui,&quot;Segoe UI&quot;,Roboto,Helvetica,Arial,sans-serif,&quot;Apple Color Emoji&quot;,&quot;Segoe UI Emoji&quot;;height:100vh;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center"><div><style>body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}</style><h1 class="next-error-h1" style="display:inline-block;margin:0 20px 0 0;padding:0 23px 0 0;font-size:24px;font-weight:500;vertical-align:top;line-height:49px">404</h1><div style="display:inline-block"><h2 style="font-size:14px;font-weight:400;line-height:49px;margin:0">This page could not be found.</h2></div></div></div><!--$--><!--/$--><script id="_R_">self.__next_r="2MXU71Z8paqLHiSbtKpWg"</script><script src="/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_10z625~._.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"7:I[\"[project]/node_modules/next/dist/next-devtools/userspace/app/segment-explorer-node.js [app-client] (ecmascript)\",[\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\",\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\"],\"SegmentViewNode\"]\n9:\"$Sreact.fragment\"\n1d:I[\"[project]/node_modules/next/dist/client/components/layout-router.js [app-client] (ecmascript)\",[\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\",\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\"],\"default\"]\n1f:I[\"[project]/node_modules/next/dist/client/components/render-from-template-context.js [app-client] (ecmascript)\",[\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\",\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\"],\"default\"]\n49:I[\"[project]/node_modules/next/dist/lib/framework/boundary-components.js [app-client] (ecmascript)\",[\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\",\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\"],\"OutletBoundary\"]\n4b:\"$Sreact.suspense\"\n5a:I[\"[project]/node_modules/next/dist/lib/framework/boundary-components.js [app-client] (ecmascript)\",[\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\",\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\"],\"ViewportBoundary\"]\n64:I[\"[project]/node_modules/next/dist/lib/framework/boundary-components.js [app-client] (ecmascript)\",[\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\",\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\"],\"MetadataBoundary\"]\n6b:I[\"[project]/node_modules/next/dist/client/components/builtin/global-error.js [app-client] (ecmascript)\",[\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\",\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\",\"/_next/static/chunks/node_modules_next_dist_client_components_builtin_global-error_002ye8~.js\"],\"default\",1]\n8f:I[\"[project]/node_modules/next/dist/lib/metadata/generate/icon-mark.js [app-client] (ecmascript)\",[\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\",\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\"],\"IconMark\"]\n:HL[\"/_next/static/chunks/%5Broot-of-the-server%5D__02nfq85._.css\",\"style\"]\n1:D\"$4\"\n1:D\"$2\"\n1:D\"$5\"\n1:null\nd:D\"$17\"\nd:D\"$e\"\nd:D\"$19\"\n21:D\"$23\"\n21:D\"$22\"\n21:D\"$25\"\n21:D\"$24\"\n21:D\"$26\"\n21:[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"},\"$24\",\"$27\",1],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}},\"$24\",\"$2a\",1],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404},\"$24\",\"$2b\",1],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"},\"$24\",\"$2d\",1]},\"$24\",\"$2c\",1]]},\"$24\",\"$29\",1]},\"$24\",\"$28\",1]]\n"])</script><script>self.__next_f.push([1,"d:[\"$\",\"html\",null,{\"lang\":\"en\",\"className\":\"geist_a71539c9-module__T19VSG__variable geist_mono_8d43a2aa-module__8Li5zG__variable h-full antialiased\",\"children\":[\"$\",\"body\",null,{\"className\":\"h-full overflow-hidden\",\"children\":[[\"$\",\"script\",null,{\"type\":\"application/ld+json\",\"dangerouslySetInnerHTML\":{\"__html\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"SoftwareApplication\\\",\\\"name\\\":\\\"Kelyos\\\",\\\"applicationCategory\\\":\\\"DeveloperApplication\\\",\\\"operatingSystem\\\":\\\"Web (any modern browser)\\\",\\\"description\\\":\\\"Kelyos is an open-source, macOS-style web desktop with a live multi-agent brain — real tools, live code execution, and a local LLM that runs in your browser via WebGPU. No server, no API key required.\\\",\\\"url\\\":\\\"https://sumanthkm.com/aria/\\\",\\\"author\\\":{\\\"@type\\\":\\\"Person\\\",\\\"name\\\":\\\"Sumanth Kumar M\\\",\\\"url\\\":\\\"https://sumanthkm.com\\\"},\\\"license\\\":\\\"https://www.apache.org/licenses/LICENSE-2.0\\\",\\\"isAccessibleForFree\\\":true,\\\"offers\\\":{\\\"@type\\\":\\\"Offer\\\",\\\"price\\\":\\\"0\\\",\\\"priceCurrency\\\":\\\"USD\\\"},\\\"featureList\\\":[\\\"Multi-agent orchestration\\\",\\\"In-browser local LLM (WebGPU)\\\",\\\"Live web search\\\",\\\"Python \u0026 JavaScript code execution\\\",\\\"AI image generation\\\",\\\"Voice mode\\\"],\\\"softwareHelp\\\":\\\"https://sumanthkm.com/aria/about/\\\",\\\"codeRepository\\\":\\\"https://github.com/skmdroid/aria\\\"}\"}},\"$e\",\"$1b\",1],[\"$\",\"$L1d\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L1f\",null,{},null,\"$1e\",1],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[\"$\",\"$L7\",\"c-not-found\",{\"type\":\"not-found\",\"pagePath\":\"__next_builtin__not-found.js\",\"children\":[\"$21\",[]]},null,\"$20\",0],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\",\"segmentViewBoundaries\":[[\"$\",\"$L7\",null,{\"type\":\"boundary:not-found\",\"pagePath\":\"__next_builtin__not-found.js@boundary\"},null,\"$2e\",1],\"$undefined\",\"$undefined\",[\"$\",\"$L7\",null,{\"type\":\"boundary:global-error\",\"pagePath\":\"__next_builtin__global-error.js\"},null,\"$2f\",1]]},null,\"$1c\",1]]},\"$e\",\"$1a\",1]},\"$e\",\"$18\",1]\n"])</script><script>self.__next_f.push([1,"35:D\"$39\"\n35:D\"$36\"\n35:D\"$3b\"\n35:D\"$3a\"\n35:D\"$3c\"\n35:[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"},\"$3a\",\"$3d\",1],[\"$\",\"div\",null,{\"style\":\"$21:1:props:style\",\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}},\"$3a\",\"$40\",1],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":\"$21:1:props:children:props:children:1:props:style\",\"children\":404},\"$3a\",\"$41\",1],[\"$\",\"div\",null,{\"style\":\"$21:1:props:children:props:children:2:props:style\",\"children\":[\"$\",\"h2\",null,{\"style\":\"$21:1:props:children:props:children:2:props:children:props:style\",\"children\":\"This page could not be found.\"},\"$3a\",\"$43\",1]},\"$3a\",\"$42\",1]]},\"$3a\",\"$3f\",1]},\"$3a\",\"$3e\",1]]\n44:D\"$46\"\n44:D\"$45\"\n44:D\"$48\"\n44:[\"$\",\"$L49\",null,{\"children\":[\"$\",\"$4b\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@4c\"},\"$45\",\"$4a\",1]},\"$45\",\"$47\",1]\n4f:D\"$52\"\n4f:D\"$50\"\n4f:D\"$54\"\n4f:[\"$\",\"meta\",null,{\"name\":\"robots\",\"content\":\"noindex\"},\"$50\",\"$53\",1]\n55:D\"$57\"\n55:D\"$56\"\n55:D\"$59\"\n5b:D\"$5d\"\n5b:D\"$5c\"\n55:[\"$\",\"$L5a\",null,{\"children\":\"$L5b\"},\"$56\",\"$58\",1]\n5e:D\"$60\"\n5e:D\"$5f\"\n5e:D\"$62\"\n66:D\"$68\"\n66:D\"$67\"\n5e:[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$L64\",null,{\"children\":[\"$\",\"$4b\",null,{\"name\":\"Next.Metadata\",\"children\":\"$L66\"},\"$5f\",\"$65\",1]},\"$5f\",\"$63\",1]},\"$5f\",\"$61\",1]\n6a:[]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":\"$1\",\"c\":[\"\",\"api\",\"crm\",\"contacts\",\"identity?id=09b55850-4746-4409-9a0f-9aef452ff5d3\"],\"q\":\"?id=09b55850-4746-4409-9a0f-9aef452ff5d3\",\"i\":true,\"f\":[[[\"\",{\"children\":[\"/_not-found\",{\"children\":[\"__PAGE__?{\\\"id\\\":\\\"09b55850-4746-4409-9a0f-9aef452ff5d3\\\"}\",{}]}]},\"$undefined\",\"$undefined\",16],[[\"$\",\"$L7\",\"layout\",{\"type\":\"layout\",\"pagePath\":\"layout.tsx\",\"children\":[\"$\",\"$9\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/%5Broot-of-the-server%5D__02nfq85._.css\",\"precedence\":\"next_static/chunks/[root-of-the-server]__02nfq85._.css\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"},null,\"$a\",0],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\",\"async\":true,\"nonce\":\"$undefined\"},null,\"$b\",0],[\"$\",\"script\",\"script-1\",{\"src\":\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\",\"async\":true,\"nonce\":\"$undefined\"},null,\"$c\",0]],\"$d\"]},null,\"$8\",1]},null,\"$6\",0],{\"children\":[[\"$\",\"$9\",\"c\",{\"children\":[null,[\"$\",\"$L1d\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L1f\",null,{},null,\"$32\",1],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\",\"segmentViewBoundaries\":[\"$undefined\",\"$undefined\",\"$undefined\",\"$undefined\"]},null,\"$31\",1]]},null,\"$30\",0],{\"children\":[[\"$\",\"$9\",\"c\",{\"children\":[[\"$\",\"$L7\",\"c-page\",{\"type\":\"page\",\"pagePath\":\"__next_builtin__not-found.js\",\"children\":\"$35\"},null,\"$34\",1],null,\"$44\"]},null,\"$33\",0],{},null,false,null]},null,false,\"$@4d\"]},null,false,null],[\"$\",\"$9\",\"h\",{\"children\":[\"$4f\",\"$55\",\"$5e\",[\"$\",\"meta\",null,{\"name\":\"next-size-adjust\",\"content\":\"\"},null,\"$69\",1]]},null,\"$4e\",0],false]],\"m\":\"$W6a\",\"G\":[\"$6b\",[\"$\",\"$L7\",\"ge-svn\",{\"type\":\"global-error\",\"pagePath\":\"__next_builtin__global-error.js\",\"children\":[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/%5Broot-of-the-server%5D__02nfq85._.css\",\"precedence\":\"next_static/chunks/[root-of-the-server]__02nfq85._.css\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"},null,\"$6d\",0]]},null,\"$6c\",0]],\"S\":false,\"h\":null,\"s\":\"$undefined\",\"l\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"development\"}\n"])</script><script>self.__next_f.push([1,"6e:[]\n4d:D\"$6f\"\n4d:\"$W6e\"\n5b:D\"$70\"\n5b:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"},\"$45\",\"$71\",0],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"},\"$45\",\"$72\",0],[\"$\",\"meta\",\"2\",{\"name\":\"theme-color\",\"content\":\"#05060a\"},\"$45\",\"$73\",0]]\n4c:D\"$74\"\n4c:null\n66:D\"$75\"\n"])</script><script>self.__next_f.push([1,"66:[[\"$\",\"title\",\"0\",{\"children\":\"Kelyos — the AI operating system in your browser\"},\"$45\",\"$76\",0],[\"$\",\"meta\",\"1\",{\"name\":\"description\",\"content\":\"Kelyos is an open-source, macOS-style web desktop with a live multi-agent brain — real tools, live code execution, and a local LLM that runs in your browser via WebGPU. No server, no API key required.\"},\"$45\",\"$77\",0],[\"$\",\"meta\",\"2\",{\"name\":\"application-name\",\"content\":\"Kelyos\"},\"$45\",\"$78\",0],[\"$\",\"link\",\"3\",{\"rel\":\"author\",\"href\":\"https://sumanthkm.com\"},\"$45\",\"$79\",0],[\"$\",\"meta\",\"4\",{\"name\":\"author\",\"content\":\"Sumanth Kumar M\"},\"$45\",\"$7a\",0],[\"$\",\"meta\",\"5\",{\"name\":\"keywords\",\"content\":\"AI operating system,multi-agent system,AI agents,web desktop,local LLM,WebGPU LLM,in-browser AI,open source,agent orchestration,Next.js\"},\"$45\",\"$7b\",0],[\"$\",\"meta\",\"6\",{\"name\":\"creator\",\"content\":\"Sumanth Kumar M\"},\"$45\",\"$7c\",0],[\"$\",\"meta\",\"7\",{\"name\":\"category\",\"content\":\"technology\"},\"$45\",\"$7d\",0],[\"$\",\"link\",\"8\",{\"rel\":\"canonical\",\"href\":\"https://sumanthkm.com/aria/\"},\"$45\",\"$7e\",0],[\"$\",\"meta\",\"9\",{\"property\":\"og:title\",\"content\":\"Kelyos — the AI operating system in your browser\"},\"$45\",\"$7f\",0],[\"$\",\"meta\",\"10\",{\"property\":\"og:description\",\"content\":\"Kelyos is an open-source, macOS-style web desktop with a live multi-agent brain — real tools, live code execution, and a local LLM that runs in your browser via WebGPU. No server, no API key required.\"},\"$45\",\"$80\",0],[\"$\",\"meta\",\"11\",{\"property\":\"og:url\",\"content\":\"https://sumanthkm.com/aria/\"},\"$45\",\"$81\",0],[\"$\",\"meta\",\"12\",{\"property\":\"og:site_name\",\"content\":\"Kelyos\"},\"$45\",\"$82\",0],[\"$\",\"meta\",\"13\",{\"property\":\"og:image\",\"content\":\"https://sumanthkm.com/aria/og.png\"},\"$45\",\"$83\",0],[\"$\",\"meta\",\"14\",{\"property\":\"og:image:width\",\"content\":\"1200\"},\"$45\",\"$84\",0],[\"$\",\"meta\",\"15\",{\"property\":\"og:image:height\",\"content\":\"630\"},\"$45\",\"$85\",0],[\"$\",\"meta\",\"16\",{\"property\":\"og:image:alt\",\"content\":\"Kelyos — AI operating system\"},\"$45\",\"$86\",0],[\"$\",\"meta\",\"17\",{\"property\":\"og:type\",\"content\":\"website\"},\"$45\",\"$87\",0],[\"$\",\"meta\",\"18\",{\"name\":\"twitter:card\",\"content\":\"summary_large_image\"},\"$45\",\"$88\",0],[\"$\",\"meta\",\"19\",{\"name\":\"twitter:title\",\"content\":\"Kelyos — the AI operating system in your browser\"},\"$45\",\"$89\",0],[\"$\",\"meta\",\"20\",{\"name\":\"twitter:description\",\"content\":\"Kelyos is an open-source, macOS-style web desktop with a live multi-agent brain — real tools, live code execution, and a local LLM that runs in your browser via WebGPU. No server, no API key required.\"},\"$45\",\"$8a\",0],[\"$\",\"meta\",\"21\",{\"name\":\"twitter:image\",\"content\":\"https://sumanthkm.com/aria/og.png\"},\"$45\",\"$8b\",0],[\"$\",\"link\",\"22\",{\"rel\":\"icon\",\"href\":\"/favicon.ico?favicon.0x3dzn~oxb6tn.ico\",\"sizes\":\"256x256\",\"type\":\"image/x-icon\"},\"$45\",\"$8c\",0],[\"$\",\"link\",\"23\",{\"rel\":\"icon\",\"href\":\"/icon.svg?icon.0bcgycubxfzyz.svg\",\"sizes\":\"any\",\"type\":\"image/svg+xml\"},\"$45\",\"$8d\",0],[\"$\",\"$L8f\",\"24\",{},\"$45\",\"$8e\",0]]\n"])</script></body></html>
+
+    expect(received).toBeTruthy()
+
+    Received: false
+
+      149 |       headers: { origin: BASE },
+      150 |     });
+    > 151 |     expect(identity.ok(), `identité acheteur → ${identity.status()} ${await identity.text()}`).toBeTruthy();
+          |                                                                                                ^
+      152 |
+      153 |     const invoice = await issuer.api.post("/api/erp/documents", {
+      154 |       data: {
+        at D:\ALL_JARVIS\aria\e2e\p062-reception.spec.ts:151:96
+
+    Error Context: test-results\p062-reception-P062-E2E-4--b8ba6-n-persistance-relue-en-base\error-context.md
+
+    Error Context: test-results\p062-reception-P062-E2E-4--b8ba6-n-persistance-relue-en-base\error-context.md
+
+  36) e2e\planner-ollama.spec.ts:110:7 › Feature 006 E2E : Planificateur gouverné (cerveau local) › PL1 : origine étiquetée + étapes formées + zéro outil fantôme (honnêteté) 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      48 |     data: { email: "demo@kelyos.dev", password: "demo" },
+      49 |   });
+    > 50 |   expect(res.ok()).toBeTruthy();
+         |                    ^
+      51 |   const body = await res.json();
+      52 |   expect(body.ok).toBe(true);
+      53 |   const setCookie = res.headers()["set-cookie"] ?? "";
+        at loginAsDemo (D:\ALL_JARVIS\aria\e2e\planner-ollama.spec.ts:50:20)
+        at D:\ALL_JARVIS\aria\e2e\planner-ollama.spec.ts:106:13
+
+    Error Context: test-results\planner-ollama-Feature-006-73df5-ro-outil-fantôme-honnêteté-\error-context.md
+
+  37) e2e\planner-ollama.spec.ts:135:7 › Feature 006 E2E : Planificateur gouverné (cerveau local) › PL2 : cerveau chaud → plan réel ≠ démo, ≥2 étapes enchaînées (SC-001/SC-005) 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      48 |     data: { email: "demo@kelyos.dev", password: "demo" },
+      49 |   });
+    > 50 |   expect(res.ok()).toBeTruthy();
+         |                    ^
+      51 |   const body = await res.json();
+      52 |   expect(body.ok).toBe(true);
+      53 |   const setCookie = res.headers()["set-cookie"] ?? "";
+        at loginAsDemo (D:\ALL_JARVIS\aria\e2e\planner-ollama.spec.ts:50:20)
+        at D:\ALL_JARVIS\aria\e2e\planner-ollama.spec.ts:106:13
+
+    Error Context: test-results\planner-ollama-Feature-006-8a1ec-s-enchaînées-SC-001-SC-005-\error-context.md
+
+  38) e2e\planner-ollama.spec.ts:152:7 › Feature 006 E2E : Planificateur gouverné (cerveau local) › PL3 : le plan du cerveau est accepté puis journalisé par la voie gouvernée PROVEN (SC-002) 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      48 |     data: { email: "demo@kelyos.dev", password: "demo" },
+      49 |   });
+    > 50 |   expect(res.ok()).toBeTruthy();
+         |                    ^
+      51 |   const body = await res.json();
+      52 |   expect(body.ok).toBe(true);
+      53 |   const setCookie = res.headers()["set-cookie"] ?? "";
+        at loginAsDemo (D:\ALL_JARVIS\aria\e2e\planner-ollama.spec.ts:50:20)
+        at D:\ALL_JARVIS\aria\e2e\planner-ollama.spec.ts:106:13
+
+    Error Context: test-results\planner-ollama-Feature-006-75e61-ie-gouvernée-PROVEN-SC-002-\error-context.md
+
+  39) e2e\planner-ollama.spec.ts:218:7 › Feature 006 E2E : Planificateur gouverné (cerveau local) › PL4 : gardes d'accès — 401 sans session, 403 origine non fiable 
+
+    Error: expect(received).toBeTruthy()
+
+    Received: false
+
+      48 |     data: { email: "demo@kelyos.dev", password: "demo" },
+      49 |   });
+    > 50 |   expect(res.ok()).toBeTruthy();
+         |                    ^
+      51 |   const body = await res.json();
+      52 |   expect(body.ok).toBe(true);
+      53 |   const setCookie = res.headers()["set-cookie"] ?? "";
+        at loginAsDemo (D:\ALL_JARVIS\aria\e2e\planner-ollama.spec.ts:50:20)
+        at D:\ALL_JARVIS\aria\e2e\planner-ollama.spec.ts:106:13
+
+    Error Context: test-results\planner-ollama-Feature-006-204d4-sion-403-origine-non-fiable\error-context.md
+
+  40) e2e\voice-pilotage.spec.ts:179:7 › P059 — la voix crée une mission réelle et refuse le reste › V1 : une phrase dictée crée une mission PERSISTÉE, retrouvée par l'API 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByTestId('voice-outcome')
+    Expected: "created"
+    Received: "error"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByTestId('voice-outcome') with timeout 5000ms
+      - waiting for getByTestId('voice-outcome')
+        14 × locator resolved to <div data-status="error" data-testid="voice-outcome" class="w-full rounded-xl border border-line bg-white/[0.04] p-3 text-left">…</div>
+           - unexpected value "error"
+
+
+      193 |     const outcome = page.getByTestId("voice-outcome");
+      194 |     await expect(outcome).toBeVisible({ timeout: 20_000 });
+    > 195 |     await expect(outcome).toHaveAttribute("data-status", "created");
+          |                           ^
+      196 |     await expect(outcome).toContainText("Mission créée et persistée");
+      197 |     await expect(outcome).toContainText("vérifier les relances de factures");
+      198 |
+        at D:\ALL_JARVIS\aria\e2e\voice-pilotage.spec.ts:195:27
+
+    Error Context: test-results\voice-pilotage-P059-—-la-v-6276f-RSISTÉE-retrouvée-par-l-API\error-context.md
+
+    Error Context: test-results\voice-pilotage-P059-—-la-v-6276f-RSISTÉE-retrouvée-par-l-API\error-context.md
+
+  41) e2e\workspace-root.spec.ts:78:7 › 039 T015 — Atelier (provisionnement confiné) depuis l'écran Espaces › provisionner l'atelier depuis l'écran, relire l'état, et ne plus pouvoir re-provisionner 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByTestId('workspace-root-state-007e37b6-2e29-49f6-9e1d-2c4c5acdf7c9')
+    Expected substring: "Atelier non provisionné"
+    Timeout: 20000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByTestId('workspace-root-state-007e37b6-2e29-49f6-9e1d-2c4c5acdf7c9') with timeout 20000ms
+      - waiting for getByTestId('workspace-root-state-007e37b6-2e29-49f6-9e1d-2c4c5acdf7c9')
+
+
+      108 |     // 1) Le panneau lit l'état serveur : « Atelier non provisionné. » + invite de provisionnement.
+      109 |     await expect(panel).toBeVisible({ timeout: 20_000 });
+    > 110 |     await expect(state).toContainText("Atelier non provisionné", { timeout: 20_000 });
+          |                         ^
+      111 |     const input = page.locator(`#ws-folder-${createdProjectId}`);
+      112 |     const provisionBtn = page.getByTestId(`workspace-provision-btn-${createdProjectId}`);
+      113 |     await expect(input).toBeVisible();
+        at D:\ALL_JARVIS\aria\e2e\workspace-root.spec.ts:110:25
+
+    Error Context: test-results\workspace-root-039-T015-—--70fd3-lus-pouvoir-re-provisionner\error-context.md
+
+    Error Context: test-results\workspace-root-039-T015-—--70fd3-lus-pouvoir-re-provisionner\error-context.md
+
+  41 failed
+    e2e\cockpit-orchestrated.spec.ts:58:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E1: List orchestrated missions returns valid envelope 
+    e2e\cockpit-orchestrated.spec.ts:69:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E2: Create and execute a mission with system.info 
+    e2e\cockpit-orchestrated.spec.ts:98:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E3: Cancel terminal mission returns 409 
+    e2e\cockpit-orchestrated.spec.ts:123:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E4: Idempotent cancel on already-cancel_requested state 
+    e2e\cockpit-orchestrated.spec.ts:141:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E5: Unauthenticated request returns 401 
+    e2e\cockpit-orchestrated.spec.ts:151:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E6: Unauthenticated cancel returns 401 
+    e2e\cockpit-orchestrated.spec.ts:162:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E7: POST with non-trusted origin is rejected 
+    e2e\cockpit-orchestrated.spec.ts:180:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E8: Page loads with boot sequence 
+    e2e\cockpit-orchestrated.spec.ts:190:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E9: Dashboard section renders (session required) 
+    e2e\cockpit-orchestrated.spec.ts:215:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E10: Dashboard OrchestratedSection renders missions list 
+    e2e\cockpit-orchestrated.spec.ts:253:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E11: Cancel button click triggers confirm dialog and API call 
+    e2e\cockpit-orchestrated.spec.ts:286:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E12: Terminal mission conflict via direct API (verified through UI state) 
+    e2e\cockpit-orchestrated.spec.ts:320:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E13: Cancel button accessibility (title, disabled state) 
+    e2e\cockpit-orchestrated.spec.ts:341:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E14: POST returns 202 with pending mission 
+    e2e\cockpit-orchestrated.spec.ts:372:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E15: Async mission transitions to running 
+    e2e\cockpit-orchestrated.spec.ts:402:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E16: Real cancel of running mission via API 
+    e2e\cockpit-orchestrated.spec.ts:443:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E17: Dashboard real Cancel click on running mission 
+    e2e\journal-steps.spec.ts:44:7 › LOT 16 E2E: Step journal read API › S1/S2/S5: sync mission is journaled and readable via steps endpoint 
+    e2e\journal-steps.spec.ts:90:7 › LOT 16 E2E: Step journal read API › S3: unauthenticated steps request → 401 (fail-closed) 
+    e2e\journal-steps.spec.ts:99:7 › LOT 16 E2E: Step journal read API › S4: unknown/foreign mission id → 404 (no existence leak) 
+    e2e\lot17-cancel-timeout.spec.ts:71:7 › LOT 17 E2E — annulations & timeouts › E1: async mission cancelled while running → terminal `cancelled` (démonstratif) 
+    e2e\lot17-cancel-timeout.spec.ts:99:7 › LOT 17 E2E — annulations & timeouts › E2: cancel AFTER terminal → 409 (no late overwrite) 
+    e2e\lot17-cancel-timeout.spec.ts:124:7 › LOT 17 E2E — annulations & timeouts › E3: cooperative tool timeout (?sync=1) → mission `timed_out`, journal step `uncertain` 
+    e2e\lot17-cancel-timeout.spec.ts:152:7 › LOT 17 E2E — annulations & timeouts › E4: sync journal non-regression — one journal row per declared step 
+    e2e\lot18-operator-core.spec.ts:84:7 › LOT 19 — Operator Core piloté depuis le cockpit (preuve réelle) › A : le cockpit déclenche la mission gouvernée et rend le journal RÉEL 
+    e2e\lot20-continuation.spec.ts:129:7 › LOT 20 — Reprise contrôlée workflow-persistent (preuve réelle) › A : parent `partial` RÉEL → proposition éligible calculée depuis le journal persisté 
+    e2e\lot23-catalogue-code.spec.ts:133:7 › LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE) › C5 : onglet Skills charge l'INVENTAIRE RÉEL via /api/runtime/catalogue/skills 
+    e2e\lot23-catalogue-code.spec.ts:153:7 › LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE) › C6 : SÉCURITÉ — aucun chemin interne / script / provenance exposé dans le DOM 
+    e2e\lot23-catalogue-code.spec.ts:177:7 › LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE) › C7 : aucun élément ne permet de lancer un skill arbitraire (informatif strict) 
+    e2e\lot23-catalogue-code.spec.ts:206:7 › LOT 23 E2E — Exécution JavaScript GOUVERNÉE (backend RÉEL, no interception) › J1 : parcours nominal — le noyau exécute vraiment le JS et le résultat est relu 
+    e2e\lot23-catalogue-code.spec.ts:241:7 › LOT 23 E2E — Exécution JavaScript GOUVERNÉE (backend RÉEL, no interception) › J2 : erreur runtime RÉELLE — le code lève côté serveur → verdict 'erreur', jamais un succès 
+    e2e\orchestrated-approval.spec.ts:66:7 › 045 — garde d'approbation par pas : cérémonie navigateur › A : pause 0 effet → Approuver (clic) → Reprendre (clic) → succeeded + effet dans l'atelier 
+    e2e\p062-crm-party.spec.ts:123:7 › P062 E2E-1 — CRM · identité acheteuse additive (livraison, électronique, contact) › I1 : écrire l'identité additive la pose en base (livraison + paire électronique + contact) 
+    e2e\p062-erp-invoice.spec.ts:201:7 › P062 E2E-2 — ERP · émission Factur-X multi-taux, refusée puis acceptée (SC-007) › V2 : acheteur complet → émission ACCEPTÉE (Factur-X PDF), mentions additives relues en base 
+    e2e\p062-reception.spec.ts:202:7 › P062 E2E-4 — Réception : aller-retour émission→réception depuis l'écran (FR-011) › R1 : importer le CII réellement émis → ligne 'received' à l'écran, persistance relue en base 
+    e2e\planner-ollama.spec.ts:110:7 › Feature 006 E2E : Planificateur gouverné (cerveau local) › PL1 : origine étiquetée + étapes formées + zéro outil fantôme (honnêteté) 
+    e2e\planner-ollama.spec.ts:135:7 › Feature 006 E2E : Planificateur gouverné (cerveau local) › PL2 : cerveau chaud → plan réel ≠ démo, ≥2 étapes enchaînées (SC-001/SC-005) 
+    e2e\planner-ollama.spec.ts:152:7 › Feature 006 E2E : Planificateur gouverné (cerveau local) › PL3 : le plan du cerveau est accepté puis journalisé par la voie gouvernée PROVEN (SC-002) 
+    e2e\planner-ollama.spec.ts:218:7 › Feature 006 E2E : Planificateur gouverné (cerveau local) › PL4 : gardes d'accès — 401 sans session, 403 origine non fiable 
+    e2e\voice-pilotage.spec.ts:179:7 › P059 — la voix crée une mission réelle et refuse le reste › V1 : une phrase dictée crée une mission PERSISTÉE, retrouvée par l'API 
+    e2e\workspace-root.spec.ts:78:7 › 039 T015 — Atelier (provisionnement confiné) depuis l'écran Espaces › provisionner l'atelier depuis l'écran, relire l'état, et ne plus pouvoir re-provisionner 
+  17 did not run
+  23 passed (2.1m)
+PW_EXIT=1

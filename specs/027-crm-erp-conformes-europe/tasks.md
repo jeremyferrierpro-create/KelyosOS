@@ -62,15 +62,24 @@ attente.
       6/6 colonnes `erp_documents`, `tax_rate_id` + FK présents, `CHECK erp_document_lines_tax_chk`
       retiré, `erp_document_parties` 14 colonnes, `erp_inbound_documents` 12 colonnes, résidu
       `tax_rate_id` NULL = **0** (le `SET NOT NULL` n'est appliqué qu'après backfill prouvé).
-- [ ] **T030** **Vendeur de test** semé dans `0022`, **corrigé par `0023`** : `is_test_data`,
+- [x] **T030** **Vendeur de test** semé dans `0022`, **corrigé par `0023`** : `is_test_data`,
       postal `00000`, SIREN `000000000`, TVA `FR12000000000`, RCS « RCS 00000 TEST », **IBAN et BIC
       à NULL**, `vat_on_debits` déclaré
-      → *prouvé par* (partiellement) : `VENDEUR DE TEST: kelyos-jeremy | KELYOS (vendeur de test) |
+      → *prouvé par* (clause **exécutée**, régularisée le 02/11/2026) : `VENDEUR DE TEST: kelyos-jeremy | KELYOS (vendeur de test) |
       CP 00000 | SIREN 000000000 | TVA FR12000000000 | IBAN aucun | TVA sur débits=false` ;
       `apply-0023.mjs` 10/10 épreuves dont « aucun espace non test doté d'une identité ». La clé de
       TVA est **recalculée** par l'épreuve (`(12 + 3 × SIREN) mod 97`), pas recopiée d'une attente.
-      **NON EXÉCUTÉ** : la mention « DOCUMENT DE TEST » dans le CII, l'UBL **et** le PDF — rien de
-      ces trois artefacts n'est produit tant que T017/T018 n'existent pas.
+      La mention « DOCUMENT DE TEST » descend **dans les trois artefacts** (c'était la clause non
+      exécutée du 30/10, faute de T017/T018 ; les sérialiseurs existent) :
+      `src/lib/en16931/cii.ts` L266 `<ram:IncludedNote>`, `src/lib/en16931/ubl.ts` L172 `<cbc:Note>`,
+      `src/lib/pdf/invoice.ts` L66 — mesuré le 02/11/2026 par
+      `npx vitest run cii.test.ts ubl.test.ts pdf-invoice.test.ts src/lib/company/repository.test.ts`
+      → **40 passed / 0 failed** (4 fichiers, `Duration 1.21s`).
+      **Garde « la table `settings` n'est pas utilisée par le domaine entreprise »** (le point qui
+      restait en suspens) : `src/lib/company/repository.test.ts` — `describe("isolation : la table
+      settings est hors-jeu")`, assertion comportementale L81 (aucun appel enregistré sur une table
+      nommée `settings`) **et** garde statique L84 (aucun import ni nom de table `settings` dans le
+      domaine entreprise) — les **10** tests du fichier sont verts.
       **Défaut mesuré et réparé** : la semence initiale portait une clé de TVA fausse et un IBAN de
       27 caractères que la garde d'entrée du profil refuse ; une identité de test invalide bloqueait
       toute la chaîne censée la prouver.
@@ -156,9 +165,19 @@ attente.
       statique sur les imports `settings` / `schema.settings` / SQL brut) ; portées accordées et
       idempotentes mesurées en base (`company:read=true, company:write=true`, `5 portées` après
       rejeu) ; refus sans portée prouvé en E2E (T033, jambe S5).
-- [ ] **T015** garde d'émission dans `canTransition` (`{ ok, reason, missing }`)
-      → *prouvé par* : test 12 (**5** refus, **0** numéro consommé) — **NON EXÉCUTÉ** ; la chaîne
-      d'émission amont (T009, T016) n'existe pas encore.
+- [x] **T015** garde d'émission dans `canTransition` (`{ ok, reason, missing }`)
+      → *prouvé par* : **exécuté** (régularisé le 02/11/2026 — la mention « NON EXÉCUTÉ » datait du
+      30/10 et le fichier de preuve n'existait pas encore à cette date). La garde est **appelée dans
+      le dépôt** : `src/lib/erp/repository.ts` L726 `checkEmissionReadiness(...)` sur le seul passage
+      `draft → sent`, et **retourne avant** toute écriture ni consommation de numéro (L735–739, la
+      numérotation `numbering.ts` est en aval). Les **5** refus nommés existent dans
+      `src/lib/en16931/guard.ts` : `seller_country_missing`, `buyer_tax_id_missing`,
+      `buyer_address_missing`, `operation_nature_missing` (×2 : nature puis lignes absentes).
+      Test 12 joué : `npx vitest run src/lib/en16931/guard.test.ts` → **7 passed / 0 failed**
+      (02/11/2026, `Duration 506ms`), en-tête du fichier : « 5 refus distincts, 0 numéro consommé ».
+      La chaîne amont **existe** : T016 cochée (gel `erp_document_parties` dans la même instruction)
+      et preuve live `scripts/verify-einvoicing-live.ts` **12 étapes vertes** dont le **refus 422 sans
+      acheteur** Joué en live le 31/10.
 - [x] **T016** gel `erp_document_parties` à l'émission (une instruction)
       → *prouvé par* : le gel (vendeur + acheteur) est écrit **dans la MÊME instruction** que la
       transition `draft → sent` (règle neon‑http, **aucune** transaction) dans `updateDocument` de
@@ -297,9 +316,17 @@ attente.
       (P3 modèle et P4 entreprise livrés, étapes 9 à 20 non entamées), pas `TERMINÉ`. Les totaux du
       § 2 (124 étapes / 80 tests / 18 E2E) ne bougent **pas** : l'engagement n'a pas changé.
 - [ ] **T027** `specs/REGISTRE.md` : P062 `CONTRACT-PROVEN`, D-FK-03 `CORRIGÉ` avec la preuve
-      → **sursis** : P062 est passé à « **partiellement livrée** » avec les chiffres exécutés ;
-      D-FK-03 **reste ouvert** — non pas par oubli, mais parce qu'aucun document ne s'émet ni ne se
-      sérialise encore (T009→T021).
+      → **moitié fausse, régularisée le 02/11/2026** : la clause « D-FK-03 **reste ouvert** — aucun
+      document ne s'émet ni ne se sérialise encore » est **démentie par le disque**. L'émission
+      existe et est jouée : `src/lib/en16931/{guard,cii,ubl,model}.ts` + `src/lib/pdf/invoice.ts` +
+      le gel `erp_document_parties`, **preuve live `scripts/verify-einvoicing-live.ts` 12 étapes
+      vertes `REAL_EXIT=0` résidu 0** (31/10) et **réception entrante T022 livrée‑prouvée** (01/11).
+      Le `REGISTRE.md` porte donc aujourd'hui **D-FK-03 : FERMÉ** — la mention est ajoutée au titre
+      du défaut (ligne de section) avec la preuve en face, comme pour D-FK-12.
+      **Ce que la case attend encore** : le statut `CONTRACT-PROVEN` de **P062** n'est pas atteignable
+      — l'unité reste « partiellement livrée » tant que les étapes **9→20** du chantier et les cases
+      T026/T028/T029/T034 ne sont pas closes. La case reste donc **ouverte**, pour la seule clause
+      encore vraie.
 - [ ] **T028** `docs/PRODUIT-APPS-ET-FONCTIONS.md` : §5.1 (packs FR/BE), §5.6 (kind, unité
       mineure, PDF), D-P6/D-P9 mis à jour
 - [ ] **T029** verrou anti-retour : un test échoue si `2000` ou `'FR'` réapparaît comme défaut

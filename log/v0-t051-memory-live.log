@@ -1,0 +1,28 @@
+
+[1] rememberMemory A → fragments vectorisés (768) + persistés dans rag_chunks
+  ✓ 1 fragment(s) persisté(s) via #22
+  ✓ dimension d'embedding réellement 768
+  ✓ memoryId = documentId #22 dérivé du `source` encodé (idempotent)
+  ✓ fragments réellement présents en base (compte DB = chunksPersisted)
+
+[2] re-remember MÊME contenu → même memoryId, compte stable (pas de duplication)
+  ✓ memoryId identique (empreinte de contenu = clé d'idempotence)
+  ✓ compte de fragments stable (1) — upsert #22 sans duplication
+
+[3] recallMemories A (requête proche) → souvenir retrouvé, métadonnées restaurées
+  ✓ rappel : 1 entrée(s)
+  ✓ souvenir mémorisé retrouvé (similarité cosinus #22 en vif)
+  ✓ kind + tags RESTAURÉS depuis le `source` (projection #05)
+  ✓ score de similarité cohérent (0.8129)
+
+[4] isolation : B ne voit pas le souvenir de A ; même contenu en B → memoryId distinct
+  ✓ B ne rappelle AUCUN souvenir de A (filtre tenant SQL #22)
+  ✓ même contenu en B → memoryId DISTINCT (documentId selé par tenant)
+  ✓ les fragments de B existent sous son seul tenant
+
+[5] assainissement : ni embedding, ni tenantId dans la projection
+  ✓ projection mémoire assainie (aucun embedding ni tenantId)
+
+· cleanup : tenants éphémères supprimés (cascade rag_chunks) ; résidu A = 0.
+
+✅ PREUVE LIVE #05 — 14 PASS / 0 FAIL

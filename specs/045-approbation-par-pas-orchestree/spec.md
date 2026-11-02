@@ -230,10 +230,10 @@ n'a eu lieu.
 
 ## Done When
 
-- [ ] Spec, plan et tâches inscrits au REGISTRE et admis avant implémentation (FR-004 d'admission de la constitution du projet).
-- [ ] Garde par pas implémentée dans le dispatcher orchestré avec demande persistée, transitions atomiques et reprise humaine (FR-001…FR-006).
-- [ ] Routes gouvernées (liste, décision, reprise) + surface navigateur vérifiées par tests.
-- [ ] Tests unitaires : pureté (garde, empreinte, transitions), store en mémoire, routes avec dépendances simulées, journal non modifié pour l'étape en attente.
-- [ ] Épreuve réelle base managée : cérémonie complète approuver/rejeter sur mission orchestrée.
-- [ ] E2E navigateur : pause → approuver → reprendre → `succeeded` et pause → refuser → `failed`.
-- [ ] Portes agrégées vertes ; non-régression #008 et LOT orchestrés prouvée ; D-FK-11 radiation motivée au REGISTRE.
+- [x] Spec, plan et tâches inscrits au REGISTRE et admis avant implémentation (FR-004 d'admission de la constitution du projet). — *P069 § REGISTRE, consigné 01/11 avant `/speckit.plan`.*
+- [x] Garde par pas implémentée dans le dispatcher orchestré avec demande persistée, transitions atomiques et reprise humaine (FR-001…FR-006). — *`orchestrated-approval.ts` (pur) + `approvalGate` dans `orchestrator.ts` avant `tool.run` + `state-machine.ts` (`awaiting_approval`) + `resumeOrchestratedMission` ; table `0029` appliquée sur Neon, index partiel = unicité par empreinte.*
+- [x] Routes gouvernées (liste, décision, reprise) + surface navigateur vérifiées par tests. — *3 routes sous `runGuarded`/`requireScope` ; `routes-approval.test.ts` **14 verts** ; panneau additif `Agents.tsx` (771 l.) clics réels du E2E.*
+- [x] Tests unitaires : pureté (garde, empreinte, transitions), store en mémoire, routes avec dépendances simulées, journal non modifié pour l'étape en attente. — *8 fichiers, **106 passed / 0 failed** (rejoué le 02/11/2026).*
+- [x] Épreuve réelle base managée : cérémonie complète approuver/rejeter sur mission orchestrée. — *`scripts/verify-approval-orchestrated-live.ts` → **21 PASS / 0 FAIL**, `LIVE_EXIT=0`, résidu **0** (`log/t020-t017-live-recheck.log`).*
+- [x] E2E navigateur : pause → approuver → reprendre → `succeeded` et pause → refuser → `failed`. — *`e2e/orchestrated-approval.spec.ts`, les 2 jambes vertes dans la suite complète **81 passed / 0 failed** (`log/t020-pw-full.log`), contre `:3777` + Neon réels.*
+- [x] Portes agrégées vertes ; non-régression #008 et LOT orchestrés prouvée ; D-FK-11 radiation motivée au REGISTRE. — *`tsc`/`eslint`/`next build` **EXIT 0**, `vitest` **2739/22/0**, `race-atomicity` **9/0** ; `approval.test.ts` **22 verts** (garde mono-outil non affaiblie) ; **D-FK-11 radié** au `REGISTRE.md` (preuves T017/T018).*

@@ -1,0 +1,28 @@
+
+[1] system.info exécuté POUR DE VRAI → reconstruction `consistent=true`
+  ✓ mission réellement `completed` en base
+  ✓ verdict `consistent=true` (aucune anomalie)
+  ✓ 3 lignes reconstruites
+  ✓ chaîne ORDONNÉE chronologiquement
+  ✓ continuité d'état vérifiée ligne à ligne
+  ✓ ancre d'attestation = SHA-256 hex 64
+  ✓ terminal résumé = completed
+  ✓ trace assainie (ni args_hash, ni `result` d'outil)
+
+[2] déterminisme : relecture → même empreinte
+  ✓ empreinte identique à la relecture (déterministe)
+
+[3] isolation tenant stricte (B ne peut relire la trace de A)
+  ✓ trace d'autrui → `not_found` (existence non révélée)
+
+[4] file.write bloqué → approve → reprise → trace incluant l'attente
+  ✓ high-risk réellement bloqué (awaiting_approval)
+  ✓ reprise manuelle → completed
+  ✓ trace #09 `consistent=true`
+  ✓ transition `queued → awaiting_approval` réellement dans la chaîne
+  ✓ section #09 additif : 1 décision `approved` (vue assainie)
+  ✓ section #09 assainie (ni args_hash, ni requestedBy/decidedBy)
+
+· cleanup : fichiers de preuve + tenants éphémères supprimés (cascade).
+
+✅ PREUVE LIVE #24 — 16 PASS / 0 FAIL

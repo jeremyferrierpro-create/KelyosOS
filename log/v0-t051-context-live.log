@@ -1,0 +1,36 @@
+
+[1] resolveContext A → origine document (#22) ET origine mémoire (#05), tracées
+  ✓ contexte résolu : 2 fragment(s)
+  ✓ fragment DOCUMENT présent (consume #22)
+  ✓ fragment MÉMOIRE présent (consume #05)
+  ✓ souvenir tracé (documentId=3df0d890-be7c-481d-8fbc-18258ac95c39, kind=preference)
+  ✓ document tracé (documentId = #22 ingest)
+  ✓ tous les fragments portent un score de similarité rendu (>0, jamais recalculé)
+
+[2] fidélité : le document usuel (projeté ref vide par #05) reste origine « document »
+  ✓ faux souvenirs (ref vide #05) écartés : le document garde son origine exacte
+
+[3] dédup : aucune paire de fragments ne partage documentId:chunkIndex
+  ✓ clés toutes uniques (2)
+
+[4] subordination : cadre #22 ; l'injection reste verbatim DEDANS, jamais hors cadre
+  ✓ contextBlock ouvert par le cadre #22 (DONNÉE NON FIABLE)
+  ✓ contextBlock fermé par le cadre #22
+  ✓ tentative d'injection conservée verbatim DANS le cadre subordonné
+  ✓ traçabilité d'origine rendue dans le bloc (origin=document / origin=memory)
+
+[5] fenêtrage : budget minuscule → ≥1 retenu, volume ≤ gros budget, truncated cohérent
+  ✓ budget minimal → 1 fragment(s) retenu(s) (≥1)
+  ✓ le volume retenu décroît avec le budget (bornage honnête)
+  ✓ flag `truncated` cohérent avec les fragments écartés
+
+[6] isolation : resolveContext B → AUCUN fragment de A
+  ✓ B ne rappelle AUCUN fragment de A (isolation héritée #22)
+  ✓ contexte de B vide honnête (rien d'inventé)
+
+[7] assainissement : ni embedding, ni tenantId dans la projection
+  ✓ projection de contexte assainie (aucun embedding, aucun tenantId)
+
+· cleanup : tenants éphémères supprimés (cascade rag_chunks) ; résidu A = 0.
+
+✅ PREUVE LIVE #06 — 18 PASS / 0 FAIL

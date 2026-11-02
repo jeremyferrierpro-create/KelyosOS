@@ -1,0 +1,32 @@
+
+[1] system.info exécuté POUR DE VRAI → expliquer `allowed` (déterministe)
+  ✓ mission réellement `completed` en base
+  ✓ expliquer = `allowed` (fidèle à completed)
+  ✓ 4 facteurs dans l'ordre canonique
+  ✓ engine_resolution = pass (moteur résoluble)
+  ✓ empreinte déterministe (re-calcul identique)
+
+[2] file.write bloqué → expliquer `blocked` ; approve → expliquer `allowed` ; reprise → completed
+  ✓ high-risk réellement bloqué (awaiting_approval)
+  ✓ expliquer = `blocked_awaiting_approval` (fidèle à awaiting_approval)
+  ✓ facteur `approval` = fail (demande pending en base)
+  ✓ 1 demande `pending` réellement persistée
+  ✓ après `approve`, expliquer = `allowed`
+  ✓ facteur `approval` = pass (empreinte approuvée)
+  ✓ recoupement fidélité : allowed ↔ reprise réellement completed
+
+[3] principal sans tool:execute → expliquer `denied` + scopesMissing ; exécution lève
+  ✓ expliquer = `denied` (scope manquant)
+  ✓ scopes manquants exposés : tool:execute, mission:write, mission:read
+  ✓ recoupement fidélité : denied ↔ throw pré-dispatch
+
+[4] isolation : expliquer la mission de A avec le contexte B → approval neutre
+  ✓ B → blocked_awaiting_approval (aucune approbation d'autrui révélée)
+  ✓ facteur `approval` de B non validé (isolation tenant respectée)
+
+[5] assainissement : aucune args/empreinte/identifiant interne
+  ✓ trace assainie (ni empreinte d'args, ni identifiants, ni contenu)
+
+· cleanup : fichiers de preuve + tenants éphémères supprimés (cascade).
+
+✅ PREUVE LIVE #02 — 18 PASS / 0 FAIL

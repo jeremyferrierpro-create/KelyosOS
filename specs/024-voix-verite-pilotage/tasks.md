@@ -106,3 +106,11 @@
       (le cas est couvert par `voice.speech.test.ts`, pas par un écran) ; le **micro et le haut-parleur
       réels** ne sont exercés par aucune preuve (**NON EXÉCUTÉ**) ; l'écoute continue / le barge-in /
       l'audio local restent **024-C** (G9).
+      → **re-vérifié le 02/11/2026, la case est bien ouverte** : `e2e/voice-pilotage.spec.ts` L106
+      `this.onerror = null;` — le faux moteur **ne peut pas** émettre d'erreur, donc l'écran ne joue
+      jamais un échec de reconnaissance. Cette jambe est **programmée** dans
+      **`specs/034` / chantier C‑113** (registre d'actions + voix 100 %, vague 3 du plan du 02/11) :
+      un échec de reconnaissance **joué au navigateur** y devient une exigence de clôture, et le repli
+      push‑à‑parler **dit** (jamais de bascule silencieuse) y est testé. La case reste ouverte ici,
+      **par mesure**, pas par oubli — le statut de P059 (`PROVEN-LIVE`) ne prétend pas couvrir ce qui
+      ne l'est pas.

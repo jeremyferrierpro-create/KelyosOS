@@ -1,0 +1,29 @@
+◇ injected env (0) from .env.local
+
+[1] file.write high-risk → awaiting_approval, outil NON exécuté
+  ✓ executeMission → awaiting_approval + approvalRequired
+  ✓ aucun écrit sur disque (outil jamais appelé)
+  ✓ demande 'pending' réellement persistée en base (id=456494af)
+  ✓ mission en 'awaiting_approval' en base
+
+[2] approbation humaine → reprise manuelle → écrit UNE fois
+  ✓ décision 'approved' persistée en base
+  ✓ aucune exécution automatique après approbation
+  ✓ reprise manuelle → mission completed
+  ✓ fichier RÉELLEMENT écrit une fois (contenu conforme)
+
+[3] refus humain → mission failed, aucune écriture
+  ✓ aucune écriture après refus
+  ✓ mission 'failed' (motif denied) en base
+
+[4] approbation expirée → décision refusée (fail-closed)
+  ✓ décision sur expirée → conflict (fail-closed)
+
+[5] isolation tenant stricte
+  ✓ B ne voit pas l'approbation de A (null, existence non révélée)
+  ✓ décision de B sur l'approbation de A → not_found
+  ✓ mission de A reste en attente (non touchée par B)
+
+· cleanup : fichiers de preuve supprimés + tenants éphémères supprimés (cascade).
+
+✅ PREUVE LIVE #09 — 14 PASS / 0 FAIL

@@ -1,0 +1,39 @@
+◇ injected env (0) from .env.local
+[T-A] OK — statut 200
+[T-A] OK — authenticated=false
+[T-A] OK — mode=none
+[T-A] OK — reason=no_cookie
+[T-A] OK — connexion réelle disponible
+[T-A] OK — démo indisponible motivée : Mode démonstration désactivé (KELYOS_DEMO_ENABLED requis, hors production).
+[T-A] OK — aucune clé interdite
+[T-B] OK — login 200
+[T-B] OK — cookie de session émis
+[T-B] OK — statut 200
+[T-B] OK — authenticated=true
+[T-B] OK — mode=real
+[T-B] OK — tenant réel attendu
+[T-B] OK — expiration exposée
+[T-B] OK — aucune clé interdite
+[T-C] OK — missions 200
+[T-C] OK — count=0
+[T-C] OK — orchestrées 200
+[T-C] OK — liste orchestrée restituée
+[T-D] OK — opérateur B connecté
+[T-D] OK — les deux tenants répondent 200
+[T-D] OK — 0 mission par tenant neuf (aucune fuite d'un tenant à l'autre)
+[T-D] OK — sans session : 401 (les 155 missions persistées ne sont pas exposées)
+[T-E] OK — logout 200
+[T-E] OK — statut 200
+[T-E] OK — session non authentifiée
+[T-E] OK — reason=revoked
+[T-E] OK — requête métier refusée (401)
+[T-F] OK — statut 200
+[T-F] OK — non authentifié
+[T-F] OK — reason=invalid
+[T-G] OK — tenants=2
+[T-G] OK — principaux=2
+[T-G] OK — justificatifs=2
+[T-G] OK — hachages Argon2id
+[T-H] OK — tenants éphémères supprimés
+[T-H] OK — aucun principal résiduel
+RÉSULTAT : 100 % OK

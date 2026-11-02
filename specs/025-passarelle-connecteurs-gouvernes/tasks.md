@@ -96,10 +96,19 @@
 
 ## Phase 6 — Portes et registre
 
-- [ ] T022 `tsc --noEmit` EXIT 0 (**fait** 01/11/2026) ; vitest ciblé vert (**fait** : 80/80 phases 3–4, catalogue 109/109) ;
-      suite complète ≥ **2094** (**mesuré** : 2621 passés / 8 échoués / 22 ignorés — les **8** échoués sont les rouges
-      **préexistants de C-106** (`src/lib/erp/inbound.test.ts` ×7, `src/lib/erp/repository.test.ts` ×1), **pas** des
-      régressions de cette unité ; la verte complète n'est signable qu'après la tranche 0.3) ; `eslint` 0 erreur
-      sur les fichiers touchés (**fait**, `ESLINT_EXIT=0`) ; `audit-catalogue-evidence.ts` 0 violation (**fait**) ;
-      `src/lib/catalogue` vert (**fait**). **Case à la porte agrégée 0.5, suite à la remise au vert C-106.**
+- [x] T022 `tsc --noEmit` EXIT 0 (**fait** 01/11/2026) ; vitest ciblé vert (**fait** : 80/80 phases 3–4, catalogue 109/109) ;
+      suite complète ≥ **2094** (**signée le 02/11/2026**, remise au vert obtenue par C-106 T015/T022 le 31/10–01/11) ;
+      `eslint` 0 erreur sur les fichiers touchés (**fait**, `ESLINT_EXIT=0`) ; `audit-catalogue-evidence.ts` 0 violation (**fait**) ;
+      `src/lib/catalogue` vert (**fait**).
+      → **porte agrégée rejouée le 02/11/2026** (la case était retenue par « la verte complète n'est
+      signable qu'après la remise au vert C-106 » — les **8** rouges préexistants étaient
+      `erp/inbound.test.ts` ×7 et `erp/repository.test.ts` ×1 ; ils ne sont plus) :
+      `npx tsc --noEmit` → **TSC_EXIT=0** · `npx eslint .` → **ESLINT_EXIT=0** (0 erreur,
+      **49 warnings** préexistants, dits) · `npx vitest run` → **2739 passed / 22 skipped / 0 échec**
+      (197 fichiers passés, 4 ignorés, `Duration 32.86s`) · `npx tsx scripts/audit-catalogue-evidence.ts`
+      → **AUDIT_EXIT=0**, **0** violation d'invariant · `npx vitest run src/lib/catalogue/evidence.test.ts`
+      → **9 passed / 0 failed**. Journaux : `log/v0-gate-tsc.log`, `log/v0-gate-eslint.log`,
+      `log/v0-gate-evidence.log`. Seule réserve restante, hors de cette case : le catalogue signale
+      **#20 `cloud-llm-gateway`** comme « SCAFFOLDED alors qu'une preuve existe » → traité par
+      **C-120 / `specs/041`** (audit du catalogue), pas par complaisance de statut.
 - [x] T023 `specs/REGISTRE.md` : § P061 créé (statut **mesuré**, preuves nommées, limites **dites**, défauts trouvés : 413 openrouter mesuré, `blocked` rendu injouable par les 6 clés présentes, écart d'enveloppement `runGuarded` corrigé contre le contrat) ; index P061 mis à jour (ligne 120) ; journaux temporaires supprimés (`logs-p061-live` à `live4` gardés ? **non** : supprimés — seuls `live5` et `e2e` subsistent comme preuves citées) ; **aucun** commit. (Fait 01/11/2026.)
