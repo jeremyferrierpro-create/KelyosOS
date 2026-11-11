@@ -1,0 +1,79 @@
+
+ RUN  v4.1.7 D:/ALL_JARVIS/aria
+
+ ❯ src/lib/atelier/maquettes/blocks.test.ts (7 tests | 1 failed) 15ms
+     × mord : la liste n'est pas redéclarée dans l'écran ni dans le registre 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/atelier/maquettes/blocks.test.ts > 032 T005 — BLOCK_KINDS : une liste fermée, lue et non recopiée > mord : la liste n'est pas redéclarée dans l'écran ni dans le registre
+AssertionError: D:\ALL_JARVIS\aria\src\components\apps\registry.tsx: expected '"use client";\r\n\r\nimport type { Ap…' to match /BLOCK_KINDS|BLOCK_KIND_SPECS|blockKin…/
+
+- Expected:
+/BLOCK_KINDS|BLOCK_KIND_SPECS|blockKindList/
+
++ Received:
+"\"use client\";
+
+import type { AppId } from \"@/lib/apps\";
+import Assistant from \"./Assistant\";
+import Agents from \"./Agents\";
+import Dashboard from \"./Dashboard\";
+import Workspaces from \"./Workspaces\";
+import Crm from \"./Crm\";
+import Erp from \"./Erp\";
+import Code from \"./Code\";
+import Terminal from \"./Terminal\";
+import Files from \"./Files\";
+import Notes from \"./Notes\";
+import Settings from \"./Settings\";
+import Diagrammes from \"./Diagrammes\";
+
+export function AppView({ appId }: { appId: AppId; winId: string }) {
+  switch (appId) {
+    case \"assistant\":
+      return <Assistant />;
+    case \"agents\":
+      return <Agents />;
+    case \"dashboard\":
+      return <Dashboard />;
+    case \"workspaces\":
+      return <Workspaces />;
+    case \"crm\":
+      return <Crm />;
+    case \"erp\":
+      return <Erp />;
+    case \"code\":
+      return <Code />;
+    case \"terminal\":
+      return <Terminal />;
+    case \"files\":
+      return <Files />;
+    case \"notes\":
+      return <Notes />;
+    case \"settings\":
+      return <Settings />;
+    case \"diagrammes\":
+      return <Diagrammes />;
+    default:
+      return null;
+  }
+}
+"
+
+ ❯ src/lib/atelier/maquettes/blocks.test.ts:83:25
+     81|       const source = readFileSync(f, "utf8");
+     82|       expect(source, f).not.toMatch(/\[\s*"header"\s*,\s*"nav"/);
+     83|       expect(source, f).toMatch(/BLOCK_KINDS|BLOCK_KIND_SPECS|blockKin…
+       |                         ^
+     84|     }
+     85|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  19:33:16
+   Duration  598ms (transform 81ms, setup 0ms, import 109ms, tests 15ms, environment 0ms)
+

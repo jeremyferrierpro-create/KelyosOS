@@ -1,0 +1,3 @@
+lignes de chantier : 25 {"en cours":2,"à ouvrir":17,"ouvert":1,"fusionné":1,"livré":3,"bloqué":1}
+TOTAUX : {"etapes":175,"tests":325,"e2e":25}
+hors somme (cellules non chiffrées) : C-100·e2e«—» | C-101·etapes«à écrire à l'ouverture» | C-101·tests«à écrire» | C-101·e2e«à écrire» | C-103·etapes«—» | C-103·tests«—» | C-103·e2e«—» | C-105·etapes«—» | C-105·tests«—» | C-105·e2e«—» | C-120·e2e«—» | C-121·etapes«n/c» | C-121·tests«n/c» | C-121·e2e«n/c» | C-122·etapes«n/c» | C-122·tests«n/c» | C-122·e2e«n/c» | C-123·etapes«n/c» | C-123·tests«n/c» | C-123·e2e«n/c»

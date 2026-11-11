@@ -1,0 +1,26 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.7 [39m[90mD:/ALL_JARVIS/aria[39m
+
+ [32m✓[39m src/lib/validators/index.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+[90mstderr[2m | src/app/api/artifacts/route.test.ts[2m > [22m[2mGET /api/artifacts[2m > [22m[2msans session → 401
+[22m[39m[governance] refus route=/api/artifacts code=unauthorized correlationId=9D2FXiDjpZzJV45zhiyzx
+
+[90mstderr[2m | src/app/api/artifacts/route.test.ts[2m > [22m[2mGET /api/artifacts[2m > [22m[2msans portée mission:read → 403
+[22m[39m[governance] refus route=/api/artifacts code=forbidden correlationId=Q-xn1ZMkj6Gx5rezP:ycc
+
+[90mstderr[2m | src/app/api/artifacts/route.test.ts[2m > [22m[2mPOST /api/artifacts[2m > [22m[2msans portée mission:write → 403
+[22m[39m[governance] refus route=/api/artifacts code=forbidden correlationId=MfwHdY_HmHI:aOlNc2RBY
+
+[90mstderr[2m | src/app/api/artifacts/route.test.ts[2m > [22m[2mPOST /api/artifacts[2m > [22m[2mentorse d'origine → 403 AVANT toute résolution d'identité
+[22m[39m[governance] refus route=/api/artifacts code=forbidden correlationId=oZWFEfv_A7kVfFlDHug7R
+
+[90mstderr[2m | src/app/api/artifacts/route.test.ts[2m > [22m[2mDELETE /api/artifacts[2m > [22m[2msans portée mission:write → 403
+[22m[39m[governance] refus route=/api/artifacts code=forbidden correlationId=.HWswkH9NGNSdQBW:TnfC
+
+ [32m✓[39m src/app/api/artifacts/route.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m31 passed[39m[22m[90m (31)[39m
+[2m   Start at [22m 13:01:37
+[2m   Duration [22m 1.39s[2m (transform 352ms, setup 0ms, import 1.38s, tests 39ms, environment 0ms)[22m
+

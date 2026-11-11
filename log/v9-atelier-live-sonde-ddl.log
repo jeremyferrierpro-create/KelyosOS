@@ -1,0 +1,55 @@
+◇ injected env (0) from .env.local
+DATABASE_URL : présent, longueur 151 (valeur jamais affichée)
+marque de la preuve : v9-atelier-mw2622f2
+
+T024 — `artifacts.type` porte-t-il un CHECK ? (rejoué en base, lecture seule)
+  colonne mesurée : character varying(50) nullable=NO — lu en base, pas supposé
+  contraintes CHECK de la table : 0 (aucune)
+  [OK]    aucun CHECK sur `type` : `diagram` et `schema_model` sont légaux en base, sans migration · CHECK sur type = 0
+  [OK]    les deux valeurs nouvelles tiennent dans la largeur mesurée · largeur = 50, « schema_model » = 12 caractères
+  valeurs présentes en base : 1 (doc:3)
+
+PRÉFLET — objets attendus par l'atelier
+  présent   artifacts
+  présent   kernel_projects
+  présent   kernel_tenants
+  [OK]    les trois objets de la persistance atelier existent · rendus = 3, absents = 0
+
+PRÉFLET — relecture du catalogue (la voie de T018, sans passer par HTTP)
+  [OK]    relecture ciblée : les deux tables sont rendues · tables = 2, colonnes = 40
+  [OK]    et la relecture porte des clés étrangères réelles · clés étrangères = 1
+
+PRÉFLET — relecture NON filtrée : ce que l'écran demande vraiment
+  tables = 57 · colonnes = 656 · plafond = 60
+  modèle = 57 entité(s), 248 relation(s)
+  [OK]    relecture non filtrée : un modèle est rendu · entités = 57
+  DDL BLOQUÉ : 224 violation(s), désignées :
+    - FK_TARGET_NOT_IDENTITY · crm_deals · « crm_contacts.tenant_id » désigné par une clef étrangère n'est pas un identifiant
+    - FK_TARGET_NOT_IDENTITY · crm_deals · « crm_contacts.tenant_id » désigné par une clef étrangère n'est pas un identifiant
+    - FK_TARGET_NOT_IDENTITY · crm_followups · « kernel_mail_outbox.tenant_id » désigné par une clef étrangère n'est pas un identifiant
+    - FK_TARGET_NOT_IDENTITY · crm_followups · « crm_deals.tenant_id » désigné par une clef étrangère n'est pas un identifiant
+    - FK_TARGET_NOT_IDENTITY · crm_followups · « kernel_mail_outbox.tenant_id » désigné par une clef étrangère n'est pas un identifiant
+    - FK_TARGET_NOT_IDENTITY · crm_party_addresses · « crm_contacts.tenant_id » désigné par une clef étrangère n'est pas un identifiant
+    - FK_TARGET_NOT_IDENTITY · crm_party_addresses · « crm_contacts.tenant_id » désigné par une clef étrangère n'est pas un identifiant
+    - FK_TARGET_NOT_IDENTITY · crm_party_tax_ids · « crm_contacts.tenant_id » désigné par une clef étrangère n'est pas un identifiant
+    - FK_TARGET_NOT_IDENTITY · crm_party_tax_ids · « crm_contacts.tenant_id » désigné par une clef étrangère n'est pas un identifiant
+    - ATTRIBUTE_NAME_RESERVED · dwwm_modules · attribut « references » est un mot réservé SQL
+    - FK_TARGET_NOT_IDENTITY · erp_document_allowances · « erp_documents.tenant_id » désigné par une clef étrangère n'est pas un identifiant
+    - FK_TARGET_NOT_IDENTITY · erp_document_allowances · « erp_documents.tenant_id » désigné par une clef étrangère n'est pas un identifiant
+    - FK_TARGET_NOT_IDENTITY · erp_document_attachments · « artifacts.tenant_id » désigné par une clef étrangère n'est pas un identifiant
+    - FK_TARGET_NOT_IDENTITY · erp_document_attachments · « erp_documents.tenant_id » désigné par une clef étrangère n'est pas un identifiant
+    - FK_TARGET_NOT_IDENTITY · erp_document_attachments · « artifacts.tenant_id » désigné par une clef étrangère n'est pas un identifiant
+    - FK_TARGET_NOT_IDENTITY · erp_document_installments · « erp_documents.tenant_id » désigné par une clef étrangère n'est pas un identifiant
+    - FK_TARGET_NOT_IDENTITY · erp_document_installments · « erp_documents.tenant_id » désigné par une clef étrangère n'est pas un identifiant
+    - FK_TARGET_NOT_IDENTITY · erp_document_lines · « erp_services.tenant_id » désigné par une clef étrangère n'est pas un identifiant
+    - FK_TARGET_NOT_IDENTITY · erp_document_lines · « erp_documents.tenant_id » désigné par une clef étrangère n'est pas un identifiant
+    - FK_TARGET_NOT_IDENTITY · erp_document_lines · « erp_services.tenant_id » désigné par une clef étrangère n'est pas un identifiant
+  [OK]    chaque violation est nommée (code + détail) · violations = 224, sans code = 0
+
+PRÉFLET — le moteur de rendu rejoué (hors fenêtre, hors horloge)
+  [OK]    le gabarit de l'écran se rend · 320×232, 1952 caractères
+
+FIN DU PREFLIGHT — 8 assertions jouées, 0 rouges, **aucune écriture tentée**.
+Les mouvements T025 (persistance réelle d'un diagramme et d'un modèle, identité déjà prise,
+voisinage, résidu) écrivent dans la base de l'atelier : ils exigent la confirmation **datée** du
+propriétaire, puis `--ecrire`. Ce script ne se colore pas en succès.

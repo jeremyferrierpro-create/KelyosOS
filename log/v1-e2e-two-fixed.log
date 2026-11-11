@@ -1,0 +1,28 @@
+
+Running 21 tests using 2 workers
+
+[1/21] e2e\cockpit-orchestrated.spec.ts:58:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E1: List orchestrated missions returns valid envelope
+[2/21] e2e\navigation-parcours.spec.ts:205:7 › P058 — parcours unique entre applications › N1 : un contact du CRM ouvre la facturation FILTRÉE sur ce contact
+e2e\navigation-parcours.spec.ts:205:7 › P058 — parcours unique entre applications › N1 : un contact du CRM ouvre la facturation FILTRÉE sur ce contact
+◇ injected env (33) from .env.local
+
+[3/21] e2e\cockpit-orchestrated.spec.ts:69:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E2: Create and execute a mission with system.info
+[4/21] e2e\cockpit-orchestrated.spec.ts:98:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E3: Cancel terminal mission returns 409
+[5/21] e2e\cockpit-orchestrated.spec.ts:123:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E4: Idempotent cancel on already-cancel_requested state
+[6/21] e2e\cockpit-orchestrated.spec.ts:141:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E5: Unauthenticated request returns 401
+[7/21] e2e\cockpit-orchestrated.spec.ts:151:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E6: Unauthenticated cancel returns 401
+[8/21] e2e\cockpit-orchestrated.spec.ts:162:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E7: POST with non-trusted origin is rejected
+[9/21] e2e\cockpit-orchestrated.spec.ts:180:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E8: Page loads with boot sequence
+[10/21] e2e\navigation-parcours.spec.ts:224:7 › P058 — parcours unique entre applications › N2 : une pièce dépliée renvoie vers le CRM sur SON contact (repère visible)
+[11/21] e2e\cockpit-orchestrated.spec.ts:190:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E9: Dashboard section renders (session required)
+[12/21] e2e\cockpit-orchestrated.spec.ts:215:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E10: Dashboard OrchestratedSection renders missions list
+[13/21] e2e\navigation-parcours.spec.ts:239:7 › P058 — parcours unique entre applications › N3 : un espace ouvre la facturation filtrée sur l'ESPACE (projectId)
+[14/21] e2e\navigation-parcours.spec.ts:255:7 › P058 — parcours unique entre applications › N4 : ouvrir deux fois la même application ne crée jamais une seconde fenêtre
+[15/21] e2e\cockpit-orchestrated.spec.ts:253:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E11: Cancel button click triggers confirm dialog and API call
+[16/21] e2e\cockpit-orchestrated.spec.ts:287:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E12: Terminal mission conflict via direct API (verified through UI state)
+[17/21] e2e\cockpit-orchestrated.spec.ts:321:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E13: Cancel button accessibility (title, disabled state)
+[18/21] e2e\cockpit-orchestrated.spec.ts:342:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E14: POST returns 202 with pending mission
+[19/21] e2e\cockpit-orchestrated.spec.ts:373:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E15: Async mission transitions to running
+[20/21] e2e\cockpit-orchestrated.spec.ts:403:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E16: Real cancel of running mission via API
+[21/21] e2e\cockpit-orchestrated.spec.ts:444:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E17: Dashboard real Cancel click on running mission
+  21 passed (53.5s)

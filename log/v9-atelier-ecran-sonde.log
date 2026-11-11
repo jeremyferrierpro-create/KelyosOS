@@ -1,0 +1,7 @@
+sonde 030 P4 — comportements du moteur attendus par les tests d'écran (jouée le 04/11/2026)
+flux OK 320x232 | desc: 2 élément(s) : Demande reçue, Facturation. 1 liaison(s) : De
+enteteSeul KO [["SHAPE_UNCLOSED",2,2,"un libellé fermé par « ] »","["]] motif= undefined
+erd OK 352x200 | desc: 2 élément(s) : CLIENT, DEVIS. 1 liaison(s) : CLIENT → DEVIS 
+hostile KO [["HOSTILE_SOURCE",0,1,"une source sans exécutable","un élément « script » dans la source"]] motif= un élément « script » dans la source
+flux2 OK 320x232 | desc: 2 élément(s) : Début, Fin. 1 liaison(s) : Début → Fin.
+flux3 OK 320x232 | desc: 2 élément(s) : Ouverture, Atelier. 1 liaison(s) : Ouverture 

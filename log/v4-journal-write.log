@@ -1,0 +1,3 @@
+build-journal : base live consultée en LECTURE SEULE (DATABASE_URL longueur 151, valeur jamais affichée)
+drizzle/meta/_journal.json : 5 → 27 entrées · original sauvegardé sous log/v4-journal-avant-2026-11-03.json
+provenance écrite : drizzle/meta/RECONSTRUCTION-P072.md (27 entrées datées avec source · 1 écart(s) de `when` écrits)

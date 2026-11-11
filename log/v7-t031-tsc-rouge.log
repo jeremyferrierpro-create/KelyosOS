@@ -1,0 +1,5 @@
+src/components/apps/ErpEcheancier.test.ts(194,13): error TS2352: Conversion of type 'GovernedInstallmentLine[]' to type 'Record<string, unknown>[]' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Type 'GovernedInstallmentLine' is not comparable to type 'Record<string, unknown>'.
+    Index signature for type 'string' is missing in type 'GovernedInstallmentLine'.
+src/components/apps/ErpEcheancier.test.ts(207,39): error TS2698: Spread types may only be created from object types.
+src/lib/erpClient.ts(679,5): error TS2322: Type 'unknown' is not assignable to type '"unpaid" | "partial" | "paid" | "none"'.

@@ -1,0 +1,51 @@
+DATABASE_URL présent : longueur 151 (valeur jamais affichée)
+base : 24 enregistrements · id max 24
+
+=== T022 — croisement avec la sonde de hash ===
+des 4 fichiers non enregistrés, un porte-t-il DÉJÀ un enregistrement à son hash ACTUEL : 0 (attendu 0 — sinon ils ne seraient plus « non enregistrés »)
+enregistrements sans hash correspondant à l'un de ces 4 fichiers : 24 — la sonde comparait aux 27 fichiers : elle disait 1 orphelin (id=15), il n'est PAS touché ici
+
+=== T021 — les objets cités par chaque fichier existent-ils en base ? ===
+
+0009_executor_id · hash 1b399df33668f4c9… · 1/1 objets présents · non enregistré
+  présent · colonne public.kernel_orchestrated_missions.executor_id
+
+0010_mission_steps_journal · hash 87988361c8de2a12… · 4/4 objets présents · non enregistré
+  présent · table public.kernel_orchestrated_mission_steps
+  présent · index public.uq_orch_steps_mission_step
+  présent · index public.idx_orch_steps_tenant
+  présent · index public.idx_orch_steps_state
+
+0012_real_auth_us1 · hash b5cd792b6d9e1bb2… · 9/9 objets présents · non enregistré
+  présent · table public.kernel_identities
+  présent · table public.kernel_credentials
+  présent · colonne public.kernel_principals.status
+  présent · contrainte public.kernel_identities_principal_fk
+  présent · contrainte public.kernel_identities_tenant_fk
+  présent · contrainte public.kernel_credentials_principal_fk
+  présent · index public.uq_kernel_identities_email
+  présent · index public.idx_kernel_identities_principal
+  présent · index public.uq_kernel_credentials_principal
+
+0021_mail_outbox · hash 214cd30a0177f4c8… · 5/5 objets présents · non enregistré
+  présent · table public.kernel_mail_outbox
+  présent · index public.kernel_mail_outbox_dedupe_live_unique
+  présent · index public.idx_kernel_mail_outbox_tenant_created
+  présent · index public.idx_kernel_mail_outbox_tenant_state
+  présent · index public.idx_kernel_mail_outbox_tenant_document
+
+=== --confirm-live : enregistrement des fichiers tout joués — AUCUN DDL rejoué ===
+  [ENREGISTRÉ] 0009_executor_id · hash 1b399df33668f4c9… · un seul INSERT, 0 instruction de DDL
+  [ENREGISTRÉ] 0010_mission_steps_journal · hash 87988361c8de2a12… · un seul INSERT, 0 instruction de DDL
+  [ENREGISTRÉ] 0012_real_auth_us1 · hash b5cd792b6d9e1bb2… · un seul INSERT, 0 instruction de DDL
+  [ENREGISTRÉ] 0021_mail_outbox · hash 214cd30a0177f4c8… · un seul INSERT, 0 instruction de DDL
+file:///D:/ALL_JARVIS/aria/scripts/reconcile-live-journal.mjs:238
+    console.log(`après : ${apres[0].n} enregistrements en base`);
+                                    ^
+
+TypeError: Cannot read properties of undefined (reading 'n')
+    at main (file:///D:/ALL_JARVIS/aria/scripts/reconcile-live-journal.mjs:238:37)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+Node.js v24.21.0
+EXIT=1

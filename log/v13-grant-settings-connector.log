@@ -1,0 +1,5 @@
+◇ injected env (33) from .env.local
+Portées accordées : settings:read, settings:write, connector:read
+Total             : company:read, company:write, connector:read, crm:read, crm:write, erp:read, erp:write, identity:read, mail:read, mail:write, mission:read, mission:write, notification:read, notification:write, production:read, production:write, project:read, project:write, runtime:read, settings:read, settings:write, tool:execute
+Note              : élargissement additif, aucune portée existante retirée.
+EXIT=0

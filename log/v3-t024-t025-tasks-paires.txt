@@ -1,0 +1,69 @@
+@@REPLACE
+@FROM
+- [ ] **T024** REGISTRE : **D-FK-01 radié avec preuve** (les trois noms, l'avant/après de la sonde,
+  l'épreuve jouée, le résidu 0) **et** la ligne « ce que cette radiation ne prétend pas » (les
+  **18** FK correctes vérifiées **structurellement** seulement ; aucune donnée réelle de locataire
+  touchée ; la sonde est **inventaire**, le comportemental est les **trois** scénarios de T015).
+  Ligne **P071** → LIVRÉE‑PROUVÉE.
+@TO
+- [x] **T024** REGISTRE : **D-FK-01 radié avec preuve** (les trois noms, l'avant/après de la sonde,
+  l'épreuve jouée, le résidu 0) **et** la ligne « ce que cette radiation ne prétend pas » (les
+  **18** FK correctes vérifiées **structurellement** seulement ; aucune donnée réelle de locataire
+  touchée ; la sonde est **inventaire**, le comportemental est les **trois** scénarios de T015).
+  Ligne **P071** → LIVRÉE‑PROUVÉE.
+  **Joué le 03/11/2026**, quatre éditions dans `specs/REGISTRE.md` :
+  (1) l'**en-tête du défaut** porte la radiation datée (« RADIÉ le 03/11/2026 (P071 / `specs/047`,
+  C-101) ») et les « Correspondances ouvertes » du haut de fichier aussi ;
+  (2) **deux lignes ajoutées au tableau** D-FK-01 — « **Radiation (03/11/2026, jouée et mesurée)** »
+  (les **trois** noms à la forme qualifiée relue `pg_get_constraintdef` ; le `23502` **cité avec sa
+  colonne** et sa table fille ; `APPLY_EXIT=0`, **6 instructions**, hash `f68272194e09`, 2ᵉ passage
+  `SKIP` ; sonde **3 → 0** sur total **93** inchangé, « qualifiée — OK » **2 → 5** ; preuve live
+  **21 ✓**, `COUVERTURE=100 %`, résidu **0 compté**, FR-011 `{0,0,0} → {0,0,0}` ; garde **8 tests**
+  avec sa rougeur jouée ; les **sept** portes avec leurs comptes ; périmètre additif **vérifié** :
+  `git diff --stat -- drizzle/` **vide** + `git status --porcelain -- drizzle/` = **1** ligne `??`)
+  et « **Ce que cette radiation ne prétend pas** » (**six** limites numérotées, dont les 18 FK
+  classées **structurellement**, l'**absence** de suppression jouée en HTTP live, les tables filles
+  **à 0 ligne** (`log/v3-probe-volumes.log`) et le fait que `drizzle-orm` n'exprime toujours **pas**
+  la forme) ;
+  (3) la ligne d'**index P071** passe de « **à planifier** » à **Planifiée · Découpée · LIVRÉE‑PROUVÉE
+  (03/11/2026, 25/25 …)** et son pied renvoie à § P071 ;
+  (4) une **section § P071** complète est ajoutée en fin de fichier (entrée, promesses contredites,
+  mesure à l'admission, décisions D-1…D-7, ce qui a été joué, preuves nommées, portes, effet
+  d'interface, hors périmètre, **acte engagé**).
+  **Deux accidents d'outillage, écrits au lieu d'être effacés** : le premier script d'édition
+  échappait mal son contenu — texte corrompu, **le script n'a rien écrit** et a été jeté ; le parseur
+  de paires laissait fuiter la balise `@@END` dans le fichier (**6** lignes parasites, dont une
+  coupait la ligne d'index P071 en deux) — rétabli par `log/v3-repare-registre.mjs` **après**
+  vérification des cibles, la correction du parseur est dans `log/v3-applique-paires.mjs`, et il
+  reste **0** occurrence de `@@` dans le fichier. Une ligne **blanche** de mise en forme a aussi été
+  emportée — par une **faute de précédence JS** dans une de mes commandes (`l === ""` au lieu de
+  `l.startsWith("@@END ")`, qui a visé la première ligne vide du fichier) — puis **restituée** à sa
+  position d'origine.
+@@END
+
+@@REPLACE
+@FROM
+- [ ] **T025** `CHANTIERS.md` : C-101 → **LIVRÉ‑PROUVÉ** (étapes, tests, E2E), section détaillée § 3
+  mise au réel, **totaux recalculés par la sonde** (`node log/v0-totaux.mjs`), nouvelle ligne de
+  journal § 5. **Aucun commit sans demande explicite** (principe VII).
+@TO
+- [x] **T025** `CHANTIERS.md` : C-101 → **LIVRÉ‑PROUVÉ** (étapes, tests, E2E), section détaillée § 3
+  mise au réel, **totaux recalculés par la sonde** (`node log/v0-totaux.mjs`), nouvelle ligne de
+  journal § 5. **Aucun commit sans demande explicite** (principe VII).
+  **Joué le 03/11/2026** : ligne **C-101** du § 2 → statut **LIVRÉ‑PROUVÉ le 03/11/2026** et cellules
+  tests/E2E rendues **au mesuré** (**8** unitaires + preuve live **21/21** + sonde avant/après ·
+  **0** E2E nouvelle + socle **86 passed / 0 failed**) ; § 3 → statut mis au réel et un **second
+  tableau « ce qui a été mesuré »** ajouté **sous** le tableau d'engagement, celui-ci **non réécrit**
+  (un engagement s'ajoute, il ne se résume pas a posteriori) ; **totaux recalculés par la sonde**,
+  rendus **avant** et **après** l'édition (`log/v3-totaux-avant-cloture-c101.log`,
+  `log/v3-totaux-apres-c101-cloture.log`) : **25 lignes — 5 livrés · 2 en cours · 1 bloqué ·
+  1 fusionné · 16 à ouvrir** et **221 étapes · 413 tests · 29 E2E**, les trois sommes
+  **inchangées** — écart **expliqué dans le paragraphe** plutôt que maquillé : les compteurs de
+  `C-101` avaient été **écrits à l'admission** puis **tenus**, et la catégorie
+  `admis (écrit, non joué)` disparaît du relevé parce que son état est clos ; **nouvelle ligne de
+  journal § 5** (03/11, « CLÔTURE — C-101 LIVRÉ‑PROUVÉ, D-FK-01 radié avec preuve ») ; et un
+  **invariant n° 12** ajouté au § 6 — « une FK composite `ON DELETE SET NULL` se qualifie par
+  colonne », tenu par **deux gardes** — le compte d'en-tête passant de onze à **douze**.
+  **Aucun commit, aucun push** : `git log -1 --format=%h` = **`2476471`** (inchangé depuis
+  l'ouverture de la vague), `git status --porcelain` = **103** entrées de travail non enregistrées.
+@@END

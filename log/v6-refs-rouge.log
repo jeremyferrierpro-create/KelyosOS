@@ -1,0 +1,74 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.7 [39m[90mD:/ALL_JARVIS/aria[39m
+
+ [31m❯[39m src/lib/pricing/refs.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 16[2mms[22m[39m
+     [32m✓[39m nomme les sept listes, leurs contraintes, et refuse doublon et casse incohérente[32m 4[2mms[22m[39m
+[31m     [31m×[31m trouve chaque contrainte dans la migration, sur UNE ligne, avec une liste IN (…) fermée[39m[32m 8[2mms[22m[39m
+[31m     [31m×[31m compare les deux moitiés, dans les deux sens, sans divergence[39m[32m 1[2mms[22m[39m
+     [32m✓[39m SIGNE une divergence : une liste plus large d'un côté n'est pas un état acceptable[32m 0[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/lib/pricing/refs.test.ts[2m > [22m043 · D-7 — les listes de tarification sont écrites deux fois et comparées[2m > [22mtrouve chaque contrainte dans la migration, sur UNE ligne, avec une liste IN (…) fermée
+[31m[1mAssertionError[22m: une liste bornée doit être écrite sur une seule ligne pour être mesurable: expected { migrationsAbsentes: [ …(7) ], …(1) } to deeply equal { migrationsAbsentes: [], …(1) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "contraintesMalFormees": [],[22m
+[32m-   "migrationsAbsentes": [],[39m
+[31m+   "migrationsAbsentes": [[39m
+[31m+     "family_code → erp_service_families_code_chk",[39m
+[31m+     "role_code → erp_rate_cards_role_chk",[39m
+[31m+     "rate_kind → erp_rate_cards_kind_chk",[39m
+[31m+     "rate_unit → erp_rate_cards_unit_chk",[39m
+[31m+     "term_code → erp_payment_terms_code_chk",[39m
+[31m+     "schedule_trigger → erp_payment_term_lines_trigger_chk",[39m
+[31m+     "price_version_status → erp_price_versions_status_chk",[39m
+[31m+   ],[39m
+[2m  }[22m
+
+[36m [2m❯[22m src/lib/pricing/refs.test.ts:[2m77:7[22m[39m
+    [90m 75|[39m       { migrationsAbsentes: manquantes, contraintesMalFormees: malForm…
+    [90m 76|[39m       "une liste bornée doit être écrite sur une seule ligne pour être…
+    [90m 77|[39m     )[33m.[39m[34mtoEqual[39m({ migrationsAbsentes[33m:[39m [][33m,[39m contraintesMalFormees[33m:[39m [] })[33m;[39m
+    [90m   |[39m       [31m^[39m
+    [90m 78|[39m   })[33m;[39m
+    [90m 79|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/pricing/refs.test.ts[2m > [22m043 · D-7 — les listes de tarification sont écrites deux fois et comparées[2m > [22mcompare les deux moitiés, dans les deux sens, sans divergence
+[31m[1mAssertionError[22m: expected [ …(7) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "Liste de tarification divergente — code=[web_build, web_rework, web_maintenance, training, consulting, support] base=[] · seulement en code : web_build, web_rework, web_maintenance, training, consulting, support",[39m
+[31m+   "Liste de tarification divergente — code=[dev, designer, pm, trainer, ops] base=[] · seulement en code : dev, designer, pm, trainer, ops",[39m
+[31m+   "Liste de tarification divergente — code=[bill, cost] base=[] · seulement en code : bill, cost",[39m
+[31m+   "Liste de tarification divergente — code=[day, hour, session, attendee_day, flat, year] base=[] · seulement en code : day, hour, session, attendee_day, flat, year",[39m
+[31m+   "Liste de tarification divergente — code=[cash, deposit_30, deposit_50, three_parts, annual] base=[] · seulement en code : cash, deposit_30, deposit_50, three_parts, annual",[39m
+[31m+   "Liste de tarification divergente — code=[on_acceptance, on_delivery, date] base=[] · seulement en code : on_acceptance, on_delivery, date",[39m
+[31m+   "Liste de tarification divergente — code=[draft, issued] base=[] · seulement en code : draft, issued",[39m
+[31m+ ][39m
+
+[36m [2m❯[22m src/lib/pricing/refs.test.ts:[2m87:25[22m[39m
+    [90m 85|[39m       [35mif[39m ([33m![39md[33m.[39mok) divergences[33m.[39m[34mpush[39m(d[33m.[39mmessage)[33m;[39m
+    [90m 86|[39m     }
+    [90m 87|[39m     [34mexpect[39m(divergences)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 88|[39m   })[33m;[39m
+    [90m 89|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 16:14:12
+[2m   Duration [22m 306ms[2m (transform 44ms, setup 0ms, import 60ms, tests 16ms, environment 0ms)[22m
+

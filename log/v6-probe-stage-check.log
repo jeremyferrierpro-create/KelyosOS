@@ -1,0 +1,19 @@
+contraintes de crm_deals en base : 17
+  crm_deals_amount_cents_not_null :: NOT NULL amount_cents
+  crm_deals_amount_chk :: CHECK ((amount_cents >= 0))
+  crm_deals_contact_fk :: FOREIGN KEY (tenant_id, contact_id) REFERENCES crm_contacts(tenant_id, id) ON DELETE CASCADE
+  crm_deals_contact_id_not_null :: NOT NULL contact_id
+  crm_deals_created_at_not_null :: NOT NULL created_at
+  crm_deals_created_by_fkey :: FOREIGN KEY (created_by) REFERENCES kernel_principals(id) ON DELETE SET NULL
+  crm_deals_currency_chk :: CHECK (((currency)::text ~ '^[A-Z]{3}$'::text))
+  crm_deals_currency_not_null :: NOT NULL currency
+  crm_deals_id_not_null :: NOT NULL id
+  crm_deals_kernel_project_id_fkey :: FOREIGN KEY (kernel_project_id) REFERENCES kernel_projects(id) ON DELETE SET NULL
+  crm_deals_pkey :: PRIMARY KEY (id)
+  crm_deals_stage_chk :: CHECK (((stage)::text = ANY ((ARRAY['new'::character varying, 'qualified'::character varying, 'proposal'::character varying, 'negotiation'::character varying, 'won'::character varying, 'lost'::character varying])::text[])))
+  crm_deals_stage_not_null :: NOT NULL stage
+  crm_deals_tenant_id_fkey :: FOREIGN KEY (tenant_id) REFERENCES kernel_tenants(id) ON DELETE CASCADE
+  crm_deals_tenant_id_not_null :: NOT NULL tenant_id
+  crm_deals_title_not_null :: NOT NULL title
+  crm_deals_updated_at_not_null :: NOT NULL updated_at
+indexes : crm_deals_pkey, idx_crm_deals_tenant_contact, idx_crm_deals_tenant_created, idx_crm_deals_tenant_project, idx_crm_deals_tenant_stage

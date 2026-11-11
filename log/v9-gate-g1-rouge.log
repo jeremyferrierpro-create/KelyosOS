@@ -1,0 +1,3 @@
+src/lib/atelier/diagrams/render.test.ts(223,35): error TS2339: Property 'diagnostics' does not exist on type 'RenderResult'.
+  Property 'diagnostics' does not exist on type 'RenderOk'.
+G1_EXIT=2

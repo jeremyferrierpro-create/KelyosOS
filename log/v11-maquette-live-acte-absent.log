@@ -1,0 +1,10 @@
+◇ injected env (0) from .env.local
+specs/032 — preuve de l'atelier Maquettes · mode ÉCRITURE (acte requis)
+
+ARRET — le mode `--ecrire` exige la confirmation DATÉE du propriétaire (plan § 8.2, D-7 / E7).
+  L'acte du 04/11/2026 couvrait les preuves de `specs/030`, PAS celles de `specs/032`.
+  Renseigne `KELYOS_ACTE_032=<date + portée>` pour l'accorder, puis rejoue.
+  Aucune instruction d'écriture n'a été exécutée : la preuve live reste SUSPENDUE, et c'est dit.
+
+ASSERTIONS : 0 jouées, 0 rouges
+VERDICT : ROUGE — une assertion n'est pas tenue

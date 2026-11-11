@@ -1,0 +1,8 @@
+◇ injected env (0) from .env.local
+DATABASE_URL longueur 151 (valeur jamais affichée)
+prd_deliverables : 0 ligne(s) au total · répartition []
+erp_documents : 0 ligne(s) au total · répartition []
+erp_document_attachments : 0 ligne(s) au total · répartition []
+artifacts : 2 ligne(s) au total · répartition [{"tenant_id":"74a564bd-5a78-4916-87ce-14a860b55551","n":1},{"tenant_id":"f0e32414-79c5-4824-a16f-e834da588463","n":1}]
+kernel_tenants : 15 ligne(s) au total · par is_demo [{"is_demo":false,"n":6},{"is_demo":true,"n":9}]
+PROBE_EXIT=0

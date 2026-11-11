@@ -1,0 +1,112 @@
+@@REPLACE
+@FROM
+- [ ] **T011** `scripts/apply-all.mjs` : lecture du **journal** (pas du système de fichiers), une
+      **transaction par fichier**, séparation sur `--> statement-breakpoint`, arrêt au premier échec
+      sans enregistrer la suite, hash SHA-256 **calculé depuis le fichier lu** (le même que
+      `build-journal`), enregistrement explicite de `(hash, created_at)` dans
+      `drizzle.__drizzle_migrations` — le dépôt **ne demande pas** à `drizzle-kit migrate` d'écrire le
+      bookkeeping, dont l'en-tête de `scripts/apply-migrations.mjs` consigne l'échec mesuré ici.
+@TO
+- [x] **T011** `scripts/apply-all.mjs` : lecture du **journal** (pas du système de fichiers), une
+      **transaction par fichier**, séparation sur `--> statement-breakpoint`, arrêt au premier échec
+      sans enregistrer la suite, hash SHA-256 **calculé depuis le fichier lu** (le même que
+      `build-journal`), enregistrement explicite de `(hash, created_at)` dans
+      `drizzle.__drizzle_migrations` — le dépôt **ne demande pas** à `drizzle-kit migrate` d'écrire le
+      bookkeeping, dont l'en-tête de `scripts/apply-migrations.mjs` consigne l'échec mesuré ici.
+      **Joué 03/11** — `scripts/apply-all.mjs` (livré en `.mjs`, comme le nomme la tâche ; les fonctions
+      du planneur sont **exportées** pour que la garde les teste sans les dupliquer). Deux mesures ont
+      **changé le design**, et elles sont consignées ici plutôt que dans une note informelle :
+      (a) `neon(url).query("BEGIN; …; COMMIT")` est **refusé** — « cannot insert multiple commands into
+      a prepared statement » — alors que la **session** `new Pool({connectionString})` avec
+      `BEGIN`/`COMMIT` et une instruction par requête **fonctionne** (`log/v4-probe-transport-neon.log` :
+      forme 1 ÉCHEC, forme 2 OK sous `read committed`) — c'est donc la session qui porte la transaction ;
+      (b) le bookkeeping est `(id serial PK, hash text NOT NULL, created_at bigint)` : structure **lue**
+      en base et non recopiée de mémoire (`log/v4-probe-bookkeeping-ddl.log`), et l'`INSERT` part
+      **dans la même transaction** que le DDL du fichier — un fichier est enregistré ou ne l'est pas.
+      Deux transporteurs au choix : `neon` (session `Pool`) et `--container <nom>` (`psql` dans un
+      conteneur Docker nommé, `BEGIN…COMMIT` par fichier, `ON_ERROR_STOP=1`) — le second sert à l'épreuve
+      de base vierge (T018). La tâche écrivait aussi « `created_at/1000` » : la colonne est **déjà en
+      millisecondes** (correction consignée à T005), `apply-all` écrit `Date.now()`.
+@@END
+@@REPLACE
+@FROM
+      `log/v4-apply-all-gardedefuse.log`. C'est le § 6 du plan, écrit **avant** l'acte.
+@TO
+      `log/v4-apply-all-gardedefuse.log`. C'est le § 6 du plan, écrit **avant** l'acte.
+      **Rougeur jouée 03/11** — `node --env-file=.env.local scripts/apply-all.mjs` (sans drapeau, cible =
+      URL de l'atelier) → **`EXIT=3`**, `cible : longueur d'URL 151 (valeur jamais affichée)` puis
+      `REFUSÉ avant toute connexion`. **Preuve de l'absence de connexion, pas seulement la promesse** :
+      la ligne que le script écrit **en construisant le transport** (`transport : … · journal 27 entrées`)
+      est **absente** du log — le refus est rendu avant elle. `estLocale()` n'accepte qu'un hôte de
+      bouclage ou un nom **sans point** : un hôte qualifié (`ep-….aws.neon.tech`) est donc non local par
+      construction ; `--dry-run` ne peut pas écrire puisqu'il n'atteint pas `appliqueFichier`.
+@@END
+@@REPLACE
+@FROM
+- [ ] **T012** GARDE-FOU `--confirm-live` : sans lui, le script **refuse avant toute connexion** si
+@TO
+- [x] **T012** GARDE-FOU `--confirm-live` : sans lui, le script **refuse avant toute connexion** si
+@@END
+@@REPLACE
+@FROM
+      **23** `SKIP`, **4** `APPLY`-théoriques-ou-`RECORD` selon T021, **0** DDL rejoué.
+@TO
+      **23** `SKIP`, **4** `APPLY`-théoriques-ou-`RECORD` selon T021, **0** DDL rejoué.
+      **Joué 03/11** — `node --env-file=.env.local scripts/apply-all.mjs --dry-run` → **`EXIT=0`**,
+      dernière ligne `--dry-run : APPLY 4 · SKIP 23 · écriture tentée 0 · DDL rejoué 0` (24 enregistrements
+      lus en base pour 27 entrées du journal). **L'attente de la tâche est tombée juste** : les 4 `APPLY`
+      sont nommés — `0009_executor_id` (1 instruction), `0010_mission_steps_journal` (1),
+      `0012_real_auth_us1` (9), `0021_mail_outbox` (8) — exactement les 4 fichiers non reconnus mesurés à
+      T010, **et rien d'autre**. Aucun des quatre n'a été joué : l'écriture en base live reste l'acte
+      T021, non encore engagé. Log `log/v4-apply-all-dry-run-live.log`.
+@@END
+@@REPLACE
+@FROM
+- [ ] **T013** `--dry-run` : produit le plan (`APPLY`/`SKIP` + raison) **sans aucun appel d'écriture**,
+@TO
+- [x] **T013** `--dry-run` : produit le plan (`APPLY`/`SKIP` + raison) **sans aucun appel d'écriture**,
+@@END
+@@REPLACE
+@FROM
+      état deux fois → second passage ne rend que des `SKIP`.
+@TO
+      état deux fois → second passage ne rend que des `SKIP`.
+      **Joué 03/11** — `node node_modules/vitest/vitest.mjs run src/lib/db/migrations/apply-all-plan.test.ts`
+      → **14 tests, 14 passed** (`Tests 14 passed (14)`), log `log/v4-guard-apply-all.log`. La garde ferme
+      aussi, au-delà de l'énoncé : un ordre **non alphabétique** injecté (11 avant 9) est restitué tel
+      quel ; une **entrée de journal sans fichier lève en nommant le tag** ; l'**arrêt au premier échec**
+      ne laisse que `["a"]` appliqué avec `arreteA = "b"` ; la **sensibilité du hash** (`+ "\n"` change
+      le hash, donc change `APPLY`/`SKIP` — c'est ce qui rend le `SKIP` non décoratif) ; et les **27
+      entrées réelles** du journal produisent 27 hashes **distincts** (deux fichiers au même hash en
+      masquerait un). **Non-vacuité de « un `--dry-run` n'écrit pas »** : le **même** faux runner sur le
+      **même** plan rend `["0002_b"]` en mode écriture et `[]` en `--dry-run` — l'assertion ne peut pas
+      être vraie par inattention.
+@@END
+@@REPLACE
+@FROM
+- [ ] **T014** GARDE `src/lib/db/migrations/apply-all-plan.test.ts` : sur un jeu de hashes simulé
+@TO
+- [x] **T014** GARDE `src/lib/db/migrations/apply-all-plan.test.ts` : sur un jeu de hashes simulé
+@@END
+@@REPLACE
+@FROM
+      les trois formes (`--dry-run`, cible locale, cible atelier avec `--confirm-live`) et ce que
+      chacune est autorisée à toucher.
+@TO
+      les trois formes (`--dry-run`, cible locale, cible atelier avec `--confirm-live`) et ce que
+      chacune est autorisée à toucher.
+      **Joué 03/11** — section **3.4** ajoutée à `docs/GUIDE-PREUVES-KELYOS.md` (343 → **373 lignes**,
+      22 157 → 25 089 octets ; édition par paires `log/v4-guide-applyall-paires.txt`, application
+      `log/v4-guide-applyall-application.log`) : tableau des trois formes avec la **ligne de sortie
+      littérale** attendue et son code (`--dry-run` → `APPLY 4 · SKIP 23`, EXIT 0 ; cible locale →
+      `APPLY 27` puis second passage `SKIP 27`, EXIT 0 ; atelier sans drapeau → `REFUSÉ avant toute
+      connexion`, EXIT 3), plus les trois choses que le script ne peut pas taire (transaction par
+      fichier, arrêt au premier échec, `created_at` en ms). La forme « cible locale » est écrite **avant**
+      d'être jouée à T018/T019 : si la mesure diffère, la section est corrigée **à la mesure**.
+@@END
+@@REPLACE
+@FROM
+- [ ] **T015** Écrire la **sortie** du script dans le guide des preuves (une section, pas une promesse) :
+@TO
+- [x] **T015** Écrire la **sortie** du script dans le guide des preuves (une section, pas une promesse) :
+@@END

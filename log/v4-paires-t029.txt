@@ -1,0 +1,32 @@
+@@REPLACE
+@FROM
+- [ ] **T029** `docs/GUIDE-PREUVES-KELYOS.md` : la forme `apply-all` (trois modes), la forme `next
+      start` + `E2E_BASE_URL` pour un smoke sur artefact servi, et le fait que **la CI n'est pas une
+      preuve jouée** — une ligne de plus dans les portes, avec son log.
+@TO
+- [x] **T029** `docs/GUIDE-PREUVES-KELYOS.md` : la forme `apply-all` (trois modes), la forme `next
+      start` + `E2E_BASE_URL` pour un smoke sur artefact servi, et le fait que **la CI n'est pas une
+      preuve jouée** — une ligne de plus dans les portes, avec son log.
+      **Écrit (03/11), trois sections, fichier porté de 373 à 481 lignes** (`log/v4-paires-guide-t029.txt`
+      et `…-t029-b.txt`, appliqués par `log/v3-applique-paires.mjs`, ancres vues **1** fois) :
+      1. **§ 2 ter — le rejeu des portes de P072 et la porte G10.** Le tableau reprend G1 → G9 avec le
+         compte **lu dans le log** (dont le delta d'eslint **nommé** : 48 → 47, `log/v4-controle-admission.mjs:12`),
+         et **une ligne de plus** : G10, le job `reconstruct`, avec `log/v4-ci-job.log`. Autour de cette
+         ligne, le texte dit ce qu'il faut en lire : la **parité** des deux reconstructions
+         (`SHA IDENTIQUES : OUI`, `c89fcf3a…`, 1281 objets des deux côtés) **et** les trois choses que le
+         job **ne prouve pas**, telles qu'elles sont écrites **dans le job** — pas de comparaison à Neon
+         (FR-014, la live est T019, jouée en local), rien de déployé, aucun `drizzle-kit generate` validé.
+         La règle y est énoncée comme une règle, pas comme une note : **un run de CI vert est une
+         affirmation ; la preuve est le rejeu local avec son log.**
+      2. **§ 4.5 — la jambe sur artefact servi.** Les trois commandes dans l'ordre exact (`next build`
+         **sans** `--env-file`, `KELYOS_DEMO_ENABLED=1 … next start --port 3877`, puis le runner **avec**
+         `--env-file` et `E2E_BASE_URL=http://127.0.0.1:3877`), et les **quatre mesures** sans lesquelles
+         cette jambe mentirait : le mode lu dans le **HTML rendu** (jamais dans une variable, mode
+         indéterminé = **échec**), `/_next/webpack-hmr` **non discriminant** (404 des deux côtés, marqueur
+         écarté), `APIResponse.text()` et pas `.body()` (Buffer), et la démo **refusée en production** par
+         `demoEnabled()` — d'où la voie gouvernée vérifiée **sans** cookie, en 401 réel.
+      3. **§ 4.6 — une rougeur motivée ne se règle pas en abaissant la garde.** Le rouge du 1ᵉʳ passage E2E
+         complet, ses deux rejeux, la cause mesurée, et la forme de preuve qui en découle : **rejouer puis
+         écrire ce qui a changé**, jamais l'inverse. Le § 3.4 (les trois formes d'`apply-all`) était déjà
+         en place depuis T015 ; cette clôture ne le **répète** pas, elle s'y branche.
+@@END

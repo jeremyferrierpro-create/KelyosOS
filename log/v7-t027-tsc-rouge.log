@@ -1,0 +1,2 @@
+src/app/api/erp/installments/route.ts(138,94): error TS2339: Property 'totalCents' does not exist on type '{ ok: false; reason: "total_changed"; totalCents: number; message: string; } | { ok: false; reason: "position_conflict"; message: string; }'.
+  Property 'totalCents' does not exist on type '{ ok: false; reason: "position_conflict"; message: string; }'.

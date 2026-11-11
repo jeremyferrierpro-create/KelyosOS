@@ -1,0 +1,70 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.7 [39m[90mD:/ALL_JARVIS/aria[39m
+
+ [31m❯[39m src/lib/catalogue/limitation-freshness.test.ts [2m([22m[2m7 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 175[2mms[22m[39m
+     [32m✓[39m un objet que git ne suit pas rend la limitation exacte — rien n'est relevé[32m 3[2mms[22m[39m
+     [32m✓[39m un objet que git suit rend la limitation périmée, et le verdict la NOMME[32m 1[2mms[22m[39m
+     [32m✓[39m « non poussé » n'est JAMAIS relevé : c'est le principe VII, pas une phrase périmée[32m 1[2mms[22m[39m
+     [32m✓[39m une allégation d'état de dépôt sans objet nommé est refusée : elle est invérifiable[32m 1[2mms[22m[39m
+[31m     [31m×[31m le catalogue réel ne porte AUCUNE limitation périmée (SC-001, git réel)[39m[32m 167[2mms[22m[39m
+     [32m✓[39m le catalogue réel ancre chaque affirmation de committment sur un objet mesurable[32m 1[2mms[22m[39m
+     [32m✓[39m un chemin de test : la même phrase, corrigée, ne rougit plus[32m 0[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/lib/catalogue/limitation-freshness.test.ts[2m > [22mfraîcheur des limitations du catalogue[2m > [22mle catalogue réel ne porte AUCUNE limitation périmée (SC-001, git réel)
+[31m[1mAssertionError[22m: limitations périmées dans src/lib/catalogue/engines.ts :
+#2 decision-engine · stale (committed : objet 010, 5 fichier(s) suivis par git) — « Gouvernance temps réel / classification contextuelle avancée = dépendance `governance-socguard` (hors V1). Feature 010 *… »
+#2 decision-engine · stale (worktree : objet 010, 5 fichier(s) suivis par git) — « Gouvernance temps réel / classification contextuelle avancée = dépendance `governance-socguard` (hors V1). Feature 010 *… »
+#24 observability-audit · stale (committed : objet 009, 5 fichier(s) suivis par git) — « Reconstruction d'audit du cycle de vie Operator Core (`kernel_mission_events`) RÉELLE et PRUVÉE en vif ; LECTURE SEULE s… »
+#24 observability-audit · stale (worktree : objet 009, 5 fichier(s) suivis par git) — « Reconstruction d'audit du cycle de vie Operator Core (`kernel_mission_events`) RÉELLE et PRUVÉE en vif ; LECTURE SEULE s… »
+#3 planner-goal · stale (committed : objet 006, 4 fichier(s) suivis par git) — « Planificateur **gouverné réel** : LLM local Ollama + admission fail-closed vs `buildDefaultRegistry()`, repli **détermin… »
+#3 planner-goal · stale (worktree : objet 006, 4 fichier(s) suivis par git) — « Planificateur **gouverné réel** : LLM local Ollama + admission fail-closed vs `buildDefaultRegistry()`, repli **détermin… »
+#9 approval-risk-engine · stale (committed : objet 008, 5 fichier(s) suivis par git) — « V1 : garde d'écriture par palier de RISQUE RÉELLE et PRUVÉE en vif (posture verrouillée « par palier » : low/medium auto… »
+#9 approval-risk-engine · stale (worktree : objet 008, 5 fichier(s) suivis par git) — « V1 : garde d'écriture par palier de RISQUE RÉELLE et PRUVÉE en vif (posture verrouillée « par palier » : low/medium auto… »
+#5 memory-second-brain · stale (committed : objet 011, 5 fichier(s) suivis par git) — « Les preuves catalogue fantômes (`memory-vertical.ts`, `cognitive-context.ts`, `/api/memory` GET/POST) sont LEVÉES (rempl… »
+#5 memory-second-brain · stale (worktree : objet 011, 5 fichier(s) suivis par git) — « Les preuves catalogue fantômes (`memory-vertical.ts`, `cognitive-context.ts`, `/api/memory` GET/POST) sont LEVÉES (rempl… »
+#6 context-engine · stale (committed : objet 012, 5 fichier(s) suivis par git) — « Preuve live (18/18) requiert DATABASE_URL (Neon) + Ollama local en 768 ; Feature 012 non commitée/pushée. »
+#22 rag-knowledge · stale (committed : objet 006, 4 fichier(s) suivis par git) — « Provider embeddings = Feature 006 (arbre de travail, non committée) ; persistance réelle exige DATABASE_URL + Ollama act… »
+#22 rag-knowledge · stale (worktree : objet 006, 4 fichier(s) suivis par git) — « Provider embeddings = Feature 006 (arbre de travail, non committée) ; persistance réelle exige DATABASE_URL + Ollama act… »
+#19 local-llm · stale (committed : objet 006, 4 fichier(s) suivis par git) — « Service Ollama local + modèle `nomic-embed-text` **vérifiés en vif** (embeddings 768) — la limitation « BLOCKED » est le… »
+#19 local-llm · stale (worktree : objet 006, 4 fichier(s) suivis par git) — « Service Ollama local + modèle `nomic-embed-text` **vérifiés en vif** (embeddings 768) — la limitation « BLOCKED » est le… »: expected [ …(15) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "#2 decision-engine · stale (committed : objet 010, 5 fichier(s) suivis par git) — « Gouvernance temps réel / classification contextuelle avancée = dépendance `governance-socguard` (hors V1). Feature 010 *… »",[39m
+[31m+   "#2 decision-engine · stale (worktree : objet 010, 5 fichier(s) suivis par git) — « Gouvernance temps réel / classification contextuelle avancée = dépendance `governance-socguard` (hors V1). Feature 010 *… »",[39m
+[31m+   "#24 observability-audit · stale (committed : objet 009, 5 fichier(s) suivis par git) — « Reconstruction d'audit du cycle de vie Operator Core (`kernel_mission_events`) RÉELLE et PRUVÉE en vif ; LECTURE SEULE s… »",[39m
+[31m+   "#24 observability-audit · stale (worktree : objet 009, 5 fichier(s) suivis par git) — « Reconstruction d'audit du cycle de vie Operator Core (`kernel_mission_events`) RÉELLE et PRUVÉE en vif ; LECTURE SEULE s… »",[39m
+[31m+   "#3 planner-goal · stale (committed : objet 006, 4 fichier(s) suivis par git) — « Planificateur **gouverné réel** : LLM local Ollama + admission fail-closed vs `buildDefaultRegistry()`, repli **détermin… »",[39m
+[31m+   "#3 planner-goal · stale (worktree : objet 006, 4 fichier(s) suivis par git) — « Planificateur **gouverné réel** : LLM local Ollama + admission fail-closed vs `buildDefaultRegistry()`, repli **détermin… »",[39m
+[31m+   "#9 approval-risk-engine · stale (committed : objet 008, 5 fichier(s) suivis par git) — « V1 : garde d'écriture par palier de RISQUE RÉELLE et PRUVÉE en vif (posture verrouillée « par palier » : low/medium auto… »",[39m
+[31m+   "#9 approval-risk-engine · stale (worktree : objet 008, 5 fichier(s) suivis par git) — « V1 : garde d'écriture par palier de RISQUE RÉELLE et PRUVÉE en vif (posture verrouillée « par palier » : low/medium auto… »",[39m
+[31m+   "#5 memory-second-brain · stale (committed : objet 011, 5 fichier(s) suivis par git) — « Les preuves catalogue fantômes (`memory-vertical.ts`, `cognitive-context.ts`, `/api/memory` GET/POST) sont LEVÉES (rempl… »",[39m
+[31m+   "#5 memory-second-brain · stale (worktree : objet 011, 5 fichier(s) suivis par git) — « Les preuves catalogue fantômes (`memory-vertical.ts`, `cognitive-context.ts`, `/api/memory` GET/POST) sont LEVÉES (rempl… »",[39m
+[31m+   "#6 context-engine · stale (committed : objet 012, 5 fichier(s) suivis par git) — « Preuve live (18/18) requiert DATABASE_URL (Neon) + Ollama local en 768 ; Feature 012 non commitée/pushée. »",[39m
+[31m+   "#22 rag-knowledge · stale (committed : objet 006, 4 fichier(s) suivis par git) — « Provider embeddings = Feature 006 (arbre de travail, non committée) ; persistance réelle exige DATABASE_URL + Ollama act… »",[39m
+[31m+   "#22 rag-knowledge · stale (worktree : objet 006, 4 fichier(s) suivis par git) — « Provider embeddings = Feature 006 (arbre de travail, non committée) ; persistance réelle exige DATABASE_URL + Ollama act… »",[39m
+[31m+   "#19 local-llm · stale (committed : objet 006, 4 fichier(s) suivis par git) — « Service Ollama local + modèle `nomic-embed-text` **vérifiés en vif** (embeddings 768) — la limitation « BLOCKED » est le… »",[39m
+[31m+   "#19 local-llm · stale (worktree : objet 006, 4 fichier(s) suivis par git) — « Service Ollama local + modèle `nomic-embed-text` **vérifiés en vif** (embeddings 768) — la limitation « BLOCKED » est le… »",[39m
+[31m+ ][39m
+
+[36m [2m❯[22m src/lib/catalogue/limitation-freshness.test.ts:[2m139:7[22m[39m
+    [90m137|[39m       violations[33m.[39m[34mmap[39m(formatViolation)[33m,[39m
+    [90m138|[39m       `limitations périmées dans src/lib/catalogue/engines.ts :\n${vio…
+    [90m139|[39m     )[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m   |[39m       [31m^[39m
+    [90m140|[39m     // Le garde ne tourne pas à vide : il y a bien des affirmations de…
+    [90m141|[39m     [34mexpect[39m(claims[33m.[39mlength)[33m.[39m[34mtoBeGreaterThan[39m([34m0[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m6 passed[39m[22m[90m (7)[39m
+[2m   Start at [22m 15:22:03
+[2m   Duration [22m 542ms[2m (transform 104ms, setup 0ms, import 131ms, tests 175ms, environment 0ms)[22m
+

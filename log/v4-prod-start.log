@@ -1,0 +1,7 @@
+▲ Next.js 16.2.6
+- Local:         http://localhost:3877
+- Network:       http://192.168.56.1:3877
+✓ Ready in 367ms
+[governance] refus route=/api/missions code=unauthorized correlationId=DL:pfJU4uyO1rZw9uYTTK
+[governance] refus route=/api/artifacts code=unauthorized correlationId=RT08BhDT_AT:Dmyux8tWz
+[governance] refus route=/api/missions code=unauthorized correlationId=vpI5WLYXTo34684JyHKwh

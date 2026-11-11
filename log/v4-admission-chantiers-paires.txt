@@ -1,0 +1,59 @@
+@@REPLACE
+@FROM
+| 21 | P0–P7 | 106 | 1 fichier · **2 jambes** |
+@TO
+| 21 | P0–P7 | 106 | 1 fichier · **2 jambes** |
+| C-125 | **Reconstruction de la base et porte de déploiement** — `drizzle/meta/_journal.json` ne déclare que **5** entrées pour **27** fichiers `.sql` ; la base live porte **24** enregistrements dont **1** hash orphelin et **4** fichiers appliqués **sans** ligne de bookkeeping (un `drizzle-kit migrate` rejouerait leur DDL en `42P07`) ; **0** écart de tables dans les deux sens → l'inconnu est en colonnes/contraintes/index · **relève `P029` (LOT 14, `BLOCKED`)** et **D-7** tranche `deploy-pages.yml`, mesuré comme publiant un frontend **sans backend** | `specs/048` | **ADMISE le 03/11/2026 (écrite, non jouée)** | 29 | P0 faits (mesures + admission) · P1–P6 dues | 3 engagés (journal ↔ fichiers · idempotence par hash avec **rougeur jouée** · empreinte de schéma sur base vierge) | 1 engagée — `e2e/prod-serve-smoke.spec.ts` sur **build de production servi** (`next start`) |
+@@END
+
+@@REPLACE
+@FROM
+## 4. Historique — chantiers clos
+@TO
+### C-125 — Reconstruction de la base et porte de déploiement (`specs/048`, P072)
+
+**Statut : ADMISE le 03/11/2026 — écrite, non jouée.** Le chantier est ouvert par mesure, pas par
+intention : `log/v4-probe-journal.mjs` (lecture seule, `PROBE_EXIT=0`, `log/v4-probe-journal.log`) a
+séparé les **trois** questions que le dépôt confondait — ce qu'il **déclare** (journal **5** entrées,
+**27** fichiers), ce que la base a **enregistré** (**24** lignes, **1** hash orphelin, **4** fichiers
+non enregistrés), ce que la base **contient** (**45** tables ↔ **45** produites, écart **0**, **174**
+index, **614** contraintes). C'est ce troisième compte qui **reformule l'unité** : la promesse du
+cadrage (« `0005`–`0008` reconstitués depuis la base ») visait une table manquante qui **n'existe pas**
+— les fichiers n'ont jamais été committés et ne laissent aucun objet orphelin. L'épreuve réellement
+due est une **empreinte de schéma complet** jouée sur une base vierge, et son diff statue (D-8).
+
+| # | Étape | Phase | Ce qui sera exigé comme preuve (rien n'est encore joué) |
+|---|---|---|---|
+| 1 | `scripts/build-journal.mjs` : le journal est **dérivé** de la liste mesurée des fichiers ; les trous `0005`–`0008` restent des **trous dits** | P1 | `--check` en lecture seule avec l'écart **nommé** ; garde `journal.test.ts` sur l'égalité d'ensemble ; **rougeur jouée** (retirer une entrée → échec) |
+| 2 | `scripts/apply-all.mjs` : lit le **journal** (pas le système de fichiers), une transaction par fichier, saute par hash, `--dry-run` | P2 | plan `APPLY`/`SKIP`/`RECORD` rendu **sans aucun appel d'écriture** ; garde `apply-all-plan.test.ts` sur jeu de hashes simulé |
+| 3 | Garde-fou `--confirm-live` : **refuser avant toute connexion** contre une URL qui n'est pas locale | P2 | rougeur **archivée** — c'est la traduction du § 6 du plan, écrite avant la première course |
+| 4 | `scripts/schema-fingerprint.mjs` + `scripts/reconstruct-blank.mjs` sur conteneur **`pgvector/pgvector:pg18`** (mesuré : `0001` et `0013` jouent `CREATE EXTENSION … vector`) | P3 | **27** `APPLY` puis **27** `SKIP` dans le même log, diff d'empreinte **objet par objet**, `docker rm -f` + **résidu compté** |
+| 5 | Réconciliation des **4** fichiers non enregistrés, l'**orphelin dit et non effacé** — ⚠️ **seule écriture en base Neon de l'unité, après confirmation explicite** | P3–P4 | relecture des **4** lignes + croquis de la sonde rejouée (orphelin **1**, non enregistrés **0**, journal **27**) |
+| 6 | Retrait de `deploy-pages.yml` (D-7), job `reconstruct` dans `ci.yml` rejouant **le même script**, `e2e/prod-serve-smoke.spec.ts` sur `next start`, portes agrégées, clôture des registres | P5–P6 | diff du workflow + **sortie locale** du même script (le job ne **prétend pas** prouver une parité avec Neon) ; la jambe E2E est verte **contre l'artefact de production** |
+
+**Ce que cette admission ne prétend pas** : aucune des six étapes n'est faite ; `P029` reste
+**`BLOCKED`** jusqu'à la preuve ; la base **n'a pas** été touchée par cette unité (Docker démarré avec
+l'accord du propriétaire sert à une base **vierge locale**, pas à l'atelier) ; et il est écrit d'avance
+que l'épreuve de la colonne « 0 table en écart » peut **se retourner** — si l'empreinte complète montre
+des colonnes, contraintes ou index portés par la live et produits par aucun fichier, ce sera une
+**sortie nommée** de l'unité (D-8), pas un échec enterré par un `INSERT` de complaisance dans
+`__drizzle_migrations`.
+
+---
+
+## 4. Historique — chantiers clos
+@@END
+
+@@REPLACE
+@FROM
+
+---
+
+## 6. Ce que ce registre interdit d'oublier
+@TO
+| 03/11/2026 | C-125 · `specs/048` | **VAGUE 1 — admission P072 : le dépôt ne peut pas reconstruire la base dont il dépend, et sa porte de déploiement publie autre chose que ce qu'il est** | Sonde **lecture seule** `log/v4-probe-journal.mjs` (`PROBE_EXIT=0`, `log/v4-probe-journal.log`) : journal **5** entrées pour **27** fichiers `.sql` (**22** hors journal) · base live **24** enregistrements, **1** hash orphelin (`8f249588e08b…`, daté 29/10, produit par **aucun** fichier), **4** fichiers appliqués **non enregistrés** (`0009`/`0010`/`0012`/`0021`) → un `drizzle-kit migrate` rejouerait leur DDL en `42P07` — et c'est **déjà consigné** dans l'en-tête de `scripts/apply-migrations.mjs` (23/10) · **45** tables en base ↔ **45** produites par un fichier, écart **0 dans les deux sens**, **174** index, **614** contraintes, serveur **18.6** · `0005`–`0008` **jamais committés** (`git log --all --diff-filter=A` → **0** ligne) et **aucun** objet orphelin · **4** snapshots sur 27 (même `0004`, qui est au journal, n'a pas le sien) → `drizzle-kit generate` produirait une **fausse histoire** · `scripts/build-static.sh` **déplace `src/app/api` hors du dépôt** (`mv` + `trap restore`) sous `output: "export"` → l'artefact Pages est **un frontend sans backend** · environnement mesuré : `psql`/`pg_ctl` **absents**, **aucune** clé d'API Neon dans `.env.local`, Docker **29.8.2** (démarré **avec l'accord du propriétaire**), image `pgvector/pgvector:pg18` téléchargée parce que `0001`/`0013` jouent `CREATE EXTENSION … vector`. **Accident consigné** : la première sonde comptait **47** tables parce que sa regex lisait les **commentaires** SQL — corrigée, compte honnête **45**, écart **0** ; sans la correction l'unité ouvrait une table manquante imaginaire | Unité **admise avant** `/speckit.plan` (FR-004), **T001–T029** écrits, statut **ADMISE (écrite, non jouée)** · **D-1** le `.sql` garde le contenu, le journal n'a que l'ordre · **D-2** **aucun snapshot fabriqué** · **D-3** `when` daté depuis la base quand la base sait, depuis `git log` sinon, source écrite dans le journal · **D-4** jamais de DDL rejoué : saute par hash, vérifie nommément, puis enregistre (patron de la 2ᵉ `apply-0030` du 03/11) · **D-5** épreuve sur **base vierge locale** et **le même script en CI** · **D-6** empreinte = structure, jamais données · **D-7** `deploy-pages.yml` **supprimé** (T023) · **D-8** restitution à **deux branches**, l'écart **dit** est une sortie · **seule** écriture live = les **4** lignes de bookkeeping (T021), **après confirmation explicite** (`plan.md` § 6) · **aucun commit/push**, **aucune** valeur de `.env.local` affichée · `P029` **reste `BLOCKED`** |
+
+---
+
+## 6. Ce que ce registre interdit d'oublier
+@@END

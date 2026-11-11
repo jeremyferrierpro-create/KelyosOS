@@ -1,0 +1,7 @@
+--- POST /api/session (démo) ---
+HTTP/1.1 200 OK
+set-cookie: kelyos_session=ace0c1b0e8aac0f65251d2ff2e8a2f14be9506a1e7f4d33eea0afa594eed6708; Path=/; Expires=Tue, 03 Nov 2026 17:17:41 GMT; Max-Age=1800; HttpOnly; SameSite=lax
+{"ok":true,"data":{"mode":"demo","principal":"cockpit-demo","expiresAt":"2026-11-03T17:17:41.205Z","authenticated":true},"correlationId":"OF_ZlRnClliPWIviC9Xdy"}
+--- GET /api/settings/pricing sans session ---
+401
+{"ok":false,"error":{"code":"unauthorized","message":"Jeton d'accès requis."},"correlationId":"fEqY04gG6K_BiaVg-r3ue"}

@@ -1,0 +1,12 @@
+en-tête : | id | alias principaux | type | statut | feature | → 5 colonnes · L 73
+file:///D:/ALL_JARVIS/aria/log/v4-probe-largeur-index.mjs:20
+    hors.push(`L${i + 1} ${cellules[1].slice(0, 34)} → ${n} colonnes · fragments suspects : ${cellules.filter((c) => c.length > 0 && c.length < 26).map((c) => JSON.stringify(c)).join(" , ")}`);
+                                       ^
+
+TypeError: Cannot read properties of undefined (reading 'slice')
+    at file:///D:/ALL_JARVIS/aria/log/v4-probe-largeur-index.mjs:20:40
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.21.0

@@ -1,0 +1,132 @@
+◇ injected env (0) from .env.local
+
+Running 94 tests using 4 workers
+
+◇ injected env (0) from .env.local
+◇ injected env (0) from .env.local
+◇ injected env (0) from .env.local
+  ok  1 e2e\cockpit-orchestrated.spec.ts:58:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E1: List orchestrated missions returns valid envelope (562ms)
+  ok  5 e2e\cockpit-orchestrated.spec.ts:69:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E2: Create and execute a mission with system.info (1.3s)
+  ok  6 e2e\cockpit-orchestrated.spec.ts:98:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E3: Cancel terminal mission returns 409 (2.6s)
+  ok  7 e2e\cockpit-orchestrated.spec.ts:123:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E4: Idempotent cancel on already-cancel_requested state (2.9s)
+  ok  8 e2e\cockpit-orchestrated.spec.ts:141:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E5: Unauthenticated request returns 401 (279ms)
+  ok  9 e2e\cockpit-orchestrated.spec.ts:151:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E6: Unauthenticated cancel returns 401 (719ms)
+  ok  3 e2e\connectors-settings.spec.ts:112:7 › P061 E2E — Réglages · section Connecteurs (passerelle gouvernée) › C1 : l'opérateur voit les onze connecteurs avec leurs états honnêtes, et ZÉRO secret (8.9s)
+  ok 10 e2e\cockpit-orchestrated.spec.ts:162:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E7: POST with non-trusted origin is rejected (2.1s)
+  ok 12 e2e\cockpit-orchestrated.spec.ts:180:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E8: Page loads with boot sequence (3.6s)
+  ok 11 e2e\connectors-settings.spec.ts:146:7 › P061 E2E — Réglages · section Connecteurs (passerelle gouvernée) › C2 : un compte sans connector:read voit le refus NOMMÉ, jamais une liste vide (10.2s)
+  ok 14 e2e\connectors-settings.spec.ts:154:7 › P061 E2E — Réglages · section Connecteurs (passerelle gouvernée) › C3 : anonyme → 401 du noyau sur la route réelle, aucune donnée servie (332ms)
+◇ injected env (0) from .env.local
+  ok 13 e2e\cockpit-orchestrated.spec.ts:190:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E9: Dashboard section renders (session required) (6.8s)
+  ok  4 e2e\erp-installments.spec.ts:317:7 › T034 E2E — ERP · Échéancier (poser, rapprocher, lire l'étape) › E1 : plan posé par la voie gouvernée, lu à l'écran, rapproché par un règlement ciblé et un règlement d'écran — refus nommés (19.6s)
+  ok 17 e2e\journal-steps.spec.ts:44:7 › LOT 16 E2E: Step journal read API › S1/S2/S5: sync mission is journaled and readable via steps endpoint (2.3s)
+  ok 18 e2e\journal-steps.spec.ts:90:7 › LOT 16 E2E: Step journal read API › S3: unauthenticated steps request → 401 (fail-closed) (203ms)
+  ok 19 e2e\journal-steps.spec.ts:99:7 › LOT 16 E2E: Step journal read API › S4: unknown/foreign mission id → 404 (no existence leak) (517ms)
+  ok 20 e2e\lot17-cancel-timeout.spec.ts:71:7 › LOT 17 E2E — annulations & timeouts › E1: async mission cancelled while running → terminal `cancelled` (démonstratif) (4.3s)
+  ok 16 e2e\cockpit-orchestrated.spec.ts:215:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E10: Dashboard OrchestratedSection renders missions list (10.3s)
+  ok  2 e2e\crm-relances.spec.ts:198:7 › T034 E2E — CRM · Relances (programmer, dériver, clore) › R1 : programmée à l'écran, dérivée à l'écran et en base, clôturée par un résultat — et la loi du jour gardée (31.5s)
+  ok 21 e2e\lot17-cancel-timeout.spec.ts:99:7 › LOT 17 E2E — annulations & timeouts › E2: cancel AFTER terminal → 409 (no late overwrite) (3.3s)
+  ok 15 e2e\erp-services.spec.ts:203:7 › T028 E2E — ERP · Prestations (reparution, prix relu, total du moteur) › S1 : prestation créée reparaît, chiffrée à la carte relue, total = celui que le moteur a écrit — et refus nommé sans carte (12.1s)
+  ok 24 e2e\lot17-cancel-timeout.spec.ts:124:7 › LOT 17 E2E — annulations & timeouts › E3: cooperative tool timeout (?sync=1) → mission `timed_out`, journal step `uncertain` (2.1s)
+  ok 26 e2e\lot17-cancel-timeout.spec.ts:152:7 › LOT 17 E2E — annulations & timeouts › E4: sync journal non-regression — one journal row per declared step (1.5s)
+  ok 25 e2e\lot20-continuation.spec.ts:129:7 › LOT 20 — Reprise contrôlée workflow-persistent (preuve réelle) › A : parent `partial` RÉEL → proposition éligible calculée depuis le journal persisté (2.9s)
+  ok 22 e2e\cockpit-orchestrated.spec.ts:254:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E11: Cancel button click triggers confirm dialog and API call (10.1s)
+  ok 28 e2e\lot20-continuation.spec.ts:159:7 › LOT 20 — Reprise contrôlée workflow-persistent (preuve réelle) › B : POST acceptation (override opérateur) → enfant gouverné réel `succeeded` + lignée persistée (4.3s)
+  ok 30 e2e\lot20-continuation.spec.ts:207:7 › LOT 20 — Reprise contrôlée workflow-persistent (preuve réelle) › C : second POST → 409 avec l'enfant EXISTANT — une seule mission enfant, aucune 2ᵉ exécution (979ms)
+  ok 29 e2e\cockpit-orchestrated.spec.ts:288:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E12: Terminal mission conflict via direct API (verified through UI state) (2.1s)
+  ok 23 e2e\lot18-operator-core.spec.ts:84:7 › LOT 19 — Operator Core piloté depuis le cockpit (preuve réelle) › A : le cockpit déclenche la mission gouvernée et rend le journal RÉEL (13.5s)
+  ok 27 e2e\lot23-catalogue-code.spec.ts:62:7 › LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE) › C1 : la section Catalogue est intégrée au Dashboard et charge les moteurs RÉELS (9.5s)
+  ok 31 e2e\lot20-continuation.spec.ts:234:7 › LOT 20 — Reprise contrôlée workflow-persistent (preuve réelle) › D : `succeeded` → inéligible `already_succeeded` (GET 200 + POST 409) ; non terminale → `not_terminal` (6.8s)
+◇ injected env (0) from .env.local
+  ok 32 e2e\cockpit-orchestrated.spec.ts:322:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E13: Cancel button accessibility (title, disabled state) (8.5s)
+[LOT20 e2e] nettoyage : 4 mission(s) de test supprimée(s) (+ journal). Autres données intactes.
+  ok 35 e2e\lot20-continuation.spec.ts:288:7 › LOT 20 — Reprise contrôlée workflow-persistent (preuve réelle) › E : sécurité — 401 sans session (GET/POST), 404 id inconnu sans fuite d'existence (1.8s)
+◇ injected env (0) from .env.local
+  ok 34 e2e\lot23-catalogue-code.spec.ts:90:7 › LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE) › C2 : NON-RÉGRESSION — navigation et applications existantes conservées (7.6s)
+  ok 33 e2e\lot18-operator-core.spec.ts:147:7 › LOT 19 — Operator Core piloté depuis le cockpit (preuve réelle) › B : annulation depuis le cockpit — l'issue RÉELLE du kernel est reflétée (11.2s)
+  ok 36 e2e\cockpit-orchestrated.spec.ts:343:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E14: POST returns 202 with pending mission (8.0s)
+  ok 38 e2e\lot23-catalogue-code.spec.ts:104:7 › LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE) › C3 : recherche Moteurs filtre réellement le catalogue (7.3s)
+  ok 39 e2e\lot18-operator-core.spec.ts:243:7 › LOT 19 — Operator Core piloté depuis le cockpit (preuve réelle) › C : échec réel du transport — jamais affiché comme un succès (9.4s)
+  ok 42 e2e\lot18-operator-core.spec.ts:260:7 › LOT 19 — Operator Core piloté depuis le cockpit (preuve réelle) › D : authentification et isolation — 401 fail-closed, 404 sans fuite (305ms)
+  ok 37 e2e\navigation-parcours.spec.ts:205:7 › P058 — parcours unique entre applications › N1 : un contact du CRM ouvre la facturation FILTRÉE sur ce contact (11.3s)
+  ok 40 e2e\cockpit-orchestrated.spec.ts:374:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E15: Async mission transitions to running (7.3s)
+  ok 41 e2e\lot23-catalogue-code.spec.ts:120:7 › LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE) › C4 : filtre par statut Moteurs (liste déroulante alimentée par l'API) (9.5s)
+  ok 45 e2e\cockpit-orchestrated.spec.ts:404:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E16: Real cancel of running mission via API (8.2s)
+◇ injected env (0) from .env.local
+  ok 44 e2e\navigation-parcours.spec.ts:224:7 › P058 — parcours unique entre applications › N2 : une pièce dépliée renvoie vers le CRM sur SON contact (repère visible) (9.7s)
+[LOT19 e2e] nettoyage : 2 mission(s) de test supprimée(s) (+ journal). Autres données intactes.
+  ok 43 e2e\lot18-operator-core.spec.ts:276:7 › LOT 19 — Operator Core piloté depuis le cockpit (preuve réelle) › E : mission terminale — garde UI + refus backend (409 conflict) (9.0s)
+◇ injected env (0) from .env.local
+◇ injected env (0) from .env.local
+  ok 46 e2e\lot23-catalogue-code.spec.ts:136:7 › LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE) › C5 : onglet Skills charge l'INVENTAIRE RÉEL via /api/runtime/catalogue/skills (9.3s)
+  ok 47 e2e\cockpit-orchestrated.spec.ts:445:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E17: Dashboard real Cancel click on running mission (11.8s)
+  ok 48 e2e\navigation-parcours.spec.ts:239:7 › P058 — parcours unique entre applications › N3 : un espace ouvre la facturation filtrée sur l'ESPACE (projectId) (11.4s)
+◇ injected env (0) from .env.local
+  ok 50 e2e\lot23-catalogue-code.spec.ts:156:7 › LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE) › C6 : SÉCURITÉ — aucun chemin interne / script / provenance exposé dans le DOM (10.7s)
+  ok 49 e2e\orchestrated-approval.spec.ts:66:7 › 045 — garde d'approbation par pas : cérémonie navigateur › A : pause 0 effet → Approuver (clic) → Reprendre (clic) → succeeded + effet dans l'atelier (20.9s)
+◇ injected env (0) from .env.local
+  ok 51 e2e\navigation-parcours.spec.ts:255:7 › P058 — parcours unique entre applications › N4 : ouvrir deux fois la même application ne crée jamais une seconde fenêtre (11.8s)
+◇ injected env (0) from .env.local
+  ok 52 e2e\p062-company-settings.spec.ts:140:7 › P062 E2E-3 — Réglages · section Entreprise (identité légale du vendeur) › S1 : un espace sans identité dit le refus nommé, et n'invente AUCUNE valeur (12.7s)
+  ok 53 e2e\lot23-catalogue-code.spec.ts:180:7 › LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE) › C7 : aucun élément ne permet de lancer un skill arbitraire (informatif strict) (12.7s)
+  ok 55 e2e\p062-crm-party.spec.ts:123:7 › P062 E2E-1 — CRM · identité acheteuse additive (livraison, électronique, contact) › I1 : écrire l'identité additive la pose en base (livraison + paire électronique + contact) (2.2s)
+  ok 58 e2e\p062-crm-party.spec.ts:154:7 › P062 E2E-1 — CRM · identité acheteuse additive (livraison, électronique, contact) › I2 : une paire électronique à moitié vide est refusée à l'entrée, rien n'est écrit (649ms)
+  ok 59 e2e\p062-crm-party.spec.ts:166:7 › P062 E2E-1 — CRM · identité acheteuse additive (livraison, électronique, contact) › I3 : sans crm:write, l'écriture d'identité est REFUSÉE — la lecture reste possible (1.6s)
+◇ injected env (0) from .env.local
+  ok 57 e2e\lot23-catalogue-code.spec.ts:192:7 › LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE) › C8 : GARDE-FOUS (interception) — erreur API → état d'erreur, JAMAIS de faux succès (7.5s)
+  ok 60 e2e\p062-erp-invoice.spec.ts:177:7 › P062 E2E-2 — ERP · émission Factur-X multi-taux, refusée puis acceptée (SC-007) › V1 : acheteur incomplet → transition draft→sent REFUSÉE (garde T015), manque NOMMÉ, PDF jamais produit (3.3s)
+  ok 56 e2e\p062-company-settings.spec.ts:158:7 › P062 E2E-3 — Réglages · section Entreprise (identité légale du vendeur) › S2 : la saisie s'enregistre, est relue en base, et le pays est normalisé par le serveur (9.7s)
+  ok 62 e2e\p062-erp-invoice.spec.ts:201:7 › P062 E2E-2 — ERP · émission Factur-X multi-taux, refusée puis acceptée (SC-007) › V2 : acheteur complet → émission ACCEPTÉE (Factur-X PDF), mentions additives relues en base (6.1s)
+◇ injected env (0) from .env.local
+◇ injected env (0) from .env.local
+[045 e2e] nettoyage : 2 mission(s) de test supprimée(s) (+ journal + demandes).
+  ok 54 e2e\orchestrated-approval.spec.ts:120:7 › 045 — garde d'approbation par pas : cérémonie navigateur › B : pause → Refuser (clic) → failed `denied` rendu tel quel, 0 effet (20.5s)
+◇ injected env (0) from .env.local
+  ok 64 e2e\p062-erp-invoice.spec.ts:251:7 › P062 E2E-2 — ERP · émission Factur-X multi-taux, refusée puis acceptée (SC-007) › V3 : un taux hors pack du vendeur est refusé AU DÉPÔT (fail-closed), avant toute écriture (2.2s)
+  ok 61 e2e\lot23-catalogue-code.spec.ts:209:7 › LOT 23 E2E — Exécution JavaScript GOUVERNÉE (backend RÉEL, no interception) › J1 : parcours nominal — le noyau exécute vraiment le JS et le résultat est relu (10.0s)
+  ok 63 e2e\p062-company-settings.spec.ts:207:7 › P062 E2E-3 — Réglages · section Entreprise (identité légale du vendeur) › S3 : « Pré-remplir par annuaire » propose — et n'écrit rien, vérifié en base (12.0s)
+  ok 67 e2e\lot23-catalogue-code.spec.ts:244:7 › LOT 23 E2E — Exécution JavaScript GOUVERNÉE (backend RÉEL, no interception) › J2 : erreur runtime RÉELLE — le code lève côté serveur → verdict 'erreur', jamais un succès (9.1s)
+  ok 68 e2e\p062-company-settings.spec.ts:236:7 › P062 E2E-3 — Réglages · section Entreprise (identité légale du vendeur) › S4 : une valeur mal formée est refusée à l'écriture, nommée, et rien n'est enregistré (10.9s)
+  ok 66 e2e\planner-ollama.spec.ts:110:7 › Feature 006 E2E : Planificateur gouverné (cerveau local) › PL1 : origine étiquetée + étapes formées + zéro outil fantôme (honnêteté) (9.2s)
+  ok 69 e2e\lot23-catalogue-code.spec.ts:261:7 › LOT 23 E2E — Exécution JavaScript GOUVERNÉE (backend RÉEL, no interception) › J3 : Python gouverné BLOCKED — bouton désactivé, aucun succès simulé (10.3s)
+  ok 72 e2e\lot23-catalogue-code.spec.ts:275:7 › LOT 23 E2E — Exécution JavaScript GOUVERNÉE (backend RÉEL, no interception) › J4 : SÉCURITÉ contrat — exécution sans session → refus 401 (le scope n'est pas contournable) (81ms)
+mode du serveur à l'écoute (http://localhost:3777) : development
+  indice : HTML / : statut 200 · buildId lu "development"
+  indice : chunks de développement repérés : next-devtools, browser_dev_hmr-client, root-of-the-server
+  indice : référence à /_next/static/chunks/ : oui
+  -  73 e2e\prod-serve-smoke.spec.ts:94:7 › smoke artefact de production servi (P072 / T025) › le serveur interrogé est un build servi, pas next dev
+  -  74 e2e\prod-serve-smoke.spec.ts:102:7 › smoke artefact de production servi (P072 / T025) › la page ouvre sur l'artefact servi
+  -  75 e2e\prod-serve-smoke.spec.ts:114:7 › smoke artefact de production servi (P072 / T025) › /api/session rend 200 et une projection assainie (la promesse de P013 survit au build)
+  -  76 e2e\prod-serve-smoke.spec.ts:146:7 › smoke artefact de production servi (P072 / T025) › une voie d'API gouvernée rend son code réel, pas un 200 à liste vide
+  ok 65 e2e\p062-reception.spec.ts:202:7 › P062 E2E-4 — Réception : aller-retour émission→réception depuis l'écran (FR-011) › R1 : importer le CII réellement émis → ligne 'received' à l'écran, persistance relue en base (17.5s)
+◇ injected env (0) from .env.local
+[atelier] emplacement secret.apikey.openai : LIBRE (écriture live jouée)
+  ok 70 e2e\p062-company-settings.spec.ts:263:7 › P062 E2E-3 — Réglages · section Entreprise (identité légale du vendeur) › S5 : sans company:write, la configuration est REFUSÉE — et la lecture reste possible (10.8s)
+  ok 71 e2e\planner-ollama.spec.ts:135:7 › Feature 006 E2E : Planificateur gouverné (cerveau local) › PL2 : cerveau chaud → plan réel ≠ démo, ≥2 étapes enchaînées (SC-001/SC-005) (9.7s)
+  ok 77 e2e\p062-reception.spec.ts:233:7 › P062 E2E-4 — Réception : aller-retour émission→réception depuis l'écran (FR-011) › R2 : fichier illisible → refus affiché TEL QUEL nommant « total (BT-112) », zéro écriture (7.9s)
+  ok 78 e2e\settings-guard.spec.ts:148:7 › 046 E2E — Réglages · gouvernance des secrets (refus ≠ inventaire vide) › G1 : anonyme → l'écran AFFICHE le refus, et ne le rend pas comme un inventaire vide (9.2s)
+  ok 79 e2e\p062-company-settings.spec.ts:279:7 › P062 E2E-3 — Réglages · section Entreprise (identité légale du vendeur) › S6 : le bandeau « données de test » vient du serveur, et n'est pas saisissable (8.3s)
+◇ injected env (0) from .env.local
+  ok 81 e2e\p062-reception.spec.ts:251:7 › P062 E2E-4 — Réception : aller-retour émission→réception depuis l'écran (FR-011) › R3 : mêmes octets importés deux fois → 409 DIT à l'écran, toujours une seule ligne (9.6s)
+  ok 80 e2e\planner-ollama.spec.ts:152:7 › Feature 006 E2E : Planificateur gouverné (cerveau local) › PL3 : le plan du cerveau est accepté puis journalisé par la voie gouvernée PROVEN (SC-002) (11.8s)
+  ok 84 e2e\ux-startup-boot.spec.ts:18:7 › LOT UX-STARTUP: moteur d'intégrité › le flux de diagnostic diffuse réellement des vérifications (NDJSON) (268ms)
+  ok 85 e2e\planner-ollama.spec.ts:218:7 › Feature 006 E2E : Planificateur gouverné (cerveau local) › PL4 : gardes d'accès — 401 sans session, 403 origine non fiable (1.7s)
+◇ injected env (0) from .env.local
+  ok 82 e2e\settings-guard.spec.ts:185:7 › 046 E2E — Réglages · gouvernance des secrets (refus ≠ inventaire vide) › G2 : session valide SANS la portée → 403 NOMMÉ + la commande de délivrance à l'écran (8.7s)
+  ok 86 e2e\ux-startup-boot.spec.ts:64:7 › LOT UX-STARTUP: moteur d'intégrité › l'écran affiche la grille des sous-systèmes puis atteint le bureau (5.6s)
+◇ injected env (0) from .env.local
+◇ injected env (0) from .env.local
+  ok 83 e2e\settings-pricing.spec.ts:127:7 › T027 E2E — Réglages · Paramétrage tarifaire (carte = période, pas valeur) › P1 : marge posée → carte insérée → carte REMPLACÉE à date (l'ancienne n'est pas modifiée) → recouvrement REFUSÉ et dit à l'écran (14.4s)
+  ok 88 e2e\settings-guard.spec.ts:202:7 › 046 E2E — Réglages · gouvernance des secrets (refus ≠ inventaire vide) › G3 : avec settings:read → l'inventaire est RENDU et le bandeau de refus a disparu (9.9s)
+  ok 87 e2e\voice-pilotage.spec.ts:179:7 › P059 — la voix crée une mission réelle et refuse le reste › V1 : une phrase dictée crée une mission PERSISTÉE, retrouvée par l'API (10.6s)
+[T015 e2e] nettoyage : tenant 2026347b-1949-4c28-ac7d-a36fef6dc015 + projet + dossier atelier supprimés.
+  ok 89 e2e\workspace-root.spec.ts:78:7 › 039 T015 — Atelier (provisionnement confiné) depuis l'écran Espaces › provisionner l'atelier depuis l'écran, relire l'état, et ne plus pouvoir re-provisionner (8.2s)
+  ok 91 e2e\voice-pilotage.spec.ts:227:7 › P059 — la voix crée une mission réelle et refuse le reste › V2 : une commande écrite ouvre l'application demandée, sans rien créer (5.2s)
+  ok 90 e2e\settings-guard.spec.ts:221:7 › 046 E2E — Réglages · gouvernance des secrets (refus ≠ inventaire vide) › G4 : avec settings:write → la voie gouvernée pose, puis retire, résidu 0 (6.7s)
+  ok 92 e2e\voice-pilotage.spec.ts:253:7 › P059 — la voix crée une mission réelle et refuse le reste › V3 : une demande d'exécution est refusée, et n'écrit rien (4.7s)
+  ok 93 e2e\settings-guard.spec.ts:256:7 › 046 E2E — Réglages · gouvernance des secrets (refus ≠ inventaire vide) › G5 : écriture HORS FENÊTRE et pose EN CLAIR sont refusées nommément — rien n'est écrit (5.2s)
+  ok 94 e2e\voice-pilotage.spec.ts:274:7 › P059 — la voix crée une mission réelle et refuse le reste › V4 : une phrase hors grammaire est refusée, sans supposition (3.5s)
+
+  4 skipped
+  90 passed (3.2m)
+PW_EXIT=0

@@ -1,0 +1,129 @@
+@@REPLACE
+@FROM
+- [ ] **T005** `scripts/build-journal.mjs` : produit les entrées depuis la **liste mesurée** des
+      fichiers, `idx` = préfixe numérique (les trous `0005`–`0008` restent des **trous dits**), `tag` =
+      nom sans extension, `version "7"`, `breakpoints: true`. Le `when` est **daté depuis une source
+      nommée** : `created_at/1000` de l'enregistrement live au même hash (24 cas), sinon date d'ajout au
+      dépôt (`git log --diff-filter=A --format=%at -1`), sinon `when: 0` **écrit comme tel** (D-3).
+      Écrire aussi `drizzle/meta/RECONSTRUCTION-P072.md` : la provenance de chaque date, la liste des
+      trous, et **pourquoi aucun snapshot n'est produit** (D-2).
+@TO
+- [x] **T005** `scripts/build-journal.mjs` : produit les entrées depuis la **liste mesurée** des
+      fichiers, `idx` = préfixe numérique (les trous `0005`–`0008` restent des **trous dits**), `tag` =
+      nom sans extension, `version "7"`, `breakpoints: true`. Le `when` est **daté depuis une source
+      nommée** : `created_at/1000` de l'enregistrement live au même hash (24 cas), sinon date d'ajout au
+      dépôt (`git log --diff-filter=A --format=%at -1`), sinon `when: 0` **écrit comme tel** (D-3).
+      Écrire aussi `drizzle/meta/RECONSTRUCTION-P072.md` : la provenance de chaque date, la liste des
+      trous, et **pourquoi aucun snapshot n'est produit** (D-2).
+      **Joué 03/11** — `node scripts/build-journal.mjs --out log/v4-journal-candidat.json` puis
+      `node scripts/build-journal.mjs --write` (base live consultée en **lecture seule**, URL
+      longueur 151 jamais affichée). **La formule `created_at/1000` de la tâche était fausse, mesurée
+      telle quelle** : `drizzle.__drizzle_migrations.created_at` est **déjà en millisecondes**, la
+      division aurait décalé chaque date de 1970 ; le script lit donc `Number(created_at)` et
+      l'écriture du journal (T007) et la garde (T008) portent cette correction. Comptes obtenus :
+      **27** entrées · **23** datées depuis la base live · **4** depuis `git log` (`0009`, `0010`,
+      `0012`, `0021` — aucun enregistrement live à leur hash) · **0** `when: 0` · **1** écart de date
+      écrit (`0004_orchestrated_missions`). Logs `log/v4-journal-candidat.log`,
+      `log/v4-journal-write.log` ; page de provenance `drizzle/meta/RECONSTRUCTION-P072.md` (61 lignes).
+@@END
+@@REPLACE
+@FROM
+- [ ] **T006** `--check` : mode lecture seule, compare journal et produit, sort **1** avec l'écart
+      nommé. Joué contre l'état du dépôt → `EXIT 0` **après** T005, et **rouge avant** (la rougeur est
+      une preuve d'utilité, pas une intention) : archive `log/v4-journal-check-avant.log` et
+      `log/v4-journal-check-apres.log`.
+@TO
+- [x] **T006** `--check` : mode lecture seule, compare journal et produit, sort **1** avec l'écart
+      nommé. Joué contre l'état du dépôt → `EXIT 0` **après** T005, et **rouge avant** (la rougeur est
+      une preuve d'utilité, pas une intention) : archive `log/v4-journal-check-avant.log` et
+      `log/v4-journal-check-apres.log`.
+      **Joué 03/11** — `node scripts/build-journal.mjs --check` deux fois, avant et après T007.
+      Avant : **`CHECK_EXIT=1`**, **22 écarts nommés** (le journal portait 5 entrées pour 27 fichiers)
+      + les trous `0005/0006/0007/0008` dits. Après : **`CHECK_EXIT=0`** — « journal 27 entrées ·
+      produit 27 entrées · aucun fantôme ». Le mode `--check` **refuse** par ailleurs toute combinaison
+      avec `--write` (sortie **2**) : la lecture seule ne peut pas devenir une écriture par inadvertance.
+@@END
+@@REPLACE
+@FROM
+- [ ] **T007** Appliquer le journal généré à `drizzle/meta/_journal.json`. Mesure attendue et écrite :
+      **27** entrées, `idx` strictement croissant, premier `0000`, dernier `0030`, **aucune** entrée
+      pointant un fichier absent.
+@TO
+- [x] **T007** Appliquer le journal généré à `drizzle/meta/_journal.json`. Mesure attendue et écrite :
+      **27** entrées, `idx` strictement croissant, premier `0000`, dernier `0030`, **aucune** entrée
+      pointant un fichier absent.
+      **Joué 03/11** — `node scripts/build-journal.mjs --write` : `drizzle/meta/_journal.json` passe de
+      **5** à **27** entrées, **idx** `0,1,2,3,4,9…30`, premier `0000`, dernier `0030`, **0** entrée
+      sans fichier (garde T008 et `--check` T006 le confirment tous les deux). L'original est sauvegardé
+      sous `log/v4-journal-avant-2026-11-03.json` **avant** écriture. `git status --porcelain -- drizzle/`
+      rend `M drizzle/meta/_journal.json` + `?? drizzle/0030_fk_set_null_columns.sql` +
+      `?? drizzle/meta/RECONSTRUCTION-P072.md` : les trois sont des livrables de l'unité, pas un rejeu
+      de DDL — aucun `.sql` n'a été exécuté ici (D-4).
+@@END
+@@REPLACE
+@FROM
+- [ ] **T008** GARDE `src/lib/db/migrations/journal.test.ts` : égalité d'ensemble journal ↔ fichiers
+      **dans les deux sens** avec liste d'exceptions **gelée**, `idx` croissant strict, `tag` = nom de
+      fichier, `when` issu d'une source nommée, reproductibilité par `build-journal --check`. Compte
+      rendu : nombre de tests, **tous verts**, et la **rougeur jouée** (SC-003) :
+@TO
+- [x] **T008** GARDE `src/lib/db/migrations/journal.test.ts` : égalité d'ensemble journal ↔ fichiers
+      **dans les deux sens** avec liste d'exceptions **gelée**, `idx` croissant strict, `tag` = nom de
+      fichier, `when` issu d'une source nommée, reproductibilité par `build-journal --check`. Compte
+      rendu : nombre de tests, **tous verts**, et la **rougeur jouée** (SC-003) :
+      **Joué 03/11** — `node node_modules/vitest/vitest.mjs run src/lib/db/migrations/journal.test.ts`
+      → **6 tests, 6 passed, `Tests 6 passed (6)`** (garde **sans base** : elle ne lit que le dépôt).
+      Les six assertions : recouvrement fichier ↔ entrée **dans les deux sens** · `idx` = préfixe du
+      `tag` et strictement croissant · métadonnées Drizzle (`version "7"`, dialecte `postgresql`,
+      `breakpoints: true`, `when` entier) · trous **gelés** en égalité d'ensemble (`TROUS_GELÉS =
+      0005/0006/0007/0008`, ni allongés ni raccourcis) · `when: 0` toléré **seulement** si nommé dans
+      la page de provenance, et toute entrée doit porter sa ligne de provenance · snapshots **gelés**
+      à 4 (garde anti-fabrication D-2). Log `log/v4-guard-journal-green.log`.
+@@END
+@@REPLACE
+@FROM
+- [ ] **T009** ROUGEUR JOUÉE (SC-003) : retirer temporairement une entrée du fichier, rejouer la garde
+      → **échec nommé** (le fichier orphelin est cité), rendre l'entrée, rejouer → **vert**. Logs
+      `log/v4-guard-journal-rouge.log` / `log/v4-guard-journal-verte.log`. **Aucune assertion retirée
+      pour obtenir le vert** (FR-013).
+@TO
+- [x] **T009** ROUGEUR JOUÉE (SC-003) : retirer temporairement une entrée du fichier, rejouer la garde
+      → **échec nommé** (le fichier orphelin est cité), rendre l'entrée, rejouer → **vert**. Logs
+      `log/v4-guard-journal-rouge.log` / `log/v4-guard-journal-verte.log`. **Aucune assertion retirée
+      pour obtenir le vert** (FR-013).
+      **Joué 03/11** — `node log/v4-joue-rougeur-journal.mjs` : retire `0025_en16931_full` (27 → 26),
+      rejoue la garde → **`Tests 1 failed | 5 passed (6)`** avec l'échec **nommé**
+      « fichiers .sql sans entrée de journal : 0025_en16931_full » ; rétablit depuis
+      `log/v4-journal-état-courant.json` et compare le sha256 → **`RETABLISSEMENT_EXIT=0`**,
+      octet pour octet (`97921122e3d2bcdf…`). Rejeu de la garde **verte** puis `--check` → **0 écart**.
+      Logs : `log/v4-guard-journal-red.log`,
+      `log/v4-guard-journal-green-after-retablissement.log`, `log/v4-journal-check-apres-rougeur.log`.
+      **Écart de nommage consigné** : la tâche promettait `-rouge.log` / `-verte.log`, les archives
+      portent `-red.log` / `-green*.log` ; le contenu est celui dû, les deux fichiers existent.
+@@END
+@@REPLACE
+@FROM
+- [ ] **T010** Vérifier que la **22ᵉ** ligne du journal n'est pas une régression pour les scripts
+      existants : les 19 `apply-00NN.mjs` et `verify-fk-set-null-live.ts` (03/11) ne lisent **pas** le
+      journal — mesuré par `grep -l "_journal" scripts/`. Écrire la liste des appelants, sinon l'unité
+      modifie un comportement qu'elle croit neutre.
+@TO
+- [x] **T010** Vérifier que la **22ᵉ** ligne du journal n'est pas une régression pour les scripts
+      existants : les 19 `apply-00NN.mjs` et `verify-fk-set-null-live.ts` (03/11) ne lisent **pas** le
+      journal — mesuré par `grep -l "_journal" scripts/`. Écrire la liste des appelants, sinon l'unité
+      modifie un comportement qu'elle croit neutre.
+      **Joué 03/11** — **le compte attendu était faux, la mesure est écrite à la place** : appelants
+      **comportementaux** du journal = **0**. `grep -l "_journal" scripts/` rend 6 fichiers
+      (`apply-0018` → `apply-0019/0020/0021/0022/0023`) où la chaîne n'apparaît que dans un
+      **commentaire** (aucun `readFileSync` du journal), plus `scripts/build-journal.mjs` créé par
+      T005. Dans `src/`, les 5 occurrences sont `mission_steps_journal` / `empty_journal`, un nom de
+      **table**, sans rapport avec `_journal.json`. `verify-fk-set-null-live.ts` ne le lit pas.
+      Conclusion : passer de 5 à 27 entrées ne casse **aucun** lecteur existant.
+      Log `log/v4-appelants-journal.log`.
+      **Ce que la mesure impose à T011** : la forme du hash enregistré en base est vérifiée séparément
+      (`log/v4-probe-forme-hash.log`, 27 fichiers) → **sha256 brut du fichier tel quel**, comme Drizzle
+      (forme « sans commentaires » : **0** reconnaissance). Sur 27 fichiers : **23** reconnus en base,
+      **4** non reconnus (`0009`, `0010`, `0012`, `0021`), **1** enregistrement orphelin laissé en
+      place (`id=15`, `8f249588e08b4c4b…`, 29/10). La règle de `SKIP` de `apply-all` est donc fondée
+      sur cette **mesure**, non sur une hypothèse.
+@@END

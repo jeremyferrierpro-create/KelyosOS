@@ -1,0 +1,19 @@
+
+Running 1 test using 1 worker
+
+◇ injected env (0) from .env.local
+CHAMPS = [{"tag":"INPUT","type":"text","id":"","textes":""},{"tag":"INPUT","type":"text","id":"","textes":""},{"tag":"SELECT","type":"select-one","id":"","textes":"Création webReprise de site webMaintenan"},{"tag":"SELECT","type":"select-one","id":"","textes":"dayhoursessionattendee_dayflatyear"},{"tag":"INPUT","type":"number","id":"","textes":""},{"tag":"SELECT","type":"select-one","id":"chiffrage-service-id","textes":"— choisir —"},{"tag":"INPUT","type":"date","id":"","textes":""},{"tag":"INPUT","type":"number","id":"","textes":""},{"tag":"INPUT","type":"number","id":"","textes":""}]
+TEXTES DES LABELS = ["familleCréation webReprise de site webMaintenance webFormationConseilSupport","unitédayhoursessionattendee_dayflatyear","récurrence (ans)","prestation— choisir —","à la date du","TVA (points de base)","quantité (centièmes d’unité, 100 = 1)"]
+LIBELLE « prestation » : exact=0 contient=1
+LIBELLE « à la date du » : exact=1 contient=1
+LIBELLE « TVA (points de base) » : exact=1 contient=1
+LIBELLE « quantité (centièmes d’unité, 100 = 1) » : exact=1 contient=1
+SNAPSHOT SELECT 0 = "- combobox \"famille\":\n  - option \"Création web\" [selected]\n  - option \"Reprise de site web\"\n  - option \"Maintenance web\"\n  - option \"Formation\"\n  - option \"Conseil\"\n  - option \"Support\"" | id = null
+SNAPSHOT SELECT 1 = "- combobox \"unité\":\n  - option \"day\" [selected]\n  - option \"hour\"\n  - option \"session\"\n  - option \"attendee_day\"\n  - option \"flat\"\n  - option \"year\"" | id = null
+SNAPSHOT SELECT 2 = "- combobox \"prestation\":\n  - option \"— choisir —\" [selected]" | id = chiffrage-service-id
+SELECT PAR id : count = 1 | nom accessible = "- combobox \"prestation\":\n  - option \"— choisir —\" [selected]"
+getByLabel("prestation") designe = 1 | premier nom = "- combobox \"prestation\":\n  - option \"— choisir —\" [selected]"
+combobox "prestation" par rôle = 1 | exact = 1
+  ok 1 e2e\_probe-t028-labels.spec.ts:12:5 › sonde : noms accessibles des champs du chiffrage (5.7s)
+
+  1 passed (7.2s)

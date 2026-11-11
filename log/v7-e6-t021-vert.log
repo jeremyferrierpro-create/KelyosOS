@@ -1,0 +1,15 @@
+# specs/044 E6·T021 — ROUGE rejouée proprement (les modules existent desormais ; la rougeur precedente, jouee avant ecriture, est dans log/v7-e6-t021-rouge.log)
+# Accident consigne : la ligne de titre du log precedent perdait les noms de modules parce que les backquotes etaient interpretes par le shell.
+
+$ node_modules/vitest/vitest.mjs run src/lib/crm/relance-policy.test.ts src/lib/crm/followup-message.test.ts
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.7 [39m[90mD:/ALL_JARVIS/aria[39m
+
+ [32m✓[39m src/lib/crm/relance-policy.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/lib/crm/followup-message.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m8 passed[39m[22m[90m (8)[39m
+[2m   Start at [22m 19:18:44
+[2m   Duration [22m 323ms[2m (transform 154ms, setup 0ms, import 213ms, tests 11ms, environment 0ms)[22m
+

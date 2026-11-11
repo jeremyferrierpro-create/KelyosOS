@@ -1,0 +1,36 @@
+
+Running 4 tests using 1 worker
+
+◇ injected env (0) from .env.local
+  ok 1 e2e\navigation-parcours.spec.ts:205:7 › P058 — parcours unique entre applications › N1 : un contact du CRM ouvre la facturation FILTRÉE sur ce contact (4.9s)
+  x  2 e2e\navigation-parcours.spec.ts:224:7 › P058 — parcours unique entre applications › N2 : une pièce dépliée renvoie vers le CRM sur SON contact (repère visible) (30.1s)
+  -  3 e2e\navigation-parcours.spec.ts:239:7 › P058 — parcours unique entre applications › N3 : un espace ouvre la facturation filtrée sur l'ESPACE (projectId)
+  -  4 e2e\navigation-parcours.spec.ts:255:7 › P058 — parcours unique entre applications › N4 : ouvrir deux fois la même application ne crée jamais une seconde fenêtre
+
+
+  1) e2e\navigation-parcours.spec.ts:224:7 › P058 — parcours unique entre applications › N2 : une pièce dépliée renvoie vers le CRM sur SON contact (repère visible) 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByTestId('erp-doc-3909b802-a906-446a-a318-3e9fa4fd0cd3').getByTestId('erp-contact-link')
+
+
+      229 |     await expect(row).toBeVisible(ATTENTE_LIGNE);
+      230 |     await row.locator("button[aria-expanded]").first().click();
+    > 231 |     await row.getByTestId("erp-contact-link").click();
+          |                                               ^
+      232 |
+      233 |     await expect(windowsOf(page, "crm")).toHaveCount(1);
+      234 |     const banner = page.getByTestId("crm-nav-banner");
+        at D:\ALL_JARVIS\aria\e2e\navigation-parcours.spec.ts:231:47
+
+    Error Context: test-results\navigation-parcours-P058-—-40b5f-SON-contact-repère-visible-\error-context.md
+
+    Error Context: test-results\navigation-parcours-P058-—-40b5f-SON-contact-repère-visible-\error-context.md
+
+  1 failed
+    e2e\navigation-parcours.spec.ts:224:7 › P058 — parcours unique entre applications › N2 : une pièce dépliée renvoie vers le CRM sur SON contact (repère visible) 
+  2 did not run
+  1 passed (38.2s)

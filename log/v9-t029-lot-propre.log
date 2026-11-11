@@ -1,0 +1,31 @@
+=== LOT PROPRE : fichiers NOUVEAU (git status ??), comptes relus de log/v9-gate-g3.log ===
+ 13  src/app/api/atelier/reverse-schema/route.test.ts
+ 20  src/components/apps/Diagrammes.test.ts
+  5  src/components/apps/ecran-diagrammes-surface.test.ts
+  8  src/lib/atelier/diagrams/absence-io.test.ts
+ 56  src/lib/atelier/diagrams/parse.test.ts
+  8  src/lib/atelier/diagrams/png.test.ts
+ 24  src/lib/atelier/diagrams/render.test.ts
+  6  src/lib/atelier/schema/absence-io.test.ts
+ 19  src/lib/atelier/schema/generate.test.ts
+ 26  src/lib/atelier/schema/model.test.ts
+ 19  src/lib/atelier/schema/reverse.test.ts
+ 12  src/lib/atelier/schema/views.test.ts
+  6  src/lib/atelierClient.test.ts
+FICHIERS PROPRES : 13 · TESTS : 222
+
+=== ADDITIFS dans fichiers PRÉEXISTANTS (git status M) ===
+Méthode : lignes ajoutées du git diff. un it(/test( nommé = 1 ; un it.each/test.each = nombre de cas du tableau (lignes +    [ … ]).
+src/app/api/artifacts/route.test.ts : total au log 23 · Nommés ajoutés 8 · cas it.each ajoutés 0 = 8 tests ajoutés · it/test retirés 0
+src/lib/voice/commands.test.ts : total au log 55 · Nommés ajoutés 3 · cas it.each ajoutés 4 = 7 tests ajoutés · it/test retirés 0
+ADDITIFS TOTAL : 15
+ATTRIBUABLES A L UNITE : 237 (lot propre 222 + additifs 15)
+
+=== SOCLE (G3) ===
+ Test Files  263 passed | 4 skipped (267)
+      Tests  3396 passed | 22 skipped (3418)
+   Duration  40.86s (transform 10.41s, setup 0ms, import 148.94s, tests 30.08s, environment 49ms)
+Référence nommée avant unité : 3146 (clôture specs/044). Delta 3146 -> 3396 = +250.
+Contrôle fichier par fichier NON JOUABLE : HEAD 2476471 est antérieur à plusieurs unités non commitées
+  entrées non commitées (toutes) : 619 · dont ENTRÉES mentionnant un fichier de test : 43 (les dossiers non suivis comptent pour une entrée, pas pour leurs fichiers) (?? 28 / M 15)
+  Le solde +250 - attribuable est DIT, pas affirmé (même discipline que C-123).

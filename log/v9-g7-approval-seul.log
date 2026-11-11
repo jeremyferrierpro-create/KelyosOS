@@ -1,0 +1,20 @@
+
+Running 2 tests using 1 worker
+
+◇ injected env (0) from .env.local
+◇ injected env (0) from .env.local
+[WebServer] [governance] refus route=/api/missions code=unauthorized correlationId=taEhkynr3nysRPyb19PZN
+[WebServer] [governance] refus route=/api/artifacts code=unauthorized correlationId=V24cZ2JFyYHkOaCX.0hWf
+[WebServer] [browser] Hydratation Neon ignorée : Jeton d'accès requis. (src/store/useKelyos.ts:644:19)
+  ok 1 e2e\orchestrated-approval.spec.ts:66:7 › 045 — garde d'approbation par pas : cérémonie navigateur › A : pause 0 effet → Approuver (clic) → Reprendre (clic) → succeeded + effet dans l'atelier (22.9s)
+◇ injected env (0) from .env.local
+[WebServer] [governance] refus route=/api/missions code=unauthorized correlationId=mx2oCdiVA.jGsVd.:W_6q
+[WebServer] [governance] refus route=/api/artifacts code=unauthorized correlationId=YhdfMBEQoXqmDYVkHR0QO
+[WebServer] [browser] Hydratation Neon ignorée : Jeton d'accès requis. (src/store/useKelyos.ts:644:19)
+◇ injected env (0) from .env.local
+◇ injected env (0) from .env.local
+[045 e2e] nettoyage : 2 mission(s) de test supprimée(s) (+ journal + demandes).
+  ok 2 e2e\orchestrated-approval.spec.ts:120:7 › 045 — garde d'approbation par pas : cérémonie navigateur › B : pause → Refuser (clic) → failed `denied` rendu tel quel, 0 effet (8.0s)
+
+  2 passed (35.4s)
+EXIT=0

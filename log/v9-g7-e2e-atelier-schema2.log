@@ -1,0 +1,48 @@
+
+Running 2 tests using 1 worker
+
+◇ injected env (0) from .env.local
+  x  1 e2e\atelier-schema.spec.ts:96:7 › T026 E2E — atelier · schéma (photographie datée, deux vues, diff, aucune écriture) › relecture → les deux vues et le diff sont rendus ; la base du tenant reste vide (2.5m)
+  -  2 e2e\atelier-schema.spec.ts:151:7 › T026 E2E — atelier · schéma (photographie datée, deux vues, diff, aucune écriture) › un nom de table hors format est refusé avant la base, et l'anti-énumération ne nomme pas l'absent
+
+
+  1) e2e\atelier-schema.spec.ts:96:7 › T026 E2E — atelier · schéma (photographie datée, deux vues, diff, aucune écriture) › relecture → les deux vues et le diff sont rendus ; la base du tenant reste vide 
+
+    Test timeout of 150000ms exceeded.
+
+    Error: locator.click: Test timeout of 150000ms exceeded.
+    Call log:
+      - waiting for getByTestId('atelier-action-reverse')
+        - locator resolved to <button type="button" data-testid="atelier-action-reverse" class="rounded-lg border border-line bg-bg1/60 px-2.5 py-1.5 text-[11px] text-text1 hover:border-accent disabled:opacity-40">ERD depuis la base</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is not visible
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is not visible
+        - retrying click action
+          - waiting 100ms
+        261 × waiting for element to be visible, enabled and stable
+            - element is not visible
+          - retrying click action
+            - waiting 500ms
+        - waiting for element to be visible, enabled and stable
+
+
+      101 |     await expect(page.getByTestId("atelier-schema-rien")).toBeVisible({ timeout: 15_000 });
+      102 |
+    > 103 |     await page.getByTestId("atelier-action-reverse").click();
+          |                                                      ^
+      104 |     const panneau = page.getByTestId("atelier-schema");
+      105 |     await expect(panneau).toBeVisible({ timeout: 30_000 });
+      106 |
+        at D:\ALL_JARVIS\aria\e2e\atelier-schema.spec.ts:103:54
+
+    Error Context: test-results\atelier-schema-T026-E2E-—--9f6be-a-base-du-tenant-reste-vide\error-context.md
+
+    Error Context: test-results\atelier-schema-T026-E2E-—--9f6be-a-base-du-tenant-reste-vide\error-context.md
+
+  1 failed
+    e2e\atelier-schema.spec.ts:96:7 › T026 E2E — atelier · schéma (photographie datée, deux vues, diff, aucune écriture) › relecture → les deux vues et le diff sont rendus ; la base du tenant reste vide 
+  1 did not run

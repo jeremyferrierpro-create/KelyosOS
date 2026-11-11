@@ -1,0 +1,5 @@
+cible : longueur d'URL 151 (valeur jamais affichée) · transport neon
+apply-all : REFUSÉ avant toute connexion — la cible n'est pas locale et `--confirm-live` est absent (FR-014).
+  locales acceptées sans confirmation : 127.0.0.1, localhost, ::1, nom de conteneur de test.
+  pour lire l'état sans rien écrire : --dry-run.
+EXIT=3

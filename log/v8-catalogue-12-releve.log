@@ -1,0 +1,51 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.7 [39m[90mD:/ALL_JARVIS/aria[39m
+
+ [32m✓[39m src/lib/catalogue/evidence-index.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m src/lib/catalogue/catalogue.test.ts [2m([22m[2m56 tests[22m[2m)[22m[32m 48[2mms[22m[39m
+ [32m✓[39m src/lib/catalogueClient.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m src/lib/catalogue/gaps.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m src/lib/catalogue/limitation-freshness.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+[90mstderr[2m | src/app/api/runtime/catalogue/route.test.ts[2m > [22m[2mGET /api/runtime/catalogue — garde 046 (session + runtime:read)[2m > [22m[2msans session → 401 et AUCUN rapport de couverture
+[22m[39m[governance] refus route=/api/runtime/catalogue code=unauthorized correlationId=Gf7Cac1wv4g7eEiYeysgg
+
+[90mstderr[2m | src/app/api/runtime/engines/route.test.ts[2m > [22m[2mGET /api/runtime/engines — fin du fail-open (046, FR-009)[2m > [22m[2msans session → 401 : plus jamais 200 avec `authenticated:false`
+[22m[39m[governance] refus route=/api/runtime/engines code=unauthorized correlationId=3h0zhDNhc1f4t:WKhdeK.
+
+[90mstderr[2m | src/app/api/runtime/catalogue/route.test.ts[2m > [22m[2mGET /api/runtime/catalogue — garde 046 (session + runtime:read)[2m > [22m[2msession sans runtime:read → 403 nommant la portée
+[22m[39m[governance] refus route=/api/runtime/catalogue code=forbidden correlationId=:GStvxR35hzihJfM6S.tP
+
+[90mstderr[2m | src/app/api/runtime/engines/route.test.ts[2m > [22m[2mGET /api/runtime/engines — fin du fail-open (046, FR-009)[2m > [22m[2msession expirée → 401 nommé, pas un 500
+[22m[39m[governance] refus route=/api/runtime/engines code=unauthorized correlationId=vrMF.GrFj9DE3uBc63fvO
+
+[90mstderr[2m | src/app/api/runtime/engines/route.test.ts[2m > [22m[2mGET /api/runtime/engines — fin du fail-open (046, FR-009)[2m > [22m[2msession sans runtime:read → 403 nommant la portée
+[22m[39m[governance] refus route=/api/runtime/engines code=forbidden correlationId=11EFP6jzX6HQdXk:DBrO3
+
+ [32m✓[39m src/app/api/runtime/catalogue/route.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+[90mstderr[2m | src/app/api/runtime/catalogue/skills/route.test.ts[2m > [22m[2mGET /api/runtime/catalogue/skills — garde 046 (T018)[2m > [22m[2msans session → 401 et AUCUN inventaire, même assaini
+[22m[39m[governance] refus route=/api/runtime/catalogue/skills code=unauthorized correlationId=vQmbKrymO6xWr6s8wLi8S
+
+[90mstderr[2m | src/app/api/runtime/catalogue/skills/route.test.ts[2m > [22m[2mGET /api/runtime/catalogue/skills — garde 046 (T018)[2m > [22m[2msession sans runtime:read → 403 nommant la portée
+[22m[39m[governance] refus route=/api/runtime/catalogue/skills code=forbidden correlationId=E9XYczAG98Q8ySG:l2Rdh
+
+ [32m✓[39m src/app/api/runtime/engines/route.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 44[2mms[22m[39m
+ [32m✓[39m src/app/api/runtime/catalogue/skills/route.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+[90mstderr[2m | src/app/api/runtime/decision/explain/route.test.ts[2m > [22m[2mPOST /api/runtime/decision/explain (route réelle)[2m > [22m[2mexige runtime:read → 403 si absent
+[22m[39m[governance] refus route=/api/runtime/decision/explain code=forbidden correlationId=7g34s7pSJl3L8197oznam
+
+[90mstderr[2m | src/app/api/runtime/decision/explain/route.test.ts[2m > [22m[2mPOST /api/runtime/decision/explain (route réelle)[2m > [22m[2mauth refusée en amont → fail-closed (401/503), aucune décision rendue
+[22m[39m[governance] refus route=/api/runtime/decision/explain code=unauthorized correlationId=_YL9p4O1S6ajRI4hFvDnO
+
+ [32m✓[39m src/app/api/runtime/decision/explain/route.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32m✓[39m src/lib/catalogue/evidence.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 4811[2mms[22m[39m
+     [33m[2m✓[22m[39m I1 + I3a + I3b : aucune violation d'invariant de preuve [33m 1401[2mms[22m[39m
+     [33m[2m✓[22m[39m dénominateurs §11.4 : chaque entrée est classée exactement une fois [33m 871[2mms[22m[39m
+     [33m[2m✓[22m[39m le garde ÉCHOUE si l'on réintroduit une preuve fantôme (cas de régression) [33m 945[2mms[22m[39m
+     [33m[2m✓[22m[39m le garde échoue si l'on rétrograde une preuve en simple nom de fichier [33m 887[2mms[22m[39m
+     [33m[2m✓[22m[39m résolution réelle : les chemins cités par un moteur PROVEN-LIVE existent [33m 694[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m10 passed[39m[22m[90m (10)[39m
+[2m      Tests [22m [1m[32m149 passed[39m[22m[90m (149)[39m
+[2m   Start at [22m 11:42:31
+[2m   Duration [22m 6.30s[2m (transform 1.76s, setup 0ms, import 8.56s, tests 5.07s, environment 1ms)[22m
+

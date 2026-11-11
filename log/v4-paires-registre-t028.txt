@@ -1,0 +1,77 @@
+@@REPLACE
+@FROM
+## P072 — Le dépôt peut reconstruire sa base, et sa porte de déploiement dit ce qu'elle déploie (admission 03/11/2026)
+@TO
+## P072 — Le dépôt peut reconstruire sa base, et sa porte de déploiement dit ce qu'elle déploie (admission 03/11/2026, **clôture 03/11/2026**)
+@@END
+@@REPLACE
+@FROM
+**Statut** : **ADMISE le 03/11/2026 — écrite, non jouée.** Spécifiée, planifiée et découpée le 03/11 (Vague 1 du plan ratifié 02/11, après `specs/047`).
+@TO
+**Statut** : **LIVRÉE‑PROUVÉE le 03/11/2026.** Écrite, planifiée et découpée le 03/11, **jouée le 03/11** (Vague 1 du plan ratifié 02/11, après `specs/047`).
+@@END
+@@REPLACE
+@FROM
+**Relève `P029` (LOT 14, `BLOCKED`)** — `P029` **reste `BLOCKED`** tant que la reconstruction n'est pas prouvée : l'admission ouvre la tâche de solde, elle ne la ferme pas.
+@TO
+**Relève `P029` (LOT 14, `BLOCKED`)** — **`P029` est RADIÉE avec preuve** (§ P029) depuis cette clôture : le blocage du 26/10 était une **ambiguïté de modèle de déploiement**, la mesure du 03/11 en a fait une **incohérence tranchée** (D-7 : `deploy-pages.yml` **retiré**, la porte devient un **artefact de serveur** dont les **71** routes `/api` gouvernées sont **servies et éprouvées**, `log/v4-e2e-prod-smoke.log`). L'admission ouvrait la tâche de solde ; **cette clôture la ferme**.
+@@END
+@@REPLACE
+@FROM
+**Rien de ce qui suit n'est prouvé hors les mesures du P0 (T001–T004) et le présent acte d'admission.**
+@TO
+**Toutes les lignes qui suivent portent la commande, le compte et le log nommé** : T001–T029 sont **toutes cochées** (`specs/048-reconstruction-base-deploiement/tasks.md`, 29/29), et la reconstruction sur base vierge est **jouée** — **27 `APPLY`** puis **27 `SKIP`**, écart d'empreinte **statué**, réconciliation live des **4** lignes, portes agrégées vertes.
+@@END
+@@REPLACE
+@FROM
+**ADMISE le 03/11/2026 — écrite, non jouée** : spécifiée
+@TO
+**LIVRÉE‑PROUVÉE le 03/11/2026** (T001–T029 **tous joués et cochés au réel** — commande, compte et log en face ; `P029` **radiée avec preuve** ; le cas **D-8** statué est « **0** objet live non produit par un fichier », donc **rien n'est restitué** ; **la CI n'est pas une preuve jouée** : le job `reconstruct` a été **rejoué en local**, voir § P072) · spécifiée
+@@END
+@@REPLACE
+@FROM
+Seules **T001–T004** sont cochées (mesures d'admission + cet acte d'admission) ; **les 25 autres restent dues** — l'unité ne peut pas être dite livrée avant la course sur base vierge
+@TO
+**29 cases sur 29 cochées** ; l'épreuve sur base vierge est **jouée** (`pgvector/pgvector:pg18`, **27 `APPLY`** puis **27 `SKIP`**, empreinte **1281 objets**, `SHA IDENTIQUES : OUI` entre la course locale et celle du service CI) ; la porte de déploiement est **tranchée et mesurée** (`deploy-pages.yml` retiré, **71** routes `/api` dans l'artefact **servi**, smoke E2E **4 passed** contre `next start`)
+@@END
+@@REPLACE
+@FROM
+| Preuves dues (aucune n'existe encore) | `log/v4-journal-build.log`
+@TO
+| Preuves dues à l'admission — **toutes jouées le 03/11**, la liste réelle est la ligne « Preuves nommées » ci‑dessous | `log/v4-journal-build.log`
+@@END
+@@REPLACE
+@FROM
+comme pour `0029` et `0030` |
+@TO
+comme pour `0029` et `0030` |
+| Clôture — **le cas D-8 qui s'est produit** (T020, statué sur mesure) | **Premier des deux cas : « 0 objet live non produit par un fichier » → RIEN n'est restitué.** Le `--diff` de T019 rend **`absents de B : 0`** (aucun des **1281** objets de l'atelier manque à la base reconstruite **depuis les seuls fichiers du dépôt**) et **`absents de A : 0`** (la reconstruction ne crée **aucun** objet que l'atelier ignore) ; familles identiques des deux côtés, **45 tables · 522 colonnes · 614 contraintes · 99 index**. **Conséquence écrite :** `0005`–`0024` hors journal (les **22** trous) n'ont **aucun objet à rendre** — aucun DDL n'a été inventé pour les remplir et le second membre de D-8 (restitution depuis la base + second replay) n'est **pas joué**, parce que l'épreuve dit qu'il n'y a rien à rejouer. L'écrire aurait été fabriquer un acte |
+| Réconciliation live jouée (T021 — **acte autorisé**) | **4** lignes de bookkeeping écrites, **une seule instruction d'INSERT par fichier**, **0** instruction de DDL rejouée (D-4) : `0009_executor_id` (objet **1/1** présent vérifié **avant** enregistrement), `0010_mission_steps_journal` (**4/4**), `0012_real_auth_us1` (**9/9**), `0021_mail_outbox` (**5/5**). Base **24 → 28** enregistrements. **L'orphelin `id=15`** (`8f249588e08b…`, daté 29/10, que **aucun** fichier ne produit) est **dit et non effacé** — aucune ligne de `__drizzle_migrations` n'a été supprimée (scope guard). Sonde rejouée après : `COMPTE FINAL : journal 27 · fichiers 27 · enregistrements live 28 · orphelins 1 · non enregistrés 0 · tables non produites 0`, `PROBE_EXIT=0`. **Accident d'outillage consigné** : le script de réconciliation a planté **après** les 4 INSERT (`apres[0].n` au lieu de `apres.rows[0].n`, `EXIT=1` **dit**), le compte rendu **1** et non **0** alors que l'écriture était réussie — corrigé et **rejoué** (`log/v4-probe-journal-apres-reconciliation.log`), l'échec n'a pas été effacé du log |
+| Écart d'empreinte (T016 · T019) | Live `7b825199…` ↔ base vierge reconstruite `c89fcf3a…` : **1281 objets des deux côtés**, `absents de B 0 · absents de A 0 · différents 1` · **`SHA IDENTIQUES : NON`** — le seul objet différent est `extension|vector` **0.8.6** (Neon) contre **0.8.7** (image `pgvector/pgvector:pg18`). Ce n'est **ni** un objet de schéma **ni** un objet produit par un `.sql` : consigné comme **limite de l'équivalence**, pas comme succès total. Contre-preuve de la chaîne outillée : la base reconstruite **par le job CI rejoué en local** rend `c89fcf3a…` — **`SHA IDENTIQUES : OUI`** avec la course vierge de T019, donc `build-journal` → `apply-all` → `schema-fingerprint` sont **déterministes** sur deux transports différents (`--container`, `--psql`) |
+| Nettoyage et résidu (T018 · T019 · T024) | Conteneurs **nommés et jetables** (`aria-blank-p072`, `aria-ci-p072`, `aria-ci-runner`) : après chaque course, `conteneurs nommés aria- restants : 0` et `réseaux nommés aria- restants : 0` (`log/v4-reconstruct-blank.log`, `log/v4-ci-job.log`). Aucune donnée de locataire n'a été lue ni déplacée (l'épreuve se joue sur une base **sans** données ; l'empreinte ne porte **que** la structure, D-6) |
+| Portes agrégées (T027) | socle `vitest` **sans** `--env-file` : **2854 passed / 22 skipped / 0 failed** (208 fichiers passed / 4 skipped) · intégrations **avec** `--env-file`, **4 fichiers nommés** : **22 passed** · `tsc --noEmit` **EXIT 0** · `eslint` **0 erreur / 47 warnings** (48 → 47, delta **nommé** : `log/v4-controle-admission.mjs:12` `'eols'`) · `race-atomicity` **9 PASS / 0 FAIL** · `audit-catalogue-evidence` **`total : 0`** (29 moteurs / 174 preuves / **160** chemins exacts) · `next build` **sans** `--env-file` **EXIT 0**, **71** routes `/api` · E2E Playwright **complète** : **90 collectés = 86 passed + 4 skipped**, `PW_EXIT=0` — et **aucune garde affaiblie** pour obtenir ce compte (§ 4.6 du guide des preuves) |
+| Preuves nommées (le réel, pas la liste d'intention) | `log/v4-probe-journal.log` · `log/v4-journal-build.log` · `log/v4-guard-journal-rouge.log` et `…verte.log` · `log/v4-apply-all-dry-run.log` · `log/v4-guard-confirm-live-red.log` · `log/v4-probe-forme-hash.log` · `log/v4-probe-transport-neon.log` · `log/v4-fingerprint-live.txt` · `log/v4-fingerprint-blank.json` · `log/v4-reconstruct-blank.log` · `log/v4-reconcile-live.log` · `log/v4-probe-journal-apres-reconciliation.log` · `log/v4-ci-job.log` · `log/v4-fingerprint-ci-service.json` · `log/v4-gate-{tsc,eslint,eslint-rejeu,vitest,integration,race,catalogue-rejeu,next-build,e2e,e2e-rejeu}.log` · `log/v4-e2e-prod-smoke.log` et `…-contre-dev.log` · `log/v4-prod-start.log` · `log/v4-e2e-045-rejeu.log` · `specs/048-reconstruction-base-deploiement/tasks.md` (**T001–T029**) · `drizzle/meta/RECONSTRUCTION-P072.md` |
+| **Ce que cette radiation ne prétend pas** | (1) **`drizzle-kit generate` reste hors service** : **4** snapshots pour **27** fichiers et D-2 refuse d'en fabriquer — un vert du job `reconstruct` ne veut **pas** dire que `generate` marche, il ne marche pas. (2) **La CI ne prouve aucune parité avec la live** : le job rejoue le **même script** sur une base **vierge**, il ne compare **rien** à Neon (FR-014, aucune donnée de locataire dans une CI publique) ; la comparaison live ↔ reconstruite est **T019, jouée en local**, et son log est la seule preuve. (3) **Aucun déploiement réel n'a été joué** : D-7 retire la porte qui mentait, il ne met **rien** en ligne. (4) **L'orphelin `id=15` n'est pas résolu** : il est **dit**, non effacé, et la question « quel DDL l'a produit » reste ouverte hors périmètre. (5) **`0005`–`0008` restent des trous dits** au journal et nulle part ailleurs : l'épreuve dit qu'ils ne laissent aucun objet, pas qu'ils n'ont rien fait. (6) **`extension|vector` 0.8.6 ↔ 0.8.7** : l'écart de version est une **limite mesurée** de l'équivalence. (7) Le job `reconstruct` n'a **jamais été exécuté par GitHub Actions** (rien n'a été poussé, principe VII) — sa preuve est le **rejeu local** (`LOCAL_CI_RUN=0`), pas un badge |
+@@END
+@@REPLACE
+@FROM
+| P029-lot-14-porte-deploiement | LOT 14 | lot | BLOCKED | — |
+@TO
+| P029-lot-14-porte-deploiement | **relevée et RADIÉE par P072 (C-125) le 03/11/2026** · `specs/048` | lot | **RADIÉE‑PROUVÉE** (D-7 tranché, `deploy-pages.yml` retiré, porte = artefact de serveur éprouvé) | specs/048 |
+@@END
+@@REPLACE
+@FROM
+| Type | lot |
+| Statut | BLOCKED |
+| Sources | `KELYOS_PHASE_4_DECISION.md` , `.github/workflows/deploy-pages.yml` |
+@TO
+| Type | lot |
+| Statut | **RADIÉE‑PROUVÉE le 03/11/2026** (FR-016 : radiation **avec preuve**, pas reclassement par confort) — `BLOCKED` du 26/10/2026 au 03/11/2026 |
+| Sources | `KELYOS_PHASE_4_DECISION.md` , `.github/workflows/deploy-pages.yml` (**supprimé le 03/11/2026**, `git rm`, statut `D` en staging — **rien n'est poussé**) |
+@@END
+@@REPLACE
+@FROM
+le statut de ce lot ne sera relevé qu'à la clôture de `specs/048` (T028). Voir § P072. |
+@TO
+**03/11/2026, clôture de `specs/048` (T028) : le blocage est LEVÉ — `P029` est RADIÉE avec preuve.** La preuve est triple et mesurée : **(a)** l'ambiguïté n'était pas un choix à faire mais une **incohérence à lever** — `scripts/build-static.sh` déplace `src/app/api` hors du dépôt (`mv "$API_DIR" "$STASH"` + `trap restore EXIT`), donc l'artefact que `deploy-pages.yml` publiait était **un frontend sans aucun backend** ; **(b)** D-7 est **appliqué** : le workflow est retiré (T023) et `.github/workflows/ci.yml` porte un job `reconstruct` qui rejoue **le même script** de reconstruction sur une base vierge (T024) ; **(c)** la forme réelle de la porte est **éprouvée sur l'artefact servi** : `next build` puis `next start` sur le port `3877`, et les **4** jambes de `e2e/prod-serve-smoke.spec.ts` passent — page ouverte, `/api/session` **200** avec projection assainie, voie gouvernée **401** réel, **aucune** clé secrète (`log/v4-e2e-prod-smoke.log`, `PW_EXIT=0`). **Ce que la radiation n'emporte pas, écrit ici** : **aucun déploiement n'a été joué** et rien n'a été poussé (principe VII) — la radiation constate que **la porte dit désormais ce qu'elle déploie**, pas que le produit est en ligne ; `STATIC_EXPORT` et `scripts/build-static.sh` **restent** (c'est la porte qui mentait, pas l'outil de démo statique) ; et la démo reste **refusée en production** par `demoEnabled()`, ce qui est un **choix** consigné à T025, pas une régression. Voir § P072. |
+@@END

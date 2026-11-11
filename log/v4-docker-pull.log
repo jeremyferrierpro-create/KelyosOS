@@ -1,0 +1,50 @@
+pg18: Pulling from pgvector/pgvector
+b8eeea76445b: Pulling fs layer
+d90fb46a652d: Pulling fs layer
+db948f802e50: Pulling fs layer
+ab449bbf6ca4: Pulling fs layer
+847681c89b43: Pulling fs layer
+8f30cc75db97: Pulling fs layer
+0158f03c2250: Pulling fs layer
+4333c6a4be61: Pulling fs layer
+6b2712876684: Pulling fs layer
+c145b8fe400c: Pulling fs layer
+5d8e120bef64: Pulling fs layer
+3c5439d0ae62: Pulling fs layer
+5846914f6137: Pulling fs layer
+8232bfcace83: Pulling fs layer
+693858726372: Pulling fs layer
+a166415e8ed3: Download complete
+db948f802e50: Download complete
+847681c89b43: Download complete
+d90fb46a652d: Download complete
+b8eeea76445b: Download complete
+ab449bbf6ca4: Download complete
+8f30cc75db97: Download complete
+4333c6a4be61: Download complete
+c145b8fe400c: Download complete
+6b2712876684: Download complete
+8232bfcace83: Download complete
+5d8e120bef64: Download complete
+693858726372: Download complete
+5846914f6137: Download complete
+3c5439d0ae62: Download complete
+3c5439d0ae62: Pull complete
+5846914f6137: Pull complete
+d90fb46a652d: Pull complete
+847681c89b43: Pull complete
+5d8e120bef64: Pull complete
+693858726372: Pull complete
+c145b8fe400c: Pull complete
+8232bfcace83: Pull complete
+0158f03c2250: Download complete
+0158f03c2250: Pull complete
+db948f802e50: Pull complete
+6b2712876684: Pull complete
+ab449bbf6ca4: Pull complete
+4333c6a4be61: Pull complete
+8f30cc75db97: Pull complete
+b8eeea76445b: Pull complete
+Digest: sha256:c29f30688a9ad961691bdf0ec1650717cc132a5814619d80f80463d6e4c42e47
+Status: Downloaded newer image for pgvector/pgvector:pg18
+docker.io/pgvector/pgvector:pg18

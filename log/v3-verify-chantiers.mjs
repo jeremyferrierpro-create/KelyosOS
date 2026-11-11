@@ -1,0 +1,12 @@
+import { readFileSync } from "node:fs";
+const l = readFileSync("D:/ALL_JARVIS/aria/specs/CHANTIERS.md", "utf8").split("\n");
+const i = l.findIndex((x) => x.startsWith("| 02/11/2026 | C-124 | **clôture consignée"));
+console.log("dernière ligne close (C-124) ligne", i + 1);
+for (let k = i; k < i + 7; k++) console.log(k + 1, "len=" + l[k].replace(/\r$/, "").length, JSON.stringify(l[k].replace(/\r$/, "").slice(0, 52)));
+const h6 = l.findIndex((x) => x.startsWith("## 6."));
+console.log("\n## 6. ligne", h6 + 1);
+for (let k = h6 - 6; k <= h6; k++) console.log(k + 1, JSON.stringify(l[k].replace(/\r$/, "").slice(0, 52)));
+const rows = l.filter((x) => /^\| \d\d\/\d\d\/2026 \|/.test(x)).length;
+console.log("\nlignes de journal (dates xx/xx/2026 en colonne 1) :", rows);
+console.log("contient un orphelin '---probe' ?", l.some((x) => x.startsWith("---probe")));
+console.log("total lignes", l.length);

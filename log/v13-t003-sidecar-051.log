@@ -1,0 +1,3 @@
+{"ok": false, "model": "neuphonic/neutts-nano-french", "error": "chargement neuphonic/neutts-nano-french impossible (You are trying to access a gated repo.\nMake sure to have access to it at https://huggingface.co/neuphonic/neutts-nano-french.\n403 Client Error. (Request ID: Root=1-6af2ebce-5d79f9e1127c33b166b63c7c;ea194e6c-ebf9-49da-9d99-17152b663a34)\n\nCannot access gated repo for url https://h
+ls: samples/juliette.wav: No such file or directory
+docs/neutts/samples/juliette.wav

@@ -1,0 +1,17 @@
+
+Running 6 tests using 2 workers
+
+◇ injected env (0) from .env.local
+◇ injected env (0) from .env.local
+T026 · parcours A terminé (gabarit → refus → correction → enregistrer → recharger → base).
+  ok 2 e2e\atelier-diagrammes.spec.ts:134:7 › T026 E2E — atelier · diagrammes (gabarit, refus nommé, enregistrement, PNG, cloison) › gabarit → rendu aux dimensions du moteur → faute nommée → correction → enregistrer → recharger → base (5.0s)
+  ok 1 e2e\atelier-schema.spec.ts:96:7 › T026 E2E — atelier · schéma (photographie datée, deux vues, diff, aucune écriture) › relecture → les deux vues, le refus nommé et le DDL d'un sous-ensemble ; la base du tenant reste vide (6.9s)
+  ok 4 e2e\atelier-schema.spec.ts:185:7 › T026 E2E — atelier · schéma (photographie datée, deux vues, diff, aucune écriture) › un nom de table hors format est refusé avant la base, et l'anti-énumération ne nomme pas l'absent (315ms)
+T026 · image à l'écran : {"complete":true,"naturelle":376,"longueur":6454,"debut":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww."}
+T026 · parcours B terminé, PNG de 61159 octets.
+  ok 3 e2e\atelier-diagrammes.spec.ts:209:7 › T026 E2E — atelier · diagrammes (gabarit, refus nommé, enregistrement, PNG, cloison) › les deux exports sortent du navigateur : PNG rastérisé et SVG texte (4.6s)
+  ok 5 e2e\atelier-diagrammes.spec.ts:280:7 › T026 E2E — atelier · diagrammes (gabarit, refus nommé, enregistrement, PNG, cloison) › le voisin ne voit pas l'artefact, et la voie le lui rend vide sans lever (4.5s)
+[WebServer] [governance] refus route=/api/atelier/reverse-schema code=unauthorized correlationId=rl9_ETd1dStmZhxH2Kfi2
+  ok 6 e2e\atelier-diagrammes.spec.ts:296:7 › T026 E2E — atelier · diagrammes (gabarit, refus nommé, enregistrement, PNG, cloison) › sans session, la relecture du schéma refuse et ne dit rien du tenant (21ms)
+
+  6 passed (27.2s)

@@ -1,0 +1,28 @@
+◇ injected env (0) from .env.local
+DATABASE_URL : présent, longueur 151 (valeur jamais affichée)
+marque de la preuve : v9-atelier-mw24mazw
+
+T024 — `artifacts.type` porte-t-il un CHECK ? (rejoué en base, lecture seule)
+  colonne mesurée : character varying(50) nullable=NO — lu en base, pas supposé
+  contraintes CHECK de la table : 0 (aucune)
+  [OK]    aucun CHECK sur `type` : `diagram` et `schema_model` sont légaux en base, sans migration · CHECK sur type = 0
+  [OK]    les deux valeurs nouvelles tiennent dans la largeur mesurée · largeur = 50, « schema_model » = 12 caractères
+  valeurs présentes en base : 1 (doc:3)
+
+PRÉFLET — objets attendus par l'atelier
+  présent   artifacts
+  présent   kernel_projects
+  présent   kernel_tenants
+  [OK]    les trois objets de la persistance atelier existent · rendus = 3, absents = 0
+
+PRÉFLET — relecture du catalogue (la voie de T018, sans passer par HTTP)
+  [OK]    relecture ciblée : les deux tables sont rendues · tables = 2, colonnes = 40
+  [OK]    et la relecture porte des clés étrangères réelles · clés étrangères = 1
+
+PRÉFLET — le moteur de rendu rejoué (hors fenêtre, hors horloge)
+  [OK]    le gabarit de l'écran se rend · 320×232, 1952 caractères
+
+FIN DU PREFLIGHT — 6 assertions jouées, 0 rouges, **aucune écriture tentée**.
+Les mouvements T025 (persistance réelle d'un diagramme et d'un modèle, identité déjà prise,
+voisinage, résidu) écrivent dans la base de l'atelier : ils exigent la confirmation **datée** du
+propriétaire, puis `--ecrire`. Ce script ne se colore pas en succès.

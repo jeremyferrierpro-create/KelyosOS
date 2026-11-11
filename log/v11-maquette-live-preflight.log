@@ -1,0 +1,39 @@
+◇ injected env (0) from .env.local
+specs/032 — preuve de l'atelier Maquettes · mode preflight (lecture seule)
+
+T001 rejoué — `artifacts.type` porte-t-il un CHECK ? (lecture seule)
+  colonne mesurée : character varying(50) nullable=NO
+  contraintes CHECK de la table : 0 (aucune)
+  [OK]    aucun CHECK sur `type` : `maquette` est légal en base, sans migration · CHECK sur type = 0
+  [OK]    « maquette » tient dans la largeur mesurée · largeur = 50, « maquette » = 8 caractères
+  valeurs présentes en base : 1 (doc:3)
+
+PRÉFLIGHT — objets attendus par la maquette
+  présent   artifacts
+  présent   kernel_projects
+  présent   kernel_tenants
+  [OK]    les trois objets de la persistance existent · rendus = 3, absents = 0
+
+PRÉFLIGHT — le moteur pur, hors HTTP
+  [OK]    le projet de preuve est valide · violations = 0
+  [OK]    la liste des natures est fermée et lisible · natures = 10
+  [OK]    un seul contenu, trois largeurs : l'écart desktop ne fuit pas sur mobile · mobile = i-hero,i-cards,i-cards-2 · desktop = i-cards,i-hero,i-cards-2
+  [OK]    trois largeurs fermées · 390/768/1024
+  [OK]    le générateur produit un texte · 2490 caractères, composant V11MaquetteMw86ju9rProjet
+  [ROUGE] l'échappement hostile tient sur la chaîne produite · « <script> » et « ${ » absents du texte produit
+  [OK]    le diff d'un texte contre lui-même est vide · 58 lignes identiques
+  [OK]    les bornes de l'outil sont tenues avant dispatch · subpath = 30 car., contenu = 2490 car.
+
+PRÉFLIGHT — jetons (source simulée : le préflight n'ouvre pas de navigateur)
+  [OK]    les 20 valeurs `:root` sont demandées · roots = 20
+  [OK]    les 16 alias sont demandés · aliases = 16
+  [OK]    les 4 non exposées sont NOMMÉES · --line-strong, --accent-soft, --radius, --shadow-win
+  [OK]    les 2 redéclarées sont NOMMÉES · --font-sans, --font-mono
+  [OK]    les limites sont dites (4 phrases) · 4 phrases
+
+PRÉFLIGHT — tenants (lecture seule)
+  tenants présents : 19
+  [OK]    au moins deux tenants existent : l'isolation est PROUVABLE (tenant voisin) · tenants = 19
+
+ASSERTIONS : 17 jouées, 1 rouges
+VERDICT : ROUGE — une assertion n'est pas tenue

@@ -1,0 +1,65 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.7 [39m[90mD:/ALL_JARVIS/aria[39m
+
+ [32m✓[39m src/components/apps/CrmRelances.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 49[2mms[22m[39m
+ [32m✓[39m src/components/apps/ErpEcheancier.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 70[2mms[22m[39m
+ [32m✓[39m src/components/os/ServerNotifications.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 50[2mms[22m[39m
+ [32m✓[39m src/lib/absence-io-044.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m src/components/apps/ecrans-gardes-044.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+ [32m✓[39m src/lib/crm/followups.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/lib/erp/installments.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/lib/crm/followups-store.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 49[2mms[22m[39m
+ [32m✓[39m src/lib/erp/installments-store.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 44[2mms[22m[39m
+ [32m✓[39m src/lib/crm/pipeline-relances.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+[90mstderr[2m | src/app/api/erp/installments/route.test.ts[2m > [22m[2mGET /api/erp/installments[2m > [22m[2mREFUS 1 — sans session → 401, et le dépôt n'est pas appelé
+[22m[39m[governance] refus route=/api/erp/installments code=unauthorized correlationId=mjbczf-oJZZnf2BBCJEUD
+
+[90mstderr[2m | src/app/api/erp/installments/route.test.ts[2m > [22m[2mGET /api/erp/installments[2m > [22m[2mREFUS 2 — erp:write seul ne suffit pas à lire → 403
+[22m[39m[governance] refus route=/api/erp/installments code=forbidden correlationId=BcBU-.Z.btbRcE:VPfW9R
+
+[90mstderr[2m | src/app/api/erp/installments/route.test.ts[2m > [22m[2mPOST /api/erp/installments — poser ou régénérer le plan[2m > [22m[2mcross-site → 403 avant même de résoudre l'identité
+[22m[39m[governance] refus route=/api/erp/installments code=forbidden correlationId=JU7RPB9WLnPi27oTrcNX8
+
+[90mstderr[2m | src/app/api/erp/installments/route.test.ts[2m > [22m[2mPOST /api/erp/installments — poser ou régénérer le plan[2m > [22m[2mREFUS 2 — sans erp:write → 403, aucune écriture
+[22m[39m[governance] refus route=/api/erp/installments code=forbidden correlationId=YLnqmcZm2-3zltTyyl36x
+
+ [32m✓[39m src/app/api/erp/installments/route.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 52[2mms[22m[39m
+ [32m✓[39m src/lib/crm/relance-policy.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/lib/erp/reconcile.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+[90mstderr[2m | src/app/api/crm/followups/route.test.ts[2m > [22m[2mGET /api/crm/followups[2m > [22m[2mREFUS 1 — sans session → 401, et le dépôt n'est pas appelé
+[22m[39m[governance] refus route=/api/crm/followups code=unauthorized correlationId=l6QBlDLS3G_vxK8JfBPJH
+
+[90mstderr[2m | src/app/api/crm/followups/route.test.ts[2m > [22m[2mGET /api/crm/followups[2m > [22m[2mREFUS 2 — crm:write seul ne suffit pas à lire → 403
+[22m[39m[governance] refus route=/api/crm/followups code=forbidden correlationId=Uby7.gXdsoP9lJgH1b2fC
+
+ [32m✓[39m src/lib/crm/followup-message.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+[90mstderr[2m | src/app/api/crm/followups/route.test.ts[2m > [22m[2mPOST /api/crm/followups — programmer[2m > [22m[2mcross-site → 403 avant même de résoudre l'identité
+[22m[39m[governance] refus route=/api/crm/followups code=forbidden correlationId=Xhy33Tu.srHGBaf7x9lxO
+
+[90mstderr[2m | src/app/api/crm/followups/route.test.ts[2m > [22m[2mPOST /api/crm/followups — programmer[2m > [22m[2mREFUS 2 — sans crm:write → 403, aucune écriture
+[22m[39m[governance] refus route=/api/crm/followups code=forbidden correlationId=215crpHE:MO.Aph4iu0sL
+
+[90mstderr[2m | src/app/api/crm/followups/route.test.ts[2m > [22m[2mPATCH /api/crm/followups?id= — clôturer (un seul geste fait foi)[2m > [22m[2mREFUS 2 — sans crm:write → 403
+[22m[39m[governance] refus route=/api/crm/followups code=forbidden correlationId=U.wUp2TjY64M2J2fABwlL
+
+[90mstderr[2m | src/app/api/crm/followups/route.test.ts[2m > [22m[2mPATCH /api/crm/followups?id= — clôturer (un seul geste fait foi)[2m > [22m[2mune erreur qui n'est ni du noyau ni du module remonte telle quelle (fail closed)
+[22m[39m[kernel] unexpected error correlationId=tg_yTrc5-1o:E0v1lonr2 Error: inattendu
+    at D:/ALL_JARVIS/aria/src/app/api/crm/followups/route.test.ts:353:33
+    at [90mfile:///D:/ALL_JARVIS/aria/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:302:11
+    at [90mfile:///D:/ALL_JARVIS/aria/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:1903:26
+    at [90mfile:///D:/ALL_JARVIS/aria/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2326:20
+    at new Promise (<anonymous>)
+    at runWithCancel [90m(file:///D:/ALL_JARVIS/aria/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2323:10[90m)[39m
+    at [90mfile:///D:/ALL_JARVIS/aria/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2305:20
+    at new Promise (<anonymous>)
+    at runWithTimeout [90m(file:///D:/ALL_JARVIS/aria/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2272:10[90m)[39m
+    at [90mfile:///D:/ALL_JARVIS/aria/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2955:64
+
+ [32m✓[39m src/app/api/crm/followups/route.test.ts [2m([22m[2m28 tests[22m[2m)[22m[32m 55[2mms[22m[39m
+ [32m✓[39m src/lib/crm/crm-input-stages.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m16 passed[39m[22m[90m (16)[39m
+[2m      Tests [22m [1m[32m179 passed[39m[22m[90m (179)[39m
+[2m   Start at [22m 08:14:45
+[2m   Duration [22m 2.58s[2m (transform 2.29s, setup 0ms, import 9.39s, tests 512ms, environment 3ms)[22m
+

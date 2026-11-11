@@ -1,0 +1,69 @@
+=== 1. POPULATION ===
+entrées (id à 4 espaces) : 29
+implémentationStatus : [["PROVEN",24],["IMPLEMENTED",4],["SCAFFOLDED",1]]
+validationStatus     : [["PROVEN-LIVE",24],["UNIT-PASSED",2],["NOT_PROVEN",2],["CONTRACT-PROVEN",1]]
+legacyNumber: null   : 2
+familles             : [["A-KERNEL",8],["F-INTEGRATION",8],["B-COGNITION",5],["C-KNOWLEDGE",3],["D-DEV",3],["E-MULTIMODAL",2]]
+
+=== 2. MOTORIATION DEV (D12 demande un moteur de développement) ===
+ids contenant dev/deliver/web : ["browser-dev-tools"]
+famille D-DEV déclarée         : 3
+
+=== 3. LIMITATIONS QUI AFFIRMENT « NON COMMITTÉ / ARBRE DE TRAVAIL » ===
+
+[L68] moteur #decision-engine
+  texte : "Gouvernance temps réel / classification contextuelle avancée = dépendance `governance-socguard` (hors V1). Feature 010 **non committée** (arbre de travail) ; v…
+  Feature 010 → dossier specs/ : 010-decision-explicabilite-tracabilite
+    fichiers suivis par git (HEAD) : 5
+    commits qui AJOUTENT ce dossier : 1
+
+[L161] moteur #observability-audit
+  texte : limitations: ["Reconstruction d'audit du cycle de vie Operator Core (`kernel_mission_events`) RÉELLE et PRUVÉE en vif ; LECTURE SEULE stricte (aucune mutation/r…
+  Feature 009 → dossier specs/ : 009-observabilite-reconstruction-audit
+    fichiers suivis par git (HEAD) : 5
+    commits qui AJOUTENT ce dossier : 1
+
+[L186] moteur #planner-goal
+  texte : limitations: ["Planificateur **gouverné réel** : LLM local Ollama + admission fail-closed vs `buildDefaultRegistry()`, repli **déterministe étiqueté** (le narra…
+  Feature 006 → dossier specs/ : 006-planner-ollama-gouverne
+    fichiers suivis par git (HEAD) : 4
+    commits qui AJOUTENT ce dossier : 1
+
+[L354] moteur #approval-risk-engine
+  texte : limitations: ["V1 : garde d'écriture par palier de RISQUE RÉELLE et PRUVÉE en vif (posture verrouillée « par palier » : low/medium auto, high → approbation HUMA…
+  Feature 008 → dossier specs/ : 008-approval-risk-write-gating
+    fichiers suivis par git (HEAD) : 5
+    commits qui AJOUTENT ce dossier : 1
+
+[L389] moteur #memory-second-brain
+  texte : "Les preuves catalogue fantômes (`memory-vertical.ts`, `cognitive-context.ts`, `/api/memory` GET/POST) sont LEVÉES (remplacées par le code `src/lib/memory/*.ts`…
+  Feature 011 → dossier specs/ : 011-memoire-semantique-second-cerveau
+    fichiers suivis par git (HEAD) : 5
+    commits qui AJOUTENT ce dossier : 1
+
+[L431] moteur #context-engine
+  texte : "Preuve live (18/18) requiert DATABASE_URL (Neon) + Ollama local en 768 ; Feature 012 non commitée/pushée.",…
+  Feature 012 → dossier specs/ : 012-context-engine-assemblage-fidele
+    fichiers suivis par git (HEAD) : 5
+    commits qui AJOUTENT ce dossier : 1
+
+[L455] moteur #rag-knowledge
+  texte : limitations: ["V1 : chaîne RAG réelle (ingestion texte authentifiée → chunking → embeddings Ollama 768 validés par vecteur → persistance `rag_chunks` tenant-sco…
+  Feature 006 → dossier specs/ : 006-planner-ollama-gouverne
+    fichiers suivis par git (HEAD) : 4
+    commits qui AJOUTENT ce dossier : 1
+
+[L673] moteur #local-llm
+  texte : limitations: ["Service Ollama local + modèle `nomic-embed-text` **vérifiés en vif** (embeddings 768) — la limitation « BLOCKED » est levée. Génération (`qwen3`)…
+  Feature 006 → dossier specs/ : 006-planner-ollama-gouverne
+    fichiers suivis par git (HEAD) : 4
+    commits qui AJOUTENT ce dossier : 1
+
+total limitations périmées candidate : 8
+
+=== 4. PREUVES NOMMÉES (log/) ===
+références de log dans engines.ts : 0 · trouvées : 0 · introuvables : 0
+
+verify-* scripts du dépôt : 27
+HEAD : 2476471 · entrée de travail non suivies : 219
+existe specs/041 : false

@@ -1,0 +1,49 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.7 [39m[90mD:/ALL_JARVIS/aria[39m
+
+ [32m✓[39m src/lib/db/migrations/journal.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/lib/pricing/refs.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/lib/db/migrations/fk-set-null.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 47[2mms[22m[39m
+ [31m❯[39m src/lib/db/migrations/apply-all-plan.test.ts [2m([22m[2m14 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 30[2mms[22m[39m
+     [32m✓[39m suit l'ordre des `idx` même quand les noms de fichiers seraient triés autrement[32m 3[2mms[22m[39m
+     [32m✓[39m refuse nommément une entrée de journal sans fichier (un journal qui ment n'est pas un ordre)[32m 1[2mms[22m[39m
+     [32m✓[39m compare le sha256 BRUT du fichier : même forme que `build-journal` et que la base live[32m 1[2mms[22m[39m
+     [32m✓[39m rend SKIP avec la raison nommée quand le hash est déjà enregistré[32m 1[2mms[22m[39m
+     [32m✓[39m rend APPLY avec les instructions découpées sur `--> statement-breakpoint` quand le hash est inconnu[32m 2[2mms[22m[39m
+     [32m✓[39m laisse le runner intact, y compris pour les entrées qui seraient appliquées[32m 1[2mms[22m[39m
+     [32m✓[39m en mode écriture, applique exactement les APPLY et jamais les SKIP[32m 1[2mms[22m[39m
+     [32m✓[39m s'ARRÊTE au premier échec sans enregistrer la suite[32m 1[2mms[22m[39m
+     [32m✓[39m le même état deux fois ne rend que des SKIP et zéro instruction[32m 1[2mms[22m[39m
+     [32m✓[39m accepte sans confirmation les cibles réellement locales[32m 1[2mms[22m[39m
+     [32m✓[39m refuse une base d'atelier : un hôte qualifié n'est JAMAIS local[32m 0[2mms[22m[39m
+     [32m✓[39m ne reconnaît comme locale qu'une autorité : pas un nom en bout de chaîne[32m 0[2mms[22m[39m
+[31m     [31m×[31m les 27 entrées déclarées se lisent dans l'ordre croissant des idx[39m[32m 8[2mms[22m[39m
+     [32m✓[39m sur le dépôt réel, le hash de chaque fichier est celui que la base compare (23 reconnus mesurés)[32m 7[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/lib/db/migrations/apply-all-plan.test.ts[2m > [22mapply-all — le journal du dépôt est bien ce que le planneur lit[2m > [22mles 27 entrées déclarées se lisent dans l'ordre croissant des idx
+[31m[1mAssertionError[22m: expected [ …(28) ] to have a length of 27 but got 28[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 27[39m
+[31m+ 28[39m
+
+[36m [2m❯[22m src/lib/db/migrations/apply-all-plan.test.ts:[2m244:21[22m[39m
+    [90m242|[39m     const chemin = join(process.cwd(), "drizzle", "meta", "_journal.js…
+    [90m243|[39m     [35mconst[39m entries [33m=[39m [34mlisLeJournal[39m([34mreadFileSync[39m(chemin[33m,[39m [32m"utf8"[39m))[33m;[39m
+    [90m244|[39m     [34mexpect[39m(entries)[33m.[39m[34mtoHaveLength[39m([34m27[39m)[33m;[39m
+    [90m   |[39m                     [31m^[39m
+    [90m245|[39m     [35mconst[39m idx [33m=[39m entries[33m.[39m[34mmap[39m((e[33m:[39m { idx[33m:[39m number }) [33m=>[39m e[33m.[39midx)[33m;[39m
+    [90m246|[39m     [34mexpect[39m([[33m...[39midx][33m.[39m[34msort[39m((a[33m,[39m b) [33m=>[39m a [33m-[39m b))[33m.[39m[34mtoEqual[39m(idx)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m31 passed[39m[22m[90m (32)[39m
+[2m   Start at [22m 16:27:54
+[2m   Duration [22m 603ms[2m (transform 283ms, setup 0ms, import 440ms, tests 102ms, environment 1ms)[22m
+

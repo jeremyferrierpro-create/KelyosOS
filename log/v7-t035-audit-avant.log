@@ -1,0 +1,238 @@
+=== PREUVES RÉELLES PAR MOTEUR ===
+# 0 integrity-engine           PROVEN/PROVEN-LIVE                         COMPLETE
+      exact     : e2e/ux-startup-boot.spec.ts → e2e/ux-startup-boot.spec.ts
+      exact     : src/lib/boot/diagnostic.test.ts → src/lib/boot/diagnostic.test.ts
+      exact     : src/lib/boot/capabilities.test.ts → src/lib/boot/capabilities.test.ts
+      exact     : src/lib/boot/engine-health.test.ts → src/lib/boot/engine-health.test.ts
+      exact     : src/app/api/runtime/diagnostic/route.ts → src/app/api/runtime/diagnostic/route.ts
+# 1 operator-core              PROVEN/PROVEN-LIVE                         COMPLETE
+      exact     : kernel/execution.test.ts → src/lib/kernel/execution.test.ts (chemin relatif résolu)
+      exact     : e2e/lot18-operator-core.spec.ts → e2e/lot18-operator-core.spec.ts
+      prose     : 2 entrée(s) non vérifiable(s) par le système de fichiers
+# 2 decision-engine            PROVEN/PROVEN-LIVE                         COMPLETE
+      exact     : kernel/decision.ts → src/lib/kernel/decision.ts (chemin relatif résolu)
+      exact     : kernel/decision-service.ts → src/lib/kernel/decision-service.ts (chemin relatif résolu)
+      exact     : decision/explain → src/app/api/cockpit/decision/explain/route.ts (chemin relatif résolu) (+1 autres)
+      exact     : src/lib/decisionClient.ts → src/lib/decisionClient.ts
+      exact     : scripts/verify-decision-live.ts → scripts/verify-decision-live.ts
+# 3 planner-goal               PROVEN/PROVEN-LIVE                         COMPLETE
+      exact     : src/lib/planner/planner.ts → src/lib/planner/planner.ts
+      exact     : /api/planner/mission → src/app/api/planner/mission/route.ts
+      exact     : src/lib/planner/planner.test.ts → src/lib/planner/planner.test.ts
+      exact     : e2e/planner-ollama.spec.ts → e2e/planner-ollama.spec.ts
+# 4 execution-observation-loop PROVEN/PROVEN-LIVE                         COMPLETE
+      exact     : src/lib/kernel/execution.ts → src/lib/kernel/execution.ts
+      exact     : src/lib/kernel/orchestrator.ts → src/lib/kernel/orchestrator.ts
+      exact     : src/lib/kernel/step-journal.ts → src/lib/kernel/step-journal.ts
+      exact     : src/lib/kernel/state-machine.ts → src/lib/kernel/state-machine.ts
+      exact     : scripts/verify-neon-orchestrated.mjs → scripts/verify-neon-orchestrated.mjs
+# 5 memory-second-brain        PROVEN/PROVEN-LIVE                         COMPLETE
+      exact     : memory/memory.ts → src/lib/memory/memory.ts (chemin relatif résolu)
+      exact     : memory/memory-service.ts → src/lib/memory/memory-service.ts (chemin relatif résolu)
+      exact     : /api/memory → src/app/api/memory/route.ts
+      exact     : src/lib/memoryClient.ts → src/lib/memoryClient.ts
+      exact     : scripts/verify-memory-live.ts → scripts/verify-memory-live.ts
+# 6 context-engine             PROVEN/PROVEN-LIVE                         COMPLETE
+      exact     : src/lib/context/context.ts → src/lib/context/context.ts
+      exact     : src/lib/context/context.test.ts → src/lib/context/context.test.ts
+      exact     : src/lib/context/context-service.ts → src/lib/context/context-service.ts
+      exact     : src/lib/context/context-service.test.ts → src/lib/context/context-service.test.ts
+      exact     : src/app/api/cognitive/context/route.ts → src/app/api/cognitive/context/route.ts
+      exact     : src/app/api/cognitive/context/route.test.ts → src/app/api/cognitive/context/route.test.ts
+      exact     : src/app/api/planner/mission/route.ts → src/app/api/planner/mission/route.ts
+      exact     : src/app/api/planner/mission/route.test.ts → src/app/api/planner/mission/route.test.ts
+      exact     : scripts/verify-context-live.ts → scripts/verify-context-live.ts
+# 7 workflow-persistent        PROVEN/PROVEN-LIVE                         COMPLETE
+      exact     : kernel/continuation.ts → src/lib/kernel/continuation.ts (chemin relatif résolu)
+      exact     : kernel/continuation-service.test.ts → src/lib/kernel/continuation-service.test.ts (chemin relatif résolu)
+      exact     : drizzle/0011_workflow_continuity.sql → drizzle/0011_workflow_continuity.sql
+      exact     : api/cockpit/missions/orchestrated/[id]/continuation → src/app/api/cockpit/missions/orchestrated/[id]/continuation/route.ts
+      exact     : e2e/lot20-continuation.spec.ts → e2e/lot20-continuation.spec.ts
+# 8 proactive-engine           PROVEN/PROVEN-LIVE                         COMPLETE
+      exact     : src/lib/notifications/signals.ts → src/lib/notifications/signals.ts
+      exact     : src/lib/notifications/signals.delegation.test.ts → src/lib/notifications/signals.delegation.test.ts
+      exact     : src/lib/erp/schedule.ts → src/lib/erp/schedule.ts
+      exact     : src/lib/notifications/limits.ts → src/lib/notifications/limits.ts
+      exact     : src/lib/notifications/repository.ts → src/lib/notifications/repository.ts
+      exact     : src/app/api/notifications/route.ts → src/app/api/notifications/route.ts
+      exact     : src/app/api/notifications/[id]/route.ts → src/app/api/notifications/[id]/route.ts
+      exact     : src/components/os/ServerNotifications.tsx → src/components/os/ServerNotifications.tsx
+      exact     : scripts/verify-notifications-live.ts → scripts/verify-notifications-live.ts
+# 9 approval-risk-engine       PROVEN/PROVEN-LIVE                         COMPLETE
+      exact     : src/lib/kernel/approval.ts → src/lib/kernel/approval.ts
+      exact     : src/lib/kernel/approvalstore.ts → src/lib/kernel/approvalstore.ts
+      exact     : src/lib/kernel/mission.ts → src/lib/kernel/mission.ts
+      exact     : src/lib/kernel/execution.ts → src/lib/kernel/execution.ts
+      exact     : /api/missions/[id]/approvals → src/app/api/missions/[id]/approvals/route.ts
+      exact     : drizzle/0014_mission_approvals.sql → drizzle/0014_mission_approvals.sql
+      exact     : src/lib/kernel/approval.test.ts → src/lib/kernel/approval.test.ts
+      exact     : scripts/verify-approval-live.ts → scripts/verify-approval-live.ts
+#10 voice-engine               IMPLEMENTED/NOT_PROVEN                     COMPLETE
+      exact     : src/lib/voice.ts → src/lib/voice.ts
+      exact     : src/lib/voice/commands.ts → src/lib/voice/commands.ts
+      exact     : src/components/os/VoiceOrb.tsx → src/components/os/VoiceOrb.tsx
+      exact     : src/lib/voice/commands.test.ts → src/lib/voice/commands.test.ts
+      exact     : scripts/verify-voice-live.ts → scripts/verify-voice-live.ts
+      hors dépôt: 1 entrée(s) déclarée(s) comme externes
+#11 vision-engine              IMPLEMENTED/UNIT-PASSED                    COMPLETE
+      exact     : src/lib/kernel/tools-specialized.ts → src/lib/kernel/tools-specialized.ts
+      exact     : src/app/api/image/route.ts → src/app/api/image/route.ts
+      hors dépôt: 1 entrée(s) déclarée(s) comme externes
+#12 governance-socguard        PROVEN/UNIT-PASSED                         COMPLETE
+      exact     : src/lib/kernel/auth.ts → src/lib/kernel/auth.ts
+      exact     : src/lib/kernel/approval.ts → src/lib/kernel/approval.ts
+      exact     : src/lib/kernel/types.ts → src/lib/kernel/types.ts
+      exact     : src/lib/kernel/state-machine.ts → src/lib/kernel/state-machine.ts
+#13 agent-orchestrator         PROVEN/PROVEN-LIVE                         COMPLETE
+      exact     : src/lib/kernel/orchestrator.ts → src/lib/kernel/orchestrator.ts
+      exact     : src/lib/kernel/orchestrated-store.ts → src/lib/kernel/orchestrated-store.ts
+      exact     : src/app/api/cockpit/missions/orchestrated/route.ts → src/app/api/cockpit/missions/orchestrated/route.ts
+      exact     : scripts/verify-neon-orchestrated.mjs → scripts/verify-neon-orchestrated.mjs
+      exact     : src/lib/orchestratedView.ts → src/lib/orchestratedView.ts
+#14 crm-engine                 PROVEN/PROVEN-LIVE                         COMPLETE
+      exact     : src/lib/crm/pipeline.ts → src/lib/crm/pipeline.ts
+      exact     : src/app/api/crm/contacts → src/app/api/crm/contacts/route.ts
+      exact     : crm_contacts → drizzle/0017_crm_governed.sql
+      exact     : scripts/verify-crm-live.ts → scripts/verify-crm-live.ts
+#15 erp-engine                 PROVEN/PROVEN-LIVE                         COMPLETE
+      exact     : src/lib/erp/money.ts → src/lib/erp/money.ts
+      exact     : src/lib/erp/repository.ts → src/lib/erp/repository.ts
+      exact     : src/app/api/erp/documents → src/app/api/erp/documents/route.ts
+      exact     : src/app/api/erp/documents/convert → src/app/api/erp/documents/convert/route.ts
+      exact     : erp_documents → drizzle/0018_erp_governed.sql
+      exact     : scripts/verify-erp-live.ts → scripts/verify-erp-live.ts
+#16 production-engine          PROVEN/PROVEN-LIVE                         COMPLETE
+      exact     : src/lib/production/states.ts → src/lib/production/states.ts
+      exact     : src/lib/production/repository.ts → src/lib/production/repository.ts
+      exact     : src/app/api/production/projects/[id]/deliverables → src/app/api/production/projects/[id]/deliverables/route.ts
+      exact     : src/lib/productionClient.ts → src/lib/productionClient.ts
+      exact     : src/components/apps/ProductionSection.tsx → src/components/apps/ProductionSection.tsx
+      exact     : prd_deliverables → drizzle/0019_production_governed.sql
+      exact     : scripts/verify-production-live.ts → scripts/verify-production-live.ts
+#17 browser-dev-tools          PROVEN/PROVEN-LIVE                         COMPLETE
+      exact     : src/lib/devtools/limits.ts → src/lib/devtools/limits.ts
+      exact     : src/lib/devtools/commands.test.ts → src/lib/devtools/commands.test.ts
+      exact     : src/lib/approvalClient.ts → src/lib/approvalClient.ts
+      exact     : src/store/useKelyos.ts → src/store/useKelyos.ts
+      exact     : src/lib/kernel/tools-dev.ts → src/lib/kernel/tools-dev.ts
+      exact     : scripts/verify-devtools-live.ts → scripts/verify-devtools-live.ts
+#18 mail-integrations          IMPLEMENTED/CONTRACT-PROVEN                COMPLETE
+      exact     : drizzle/0021_mail_outbox.sql → drizzle/0021_mail_outbox.sql
+      exact     : scripts/apply-0021.mjs → scripts/apply-0021.mjs
+      exact     : src/lib/mail/limits.ts → src/lib/mail/limits.ts
+      exact     : src/lib/mail/recipients.ts → src/lib/mail/recipients.ts
+      exact     : src/lib/mail/transport.ts → src/lib/mail/transport.ts
+      exact     : src/lib/mail/outbox.ts → src/lib/mail/outbox.ts
+      exact     : src/lib/mail/repository.ts → src/lib/mail/repository.ts
+      exact     : src/lib/mail/mail-input.ts → src/lib/mail/mail-input.ts
+      exact     : src/app/api/mail/route.ts → src/app/api/mail/route.ts
+      exact     : src/app/api/mail/[id]/route.ts → src/app/api/mail/[id]/route.ts
+      exact     : src/lib/mailClient.ts → src/lib/mailClient.ts
+      exact     : src/components/apps/MailSection.tsx → src/components/apps/MailSection.tsx
+      exact     : scripts/verify-mail-live.ts → scripts/verify-mail-live.ts
+#19 local-llm                  PROVEN/PROVEN-LIVE                         COMPLETE
+      exact     : src/lib/planner/providers/ollama.ts → src/lib/planner/providers/ollama.ts
+      exact     : src/lib/planner/planner.ts → src/lib/planner/planner.ts
+      exact     : /api/planner/mission → src/app/api/planner/mission/route.ts
+      exact     : src/lib/rag/rag.integration.test.ts → src/lib/rag/rag.integration.test.ts
+      exact     : e2e/planner-ollama.spec.ts → e2e/planner-ollama.spec.ts
+      exact     : src/lib/runtime/localBrain.ts → src/lib/runtime/localBrain.ts
+      prose     : 1 entrée(s) non vérifiable(s) par le système de fichiers
+#20 cloud-llm-gateway          SCAFFOLDED/NOT_PROVEN                      COMPLETE
+      exact     : src/app/api/chat/route.ts → src/app/api/chat/route.ts
+      exact     : src/lib/connectors/gateway.ts → src/lib/connectors/gateway.ts
+      hors dépôt: 1 entrée(s) déclarée(s) comme externes
+      prose     : 1 entrée(s) non vérifiable(s) par le système de fichiers
+#21 tool-registry              PROVEN/PROVEN-LIVE                         COMPLETE
+      exact     : src/lib/kernel/tools.ts → src/lib/kernel/tools.ts
+      exact     : src/lib/kernel/tools-dev.ts → src/lib/kernel/tools-dev.ts
+      exact     : src/lib/kernel/tools-specialized.ts → src/lib/kernel/tools-specialized.ts
+      exact     : src/lib/runtime/tools.ts → src/lib/runtime/tools.ts
+      exact     : scripts/verify-neon-orchestrated.mjs → scripts/verify-neon-orchestrated.mjs
+#22 rag-knowledge              PROVEN/PROVEN-LIVE                         COMPLETE
+      exact     : src/lib/rag/config.ts → src/lib/rag/config.ts
+      exact     : src/app/api/rag/documents/route.ts → src/app/api/rag/documents/route.ts
+      exact     : drizzle/0013_rag_chunks.sql → drizzle/0013_rag_chunks.sql
+      exact     : src/lib/rag/*.test.ts → src/lib/rag/chunking.test.ts (+5 autres)
+      exact     : src/lib/rag/rag.integration.test.ts → src/lib/rag/rag.integration.test.ts
+#23 project-workspace          PROVEN/PROVEN-LIVE                         COMPLETE
+      exact     : src/app/api/projects → src/app/api/projects/route.ts
+      exact     : src/lib/projects/repository.ts → src/lib/projects/repository.ts
+      exact     : kernel_projects → drizzle/0015_kernel_projects.sql
+      exact     : scripts/verify-projects-live.ts → scripts/verify-projects-live.ts
+#24 observability-audit        PROVEN/PROVEN-LIVE                         COMPLETE
+      exact     : src/lib/kernel/audit.ts → src/lib/kernel/audit.ts
+      exact     : src/lib/kernel/audit-service.ts → src/lib/kernel/audit-service.ts
+      exact     : /api/cockpit/missions/[id]/audit → src/app/api/cockpit/missions/[id]/audit/route.ts
+      exact     : src/lib/auditClient.ts → src/lib/auditClient.ts
+      exact     : src/lib/kernel/audit.test.ts → src/lib/kernel/audit.test.ts
+      exact     : src/lib/kernel/audit*.ts → src/lib/kernel/audit-service.test.ts (+3 autres)
+      exact     : scripts/verify-audit-live.ts → scripts/verify-audit-live.ts
+#25 artifact-document          PROVEN/PROVEN-LIVE                         COMPLETE
+      exact     : src/lib/persistence/artifact-repository.ts → src/lib/persistence/artifact-repository.ts
+      exact     : drizzle/0016_govern_missions_artifacts.sql → drizzle/0016_govern_missions_artifacts.sql
+      exact     : src/lib/persistenceClient.ts → src/lib/persistenceClient.ts
+      exact     : scripts/verify-persistence-live.ts → scripts/verify-persistence-live.ts
+#26 identity-permissions       PROVEN/PROVEN-LIVE                         COMPLETE
+      exact     : src/lib/kernel/auth.test.ts → src/lib/kernel/auth.test.ts
+      exact     : src/lib/kernel/session.test.ts → src/lib/kernel/session.test.ts
+      exact     : src/lib/kernel/login.integration.test.ts → src/lib/kernel/login.integration.test.ts
+      exact     : scripts/verify-session-live.ts → scripts/verify-session-live.ts
+      prose     : 1 entrée(s) non vérifiable(s) par le système de fichiers
+#27 notification-event         PROVEN/PROVEN-LIVE                         COMPLETE
+      exact     : drizzle/0020_notifications.sql → drizzle/0020_notifications.sql
+      exact     : src/lib/notifications/limits.ts → src/lib/notifications/limits.ts
+      exact     : src/lib/notifications/state.ts → src/lib/notifications/state.ts
+      exact     : src/lib/notifications/repository.ts → src/lib/notifications/repository.ts
+      exact     : src/lib/notifications/notifications-input.ts → src/lib/notifications/notifications-input.ts
+      exact     : src/app/api/notifications/route.ts → src/app/api/notifications/route.ts
+      exact     : src/app/api/notifications/[id]/route.ts → src/app/api/notifications/[id]/route.ts
+      exact     : src/lib/notificationClient.ts → src/lib/notificationClient.ts
+      exact     : src/components/os/ServerNotifications.tsx → src/components/os/ServerNotifications.tsx
+      exact     : scripts/verify-notifications-live.ts → scripts/verify-notifications-live.ts
+#28 api-integration-gateway    IMPLEMENTED/PROVEN-LIVE                    COMPLETE
+      exact     : src/lib/kernel/http.ts → src/lib/kernel/http.ts
+      exact     : src/lib/kernel/envelope.ts → src/lib/kernel/envelope.ts
+      exact     : src/lib/kernel/ratelimit.ts → src/lib/kernel/ratelimit.ts
+      exact     : src/lib/connectors/declarations.ts → src/lib/connectors/declarations.ts
+      exact     : src/app/api/connectors/route.ts → src/app/api/connectors/route.ts
+      exact     : src/app/api/egress.test.ts → src/app/api/egress.test.ts
+      exact     : scripts/verify-connectors-live.ts → scripts/verify-connectors-live.ts
+      exact     : e2e/connectors-settings.spec.ts → e2e/connectors-settings.spec.ts
+      hors dépôt: 1 entrée(s) déclarée(s) comme externes
+      prose     : 1 entrée(s) non vérifiable(s) par le système de fichiers
+#29 services-pricing           IMPLEMENTED/UNIT-PASSED                    COMPLETE
+      exact     : src/lib/pricing/engine.ts → src/lib/pricing/engine.ts
+      exact     : src/lib/pricing/internal-cost.ts → src/lib/pricing/internal-cost.ts
+      exact     : src/lib/pricing/absence-io.test.ts → src/lib/pricing/absence-io.test.ts
+      exact     : src/lib/services/store.ts → src/lib/services/store.ts
+      exact     : src/lib/pricingClient.ts → src/lib/pricingClient.ts
+      exact     : src/app/api/settings/pricing/route.ts → src/app/api/settings/pricing/route.ts
+      exact     : src/app/api/settings/pricing/rate-cards/route.ts → src/app/api/settings/pricing/rate-cards/route.ts
+      exact     : src/app/api/erp/services/route.ts → src/app/api/erp/services/route.ts
+      exact     : src/app/api/erp/services/estimate/route.ts → src/app/api/erp/services/estimate/route.ts
+      exact     : src/components/apps/pricing/PricingSettingsPanel.tsx → src/components/apps/pricing/PricingSettingsPanel.tsx
+      exact     : src/components/apps/ServicesSection.tsx → src/components/apps/ServicesSection.tsx
+      exact     : drizzle/0031_pricing_engine.sql → drizzle/0031_pricing_engine.sql
+      exact     : scripts/verify-pricing-live.ts → scripts/verify-pricing-live.ts
+
+=== DÉNOMINATEURS MESURÉS (§11.4) ===
+moteurs recensés                     : 30
+preuves déclarées                     : 187
+  chemin exact résolu                : 173
+  table de schéma committée          : 4
+  citation imprécise (nom seul)      : 0
+  introuvable dans le dépôt          : 0
+  prose non vérifiable               : 6
+  marquée « hors dépôt »             : 4
+moteurs à preuve COMPLETE            : 30
+moteurs à preuve PARTIELLE           : 0
+moteurs SANS preuve exacte           : 0
+
+statuts déclarés                     : PROVEN-LIVE 24 | PROVEN 0 | CONTRACT-PROVEN 1
+annonces PROVEN/PROVEN-LIVE sans preuve exacte : 0
+maturité PROVEN sans preuve du dépôt : 0
+déclarés SCAFFOLDED alors qu'une preuve existe : 1 (#20 cloud-llm-gateway)
+
+=== VIOLATIONS D'INVARIANT (garde = src/lib/catalogue/evidence.test.ts) ===
+total : 0

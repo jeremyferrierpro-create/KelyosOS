@@ -1,0 +1,40 @@
+
+Running 2 tests using 1 worker
+
+◇ injected env (0) from .env.local
+  x  1 e2e\atelier-schema.spec.ts:96:7 › T026 E2E — atelier · schéma (photographie datée, deux vues, diff, aucune écriture) › relecture → les deux vues, le refus nommé et le DDL d'un sous-ensemble ; la base du tenant reste vide (10.7s)
+  -  2 e2e\atelier-schema.spec.ts:185:7 › T026 E2E — atelier · schéma (photographie datée, deux vues, diff, aucune écriture) › un nom de table hors format est refusé avant la base, et l'anti-énumération ne nomme pas l'absent
+
+
+  1) e2e\atelier-schema.spec.ts:96:7 › T026 E2E — atelier · schéma (photographie datée, deux vues, diff, aucune écriture) › relecture → les deux vues, le refus nommé et le DDL d'un sous-ensemble ; la base du tenant reste vide 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  getByTestId('atelier-limite-reverse')
+    Expected: visible
+    Received: hidden
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('atelier-limite-reverse') with timeout 5000ms
+      - waiting for getByTestId('atelier-limite-reverse')
+        13 × locator resolved to <p class="text-[10px] text-text3" data-testid="atelier-limite-reverse">…</p>
+           - unexpected value "hidden"
+
+
+      165 |     // ── 6. Les deux limites sont dites à l'écran.
+      166 |     const limite = page.getByTestId("atelier-limite-reverse");
+    > 167 |     await expect(limite).toBeVisible();
+          |                          ^
+      168 |     expect(await limite.innerText()).toContain("photographie datée");
+      169 |     expect(await limite.innerText()).toContain("schéma partagé");
+      170 |     await expect(page.getByTestId("atelier-limite-ddl")).toContainText("042");
+        at D:\ALL_JARVIS\aria\e2e\atelier-schema.spec.ts:167:26
+
+    Error Context: test-results\atelier-schema-T026-E2E-—--2caa2-a-base-du-tenant-reste-vide\error-context.md
+
+    Error Context: test-results\atelier-schema-T026-E2E-—--2caa2-a-base-du-tenant-reste-vide\error-context.md
+
+  1 failed
+    e2e\atelier-schema.spec.ts:96:7 › T026 E2E — atelier · schéma (photographie datée, deux vues, diff, aucune écriture) › relecture → les deux vues, le refus nommé et le DDL d'un sous-ensemble ; la base du tenant reste vide 
+  1 did not run

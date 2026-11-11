@@ -1,0 +1,105 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.7 [39m[90mD:/ALL_JARVIS/aria[39m
+
+ [32m✓[39m src/lib/api.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 58[2mms[22m[39m
+ [32m✓[39m src/lib/kernel/routes-governance.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m src/lib/storage/target.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+[90mstderr[2m | src/app/api/runtime/engines/route.test.ts[2m > [22m[2mGET /api/runtime/engines — fin du fail-open (046, FR-009)[2m > [22m[2msans session → 401 : plus jamais 200 avec `authenticated:false`
+[22m[39m[governance] refus route=/api/runtime/engines code=unauthorized correlationId=r2Q3u1gVbR41BpKQl3lvj
+
+[90mstderr[2m | src/app/api/runtime/engines/route.test.ts[2m > [22m[2mGET /api/runtime/engines — fin du fail-open (046, FR-009)[2m > [22m[2msession expirée → 401 nommé, pas un 500
+[22m[39m[governance] refus route=/api/runtime/engines code=unauthorized correlationId=zG6oQGLi.rzc37:AkGZPO
+
+[90mstderr[2m | src/app/api/runtime/engines/route.test.ts[2m > [22m[2mGET /api/runtime/engines — fin du fail-open (046, FR-009)[2m > [22m[2msession sans runtime:read → 403 nommant la portée
+[22m[39m[governance] refus route=/api/runtime/engines code=forbidden correlationId=0un3u3vlYbLM-kvhMYPfH
+
+[90mstderr[2m | src/app/api/runtime/catalogue/skills/route.test.ts[2m > [22m[2mGET /api/runtime/catalogue/skills — garde 046 (T018)[2m > [22m[2msans session → 401 et AUCUN inventaire, même assaini
+[22m[39m[governance] refus route=/api/runtime/catalogue/skills code=unauthorized correlationId=zszt:hK_2ot2__snBNNUH
+
+ [32m✓[39m src/lib/kernel/governance-trace.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m src/app/api/runtime/engines/route.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 88[2mms[22m[39m
+[90mstderr[2m | src/app/api/runtime/catalogue/skills/route.test.ts[2m > [22m[2mGET /api/runtime/catalogue/skills — garde 046 (T018)[2m > [22m[2msession sans runtime:read → 403 nommant la portée
+[22m[39m[governance] refus route=/api/runtime/catalogue/skills code=forbidden correlationId=QR.4IDsqCkLrMibR0g:1w
+
+ [32m✓[39m src/app/api/runtime/catalogue/skills/route.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 131[2mms[22m[39m
+[90mstderr[2m | src/app/api/storage/route.test.ts[2m > [22m[2mGET /api/storage (T015)[2m > [22m[2maucune session → 401 et AUCUN lien présigné produit
+[22m[39m[governance] refus route=/api/storage code=unauthorized correlationId=NAcBGPhumhA2_QzSr2BFm
+
+[90mstderr[2m | src/app/api/storage/route.test.ts[2m > [22m[2mGET /api/storage (T015)[2m > [22m[2mS3 non configuré → 503 SEULEMENT pour un porteur autorisé (l'anonyme reste à 401)
+[22m[39m[governance] refus route=/api/storage code=unauthorized correlationId=uZgSTB9GBOO9SeMmU.k5K
+
+[90mstderr[2m | src/app/api/storage/route.test.ts[2m > [22m[2mPOST /api/storage (T015)[2m > [22m[2mstorage:read seul → 403 et AUCUN objet écrit
+[22m[39m[governance] refus route=/api/storage code=forbidden correlationId=y8dsIc3oC06U6EiHM6sLC
+
+[90mstderr[2m | src/app/api/storage/route.test.ts[2m > [22m[2mPOST /api/storage (T015)[2m > [22m[2mpanne S3 → refus typé, le message interne de l'erreur NE sort PAS
+[22m[39mPOST /api/storage error: Error: SignatureDoesNotMatch: credential AKIA1234567890 secret interne
+    at D:/ALL_JARVIS/aria/src/app/api/storage/route.test.ts:166:31
+    at [90mfile:///D:/ALL_JARVIS/aria/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:302:11
+    at [90mfile:///D:/ALL_JARVIS/aria/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:1903:26
+    at [90mfile:///D:/ALL_JARVIS/aria/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2326:20
+    at new Promise (<anonymous>)
+    at runWithCancel [90m(file:///D:/ALL_JARVIS/aria/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2323:10[90m)[39m
+    at [90mfile:///D:/ALL_JARVIS/aria/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2305:20
+    at new Promise (<anonymous>)
+    at runWithTimeout [90m(file:///D:/ALL_JARVIS/aria/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2272:10[90m)[39m
+    at [90mfile:///D:/ALL_JARVIS/aria/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2955:64
+
+[90mstderr[2m | src/app/api/storage/route.test.ts[2m > [22m[2mPOST /api/storage (T015)[2m > [22m[2morigine non fiable → 403 ANTÉRIEUR à la résolution d'accès
+[22m[39m[governance] refus route=/api/storage code=forbidden correlationId=zYZ.Sy53m3UXwfGwNJ3yg
+
+[90mstderr[2m | src/app/api/runtime/catalogue/route.test.ts[2m > [22m[2mGET /api/runtime/catalogue (LOT 24 + garde 046)[2m > [22m[2msans session → 401 gouverné, et le rapport de couverture n'est PAS produit
+[22m[39m[governance] refus route=/api/runtime/catalogue code=unauthorized correlationId=_p3HkUPfK04PXu6:KEQyS
+
+[90mstderr[2m | src/app/api/storage/route.test.ts[2m > [22m[2mDELETE /api/storage (T015)[2m > [22m[2msans storage:write → 403 et AUCUN objet supprimé
+[22m[39m[governance] refus route=/api/storage code=forbidden correlationId=n:ZHuWP846zsK7nNpoOzM
+
+[90mstderr[2m | src/app/api/storage/route.test.ts[2m > [22m[2mDELETE /api/storage (T015)[2m > [22m[2mpanne S3 → refus typé sans message brut
+[22m[39mDELETE /api/storage error: Error: NoSuchBucket https://interne.example/chemin
+    at D:/ALL_JARVIS/aria/src/app/api/storage/route.test.ts:207:31
+    at [90mfile:///D:/ALL_JARVIS/aria/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:302:11
+    at [90mfile:///D:/ALL_JARVIS/aria/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:1903:26
+    at [90mfile:///D:/ALL_JARVIS/aria/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2326:20
+    at new Promise (<anonymous>)
+    at runWithCancel [90m(file:///D:/ALL_JARVIS/aria/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2323:10[90m)[39m
+    at [90mfile:///D:/ALL_JARVIS/aria/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2305:20
+    at new Promise (<anonymous>)
+    at runWithTimeout [90m(file:///D:/ALL_JARVIS/aria/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2272:10[90m)[39m
+    at [90mfile:///D:/ALL_JARVIS/aria/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2955:64
+
+[90mstderr[2m | src/app/api/runtime/catalogue/route.test.ts[2m > [22m[2mGET /api/runtime/catalogue (LOT 24 + garde 046)[2m > [22m[2msession sans runtime:read → 403 nommant la portée
+[22m[39m[governance] refus route=/api/runtime/catalogue code=forbidden correlationId=HZeMgS6zMIC4O5n1b0-vH
+
+ [32m✓[39m src/app/api/storage/route.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 61[2mms[22m[39m
+ [32m✓[39m src/app/api/runtime/catalogue/route.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m src/lib/settings/write-keys.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+[90mstderr[2m | src/app/api/settings/route.test.ts[2m > [22m[2mGET /api/settings (T012)[2m > [22m[2maucune session → 401 gouverné, et la base n'est PAS interrogée
+[22m[39m[governance] refus route=/api/settings code=unauthorized correlationId=9Sk4w0xAMmbWWvJHny8nQ
+
+[90mstderr[2m | src/app/api/settings/route.test.ts[2m > [22m[2mGET /api/settings (T012)[2m > [22m[2msession sans settings:read → 403 nommant la portée, aucun inventaire
+[22m[39m[governance] refus route=/api/settings code=forbidden correlationId=wtJpqkj_BWCkGEAw6EDS4
+
+[90mstderr[2m | src/app/api/settings/route.test.ts[2m > [22m[2mGET /api/settings (T012)[2m > [22m[2msettings:write SANS settings:read → lecture refusée (D-1 : écrire ne donne pas lire)
+[22m[39m[governance] refus route=/api/settings code=forbidden correlationId=iXT_UyPr0pJTPB3mvdx0g
+
+[90mstderr[2m | src/app/api/settings/route.test.ts[2m > [22m[2mGET /api/settings (T012)[2m > [22m[2mbase non configurée → 503 SEULEMENT si la garde est passée (un dégradé n'ouvre pas la porte)
+[22m[39m[governance] refus route=/api/settings code=unauthorized correlationId=fGIfrv40SOoQJZKVQDVUX
+
+[90mstderr[2m | src/app/api/settings/route.test.ts[2m > [22m[2mPOST /api/settings (T012)[2m > [22m[2morigine non fiable (cross-site) → 403 ANTÉRIEUR à la résolution d'accès
+[22m[39m[governance] refus route=/api/settings code=forbidden correlationId=WjtdZET4LqbyeEJ1-PpTV
+
+[90mstderr[2m | src/app/api/settings/route.test.ts[2m > [22m[2mPOST /api/settings (T012)[2m > [22m[2msession sans settings:write → 403, aucune écriture
+[22m[39m[governance] refus route=/api/settings code=forbidden correlationId=zwYH0vLkesT3D7ucMo7Wu
+
+[90mstderr[2m | src/app/api/settings/route.test.ts[2m > [22m[2mDELETE /api/settings (T012)[2m > [22m[2msession absente → 401 avant le paramètre manquant (la garde d'abord)
+[22m[39m[governance] refus route=/api/settings code=unauthorized correlationId=waLLojagStbfuFK3PBWyu
+
+[90mstderr[2m | src/app/api/settings/route.test.ts[2m > [22m[2mexposition minimale (principe IV)[2m > [22m[2maucune réponse ne trahit la présence d'une clé pour un non-porteur
+[22m[39m[governance] refus route=/api/settings code=unauthorized correlationId=8yvMK:ArdSoiB93xIgLoy
+
+ [32m✓[39m src/app/api/settings/route.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 35[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m10 passed[39m[22m[90m (10)[39m
+[2m      Tests [22m [1m[32m93 passed[39m[22m[90m (93)[39m
+[2m   Start at [22m 18:47:53
+[2m   Duration [22m 2.76s[2m (transform 1.88s, setup 0ms, import 12.64s, tests 462ms, environment 2ms)[22m
+

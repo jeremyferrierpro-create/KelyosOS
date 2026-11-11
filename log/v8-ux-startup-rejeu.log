@@ -1,0 +1,7 @@
+
+Running 2 tests using 1 worker
+
+  ok 1 e2e\ux-startup-boot.spec.ts:18:7 › LOT UX-STARTUP: moteur d'intégrité › le flux de diagnostic diffuse réellement des vérifications (NDJSON) (292ms)
+  ok 2 e2e\ux-startup-boot.spec.ts:64:7 › LOT UX-STARTUP: moteur d'intégrité › l'écran affiche la grille des sous-systèmes puis atteint le bureau (4.1s)
+
+  2 passed (5.7s)

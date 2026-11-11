@@ -1,0 +1,5 @@
+@@REPLACE
+@FROM
+— à solder par une future feature. |
+@TO
+— à solder par une future feature. **03/11/2026 : la feature de solde est écrite et admise — P072 / `specs/048` / chantier C-125 — mais NON JOUÉE.** `P029` **reste `BLOCKED`** tant que la reconstruction sur base vierge n'a pas été prouvée ; le statut de ce lot ne sera relevé qu'à la clôture de `specs/048` (T028). Voir § P072. |

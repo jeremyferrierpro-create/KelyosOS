@@ -1,0 +1,14 @@
+
+Running 1 test using 1 worker
+
+[1/1] e2e\_probe-pricing-strictmode.spec.ts:9:5 › compter les GET /api/settings/pricing au montage
+e2e\_probe-pricing-strictmode.spec.ts:9:5 › compter les GET /api/settings/pricing au montage
+◇ injected env (0) from .env.local
+
+REQUETES PRICING AU MONTAGE = ["GET /api/settings/pricing","GET /api/settings/pricing/rate-cards","GET /api/settings/pricing","GET /api/settings/pricing/rate-cards"] total GET = 4
+
+VALEUR APRES SAISIE = 3000
+
+VALEUR 2,5 s APRES = 3000 | bouton désactivé = false
+
+  1 passed (11.1s)

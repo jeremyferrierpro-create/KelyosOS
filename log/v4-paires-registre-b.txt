@@ -1,0 +1,6 @@
+@@REPLACE
+@FROM
+| P072-reconstruction-base-deploiement | **relève `P029` (LOT 14, `BLOCKED`)** · Vague 1 du plan ratifié 02/11 · specs/048 · **C-125** |
+@TO
+| P072-reconstruction-base-deploiement | **relève et RADIE `P029` (LOT 14, `BLOCKED` depuis le 26/10)** · Vague 1 du plan ratifié 02/11 · specs/048 · **C-125** |
+@@END

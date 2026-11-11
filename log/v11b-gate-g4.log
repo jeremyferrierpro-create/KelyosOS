@@ -1,0 +1,9 @@
+
+ RUN  v4.1.7 D:/ALL_JARVIS/aria
+
+
+ Test Files  4 passed (4)
+      Tests  22 passed (22)
+   Start at  08:27:37
+   Duration  6.48s (transform 2.08s, setup 0ms, import 7.25s, tests 10.56s, environment 1ms)
+

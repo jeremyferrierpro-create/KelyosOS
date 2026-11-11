@@ -1,0 +1,7 @@
+
+Running 1 test using 1 worker
+
+◇ injected env (0) from .env.local
+  ok 1 e2e\erp-installments.spec.ts:311:7 › T034 E2E — ERP · Échéancier (poser, rapprocher, lire l'étape) › E1 : plan posé par la voie gouvernée, lu à l'écran, rapproché par un règlement ciblé et un règlement d'écran — refus nommés (9.0s)
+
+  1 passed (12.6s)

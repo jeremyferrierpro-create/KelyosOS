@@ -1,0 +1,18 @@
+DATABASE_URL présent : longueur 151 (valeur jamais affichée)
+— 1. les deux tables que 0032 crée —
+  ✓ table crm_followups                            attendu « ABSENTE » · observe « ABSENTE »
+  ✓ table erp_document_installments                attendu « ABSENTE » · observe « ABSENTE »
+— 2. la colonne additive sur une table vivante —
+  ✓ erp_payments.installment_id                    attendu « absente » · observe « absente »
+— 3. la borne d'étape : l'état AVANT le seul geste non additif —
+  définition lue : CHECK (((stage)::text = ANY ((ARRAY['new'::character varying, 'qualified'::character varying, 'proposal'::character varying, 'negotiation'::character varying, 'won'::character varying, 'lost'::character varying])::text[])))
+  ✓ crm_deals_stage_chk — nombre de valeurs (borne étroite d'avant-unité) attendu « 6 » · observe « 6 »
+— 4. l'index unique qui porte les FK composites vers crm_deals —
+  ✓ crm_deals_tenant_id_unique_index               attendu « absent (0031 non appliqué) » · observe « absent (0031 non appliqué) »
+— 5. ce que la base sait du journal (le dépôt, lui, en porte 29) —
+  drizzle.__drizzle_migrations : 28 enregistrements · max id 28
+— 6. volumes re-lus (comptes seulement, aucune donnée métier) —
+  {"deals":0,"documents":0,"reglements":0}
+bilan : 5 ligne(s) conforme(s) à l'attente · 0 écart(s)
+sonde jouée en lecture seule : aucune instruction INSERT/UPDATE/DELETE/DDL émise
+verdict : `0032` est **écrit dans le dépôt**, **non appliqué** — l'acte D-1 (casier T010) reste à signer.

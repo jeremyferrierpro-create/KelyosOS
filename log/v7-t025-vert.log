@@ -1,0 +1,56 @@
+# T025 — verte jouée APRÈS la rouge (feature 044 / P068 / C-123, E9 notifications)
+
+Date : 03/11/2026. Rouge préalable : `log/v7-t025-rouge.log` (3 failed / 116 passed).
+
+## 1. Porte « modules purs », sans `--env-file`
+
+    $ npx vitest run src/lib/notifications
+    ✓ src/lib/notifications/limits.test.ts (18 tests)
+    ✓ src/lib/notifications/state.test.ts (18 tests)
+    ✓ src/lib/notifications/signals.delegation.test.ts (19 tests)
+    ✓ src/lib/notifications/signals.test.ts (53 tests)
+    ✓ src/lib/notifications/repository.test.ts (28 tests)
+    Test Files  5 passed (5)
+          Tests  136 passed (136)
+
+    $ npx vitest run src/lib/notifications src/lib/crm src/lib/erp src/lib/pricing src/lib/production
+    Test Files  47 passed (47)
+          Tests  541 passed (541)
+
+Compte rendu des compteurs : 119 → 136 sur `notifications` (+17) — 2 groupes et 5 cas dans
+`signals.test.ts`, 2 cas dans `signals.delegation.test.ts` (dont la matrice `it.each` de 6 paires),
+6 cas de plus dans `limits.test.ts` (les deux listes épinglées séparément + les sources à 8).
+Aucun test effacé : `signals.test.ts` compte 53 tests, dont les 48 de la feature 021 rejoués tels quels.
+
+## 2. Portes froides
+
+    $ npx tsc --noEmit                 → TSC_EXIT=0          (log/v7-t025-tsc.log)
+    $ npx eslint src --ext .ts,.tsx    → 0 erreur / 48 warn.  (log/v7-t025-eslint.log)
+
+`48` est le compte **mesuré** du dépôt avant ce soir ; il est remonté à **49** le temps de la tâche
+(`_verdict` non utilisé dans `relance-policy.ts :: automationAllowed`) et est redescendu à **48** par un
+changement de **forme**, pas par une relaxe : le verdict est maintenant **nommé** dans le motif du refus
+(« Une cadence de 7 jours signée par … le … ne délègue aucun geste »). Le compte s'est rejoué, il ne
+s'est pas décrété.
+
+## 3. Ce que la tâche a changé à l'écran (invariant 11)
+
+`src/components/os/ServerNotifications.tsx` — la table `KIND_LABELS` est un
+`Record<NotificationKind, string>` : ajouter deux `kind` dans `limits.ts` rend la compilation
+**impossible** sans deux libellés français (« Relance à faire », « Échéance à rappeler »), et le contrôle
+`KINDS_MISSING_LABEL` (ligne 84 du composant) rend la couverture vérifiable à l'exécution. Effet réel :
+**nul aujourd'hui** — ni relance ni échéance ne peuvent être persistées tant que `drizzle/0032` n'est pas
+appliqué (acte D-1, casier T010) : la borne de base est à onze `kind` et la base refuserait `23514`. Le
+panneau affichera les deux lignes **le jour où l'acte sera signé**, sans autre modification de code.
+
+## 4. Accidents consignés (les miens)
+
+1. Assertion fausse sur le `€` dans `signals.test.ts` — voir `log/v7-t025-rouge.log`, section « Accident ».
+2. `npx vitest run … | tail ; echo $?` rend le code de `tail`, pas celui de `vitest` : la première ligne
+   de ce fichier a donc été lue sur les compteurs imprimés (`136 passed (136)`), pas sur un faux `EXIT=0`.
+3. Deux éditions maladroites de `signals.ts` (une suppression involontaire de `interface SignalSink {`,
+   recommencée proprement) et une faute en anglais dans un commentaire d'en-tête (« arithmetic » →
+   « arithmétique ») — toutes deux corrigées avant la verte, aucune trace dans le fichier final.
+4. La rougeur `TS2305` (`RelanceTemplate` importé de `./pipeline`) dormait depuis T021/T023 : `vitest`
+   ne typecheck pas. Consignée dans `tasks.md` et renvoie à T022 — la garde d'absence d'I/O ne remplace
+   pas la porte de compilation.

@@ -1,0 +1,10 @@
+ROUGE JOUEE (2e) — copie fidele du jeu precedent (npx vitest run des deux suites T031) :
+AssertionError : expected [...new Set(etiquettes)].sort() to equal ["Écarter","Marquer lu"]
+  - Expected   "Écarter" / + Received "Écarter" en second
+>   [ "Marquer lu", + "Écarter" ]
+   ServerNotifications.test.ts:100:45
+Motif : attente ecrite dans L ORDRE DE MON GOUT, pas dans celui du comparateur. `Array.prototype.sort()`
+nu trie par unite de code et "É" (U+00C9) vient APRES "M" : le jeu etait bon, l ordre de l attente faux.
+Corrige EN PLACE (attente dans l ordre du comparateur + le motif ecrit au-dessus de la ligne), garde
+toujours stricte : 26 etiquettes ET le jeu exact ["Marquer lu","Écarter"].
+Tests 1 failed | 13 passed (14) — Test Files 1 failed | 1 passed (2)

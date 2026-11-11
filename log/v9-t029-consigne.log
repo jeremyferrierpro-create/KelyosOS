@@ -1,0 +1,29 @@
+=== T029 — relecture de la consigne (lecture seule) ===
+[OK]    CHANTIERS §3 C-109 : statut LIVRÉ-PROUVÉ
+[OK]    CHANTIERS §3 C-109 : ancienne mention ADMIS conservée avec sa date
+[OK]    CHANTIERS §2 ligne maîtresse C-109 : LIVRÉ-PROUVÉ
+[OK]    CHANTIERS §5 : ligne de journal datée du 08/11 pour C-109
+[OK]    REGISTRE P073 : en-tête porte la clôture
+[OK]    REGISTRE P073 : statut LIVRÉE-PROUVÉE
+[OK]    REGISTRE P073 : dettes nommées (11 items)
+[OK]    REGISTRE P073 : plus aucune ligne « Prochaine étape = /speckit.plan » non jouée
+       tasks.md : 29 cases [x] / 31 (avant T029/T030 : 29/31)
+[OK]    rapport-unite.md écrit · 31167 octets
+[OK]    rapport : 9 sections · 9
+[OK]    rapport : écart SC-007 nommé
+[OK]    rapport : faute de méthode §5.2 écrite
+
+=== T030 — contrôle de chaîne ===
+[OK]    segment 3 : ne dit plus ABSENT seul
+[OK]    segment 3 : ancienne phrase ABSENT conservée avec sa date
+[OK]    segment 3 : cas d utilisation déclaré non tenu
+[OK]    segment 3 : hub 042 nommé comme restant dû
+[OK]    segment 3 : recette humaine nommée
+[OK]    §1 : note datée signalant 5/8/10/11 sans les réécrire
+[OK]    §7 ligne 4 : 030 livré, 032 encore vide
+[OK]    §7 : trois phrases périmées signalées (039, 025, outbox)
+
+=== TOTAUX (sonde, pas recopie) ===
+[OK]    totaux identiques avant/après consigne · TOTAUX : {"etapes":275,"tests":507,"e2e":34}
+
+FIN DE LA RELECTURE — aucune écriture, aucun accès base.

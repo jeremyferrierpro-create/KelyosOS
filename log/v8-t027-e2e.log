@@ -1,0 +1,47 @@
+
+Running 1 test using 1 worker
+
+[1/1] e2e\settings-pricing.spec.ts:127:7 › T027 E2E — Réglages · Paramétrage tarifaire (carte = période, pas valeur) › P1 : marge posée → carte insérée → carte REMPLACÉE à date (l'ancienne n'est pas modifiée) → recouvrement REFUSÉ et dit à l'écran
+e2e\settings-pricing.spec.ts:127:7 › T027 E2E — Réglages · Paramétrage tarifaire (carte = période, pas valeur) › P1 : marge posée → carte insérée → carte REMPLACÉE à date (l'ancienne n'est pas modifiée) → recouvrement REFUSÉ et dit à l'écran
+◇ injected env (0) from .env.local
+
+  1) e2e\settings-pricing.spec.ts:127:7 › T027 E2E — Réglages · Paramétrage tarifaire (carte = période, pas valeur) › P1 : marge posée → carte insérée → carte REMPLACÉE à date (l'ancienne n'est pas modifiée) → recouvrement REFUSÉ et dit à l'écran 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Poser les marges', exact: true })
+        - locator resolved to <button type="button" class="mt-1 rounded-lg border border-line px-2.5 py-1 text-[11.5px] text-text1 enabled:hover:bg-white/10 disabled:opacity-40">Poser les marges</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+          - waiting 100ms
+        42 × waiting for element to be visible, enabled and stable
+           - element is not enabled
+         - retrying click action
+           - waiting 500ms
+        - waiting for element to be visible, enabled and stable
+
+
+      141 |     // `SERVICE_FAMILY_CODES`. Seule celle qui a été touchée est envoyée — le patch est partiel.
+      142 |     await page.getByTestId("pricing-family-margin").first().fill("3000");
+    > 143 |     await page.getByRole("button", { name: "Poser les marges", exact: true }).click();
+          |                                                                               ^
+      144 |
+      145 |     // L'écran affiche la marge **relue**, dans le format du serveur (`bpsLabel`) : 3000 bps → 30,00 %.
+      146 |     await expect(page.getByText("— actuellement 30,00 %")).toBeVisible({ timeout: 20_000 });
+        at D:\ALL_JARVIS\aria\e2e\settings-pricing.spec.ts:143:79
+
+    Error Context: test-results\settings-pricing-T027-E2E--8b473-ent-REFUSÉ-et-dit-à-l-écran\error-context.md
+
+    Error Context: test-results\settings-pricing-T027-E2E--8b473-ent-REFUSÉ-et-dit-à-l-écran\error-context.md
+
+
+  1 failed
+    e2e\settings-pricing.spec.ts:127:7 › T027 E2E — Réglages · Paramétrage tarifaire (carte = période, pas valeur) › P1 : marge posée → carte insérée → carte REMPLACÉE à date (l'ancienne n'est pas modifiée) → recouvrement REFUSÉ et dit à l'écran 

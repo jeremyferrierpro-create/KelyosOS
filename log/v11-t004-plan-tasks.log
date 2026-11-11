@@ -1,0 +1,16 @@
+plan : sections numérotées = 8
+  ## 1. Ce que le plan tient pour acquis (mesuré, pas supposé)
+  ## 2. Architecture de l'unité
+  ## 3. Ordre TDD de l'unité
+  ## 4. Étapes engagées, et chiffres tenus
+  ## 5. Écarts dits (avant l'écriture, pas après)
+  ## 6. Portes (huit, formes de commandes validées)
+  ## 7. Ce que ce plan ne fait PAS (scope guard)
+  ## 8. Point d'engagement (écrit avant le jeu)
+plan : acte engagé présent = true
+plan : second niveau présent = true
+plan : G7 avant G8 = true
+tasks : ids = 31 distincts = 30 doublons = 1
+tasks : cochées = 3 ouvertes = 27
+tasks : T030 suspendue à l acte = true
+ROUGE

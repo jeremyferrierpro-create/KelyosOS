@@ -1,0 +1,40 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.7 [39m[90mD:/ALL_JARVIS/aria[39m
+
+[90mstderr[2m | src/app/api/runtime/engines/route.test.ts[2m > [22m[2mGET /api/runtime/engines — fin du fail-open (046, FR-009)[2m > [22m[2msans session → 401 : plus jamais 200 avec `authenticated:false`
+[22m[39m[governance] refus route=/api/runtime/engines code=unauthorized correlationId=V-M2vWdglxoBL:-c.H:tY
+
+[90mstderr[2m | src/app/api/runtime/catalogue/route.test.ts[2m > [22m[2mGET /api/runtime/catalogue — garde 046 (session + runtime:read)[2m > [22m[2msans session → 401 et AUCUN rapport de couverture
+[22m[39m[governance] refus route=/api/runtime/catalogue code=unauthorized correlationId=Hym1Y1-eH1dhNyr5FGEJM
+
+[90mstderr[2m | src/app/api/runtime/catalogue/skills/route.test.ts[2m > [22m[2mGET /api/runtime/catalogue/skills — garde 046 (T018)[2m > [22m[2msans session → 401 et AUCUN inventaire, même assaini
+[22m[39m[governance] refus route=/api/runtime/catalogue/skills code=unauthorized correlationId=oxjBu0SCknMG-_wIjupk3
+
+[90mstderr[2m | src/app/api/runtime/engines/route.test.ts[2m > [22m[2mGET /api/runtime/engines — fin du fail-open (046, FR-009)[2m > [22m[2msession expirée → 401 nommé, pas un 500
+[22m[39m[governance] refus route=/api/runtime/engines code=unauthorized correlationId=Hve-gUDcQaEJdk2y-_XTt
+
+[90mstderr[2m | src/app/api/runtime/catalogue/route.test.ts[2m > [22m[2mGET /api/runtime/catalogue — garde 046 (session + runtime:read)[2m > [22m[2msession sans runtime:read → 403 nommant la portée
+[22m[39m[governance] refus route=/api/runtime/catalogue code=forbidden correlationId=kupIZGVaiZ1pC2FGASmN4
+
+[90mstderr[2m | src/app/api/runtime/catalogue/skills/route.test.ts[2m > [22m[2mGET /api/runtime/catalogue/skills — garde 046 (T018)[2m > [22m[2msession sans runtime:read → 403 nommant la portée
+[22m[39m[governance] refus route=/api/runtime/catalogue/skills code=forbidden correlationId=lgRC-qCwLYfKYsnoiBrGc
+
+[90mstderr[2m | src/app/api/runtime/engines/route.test.ts[2m > [22m[2mGET /api/runtime/engines — fin du fail-open (046, FR-009)[2m > [22m[2msession sans runtime:read → 403 nommant la portée
+[22m[39m[governance] refus route=/api/runtime/engines code=forbidden correlationId=XiCYws3kDhfC7at1Z6vFo
+
+ [32m✓[39m src/app/api/runtime/catalogue/skills/route.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m src/app/api/runtime/catalogue/route.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m src/app/api/runtime/engines/route.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+[90mstderr[2m | src/app/api/runtime/decision/explain/route.test.ts[2m > [22m[2mPOST /api/runtime/decision/explain (route réelle)[2m > [22m[2mexige runtime:read → 403 si absent
+[22m[39m[governance] refus route=/api/runtime/decision/explain code=forbidden correlationId=FWjcVckW3t.4BL.92V7lP
+
+[90mstderr[2m | src/app/api/runtime/decision/explain/route.test.ts[2m > [22m[2mPOST /api/runtime/decision/explain (route réelle)[2m > [22m[2mauth refusée en amont → fail-closed (401/503), aucune décision rendue
+[22m[39m[governance] refus route=/api/runtime/decision/explain code=unauthorized correlationId=nVcUsLyOXXPFhUVGl:EbY
+
+ [32m✓[39m src/app/api/runtime/decision/explain/route.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[32m28 passed[39m[22m[90m (28)[39m
+[2m   Start at [22m 07:36:16
+[2m   Duration [22m 1.72s[2m (transform 1.04s, setup 0ms, import 4.78s, tests 106ms, environment 1ms)[22m
+

@@ -1,0 +1,14 @@
+[OK] sections ## numérotées : 8 (attendu 8)
+[OK] user stories : 5 (attendu 5)
+[OK] FR : 15 (attendu 15)
+[OK] SC : 7 (attendu 7)
+[OK] décisions D- : 8 (attendu 8)
+[OK]  NEEDS CLARIFICATION : 0 (attendu 0)
+[OK] caractères CJK parasites : 0 (attendu 0)
+[OK] logs nommés cités : 10
+[OK] octets : 19310
+[OK] lignes : 286
+[OK] FR numérotation continue 1..15
+[OK] SC numérotation continue 1..7
+RELECTURE OK
+RELECTURE_EXIT=0

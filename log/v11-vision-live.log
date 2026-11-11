@@ -1,0 +1,37 @@
+◇ injected env (0) from .env.local
+geste E — chaîne vision (moteur #11) · preuve live · Ollama http://127.0.0.1:11434
+
+1 — modèles réellement installés (lecture /api/tags)
+  installés : 3 (orcarouter/Qwen3.8-Flash-Next-Uncensored:latest, nomic-embed-text:latest, qwen3:1.7b)
+  [OK]    l'hôte local répond et rend sa liste · 3 modèle(s)
+  modèles de vision détectés : 0 (aucun)
+
+2 — résolution du modèle de vision
+  [OK]    refus NOMMÉ `vision_model_unavailable` · vision_model_unavailable
+  [OK]    le refus nomme l'hôte · 127.0.0.1:11434
+  [OK]    le refus liste les modèles CHERCHÉS · llava, llava:7b, llava:13b, llama3.2-vision, qwen2.5vl, moondream
+  [OK]    le refus liste les modèles INSTALLÉS · orcarouter/Qwen3.8-Flash-Next-Uncensored:latest, nomic-embed-text:latest, qwen3:1.7b
+  [OK]    le refus donne la COMMANDE exacte · ollama pull llava
+
+3 — capacités tenues par lecture d'en-tête (image réelle du dépôt)
+  [OK]    une image réelle existe pour la preuve · public/screenshots/ux-desktop-revealed.png
+  [OK]    capacité `metadata` TENUE · valeur rendue
+  [OK]    capacité `dimensions` TENUE · valeur rendue
+  [OK]    capacité `format` TENUE · valeur rendue
+  [OK]    les cinq capacités sont déclarées, deux exigent un modèle · 5 / 2
+
+4 — capacités sémantiques (describe / ocr)
+  [OK]    `describe` refusé NOMMÉMENT (pas de modèle) · vision_model_unavailable
+  [OK]    `describe` ne rend AUCUNE valeur d'analyse · aucune valeur
+  [OK]    `ocr` refusé NOMMÉMENT (pas de modèle) · vision_model_unavailable
+  [OK]    `ocr` ne rend AUCUNE valeur d'analyse · aucune valeur
+
+5 — l'outil `image.analyze` du noyau (voie réelle)
+  [OK]    l'outil existe dans le registre par défaut · présent
+  [OK]    l'outil rend `capabilities[]` · 4 capacité(s)
+  [OK]    l'outil rend `visionModel` · null
+  [OK]    `semanticAnalysis` n'est plus un BLOCKED figé · unavailable
+  [OK]    le refus porte la commande à jouer · ollama pull llava
+
+ASSERTIONS : 20 jouées, 0 rouges
+VERDICT : OK

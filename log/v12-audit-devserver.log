@@ -1,0 +1,14 @@
+▲ Next.js 16.2.6 (Turbopack)
+- Local:         http://127.0.0.1:3111
+- Network:       http://127.0.0.1:3111
+- Environments: .env.local
+✓ Ready in 4.4s
+⨯ Another next dev server is already running.
+
+- Local:        http://localhost:3777
+- PID:          11272
+- Dir:          D:\ALL_JARVIS\aria
+- Log:          .next\dev\logs\next-development.log
+
+Run taskkill /PID 11272 /F to stop it.
+[?25h

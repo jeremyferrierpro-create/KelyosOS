@@ -1,0 +1,39 @@
+@@REPLACE
+@FROM
+---
+
+## 4. E2E navigateur (Playwright)
+@TO
+### 3.4 `scripts/apply-all.mjs` — les trois formes et ce que chacune a le droit de toucher (P072, T015)
+
+Le script lit l'ordre dans **`drizzle/meta/_journal.json`** (le journal est l'ordre, le fichier `.sql`
+est le contenu — décision D-1) et compare le **SHA-256 brut du fichier** à
+`drizzle.__drizzle_migrations.hash`. La forme du hash n'est pas une déduction : elle est mesurée dans
+`log/v4-probe-forme-hash.log` (27 fichiers → **23** reconnus par la forme brute, **0** par une forme
+« sans commentaires », **4** non reconnus, **1** enregistrement orphelin).
+
+| forme | commande | écriture autorisée | sortie attendue |
+| --- | --- | --- | --- |
+| **lecture seule** | `node --env-file=.env.local scripts/apply-all.mjs --dry-run` | **aucune** — le chemin `--dry-run` n'atteint pas `appliqueFichier` (prouvé par la garde, pas promis) | une ligne par entrée : `[APPLY] idx tag · raison · N instruction(s)` ou `[SKIP] idx tag · hash déjà enregistré (id=N)`, puis le compte `--dry-run : APPLY 4 · SKIP 23 · écriture tentée 0 · DDL rejoué 0`, **EXIT 0** |
+| **cible locale** (base vierge, conteneur de test) | `node scripts/apply-all.mjs --target-url postgres://…@127.0.0.1:PORT/postgres`, ou `--container <nom>` pour jouer via `psql` dans le conteneur | **oui, sans drapeau** : une cible locale n'est pas l'atelier | `[APPLY] …` par fichier joué puis `apply-all : APPLY 27 · SKIP 0 · ÉCHEC 0`, **EXIT 0**. Second passage : **27 `SKIP`**, 0 instruction, **EXIT 0** (SC-002) |
+| **cible atelier / live** | `node --env-file=.env.local scripts/apply-all.mjs --confirm-live` | **seulement avec le drapeau** — c'est un acte engagé, jamais un réflexe | même sortie ; **sans** le drapeau : `apply-all : REFUSÉ avant toute connexion …` et **EXIT 3** |
+
+**Le refus est mesuré** (`log/v4-apply-all-gardedefuse.log`) : la garde intervient **avant** la
+construction de tout transport, donc aucune session n'est ouverte sur la base de l'atelier quand le
+drapeau manque. Le log ne porte que la **longueur** de l'URL (151), jamais sa valeur.
+
+Trois choses que la sortie dit et que le script ne peut pas taire :
+
+- **une transaction par fichier** : `neon(url).query()` refuse le multi-instructions (« cannot insert
+  multiple commands into a prepared statement », mesuré dans `log/v4-probe-transport-neon.log`) ; le
+  script utilise donc une **session** (`Pool`) avec `BEGIN` / `COMMIT` et insère le bookkeeping
+  `(hash, created_at)` **dans la même transaction**. Un fichier est enregistré ou ne l'est pas.
+- **l'arrêt au premier échec** : `apply-all : ARRÊTÉ à <tag> — aucune entrée postérieure n'est
+  enregistrée`, **EXIT 1**. Les entrées suivantes ne sont ni jouées ni marquées.
+- **`created_at` en millisecondes** : la colonne est un `bigint` déjà en ms (mesuré à T005) — le script
+  écrit `Date.now()` et ne divise rien. La formule `created_at/1000` de l'énoncé de tâche est une
+  erreur de datation, corrigée et consignée, pas une préférence.
+
+---
+
+## 4. E2E navigateur (Playwright)

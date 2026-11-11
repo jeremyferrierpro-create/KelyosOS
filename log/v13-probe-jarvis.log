@@ -1,0 +1,18 @@
+[MESURE] kinds vocaux (commands.ts) : app.open, help, mail.agenda, mail.read, mail.reply, mission.create, mission.execute, unknown
+[MESURE] refus mission.execute présent : OUI (refus explicite)
+[MESURE] intent « créer un client » dans la grammaire : OUI
+[MESURE] portée /api/voice/ask : SCOPE.missionRead
+[MESURE] outil/exécution dans /api/voice/ask : NON — Q/R seule
+[MESURE] outils du registre gouverné : code.analyze, code.execute, doc.query, file.write, image.analyze, mail.agenda, mail.delete, mail.list, mail.read, project.analyze, skill.load, system.info, test.run, test.sleep
+[MESURE] outil CRM dans le registre : NON — aucun outil crm.*
+[MESURE] POST /api/crm/contacts existe : OUI
+[MESURE] portée POST contacts : requireScope(auth.principal, SCOPE.crmRead) | requireScope(auth.principal, SCOPE.crmWrite) | requireScope(auth.principal, SCOPE.crmWrite) | requireScope(auth.principal, SCOPE.crmWrite)
+[MESURE] approval.ts présent : OUI
+[MESURE] décision humaine dans approval.ts : OUI
+[MESURE] fichier orbe : INTROUVABLE
+[MESURE] layouts orbe : aucun
+[MESURE] routes sous /api/missions : 3
+[MESURE] sidecar TTS : OUI (scripts/kelyos-tts-sidecar.py)
+[MESURE] client tts-local : OUI
+SONDE OK — 16 mesures, lecture seule
+PROBE_EXIT=0

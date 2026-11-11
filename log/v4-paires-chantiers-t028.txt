@@ -1,0 +1,66 @@
+@@REPLACE
+@FROM
+| **ADMISE le 03/11/2026 (écrite, non jouée)** | 29 | P0 faits (mesures + admission) · P1–P6 dues | 3 engagés (journal ↔ fichiers · idempotence par hash avec **rougeur jouée** · empreinte de schéma sur base vierge) | 1 engagée — `e2e/prod-serve-smoke.spec.ts` sur **build de production servi** (`next start`) |
+@TO
+| **LIVRÉ‑PROUVÉ le 03/11/2026** (admise, spécifiée, planifiée, découpée **et jouée le 03/11** : les **29** tâches T001–T029 sont cochées **avec commande, compte et log en face** · journal **27** entrées **dérivées** de la liste mesurée des fichiers, `--check` vert `CHECK_EXIT=0` · base vierge `pgvector/pgvector:pg18` reconstruite **27 `APPLY`** puis **27 `SKIP`** par **le même** `apply-all.mjs` · empreinte **1281 objets** et **`SHA IDENTIQUES : OUI`** entre la course locale et la course du job CI **rejouée en local** · **4** lignes de bookkeeping écrites en Neon **après confirmation explicite du propriétaire**, **0** instruction de DDL rejouée, orphelin `id=15` **dit et non effacé** · `deploy-pages.yml` **supprimé** (D-7) · **`P029` radiée avec preuve** au `REGISTRE.md`) | 29 | P0–P6 | **20** mesurés — `src/lib/db/migrations/journal.test.ts` **6** (égalités d'ensemble journal ↔ fichiers **dans les deux sens**, `idx` strictement croissant, source `when` **nommée**) et `apply-all-plan.test.ts` **14** (ordre = journal, `SKIP` par hash, `--dry-run` **sans aucune écriture**), les deux gardes avec **rougeur jouée** — dans le socle **2854 passed / 22 skipped / 0 failed** · épreuve de reconstruction **jouée deux fois** (transport `--container`, transport `--psql`) · job CI **rejoué en local** (`log/v4-ci-job.log`, `LOCAL_CI_RUN=0`) — **la CI n'est pas une preuve jouée** (guide § 2 ter) | **1** spec engagée → **1** livrée : `e2e/prod-serve-smoke.spec.ts`, **4 tests verts contre l'artefact servi** (`next start` sur `:3877`, `log/v4-e2e-prod-smoke.log`, `PW_EXIT=0`) et **4 sautés avec motif** contre `next dev` (`log/v4-e2e-prod-smoke-contre-dev.log`) ; socle Playwright **rejoué en entier** : **90 collectés = 86 passed + 4 skipped**, `PW_EXIT=0` |
+@@END
+@@REPLACE
+@FROM
+**Statut : ADMISE le 03/11/2026 — écrite, non jouée.** Le chantier est ouvert par mesure, pas par
+@TO
+**Statut : LIVRÉ‑PROUVÉ le 03/11/2026** (admis, spécifié, planifié, découpé **et joué le 03/11**). Le chantier a été ouvert par mesure, pas par
+@@END
+@@REPLACE
+@FROM
+`__drizzle_migrations`.
+@TO
+`__drizzle_migrations`.
+
+**Clôture (03/11) — les six étapes sont jouées, et le tableau d'engagement n'est pas réécrit : le
+relevé est ajouté en dessous.**
+
+| # | Ce qui était exigé | Ce qui a été **mesuré** (log nommé) |
+|---|---|---|
+| 1 | journal **dérivé**, `--check` en lecture seule, garde `journal.test.ts`, **rougeur jouée** | `log/v4-journal-build.log` · `log/v4-guard-journal-rouge.log` (échec **nommé** sur une entrée retirée) puis `…-verte.log` · garde **6 tests** verts |
+| 2 | `apply-all.mjs` : ordre = **journal**, une transaction par fichier, saute par hash, `--dry-run` | `log/v4-apply-all-dry-run.log` (aucune écriture) · garde **14 tests** · `log/v4-probe-forme-hash.log` : c'est la **mesure** de la forme du hash (23 fichiers reconnus sur 27, forme « sans commentaires » : **0**) qui a fixé la règle de `SKIP` |
+| 3 | garde-fou `--confirm-live` : **refuser avant toute connexion** | `log/v4-guard-confirm-live-red.log` · rejoué dans le run CI local : « `apply-all : REFUSÉ avant toute connexion` », **code 3 attendu 3** |
+| 4 | empreinte + reconstruction sur `pgvector/pgvector:pg18`, **27 `APPLY`** puis **27 `SKIP`**, résidu compté | `log/v4-reconstruct-blank.log` : `APPLY 27 · SKIP 0 · ÉCHEC 0` puis `APPLY 0 · SKIP 27 · ÉCHEC 0`, empreinte **1281 objets**, `docker rm -f` + **0 conteneur, 0 réseau restants** |
+| 5 | réconciliation des **4** non-enregistrés, **orphelin dit et non effacé** | `log/v4-reconcile-live.log` : **4 `ENREGISTRÉ`** avec objets **vérifiés avant** (`1/1`, `4/4`, `9/9`, `5/5`), **0 DDL rejoué**, base **24 → 28** · `log/v4-probe-journal-apres-reconciliation.log` : `non enregistrés 0 · orphelins 1 · tables non produites 0`, `PROBE_EXIT=0` |
+| 6 | retrait de `deploy-pages.yml`, job `reconstruct` **rejouant le même script**, smoke sur **artefact servi**, portes agrégées, clôture | `git rm` (statut `D`, **rien de poussé**) · `log/v4-ci-job.log` : cinq étapes **conformes**, `LOCAL_CI_RUN=0`, parité `SHA IDENTIQUES : OUI` avec la course vierge · `log/v4-e2e-prod-smoke.log` **4 passed** contre `next start` · huit portes vertes (`log/v4-gate-*.log`) + § 2 ter du guide des preuves |
+
+**Ce que cette clôture ne prétend pas** (les sept limites sont au `REGISTRE.md`, § P072) : `drizzle-kit
+generate` reste **hors service** (4 snapshots pour 27 fichiers, D-2 refuse d'en fabriquer) ; **la CI ne
+prouve aucune parité avec la live** (FR-014 — la comparaison est T019, jouée en local) ; **aucun
+déploiement réel n'a été joué** ; l'orphelin `id=15` reste **dit, non résolu** ; `0005`–`0008` restent
+des **trous dits** ; l'écart `extension|vector` **0.8.6 ↔ 0.8.7** est une **limite mesurée** de
+l'équivalence ; et le job `reconstruct` n'a **jamais tourné** sur GitHub Actions — sa preuve est son
+**rejeu local**.
+@@END
+@@REPLACE
+@FROM
+Vérifié à **chaque** analyse d'ouverture — **douze** invariants qui ont déjà mordu une fois (le
+onzième ajouté le **31/10**, le douzième le **03/11** à la clôture de `specs/047`).
+@TO
+Vérifié à **chaque** analyse d'ouverture — **treize** invariants qui ont déjà mordu une fois (le
+onzième ajouté le **31/10**, le douzième le **03/11** à la clôture de `specs/047`, le treizième le
+**03/11** à la clôture de `specs/048`).
+@@END
+@@REPLACE
+@FROM
+**savait** la forme, il ne la **vérifiait** pas.
+@TO
+**savait** la forme, il ne la **vérifiait** pas.
+13. **L'ordre des migrations se DÉRI VE, il ne se recopie pas — et une CI verte est une
+    **affirmation**, pas une preuve.** Deux sens, un seul défaut derrière : (a) quand l'ordre vit **à la
+    fois** dans `drizzle/meta/_journal.json` et dans la liste des fichiers `.sql`, les deux **divergent**
+    — mesuré le 03/11 : le journal déclarait **5** entrées pour **27** fichiers, et la base portait **4**
+    fichiers appliqués **sans** ligne de bookkeeping ; un `drizzle-kit migrate` aurait **rejoué** leur DDL
+    en `42P07`. La règle tenue : le journal est **produit** par `scripts/build-journal.mjs` et **gardé**
+    par `src/lib/db/migrations/journal.test.ts` (égalité d'ensemble **dans les deux sens**, liste
+    d'exceptions **gelée**) — une migration ajoutée sans entrée **fait échouer la garde**, et sa rougeur a
+    été **jouée** (`log/v4-guard-journal-rouge.log`). (b) un job de CI **vert** dit qu'une commande a
+    réussi **dans un runner que personne n'a relu** ; la preuve est le **même script rejoué localement avec
+    son log** — ici `log/v4-ci-job.log`, `LOCAL_CI_RUN=0`, et le texte du job écrit **ce qu'il ne prouve
+    pas**. Instauré le **03/11/2026** à la clôture de `specs/048` (P072, **C-125**) : voir
+    `docs/GUIDE-PREUVES-KELYOS.md` § 2 ter et § 3.4.
+@@END

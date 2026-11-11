@@ -1,0 +1,11 @@
+1c1
+< lignes de chantier : 26 {"en cours":2,"livré":10,"fusionné":1,"bloqué":1,"à ouvrir":11,"implémenté · preuve live suspendue":1}
+---
+> lignes de chantier : 27 {"en cours":2,"livré":10,"fusionné":1,"bloqué":1,"à ouvrir":11,"implémenté · preuve live suspendue":1,"admis (écrit, non joué)":1}
+3c3
+< hors somme (cellules non chiffrées) : C-100·e2e«—» | C-103·etapes«—» | C-103·tests«—» | C-103·e2e«—» | C-105·etapes«—» | C-105·tests«—» | C-105·e2e«—» | C-120·e2e«—» | C-121·etapes«n/c» | C-121·tests«n/c» | C-121·e2e«n/c»
+---
+> hors somme (cellules non chiffrées) : C-100·e2e«—» | C-103·etapes«—» | C-103·tests«—» | C-103·e2e«—» | C-105·etapes«—» | C-105·tests«—» | C-105·e2e«—» | C-120·e2e«—» | C-121·etapes«n/c» | C-121·tests«n/c» | C-121·e2e«n/c» | C-126·etapes«n/c» | C-126·tests«n/c» | C-126·e2e«n/c»
+29a30
+> C-126 [admis (écrit, non joué)] étapes=- tests=- e2e=-
+DIFF_EXIT=1

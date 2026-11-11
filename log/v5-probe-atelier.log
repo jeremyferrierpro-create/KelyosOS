@@ -1,0 +1,17 @@
+POST /api/session → 200 · cookie obtenu
+GET /api/runtime/engines → 200 · 30112 octets
+forme du payload                    : objet · clés engines,authenticated,available,total
+engines servis                      : 29
+limitations niant un committment    : 0   (attendu 0 — SC-001)
+limitations « arbre de travail »    : 0
+phrases corrigées datées 35635f6    : 8
+allégations « non poussée » (VII)   : 8
+moteurs PLANNED                     : 0
+families                            : {"A-KERNEL":8,"B-COGNITION":5,"C-KNOWLEDGE":3,"D-DEV":3,"E-MULTIMODAL":2,"F-INTEGRATION":8}
+  decision-engine → Gouvernance temps réel / classification contextuelle avancée = dépendance `governance-socguard` (hors V1). Feature 010 *
+  context-engine → Preuve live (18/18) requiert DATABASE_URL (Neon) + Ollama local en 768 ; Feature 012 **committée** par la consolidation 
+  rag-knowledge → Provider embeddings = Feature 006 **committée** par la consolidation `35635f6` (31/10/2026), **non poussée** (principe V
+  local-llm → Service Ollama local + modèle `nomic-embed-text` **vérifiés en vif** (embeddings 768) — la limitation « BLOCKED » est le
+GET /api/runtime/catalogue → 200 · totals {"engines":29,"skills":37,"skillsInKeepList":33,"skillsClassified":37,"skillsWithEngineRef":36,"skillsWithoutEngineRef":1}
+issues (garde)                      : 5
+ATELIER_EXIT=0

@@ -1,0 +1,118 @@
+[1] CREATE TABLE (47) : agent_logs, artifacts, dwwm_modules, missions, projects, settings, dwwm_chunks, kernel_principals, kernel_sessions, kernel_tenants, kernel_mission_events, kernel_missions, kernel_orchestrated_missions, kernel_orchestrated_mission_steps, kernel_identities, kernel_credentials, rag_chunks, kernel_mission_approvals, kernel_projects, crm_contacts, crm_deals, erp_documents, erp_document_lines, erp_payments, erp_number_sequences, prd_deliverables, prd_time_entries, prd_deliverable_events, kernel_notifications, kernel_mail_outbox, IF, crm_party_tax_ids, crm_party_addresses, ref_currencies, ref_country_packs, ref_tax_rates, erp_document_parties, erp_inbound_documents, ref_unit_codes, erp_document_references, erp_document_allowances, erp_line_allowances, erp_document_tax_breakdown, erp_line_attributes, erp_document_attachments, additive, kernel_orchestrated_mission_approvals
+
+[2] colonnes *cents (10) :
+    amount_cents : integer 
+    subtotal_cents : integer DEFAULT 0 NOT NULL
+    tax_cents : integer DEFAULT 0 NOT NULL
+    total_cents : integer NOT NULL
+    unit_price_cents : integer NOT NULL
+    line_total_cents : integer DEFAULT 0 NOT NULL
+    capital_cents : IS NULL OR "capital_cents" >= 0);
+    late_penalty_flat_cents : IS NULL OR ("late_penalty_flat_cents" >= 0 AND "late_penalty_flat_cents" <= 1000000000));
+    taxable_base_cents : integer NOT NULL
+    tax_amount_cents : integer NOT NULL
+
+[3] gouvernance de ligne :
+    ROW LEVEL SECURITY : 0 fichier(s)
+    CREATE POLICY : 0 fichier(s)
+    GRANT  : 1 fichier(s)
+    ENABLE ROW : 0 fichier(s)
+    tenant_id = current_setting : 0 fichier(s)
+
+[4] 0019_production_governed.sql : 173 lignes · en-tête :
+    -- 0019 — PRODUCTION GOUVERNÉE (feature 019 / P054) : livrables, temps passé, historique d'états.
+    --
+    -- Contexte mesuré au 29/10/2026 : le catalogue déclare le moteur #16 « Production Engine »
+    -- PLANNED / NOT_PROVEN avec `evidence: []` depuis la récitation de G1 — les preuves
+    -- d'inventaire du 28/10 (`production-vertical.ts`, `/api/production/summary`) étaient des
+    -- fantômes. Aucune route `/api/production/*`, aucune table `prd_*` (25 `pgTable(` mesurées,
+    -- zéro occurrence du domaine). Cette migration ne rebranche rien : elle CRÉE, sur le socle
+    -- Projets (#23, P049) et Artefacts (#25, P050) déjà prouvés en vif.
+    --
+    -- RÈGLES RESPECTÉES :
+    --   * ADDITIF : trois tables nouvelles, des index, deux grants additifs. Aucun objet
+    --     existant modifié ni supprimé ; `drizzle/meta/_journal.json` n'est pas touché ;
+    --   * IDEMPOTENT : rejouable sans effet de bord (`IF NOT EXISTS` partout) ;
+    --   * isolé par tenant sans exception : `tenant_id NOT NULL` sur les trois tables ;
+    premier CREATE TABLE complet :
+    CREATE TABLE IF NOT EXISTS "prd_deliverables" (
+      "id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+      "tenant_id" uuid NOT NULL REFERENCES "kernel_tenants"("id") ON DELETE CASCADE,
+      -- NOT NULL : un livrable n'existe que rattaché à un espace gouverné (FR-001). La
+      -- production est une vue du travail d'un espace, pas un registre flottant.
+      "kernel_project_id" uuid NOT NULL,
+      "title" varchar(200) NOT NULL,
+      -- Le CYCLE est la seule vérité stockée d'un livrable. L'avancement se déduit de cette
+      -- colonne agrégée, il n'est jamais écrit ici.
+      "state" varchar(20) DEFAULT 'todo' NOT NULL,
+      "due_on" date,
+      -- Preuve de livraison optionnelle, contrainte au MÊME tenant par la FK composite.
+      "artifact_id" uuid,
+      "note" text,
+      "created_by" uuid REFERENCES "kernel_principals"("id") ON DELETE SET NULL,
+      "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+      "updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+      CONSTRAINT "prd_deliverables_title_chk" CHECK (char_length("title") BETWEEN 1 AND 200),
+      -- Liste fermée, et c'est le DUO de `states.ts` : la base refuse un état que le code ne
+      -- connaît pas, le code refuse une transition que la base autoriserait. Un test compare
+      -- les deux listes (`production-pure.test.ts`).
+      CONSTRAINT "prd_deliverables_state_chk" CHECK ("state" IN ('todo', 'doing', 'done', 'blocked')),
+      -- Cibles des clés composites filles : deux promesses distinctes, donc deux contraintes.
+      CONSTRAINT "prd_deliverables_tenant_id_unique" UNIQUE ("tenant_id", "id"),
+      -- La promesse du trio : un livrable est identifié par (tenant, projet, id), ce qui rend
+      -- le rattachement d'une entrée de temps à un livrable d'un autre projet impossible.
+      CONSTRAINT "prd_deliverables_tenant_project_id_unique" UNIQUE ("tenant_id", "kernel_project_id", "id"),
+      CONSTRAINT "prd_deliverables_project_fk" FOREIGN KEY ("tenant_id", "kernel_project_id")
+        REFERENCES "kernel_projects"("tenant_id", "id") ON DELETE CASCADE,
+      CONSTRAINT "prd_deliverables_artifact_fk" FOREIGN KEY ("tenant_id", "artifact_id")
+        REFERENCES "artifacts"("tenant_id", "id") ON DELETE SET NULL
+    );
+
+[5] CONSTRAINT CHECK (86) — échantillon :
+    0014:kernel_mission_approvals_status_chk("status" IN ('pending','approved','denied','expired')
+    0017:crm_contacts_status_chk("status" IN ('lead', 'prospect', 'client', 'archived')
+    0017:crm_deals_stage_chk("stage" IN ('new', 'qualified', 'proposal', 'negotiation', 'won', 'lost')
+    0017:crm_deals_amount_chk("amount_cents" >= 0)
+    0017:crm_deals_currency_chk("currency" ~ '^[A-Z]{3}$')
+    0018:erp_documents_kind_chk("kind" IN ('quote', 'invoice')
+    0018:erp_documents_currency_chk("currency" ~ '^[A-Z]{3}$')
+    0018:erp_documents_number_chk("number" ~ '^(DE|FA)
+    0018:erp_documents_term_chk("payment_term_days" BETWEEN 0 AND 365)
+    0018:erp_documents_dates_chk("due_on" IS NULL OR "due_on" >= "issued_on")
+    0018:erp_document_lines_description_chk(char_length("description")
+    0018:erp_document_lines_position_chk("position" >= 1)
+    0018:erp_document_lines_quantity_chk("quantity_hundredths" > 0)
+    0018:erp_document_lines_price_chk("unit_price_cents" >= 0)
+    0018:erp_document_lines_tax_chk("tax_bps" IN (0, 550, 1000, 2000)
+    0018:erp_document_lines_total_chk("line_total_cents" >= 0)
+    0018:erp_document_lines_rounding_chk( "line_total_cents" = FLOOR(("quantity_hundredths"::bigint * "unit_price_cents" + 50)
+    0018:erp_payments_amount_chk("amount_cents" > 0)
+
+[6] schema.ts : 2061 lignes · premier pgTable :
+    import {
+      pgTable,
+      uuid,
+      varchar,
+      char,
+      text,
+      integer,
+      bigint,
+      smallint,
+      boolean,
+      timestamp,
+      date,
+      jsonb,
+      index,
+      uniqueIndex,
+      unique,
+      foreignKey,
+      primaryKey,
+      vector,
+      check,
+      type AnyPgColumn,
+    } from "drizzle-orm/pg-core";
+    import { sql } from "drizzle-orm";
+    
+    // --- 1. PROJETS (Agence & Logiciel) ---
+    export const projects = pgTable(
+PROBE2_EXIT=0

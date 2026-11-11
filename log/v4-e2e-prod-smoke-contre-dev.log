@@ -1,0 +1,14 @@
+
+Running 4 tests using 1 worker
+
+mode du serveur à l'écoute (http://localhost:3777) : development
+  indice : HTML / : statut 200 · buildId lu "development"
+  indice : chunks de développement repérés : next-devtools, browser_dev_hmr-client, root-of-the-server
+  indice : référence à /_next/static/chunks/ : oui
+  -  1 e2e\prod-serve-smoke.spec.ts:94:7 › smoke artefact de production servi (P072 / T025) › le serveur interrogé est un build servi, pas next dev
+  -  2 e2e\prod-serve-smoke.spec.ts:102:7 › smoke artefact de production servi (P072 / T025) › la page ouvre sur l'artefact servi
+  -  3 e2e\prod-serve-smoke.spec.ts:114:7 › smoke artefact de production servi (P072 / T025) › /api/session rend 200 et une projection assainie (la promesse de P013 survit au build)
+  -  4 e2e\prod-serve-smoke.spec.ts:146:7 › smoke artefact de production servi (P072 / T025) › une voie d'API gouvernée rend son code réel, pas un 200 à liste vide
+
+  4 skipped
+PW_EXIT=0

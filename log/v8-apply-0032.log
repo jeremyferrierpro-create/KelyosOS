@@ -1,0 +1,119 @@
+◇ injected env (33) from .env.local
+DATABASE_URL présent : longueur 151 (valeur jamais affichée)
+
+=== 1. ÉTAT AVANT (relu en base, pas dans le fichier) ===
+  crm_deals_stage_chk :: 6 valeurs lues [new, qualified, proposal, negotiation, won, lost]
+  kernel_notifications_kind_chk :: 11 valeurs lues [invoice_overdue, invoice_due_soon, deliverable_overdue, deliverable_due_soon, deliverable_blocked, approval_pending, approval_expiring, mission_awaiting_approval, orchestrated_blocked, orchestrated_timed_out, deal_expected_close]
+  kernel_notifications_entity_kind_chk :: 6 valeurs lues [document, deliverable, mission, approval, orchestrated, deal]
+  crm_followups : ABSENTE · erp_document_installments : ABSENTE · erp_payments.installment_id : ABSENTE
+  erp_payments_installment_fk : ABSENTE
+  état : acte non joué · journal : 0032 absente du journal
+
+Tenants éphémères créés : preuve=cdd9e93a-fb03-4a14-a65a-b11a7639f94e (slug epreuve-0032-1793780798447) · témoin=65980090-8e27-4d32-a937-9528038ee5b9 — l'atelier de démo n'est pas touché.
+
+=== 2. ÉPREUVE AVANT — les six défauts, chacun attendu par sa SQLSTATE (T010) ===
+  ✓ rouge gate 7 — drizzle relit la colonne de rattachement → 42703
+  ✓ la relance n'existe ni comme donnée ni comme geste → 42P01
+  ✓ l'échéancier n'existe pas → 42P01
+  ✓ le pipeline refuse les trois étapes de relance → 23514 contrainte=crm_deals_stage_chk · motif nommé
+  ✓ la notification refuse le signal de relance → 23514 contrainte=kernel_notifications_kind_chk · motif nommé
+  ✓ la notification refuse la nature d'objet « relance » → 23514 contrainte=kernel_notifications_entity_kind_chk · motif nommé
+
+=== 3. APPLICATION drizzle/0032_pipeline_followups_schedules.sql ===
+  15 instructions à jouer
+  OK: CREATE UNIQUE INDEX IF NOT EXISTS "crm_deals_tenant_id_unique_index" ON "crm_d
+  OK: CREATE TABLE IF NOT EXISTS "crm_followups" (
+  OK: CREATE INDEX IF NOT EXISTS "idx_crm_followups_tenant_deal" ON "crm_followups" 
+  OK: CREATE INDEX IF NOT EXISTS "idx_crm_followups_tenant_open_due"
+  OK: CREATE TABLE IF NOT EXISTS "erp_document_installments" (
+  OK: ALTER TABLE "erp_payments" ADD COLUMN IF NOT EXISTS "installment_id" uuid;
+  OK: ALTER TABLE "erp_payments" DROP CONSTRAINT IF EXISTS "erp_payments_installment
+  OK: ALTER TABLE "erp_payments" ADD CONSTRAINT "erp_payments_installment_fk" FOREIG
+  OK: CREATE INDEX IF NOT EXISTS "idx_erp_payments_tenant_installment"
+  OK: ALTER TABLE "crm_deals" DROP CONSTRAINT IF EXISTS "crm_deals_stage_chk";
+  OK: ALTER TABLE "crm_deals" ADD CONSTRAINT "crm_deals_stage_chk" CHECK ("stage" IN
+  OK: ALTER TABLE "kernel_notifications" DROP CONSTRAINT IF EXISTS "kernel_notificat
+  OK: ALTER TABLE "kernel_notifications" ADD CONSTRAINT "kernel_notifications_kind_c
+  OK: ALTER TABLE "kernel_notifications" DROP CONSTRAINT IF EXISTS "kernel_notificat
+  OK: ALTER TABLE "kernel_notifications" ADD CONSTRAINT "kernel_notifications_entity
+  RECORDED hash=fedda4f296e5
+
+=== 4. VÉRIFICATION STRUCTURELLE RELUE EN BASE (FR-005) ===
+  ✓ crm_followups PRÉSENTE
+  ✓ erp_document_installments PRÉSENTE
+  ✓ erp_payments.installment_id PRÉSENTE (nullable)
+  ✓ erp_payments_installment_fk :: FOREIGN KEY (tenant_id, installment_id) REFERENCES erp_document_installments(tenant_id, id) ON DELETE RESTRICT (ON DELETE RESTRICT lu)
+  index créés relus : 4 / 4 attendu(s) :: crm_deals_tenant_id_unique_index, idx_crm_followups_tenant_deal, idx_crm_followups_tenant_open_due, idx_erp_payments_tenant_installment
+  ✓ crm_deals_stage_chk :: 10 valeurs, 4 nouvelles présentes, 6 anciennes conservées
+     relu = [new, qualified, proposal, negotiation, relance_1, relance_2, relance_3, won, lost, dead]
+  ✓ kernel_notifications_kind_chk :: 13 valeurs, 2 nouvelles présentes, 3 anciennes conservées
+     relu = [invoice_overdue, invoice_due_soon, deliverable_overdue, deliverable_due_soon, deliverable_blocked, approval_pending, approval_expiring, mission_awaiting_approval, orchestrated_blocked, orchestrated_timed_out, deal_expected_close, followup_due, installment_due]
+  ✓ kernel_notifications_entity_kind_chk :: 8 valeurs, 2 nouvelles présentes, 6 anciennes conservées
+     relu = [document, deliverable, mission, approval, orchestrated, deal, followup, installment]
+  compte « SET NULL brut non qualifié » en base : 0 (0 attendu, invariant 12)
+
+=== 5. ÉPREUVE APRÈS (T010 / T034) ===
+lignes hors tenants de preuve AVANT les gestes : {"erp_payments":0,"erp_document_installments":0,"erp_documents":0,"kernel_notifications":0,"crm_followups":0,"kernel_mail_outbox":1,"crm_deals":0,"crm_contacts":10}
+  ✓ le rattachement se lit (le rouge gate 7 est éteint) : accepté
+  ✓ `relance_1` est une étape licite : accepté
+  ✓ `relance_2` idem : accepté
+  ✓ `dead` idem : accepté
+  ✓ BORNE NON AFFAIBLIE : une étape inventée reste refusée : refusé en 23514 (crm_deals_stage_chk)
+  ✓ les six étapes d'avant sont conservées (`proposal` passe) : accepté
+  ✓ BORNE NON AFFAIBLIE : `won` reste licite, 'gagné' refuse : refusé en 23514 (crm_deals_stage_chk)
+  ✓ `kind='followup_due'` est licite : accepté
+  ✓ `kind='installment_due'` + `entity_kind='installment'` licites : accepté
+  ✓ BORNE NON AFFAIBLIE : un kind inventé reste refusé : refusé en 23514 (kernel_notifications_kind_chk)
+  ✓ la relance s'écrit (canal mail, due aujourd'hui, ouverte) : accepté
+  ✓ canal hors liste refusé : refusé en 23514 (crm_followups_channel_chk)
+  ✓ modèle hors liste refusé : refusé en 23514 (crm_followups_template_chk)
+  ✓ clôture PARTIELLE refusée : un résultat sans jour ni auteur : refusé en 23514 (crm_followups_closure_chk)
+  ✓ clôture PARTIELLE refusée : jour et résultat, pas d'auteur : refusé en 23514 (crm_followups_closure_chk)
+  ✓ clôture COMPLÈTE acceptée : résultat + jour + humain : accepté
+  ✓ l'échéance se gèle : rang 1 au montant : accepté
+  ✓ rang 2 à la part (le plan se complète) : accepté
+  ✓ part ET montant sur la même ligne refusés : refusé en 23514 (erp_document_installments_kind_chk)
+  ✓ ni part ni montant refusés : refusé en 23514 (erp_document_installments_kind_chk)
+  ✓ rang dupliqué refusé (l'ordre n'est pas décoratif) : refusé en 23505 (erp_document_installments_document_position_unique)
+  ✓ déclencheur `date` avec un délai refusé : refusé en 23514 (erp_document_installments_date_chk)
+  ✓ déclencheur sur événement sans date saisie, mais SANS délai refusé : refusé en 23514 (erp_document_installments_date_chk)
+  ✓ le règlement descend d'un cran (rattaché à l'échéance) : accepté
+  ✓ règlement rattaché à une échéance d'UN AUTRE TENANT refusé : refusé en 23503 (erp_payments_installment_fk)
+  ✓ relance accrochée à l'affaire d'UN AUTRE TENANT refusée : refusé en 23503 (crm_followups_deal_fk)
+  ✓ trace de mail rattachée (FK qualifiée posée) : accepté
+  ✓ part hors bornes refusée (10 001 bps) : refusé en 23514 (erp_document_installments_share_chk)
+
+--- les deux suppressions de cible (RESTRICT d'un côté, SET NULL qualifié de l'autre) ---
+  · SUPPRESSION D'UNE ÉCHÉANCE RAPPROCHÉE — `RESTRICT`, la trace du paiement survit
+      cible : SQLSTATE=23001 contrainte=erp_payments_installment_fk :: update or delete on table "erp_document_installments" violates RESTRICT setting of foreign key constraint "erp_payments_installment_fk" on table "erp_payments"
+  ✗ SUPPRESSION D'UNE ÉCHÉANCE RAPPROCHÉE — `RESTRICT`, la trace du paiement survit : lu 23001, attendu 23503
+  · PURGE DU MESSAGE DE RELANCE — `SET NULL (mail_outbox_id)`, la relance survit et garde son tenant
+      cible : SQLSTATE=AUCUNE_ERREUR
+  ✓ PURGE DU MESSAGE DE RELANCE — `SET NULL (mail_outbox_id)`, la relance survit et garde son tenant : cible supprimée, ligne fille vivante, lien NULL, tenant_id intact (cdd9e93a-fb03-4a14-a65a-b11a7639f94e)
+
+lignes hors tenants de preuve APRÈS les gestes : {"erp_payments":0,"erp_document_installments":0,"erp_documents":0,"kernel_notifications":0,"crm_followups":0,"kernel_mail_outbox":1,"crm_deals":0,"crm_contacts":10}
+  ✓ FR-011 : erp_payments inchangé pour les autres tenants (0)
+  ✓ FR-011 : erp_document_installments inchangé pour les autres tenants (0)
+  ✓ FR-011 : erp_documents inchangé pour les autres tenants (0)
+  ✓ FR-011 : kernel_notifications inchangé pour les autres tenants (0)
+  ✓ FR-011 : crm_followups inchangé pour les autres tenants (0)
+  ✓ FR-011 : kernel_mail_outbox inchangé pour les autres tenants (1)
+  ✓ FR-011 : crm_deals inchangé pour les autres tenants (0)
+  ✓ FR-011 : crm_contacts inchangé pour les autres tenants (10)
+
+=== 6. RÉSIDU COMPTÉ (SC-004) ===
+  erp_payments : 0 ligne(s) des deux tenants de preuve
+  erp_document_installments : 0 ligne(s) des deux tenants de preuve
+  erp_documents : 0 ligne(s) des deux tenants de preuve
+  kernel_notifications : 0 ligne(s) des deux tenants de preuve
+  crm_followups : 0 ligne(s) des deux tenants de preuve
+  kernel_mail_outbox : 0 ligne(s) des deux tenants de preuve
+  crm_deals : 0 ligne(s) des deux tenants de preuve
+  crm_contacts : 0 ligne(s) des deux tenants de preuve
+  kernel_principals : 0 ligne(s) des deux tenants de preuve
+  kernel_tenants : 0 des deux tenants de preuve (0 attendu)
+lignes des huit tables pour les AUTRES tenants en fin de course : {"erp_payments":0,"erp_document_installments":0,"erp_documents":0,"kernel_notifications":0,"crm_followups":0,"kernel_mail_outbox":1,"crm_deals":0,"crm_contacts":10}
+  ✓ résidu = 0 — aucun résidu de preuve
+
+=== BILAN === 1 écart(s)
+APPLY_EXIT=1

@@ -1,0 +1,48 @@
+HEAD: 2476471
+git status --porcelain | wc -l: 251
+
+[1] drizzle/*.sql : 27 fichiers · suivis par git : 26
+    CREATE TABLE : 47 · ALTER TABLE : 71 · CREATE INDEX : 102
+    tables créées par fichier : 0000_init=6 0001_cool_johnny_blaze=1 0002_kernel_foundation=3 0003_kernel_missions=2 0004_orchestrated_missions=1 0010_mission_steps_journal=1 0012_real_auth_us1=2 0013_rag_chunks=1 0014_mission_approvals=1 0015_kernel_projects=1 0017_crm_governed=2 0018_erp_governed=4 0019_production_governed=3 0020_notifications=1 0021_mail_outbox=1 0022_party_and_seller=6 0024_documents_and_inbound=2 0025_en16931_full=7 0029_orchestrated_mission_approvals=2
+    « btree_gist » : 0 fichier(s) 
+    « EXCLUDE USING gist » : 0 fichier(s) 
+    « GENERATED ALWAYS » : 0 fichier(s) 
+    « CHECK ( » : 11 fichier(s) 0014,0017,0018,0019,0020,0021,0022,0024,0025,0026,0029
+
+[2] conventions monétaires mesurées :
+    _cents BIGINT : 0
+    integer > 0 : 1
+    bps : 57
+    valid_from : 0
+    valid_to : 0
+    tenant_id : 191
+    uuid gen_random : 40
+    created_at : 38
+
+[3] absent ? (mesuré dans drizzle/ + src/) :
+    « prestation » : drizzle 0 · src 17 (sur 545 fichiers src)
+    « service_catalog » : drizzle 0 · src 0 (sur 545 fichiers src)
+    « rate_card » : drizzle 0 · src 0 (sur 545 fichiers src)
+    « carte de taux » : drizzle 0 · src 0 (sur 545 fichiers src)
+    « TJM » : drizzle 0 · src 0 (sur 545 fichiers src)
+    « tjm » : drizzle 0 · src 0 (sur 545 fichiers src)
+    « marge » : drizzle 0 · src 1 (sur 545 fichiers src)
+    « tarif » : drizzle 0 · src 2 (sur 545 fichiers src)
+    « payout_term » : drizzle 0 · src 0 (sur 545 fichiers src)
+    « échéance » : drizzle 4 · src 78 (sur 545 fichiers src)
+    src/lib/pricing existe : false · src/lib/services : false
+    routes api : artifacts,auth,chat,cockpit,cognitive,company,connectors,crm,egress.test.ts,erp,image,mail,memory,missions,notifications,planner,production,projects,rag,runtime,search,session,settings,storage
+
+[4] src/lib/db/schema.ts : 110656 o
+    pgTable : 45 · exports sql : 45 · pgPolicy : 0
+    tables nommées (0) : 
+
+[5] SCOPE : 25 entrées · erp:* 2 · crm:* 2 · production:* 2 · settings:* 2
+    Erp.tsx : 84 lignes · MODULES 3 · tablist 1 · data-testid="erp-module 1
+    composants réglages : Settings.tsx
+    api/settings : 156 lignes · SCOPE lus : SCOPE.settingsRead,SCOPE.settingsWrite
+
+[6] scripts/verify-* : 27
+    e2e/*.spec.ts : 19 · tests (it/test) : 90
+    specs/043 dossier : true · contenu : vide
+PROBE_EXIT=0

@@ -1,0 +1,10 @@
+EXIT=0
+DATABASE_URL présent : longueur 151 (valeur jamais affichée)
+enregistrements en base : 28 · orphelins (aucun fichier de l'état courant) : 1
+  ORPHELIN id=15 hash=8f249588e08b4c4b2d8f7f1f746b006a81f6076770b2ed5083191889cafad81f created_at=1793290710024 (2026-10-29T16:18:30.024Z)
+commits parcourus : 38 · fichiers .sql vus dans l'histoire : 27
+
+versions commitées dont le SHA-256 commence par 8f249588e08b4c4b : 0
+
+AUCUNE version commitée d'un fichier drizzle/*.sql ne produit ce hash. Conséquence à écrire au registre : l'objet correspondant a été appliqué depuis un fichier qui n'a JAMAIS été commité (ou depuis une saisie directe) — il n'est donc PAS réductible à un fichier du dépôt. La ligne n'est pas effacée (principe VI : elle est une trace d'exécution).
+EXIT=0

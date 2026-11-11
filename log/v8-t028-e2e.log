@@ -1,0 +1,31 @@
+
+Running 1 test using 1 worker
+
+◇ injected env (0) from .env.local
+  x  1 e2e\erp-services.spec.ts:193:7 › T028 E2E — ERP · Prestations (reparution, prix relu, total du moteur) › S1 : prestation créée reparaît, chiffrée à la carte relue, total = celui que le moteur a écrit — et refus nommé sans carte (30.1s)
+
+
+  1) e2e\erp-services.spec.ts:193:7 › T028 E2E — ERP · Prestations (reparution, prix relu, total du moteur) › S1 : prestation créée reparaît, chiffrée à la carte relue, total = celui que le moteur a écrit — et refus nommé sans carte 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.selectOption: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByLabel('prestation', { exact: true })
+
+
+      227 |
+      228 |     // ── 3. LE CHIFFRAGE N'ENVOIE QUE TROIS INTENTIONS : date, taux, quantité.
+    > 229 |     await champ(page, "prestation").selectOption({ label: `${titre} (day)` });
+          |                                     ^
+      230 |     await champ(page, "à la date du").fill(DATE_DU_DEVIS);
+      231 |     await champ(page, "TVA (points de base)").fill("2000");
+      232 |     await champ(page, "quantité (centièmes d’unité, 100 = 1)").fill("100");
+        at D:\ALL_JARVIS\aria\e2e\erp-services.spec.ts:229:37
+
+    Error Context: test-results\erp-services-T028-E2E-—-ER-e53d7-—-et-refus-nommé-sans-carte\error-context.md
+
+    Error Context: test-results\erp-services-T028-E2E-—-ER-e53d7-—-et-refus-nommé-sans-carte\error-context.md
+
+  1 failed
+    e2e\erp-services.spec.ts:193:7 › T028 E2E — ERP · Prestations (reparution, prix relu, total du moteur) › S1 : prestation créée reparaît, chiffrée à la carte relue, total = celui que le moteur a écrit — et refus nommé sans carte 

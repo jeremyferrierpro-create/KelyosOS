@@ -1,0 +1,36 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.7 [39m[90mD:/ALL_JARVIS/aria[39m
+
+ [31m❯[39m src/components/apps/CrmRelances.test.ts [2m([22m[2m7 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 40[2mms[22m[39m
+     [32m✓[39m affiche l'état dérivé SERVI et les faits de la ligne[32m 3[2mms[22m[39m
+     [32m✓[39m rend un état INCOHÉRENT avec les dates, tel que la route l'a envoyé (l'écran ne recompte pas)[32m 2[2mms[22m[39m
+     [32m✓[39m propose la clôture par un résultat sur une ligne ouverte, et la refuse sur une ligne close[32m 2[2mms[22m[39m
+[31m     [31m×[31m donne de quoi programmer — deux canaux, trois modèles, un jour, un intitulé — et AUCUN envoi[39m[32m 8[2mms[22m[39m
+     [32m✓[39m propose le modèle LU du tableau du moteur et dit l'étape relue, sans la recomposer[32m 1[2mms[22m[39m
+     [32m✓[39m porte l'affaire et la borne, jamais le tenant ni un « aujourd'hui »[32m 22[2mms[22m[39m
+     [32m✓[39m refuse une ligne sans état dérivé lisible plutôt que d'afficher une case vide[32m 2[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/components/apps/CrmRelances.test.ts[2m > [22mCrmRelances — le bloc monté sur la fiche d'affaire[2m > [22mdonne de quoi programmer — deux canaux, trois modèles, un jour, un intitulé — et AUCUN envoi
+[31m[1mAssertionError[22m: expected '<div data-testid="crm-relances-sheet"…' to contain 'Relance d\'attente'[39m
+
+Expected: [32m"Relance d'attente"[39m
+Received: [31m"<div data-testid="crm-relances-sheet" class="mt-3 rounded-lg border border-line bg-bg0/40 p-3 text-[11.5px]"><div class="mb-2 flex flex-wrap items-center gap-2"><span class="text-[11px] font-medium text-text2">Relances — Refonte</span><span class="text-[10px] text-text3">étape relue du serveur : Relance 1 · modèle proposé : Relance de devis</span></div><div class="text-text3">Chargement des relances…</div><form data-testid="crm-relances-form" class="flex flex-wrap items-center gap-2"><label for="crm-relance-canal-22222222-2222-4222-8222-222222222222" class="sr-only">Canal de la relance</label><select id="crm-relance-canal-22222222-2222-4222-8222-222222222222" class="rounded-lg border border-line bg-bg0/60 px-1.5 py-1 text-[10.5px] text-text2 outline-none focus:border-accent disabled:opacity-40"><option value="mail" selected="">E-mail</option><option value="tel">Appel</option></select><label for="crm-relance-modele-22222222-2222-4222-8222-222222222222" class="sr-only">Modèle de message</label><select id="crm-relance-modele-22222222-2222-4222-8222-222222222222" class="rounded-lg border border-line bg-bg0/60 px-1.5 py-1 text-[10.5px] text-text2 outline-none focus:border-accent disabled:opacity-40"><option value="relance_devis" selected="">Relance de devis</option><option value="relance_attente">Relance d&#x27;attente</option><option value="relance_finale">Relance finale</option></select><label for="crm-relance-titre-22222222-2222-4222-8222-222222222222" class="sr-only">Intitulé de la relance</label><input id="crm-relance-titre-22222222-2222-4222-8222-222222222222" placeholder="Intitulé de la relance *" maxLength="200" class="min-w-0 rounded-lg border border-line bg-bg0/60 px-2.5 py-1.5 text-[12px] text-text0 outline-none placeholder:text-text3 focus:border-accent min-w-40 flex-1" value=""/><label for="crm-relance-jour-22222222-2222-4222-8222-222222222222" class="sr-only">Jour attendu de la relance</label><input id="crm-relance-jour-22222222-2222-4222-8222-222222222222" type="date" class="min-w-0 rounded-lg border border-line bg-bg0/60 px-2.5 py-1.5 text-[12px] text-text0 outline-none placeholder:text-text3 focus:border-accent" value=""/><button type="submit" data-testid="crm-relances-schedule" class="rounded-lg bg-accent/20 px-3 py-1.5 text-[11.5px] font-medium text-accent hover:bg-accent/30 disabled:opacity-40">Programmer</button></form><p class="mt-2 text-[10px] text-text3">Programmer n&#x27;envoie rien : la relance est une ligne à faire, et son envoi se décide dans la voie e-mail gouvernée. Le jour de clôture est celui du serveur, pas celui du navigateur.</p></div>"[39m
+
+[36m [2m❯[22m src/components/apps/CrmRelances.test.ts:[2m127:100[22m[39m
+    [90m125|[39m
+    [90m126|[39m     for (const canal of ["E-mail", "Appel"]) expect(html).toContain(ca…
+    [90m127|[39m     for (const modele of ["Relance de devis", "Relance d'attente", "Re…
+    [90m   |[39m                                                                                                    [31m^[39m
+    [90m128|[39m
+    [90m129|[39m     // La surface est bornée : rien ici n'envoie, rien ici ne s'exécut…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m6 passed[39m[22m[90m (7)[39m
+[2m   Start at [22m 21:40:40
+[2m   Duration [22m 450ms[2m (transform 121ms, setup 0ms, import 194ms, tests 40ms, environment 0ms)[22m
+

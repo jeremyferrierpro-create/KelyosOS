@@ -1,0 +1,44 @@
+◇ injected env (0) from .env.local
+DATABASE_URL présent : longueur 151 (valeur jamais affichée)
+
+=== 0. FORME DES TROIS CONTRAINTES RELUE EN BASE (FR-005) ===
+  ✓ forme lue de prd_deliverables_artifact_fk :: FOREIGN KEY (tenant_id, artifact_id) REFERENCES artifacts(tenant_id, id) ON DELETE SET NULL (artifact_id)
+  ✓ forme lue de erp_documents_source_quote_fk :: FOREIGN KEY (tenant_id, source_quote_id) REFERENCES erp_documents(tenant_id, id) ON DELETE SET NULL (source_quote_id)
+  ✓ forme lue de erp_document_attachments_artifact_fk :: FOREIGN KEY (tenant_id, artifact_id) REFERENCES artifacts(tenant_id, id) ON DELETE SET NULL (artifact_id)
+  ✓ compte des FK `SET NULL` multi-colonnes non qualifiées du schéma :: 0 (3 mesurés le 02/11 dans log/v2-probe-fk-setnull.log, 0 attendu)
+
+=== 1. TENANT DE PREUVE ÉPHÉMÈRE + VOISIN (D-3, US-2) ===
+  tenant de preuve d36d3e88-4433-45fc-9690-22673ee8db0b · tenant voisin 132e1f58-ea5f-48ca-abbc-6140a06bf225 · atelier de démo non touché
+  ✓ (a) lignes de preuve créées :: livrable 6e68bf6a-6de0-40fa-97af-272911e6b9e9 · facture eae4b1a4-4194-46ed-a45d-7f551ab37c00 · pièce 276d62b3-8c5e-4e4f-82e4-b297b33e2a5e · devis dfc61444-4b9f-4baa-be9c-326fe4ac9143 · 2 artefacts
+  comptage croisé AVANT (autres tenants) : {"prd_deliverables":0,"erp_documents":0,"erp_document_attachments":0}
+
+=== scène US-0a artefact → livrable (artifact_id) ===
+  ✓ US-0a artefact → livrable — lien posé avant suppression :: lien = 6ea29aba-0cb5-4e5d-b7cd-b9378e408244
+  ✓ US-0a artefact → livrable — (b) suppression de la cible réussie :: aucune erreur rendue par la base
+  ✓ US-0a artefact → livrable — (c) ligne fille survivante, lien relu NULL :: ligne vivante, lien = null
+  ✓ US-0a artefact → livrable — (d) tenant_id intact :: avant d36d3e88-4433-45fc-9690-22673ee8db0b → après d36d3e88-4433-45fc-9690-22673ee8db0b
+
+=== scène US-0b artefact → pièce jointe (artifact_id) ===
+  ✓ US-0b artefact → pièce jointe — lien posé avant suppression :: lien = bf38bfbf-0f00-4bd1-82f7-816a2e8bed12
+  ✓ US-0b artefact → pièce jointe — (b) suppression de la cible réussie :: aucune erreur rendue par la base
+  ✓ US-0b artefact → pièce jointe — (c) ligne fille survivante, lien relu NULL :: ligne vivante, lien = null
+  ✓ US-0b artefact → pièce jointe — (d) tenant_id intact :: avant d36d3e88-4433-45fc-9690-22673ee8db0b → après d36d3e88-4433-45fc-9690-22673ee8db0b
+
+=== scène US-1 devis → facture dérivée (source_quote_id) ===
+  ✓ US-1 devis → facture dérivée — lien posé avant suppression :: lien = dfc61444-4b9f-4baa-be9c-326fe4ac9143
+  ✓ US-1 devis → facture dérivée — (b) suppression de la cible réussie :: aucune erreur rendue par la base
+  ✓ US-1 devis → facture dérivée — (c) ligne fille survivante, lien relu NULL :: ligne vivante, lien = null
+  ✓ US-1 devis → facture dérivée — (d) tenant_id intact :: avant d36d3e88-4433-45fc-9690-22673ee8db0b → après d36d3e88-4433-45fc-9690-22673ee8db0b
+
+=== 3. US-2 — un lien NULL n'est pas une ligne orpheline (lecture du voisin) ===
+  ✓ (e) le tenant voisin ne voit AUCUNE ligne de la preuve :: {"prd_deliverables":0,"erp_documents":0,"erp_document_attachments":0}
+  ✓ (e') la fille détachée reste rattachée à SON tenant :: 1 livrable(s) du tenant de preuve avec lien NULL
+
+=== 4. NETTOYAGE ET RÉSIDU COMPTÉ (SC-004) ===
+  ✓ (f)+(g) résidu compté à 0 :: 0 ligne(s) subsistante(s) pour le(s) tenant(s) de preuve
+  comptage croisé APRÈS (autres tenants) : {"prd_deliverables":0,"erp_documents":0,"erp_document_attachments":0}
+  ✓ FR-011 : aucune ligne d'un autre tenant n'a bougé :: {"prd_deliverables":0,"erp_documents":0,"erp_document_attachments":0} → {"prd_deliverables":0,"erp_documents":0,"erp_document_attachments":0}
+
+étapes jouées : 21 · vertes : 21 · NON JOUABLES dits : 0
+COUVERTURE=100% (attendu 100 %, 0 pas dit non jouable)
+LIVE_EXIT=0

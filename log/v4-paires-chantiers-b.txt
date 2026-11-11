@@ -1,0 +1,23 @@
+@@REPLACE
+@FROM
+immobile) vaut comme **règle de méthode**, pas comme promesse de résultat.
+@TO
+immobile) vaut comme **règle de méthode**, pas comme promesse de résultat.
+
+**Total recalculé le 03/11/2026 après la clôture de `C-125`** (sonde `log/v0-totaux.mjs`,
+`log/v4-totaux-apres-cloture-c125.log`) : **26 lignes** — **6 livrés‑prouvés** (`C-101`, `C-102`,
+`C-104`, `C-118`, `C-124`, `C-125`), **2 en cours**, **1 bloqué**, **1 fusionné**, **16 à ouvrir**,
+**0** en `admis (écrit, non joué)` — · **250 étapes · 433 tests unitaires · 30 E2E**.
+**Delta avec le relevé d'admission du même jour** (`250 · 416 · 30`) : **+17 tests uniquement**, et
+c'est l'écart écrit entre l'engagement et la mesure — la ligne engageait **3** tests de garde, les
+fichiers en rendent **20** (`journal.test.ts` **6** + `apply-all-plan.test.ts` **14**). Les **29**
+étapes et le **1** fichier E2E étaient **tenus** : ils ne bougent pas. La catégorie
+`admis (écrit, non joué)` **disparaît** du relevé — le dernier chantier qui la portait est joué.
+@@END
+@@REPLACE
+@FROM
+**aucun commit/push**, **aucune** valeur de `.env.local` affichée · `P029` **reste `BLOCKED`** |
+@TO
+**aucun commit/push**, **aucune** valeur de `.env.local` affichée · `P029` **reste `BLOCKED`** |
+| 03/11/2026 | C-125 · `specs/048` | **CLÔTURE — C-125 LIVRÉ‑PROUVÉ, P072 LIVRÉE‑PROUVÉE, `P029` RADIÉE avec preuve** | **Mesuré** : journal **27** entrées **dérivées** des fichiers, `--check` `CHECK_EXIT=0` · garde `journal.test.ts` **6 tests** avec **rougeur jouée** (`log/v4-guard-journal-rouge.log` → `…-verte.log`) · `apply-all.mjs` sur base vierge `pgvector/pgvector:pg18` : **`APPLY 27 · SKIP 0 · ÉCHEC 0`** puis **`APPLY 0 · SKIP 27 · ÉCHEC 0`**, **résidu 0 conteneur / 0 réseau** · garde `apply-all-plan.test.ts` **14 tests** + `--dry-run` **sans écriture** · **D-8 statué : premier cas** — `--diff` live ↔ vierge **1281 ↔ 1281 objets**, `absents de B 0 · absents de A 0`, **RIEN n'est restitué** ; écart **nommé** : `extension|vector` **0.8.6 ↔ 0.8.7**, donc `SHA IDENTIQUES : NON` sur ce seul objet · **réconciliation live (T021, après confirmation explicite)** : **4** lignes de bookkeeping (`0009`/`0010`/`0012`/`0021`), **objets vérifiés avant** (`1/1`, `4/4`, `9/9`, `5/5`), **0 DDL rejoué**, base **24 → 28**, orphelin `id=15` **dit et non effacé** ; sonde rejouée `non enregistrés 0` · **accident consigné** : le script a rendu `EXIT=1` **après** les 4 INSERT (comptage `apres[0].n`), corrigé et rejoué, échec **pas effacé du log** · **D-7 joué** : `deploy-pages.yml` **`git rm`** (motif mesuré : `build-static.sh` déplace `src/app/api`, l'artefact publié était **un frontend sans backend**) · **job `reconstruct` écrit puis REJOUÉ EN LOCAL** (`log/v4-ci-job.log`, 5 étapes conformes, `LOCAL_CI_RUN=0`, **`SHA IDENTIQUES : OUI`** avec la course vierge) — **la CI n'est pas une preuve jouée** · **E2E sur artefact servi** : `e2e/prod-serve-smoke.spec.ts` **4 passed** contre `next start :3877`, **4 skipped avec motif** contre `next dev` ; marqueur `/_next/webpack-hmr` **écarté car mesuré non discriminant** · **portes** : socle **2854 passed / 22 skipped**, intégrations **22 passed**, `tsc` **EXIT 0**, `eslint` **0 erreur / 47 warnings** (delta nommé), `race` **9/0**, `evidence` **total 0**, `next build` **EXIT 0** avec **71** routes `/api`, E2E complète **90 = 86 passed + 4 skipped** `PW_EXIT=0` — le 1ᵉʳ passage rendait **1 failed**, **aucune garde affaiblie**, rejeu sur serveur chaud **vert** | **P072 LIVRÉE‑PROUVÉE**, **C-125 LIVRÉ‑PROUVÉ**, **`P029` RADIÉE avec preuve** (FR-016) · **totaux recalculés par la sonde** : `250 · 416 · 30` → `250 · 433 · 30`, **+17 tests** = l'écart engagement/mesure écrit, étapes et E2E **tenues** · **invariant 13 ajouté au § 6** : « l'ordre des migrations se **dérive**, il ne se recopie pas — et une CI verte est une **affirmation**, pas une preuve » · **GUIDE-PREUVES** : § 2 ter (rejeu des portes + G10 + « la CI n'est pas une preuve jouée »), § 4.5 (jambe sur artefact servi), § 4.6 (rougeur motivée ≠ garde abaissée) · **ce que la radiation ne prétend pas** : `drizzle-kit generate` reste **hors service** (4 snapshots/27 fichiers), la CI ne prouve **aucune** parité avec la live, **aucun déploiement réel joué**, orphelin `id=15` **non résolu**, `0005`–`0008` restent des **trous dits** · **aucun commit/push** (principe VII / G12) · **aucune valeur de `.env.local` lue ni affichée** · Vague 1 : `specs/046` · `specs/047` · `specs/048` **clos**, la suite est `specs/041` (C-120 / P065) |
+@@END

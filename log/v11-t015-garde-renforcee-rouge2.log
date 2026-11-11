@@ -1,0 +1,33 @@
+
+ RUN  v4.1.7 D:/ALL_JARVIS/aria
+
+ ❯ src/lib/validators/index.test.ts (21 tests | 1 failed) 29ms
+     × porte exactement NEUF valeurs, et `maquette` en fait partie (032 FR-017) 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/validators/index.test.ts > 032 T015 — la garde du contrat est dérivée du schéma réel, pas recopiée > porte exactement NEUF valeurs, et `maquette` en fait partie (032 FR-017)
+AssertionError: expected [ 'spec', 'code', 'design', …(5) ] to have a length of 9 but got 8
+
+- Expected
++ Received
+
+- 9
++ 8
+
+ ❯ src/lib/validators/index.test.ts:129:21
+    127|   it("porte exactement NEUF valeurs, et `maquette` en fait partie (032…
+    128|     const options = valeursDuSchema();
+    129|     expect(options).toHaveLength(9);
+       |                     ^
+    130|     expect(options).toContain("maquette");
+    131|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 20 passed (21)
+   Start at  19:37:36
+   Duration  662ms (transform 74ms, setup 0ms, import 233ms, tests 29ms, environment 0ms)
+

@@ -1,0 +1,23 @@
+§ 2 : 26 lignes de chantier · pipes échappés : 0
+§ 5 : 48 lignes de journal · mal formées PRÉEXISTANTES : 10 (972, 973, 974, 975, 976, 977, 978, 983, 985, 989) · NEUVES : 0 (aucune)
+[ROUGE] specs/CHANTIERS.md:972 · 4 cellules, en-tête ligne 948 en attend 5 · rend des cellules VIDES · journal § 5 — ligne PRÉEXISTANTE · | 31/10/2026 | C-118 | **liaison de l'approbation d'écriture au 
+[ROUGE] specs/CHANTIERS.md:973 · 4 cellules, en-tête ligne 948 en attend 5 · rend des cellules VIDES · journal § 5 — ligne PRÉEXISTANTE · | 31/10/2026 | C-118 | **modules purs d'entrée + client fail-fer
+[ROUGE] specs/CHANTIERS.md:974 · 4 cellules, en-tête ligne 948 en attend 5 · rend des cellules VIDES · journal § 5 — ligne PRÉEXISTANTE · | 31/10/2026 | C-118 | **routes gouvernées + écran additif — le 
+[ROUGE] specs/CHANTIERS.md:975 · 4 cellules, en-tête ligne 948 en attend 5 · rend des cellules VIDES · journal § 5 — ligne PRÉEXISTANTE · | 31/10/2026 | C-118 | **preuves live et écran verrouillées** (é
+[ROUGE] specs/CHANTIERS.md:976 · 4 cellules, en-tête ligne 948 en attend 5 · rend des cellules VIDES · journal § 5 — ligne PRÉEXISTANTE · | 31/10/2026 | C-118 | **réparation des 13 erreurs `eslint` prée
+[ROUGE] specs/CHANTIERS.md:977 · 4 cellules, en-tête ligne 948 en attend 5 · rend des cellules VIDES · journal § 5 — ligne PRÉEXISTANTE · | 31/10/2026 | C-118 | **clôture tentée puis suspendue — troisiè
+[ROUGE] specs/CHANTIERS.md:978 · 4 cellules, en-tête ligne 948 en attend 5 · rend des cellules VIDES · journal § 5 — ligne PRÉEXISTANTE · | 31/10/2026 | C-118 | **clôture — D-FK-12 fermé, le chemin dire
+[ROUGE] specs/CHANTIERS.md:983 · 6 cellules, en-tête ligne 948 en attend 5 · TRONQUE des cellules au rendu · journal § 5 — ligne PRÉEXISTANTE · | 02/11/2026 | C-124 | **clôture consignée — `D-FK-11` radié ave
+[ROUGE] specs/CHANTIERS.md:985 · 4 cellules, en-tête ligne 948 en attend 5 · rend des cellules VIDES · journal § 5 — ligne PRÉEXISTANTE · | 02/11/2026 | C-102 · `specs/046` | **CLÔTURE — C-102 LIVRÉ‑PRO
+[ROUGE] specs/CHANTIERS.md:989 · 6 cellules, en-tête ligne 948 en attend 5 · TRONQUE des cellules au rendu · journal § 5 — ligne PRÉEXISTANTE · | 03/11/2026 | C-125 · `specs/048` | **CLÔTURE — C-125 LIVRÉ‑PRO
+[ROUGE] specs/REGISTRE.md:133 · 5 cellules, en-tête ligne 132 en attend 6 · rend des cellules VIDES · table du REGISTRE · | P057-mail-gouverne | CHAÎNE G6 · Mail/Integrations #18 · **con
+[ROUGE] specs/REGISTRE.md:147 · 6 cellules, en-tête ligne 135 en attend 5 · TRONQUE des cellules au rendu · table du REGISTRE · | P070-routes-hors-gouvernance | **D-FK-02** · Vague 1 du plan r
+[ROUGE] specs/REGISTRE.md:645 · 3 cellules, en-tête ligne 638 en attend 2 · TRONQUE des cellules au rendu · table du REGISTRE · | Décisions verrouillées | (1) Posture **« par palier de risque 
+[ROUGE] specs/REGISTRE.md:812 · 4 cellules, en-tête ligne 806 en attend 2 · TRONQUE des cellules au rendu · table du REGISTRE · | Terrain réel vérifié (mesuré 2026-10-29) | **10** outils enreg
+[ROUGE] specs/REGISTRE.md:1691 · 3 cellules, en-tête ligne 1678 en attend 2 · TRONQUE des cellules au rendu · table du REGISTRE · | Écart d'empreinte (T016 · T019) | Live `7b825199…` ↔ base vier
+[ROUGE] specs/REGISTRE.md:1695 · 3 cellules, en-tête ligne 1678 en attend 2 · TRONQUE des cellules au rendu · table du REGISTRE · | **Ce que cette radiation ne prétend pas** | (1) **`drizzle-kit
+
+tables parcourues : 135 · lignes de table mesurées : 1193
+défauts de forme relevés : 16 · dont journal préexistant : 10 · dont lignes neuves : 0 · dont pipes § 2 : 0
+FORME À RELIRE — des défauts sont dus à cette admission.
+TABLES_EXIT=0

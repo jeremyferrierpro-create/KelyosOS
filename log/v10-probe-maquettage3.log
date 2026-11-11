@@ -1,0 +1,148 @@
+=== A. DISQUE (lecture seule) ===
+
+[A1] dépendances déclarées : 30
+    /dnd|drag|drop|resiz|movable|interact/i → AUCUNE
+    /tailwind|postcss|autoprefix/i → tailwind-merge@^3.6.0, @tailwindcss/postcss@^4, tailwindcss@^4
+    /mermaid|graphviz|dagre|svg|canvas|puppeteer|playwright/i → @playwright/test@^1.64.1, puppeteer-core@^25.1.0
+    /zod|valibot|yup/i → zod@^4.6.7
+    /figma|sketch|penpot|storyblok/i → AUCUNE
+    tailwind présent : OUI
+
+[A2] union `export type AppId` : 12 → assistant, agents, dashboard, workspaces, crm, erp, code, terminal, files, notes, settings, diagrammes
+    entrées `id:` DANS le tableau APPS : 12 → assistant, agents, dashboard, workspaces, crm, erp, code, terminal, files, notes, settings, diagrammes
+    les deux listes sont égales : OUI
+    fonds d'écran (WALLPAPERS, famille DISTINCTE — ce ne sont pas des applications) : 5 → aurora, sunset, ocean, nebula, mint
+    id hors union présents ailleurs dans le fichier : aurora, sunset, ocean, nebula, mint
+    une application maquette/atelier existe-t-elle : NON
+    fiches src/components/apps/*.tsx : 29
+
+[A3] « maquette|mockup|wireframe|zoning » dans src/ : 9 fichier(s)
+    - src/app/api/production/projects/[id]/deliverables/route.test.ts
+    - src/lib/catalogue/gaps.ts
+    - src/lib/catalogue/skills.ts
+    - src/lib/dwwm/competencies.ts
+    - src/lib/notifications/signals.test.ts
+    - src/lib/production/production-pure.test.ts
+    - src/lib/production/repository.test.ts
+    - src/lib/productionClient.test.ts
+    - src/lib/simEngine.ts
+
+[A3] « jeton DE DESIGN (designToken|design-token|design token) » dans src/ : 1 fichier(s)
+    - src/app/globals.css
+
+[A3] « jeton OAuth (« jeton » seul, famille DISTINCTE) » dans src/ : 52 fichier(s)
+    - src/app/api/auth/register/route.test.ts
+    - src/app/api/auth/register/route.ts
+    - src/app/api/chat/route.test.ts
+    - src/app/api/cognitive/context/route.test.ts
+    - src/app/api/connectors/route.test.ts
+    - src/app/api/erp/services/estimate/route.test.ts
+    - src/app/api/erp/services/route.test.ts
+    - src/app/api/memory/recall/route.test.ts
+    - src/app/api/memory/route.test.ts
+    - src/app/api/planner/mission/route.test.ts
+    - src/app/api/runtime/catalogue/route.test.ts
+    - src/app/api/runtime/catalogue/skills/route.test.ts
+    … et 40 autre(s)
+
+[A3] « breakpoint|point de rupture » dans src/ : 3 fichier(s)
+    - src/lib/db/migrations/apply-all-plan.test.ts
+    - src/lib/db/migrations/fk-set-null.test.ts
+    - src/lib/db/migrations/journal.test.ts
+
+[A4] src/components/ui : 5 fichier(s)
+    AgentAvatar.tsx, AsyncImage.tsx, Charts.tsx, Icon.tsx, Markdown.tsx
+
+[A4] src/components/os : 15 fichier(s)
+    Boot.tsx, ControlCenter.tsx, Desktop.tsx, DesktopWidgets.tsx, Dock.tsx, MenuBar.tsx, Notifications.tsx, ServerNotifications.test.ts, ServerNotifications.tsx, SessionMenu.tsx, Spotlight.tsx, VoiceOrb.tsx, Wallpaper.tsx, Window.tsx, WindowManager.tsx
+
+[A4] src/components/design : ABSENT
+
+[A4] src/lib/design : ABSENT
+
+[A4] src/lib/design-tokens : ABSENT
+    fichiers de configuration de style présents : postcss.config.mjs
+    feuilles CSS dans src/app : 1 → src/app/globals.css
+    src/app/globals.css : 340 lignes · variables CSS déclarées 36 · bloc de thème OUI
+      --bg-0 --bg-1 --bg-2 --bg-3 --line --line-strong --text-0 --text-1 --text-2 --text-3 --accent --accent-2 --accent-soft --good --warn --bad --radius --shadow-win --font-sans --font-mono --color-bg0 --color-bg1 --color-bg2 --color-bg3
+      :root = 20 valeur(s) · @theme = 16 alias · total déclaré 36 (20+16=36)
+      valeurs de :root SANS alias Tailwind : 6 → --line-strong, --accent-soft, --radius, --shadow-win, --font-sans, --font-mono
+      familles des alias @theme : color, font
+      aucun espacement ni point de rupture n'y est déclaré : OUI (les espacements viennent de l'échelle par défaut de Tailwind, pas d'une source du dépôt)
+
+[A5] ArtifactSaveSchema — bloc trouvé : OUI
+    valeurs de `type` : 8 → spec, code, design, test, doc, dwwm_deliverable, diagram, schema_model
+    « maquette » y est-il : NON
+    « design » y est-il : OUI — une valeur existe déjà, un élargissement n'est peut-être pas nécessaire
+    ligne de l'enum : src/lib/validators/index.ts:49
+    src/app/api/artifacts/route.ts:42 « design » → return "documents";
+    src/lib/persistenceClient.ts:274 « design » → return "note";
+    fichiers de src/ qui écrivent le littéral « design » : 4 → src/app/api/artifacts/route.ts, src/lib/persistenceClient.ts, src/lib/validators/index.test.ts, src/lib/validators/index.ts
+
+[A6] src/lib/atelier (laissé par specs/030) : 21 fichier(s) dont 12 module(s) et 9 test(s)
+    - src/lib/atelier/diagrams/kinds.ts
+    - src/lib/atelier/diagrams/layout.ts
+    - src/lib/atelier/diagrams/model.ts
+    - src/lib/atelier/diagrams/parse.ts
+    - src/lib/atelier/diagrams/png.ts
+    - src/lib/atelier/diagrams/render.ts
+    - src/lib/atelier/diagrams/svg.ts
+    - src/lib/atelier/diagrams/templates.ts
+    - src/lib/atelier/schema/generate.ts
+    - src/lib/atelier/schema/model.ts
+    - src/lib/atelier/schema/reverse.ts
+    - src/lib/atelier/schema/views.ts
+    fichiers .tsx (un composant d'écran en serait un) : 0
+    exports en casse composant (PascalCase) : 0 → AUCUN
+    primitifs d'interface exportés (Button/Card/Input/Modal…) : AUCUN
+    du JSX y est-il rendu : NON
+    VERDICT bibliothèque de composants d'interface : NON — `src/lib/atelier` ne contient que des natures de diagrammes et des modules de schéma ; la dépendance « jeux de composants » annoncée au programme n'est PAS satisfaite par specs/030
+    natures de diagrammes déclarées : 6 → flowchart, class, sequence, er, c4, usecase
+    tenues (held: true) : 5 · non tenues (held: false) : 1 · somme = 6 (égale au nombre de natures — OK)
+    templates.ts — gabarits : flux-devis, classes-livraison, sequence-paiement, erd-client, c4-contexte
+
+[A7] « file.write » dans src/ : 44 fichier(s)
+    - src/app/api/cockpit/missions/orchestrated/[id]/approvals/routes-approval.test.ts
+    - src/app/api/cockpit/missions/[id]/execute/route.ts
+    - src/app/api/runtime/decision/explain/route.test.ts
+    - src/app/api/runtime/missions/[id]/execute/route.ts
+    - src/components/apps/Agents.tsx
+    - src/lib/approvalClient.test.ts
+    - src/lib/auditClient.test.ts
+    - src/lib/catalogue/catalogue.test.ts
+    - src/lib/catalogue/engines.ts
+    - src/lib/db/schema.ts
+    - src/lib/devtools/commands.announcement.test.ts
+    - src/lib/devtools/commands.test.ts
+    - src/lib/devtools/commands.ts
+    - src/lib/devtools/limits.parity.test.ts
+    resolveRootForMission (confinement specs/039) : 12 fichier(s) → src/lib/db/schema.ts, src/lib/kernel/async-execution.test.ts, src/lib/kernel/capability-tools.ts, src/lib/kernel/direct-root.test.ts, src/lib/kernel/direct-root.ts, src/lib/kernel/orchestrated-integration.test.ts, src/lib/kernel/orchestrated-store-approval.test.ts, src/lib/kernel/orchestrated-store.ts, src/lib/kernel/step-journal-lot16.test.ts, src/lib/workspace/demo-atelier.ts, src/lib/workspace/service.test.ts, src/lib/workspace/service.ts
+
+[A8] voies API sur disque : 78
+    voies atelier / artefacts : artifacts, atelier/reverse-schema, cockpit/demo-atelier
+    une voie maquette existe-t-elle : NON
+
+=== B. BASE (lecture seule, information_schema + COUNT) ===
+DATABASE_URL : présent, 151 caractères (valeur jamais affichée)
+
+[B1] tables publiques : 57
+    tables homonymes (maquette/jetons/composants) : AUCUNE
+    tables de production / livrables : 3 → prd_deliverable_events, prd_deliverables, prd_time_entries
+
+[B2] artifacts : 14 colonnes
+    project_id présent : OUI
+    contraintes : 14 · CHECK portant sur `type` : AUCUN (valeur nouvelle légale en base)
+    type : character varying 50 · nullable NO · « maquette » = 8 caractères
+    valeurs distinctes en base : 1 → doc:3
+
+[B3] kernel_projects : 11
+    colonne workspace_root (confinement specs/039) : PRÉSENTE
+
+[B4] prd_deliverable_events : 6 colonnes (compte de lignes non joué — la sonde reste sans identifiant dynamique)
+
+[B4] prd_deliverables : 11 colonnes (compte de lignes non joué — la sonde reste sans identifiant dynamique)
+
+[B4] prd_time_entries : 10 colonnes (compte de lignes non joué — la sonde reste sans identifiant dynamique)
+
+SONDE OK — 0 écart(s) de faisabilité.
+PROBE_EXIT=0

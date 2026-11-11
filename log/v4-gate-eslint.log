@@ -1,0 +1,104 @@
+
+D:\ALL_JARVIS\aria\log\v1-find-prefix.mjs
+  17:7  warning  'clotureIdx' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+D:\ALL_JARVIS\aria\log\v4-controle-admission.mjs
+  12:21  warning  'eols' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+D:\ALL_JARVIS\aria\src\lib\catalogue\skills.ts
+  15:7  warning  'KEEP_LIST' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+D:\ALL_JARVIS\aria\src\lib\catalogue\validate.ts
+  10:18  warning  'SKILL_MAP' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\ALL_JARVIS\aria\src\lib\companyClient.test.ts
+  56:12  warning  '_url' is defined but never used   @typescript-eslint/no-unused-vars
+  56:26  warning  '_init' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\ALL_JARVIS\aria\src\lib\crmClient.pagination.test.ts
+  26:27  warning  '_url' is defined but never used   @typescript-eslint/no-unused-vars
+  26:41  warning  '_init' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\ALL_JARVIS\aria\src\lib\crmClient.test.ts
+  56:27  warning  '_url' is defined but never used   @typescript-eslint/no-unused-vars
+  56:41  warning  '_init' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\ALL_JARVIS\aria\src\lib\erpClient.test.ts
+  30:27  warning  '_url' is defined but never used   @typescript-eslint/no-unused-vars
+  30:41  warning  '_init' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\ALL_JARVIS\aria\src\lib\erp\repository.ts
+  678:14  warning  'contact' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+D:\ALL_JARVIS\aria\src\lib\kernel\async-execution.test.ts
+    5:32  warning  'beforeEach' is defined but never used                 @typescript-eslint/no-unused-vars
+    9:3   warning  'createOrchestratedMission' is defined but never used  @typescript-eslint/no-unused-vars
+   14:3   warning  'storageMode' is defined but never used                @typescript-eslint/no-unused-vars
+   71:13  warning  'otherAuth' is assigned a value but never used         @typescript-eslint/no-unused-vars
+  173:14  warning  'r1' is assigned a value but never used                @typescript-eslint/no-unused-vars
+  173:18  warning  'r2' is assigned a value but never used                @typescript-eslint/no-unused-vars
+
+D:\ALL_JARVIS\aria\src\lib\kernel\cancellation.test.ts
+  11:10  warning  'buildDefaultRegistry' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\ALL_JARVIS\aria\src\lib\kernel\lot17-reliability.test.ts
+  267:23  warning  '_sig' is defined but never used  @typescript-eslint/no-unused-vars
+  279:23  warning  '_sig' is defined but never used  @typescript-eslint/no-unused-vars
+  289:20  warning  '_sig' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\ALL_JARVIS\aria\src\lib\kernel\operator.test.ts
+  25:15  warning  'MissionState' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\ALL_JARVIS\aria\src\lib\kernel\orchestrated-integration.test.ts
+  8:36  warning  'beforeEach' is defined but never used   @typescript-eslint/no-unused-vars
+  9:10  warning  'NextRequest' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\ALL_JARVIS\aria\src\lib\kernel\orchestrated-store.test.ts
+  16:32  warning  'beforeEach' is defined but never used     @typescript-eslint/no-unused-vars
+  32:7   warning  'ROOT' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+D:\ALL_JARVIS\aria\src\lib\kernel\orchestrated-store.ts
+  13:54  warning  'sql' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\ALL_JARVIS\aria\src\lib\kernel\state-machine.test.ts
+   12:10  warning  'buildDefaultRegistry' is defined but never used  @typescript-eslint/no-unused-vars
+  221:12  warning  'r1' is assigned a value but never used           @typescript-eslint/no-unused-vars
+  221:16  warning  'r2' is assigned a value but never used           @typescript-eslint/no-unused-vars
+
+D:\ALL_JARVIS\aria\src\lib\kernel\step-journal.test.ts
+  22:3  warning  'TERMINAL_STEP_STATES' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\ALL_JARVIS\aria\src\lib\memory\memory.ts
+  72:10  warning  'byteLength' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\ALL_JARVIS\aria\src\lib\orchestratedApprovalClient.test.ts
+  49:21  warning  '_drop' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+D:\ALL_JARVIS\aria\src\lib\persistenceClient.test.ts
+  10:36  warning  'beforeEach' is defined but never used  @typescript-eslint/no-unused-vars
+  51:29  warning  '_url' is defined but never used        @typescript-eslint/no-unused-vars
+  51:43  warning  '_init' is defined but never used       @typescript-eslint/no-unused-vars
+
+D:\ALL_JARVIS\aria\src\lib\productionClient.pagination.test.ts
+  34:27  warning  '_url' is defined but never used   @typescript-eslint/no-unused-vars
+  34:41  warning  '_init' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\ALL_JARVIS\aria\src\lib\productionClient.test.ts
+  74:23  warning  '_url' is defined but never used   @typescript-eslint/no-unused-vars
+  74:37  warning  '_init' is defined but never used  @typescript-eslint/no-unused-vars
+  83:23  warning  '_url' is defined but never used   @typescript-eslint/no-unused-vars
+  83:37  warning  '_init' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\ALL_JARVIS\aria\src\lib\projectsClient.test.ts
+  33:27  warning  '_url' is defined but never used   @typescript-eslint/no-unused-vars
+  33:41  warning  '_init' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\ALL_JARVIS\aria\src\lib\session\sessionClient.test.ts
+  101:27  warning  '_drop' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+D:\ALL_JARVIS\aria\src\lib\validators\index.test.ts
+  2:31  warning  'MissionCreateSchema' is defined but never used  @typescript-eslint/no-unused-vars
+
+✖ 48 problems (0 errors, 48 warnings)
+
+ESLINT_EXIT=0

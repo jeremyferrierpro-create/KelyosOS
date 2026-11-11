@@ -1,0 +1,151 @@
+▲ Next.js 16.2.6 (Turbopack)
+- Environments: .env.local
+
+  Creating an optimized production build ...
+Turbopack build encountered 2 warnings:
+./src/lib/kernel/tools-specialized.ts:169:13
+The file pattern (<dynamic> | 'D:/FORMATION/') matches 18987 files in [project]/
+  [90m167 |[0m       [36mconst[0m dwwmPath = process.env.[33mDWWM_FORMATION_PATH[0m || [32m"D:\\FORMATION\\"[0m;
+  [90m168 |[0m       [36mtry[0m {
+[31m[1m>[0m [90m169 |[0m         [36mif[0m (fs.existsSync(dwwmPath)) {
+  [90m    |[0m             [31m[1m^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m170 |[0m           [90m// List relevant files (no content extraction — just paths and metadata)[0m
+  [90m171 |[0m           [36mconst[0m files = listDocumentFiles(dwwmPath, [35m200[0m);
+  [90m172 |[0m           [36mconst[0m matched = files.filter((f) => {
+
+Overly broad patterns can lead to build performance issues and over bundling.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/kernel/tools-specialized.ts
+    ./src/lib/kernel/tools.ts
+    ./src/app/api/cockpit/decision/explain/route.ts
+
+  #2 [App Route]:
+    ./src/lib/kernel/tools-specialized.ts
+    ./src/lib/kernel/tools.ts
+    ./src/app/api/runtime/decision/explain/route.ts
+
+  #3 [Instrumentation]:
+    ./src/lib/kernel/tools-specialized.ts
+    ./src/lib/kernel/tools.ts
+    ./src/lib/kernel/orchestrated-store.ts
+    ./src/instrumentation.ts
+
+
+./next.config.ts
+Encountered unexpected file in NFT list
+A file was traced that indicates that the whole project was traced unintentionally. Somewhere in the import trace below, there are:
+- filesystem operations (like path.join, path.resolve or fs.readFile), or
+- very dynamic requires (like require('./' + foo)).
+To resolve this, you can
+- remove them if possible, or
+- only use them in development, or
+- make sure they are statically scoped to some subfolder: path.join(process.cwd(), 'data', bar), or
+- add ignore comments: path.join(/*turbopackIgnore: true*/ process.cwd(), bar)
+
+Import trace:
+  App Route:
+    ./next.config.ts
+    ./src/lib/kernel/tools-specialized.ts
+    ./src/lib/kernel/tools.ts
+    ./src/app/api/runtime/missions/[id]/execute/route.ts
+
+
+✓ Compiled successfully in 43s
+  Running TypeScript ...
+  Finished TypeScript in 29.7s ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/6) ...
+  Generating static pages using 7 workers (1/6) 
+  Generating static pages using 7 workers (2/6) 
+  Generating static pages using 7 workers (4/6) 
+✓ Generating static pages using 7 workers (6/6) in 1236ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /about
+├ ƒ /api/artifacts
+├ ƒ /api/auth/login
+├ ƒ /api/auth/logout
+├ ƒ /api/auth/register
+├ ƒ /api/chat
+├ ƒ /api/cockpit/decision/explain
+├ ƒ /api/cockpit/demo-atelier
+├ ƒ /api/cockpit/missions
+├ ƒ /api/cockpit/missions/[id]
+├ ƒ /api/cockpit/missions/[id]/audit
+├ ƒ /api/cockpit/missions/[id]/execute
+├ ƒ /api/cockpit/missions/orchestrated
+├ ƒ /api/cockpit/missions/orchestrated/[id]
+├ ƒ /api/cockpit/missions/orchestrated/[id]/approvals
+├ ƒ /api/cockpit/missions/orchestrated/[id]/approvals/[approvalId]/decision
+├ ƒ /api/cockpit/missions/orchestrated/[id]/cancel
+├ ƒ /api/cockpit/missions/orchestrated/[id]/continuation
+├ ƒ /api/cockpit/missions/orchestrated/[id]/resume
+├ ƒ /api/cockpit/missions/orchestrated/[id]/steps
+├ ƒ /api/cognitive/context
+├ ƒ /api/company
+├ ƒ /api/company/lookup
+├ ƒ /api/company/pdp/readiness
+├ ƒ /api/connectors
+├ ƒ /api/crm/contacts
+├ ƒ /api/crm/contacts/identity
+├ ƒ /api/crm/deals
+├ ƒ /api/crm/pipeline
+├ ƒ /api/erp/documents
+├ ƒ /api/erp/documents/[id]/factur-x
+├ ƒ /api/erp/documents/convert
+├ ƒ /api/erp/finance
+├ ƒ /api/erp/inbound
+├ ƒ /api/erp/payments
+├ ƒ /api/erp/services
+├ ƒ /api/erp/services/estimate
+├ ƒ /api/image
+├ ƒ /api/mail
+├ ƒ /api/mail/[id]
+├ ƒ /api/mail/[id]/dispatch
+├ ƒ /api/memory
+├ ƒ /api/memory/recall
+├ ƒ /api/missions
+├ ƒ /api/missions/[id]/approvals
+├ ƒ /api/missions/[id]/approvals/[approvalId]/decision
+├ ƒ /api/notifications
+├ ƒ /api/notifications/[id]
+├ ƒ /api/planner/mission
+├ ƒ /api/production/projects/[id]/deliverables
+├ ƒ /api/production/projects/[id]/summary
+├ ƒ /api/production/projects/[id]/time-entries
+├ ƒ /api/projects
+├ ƒ /api/projects/[id]/workspace
+├ ƒ /api/rag/documents
+├ ƒ /api/rag/search
+├ ƒ /api/runtime/catalogue
+├ ƒ /api/runtime/catalogue/skills
+├ ƒ /api/runtime/decision/explain
+├ ƒ /api/runtime/demo
+├ ƒ /api/runtime/diagnostic
+├ ƒ /api/runtime/engines
+├ ƒ /api/runtime/health
+├ ƒ /api/runtime/identity
+├ ƒ /api/runtime/missions
+├ ƒ /api/runtime/missions/[id]
+├ ƒ /api/runtime/missions/[id]/audit
+├ ƒ /api/runtime/missions/[id]/cancel
+├ ƒ /api/runtime/missions/[id]/execute
+├ ƒ /api/runtime/missions/[id]/start
+├ ƒ /api/search
+├ ƒ /api/session
+├ ƒ /api/settings
+├ ƒ /api/settings/pricing
+├ ƒ /api/settings/pricing/rate-cards
+├ ƒ /api/storage
+└ ○ /icon.svg
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+BUILD_EXIT=0

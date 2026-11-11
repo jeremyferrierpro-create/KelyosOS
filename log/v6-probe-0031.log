@@ -1,0 +1,12 @@
+DATABASE_URL présent : longueur 151 (valeur jamais affichée)
+  table erp_service_families     : ABSENTE
+  table erp_services             : ABSENTE
+  table erp_rate_cards           : ABSENTE
+  table erp_price_versions       : ABSENTE
+  table erp_price_version_lines  : ABSENTE
+  table erp_pricing_traces       : ABSENTE
+  table erp_fx_rates             : ABSENTE
+tables 0031 absentes : 7 / 7
+contraintes de cartes de vues : 0
+extensions installées : btree_gist 1.8, plpgsql 1.0, vector 0.8.6
+résumé : {"colonnes_cartes":"0","tables_erp":"12"} (comptes de métadonnées seulement, aucune donnée métier lue)

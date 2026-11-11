@@ -1,0 +1,25 @@
+@@REPLACE
+@FROM
+---
+
+## 3. Détail des chantiers proches
+@TO
+**Total recalculé le 03/11/2026 après l'admission de `C-125`** (même sonde `log/v0-totaux.mjs`,
+sorties `log/v4-totaux-avant-admission-p072.log` puis `log/v4-totaux-apres-admission-p072.log`) :
+**26 lignes** de chantier — **5 livrés‑prouvés**, **2 en cours**, **1 bloqué**, **1 fusionné**,
+**16 à ouvrir** et **1 `admis (écrit, non joué)`** (`C-125`) — · **250 étapes · 416 tests unitaires ·
+30 E2E**. Le delta avec le relevé du matin est **exactement** la ligne ajoutée (**+1 ligne ·
++29 étapes · +3 tests · +1 E2E**) : c'est le contrôle qui dit que cette admission n'a touché **aucun**
+autre compteur. La catégorie `admis (écrit, non joué)` **réapparaît** alors que le relevé du 03/11
+matin l'annonçait à zéro — ce n'est pas un démenti, c'est son usage : un chantier dont les cases sont
+écrites et **non jouées** doit être **nommé** comme tel dans le total, sinon le total le compte parmi
+les « à ouvrir » et masque qu'un travail de spécification a déjà été payé. **Les compteurs de `C-125`
+sont des engagements, pas des mesures** : ils sortent de `specs/048/tasks.md` (T001–T029) et de la
+colonne « tests/E2E » du plan ratifié du 02/11 ; ils seront **tenus ou corrigés à la clôture**, avec
+l'écart écrit. La leçon `C-101` (compteurs posés à l'admission, rendus identiques à la clôture, total
+immobile) vaut comme **règle de méthode**, pas comme promesse de résultat.
+
+---
+
+## 3. Détail des chantiers proches
+@@END

@@ -1,0 +1,73 @@
+=== 1. Compteurs de la spec (dérivés du fichier, pas déclarés) ===
+  [OK] sections `## N.` : 10
+  [OK] lignes de mesure (§1) : 13
+  [OK] FR- : 21
+  [OK] décisions D- : 10
+  [OK] écarts E- : 10
+  [OK] SC- : 11
+  [OK] parcours P- : 6
+  [OK] puces hors périmètre (§10) : 7
+  [OK] FR continus 1..21, aucun doublon
+  [OK] SC continus 1..11, aucun doublon
+  [OK] D continus 1..10, aucun doublon
+  taille : 44545 octets · 291 lignes
+
+=== 2. Références `chemin:ligne` citées par la spec ===
+  [OK] src/lib/validators/index.ts:49 — motif trouvé
+  [OK] src/lib/validators/index.test.ts:60 — motif trouvé
+  [OK] src/app/api/artifacts/route.ts:42 — motif trouvé
+  [OK] src/lib/persistenceClient.ts:274 — motif trouvé
+  [OK] src/lib/types.ts:111 — motif trouvé
+  [OK] src/components/apps/ecran-diagrammes-surface.test.ts:79 — motif trouvé
+  [OK] src/components/apps/ecran-diagrammes-surface.test.ts:105 — motif trouvé
+  [OK] src/lib/voice/commands.ts:123 — motif trouvé
+  [OK] src/lib/voice/commands.ts:279 — motif trouvé
+  [OK] src/lib/voice/commands.test.ts:246 — motif trouvé
+  [OK] src/lib/voice/commands.test.ts:263 — motif trouvé
+  [OK] src/lib/kernel/tools-dev.ts:321 — motif trouvé
+  [OK] src/lib/kernel/tools-dev.ts:323 — motif trouvé
+  [OK] src/lib/devtools/limits.ts:37 — motif trouvé
+  [OK] src/lib/devtools/commands.ts:421 — motif trouvé
+  [OK] src/store/useKelyos.ts:1299 — motif trouvé
+  [OK] src/components/apps/Terminal.tsx:123 — motif trouvé
+  [OK] src/lib/kernel/execution.ts:141 — motif trouvé
+  [OK] src/app/globals.css:3 — motif trouvé
+  [OK] node_modules/tailwindcss/theme.css:325 — motif trouvé
+  [OK] node_modules/tailwindcss/theme.css:327 — motif trouvé
+  [OK] node_modules/tailwindcss/theme.css:329 — motif trouvé
+  [OK] specs/030-atelier-diagrammes/spec.md:21 — motif trouvé
+  [OK] src/lib/catalogue/gaps.ts:39 — motif trouvé
+  [OK] src/lib/catalogue/skills.ts:338 — motif trouvé
+  [OK] src/lib/workspace/service.test.ts:55 — motif trouvé
+  [OK] src/lib/db/migrations/journal.test.ts:38 — motif trouvé
+  [OK] src/lib/db/migrations/apply-all-plan.test.ts:91 — motif trouvé
+  [ROUGE] référence fk-set-null.test.ts:61 → aucun chemin plein cité ne se termine ainsi
+  [OK] 33 références distinctes chemin:ligne · 32 résolues (fichier + ligne réels)
+
+=== 3. Les logs nommés par la spec existent-ils, et que rendent-ils ? ===
+  [OK] log/v10-probe-maquettage.log · 6275 octets · PROBE_EXIT=0 · écarts=0
+  [OK] log/v10-probe-maquettage2.log · 8276 octets · PROBE_EXIT=1 · écarts=1
+  [OK] log/v10-probe-maquettage3.log · 8421 octets · PROBE_EXIT=0 · écarts=0
+  [OK] log/v10-probe-maquettage4.log · 8737 octets · PROBE_EXIT=0 · écarts=0
+  [OK] log/v10-mesures-tailwind.log · 2587 octets
+  [OK] sonde §AppId union = 12
+  [OK] sonde §APPS tableau = 12
+  [OK] sonde §WALLPAPERS = 5
+  [OK] sonde §enum artefact = 8
+  [OK] sonde §atelier modules = 12
+  [OK] sonde §exports PascalCase = 0
+  [OK] sonde §natures tenues = 5
+  [OK] sonde §non tenues = 1
+  [OK] sonde §:root valeurs = 20
+  [OK] sonde §@theme alias = 16
+  [OK] sonde §sans exposition = 4
+  [OK] sonde §redéclarés = 2
+  [OK] sonde §routes = 78
+  [OK] sonde §tables = 57
+  [OK] sonde §colonnes artifacts = 14
+  [OK] sonde §CHECK type = AUCUN
+  [OK] sonde §kernel_projects = 11
+  [OK] sonde §dépendances = 30
+
+RELECTURE ROUGE — 1 point(s) en défaut.
+RELECTURE_EXIT=1

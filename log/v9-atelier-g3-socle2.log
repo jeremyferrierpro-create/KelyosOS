@@ -1,0 +1,8 @@
+ [2m[90m↓[39m[22m src/lib/kernel/fail-closed.integration.test.ts [2m([22m[2m6 tests[22m[2m | [22m[33m6 skipped[39m[2m)[22m
+ [2m[90m↓[39m[22m src/lib/rag/rag.integration.test.ts [2m([22m[2m4 tests[22m[2m | [22m[33m4 skipped[39m[2m)[22m
+
+[2m Test Files [22m [1m[32m259 passed[39m[22m[2m | [22m[33m4 skipped[39m[90m (263)[39m
+[2m      Tests [22m [1m[32m3346 passed[39m[22m[2m | [22m[33m22 skipped[39m[90m (3368)[39m
+[2m   Start at [22m 13:08:05
+[2m   Duration [22m 39.75s[2m (transform 11.96s, setup 0ms, import 150.17s, tests 26.46s, environment 56ms)[22m
+

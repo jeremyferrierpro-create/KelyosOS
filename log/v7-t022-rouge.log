@@ -1,0 +1,66 @@
+# T022 — rouge JOUEE de la garde d'absence d'I/O (feature 044 / P068 / C-123)
+# Date : 03/11/2026. La garde est jouee sur le fichier REEL d'un store du domaine :
+# MODULES_ENGAGES porte temporairement un septieme entree, `crm/repository.ts`, et
+# le comptant de la meme liste a `toHaveLength(7)` pour que la rougeur informative (motifs)
+# soit celle qui tombe, pas le simple compteur.
+# Commande : npx vitest run src/lib/absence-io-044.test.ts
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.7 [39m[90mD:/ALL_JARVIS/aria[39m
+
+ [31m❯[39m src/lib/absence-io-044.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[32m 26[2mms[22m[39m
+[31m     [31m×[31m les six modules existent et ne contiennent aucun des motifs interdits, ni aucune lecture d'heure[39m[32m 11[2mms[22m[39m
+[31m     [31m×[31m aucun import ne désigne une porte d'écriture ou d'exécution[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m chaque cible importée est passée au même scalpel — la closure est portée par le graphe, pas par le dossier[39m[32m 9[2mms[22m[39m
+     [32m✓[39m désigne un module de lecture pour `@/lib/db`, `drizzle` ET sa porte d'import[32m 1[2mms[22m[39m
+     [32m✓[39m désigne un minuteur et un `cron` dans le code exécutable — la capacité que D-3/D-5 refusent[32m 0[2mms[22m[39m
+     [32m✓[39m mais NE désigne PAS les mêmes mots quand ils sont écrits dans un commentaire[32m 0[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/lib/absence-io-044.test.ts[2m > [22m044 T022 — les six modules purs de la relance et de l'échéancier ne touchent ni réseau, ni disque, ni minuteur[2m > [22mles six modules existent et ne contiennent aucun des motifs interdits, ni aucune lecture d'heure
+[31m[1mAssertionError[22m: [{"fichier":"crm/repository.ts","motifs":["@/lib/db","drizzle","new Date()"]}]: expected [ { …(2) } ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   {[39m
+[31m+     "fichier": "crm/repository.ts",[39m
+[31m+     "motifs": [[39m
+[31m+       "@/lib/db",[39m
+[31m+       "drizzle",[39m
+[31m+       "new Date()",[39m
+[31m+     ],[39m
+[31m+   },[39m
+[31m+ ][39m
+
+[36m [2m❯[22m src/lib/absence-io-044.test.ts:[2m166:46[22m[39m
+    [90m164|[39m       motifs[33m:[39m [34mmotifsPresentDans[39m([34mreadFileSync[39m([34mjoin[39m([33mRACINE[39m[33m,[39m f)[33m,[39m [32m"utf8"[39m))[33m,[39m
+    [90m165|[39m     }))[33m.[39m[34mfilter[39m((r) [33m=>[39m r[33m.[39mmotifs[33m.[39mlength [33m>[39m [34m0[39m)[33m;[39m
+    [90m166|[39m     [34mexpect[39m(relevés[33m,[39m [33mJSON[39m[33m.[39m[34mstringify[39m(relevés))[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m   |[39m                                              [31m^[39m
+    [90m167|[39m   })[33m;[39m
+    [90m168|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/absence-io-044.test.ts[2m > [22m044 T022 — les six modules purs de la relance et de l'échéancier ne touchent ni réseau, ni disque, ni minuteur[2m > [22maucun import ne désigne une porte d'écriture ou d'exécution
+[31m[1mAssertionError[22m: [{"fichier":"crm/repository.ts","import":"@/lib/db","porte":"@/lib/db"},{"fichier":"crm/repository.ts","import":"@/lib/db/pg-error","porte":"@/lib/db"},{"fichier":"crm/repository.ts","import":"@/lib/db/schema","porte":"@/lib/db"},{"fichier":"crm/repository.ts","import":"@/lib/kernel/errors","porte":"kernel"},{"fichier":"crm/repository.ts","import":"@/lib/projects/repository","porte":"repository"}]: expected [ { …(3) }, { …(3) }, { …(3) }, …(2) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   {[39m
+[31m+     "fichier": "crm/repository.ts",[39m
+[31m+     "import": "@/lib/db",[39m
+[31m+     "porte": "@/lib/db",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "fichier": "crm/repository.ts",[39m
+[31m+     "import": "@/lib/db/pg-error",[39m
+[31m+     "porte": "@/lib/db",[39m
+[31m+   },[39m
+[31m+   {[39m

@@ -1,0 +1,4 @@
+session neuve · objets de sonde hors temp : 0
+session neuve · objets dans un schéma pg_temp : 0
+extensions installées : btree_gist 1.8, plpgsql 1.0, vector 0.8.6
+tables du domaine déjà présentes (attendu 0 avant 0031) : 0

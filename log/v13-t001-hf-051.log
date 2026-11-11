@@ -1,0 +1,4 @@
+HF_TOKEN: present=true len=37 prefix_hf_=true
+whoami-v2 (avec jeton): 200
+config.json AVEC jeton: 200
+config.json SANS jeton (controle): 401

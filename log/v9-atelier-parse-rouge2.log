@@ -1,0 +1,91 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.7 [39m[90mD:/ALL_JARVIS/aria[39m
+
+ [31m❯[39m src/lib/atelier/diagrams/parse.test.ts [2m([22m[2m56 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 63[2mms[22m[39m
+     [32m✓[39m six natures demandées par le produit, cinq tenues[32m 2[2mms[22m[39m
+     [32m✓[39m le cas d'usage est déclaré non tenu, avec son motif écrit pour l'opérateur[32m 0[2mms[22m[39m
+     [32m✓[39m chaque nature tenue a au moins un en-tête et une description de ce qu'elle couvre[32m 0[2mms[22m[39m
+     [32m✓[39m les alias d'en-tête sont reconnus sans regarder la casse[32m 0[2mms[22m[39m
+     [32m✓[39m rend les cinq formes de nœud et les quatre styles d'arête[32m 3[2mms[22m[39m
+     [32m✓[39m distingue les deux écritures d'une étiquette sur arête[32m 0[2mms[22m[39m
+     [32m✓[39m accepte un sous-graphe et rattache ses nœuds[32m 0[2mms[22m[39m
+     [32m✓[39m un libellé contenant une flèche reste du texte[32m 0[2mms[22m[39m
+[31m     [31m×[31m classDiagram : membres et trois relations[39m[32m 9[2mms[22m[39m
+     [32m✓[39m sequenceDiagram : acteurs, messages, loop et alt/else[32m 3[2mms[22m[39m
+     [32m✓[39m erDiagram : cardinalités crochues et blocs d'attributs[32m 3[2mms[22m[39m
+     [32m✓[39m C4Context : frontière, éléments et relation étiquetée[32m 2[2mms[22m[39m
+     [32m✓[39m « '' » est refusé sous 'SOURCE_EMPTY'[32m 0[2mms[22m[39m
+     [32m✓[39m « '   \n\t\n' » est refusé sous 'SOURCE_EMPTY'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'bonjour le monde' » est refusé sous 'HEADER_UNKNOWN'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'gantt\nsection a\na : 0, 3' » est refusé sous 'KIND_NOT_IN_SUBSET'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'journee\n' » est refusé sous 'HEADER_UNKNOWN'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'flowchart XY\nA --> B' » est refusé sous 'DIRECTION_UNKNOWN'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'flowchart TD\nA --> ' » est refusé sous 'EDGE_END_ORPHAN'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'flowchart TD\n--> B' » est refusé sous 'EDGE_START_ORPHAN'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'flowchart TD\nA[non fermé --> B' » est refusé sous 'SHAPE_UNCLOSED'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'flowchart TD\nA{fermé mais pas pareil…' » est refusé sous 'SHAPE_UNCLOSED'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'flowchart TD\nA@libellé@ --> B' » est refusé sous 'SHAPE_NOT_IN_SUBSET'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'flowchart TD\nA[] --> B' » est refusé sous 'LABEL_EMPTY'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'flowchart TD\nA -- sans flèche' » est refusé sous 'ARROW_INCOMPLETE'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'flowchart TD\nA --> B\nstyle A fill:#…' » est refusé sous 'LINE_NOT_IN_SUBSET'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'flowchart TD\nclassDef x fill:red' » est refusé sous 'LINE_NOT_IN_SUBSET'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'flowchart TD\nA --> B\nclick A "https…' » est refusé sous 'LINE_NOT_IN_SUBSET'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'flowchart TD\nA --> B\nlinkStyle 0 st…' » est refusé sous 'LINE_NOT_IN_SUBSET'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'flowchart TD\nend' » est refusé sous 'BLOCK_UNOPENED'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'flowchart TD\nsubgraph s\nA --> B' » est refusé sous 'BLOCK_UNCLOSED'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'classDiagram\nCommande --|| Ligne' » est refusé sous 'RELATION_NOT_IN_SUBSET'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'classDiagram\nclass Commande {' » est refusé sous 'BLOCK_UNCLOSED'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'sequenceDiagram\nA->B: ok\nelse seul' » est refusé sous 'ELSE_WITHOUT_ALT'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'sequenceDiagram\nClient=>>Facturier: …' » est refusé sous 'MSG_NOT_IN_SUBSET'[32m 1[2mms[22m[39m
+     [32m✓[39m « 'sequenceDiagram\nautonumber' » est refusé sous 'LINE_NOT_IN_SUBSET'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'sequenceDiagram\nactivate A' » est refusé sous 'LINE_NOT_IN_SUBSET'[32m 1[2mms[22m[39m
+     [32m✓[39m « 'sequenceDiagram\nnote right of A: tex…' » est refusé sous 'LINE_NOT_IN_SUBSET'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'erDiagram\nCLIENT ??--o{ CONTRAT : x' » est refusé sous 'CARDINALITY_UNKNOWN'[32m 2[2mms[22m[39m
+     [32m✓[39m « 'erDiagram\nCLIENT {\nstring\n}' » est refusé sous 'ATTRIBUTE_INVALID'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'C4Context\nPerson(client "Client")' » est refusé sous 'ELEMENT_ARGS'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'C4Context\nPersonne(client, "Client")' » est refusé sous 'ELEMENT_NOT_IN_SUBSET'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'C4Context\nRel(client hub, "x")' » est refusé sous 'REL_ARGS'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'C4Context\nSystem_Boundary(atelier) {' » est refusé sous 'ELEMENT_ARGS'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'C4Context\nUpdateLayout()' » est refusé sous 'LINE_NOT_IN_SUBSET'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'sequenceDiagram\nparticipant X Y' » est refusé sous 'ID_INVALID'[32m 0[2mms[22m[39m
+     [32m✓[39m au moins douze codes de refus distincts sont atteignables[32m 0[2mms[22m[39m
+     [32m✓[39m un refus ne laisse jamais un modèle exploitable derrière lui[32m 3[2mms[22m[39m
+     [32m✓[39m le refus cite la liste des natures tenues quand la nature est hors sous-ensemble[32m 0[2mms[22m[39m
+     [32m✓[39m refuse une arête vers un nœud jamais déclaré[32m 1[2mms[22m[39m
+     [32m✓[39m refuse deux nœuds de même identité[32m 0[2mms[22m[39m
+     [32m✓[39m refuse un message dont l'acteur n'est pas déclaré[32m 0[2mms[22m[39m
+     [32m✓[39m refuse un bloc débordant et une frontière orpheline[32m 0[2mms[22m[39m
+     [32m✓[39m un modèle cohérent ne lève aucun invariant[32m 0[2mms[22m[39m
+     [32m✓[39m la même source rend le même modèle, rejouée cent fois[32m 15[2mms[22m[39m
+     [32m✓[39m les commentaires `%%` et le bloc `---` ne changent ni le modèle ni les numéros de ligne[32m 1[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/lib/atelier/diagrams/parse.test.ts[2m > [22mclasses, séquence, ERD et C4 — une nature tenues chacune leur tour[2m > [22mclassDiagram : membres et trois relations
+[31m[1mAssertionError[22m: expected [ 'composition', 'inheritance' ] to deeply equal [ 'association', 'composition', …(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "association",[39m
+[2m    "composition",[22m
+[2m    "inheritance",[22m
+[2m  ][22m
+
+[36m [2m❯[22m src/lib/atelier/diagrams/parse.test.ts:[2m95:55[22m[39m
+    [90m 93|[39m     [34mexpect[39m(r[33m.[39mdiagnostics)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m 94|[39m     expect(r.model!.nodes.find((n) => n.id === "Commande")!.attributes…
+    [90m 95|[39m     expect(r.model!.edges.map((e) => e.style).sort()).toEqual(["associ…
+    [90m   |[39m                                                       [31m^[39m
+    [90m 96|[39m   })[33m;[39m
+    [90m 97|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m55 passed[39m[22m[90m (56)[39m
+[2m   Start at [22m 12:30:57
+[2m   Duration [22m 406ms[2m (transform 85ms, setup 0ms, import 130ms, tests 63ms, environment 0ms)[22m
+

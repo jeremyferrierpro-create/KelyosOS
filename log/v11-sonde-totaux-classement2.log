@@ -1,0 +1,66 @@
+C-100 · colonnes=8 · actuel="en cours" · tête="en cours"
+    tête : EN COURS
+C-101 · colonnes=8 · actuel="livré" · tête="livré"
+    tête : LIVRÉ‑PROUVÉ le 03/11/2026
+C-102 · colonnes=8 · actuel="livré" · tête="livré"
+    tête : LIVRÉ‑PROUVÉ le 02/11/2026
+C-103 · colonnes=8 · actuel="fusionné" · tête="fusionné"
+    tête : FUSIONNÉ
+C-104 · colonnes=8 · actuel="livré" · tête="livré"
+    tête : LIVRÉ–PROUVÉ le 01/11/2026
+C-105 · colonnes=8 · actuel="bloqué" · tête="bloqué"
+    tête : BLOQUÉ
+C-106 · colonnes=8 · actuel="en cours" · tête="en cours"
+    tête : EN COURS
+C-107 · colonnes=8 · actuel="à ouvrir" · tête="à ouvrir"
+    tête : À OUVRIR
+C-108 · colonnes=8 · actuel="à ouvrir" · tête="à ouvrir"
+    tête : À OUVRIR
+C-109 · colonnes=8 · actuel="livré" · tête="livré"
+    tête : LIVRÉ‑PROUVÉ le 04/11/2026, portes rejouées le 08/11
+C-110 · colonnes=8 · actuel="à ouvrir" · tête="à ouvrir"
+    tête : À OUVRIR
+C-111 · colonnes=8 · actuel="implémenté · preuve live suspendue" · tête="admis (écrit, non joué)"  <-- ÉCART
+    tête : ADMIS · SPÉCIFIÉ le 08/11/2026
+    @3015 (tête finit @30) : … couvrait `030`, **pas** cette unité (D-7 / E7) ; sans acte, l'état s'écrit « **IMPLÉMENTÉ · preuve LIVE SUSPENDUE** » avec son compteur. **…
+    @3040 (tête finit @30) : …cette unité (D-7 / E7) ; sans acte, l'état s'écrit « **IMPLÉMENTÉ · preuve LIVE SUSPENDUE** » avec son compteur. **Effet d'écran nommé (inva…
+C-112 · colonnes=8 · actuel="à ouvrir" · tête="à ouvrir"
+    tête : À OUVRIR
+C-113 · colonnes=8 · actuel="à ouvrir" · tête="à ouvrir"
+    tête : À OUVRIR
+C-114 · colonnes=8 · actuel="à ouvrir" · tête="à ouvrir"
+    tête : À OUVRIR
+C-115 · colonnes=8 · actuel="à ouvrir" · tête="à ouvrir"
+    tête : À OUVRIR
+C-116 · colonnes=8 · actuel="à ouvrir" · tête="à ouvrir"
+    tête : À OUVRIR
+C-117 · colonnes=8 · actuel="à ouvrir" · tête="à ouvrir"
+    tête : À OUVRIR
+C-118 · colonnes=8 · actuel="livré" · tête="livré"
+    tête : LIVRÉ-PROUVÉ le 31/10/2026
+C-119 · colonnes=8 · actuel="à ouvrir" · tête="à ouvrir"
+    tête : À OUVRIR (P0 admis)
+C-120 · colonnes=8 · actuel="livré" · tête="livré"
+    tête : LIVRÉ‑PROUVÉ le 03/11/2026
+C-121 · colonnes=8 · actuel="à ouvrir" · tête="à ouvrir"
+    tête : À OUVRIR (P0 admis, cadrage au P1)
+C-122 · colonnes=8 · actuel="livré" · tête="livré"
+    tête : IMPLÉMENTÉ le 03/11/2026 · LIVRÉ‑PROUVÉ le 04/11/2026
+C-123 · colonnes=8 · actuel="livré" · tête="livré"
+    tête : IMPLÉMENTÉ le 04/11/2026 · LIVRÉ‑PROUVÉ le 04/11/2026 (après-midi)
+C-124 · colonnes=8 · actuel="livré" · tête="livré"
+    tête : LIVRÉ-PROUVÉ le 01/11/2026
+C-125 · colonnes=8 · actuel="livré" · tête="livré"
+    tête : LIVRÉ‑PROUVÉ le 03/11/2026
+
+lignes : 26 · sans tête en gras : 12
+répartition ACTUELLE : {"en cours":2,"livré":10,"fusionné":1,"bloqué":1,"à ouvrir":11,"implémenté · preuve live suspendue":1}
+répartition TÊTE     : {"en cours":2,"livré":10,"fusionné":1,"bloqué":1,"à ouvrir":11,"admis (écrit, non joué)":1}
+écarts de classement : 1
+[OK] déclaré suspendu → "implémenté · preuve live suspendue" (attendu "implémenté · preuve live suspendue")
+[OK] déclaré livré après acte → "livré" (attendu "livré")
+[OK] admis qui CITE la règle → "admis (écrit, non joué)" (attendu "admis (écrit, non joué)")
+[OK] à ouvrir → "à ouvrir" (attendu "à ouvrir")
+cas de contrôle : 4 · rouges : 0
+VERDICT : l'instrument juge trop large ; la cellule C-111 est honnête.
+CLASSEMENT_EXIT=0

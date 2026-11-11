@@ -1,0 +1,39 @@
+# specs/044 E3 — gardes du modèle (T017–T019), jouées le 03/11/2026
+
+$ node --env-file=.env.local scripts/build-journal.mjs --write
+drizzle/meta/_journal.json : 29 → 29 entrées · original sauvegardé sous log/v4-journal-avant-2026-11-03.json
+provenance écrite : drizzle/meta/RECONSTRUCTION-P072.md (29 entrées datées avec source · 0 écart(s) de `when` écrits)
+WRITE_EXIT=0
+
+$ node scripts/build-journal.mjs --check
+--check : journal 29 entrées (drizzle/meta/_journal.json) · produit 29 entrées · trous de numérotation : 0005/0006/0007/0008
+CHECK_EXIT=0 — le journal est dérivé des fichiers : 29 entrées, idx strictement croissant, aucun fantôme.
+CHECK_EXIT=0
+
+$ node_modules/vitest/vitest.mjs run src/lib/db src/lib/db/migrations
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.7 [39m[90mD:/ALL_JARVIS/aria[39m
+
+ [32m✓[39m src/lib/db/migrations/journal.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/lib/db/migrations/fk-set-null.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+ [32m✓[39m src/lib/db/migrations/apply-all-plan.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/lib/db/schema.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[32m31 passed[39m[22m[90m (31)[39m
+[2m   Start at [22m 19:10:42
+[2m   Duration [22m 1.15s[2m (transform 328ms, setup 0ms, import 1.19s, tests 64ms, environment 0ms)[22m
+
+
+$ node_modules/vitest/vitest.mjs run src/lib/db/migrations/fk-set-null.test.ts   # T019 : +1 assertion "la FK de 0032 est LUE qualifiée"
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m9 passed[39m[22m[90m (9)[39m
+[2m   Start at [22m 19:11:30
+[2m   Duration [22m 300ms[2m (transform 46ms, setup 0ms, import 63ms, tests 44ms, environment 0ms)[22m
+
+
+$ node --env-file=.env.local log/v7-probe-0032.mjs   # T018
+  {"deals":0,"documents":0,"reglements":0}
+bilan : 5 ligne(s) conforme(s) à l'attente · 0 écart(s)
+sonde jouée en lecture seule : aucune instruction INSERT/UPDATE/DELETE/DDL émise
+verdict : `0032` est **écrit dans le dépôt**, **non appliqué** — l'acte D-1 (casier T010) reste à signer.

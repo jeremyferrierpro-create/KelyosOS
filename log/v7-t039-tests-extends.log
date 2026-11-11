@@ -1,0 +1,27 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.7 [39m[90mD:/ALL_JARVIS/aria[39m
+
+ [32m✓[39m src/lib/notifications/limits.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/lib/crm/pipeline.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/lib/notifications/signals.delegation.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/lib/notifications/signals.test.ts [2m([22m[2m53 tests[22m[2m)[22m[32m 45[2mms[22m[39m
+ [32m✓[39m src/lib/erp/repository.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+[90mstderr[2m | src/app/api/erp/payments/route.test.ts[2m > [22m[2mGET /api/erp/payments[2m > [22m[2msans session → 401
+[22m[39m[governance] refus route=/api/erp/payments code=unauthorized correlationId=rj6D9_5dt3ukeeN7paBaI
+
+[90mstderr[2m | src/app/api/erp/payments/route.test.ts[2m > [22m[2mGET /api/erp/payments[2m > [22m[2merp:write seul ne suffit pas à lire → 403
+[22m[39m[governance] refus route=/api/erp/payments code=forbidden correlationId=eEd:Pdi551KxudrGy9XM2
+
+[90mstderr[2m | src/app/api/erp/payments/route.test.ts[2m > [22m[2mPOST /api/erp/payments[2m > [22m[2mcross-site → 403 avant résolution d'identité
+[22m[39m[governance] refus route=/api/erp/payments code=forbidden correlationId=Ycz8j3aobeEKeVbbK5-T8
+
+[90mstderr[2m | src/app/api/erp/payments/route.test.ts[2m > [22m[2mPOST /api/erp/payments[2m > [22m[2msans erp:write → 403
+[22m[39m[governance] refus route=/api/erp/payments code=forbidden correlationId=ByRM8UsvDfk:jzyIOzL1h
+
+ [32m✓[39m src/app/api/erp/payments/route.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 52[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m      Tests [22m [1m[32m165 passed[39m[22m[90m (165)[39m
+[2m   Start at [22m 08:16:25
+[2m   Duration [22m 1.75s[2m (transform 1.71s, setup 0ms, import 3.74s, tests 185ms, environment 1ms)[22m
+

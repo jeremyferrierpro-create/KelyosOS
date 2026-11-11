@@ -1,0 +1,23 @@
+@@ROWS_BEFORE
+**Correction du 31/10/2026 (point 8).** Les « 243 entrées non committées » n'existent plus : sur
+@ROWS
+12. **Une FK composite `ON DELETE SET NULL` se qualifie par colonne** : l'action **non qualifiée**
+    nullie **toutes** les colonnes locales, donc `tenant_id` (`NOT NULL`) — le DDL est **accepté** et
+    seule une **suppression** le révèle (`23502`). La forme `SET NULL (<col>)` est donc une **règle de
+    modèle**, pas une préférence de style. Elle est tenue par **deux gardes** (décision **D-6** de
+    `specs/047`), parce que l'une ne voit pas ce que l'autre voit : sur les **fichiers**
+    (`src/lib/db/migrations/fk-set-null.test.ts`, liste gelée **vide**, équivalence dans les deux
+    sens) et en **base** (`scripts/probe-fk-setnull.mjs`, lecture de `pg_constraint` +
+    `pg_get_constraintdef`) — une correction appliquée par un tiers n'est visible que de la seconde,
+    une migration écrite à la main n'est visible que de la première. Instauré le **03/11/2026** à la
+    clôture de `specs/047` (C-101, **D-FK-01 radié**) : les **trois** contraintes en défaut portent
+    aujourd'hui la forme qualifiée, et **deux autres** (`0020`, `0021`) la portaient déjà — le dépôt
+    **savait** la forme, il ne la **vérifiait** pas.
+
+@@REPLACE
+@FROM
+Vérifié à **chaque** analyse d'ouverture — onze invariants qui ont déjà mordu une fois.
+@TO
+Vérifié à **chaque** analyse d'ouverture — **douze** invariants qui ont déjà mordu une fois (le
+onzième ajouté le **31/10**, le douzième le **03/11** à la clôture de `specs/047`).
+@@END

@@ -1,0 +1,37 @@
+
+Running 1 test using 1 worker
+
+◇ injected env (0) from .env.local
+  x  1 e2e\crm-relances.spec.ts:187:7 › T034 E2E — CRM · Relances (programmer, dériver, clore) › R1 : programmée à l'écran, dérivée à l'écran et en base, clôturée par un résultat — et la loi du jour gardée (23.3s)
+
+
+  1) e2e\crm-relances.spec.ts:187:7 › T034 E2E — CRM · Relances (programmer, dériver, clore) › R1 : programmée à l'écran, dérivée à l'écran et en base, clôturée par un résultat — et la loi du jour gardée 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('crm-column-new')
+    Expected: visible
+    Timeout: 20000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('crm-column-new') with timeout 20000ms
+      - waiting for getByTestId('crm-column-new')
+
+
+      151 |   await page.waitForSelector("[data-dock-item='dashboard']", { timeout: 30_000 });
+      152 |   await page.locator("[data-dock-item='crm']").click();
+    > 153 |   await expect(page.getByTestId("crm-column-new")).toBeVisible({ timeout: 20_000 });
+          |                                                    ^
+      154 |   await expect(page.getByTestId(`crm-deal-${dealId}`)).toBeVisible({ timeout: 20_000 });
+      155 |   await page.getByTestId(`crm-relances-toggle-${dealId}`).click();
+      156 |   await expect(page.getByTestId("crm-relances-sheet")).toBeVisible({ timeout: 20_000 });
+        at ouvrirFile (D:\ALL_JARVIS\aria\e2e\crm-relances.spec.ts:153:52)
+        at D:\ALL_JARVIS\aria\e2e\crm-relances.spec.ts:191:5
+
+    Error Context: test-results\crm-relances-T034-E2E-—-CR-6079b--—-et-la-loi-du-jour-gardée\error-context.md
+
+    Error Context: test-results\crm-relances-T034-E2E-—-CR-6079b--—-et-la-loi-du-jour-gardée\error-context.md
+
+  1 failed
+    e2e\crm-relances.spec.ts:187:7 › T034 E2E — CRM · Relances (programmer, dériver, clore) › R1 : programmée à l'écran, dérivée à l'écran et en base, clôturée par un résultat — et la loi du jour gardée 

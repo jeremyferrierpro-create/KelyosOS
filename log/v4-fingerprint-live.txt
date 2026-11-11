@@ -1,0 +1,5 @@
+cible : longueur d'URL 151 (valeur jamais affichée)
+transport : neon
+empreinte : 1281 objets · sha256 7b82519936885af463b674c9852bf38d83a88c75befde07687ebd58a3930c0d7 · familles {"col":522,"contrainte":614,"extension":1,"index":99,"table":45}
+empreinte écrite : log/v4-fingerprint-live.json
+EXIT=0

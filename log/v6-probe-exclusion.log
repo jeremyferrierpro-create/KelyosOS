@@ -1,0 +1,44 @@
+DATABASE_URL présent : longueur 151 (valeur jamais affichée)
+
+=== 0. ÉTAT DE LA BASE ===
+serveur : 18.6 (ac70818)
+rôle : neondb_owner · superuser : false
+extensions INSTALLÉES : plpgsql, vector
+btree_gist DISPONIBLE : 1.8
+
+=== 1. CREATE EXTENSION btree_gist ===
+  [OK]   CREATE EXTENSION btree_gist · lignes 0
+→ btree_gist installable par ce rôle : true
+
+=== 2. EXCLUDE USING gist scoppée sur uuid (la forme idéale) ===
+  [OK]   ALTER … ADD CONSTRAINT EXCLUDE USING gist (tenant_id WITH =, period WITH &&) · lignes 0
+
+=== 3. EXCLUDE USING gist sur la période seule (preuve du 'pourquoi') ===
+  [OK]   ALTER … EXCLUDE USING gist (period WITH &&) · lignes 0
+  [OK]   insert période A · lignes 1
+  [REFUS] insert période B qui CHEVAUCHE A (attente : refus) · SQLSTATE 23P01 · conflicting key value violates exclusion constraint "t_probe_period_excl"
+  → chevauchement refusé par la contrainte : true (23P01)
+
+=== 4. PARADE D-3 (unique + index partiel) — jouée pour de vrai ===
+  [OK]   UNIQUE (tenant, kind, family, role, valid_from) · lignes 0
+  [OK]   CREATE UNIQUE INDEX … WHERE valid_to IS NULL · lignes 0
+  [OK]   carte TJM 80 000 à partir du 01/01/2026 (ouverte) · lignes 1
+  [REFUS] carte TJM 90 000 à partir du 01/09/2026, la première ENCORE OUVERTE (attente : refus) · SQLSTATE 23505 · duplicate key value violates unique constraint "t_para_card_open_unique"
+  [OK]   même carte mais AUTRE tenant (attente : OK — le cloisonnement n'est pas une gêne) · lignes 1
+  [OK]   clôture de la première au 31/08/2026 · lignes 1
+  [OK]   puis insertion de la carte de remplacement au 01/09/2026 (attente : OK) · lignes 1
+  [REFUS] et une DEUXIÈME carte ouverte pour la même clef (attente : refus 23P01) · SQLSTATE 23505 · duplicate key value violates unique constraint "t_para_card_open_unique"
+
+=== 4 bis. angle mort mesuré de la parade (deux périodes fermées qui se recouvrent) ===
+  [OK]   carte fermée 01/01/2024 → 31/12/2024 · lignes 1
+  [OK]   carte fermée 01/06/2024 → 30/06/2025 — CHEVAUCHE la précédente (attente : ACCEPTÉE par la base → le contrôle pur DOIT l'attraper) · lignes 1
+
+=== 5. VERDICT (lu, pas décrété) ===
+forme idéale (EXCLUDE gist scopé uuid) exécutable : true
+btree_gist installable par ce rôle : true
+parade D-3 exécutable : true — refus du doublon ouvert OUI, refus de la 2ᵉ carte ouverte OUI
+angle des périodes fermées : ACCEPTÉ par la base → garde pure OBLIGATOIRE (findCardOverlap)
+→ forme retenue pour 0031 : EXCLUDE USING gist scopé (+ findCardOverlap dans les deux cas si l'angle existe)
+
+résidu d'objet de sonde en base (hors temp de la session) : 13
+btree_gist installée après passage : 1

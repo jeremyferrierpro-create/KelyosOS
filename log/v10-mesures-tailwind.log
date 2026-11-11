@@ -1,0 +1,36 @@
+# Mesures complémentaires specs/032 (lecture seule) — jouées le 08/11/2026
+# Commande 1 : node -e "console.log(require('./node_modules/tailwindcss/package.json').version)"
+tailwindcss installé : 4.3.0
+# Commande 2 : grep -n 'breakpoint\|--spacing' node_modules/tailwindcss/theme.css
+325:  --spacing: 0.25rem;
+327:  --breakpoint-sm: 40rem;
+328:  --breakpoint-md: 48rem;
+329:  --breakpoint-lg: 64rem;
+330:  --breakpoint-xl: 80rem;
+331:  --breakpoint-2xl: 96rem;
+# Commande 3 : grep -n -i breakpoint src/lib/db/migrations/*.test.ts  (FAUX AMIS : ce ne sont pas des points de rupture d'écran)
+src/lib/db/migrations/journal.test.ts:38:type Entree = { idx: number; version: string; when: number; tag: string; breakpoints: boolean };
+src/lib/db/migrations/journal.test.ts:83:  it("conserve les métadonnées que Drizzle attend (version 7, dialecte postgresql, breakpoints)", () => {
+src/lib/db/migrations/journal.test.ts:88:      expect(e.breakpoints, `${e.tag} : breakpoints doit rester vrai (les statements en dépendent)`).toBe(true);
+src/lib/db/migrations/fk-set-null.test.ts:61: * (elles documentent, elles ne déclarent rien) puis on découpe sur `--> statement-breakpoint`,
+src/lib/db/migrations/fk-set-null.test.ts:67:    .split("--> statement-breakpoint")
+src/lib/db/migrations/apply-all-plan.test.ts:91:  const texte = "create table t(id int);\n--> statement-breakpoint\ncreate index t_id on t(id);\n";
+# Commande 4 : grep -n -i 'design.token' src/app/globals.css
+3:/* ───────────────────────────── Kelyos design tokens ───────────────────────────── */
+# Commande 5 : ls drizzle/*.sql | wc -l
+29
+# Commande 6 : git status --porcelain | wc -l  (arbre non commité, principe VII)
+627
+
+# Commande 7 : node -e "... zod ..."  (l'accesseur proposé par la spec rendait undefined — mesuré avant le plan)
+zod installé : 4.6.7
+shape.type est un : ZodDefault
+shape.type.options : undefined
+shape.type.unwrap().options : [ 'a', 'b' ]
+# Commande 8 : sed -n '58,63p' src/lib/validators/index.test.ts  (la garde autoréférentielle, lignes exactes)
+  it("l'enum porte exactement huit valeurs, les six anciennes en tête", () => {
+    const valeurs = [...SIX_ANCIENNES, "diagram", "schema_model"];
+    expect(valeurs.length).toBe(8);
+    for (const t of valeurs) expect(ArtifactSaveSchema.safeParse({ title: "t", content: "c", type: t }).success, t).toBe(true);
+    expect(ArtifactSaveSchema.safeParse({ title: "t", content: "c", type: "png" }).success).toBe(false);
+  });

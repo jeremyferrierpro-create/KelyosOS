@@ -1,0 +1,52 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.7 [39m[90mD:/ALL_JARVIS/aria[39m
+
+[90mstderr[2m | src/app/api/settings/pricing/route.test.ts[2m > [22m[2m043 T018 — /api/settings/pricing est gouverné avant d'être consultatif[2m > [22m[2msans session → 401 sans SQL ; sans la portée → 403 qui la nomme ; settings:write ne donne pas la lecture
+[22m[39m[governance] refus route=/api/settings/pricing code=unauthorized correlationId=FX9tysTmHouYt.GG2YO27
+
+[90mstderr[2m | src/app/api/settings/pricing/rate-cards/route.test.ts[2m > [22m[2m043 T019 — une carte se remplace à compter d'une date, elle ne se modifie pas[2m > [22m[2m401 anonyme sans SQL, et un PATCH qui touche au taux est refusé AVANT toute écriture
+[22m[39m[governance] refus route=/api/settings/pricing/rate-cards code=unauthorized correlationId=BYxRYzSsUbEIKpl0W8GBC
+
+[90mstderr[2m | src/app/api/erp/services/route.test.ts[2m > [22m[2m043 T020 — /api/erp/services est cloisonné par portée et par tenant[2m > [22m[2m401 anonyme sans SQL, et `settings:write` ne donne NI `erp:read` NI `erp:write`
+[22m[39m[governance] refus route=/api/erp/services code=unauthorized correlationId=wh6bAMLKa5gOYx8otch-j
+
+[90mstderr[2m | src/app/api/settings/pricing/route.test.ts[2m > [22m[2m043 T018 — /api/settings/pricing est gouverné avant d'être consultatif[2m > [22m[2msans session → 401 sans SQL ; sans la portée → 403 qui la nomme ; settings:write ne donne pas la lecture
+[22m[39m[governance] refus route=/api/settings/pricing code=forbidden correlationId=boU1m:9D5YC:y3sQRteSu
+
+[90mstderr[2m | src/app/api/settings/pricing/rate-cards/route.test.ts[2m > [22m[2m043 T019 — une carte se remplace à compter d'une date, elle ne se modifie pas[2m > [22m[2m401 anonyme sans SQL, et un PATCH qui touche au taux est refusé AVANT toute écriture
+[22m[39m[governance] refus route=/api/settings/pricing/rate-cards code=unauthorized correlationId=fmzMaSN7t9BLFdynevK0U
+
+[90mstderr[2m | src/app/api/settings/pricing/route.test.ts[2m > [22m[2m043 T018 — /api/settings/pricing est gouverné avant d'être consultatif[2m > [22m[2msans session → 401 sans SQL ; sans la portée → 403 qui la nomme ; settings:write ne donne pas la lecture
+[22m[39m[governance] refus route=/api/settings/pricing code=forbidden correlationId=pjxIXKmqnVAsPI07hMdPH
+
+[90mstderr[2m | src/app/api/erp/services/route.test.ts[2m > [22m[2m043 T020 — /api/erp/services est cloisonné par portée et par tenant[2m > [22m[2m401 anonyme sans SQL, et `settings:write` ne donne NI `erp:read` NI `erp:write`
+[22m[39m[governance] refus route=/api/erp/services code=unauthorized correlationId=Xvf3QAZwUHMHq3faUUdvl
+
+[90mstderr[2m | src/app/api/settings/pricing/rate-cards/route.test.ts[2m > [22m[2m043 T019 — une carte se remplace à compter d'une date, elle ne se modifie pas[2m > [22m[2m401 anonyme sans SQL, et un PATCH qui touche au taux est refusé AVANT toute écriture
+[22m[39m[governance] refus route=/api/settings/pricing/rate-cards code=forbidden correlationId=bnpK3SYmS13OUQqKro6tn
+
+[90mstderr[2m | src/app/api/erp/services/route.test.ts[2m > [22m[2m043 T020 — /api/erp/services est cloisonné par portée et par tenant[2m > [22m[2m401 anonyme sans SQL, et `settings:write` ne donne NI `erp:read` NI `erp:write`
+[22m[39m[governance] refus route=/api/erp/services code=forbidden correlationId=elj3tAxCfcpzdbM3AuP4m
+
+[90mstderr[2m | src/app/api/erp/services/route.test.ts[2m > [22m[2m043 T020 — /api/erp/services est cloisonné par portée et par tenant[2m > [22m[2m401 anonyme sans SQL, et `settings:write` ne donne NI `erp:read` NI `erp:write`
+[22m[39m[governance] refus route=/api/erp/services code=forbidden correlationId=pwShuw05HNwwnRBcxyQFy
+
+[90mstderr[2m | src/app/api/settings/pricing/route.test.ts[2m > [22m[2m043 T018 — /api/settings/pricing est gouverné avant d'être consultatif[2m > [22m[2mPOST : un code ou une marge hors liste fermée est refusé à champs nommés, sans aucune écriture
+[22m[39m[governance] refus route=/api/settings/pricing code=unauthorized correlationId=Xif5WzOFLgg91sLXJpOYb
+
+ [32m✓[39m src/app/api/settings/pricing/rate-cards/route.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m src/app/api/settings/pricing/route.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 35[2mms[22m[39m
+ [32m✓[39m src/app/api/erp/services/route.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 35[2mms[22m[39m
+[90mstderr[2m | src/app/api/erp/services/estimate/route.test.ts[2m > [22m[2m043 T021 — le montant rendu vient du moteur, et un refus n'écrit rien[2m > [22m[2m401 anonyme sans écriture, 403 sans `erp:write`, et un total déclaré par le client ne change rien
+[22m[39m[governance] refus route=/api/erp/services/estimate code=unauthorized correlationId=9_bO7D94o2uQ8RR:6-dX9
+
+[90mstderr[2m | src/app/api/erp/services/estimate/route.test.ts[2m > [22m[2m043 T021 — le montant rendu vient du moteur, et un refus n'écrit rien[2m > [22m[2m401 anonyme sans écriture, 403 sans `erp:write`, et un total déclaré par le client ne change rien
+[22m[39m[governance] refus route=/api/erp/services/estimate code=forbidden correlationId=-q8FeEdqFa4Mcc:A8wy3I
+
+ [32m✓[39m src/app/api/erp/services/estimate/route.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[32m8 passed[39m[22m[90m (8)[39m
+[2m   Start at [22m 17:27:11
+[2m   Duration [22m 2.00s[2m (transform 1.21s, setup 0ms, import 6.22s, tests 129ms, environment 0ms)[22m
+

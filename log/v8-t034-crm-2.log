@@ -1,0 +1,7 @@
+
+Running 1 test using 1 worker
+
+◇ injected env (0) from .env.local
+  ok 1 e2e\crm-relances.spec.ts:192:7 › T034 E2E — CRM · Relances (programmer, dériver, clore) › R1 : programmée à l'écran, dérivée à l'écran et en base, clôturée par un résultat — et la loi du jour gardée (14.7s)
+
+  1 passed (17.3s)

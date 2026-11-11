@@ -1,0 +1,31 @@
+[41m[1m FAIL [22m[49m src/components/os/ServerNotifications.test.ts[2m > [22mT031 — et la ligne `:26` du panneau reste vraie[2m > [22mne rend QUE deux gestes, sur les treize kinds : « Marquer lu » et « Écarter »
+[31m[1mAssertionError[22m: expected '<article class="flex items-start gap-…' not to match /Exécuter|Exécution|Relancer|Renvoyer…/i[39m
+
+[32m- Expected:[39m
+/Exécuter|Exécution|Relancer|Renvoyer|Envoyer|Approuver|Démarrer|Programmer|mailto:/i
+
+[31m+ Received:[39m
+"<article class=\"flex items-start gap-2 rounded-xl bg-white/[0.04] p-2\" aria-label=\"Facture en retard — à traiter\"><span class=\"grid h-7 w-7 shrink-0 place-items-center rounded-lg\" style=\"background:#f0b34c22\" aria-hidden=\"true\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#f0b34c\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-circle\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle></svg></span><div class=\"min-w-0 flex-1\"><div class=\"text-[12px] font-medium text-text0\">Relance attendue : devis à relancer</div><div class=\"text-[11px] leading-snug text-text2\">Une relance est à faire sur cette affaire.</div><div class=\"mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-text3\"><span>Facture en retard</span><span>followup 77777777</span><span>jugé le 2026-11-04</span><span>à traiter</span></div></div><div class=\"flex shrink-0 flex-col items-end gap-1\"><button class=\"rounded-md bg-white/[0.06] px-1.5 py-0.5 text-[10px] text-text2 transition hover:bg-white/[0.14] disabled:opacity-50\">Marquer lu</button><button class=\"rounded-md px-1.5 py-0.5 text-[10px] text-text3 transition hover:text-text0 disabled:opacity-50\">Écarter</button></div></article>
+
+[36m [2m❯[22m src/components/os/ServerNotifications.test.ts:[2m97:22[22m[39m
+    [90m 95|[39m     // Et les mots qu'un geste d'exécution porterait n'apparaissent NU…
+    [90m 96|[39m     [90m// libellé, ni dans un `title`, ni dans une `href`.[39m
+    [90m 97|[39m     expect(tout).not.toMatch(/Exécuter|Exécution|Relancer|Renvoyer|Env…
+    [90m   |[39m                      [31m^[39m
+    [90m 98|[39m   })[33m;[39m
+    [90m 99|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 07:01:24
+[2m   Duration [22m 734ms[2m (transform 163ms, setup 0ms, import 450ms, tests 36ms, environment 0ms)[22m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 07:01:27
+[2m   Duration [22m 739ms[2m (transform 179ms, setup 0ms, import 483ms, tests 37ms, environment 0ms)[22m
+

@@ -1,0 +1,11 @@
+
+Running 4 tests using 1 worker
+
+[1/4] e2e\navigation-parcours.spec.ts:198:7 › P058 — parcours unique entre applications › N1 : un contact du CRM ouvre la facturation FILTRÉE sur ce contact
+e2e\navigation-parcours.spec.ts:198:7 › P058 — parcours unique entre applications › N1 : un contact du CRM ouvre la facturation FILTRÉE sur ce contact
+◇ injected env (33) from .env.local
+
+[2/4] e2e\navigation-parcours.spec.ts:217:7 › P058 — parcours unique entre applications › N2 : une pièce dépliée renvoie vers le CRM sur SON contact (repère visible)
+[3/4] e2e\navigation-parcours.spec.ts:232:7 › P058 — parcours unique entre applications › N3 : un espace ouvre la facturation filtrée sur l'ESPACE (projectId)
+[4/4] e2e\navigation-parcours.spec.ts:248:7 › P058 — parcours unique entre applications › N4 : ouvrir deux fois la même application ne crée jamais une seconde fenêtre
+  4 passed (23.0s)

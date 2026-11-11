@@ -1,0 +1,17 @@
+@@REPLACE
+@FROM
+Huit portes rejouées après les écritures de `specs/048`, plus la porte **G10** (le job `reconstruct`),
+**jouée localement** :
+@TO
+Neuf portes (G1 → G9) rejouées après les écritures de `specs/048`, plus la porte **G10** (le job
+`reconstruct` de la CI), **jouée localement** :
+@@END
+@@REPLACE
+@FROM
+| G8 E2E Playwright complète | `log/v4-gate-e2e.log` puis `log/v4-gate-e2e-rejeu.log` | **90 collectés = 86 passed + 4 skipped**, `PW_EXIT=0` · le **1ᵉʳ** passage rendait **1 failed / did not run**, `PW_EXIT=1` (§ 4.5) |
+| G10 job `reconstruct` de la CI | `log/v4-ci-job.log` (+ `log/v4-fingerprint-ci-service.json`) | cinq étapes **conformes** : `LOCAL_CI_RUN=0`, `V4_CI_LOCAL_EXIT=0` · résidu **0 conteneur, 0 réseau** |
+@TO
+| G8 journal `drizzle/` | `git diff --stat -- drizzle/`, `git status --porcelain -- drizzle/` | `drizzle/meta/_journal.json` **156 insertions / 2 deletions** (le journal des 27 entrées, régénéré par `build-journal`) · **0** fichier `drizzle/NNNN_*.sql` modifié — une migration appliquée n'est **pas** retouchée (principe VI) · ajouts non suivis `0030_fk_set_null_columns.sql` et `meta/RECONSTRUCTION-P072.md` |
+| G9 E2E Playwright complète | `log/v4-gate-e2e.log` puis `log/v4-gate-e2e-rejeu.log` | **90 collectés = 86 passed + 4 skipped**, `PW_EXIT=0` · le **1ᵉʳ** passage rendait **84 passed / 4 skipped / 1 failed / 1 did not run**, `PW_EXIT=1` (§ 4.6) |
+| G10 job `reconstruct` de la CI | `log/v4-ci-job.log` (+ `log/v4-fingerprint-ci-service.json`) | cinq étapes **conformes** : `LOCAL_CI_RUN=0`, `V4_CI_LOCAL_EXIT=0` · résidu **0 conteneur, 0 réseau** |
+@@END

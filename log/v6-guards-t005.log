@@ -1,0 +1,43 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.7 [39m[90mD:/ALL_JARVIS/aria[39m
+
+ [31m❯[39m src/lib/db/migrations/journal.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 15[2mms[22m[39m
+[31m     [31m×[31m ne contient aucun fichier sans entrée, et aucune entrée sans fichier[39m[32m 10[2mms[22m[39m
+     [32m✓[39m porte l'ordre : idx = préfixe numérique du tag, strictement croissant[32m 1[2mms[22m[39m
+     [32m✓[39m conserve les métadonnées que Drizzle attend (version 7, dialecte postgresql, breakpoints)[32m 1[2mms[22m[39m
+     [32m✓[39m nomme ses trous de numérotation : la liste est gelée, ni allongée ni raccourcie[32m 0[2mms[22m[39m
+     [32m✓[39m ne tolère un `when: 0` que s'il est écrit dans la page de provenance (D-3)[32m 1[2mms[22m[39m
+     [32m✓[39m n'a fabriqué aucun snapshot (D-2) : la liste des snapshots présents est gelée[32m 0[2mms[22m[39m
+ [32m✓[39m src/lib/db/migrations/fk-set-null.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+ [32m✓[39m src/lib/pricing/refs.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/lib/db/migrations/apply-all-plan.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/lib/db/migrations/journal.test.ts[2m > [22mjournal des migrations — il est dérivé des fichiers, pas écrit à la main (P072)[2m > [22mne contient aucun fichier sans entrée, et aucune entrée sans fichier
+[31m[1mAssertionError[22m: fichiers .sql sans entrée de journal : 0031_pricing_engine: expected [ '0031_pricing_engine' ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "0031_pricing_engine",[39m
+[31m+ ][39m
+
+[36m [2m❯[22m src/lib/db/migrations/journal.test.ts:[2m68:102[22m[39m
+    [90m 66|[39m     const sansEntree = tagsFichiers.filter((t) => !tagsJournal.include…
+    [90m 67|[39m     const sansFichier = tagsJournal.filter((t) => !tagsFichiers.includ…
+    [90m 68|[39m     expect(sansEntree, `fichiers .sql sans entrée de journal : ${sansE…
+    [90m   |[39m                                                                                                      [31m^[39m
+    [90m 69|[39m     expect(sansFichier, `entrées de journal sans fichier .sql : ${sans…
+    [90m 70|[39m     expect(new Set(tagsJournal).size, "deux entrées portent le même ta…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m31 passed[39m[22m[90m (32)[39m
+[2m   Start at [22m 16:27:23
+[2m   Duration [22m 421ms[2m (transform 279ms, setup 0ms, import 382ms, tests 84ms, environment 0ms)[22m
+

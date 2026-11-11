@@ -1,0 +1,87 @@
+étape 1 : image pgvector/pgvector:pg18 · conteneur nommé aria-blank-p072 · port 127.0.0.1:51247
+étape 2 : mot de passe généré, longueur 24 (valeur jamais affichée)
+étape 3 : pg_isready → PRÊT après 4 requête(s)
+étape 4 : CREATE SCHEMA drizzle — fait
+  [p1] cible : longueur d'URL 44 (valeur jamais affichée) · transport conteneur
+  [p1] transport : conteneur aria-blank-p072 (psql) · journal 27 entrées (drizzle/meta/_journal.json)
+  [p1] enregistrements déjà en base : 0
+  [p1]   bookkeeping : tableau drizzle.__drizzle_migrations créé (base vierge)
+  [p1]   [APPLY]    0 0000_init
+  [p1]   [APPLY]    1 0001_cool_johnny_blaze
+  [p1]   [APPLY]    2 0002_kernel_foundation
+  [p1]   [APPLY]    3 0003_kernel_missions
+  [p1]   [APPLY]    4 0004_orchestrated_missions
+  [p1]   [APPLY]    9 0009_executor_id
+  [p1]   [APPLY]   10 0010_mission_steps_journal
+  [p1]   [APPLY]   11 0011_workflow_continuity
+  [p1]   [APPLY]   12 0012_real_auth_us1
+  [p1]   [APPLY]   13 0013_rag_chunks
+  [p1]   [APPLY]   14 0014_mission_approvals
+  [p1]   [APPLY]   15 0015_kernel_projects
+  [p1]   [APPLY]   16 0016_govern_missions_artifacts
+  [p1]   [APPLY]   17 0017_crm_governed
+  [p1]   [APPLY]   18 0018_erp_governed
+  [p1]   [APPLY]   19 0019_production_governed
+  [p1]   [APPLY]   20 0020_notifications
+  [p1]   [APPLY]   21 0021_mail_outbox
+  [p1]   [APPLY]   22 0022_party_and_seller
+  [p1]   [APPLY]   23 0023_seller_test_identity_correction
+  [p1]   [APPLY]   24 0024_documents_and_inbound
+  [p1]   [APPLY]   25 0025_en16931_full
+  [p1]   [APPLY]   26 0026_project_workspace
+  [p1]   [APPLY]   27 0027_orchestrated_mission_project
+  [p1]   [APPLY]   28 0028_direct_mission_project
+  [p1]   [APPLY]   29 0029_orchestrated_mission_approvals
+  [p1]   [APPLY]   30 0030_fk_set_null_columns
+  [p1] apply-all : APPLY 27 · SKIP 0 · ÉCHEC 0
+  [p1] étape 5 : apply-all passage 1 → EXIT 0
+  [p2] cible : longueur d'URL 44 (valeur jamais affichée) · transport conteneur
+  [p2] transport : conteneur aria-blank-p072 (psql) · journal 27 entrées (drizzle/meta/_journal.json)
+  [p2] enregistrements déjà en base : 27
+  [p2]   bookkeeping : tableau drizzle.__drizzle_migrations créé (base vierge)
+  [p2]   [SKIP]    0 0000_init
+  [p2]   [SKIP]    1 0001_cool_johnny_blaze
+  [p2]   [SKIP]    2 0002_kernel_foundation
+  [p2]   [SKIP]    3 0003_kernel_missions
+  [p2]   [SKIP]    4 0004_orchestrated_missions
+  [p2]   [SKIP]    9 0009_executor_id
+  [p2]   [SKIP]   10 0010_mission_steps_journal
+  [p2]   [SKIP]   11 0011_workflow_continuity
+  [p2]   [SKIP]   12 0012_real_auth_us1
+  [p2]   [SKIP]   13 0013_rag_chunks
+  [p2]   [SKIP]   14 0014_mission_approvals
+  [p2]   [SKIP]   15 0015_kernel_projects
+  [p2]   [SKIP]   16 0016_govern_missions_artifacts
+  [p2]   [SKIP]   17 0017_crm_governed
+  [p2]   [SKIP]   18 0018_erp_governed
+  [p2]   [SKIP]   19 0019_production_governed
+  [p2]   [SKIP]   20 0020_notifications
+  [p2]   [SKIP]   21 0021_mail_outbox
+  [p2]   [SKIP]   22 0022_party_and_seller
+  [p2]   [SKIP]   23 0023_seller_test_identity_correction
+  [p2]   [SKIP]   24 0024_documents_and_inbound
+  [p2]   [SKIP]   25 0025_en16931_full
+  [p2]   [SKIP]   26 0026_project_workspace
+  [p2]   [SKIP]   27 0027_orchestrated_mission_project
+  [p2]   [SKIP]   28 0028_direct_mission_project
+  [p2]   [SKIP]   29 0029_orchestrated_mission_approvals
+  [p2]   [SKIP]   30 0030_fk_set_null_columns
+  [p2] apply-all : APPLY 0 · SKIP 27 · ÉCHEC 0
+  [p2] étape 6 : apply-all passage 2 → EXIT 0 · SKIP 27 · APPLY 0
+  [fp] cible : longueur d'URL 44 (valeur jamais affichée)
+  [fp] transport : conteneur
+  [fp] empreinte : 1281 objets · sha256 c89fcf3a1612c807a191e9705ca5a49a6839461a58ed74ed9ce2ba01f30b969d · familles {"col":522,"contrainte":614,"extension":1,"index":99,"table":45}
+  [fp] empreinte écrite : log/v4-fingerprint-blank.json
+  [fp] étape 7 : empreinte de la base reconstruite → EXIT 0
+  [diff] A = log/v4-fingerprint-live.json
+  [diff] B = log/v4-fingerprint-blank.json
+  [diff] absents de B : 0
+  [diff] absents de A : 0
+  [diff] présents ailleurs mais DIFFÉRENTS : 1
+  [diff]   [≠] extension|vector
+  [diff]       A :: extension|vector|0.8.6
+  [diff]       B :: extension|vector|0.8.7
+  [diff] BILAN : A 1281 objets (7b82519936885af4…) · B 1281 objets (c89fcf3a1612c807…) · absents de B 0 · absents de A 0 · différents 1 · SHA IDENTIQUES : NON
+  [diff] étape 7 bis : --diff live ↔ vierge → EXIT 1 (0 = 0 écart)
+étape 8 : conteneur retiré · résidu compté — conteneurs nommés 0 · volumes 0
+RECONSTRUCT_EXIT=0

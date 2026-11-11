@@ -1,0 +1,7 @@
+
+Running 1 test using 1 worker
+
+◇ injected env (0) from .env.local
+  ok 1 e2e\erp-services.spec.ts:205:7 › T028 E2E — ERP · Prestations (reparution, prix relu, total du moteur) › S1 : prestation créée reparaît, chiffrée à la carte relue, total = celui que le moteur a écrit — et refus nommé sans carte (7.9s)
+
+  1 passed (11.2s)

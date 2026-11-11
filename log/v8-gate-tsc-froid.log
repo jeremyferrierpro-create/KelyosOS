@@ -1,0 +1,2 @@
+e2e/erp-services.spec.ts(163,5): error TS2304: Cannot find name 'token'.
+TSC_FROID_EXIT=2

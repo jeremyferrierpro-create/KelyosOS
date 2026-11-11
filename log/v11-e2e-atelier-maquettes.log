@@ -1,0 +1,9 @@
+
+Running 5 tests using 1 worker
+
+[1/5] e2e\atelier-maquettes.spec.ts:37:7 › T027 E2E — atelier · maquettes (5 parcours, sans acte) › P1 — poser un bloc (palette), réordonner à la SOURIS, puis au CLAVIER, et l'annonce live dit l'ordre
+[2/5] e2e\atelier-maquettes.spec.ts:72:7 › T027 E2E — atelier · maquettes (5 parcours, sans acte) › P2 — trois largeurs : le sélecteur change l'aperçu, et un écart ne fuit pas sur les autres
+[3/5] e2e\atelier-maquettes.spec.ts:100:7 › T027 E2E — atelier · maquettes (5 parcours, sans acte) › P3 — les jetons affichés sont ceux du DOCUMENT, et les 4 + 2 limites sont dites
+[4/5] e2e\atelier-maquettes.spec.ts:121:7 › T027 E2E — atelier · maquettes (5 parcours, sans acte) › P4 — bibliothèque : éditer une définition change ses N ≥ 2 instances à l'écran
+[5/5] e2e\atelier-maquettes.spec.ts:142:7 › T027 E2E — atelier · maquettes (5 parcours, sans acte) › P6 — la porte d'approbation s'ARRÊTE avant décision : code, diff, bornes affichés, AUCUN octet écrit
+  5 passed (22.8s)

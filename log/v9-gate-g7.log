@@ -1,0 +1,60 @@
+◇ injected env (0) from .env.local
+
+Running 100 tests using 4 workers
+
+◇ injected env (0) from .env.local
+◇ injected env (0) from .env.local
+◇ injected env (0) from .env.local
+  ok   1 e2e\cockpit-orchestrated.spec.ts:58:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E1: List orchestrated missions returns valid envelope (6.7s)
+[WebServer] [governance] refus route=/api/company code=forbidden correlationId=8FpX0kytyJKd36EtkC.iq
+[WebServer] [governance] refus route=/api/settings/pricing code=forbidden correlationId=KXriP7wi:dU2yi71rFNOm
+[WebServer] [governance] refus route=/api/missions code=forbidden correlationId=ycOCP-O8sMQs7ZIvUAkhl
+[WebServer] [governance] refus route=/api/artifacts code=forbidden correlationId=QjZ7wbo3yIEV9pchCQogV
+[WebServer] [browser] Hydratation Neon ignorée : Permission requise : mission:read. (src/store/useKelyos.ts:644:19)
+[WebServer] [governance] refus route=/api/settings/pricing/rate-cards code=forbidden correlationId=or-_GZ4XSKi9IC.r1q0F-
+[WebServer] [governance] refus route=/api/settings code=forbidden correlationId=HgLLDXR-MYfuT.Dr9kdbV
+[WebServer] [governance] refus route=/api/settings/pricing code=forbidden correlationId=quhBU3sVYS28Nu9xNKqN2
+[WebServer] [governance] refus route=/api/company code=forbidden correlationId=YmZmwvNYe43F7oEZnGps_
+  ok   5 e2e\cockpit-orchestrated.spec.ts:69:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E2: Create and execute a mission with system.info (8.4s)
+[WebServer] [governance] refus route=/api/settings/pricing/rate-cards code=forbidden correlationId=adKvYey-KWf-iPF_SIfiI
+[WebServer] [governance] refus route=/api/settings code=forbidden correlationId=TgXLcCEP-YnYfJfO2Up02
+  ok   2 e2e\connectors-settings.spec.ts:112:7 › P061 E2E — Réglages · section Connecteurs (passerelle gouvernée) › C1 : l'opérateur voit les onze connecteurs avec leurs états honnêtes, et ZÉRO secret (7.5s)
+T026 · parcours A terminé (gabarit → refus → correction → enregistrer → recharger → base).
+  ok   4 e2e\atelier-diagrammes.spec.ts:134:7 › T026 E2E — atelier · diagrammes (gabarit, refus nommé, enregistrement, PNG, cloison) › gabarit → rendu aux dimensions du moteur → faute nommée → correction → enregistrer → recharger → base (8.0s)
+  ok   3 e2e\atelier-schema.spec.ts:96:7 › T026 E2E — atelier · schéma (photographie datée, deux vues, diff, aucune écriture) › relecture → les deux vues, le refus nommé et le DDL d'un sous-ensemble ; la base du tenant reste vide (10.1s)
+  ok   9 e2e\atelier-schema.spec.ts:185:7 › T026 E2E — atelier · schéma (photographie datée, deux vues, diff, aucune écriture) › un nom de table hors format est refusé avant la base, et l'anti-énumération ne nomme pas l'absent (394ms)
+◇ injected env (0) from .env.local
+[WebServer] [governance] refus route=/api/artifacts code=forbidden correlationId=w6K0_OgB0wai8HYaCBNM1
+[WebServer] [browser] Hydratation Neon ignorée : Permission requise : mission:read. (src/store/useKelyos.ts:644:19)
+[WebServer] [governance] refus route=/api/missions code=forbidden correlationId=PJ7pZFHpSVXihlKd_D1IK
+T026 · image à l'écran : {"complete":true,"naturelle":376,"longueur":6454,"debut":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww."}
+[WebServer] [governance] refus route=/api/settings/pricing code=forbidden correlationId=pTjcM68m5os6MuUfM3tDO
+[WebServer] [governance] refus route=/api/settings code=forbidden correlationId=kYr6C6ectF3R35YBoxxLO
+[WebServer] [governance] refus route=/api/connectors code=forbidden correlationId=S-4I2fa4yf3EU5AwJE8wT
+[WebServer] [governance] refus route=/api/company code=forbidden correlationId=KBlLqB1I2s3rMjqW47JW.
+  ok   7 e2e\connectors-settings.spec.ts:146:7 › P061 E2E — Réglages · section Connecteurs (passerelle gouvernée) › C2 : un compte sans connector:read voit le refus NOMMÉ, jamais une liste vide (5.0s)
+[WebServer] [governance] refus route=/api/settings/pricing/rate-cards code=forbidden correlationId=BS9u_C4S6i5QhEDBfuJ-v
+  ok   6 e2e\cockpit-orchestrated.spec.ts:98:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E3: Cancel terminal mission returns 409 (5.5s)
+[WebServer] [governance] refus route=/api/connectors code=unauthorized correlationId=7vmwKVXF_vKvzfFTuCIIt
+[WebServer] [governance] refus route=/api/settings/pricing code=forbidden correlationId=oTHKl36CzsnmVF1ystvpm
+[WebServer] [governance] refus route=/api/settings code=forbidden correlationId=RKBDKeXFTIx8kCnx9X3BU
+[WebServer] [governance] refus route=/api/connectors code=forbidden correlationId=2wlvKRG7qNz2SUCFcMVxS
+T026 · parcours B terminé, PNG de 61159 octets.
+  ok   8 e2e\atelier-diagrammes.spec.ts:209:7 › T026 E2E — atelier · diagrammes (gabarit, refus nommé, enregistrement, PNG, cloison) › les deux exports sortent du navigateur : PNG rastérisé et SVG texte (4.8s)
+  ok  11 e2e\connectors-settings.spec.ts:154:7 › P061 E2E — Réglages · section Connecteurs (passerelle gouvernée) › C3 : anonyme → 401 du noyau sur la route réelle, aucune donnée servie (109ms)
+◇ injected env (0) from .env.local
+  ok  12 e2e\cockpit-orchestrated.spec.ts:123:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E4: Idempotent cancel on already-cancel_requested state (1.4s)
+[WebServer] [governance] refus route=/api/cockpit/missions/orchestrated code=unauthorized correlationId=477KbQU8Inbfl:EH2BV.y
+  ok  15 e2e\cockpit-orchestrated.spec.ts:141:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E5: Unauthenticated request returns 401 (298ms)
+[WebServer] [governance] refus route=/api/cockpit/missions/orchestrated/fake-id/cancel code=unauthorized correlationId=H:9oQ9thYZhcqEBjGlV6:
+  ok  16 e2e\cockpit-orchestrated.spec.ts:151:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E6: Unauthenticated cancel returns 401 (1.1s)
+[WebServer] [kelyos] origine refusée { originHost: 'evil.example.com', accepted: [ 'localhost:3777' ] }
+[WebServer] [governance] refus route=/api/cockpit/missions/orchestrated code=forbidden correlationId=mJhI:mDAiUw3DT-keAhU0
+  ok  17 e2e\cockpit-orchestrated.spec.ts:162:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E7: POST with non-trusted origin is rejected (1.4s)
+  ok  13 e2e\atelier-diagrammes.spec.ts:280:7 › T026 E2E — atelier · diagrammes (gabarit, refus nommé, enregistrement, PNG, cloison) › le voisin ne voit pas l'artefact, et la voie le lui rend vide sans lever (6.1s)
+[WebServer] [governance] refus route=/api/atelier/reverse-schema code=unauthorized correlationId=6yC4gw:bjzdRht2JXjDdN
+  ok  19 e2e\atelier-diagrammes.spec.ts:296:7 › T026 E2E — atelier · diagrammes (gabarit, refus nommé, enregistrement, PNG, cloison) › sans session, la relecture du schéma refuse et ne dit rien du tenant (67ms)
+◇ injected env (0) from .env.local
+  ok  18 e2e\cockpit-orchestrated.spec.ts:180:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E8: Page loads with boot sequence (3.0s)
+[WebServer] [governance] refus route=/api/projects code=forbidden correlationId=AdNyZAlxeHou_0p7XqidD
+[WebServer] [governance] refus route=/api/projects code=forbidden correlationId=VVJs2QJeaNveF9Szs.GUv

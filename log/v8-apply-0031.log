@@ -1,0 +1,66 @@
+◇ injected env (33) from .env.local
+DATABASE_URL présent : longueur 151 (valeur jamais affichée)
+
+=== 1. ÉTAT AVANT (relu en base) ===
+  sur 10 tables attendues : 0 présente(s), 10 absente(s)
+  absentes : erp_service_families, erp_services, erp_rate_cards, erp_payment_terms, erp_payment_term_lines, erp_fx_rates, erp_price_versions, erp_price_version_lines, erp_pricing_traces, erp_pricing_settings
+  journal : 0031 absente
+
+=== 2. ÉPREUVE AVANT — l'absence est mesurée, pas racontée ===
+  · INSERT erp_rate_cards → SQLSTATE=42P01 :: relation "erp_rate_cards" does not exist
+  ✓ table absente (42P01) — le défaut est bien celui que 0031 vient fermer
+
+=== 3. APPLICATION drizzle/0031_pricing_engine.sql ===
+  25 instructions à jouer
+  OK: CREATE EXTENSION IF NOT EXISTS btree_gist;
+  OK: CREATE UNIQUE INDEX IF NOT EXISTS "crm_deals_tenant_id_unique_index" ON "crm
+  OK: CREATE TABLE IF NOT EXISTS "erp_service_families" (
+  OK: CREATE TABLE IF NOT EXISTS "erp_services" (
+  OK: CREATE TABLE IF NOT EXISTS "erp_rate_cards" (
+  OK: CREATE UNIQUE INDEX IF NOT EXISTS "erp_rate_cards_open_unique"
+  OK: CREATE TABLE IF NOT EXISTS "erp_payment_terms" (
+  OK: CREATE TABLE IF NOT EXISTS "erp_payment_term_lines" (
+  OK: CREATE TABLE IF NOT EXISTS "erp_fx_rates" (
+  OK: CREATE TABLE IF NOT EXISTS "erp_price_versions" (
+  OK: CREATE UNIQUE INDEX IF NOT EXISTS "erp_price_versions_deal_number_unique"
+  OK: CREATE UNIQUE INDEX IF NOT EXISTS "erp_price_versions_document_number_unique
+  OK: CREATE TABLE IF NOT EXISTS "erp_price_version_lines" (
+  OK: CREATE TABLE IF NOT EXISTS "erp_pricing_traces" (
+  OK: CREATE INDEX IF NOT EXISTS "idx_erp_pricing_traces_version" ON "erp_pricing_
+  OK: CREATE TABLE IF NOT EXISTS "erp_pricing_settings" (
+  OK: ALTER TABLE "erp_document_lines" ADD COLUMN IF NOT EXISTS "service_id" uuid;
+  OK: ALTER TABLE "erp_document_lines" DROP CONSTRAINT IF EXISTS "erp_document_lin
+  OK: ALTER TABLE "erp_document_lines" ADD CONSTRAINT "erp_document_lines_service_
+  OK: CREATE INDEX IF NOT EXISTS "idx_erp_services_tenant_family" ON "erp_services
+  OK: CREATE INDEX IF NOT EXISTS "idx_erp_rate_cards_lookup" ON "erp_rate_cards" (
+  OK: CREATE INDEX IF NOT EXISTS "idx_erp_price_versions_tenant_status" ON "erp_pr
+  OK: CREATE INDEX IF NOT EXISTS "idx_erp_price_version_lines_version_position" ON
+  OK: CREATE INDEX IF NOT EXISTS "idx_erp_payment_term_lines_term_position" ON "er
+  OK: CREATE INDEX IF NOT EXISTS "idx_erp_fx_rates_pair_valid" ON "erp_fx_rates" (
+  RECORDED hash=02764c063181
+
+=== 4. VÉRIFICATION STRUCTURELLE RELUE EN BASE ===
+  tables présentes : 10 / 10
+  colonnes par table : erp_fx_rates=9 erp_payment_term_lines=11 erp_payment_terms=6 erp_price_version_lines=13 erp_price_versions=16 erp_pricing_settings=7 erp_pricing_traces=9 erp_rate_cards=14 erp_service_families=7 erp_services=12
+  erp_rate_cards_period_excl :: EXCLUDE USING gist (tenant_id WITH =, COALESCE(family_id, '00000000-0000-0000-0000-000000000000'::uuid) WITH =, COALESCE(role_code, '*'::character var
+  ✓ la garde de recouvrement est stockée en EXCLUDE USING gist (D-3bis rendu par la mesure)
+  erp_rate_cards_open_unique :: CREATE UNIQUE INDEX erp_rate_cards_open_unique ON public.erp_rate_cards USING btree (tenant_id, rate_kind, COALESCE(family_id, '00000000-0000-0000-000
+  extension btree_gist installée : true
+
+=== 5. ÉPREUVE APRÈS dans un tenant éphémère (slug epreuve-0031-1793780257608) — l'atelier de démo n'est pas touché ===
+  · famille avec marge cible à 10 000 bps (= prix sans coût) → SQLSTATE=23514 :: new row for relation "erp_service_families" violates check constraint "erp_service_families_margin_chk"
+  ✓ famille avec marge cible à 10 000 bps (= prix sans coût) : refusé en 23514 comme attendu
+  ✓ famille posée à 3 000 bps : 4259f5c9-c04e-48ca-9b4f-1569cbb7886d
+  · carte de taux en unité `page` (hors liste fermée) → SQLSTATE=23514 :: new row for relation "erp_rate_cards" violates check constraint "erp_rate_cards_unit_chk"
+  ✓ carte de taux en unité `page` (hors liste fermée) : refusé en 23514 comme attendu
+  · carte A : du 2026-01-01 au 2026-05-31 (période FERMÉE) → SQLSTATE=AUCUNE_ERREUR
+  ✓ carte A : du 2026-01-01 au 2026-05-31 (période FERMÉE) : accepté
+file:///D:/ALL_JARVIS/aria/scripts/apply-0031.mjs:219
+  const [a] = await tente(
+              ^
+
+TypeError: (intermediate value) is not iterable
+    at file:///D:/ALL_JARVIS/aria/scripts/apply-0031.mjs:219:15
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+Node.js v24.21.0

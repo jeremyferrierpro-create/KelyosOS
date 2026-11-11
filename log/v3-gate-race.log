@@ -1,0 +1,43 @@
+◇ injected env (0) from .env.local
+=== LOT 11 RACE TEST: Atomic state transitions on Neon ===
+
+[T1] cancel_requested vs succeeded on same mission (two connections)
+  Result: r1={"ok":true,"state":"cancel_requested"}, r2={"ok":true,"state":"succeeded"}, final=succeeded
+  PASS: final state is a valid terminal/cancellable state
+
+[T2] Two connections both attempt running→succeeded (should only one match)
+  Result: r1={"ok":true,"state":"succeeded"}, r2={"ok":false}, final=succeeded
+  PASS: final state is terminal (succeeded or failed)
+
+[T3] Attempt to overwrite succeeded → cancelled (must fail)
+  Result: late={"ok":false}, final=succeeded
+  PASS: terminal state NOT overwritten
+
+[T4] Attempt pending → succeeded (invalid, must go through running)
+  Result: {"ok":false}, final=pending
+  PASS: invalid transition rejected
+
+[T5] Process A runs, Process B cancels via DB, A observes between steps
+  B wrote cancel: true, A detected: true, A finalized cancelled: true, state=cancelled
+  PASS: cross-process cancel detected and finalized
+
+[T6] Cancel a mission already in succeeded state (must fail atomically)
+  Result: cancel={"ok":false}, final=succeeded
+  PASS: cancel on terminal rejected, state unchanged
+
+[T7] Double cancel: running → cancel_requested → cancel_requested (second must fail)
+  First: true, Second: false, final=cancel_requested
+  PASS: second cancel from running sources fails (already cancel_requested)
+
+[T8] LOT17: journal accepts state `uncertain` (no CHECK/DDL needed)
+  Stored state: uncertain
+  PASS: 'uncertain' persists unchanged (varchar capacity 20)
+
+[T9] LOT17: late succeeded write cannot overwrite terminal `uncertain`
+  Rows updated by late write: 0, final=uncertain
+  PASS: terminal 'uncertain' NOT overwritten by a late result
+
+[CLEANUP] Removing LOT11-RACE- test missions...
+  Deleted 8 test records.
+
+=== RESULTS: 9 PASS, 0 FAIL ===

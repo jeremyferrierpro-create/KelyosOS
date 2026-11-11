@@ -1,0 +1,31 @@
+
+Running 1 test using 1 worker
+
+◇ injected env (0) from .env.local
+  x  1 e2e\erp-installments.spec.ts:282:7 › T034 E2E — ERP · Échéancier (poser, rapprocher, lire l'étape) › E1 : plan posé par la voie gouvernée, lu à l'écran, rapproché par un règlement ciblé et un règlement d'écran — refus nommés (0ms)
+
+
+  1) e2e\erp-installments.spec.ts:282:7 › T034 E2E — ERP · Échéancier (poser, rapprocher, lire l'étape) › E1 : plan posé par la voie gouvernée, lu à l'écran, rapproché par un règlement ciblé et un règlement d'écran — refus nommés 
+
+    Error: facture → 400 {"ok":false,"error":{"code":"invalid_input","message":"Taux de TVA hors du pack légal du vendeur : 2000 (points de base).","details":{"reason":"tax_rate_not_in_pack","offenders":[2000],"allowed":[]}},"correlationId":"RJlqPtQoat0nQy.3Y4dnE"}
+
+    expect(received).toBeTruthy()
+
+    Received: false
+
+      171 |     headers: { origin: BASE },
+      172 |   });
+    > 173 |   expect(doc.ok(), `facture → ${doc.status()} ${await doc.text()}`).toBeTruthy();
+          |                                                                     ^
+      174 |   const documentId = (await doc.json()).data.document.id as string;
+      175 |
+      176 |   const emis = await api.patch(`/api/erp/documents?id=${documentId}`, {
+        at creerFacture (D:\ALL_JARVIS\aria\e2e\erp-installments.spec.ts:173:69)
+        at D:\ALL_JARVIS\aria\e2e\erp-installments.spec.ts:259:18
+
+    Error Context: test-results\erp-installments-T034-E2E--2d52b-ment-d-écran-—-refus-nommés\error-context.md
+
+    Error Context: test-results\erp-installments-T034-E2E--2d52b-ment-d-écran-—-refus-nommés\error-context.md
+
+  1 failed
+    e2e\erp-installments.spec.ts:282:7 › T034 E2E — ERP · Échéancier (poser, rapprocher, lire l'étape) › E1 : plan posé par la voie gouvernée, lu à l'écran, rapproché par un règlement ciblé et un règlement d'écran — refus nommés 

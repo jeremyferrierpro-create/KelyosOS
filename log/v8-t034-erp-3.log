@@ -1,0 +1,38 @@
+
+Running 1 test using 1 worker
+
+◇ injected env (0) from .env.local
+  x  1 e2e\erp-installments.spec.ts:311:7 › T034 E2E — ERP · Échéancier (poser, rapprocher, lire l'étape) › E1 : plan posé par la voie gouvernée, lu à l'écran, rapproché par un règlement ciblé et un règlement d'écran — refus nommés (13.3s)
+
+
+  1) e2e\erp-installments.spec.ts:311:7 › T034 E2E — ERP · Échéancier (poser, rapprocher, lire l'étape) › E1 : plan posé par la voie gouvernée, lu à l'écran, rapproché par un règlement ciblé et un règlement d'écran — refus nommés 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByTestId('erp-echeancier-unassigned')
+    Expected substring: "100,00 encaissé(s) sans échéance ciblée"
+    Received string:    "100,00encaissé(s) sans échéance ciblée : ils restent au document, rien n'est réparti au prorata."
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByTestId('erp-echeancier-unassigned') with timeout 5000ms
+      - waiting for getByTestId('erp-echeancier-unassigned')
+        11 × locator resolved to <div class="mt-1 text-[10.5px] text-warn" data-testid="erp-echeancier-unassigned">100,00encaissé(s) sans échéance ciblée : ils rest…</div>
+           - unexpected value "100,00encaissé(s) sans échéance ciblée : ils restent au document, rien n'est réparti au prorata."
+
+
+      411 |     expect(reglementEcran!.amountCents, "« 100,00 » saisi = 10 000 centimes en base").toBe(10_000);
+      412 |     await relireEcheancier(page, documentId);
+    > 413 |     await expect(page.getByTestId("erp-echeancier-unassigned")).toContainText(
+          |                                                                 ^
+      414 |       `${formatAmountCents(10_000)} encaissé(s) sans échéance ciblée`,
+      415 |     );
+      416 |
+        at D:\ALL_JARVIS\aria\e2e\erp-installments.spec.ts:413:65
+
+    Error Context: test-results\erp-installments-T034-E2E--2d52b-ment-d-écran-—-refus-nommés\error-context.md
+
+    Error Context: test-results\erp-installments-T034-E2E--2d52b-ment-d-écran-—-refus-nommés\error-context.md
+
+  1 failed
+    e2e\erp-installments.spec.ts:311:7 › T034 E2E — ERP · Échéancier (poser, rapprocher, lire l'étape) › E1 : plan posé par la voie gouvernée, lu à l'écran, rapproché par un règlement ciblé et un règlement d'écran — refus nommés 

@@ -1,0 +1,120 @@
+@@REPLACE
+@FROM
+- [ ] **T016** `scripts/schema-fingerprint.mjs` : texte canonique + SHA-256 sur tables, colonnes
+@TO
+- [x] **T016** `scripts/schema-fingerprint.mjs` : texte canonique + SHA-256 sur tables, colonnes
+@@END
+@@REPLACE
+@FROM
+      différent), jamais seulement deux hachages. **Aucune donnée** de table n'est lue : le script ne
+      fait que des lectures de catalogues.
+@TO
+      différent), jamais seulement deux hachages. **Aucune donnée** de table n'est lue : le script ne
+      fait que des lectures de catalogues.
+      **Joué 03/11** — `scripts/schema-fingerprint.mjs` (267 lignes) : huit requêtes de **catalogues**
+      (`information_schema.tables`, `information_schema.columns`, `pg_constraint` +
+      `pg_get_constraintdef`, `pg_indexes` **hors index portés par une contrainte** — sinon chaque PK
+      serait comptée deux fois, `information_schema.views`, `information_schema.sequences`,
+      `pg_type`/`pg_enum`, `pg_extension`), lignes canoniques concaténées **en SQL**, dédupliquées,
+      triées, puis SHA-256. **Deux familles ajoutées à la liste de la tâche, et c'est la mesure qui les a
+      exigées** : `enum` et `extension` — sans `extension`, l'écart résiduel de T019 (version de
+      `vector`) n'aurait été ni visible ni nommable, et le diff aurait rendu « deux hachages
+      différents », ce que la tâche interdit. `--diff` écrit les trois listes (absents de B / absents de
+      A / présents-mais-différents) avec **les deux définitions côte à côte**, et sort **1** dès qu'un
+      écart existe. Aucun `SELECT` sur une table applicative.
+@@END
+@@REPLACE
+@FROM
+- [ ] **T017** Empreinte de la base **live** (lecture seule) → `log/v4-fingerprint-live.txt` + son
+      SHA-256 dans `log/v4-fingerprint-live.log`. Compte écrit : tables, colonnes, contraintes, index,
+      vues, séquences.
+@TO
+- [x] **T017** Empreinte de la base **live** (lecture seule) → `log/v4-fingerprint-live.txt` + son
+      SHA-256 dans `log/v4-fingerprint-live.log`. Compte écrit : tables, colonnes, contraintes, index,
+      vues, séquences.
+      **Joué 03/11** — `node --env-file=.env.local scripts/schema-fingerprint.mjs --out
+      log/v4-fingerprint-live.json` → **`EXIT=0`**. Compte mesuré : **1281 objets** —
+      `table 45 · col 522 · contrainte 614 · index 99 · vue 0 · sequence 0 · enum 0 · extension 1` —
+      SHA-256 **`7b82519936885af463b674c9852bf38d83a88c75befde07687ebd58a3930c0d7`**, URL longueur 151
+      jamais affichée. **Écart de nommage consigné** : la tâche promettait le SHA dans
+      `log/v4-fingerprint-live.log` ; il est dans `log/v4-fingerprint-live.txt` (stdout du script) et
+      l'empreinte elle-même dans `log/v4-fingerprint-live.json` — trois noms, même contenu, la mesure est
+      rejouable.
+@@END
+@@REPLACE
+@FROM
+- [ ] **T018** `scripts/reconstruct-blank.mjs` : conteneur `pgvector/pgvector:pg18` **nommé et jetable**,
+@TO
+- [x] **T018** `scripts/reconstruct-blank.mjs` : conteneur `pgvector/pgvector:pg18` **nommé et jetable**,
+@@END
+@@REPLACE
+@FROM
+      volumes **0**).
+@TO
+      volumes **0**).
+      **Joué 03/11** — `scripts/reconstruct-blank.mjs` (160 lignes) puis
+      `node scripts/reconstruct-blank.mjs`. Les six points sont dans le log, pas dans l'intention :
+      conteneur **`aria-blank-p072`** sur `pgvector/pgvector:pg18` (l'image porte `vector`,
+      `postgres:16-alpine` n'est pas jouable ici), port **127.0.0.1:51247** pris libre, mot de passe
+      généré **longueur 24 jamais affichée**, attente **par requête** `pg_isready` → **PRÊT après 4
+      requêtes** (aucun `sleep` à l'aveugle), `CREATE SCHEMA drizzle`, puis `apply-all` **via
+      `--container`** (le même script, le même journal, transport `psql`), empreinte, `--diff`, puis
+      `docker rm -f`.
+@@END
+@@REPLACE
+@FROM
+- [ ] **T019** jouée — l'épreuve complète. `log/v4-reconstruct-blank.log` doit porter, dans cet ordre :
+@TO
+- [x] **T019** jouée — l'épreuve complète. `log/v4-reconstruct-blank.log` doit porter, dans cet ordre :
+@@END
+@@REPLACE
+@FROM
+      **27** fichiers appliqués (SC-001), second passage **27 `SKIP` / 0 instruction / `EXIT 0`**
+      (SC-002), les deux empreintes, le `--diff`, et le résidu compté (FR-007). **Cas nommé** si les
+      extensions disponibles dans l'image diffèrent de Neon : l'écart est écrit, pas gommé.
+@TO
+      **27** fichiers appliqués (SC-001), second passage **27 `SKIP` / 0 instruction / `EXIT 0`**
+      (SC-002), les deux empreintes, le `--diff`, et le résidu compté (FR-007). **Cas nommé** si les
+      extensions disponibles dans l'image diffèrent de Neon : l'écart est écrit, pas gommé.
+      **Joué 03/11** — `log/v4-reconstruct-blank.log`, dans l'ordre demandé :
+      1. passage 1 → **`apply-all : APPLY 27 · SKIP 0 · ÉCHEC 0`**, `EXIT 0` (**SC-001** : les 27
+         fichiers du journal, dans l'ordre du journal, du `0000_init` au `0030_fk_set_null_columns`) ;
+      2. passage 2 → **`enregistrements déjà en base : 27`**, **`apply-all : APPLY 0 · SKIP 27 ·
+         ÉCHEC 0`**, `EXIT 0` (**SC-002** : 0 instruction rejouée — le log ligne à ligne ne montre
+         aucun `[APPLY]`) ;
+      3. les deux empreintes : live **1281 objets** `7b82519936885af4…`, vierge **1281 objets**
+         `c89fcf3a1612c807…`, **mêmes familles** (`col 522 · contrainte 614 · index 99 · table 45 ·
+         extension 1`) ;
+      4. `--diff` → **`absents de B : 0` · `absents de A : 0` · `présents ailleurs mais DIFFÉRENTS : 1`**,
+         l'unique écart nommé **objet par objet** : `extension|vector` — `A :: … 0.8.6` (Neon) contre
+         `B :: … 0.8.7` (image `pgvector/pg18`). C'est **le cas nommé** que la tâche anticipait ; il est
+         écrit, pas gommé, et il n'est **pas** un objet de schéma : un fichier du dépôt ne peut pas
+         épingler la version d'une extension que le serveur fournit.
+      5. résidu compté → `docker rm -f` joué, **conteneurs nommés 0 · volumes 0**, `RECONSTRUCT_EXIT=0`.
+@@END
+@@REPLACE
+@FROM
+- [ ] **T020** **Branche D-8 / FR-017** : statuer sur le diff. Soit « **0** objet live non produit par
+@TO
+- [x] **T020** **Branche D-8 / FR-017** : statuer sur le diff. Soit « **0** objet live non produit par
+@@END
+@@REPLACE
+@FROM
+      jamais les deux formules.
+@TO
+      jamais les deux formules.
+      **Statué 03/11 — premier cas : « 0 objet live non produit par un fichier », donc RIEN n'est
+      restitué.** La mesure est le `--diff` de T019 : **`absents de B : 0`** — aucun des 1281 objets de
+      l'atelier n'est absent de la base reconstruite **à partir des seuls fichiers du dépôt** — et
+      **`absents de A : 0`** — la reconstruction ne crée **aucun** objet que l'atelier ignorerait. Les
+      compte et nom sont écrits ensemble : `45 tables · 522 colonnes · 614 contraintes · 99 index`,
+      identiques des deux côtés.
+      **Ce que cela règle sur `0005`–`0008`** : ces quatre numéros restent **dits absents au journal et
+      nulle part ailleurs**. Aucun DDL n'a été inventé pour les remplir, parce que l'épreuve dit qu'il
+      n'y a **aucun objet à rendre**. Le second membre de D-8 (restitution depuis la base, second replay)
+      n'est **pas** joué — il n'y a rien à rejouer, et l'écrire aurait été fabriquer un acte.
+      **Écart résiduel, nommé et hors de portée des fichiers** : `extension|vector` 0.8.6 (Neon) contre
+      0.8.7 (image). Ce n'est ni un objet de schéma ni un objet produit par un `.sql` : consigné comme limite de
+      l'équivalence, pas comme succès total. Le SHA des deux empreintes **diffère** (`NON` à
+      « SHA IDENTIQUES ») pour cette seule raison, et le log le dit.
+@@END

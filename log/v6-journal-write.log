@@ -1,0 +1,3 @@
+build-journal : DATABASE_URL absent → les dates viennent du dépôt (`git log`), source écrite.
+drizzle/meta/_journal.json : 27 → 28 entrées · original sauvegardé sous log/v4-journal-avant-2026-11-03.json
+provenance écrite : drizzle/meta/RECONSTRUCTION-P072.md (28 entrées datées avec source · 27 écart(s) de `when` écrits)

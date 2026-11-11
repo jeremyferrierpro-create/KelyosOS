@@ -1,0 +1,65 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.7 [39m[90mD:/ALL_JARVIS/aria[39m
+
+ [31m❯[39m src/components/apps/ecrans-gardes-044.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 23[2mms[22m[39m
+[31m     [31m×[31m les trois écrans ne rappellent aucune dérivation, ne lisent pas l'horloge et n'importent que la liste fermée[39m[32m 14[2mms[22m[39m
+[31m     [31m×[31m les trois écrans n'ont aucune affordance d'envoi (surface gelée au compte mesuré) et les six modules purs n'appellent ni réseau ni minuteur[39m[32m 8[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/components/apps/ecrans-gardes-044.test.ts[2m > [22m044 T032 — « pas de recalcul client » : les écrans lisent l'état dérivé, ils ne le refont pas[2m > [22mles trois écrans ne rappellent aucune dérivation, ne lisent pas l'horloge et n'importent que la liste fermée
+[31m[1mAssertionError[22m: [{"fichier":"src/components/apps/ErpEcheancier.tsx","nom":"settlementOf","compte":1}]: expected [ { …(3) } ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   {[39m
+[31m+     "compte": 1,[39m
+[31m+     "fichier": "src/components/apps/ErpEcheancier.tsx",[39m
+[31m+     "nom": "settlementOf",[39m
+[31m+   },[39m
+[31m+ ][39m
+
+[36m [2m❯[22m src/components/apps/ecrans-gardes-044.test.ts:[2m182:50[22m[39m
+    [90m180|[39m       )[33m,[39m
+    [90m181|[39m     )[33m;[39m
+    [90m182|[39m     [34mexpect[39m(recalculs[33m,[39m [33mJSON[39m[33m.[39m[34mstringify[39m(recalculs))[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m   |[39m                                                  [31m^[39m
+    [90m183|[39m
+    [90m184|[39m     [35mconst[39m horloges [33m=[39m [33mECRANS_044[39m[33m.[39m[34mflatMap[39m((f) [33m=>[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/components/apps/ecrans-gardes-044.test.ts[2m > [22m044 T032 — « aucun bouton d'envoi » à l'écran, « aucun `fetch` dans un module pur »[2m > [22mles trois écrans n'ont aucune affordance d'envoi (surface gelée au compte mesuré) et les six modules purs n'appellent ni réseau ni minuteur
+[31m[1mAssertionError[22m: [{"fichier":"src/components/apps/ErpEcheancier.tsx","verbe":"Envoyer","compte":1}]: expected [ { …(3) } ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   {[39m
+[31m+     "compte": 1,[39m
+[31m+     "fichier": "src/components/apps/ErpEcheancier.tsx",[39m
+[31m+     "verbe": "Envoyer",[39m
+[31m+   },[39m
+[31m+ ][39m
+
+[36m [2m❯[22m src/components/apps/ecrans-gardes-044.test.ts:[2m230:44[22m[39m
+    [90m228|[39m       )[33m,[39m
+    [90m229|[39m     )[33m;[39m
+    [90m230|[39m     [34mexpect[39m(envois[33m,[39m [33mJSON[39m[33m.[39m[34mstringify[39m(envois))[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m   |[39m                                            [31m^[39m
+    [90m231|[39m
+    [90m232|[39m     // Surface **comptée**, pas espérée — leçon de T031 : un grep de m…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m   Start at [22m 07:19:48
+[2m   Duration [22m 353ms[2m (transform 41ms, setup 0ms, import 56ms, tests 23ms, environment 0ms)[22m
+

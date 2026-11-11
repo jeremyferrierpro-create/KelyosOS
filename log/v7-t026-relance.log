@@ -1,0 +1,436 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.7 [39m[90mD:/ALL_JARVIS/aria[39m
+
+ [31m❯[39m src/lib/crm/followups-store.test.ts [2m([22m[2m21 tests[22m[2m | [22m[31m5 failed[39m[2m)[22m[32m 46[2mms[22m[39m
+     [32m✓[39m le tenant est le PREMIER paramètre de l'instruction, et l'état n'est pas une colonne[32m 16[2mms[22m[39m
+     [32m✓[39m la file ouverte n'est pas l'historique clos : `result is null` est dans le WHERE[32m 1[2mms[22m[39m
+     [32m✓[39m le jour attendu se juge sur le `todayIso` REÇU, pas sur l'horloge de la machine[32m 1[2mms[22m[39m
+     [32m✓[39m une relance close est `done` QUELLE QUE SOIT la date du jour — le fait humain prime la dérive[32m 1[2mms[22m[39m
+[31m     [31m×[31m une relance d'un autre tenant n'est PAS distinguable d'une relance absente[39m[32m 8[2mms[22m[39m
+[31m     [31m×[31m un identifiant d'affaire illisible est refusé avant tout appel (422), pas envoyé en `22P02`[39m[32m 2[2mms[22m[39m
+     [32m✓[39m la forme est jugée AVANT l'appel réseau : un canal hors liste n'ouvre aucune instruction[32m 1[2mms[22m[39m
+[31m     [31m×[31m une programmation écrit la relance et ne nomme AUCUNE colonne d'outbox[39m[32m 2[2mms[22m[39m
+     [32m✓[39m une affaire d'un voisin se rend comme une affaire absente (FK composite, `23503` sur `.cause`)[32m 1[2mms[22m[39m
+[31m     [31m×[31m une erreur sans code remonte telle quelle : le dépôt ne devine jamais une cause[39m[32m 2[2mms[22m[39m
+     [32m✓[39m le `WHERE` porte la clôture unique ET la loi du jour : rien n'est décidé après lecture[32m 1[2mms[22m[39m
+     [32m✓[39m second geste : aucune ligne écrite, et le refus rend les faits RÉELS de la base[32m 1[2mms[22m[39m
+     [32m✓[39m relance absente : `not_found`, et le dépôt n'a écrit aucune valeur[32m 1[2mms[22m[39m
+     [32m✓[39m clôture antérieure au jour attendu : le refus est nommé avec l'écart mesuré, la garde étant en base[32m 1[2mms[22m[39m
+     [32m✓[39m un résultat hors liste ne part pas en SQL[32m 1[2mms[22m[39m
+     [32m✓[39m sans jour envoyé, le jour du geste est celui du serveur (précédent `addPayment`)[32m 1[2mms[22m[39m
+     [32m✓[39m le `DELETE` porte `result is null` : une relance close entre-temps ne disparaît pas[32m 1[2mms[22m[39m
+     [32m✓[39m une relance ouverte se retire, et le dépôt rend un booléen et non un silence[32m 0[2mms[22m[39m
+     [32m✓[39m absente ou voisine : `not_found`, jamais « supprimée »[32m 1[2mms[22m[39m
+     [32m✓[39m base non configurée = indisponibilité (503), pas un tableau vide[32m 0[2mms[22m[39m
+[31m     [31m×[31m le fichier ne nomme NI la file d'envoi NI un planificateur (invariants 4 et SC-002)[39m[32m 1[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 5 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/lib/crm/followups-store.test.ts[2m > [22mlistFollowups / getFollowup — la lecture est tenant-en-premier[2m > [22mune relance d'un autre tenant n'est PAS distinguable d'une relance absente
+[31m[1mAssertionError[22m: expected [ …(3) ] to deeply equal [ …(2) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "00000000-0000-4000-8000-00000000000b",[22m
+[2m    "22222222-2222-4222-8222-222222222222",[22m
+[31m+   1,[39m
+[2m  ][22m
+
+[36m [2m❯[22m src/lib/crm/followups-store.test.ts:[2m118:27[22m[39m
+    [90m116|[39m     h.rows([]); // l'instruction filtrée sur le tenant ne rend rien : …
+    [90m117|[39m     [35mawait[39m [34mexpect[39m([34mgetFollowup[39m([33mVOISIN[39m[33m,[39m [33mRELANCE[39m))[33m.[39mresolves[33m.[39m[34mtoBeNull[39m()[33m;[39m
+    [90m118|[39m     [34mexpect[39m(h[33m.[39m[34mparamsAt[39m([34m0[39m))[33m.[39m[34mtoEqual[39m([[33mVOISIN[39m[33m,[39m [33mRELANCE[39m])[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m119|[39m   })[33m;[39m
+    [90m120|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/crm/followups-store.test.ts[2m > [22mlistFollowups / getFollowup — la lecture est tenant-en-premier[2m > [22mun identifiant d'affaire illisible est refusé avant tout appel (422), pas envoyé en `22P02`
+[31m[1mAssertionError[22m: expected 400 to be 422 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 422[39m
+[31m+ 400[39m
+
+[36m [2m❯[22m src/lib/crm/followups-store.test.ts:[2m124:41[22m[39m
+    [90m122|[39m     const err = await listFollowups(TENANT, { limit: 5, dealId: "toute…
+    [90m123|[39m     [34mexpect[39m(err)[33m.[39m[34mtoBeInstanceOf[39m([33mKernelError[39m)[33m;[39m
+    [90m124|[39m     [34mexpect[39m((err [35mas[39m [33mKernelError[39m)[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m422[39m)[33m;[39m
+    [90m   |[39m                                         [31m^[39m
+    [90m125|[39m     [34mexpect[39m(h[33m.[39m[34mcount[39m())[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+    [90m126|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/crm/followups-store.test.ts[2m > [22mscheduleFollowup — programmer est une ligne, pas un envoi[2m > [22mune programmation écrit la relance et ne nomme AUCUNE colonne d'outbox
+[31m[1mAssertionError[22m: expected 'insert into "crm_followups" ("id", "t…' not to match /mail_outbox_id/[39m
+
+[32m- Expected:[39m
+/mail_outbox_id/
+
+[31m+ Received:[39m
+"insert into \"crm_followups\" (\"id\", \"tenant_id\", \"deal_id\", \"channel\", \"due_on\", \"template_code\", \"title\", \"notes\", \"completed_on\", \"result\", \"decided_by\", \"mail_outbox_id\", \"created_by\", \"created_at\", \"updated_at\") values (default, $1, $2, $3, $4, $5, $6, $7, default, default, default, default, $8, default, default) returning \"id\", \"tenant_id\", \"deal_id\", \"channel\", \"due_on\", \"template_code\", \"title\", \"notes\", \"completed_on\", \"result\", \"decided_by\", \"mail_outbox_id\", \"created_by\", \"created_at\", \"updated_at\""
+
+[36m [2m❯[22m src/lib/crm/followups-store.test.ts:[2m144:22[22m[39m
+    [90m142|[39m     [35mconst[39m sql0 [33m=[39m h[33m.[39m[34msqlAt[39m([34m0[39m)[33m;[39m
+    [90m143|[39m     [34mexpect[39m(sql0)[33m.[39m[34mtoMatch[39m([36m/insert into "crm_followups"/i[39m)[33m;[39m
+    [90m144|[39m     [34mexpect[39m(sql0)[33m.[39mnot[33m.[39m[34mtoMatch[39m([36m/mail_outbox_id/[39m)[33m;[39m
+    [90m   |[39m                      [31m^[39m
+    [90m145|[39m     [34mexpect[39m(sql0)[33m.[39mnot[33m.[39m[34mtoMatch[39m([36m/"result"/[39m)[33m;[39m
+    [90m146|[39m     [34mexpect[39m(h[33m.[39m[34mparamsAt[39m([34m0[39m)[[34m0[39m])[33m.[39m[34mtoBe[39m([33mTENANT[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/crm/followups-store.test.ts[2m > [22mscheduleFollowup — programmer est une ligne, pas un envoi[2m > [22mune erreur sans code remonte telle quelle : le dépôt ne devine jamais une cause
+[31m[1mAssertionError[22m: expected Error: Failed query: insert into "crm_fol… { …(2) } to be Error: connexion perdue // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Error {[39m
+[32m-   "message": "connexion perdue",[39m
+[31m+ DrizzleQueryError {[39m
+[31m+   "message": "Failed query: insert into \"crm_followups\" (\"id\", \"tenant_id\", \"deal_id\", \"channel\", \"due_on\", \"template_code\", \"title\", \"notes\", \"completed_on\", \"result\", \"decided_by\", \"mail_outbox_id\", \"created_by\", \"created_at\", \"updated_at\") values (default, $1, $2, $3, $4, $5, $6, $7, default, default, default, default, $8, default, default) returning \"id\", \"tenant_id\", \"deal_id\", \"channel\", \"due_on\", \"template_code\", \"title\", \"notes\", \"completed_on\", \"result\", \"decided_by\", \"mail_outbox_id\", \"created_by\", \"created_at\", \"updated_at\"[39m
+[31m+ params: 00000000-0000-4000-8000-00000000000a,11111111-1111-4111-8111-111111111111,mail,2026-11-05,relance_attente,Relancer Acme,,33333333-3333-4333-8333-333333333333",[39m
+[31m+   "query": "insert into \"crm_followups\" (\"id\", \"tenant_id\", \"deal_id\", \"channel\", \"due_on\", \"template_code\", \"title\", \"notes\", \"completed_on\", \"result\", \"decided_by\", \"mail_outbox_id\", \"created_by\", \"created_at\", \"updated_at\") values (default, $1, $2, $3, $4, $5, $6, $7, default, default, default, default, $8, default, default) returning \"id\", \"tenant_id\", \"deal_id\", \"channel\", \"due_on\", \"template_code\", \"title\", \"notes\", \"completed_on\", \"result\", \"decided_by\", \"mail_outbox_id\", \"created_by\", \"created_at\", \"updated_at\"",[39m
+[31m+   "params": [[39m
+[31m+     "00000000-0000-4000-8000-00000000000a",[39m
+[31m+     "11111111-1111-4111-8111-111111111111",[39m
+[31m+     "mail",[39m
+[31m+     "2026-11-05",[39m
+[31m+     "relance_attente",[39m
+[31m+     "Relancer Acme",[39m
+[31m+     null,[39m
+[31m+     "33333333-3333-4333-8333-333333333333",[39m
+[31m+   ],[39m
+[2m  }[22m
+
+[36m [2m❯[22m src/lib/crm/followups-store.test.ts:[2m158:66[22m[39m
+    [90m156|[39m     [35mconst[39m boom [33m=[39m [35mnew[39m [33mError[39m([32m"connexion perdue"[39m)[33m;[39m
+    [90m157|[39m     h[33m.[39m[34mfail[39m(boom)[33m;[39m
+    [90m158|[39m     await expect(scheduleFollowup(TENANT, programme(), PRINCIPAL)).rej…
+    [90m   |[39m                                                                  [31m^[39m
+    [90m159|[39m   })[33m;[39m
+    [90m160|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/crm/followups-store.test.ts[2m > [22mla porte du dépôt et la loi d'outbox[2m > [22mle fichier ne nomme NI la file d'envoi NI un planificateur (invariants 4 et SC-002)
+[31m[1mAssertionError[22m: expected '/**\n * Feature 044 (P068 / C-123) T0…' not to match /kernel_mail_outbox/[39m
+
+[32m- Expected:[39m
+/kernel_mail_outbox/
+
+[31m+ Received:[39m
+"/**
+ * Feature 044 (P068 / C-123) T026 — le **dépôt** des relances (SERVER-ONLY).
+ *
+ * Il vit à côté de `crm/repository.ts` et non dans `crm/followups.ts` pour une raison mesurable,
+ * pas stylistique : la garde d'absence de la feature (`src/lib/absence-io-044.test.ts`, T022) scalpe
+ * les modules **purs** et refuse `@/lib/db`, `drizzle`, `neondatabase`. Un module « pur » contenant du
+ * SQL rendrait cette garde fausse. Ici donc : **tout** le SQL, et **aucun** jugement — chaque loi est
+ * **rappelée** de `crm/followups.ts` (`assertFollowupInput`, `assertClosureInput`, `dueStateOf`) et de
+ * `daysBetween` (`erp/schedule.ts`).
+ *
+ * Quatre lois commandent ces fonctions, toutes vérifiables dans les signatures et les `WHERE` :
+ *
+ *  1. **le tenant est le premier paramètre**, partout (loi mesurée de `erp/repository.ts` et
+ *     `crm/repository.ts`). Une relance d'un autre tenant est **indistinguable d'une relance absente** :
+ *     `null` rendu, donc `404` côté route — un tenant ne sonde pas l'existence des gestes d'un voisin ;
+ *  2. **l'état ne se stocke pas.** `crm_followups` ne porte que `due_on` et le résultat
+ *     (`drizzle/0032` : « CE QUE CE FICHIER NE STOCKE PAS, ET C'EST VOLONTAIRE »). `dueState` est
+ *     **dérivé** par `dueStateOf` sur le `todayIso` **reçu en paramètre** — jamais lu d'une colonne,
+ *     jamais calculé depuis l'horloge du module ;
+ *  3. **la clôture est un CAS** : l'`UPDATE` porte `result IS NULL` dans son `WHERE`, donc deux
+ *     onglets ouverts sur la même relance ne posent pas deux résultats. Le premier geste fait foi, le
+ *     second reçoit `already_closed` avec ce qui est **réellement** en base ;
+ *  4. **aucune écriture d'outbox implicite.** `mail_outbox_id` n'est écrit par **aucune** de ces
+ *     fonctions : la voie gouvernée `kernel_mail_outbox` (features 021/022) décide d'un envoi, et
+ *     « décider n'envoie rien ». Programmer une relance ne met donc rien en file — c'est l'invariant 4
+ *     de la charte, et `followups-store.test.ts` le vérifie en passant le fichier au scalpel.
+ *
+ * ÉTAT NOMMÉ (invariant 15) : ces lectures et ces écritures supposent `crm_followups`, que l'acte
+ * **D-1** (`specs/044` T010 : appliquer `drizzle/0032`) n'a pas encore créée à la base de l'atelier —
+ * volumes mesurés le 03/11 : table **absente** (`log/v7-probe-pipeline.log`). Un appel live répond
+ * donc `42P01` tant que l'acte n'est pas joué. Ce n'est pas masqué par un tableau vide : le dépôt
+ * refuse d'inventer l'absence, et la limitation est écrite ici, dans le rapport d'unité et au registre.
+ */
+import { and, asc, eq, isNull, sql } from \"drizzle-orm\";
+
+import { getDb, isDatabaseConfigured } from \"@/lib/db\";
+import { crmFollowups } from \"@/lib/db/schema\";
+import { pgErrorCode } from \"@/lib/db/pg-error\";
+import { KernelError } from \"@/lib/kernel/errors\";
+import { daysBetween, todayIsoUtc } from \"@/lib/erp/schedule\";
+import { assertClosureInput, assertFollowupInput, dueStateOf, type FollowupDueState } from \"./followups\";
+
+/** La base absente est une **indisponibilité** (503), jamais un tableau vide (précédent `services/store.ts`). */
+function db() {
+  if (!isDatabaseConfigured()) {
+    throw KernelError.unavailable(\"Relances indisponibles : DATABASE_URL absent de la configuration serveur.\");
+  }
+  return getDb();
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Un identifiant apporté par le client est d'abord jugé sur sa **forme** : sans cela, un `dealId`
+ * illisible part en SQL et PostgreSQL répond `22P02` (« invalid input syntax for type uuid »), donc un
+ * **500** là où le client a fait une faute de frappe. La route fait déjà ce métier pour les
+ * paramètres de requête ; ici c'est l'identifiant de corps qui est en cause.
+ */
+function uuid(value: unknown, champ: string): string {
+  if (typeof value !== \"string\" || !UUID_RE.test(value)) {
+    throw KernelError.invalidInput(`Identifiant invalide : ${champ}.`);
+  }
+  return value;
+}
+
+// --- Ligne --------------------------------------------------------------------
+
+export interface FollowupRow {
+  id: string;
+  dealId: string;
+  channel: string;
+  dueOn: string;
+  templateCode: string;
+  title: string;
+  notes: string | null;
+  completedOn: string | null;
+  result: string | null;
+  decidedBy: string | null;
+  /** Trace orientée vers la voie gouvernée ; **jamais** écrite par ce dépôt (invariant 4). */
+  mailOutboxId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface FollowupView extends FollowupRow {
+  /** État **dérivé** à la lecture, jugé sur le `todayIso` reçu — aucune colonne ne porte ce mot. */
+  dueState: FollowupDueState;
+}
+
+type FollowupRecord = typeof crmFollowups.$inferSelect;
+
+function toRow(r: FollowupRecord): FollowupRow {
+  return {
+    id: r.id,
+    dealId: r.dealId,
+    channel: r.channel,
+    dueOn: r.dueOn,
+    templateCode: r.templateCode,
+    title: r.title,
+    notes: r.notes,
+    completedOn: r.completedOn,
+    result: r.result,
+    decidedBy: r.decidedBy,
+    mailOutboxId: r.mailOutboxId,
+    createdAt: r.createdAt.toISOString(),
+    updatedAt: r.updatedAt.toISOString(),
+  };
+}
+
+// --- Lecture ------------------------------------------------------------------
+
+/**
+ * La file des relances d'un tenant — par affaire si l'appelant en nomme une, ouvertes seulement s'il
+ * le demande (l'index partiel `idx_crm_followups_tenant_open_due` de `0032` est écrit pour cette
+ * demande). L'ordre est celui du **jour attendu**, parce que ce qu'un écran demande est « quoi faire
+ * ce matin », pas « quoi a été fait ».
+ */
+export async function listFollowups(
+  tenantId: string,
+  options: { limit: number; dealId?: string; openOnly?: boolean; todayIso?: string },
+): Promise<FollowupView[]> {
+  const conditions = [eq(crmFollowups.tenantId, tenantId)];
+  if (options.dealId !== undefined) conditions.push(eq(crmFollowups.dealId, uuid(options.dealId, \"dealId\")));
+  if (options.openOnly === true) conditions.push(isNull(crmFollowups.result));
+
+  const rows = await db()
+    .select()
+    .from(crmFollowups)
+    .where(and(...conditions))
+    .orderBy(asc(crmFollowups.dueOn), asc(crmFollowups.createdAt))
+    .limit(options.limit);
+
+  const jour = options.todayIso ?? todayIsoUtc();
+  return rows.map((r) => {
+    const row = toRow(r);
+    return { ...row, dueState: dueStateOf({ result: row.result, dueOn: row.dueOn, todayIso: jour }) };
+  });
+}
+
+/** Une relance, lue dans son tenant. Absente ou voisine : `null` — la route rend `404` dans les deux cas. */
+export async function getFollowup(tenantId: string, id: string): Promise<FollowupRow | null> {
+  const [row] = await db()
+    .select()
+    .from(crmFollowups)
+    .where(and(eq(crmFollowups.tenantId, tenantId), eq(crmFollowups.id, uuid(id, \"id\"))))
+    .limit(1);
+  return row ? toRow(row) : null;
+}
+
+// --- Programmer ---------------------------------------------------------------
+
+export type ScheduleFollowupResult =
+  | { ok: true; followup: FollowupRow }
+  | { ok: false; reason: \"not_found\" };
+
+/**
+ * Programme une relance : une **ligne** `crm_followups`, rien d'autre. Pas d'outbox, pas de file
+ * d'envoi, pas de réveil (invariant 4 et loi mesurée du dépôt : aucun planificateur n'existe ici).
+ *
+ * L'affaire visée n'est **pas** vérifiée par une lecture avant l'écriture : la FK composite
+ * `crm_followups_deal_fk` (`(tenant_id, deal_id) → crm_deals (tenant_id, id)`, `0032`) refuse un
+ * `deal_id` d'un autre tenant **en base**, donc deux requêtes concurrentes ne peuvent pas glisser
+ * entre une vérification et l'insertion. Le `23503` rendu est classé `not_found` : l'affaire d'un
+ * voisin se présente exactement comme une affaire absente.
+ */
+export async function scheduleFollowup(
+  tenantId: string,
+  raw: Record<string, unknown>,
+  createdBy: string | null,
+): Promise<ScheduleFollowupResult> {
+  const f = assertFollowupInput(raw);
+  const dealId = uuid(raw.dealId, \"dealId\");
+  try {
+    const [row] = await db()
+      .insert(crmFollowups)
+      .values({
+        tenantId,
+        dealId,
+        channel: f.channel,
+        dueOn: f.dueOn,
+        templateCode: f.templateCode,
+        title: f.title,
+        notes: f.notes,
+        createdBy,
+      })
+      .returning();
+    return { ok: true, followup: toRow(row) };
+  } catch (err) {
+    if (pgErrorCode(err) === \"23503\") return { ok: false, reason: \"not_found\" };
+    throw err;
+  }
+}
+
+// --- Clore (CAS) --------------------------------------------------------------
+
+export type CloseFollowupResult =
+  | { ok: true; followup: FollowupRow }
+  | { ok: false; reason: \"not_found\" }
+  | { ok: false; reason: \"already_closed\"; result: string; completedOn: string | null; decidedBy: string | null }
+  | { ok: false; reason: \"closed_before_due\"; dueOn: string; completedOn: string; joursAvant: number };
+
+/**
+ * Clôt une relance par un résultat humain. **Un seul geste fait foi** : le `WHERE` porte
+ * `result IS NULL`, donc la seconde tentative ne réécrit rien et reçoit `already_closed` avec les
+ * faits réellement en base — pas avec ce que le client envoyait.
+ *
+ * Le **jour** de la clôture est celui du serveur quand l'appelant n'en donne pas (précédent mesuré
+ * `addPayment` : `input.paidOn?.trim() || todayIsoUtc()`) : exiger la date du navigateur laisserait
+ * un formulaire décider de quand le geste a eu lieu. La loi « on ne clôt pas avant le jour attendu »
+ * vit **dans le même `WHERE`**, comparée à la colonne `due_on` réellement lue par PostgreSQL ; le
+ * module ne la rejoue qu'après coup, pour **nommer** le refus, jamais pour le décider.
+ *
+ * `decided_by` est le **principal authentifié**, passé par l'appelant serveur ; il n'est jamais lu du
+ * corps de la requête : un auteur choisi par le client serait un fait inventé (invariant 3).
+ */
+export async function closeFollowup(
+  tenantId: string,
+  id: string,
+  raw: Record<string, unknown>,
+  actorId: string,
+): Promise<CloseFollowupResult> {
+  const completedOn =
+    typeof raw.completedOn === \"string\" && raw.completedOn.trim() !== \"\" ? raw.completedOn.trim() : todayIsoUtc();
+  const closure = assertClosureInput({ result: raw.result, completedOn });
+  const followupId = uuid(id, \"id\");
+
+  const lignes = await db()
+    .update(crmFollowups)
+    .set({ result: closure.result, completedOn: closure.completedOn, decidedBy: actorId, updatedAt: new Date() })
+    .where(
+      and(
+        eq(crmFollowups.tenantId, tenantId),
+        eq(crmFollowups.id, followupId),
+        isNull(crmFollowups.result),
+        sql`(${closure.completedOn}::date) >= ${crmFollowups.dueOn}`,
+      ),
+    )
+    .returning();
+
+  if (lignes.length > 0) return { ok: true, followup: toRow(lignes[0]) };
+
+  // Le CAS n'a rien écrit : relire **pour nommer** le refus (précédent `addPayment`, qui relit pour
+  // rendre `allowedCents`), pas pour décider à la place de la garde.
+  const actuelle = await getFollowup(tenantId, followupId);
+  if (!actuelle) return { ok: false, reason: \"not_found\" };
+  if (actuelle.result !== null) {
+    return {
+      ok: false,
+      reason: \"already_closed\",
+      result: actuelle.result,
+      completedOn: actuelle.completedOn,
+      decidedBy: actuelle.decidedBy,
+    };
+  }
+  return {
+    ok: false,
+    reason: \"closed_before_due\",
+    dueOn: actuelle.dueOn,
+    completedOn: closure.completedOn,
+    joursAvant: -daysBetween(actuelle.dueOn, closure.completedOn),
+  };
+}
+
+// --- Retirer ------------------------------------------------------------------
+
+export type DeleteFollowupResult =
+  | { deleted: true }
+  | { deleted: false; reason: \"not_found\" }
+  | { deleted: false; reason: \"closed_protected\"; result: string };
+
+/**
+ * Retire une relance **jamais clôturée** : une erreur de programmation s'efface, un geste humain
+ * reste. `result IS NULL` est dans le `WHERE` pour la même raison que la clôture : le statut lu avant
+ * ne vaut rien au moment d'écrire, et une relance close entre-temps ne doit pas disparaître avec son
+ * résultat (c'était le SC-004 : `result` posé seulement par un humain — et donc conservé).
+ */
+export async function deleteFollowup(tenantId: string, id: string): Promise<DeleteFollowupResult> {
+  const followupId = uuid(id, \"id\");
+  const deleted = await db()
+    .delete(crmFollowups)
+    .where(and(eq(crmFollowups.tenantId, tenantId), eq(crmFollowups.id, followupId), isNull(crmFollowups.result)))
+    .returning({ id: crmFollowups.id });
+
+  if (deleted.length > 0) return { deleted: true };
+
+  const reste = await getFollowup(tenantId, followupId);
+  if (!reste) return { deleted: false, reason: \"not_found\" };
+  return { deleted: false, reason: \"closed_protected\", result: reste.result ?? \"\" };
+}
+"
+
+[36m [2m❯[22m src/lib/crm/followups-store.test.ts:[2m262:24[22m[39m
+    [90m260|[39m   it("le fichier ne nomme NI la file d'envoi NI un planificateur (inva…
+    [90m261|[39m     const source = readFileSync(join(process.cwd(), "src", "lib", "crm…
+    [90m262|[39m     [34mexpect[39m(source)[33m.[39mnot[33m.[39m[34mtoMatch[39m([36m/kernel_mail_outbox/[39m)[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m263|[39m     [34mexpect[39m(source)[33m.[39mnot[33m.[39m[34mtoMatch[39m([36m/@\/lib\/mail/[39m)[33m;[39m
+    [90m264|[39m     [34mexpect[39m(source)[33m.[39mnot[33m.[39m[34mtoMatch[39m([36m/set(Interval|Timeout)\s*\(/[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m5 failed[39m[22m[2m | [22m[1m[32m16 passed[39m[22m[90m (21)[39m
+[2m   Start at [22m 20:08:02
+[2m   Duration [22m 1.18s[2m (transform 214ms, setup 0ms, import 920ms, tests 46ms, environment 0ms)[22m
+

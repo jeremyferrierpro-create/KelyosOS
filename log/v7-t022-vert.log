@@ -1,0 +1,82 @@
+# T022 — verte jouée APRÈS la rouge (feature 044 / P068 / C-123, garde d'absence d'I/O)
+
+Date : 03/11/2026 · Rouge : `log/v7-t022-rouge.log` (4 failed / 2 passed, sur un fichier **réel** du dépôt).
+
+## 1. La garde
+
+Fichier : `src/lib/absence-io-044.test.ts` (6 tests). Patron mesuré avant copiage :
+`src/lib/pricing/absence-io.test.ts` (specs/043 T017) — mêmes motifs, commentaires retirés **avant**
+jugement, même test « la garde mord ».
+
+Modules engagés (**six**, la liste est dans le test et le compteur `toHaveLength(6)` l'épingule) :
+
+    crm/pipeline.ts · crm/followups.ts · crm/relance-policy.ts
+    crm/followup-message.ts · erp/installments.ts · erp/reconcile.ts
+
+Motifs interdits, code exécutable : `require(`, `from "node:`, `process.`, `fetch(`, `@/lib/db`,
+`drizzle`, `neondatabase`, `llm`, `Math.random`, `globalThis`, **et les trois propres à 044** :
+`setInterval(`/`setTimeout(`, le mot `cron`, la lecture d'une horloge locale. Les deux derniers portent
+la loi de `0032` et de D-3/D-5 : « aucun cron, aucun planificateur, aucun réveil nocturne ».
+
+## 2. L'écart d'avec `043`, assumé et écrit (invariant 14)
+
+`043` fermait le graphe par le **dossier**. `044` **doit** sortir de son dossier — `installments.ts`
+rappelle `pricing/schedule.ts`, `reconcile.ts` rappelle `erp/schedule.ts`, `followup-message.ts` rappelle
+`mail/limits.ts` et `mail/recipients.ts`. Fermer le dossier eût détruit la non-duplication que FR-003
+exige. La closure est donc reportée sur le **graphe** :
+
+* aucun import ne désigne une porte (`db`, `repository`, `-store`, `outbox`, `route`, `client`,
+  `session`, `kernel`) ;
+* **toute cible importée est rescannée** par les mêmes motifs — un `fetch` glissé dans
+  `mail/recipients.ts` rougit `044` ici, sans qu'un module de `044` soit touché ;
+* une cible qui ne se résout pas dans `src/lib/**/*.ts` est hors périmètre et rougit.
+
+## 3. La rougeur **jouée**, et ce qu'elle a découvert (trois fois)
+
+1. **`@/lib/db`, `drizzle`, `new Date()`** désignés sur `crm/repository.ts` (rouge du haut de fichier).
+2. **La transitivité mord plus loin que prévu** : la cible rappelée `@/lib/projects/repository` a été
+   désignée pour `cible @/lib/db`, `cible drizzle`, **`cible new Date()`**. La garde ne juge donc pas
+   seulement le texte des six modules — elle descend d'un cran, exactement ce que l'écart revendiquait.
+3. **Une de MES assertions était fausse**, trouvée par la rougeur et non par la lecture : dans le test
+   « la garde mord », `PORTS_INTERDITES` était testé sur la **ligne complète**
+   (`import { getDb } from "@/lib/db";`), où `db` est suivi d'un `"` — donc `/(^|[/.])db([/.]|$)/` ne
+   matche pas. Résultat : `expected 0 to be greater than 0`. Corrigé en **judiciable sur le
+   spécificateur d'import**, seul ce que le compilateur résout ; assertion d'existence du spécificateur
+   ajoutée (`expect(specifiers(faux)).toContain("@/lib/db")`). La garde n'a pas été élargie pour faire
+   passer le test.
+
+## 4. Le contingent d'horloge, né d'une rougeur **verte-fausse**
+
+Après restriction aux six modules, la garde restait rouge : `crm/followups.ts`, `erp/installments.ts` et
+`erp/reconcile.ts` importent `@/lib/erp/schedule`, dont `todayIsoUtc(now: Date = new Date())`
+(`erp/schedule.ts:133`) **lit l'horloge**. Deux mauvaises réponses s'offraient, toutes deux refusées :
+
+* mettre `erp/schedule.ts` hors garde → la transitivité ne voulait plus rien dire ;
+* retirer `new Date()` des motifs → les six modules cessaient d'être tenus de ne pas lire l'heure.
+
+La réponse écrite est une **liste gelée avec contingent** (`TOLERANCES_HORLOGE`) : un `it` nomme
+`erp/schedule.ts`, **1** occurrence maximum (mesurée, pas décrétée), avec la raison, et le test mord dans
+les deux sens — cible hors liste qui lit l'heure = rouge ; entrée de liste dont le fichier ne lit plus
+l'heure = rouge (tolérance morte). Les six modules, eux, restent jugés **sans concession** sur l'horloge
+(`motifsPresentDans` = interdits communs **plus** les trois motifs d'horloge).
+
+## 5. Compte
+
+    $ npx vitest run src/lib/absence-io-044.test.ts
+    ✓ src/lib/absence-io-044.test.ts (6 tests)
+    Test Files  1 passed (1)
+          Tests  6 passed (6)
+
+    $ npx vitest run src/lib/notifications src/lib/crm src/lib/erp src/lib/pricing src/lib/production src/lib/absence-io-044.test.ts
+    Test Files  48 passed (48)
+          Tests  547 passed (547)
+
+Portes froides rejouées après coup : voir `log/v7-t022-tsc.log` et `log/v7-t022-eslint.log`.
+
+## 6. Effet sur l'écran (invariant 11)
+
+Aucun écran n'est touché par cette tâche, et c'est son objet : la garde est ce qui **empêche** un
+demain-décent (un `setInterval` de cadence dans `relance-policy.ts`, un `fetch` de transport dans
+`followup-message.ts`) d'atteindre `Crm.tsx` et le panneau de notifications sans passer par une
+décision écrite. Le compteur de relance reste un **geste humain** mesuré, et l'écran ne verra jamais
+partir une relance tout seul — parce que le code qui le ferait ne passe pas cette porte.

@@ -1,0 +1,14 @@
+
+Running 1 test using 1 worker
+
+◇ injected env (0) from .env.local
+CHAMPS = [{"tag":"INPUT","type":"text","id":"","textes":""},{"tag":"INPUT","type":"text","id":"","textes":""},{"tag":"SELECT","type":"select-one","id":"","textes":"Création webReprise de site webMaintenan"},{"tag":"SELECT","type":"select-one","id":"","textes":"dayhoursessionattendee_dayflatyear"},{"tag":"INPUT","type":"number","id":"","textes":""},{"tag":"SELECT","type":"select-one","id":"","textes":"— choisir —"},{"tag":"INPUT","type":"date","id":"","textes":""},{"tag":"INPUT","type":"number","id":"","textes":""},{"tag":"INPUT","type":"number","id":"","textes":""}]
+TEXTES DES LABELS = ["familleCréation webReprise de site webMaintenance webFormationConseilSupport","unitédayhoursessionattendee_dayflatyear","récurrence (ans)","prestation— choisir —","à la date du","TVA (points de base)","quantité (centièmes d’unité, 100 = 1)"]
+LIBELLE « prestation » : exact=0 contient=1
+LIBELLE « à la date du » : exact=1 contient=1
+LIBELLE « TVA (points de base) » : exact=1 contient=1
+LIBELLE « quantité (centièmes d’unité, 100 = 1) » : exact=1 contient=1
+ARIA SNAPSHOT DU PREMIER SELECT = "- combobox \"famille\":\n  - option \"Création web\" [selected]\n  - option \"Reprise de site web\"\n  - option \"Maintenance web\"\n  - option \"Formation\"\n  - option \"Conseil\"\n  - option \"Support\""
+  ok 1 e2e\_probe-t028-labels.spec.ts:12:5 › sonde : noms accessibles des champs du chiffrage (4.8s)
+
+  1 passed (6.3s)

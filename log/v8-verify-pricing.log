@@ -1,0 +1,41 @@
+◇ injected env (0) from .env.local
+DATABASE_URL : présent, longueur 151 (valeur jamais affichée)
+
+PRÉFLET 0031 — tables absentes en base : 0 / 10
+
+M1 — famille, prestation, carte : écrire puis RELIRE dans le même tenant
+  [OK]    T-A monnaie relue · defaultCurrency = EUR
+  [OK]    T-A famille née avec sa marge · familles = 1, marge = 3000
+  [OK]    T-A prestation relue · code = v6-pricing-mw1uw8fx-site, unit = flat
+  [OK]    T-A carte relue à son taux · rate_cents = 450000, cartes = 1
+
+M2 — remplacer à compter du 01/09/2026 : clôturer PUIS insérer, et résoudre à chaque date
+  [OK]    T-B clôture rendue · valid_to = 2026-09-01
+  [OK]    T-B les deux périodes coexistent · cartes = 2
+  [OK]    T-B résolution avant le 01/09 · à 2026-06-01 → 450000
+  [OK]    T-B résolution après le 01/09 · à 2026-10-01 → 480000
+
+M3 — les cinq refus, joués (un refus attendu qui ne vient pas est une ROUGE)
+  [OK]    T-C le module pur nomme la période · avec = fccbcd09-3800-4bac-948e-8db0cdbfd11c
+  [OK]    T-C la base refuse aussi (EXCLUDE) · sqlstate = 23P01, contrainte = erp_rate_cards_period_excl
+  [OK]    T-D `SCHEDULE_SHARE_SUM` · code = SCHEDULE_SHARE_SUM
+  [OK]    T-D `erp_payment_term_lines_share_chk` mord · sqlstate = 23514, contrainte = erp_payment_term_lines_share_chk
+  [OK]    T-E `erp_service_families_margin_chk` mord · sqlstate = 23514, contrainte = erp_service_families_margin_chk
+  [OK]    T-F `FX_RATE_ABSENT` · code = FX_RATE_ABSENT
+  [OK]    T-F aucune version écrite sur refus · versions = 0
+  [OK]    T-G `RATE_CARD_IMMUTABLE` rendu sur les CLÉS · code = RATE_CARD_IMMUTABLE
+  [OK]    T-G `assertCardMutation` nommé · code = RATE_CARD_IMMUTABLE
+
+M4 — le tenant voisin ne voit RIEN et ne peut RIEN toucher
+  [OK]    T-H le voisin ne voit aucune famille · familles du voisin = 0
+  [OK]    T-H le voisin ne voit aucune carte ni prestation · cartes = 0, prestations = 0
+  [OK]    T-H le voisin ne clôture PAS la carte d'un autre · ligne rendue = aucune
+  [OK]    T-H la carte de A est restée à sa date de clôture · valid_to = 2026-09-01
+
+M5 — nettoyage et résidu MESURÉ
+  [OK]    T-I résidu 0 sur les dix tables et les deux tenants · lignes résiduelles = 0
+
+ASSERTIONS : 22 jouées, 0 rouges.
+
+✅ PREUVE LIVE TARIFICATION VERTE SUR NEON RÉEL.
+

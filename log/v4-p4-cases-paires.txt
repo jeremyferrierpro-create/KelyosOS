@@ -1,0 +1,74 @@
+@@REPLACE
+@FROM
+- [ ] **T021** (⚠️ écriture en base Neon de l'atelier — **confirmation explicite du propriétaire
+      requise et consignée ici avant exécution**, § 6 du plan) : sur la live, pour chacun des **4**
+      fichiers non enregistrés, **vérification nommée** que ses objets existent (table / colonne /
+      contrainte / index cités), puis `INSERT` de la ligne au hash **actuel**. Aucun DDL rejoué.
+      L'orphelin `8f249588e08b…` est **expliqué avant d'être touché** : de quelle version de quel
+      fichier il vient (`git log -p -- drizzle/0021_mail_outbox.sql`), pourquoi le hash du fichier a
+      dérivé depuis, et décision **conservatrice** : la ligne existante n'est **pas** effacée
+      (principe VI). Log `log/v4-reconcile-live.log`, compte final `enregistrements` vs `fichiers`.
+@TO
+- [x] **T021** (⚠️ écriture en base Neon de l'atelier — **confirmation explicite du propriétaire
+      requise et consignée ici avant exécution**, § 6 du plan) : sur la live, pour chacun des **4**
+      fichiers non enregistrés, **vérification nommée** que ses objets existent (table / colonne /
+      contrainte / index cités), puis `INSERT` de la ligne au hash **actuel**. Aucun DDL rejoué.
+      L'orphelin `8f249588e08b…` est **expliqué avant d'être touché** : de quelle version de quel
+      fichier il vient (`git log -p -- drizzle/0021_mail_outbox.sql`), pourquoi le hash du fichier a
+      dérivé depuis, et décision **conservatrice** : la ligne existante n'est **pas** effacée
+      (principe VI). Log `log/v4-reconcile-live.log`, compte final `enregistrements` vs `fichiers`.
+      **Confirmation du propriétaire, obtenue et consignée AVANT l'acte (03/11)** — la question portait
+      sur l'acte exact (4 `INSERT` en `drizzle.__drizzle_migrations`, zéro DDL rejoué, orphelin non
+      touché) : réponse **« Oui — enregistrer les 4 (recommandé) »**.
+      **Joué en deux temps, dans cet ordre :**
+      1. `node --env-file=.env.local scripts/reconcile-live-journal.mjs --check` (lecture seule) →
+         **`EXIT=0`**, **19 objets cités · 19 présents** : `0009_executor_id` 1/1 (colonne
+         `kernel_orchestrated_missions.executor_id`), `0010_mission_steps_journal` 4/4 (table
+         `kernel_orchestrated_mission_steps` + 3 index), `0012_real_auth_us1` 9/9 (2 tables, 1 colonne,
+         4 contraintes, 3 index), `0021_mail_outbox` 5/5 (table + 4 index). Log
+         `log/v4-reconcile-check.log`, dernière ligne « --check : AUCUNE écriture émise. ».
+      2. `node --env-file=.env.local scripts/reconcile-live-journal.mjs --confirm-live` → **4 ×
+         `[ENREGISTRÉ]`**, un seul `INSERT` par fichier au hash **actuel**, « 0 instruction de DDL » ;
+         base **24 → 28** enregistrements. Log `log/v4-reconcile-live.log`.
+      **Ce qui est dit plutôt que gommé** : la seconde exécution a **planté APRÈS les quatre inserts**,
+      sur une ligne de compte mal lue (`apres[0].n` au lieu de `apres.rows[0].n` → `TypeError`,
+      `EXIT=1`). La sortie `EXIT=1` ne décrivait donc **ni** un échec de l'acte **ni** un état incertain :
+      le rejeu en `--check` (`log/v4-reconcile-check-apres.log`, **`EXIT=0`**, « base : 28
+      enregistrements · id max 28 », « 4 fichiers · 4 entièrement joués · 0 à statuer ») l'a établi, et la
+      ligne est corrigée dans le script.
+      **Conséquence mesurée, jouée dans la foulée** : `node scripts/build-journal.mjs --write` refait les
+      `when` des quatre entrées — la source nommée est désormais l'**enregistrement** live (03/11),
+      postérieur de **8 j / 8 j / 6 j / 3 j** à l'ajout des fichiers au dépôt. La page de provenance porte
+      pour chacune « la date portée est celle de l'**enregistrement**, pas celle de l'exécution du DDL » :
+      sans cette mention, l'unité daterait une exécution d'une réconciliation. `--check` après écriture →
+      **`CHECK_EXIT=0`** (`log/v4-journal-write-apres-T021.log`, `log/v4-journal-check-apres-T021.log`).
+      **Vérification de bout en bout** : `node --env-file=.env.local scripts/apply-all.mjs --dry-run` sur
+      la live rend **`APPLY 0 · SKIP 27 · écriture tentée 0 · DDL rejoué 0`**, `EXIT=0`
+      (`log/v4-apply-all-dry-run-live-apres-T021.log`) — **SC-002 est donc établi sur l'atelier**, pas
+      seulement sur la base vierge. Les deux gardes rejouées après l'acte : **20 passed (20)**
+      (`log/v4-guards-apres-T021.log`).
+@@END
+@@REPLACE
+@FROM
+      **aucun** objet disparu. Archive `log/v4-probe-journal-apres-reconciliation.log`.
+@TO
+      **aucun** objet disparu. Archive `log/v4-probe-journal-apres-reconciliation.log`.
+      **Joué 03/11** — `node --env-file=.env.local log/v4-probe-journal.mjs` → **`PROBE_EXIT=0`**,
+      COMPTE FINAL lu : `journal 27 · fichiers 27 · enregistrements live 28 · orphelins 1 · non
+      enregistrés 0 · tables non produites 0`. Les attendus sont atteints et nommés : non enregistrés
+      **0** (c'était 4), fichiers **HORS journal 0**, tables déclarées absentes de la base **0** et tables
+      en base que nul fichier ne crée **0** (45 des deux côtés), orphelin **1 — dit, non effacé**
+      (`id=15`, `8f249588e08b…`, 29/10).
+      **L'orphelin est expliqué, pas seulement compté** (`log/v4-probe-orphelin.log`) : les 38 commits de
+      l'histoire croisés aux 27 fichiers `.sql` (SHA-256 de **chaque version commitée**) ne produisent
+      **aucune** version correspondant à ce hash. Ce n'est donc **pas** un fichier réécrit après
+      application — le principe VI n'a pas été violé ici ; la ligne vient d'un fichier **jamais commité**
+      ou d'une saisie directe. Décision conservatrice appliquée : la ligne reste, le hash reste
+      introuvable, et le registre l'inscrira dans « ce que cette radiation ne prétend pas ».
+@@END
+@@REPLACE
+@FROM
+- [ ] **T022** Croiser la réconciliation avec l'état de la **sonde** : rejouer `log/v4-probe-journal.mjs`
+@TO
+- [x] **T022** Croiser la réconciliation avec l'état de la **sonde** : rejouer `log/v4-probe-journal.mjs`
+@@END

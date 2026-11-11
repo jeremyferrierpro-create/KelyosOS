@@ -1,0 +1,6 @@
+DATABASE_URL : présent, 151 caractères (valeur jamais affichée)
+colonnes erp_payments présentes parmi {installment_id, document_id, amount_cents} : amount_cents, document_id
+crm_followups en base : false
+erp_document_installments en base : false
+--- la forme de requête que drizzle émet pour listPayments (select() sans liste) ---
+ERREUR Postgres (message) : column "installment_id" does not exist

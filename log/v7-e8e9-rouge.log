@@ -1,0 +1,8 @@
+# specs/044 E8-E9 · T023-T024 — ROUGE (modules installments.ts / reconcile.ts non ecrits)
+$ node_modules/vitest/vitest.mjs run src/lib/erp/installments.test.ts src/lib/erp/reconcile.test.ts
+[41m[1m FAIL [22m[49m src/lib/erp/installments.test.ts[2m [ src/lib/erp/installments.test.ts ][22m
+[31m[1mError[22m: Cannot find module './installments' imported from D:/ALL_JARVIS/aria/src/lib/erp/installments.test.ts[39m
+[41m[1m FAIL [22m[49m src/lib/erp/reconcile.test.ts[2m [ src/lib/erp/reconcile.test.ts ][22m
+[31m[1mError[22m: Cannot find module './reconcile' imported from D:/ALL_JARVIS/aria/src/lib/erp/reconcile.test.ts[39m
+[2m Test Files [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m      Tests [22m [2mno tests[22m

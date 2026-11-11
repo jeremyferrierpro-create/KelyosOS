@@ -1,0 +1,150 @@
+=== 0 · nettoyage d'un reste éventuel d'un run précédent ===
+=== 1 · réseau privé + service pgvector/pgvector:pg18 ===
+127.0.0.1:5432 - accepting connections
+PostgreSQL 18.6 (Debian 18.6-1.pgdg12+2) on x86_64-pc-linux-gnu
+=== 2 · runner node:24 + client Postgres (le psql que la CI trouve déjà) ===
+psql (PostgreSQL) 15.19 (Debian 15.19-0+deb12u1)
+v24.22.2
+=== 3 · dépôt recopié dans le runner (scripts + drizzle + seuls paquets importés) ===
+dépôt hôte lu : D:/ALL_JARVIS/aria
+drizzle
+node_modules
+package.json
+scripts
+v4-ci-local-runner.sh
+=== 4 · rejeu des cinq étapes du job (sortie brute ci-dessous) ===
+
+=== 0 · Ce que ce run ne prouve PAS (le texte est celui du job) ===
+1. Ce job ne compare RIEN à la base Neon. Aucune donnée de locataire n'a sa place dans une
+   CI publique (FR-014) ; l'empreinte de la live est jouée LOCALEMENT (T019) et son log est
+   la preuve. La parité live ↔ reconstruite n'est donc PAS une conclusion de ce run.
+2. Ce job ne déplore rien. Il construit une base vierge, l'abandonne avec le runner.
+3. Ce job ne valide aucun `drizzle-kit generate` : le dépôt n'a que 4 snapshots pour 27
+   fichiers et la décision D-2 refuse d'en fabriquer. Un vert ici ne veut pas dire que
+   `generate` est en état de marche — il ne l'est pas.
+
+=== contexte ===
+v24.22.2
+psql (PostgreSQL) 15.19 (Debian 15.19-0+deb12u1)
+CI_TARGET_URL : longueur 71 (valeur jamais affichée)
+
+=== 1 · node scripts/build-journal.mjs --check --offline ===
+--check : journal 27 entrées (drizzle/meta/_journal.json) · produit 27 entrées · trous de numérotation : 0005/0006/0007/0008
+CHECK_EXIT=0 — le journal est dérivé des fichiers : 27 entrées, idx strictement croissant, aucun fantôme.
+step1 exit=0
+
+=== 2 · Premier passage — la base vierge du service est reconstruite par le MEME script ===
+cible : longueur d'URL 71 (valeur jamais affichée) · transport psql
+transport : psql (aria-ci-p072:5432) · journal 27 entrées (drizzle/meta/_journal.json)
+ERROR:  relation "drizzle.__drizzle_migrations" does not exist
+LINE 1: SELECT hash || ' ' || id FROM drizzle.__drizzle_migrations
+                                      ^
+enregistrements déjà en base : 0
+  bookkeeping : tableau drizzle.__drizzle_migrations créé (base vierge)
+NOTICE:  identifier "kernel_orchestrated_missions_principal_id_kernel_principals_id_fk" will be truncated to "kernel_orchestrated_missions_principal_id_kernel_principals_id_"
+NOTICE:  extension "vector" already exists, skipping
+  [APPLY]    0 0000_init
+  [APPLY]    1 0001_cool_johnny_blaze
+  [APPLY]    2 0002_kernel_foundation
+  [APPLY]    3 0003_kernel_missions
+  [APPLY]    4 0004_orchestrated_missions
+  [APPLY]    9 0009_executor_id
+  [APPLY]   10 0010_mission_steps_journal
+  [APPLY]   11 0011_workflow_continuity
+  [APPLY]   12 0012_real_auth_us1
+  [APPLY]   13 0013_rag_chunks
+  [APPLY]   14 0014_mission_approvals
+  [APPLY]   15 0015_kernel_projects
+  [APPLY]   16 0016_govern_missions_artifacts
+  [APPLY]   17 0017_crm_governed
+  [APPLY]   18 0018_erp_governed
+  [APPLY]   19 0019_production_governed
+  [APPLY]   20 0020_notifications
+  [APPLY]   21 0021_mail_outbox
+  [APPLY]   22 0022_party_and_seller
+  [APPLY]   23 0023_seller_test_identity_correction
+  [APPLY]   24 0024_documents_and_inbound
+  [APPLY]   25 0025_en16931_full
+  [APPLY]   26 0026_project_workspace
+  [APPLY]   27 0027_orchestrated_mission_project
+  [APPLY]   28 0028_direct_mission_project
+  [APPLY]   29 0029_orchestrated_mission_approvals
+  [APPLY]   30 0030_fk_set_null_columns
+apply-all : APPLY 27 · SKIP 0 · ÉCHEC 0
+step2 exit=0
+
+=== 3 · Second passage — attendu intégralement en SKIP (idempotence) ===
+cible : longueur d'URL 71 (valeur jamais affichée) · transport psql
+transport : psql (aria-ci-p072:5432) · journal 27 entrées (drizzle/meta/_journal.json)
+enregistrements déjà en base : 27
+NOTICE:  schema "drizzle" already exists, skipping
+NOTICE:  relation "__drizzle_migrations" already exists, skipping
+  [SKIP]    0 0000_init
+  [SKIP]    1 0001_cool_johnny_blaze
+  [SKIP]    2 0002_kernel_foundation
+  [SKIP]    3 0003_kernel_missions
+  [SKIP]    4 0004_orchestrated_missions
+  [SKIP]    9 0009_executor_id
+  [SKIP]   10 0010_mission_steps_journal
+  [SKIP]   11 0011_workflow_continuity
+  [SKIP]   12 0012_real_auth_us1
+  [SKIP]   13 0013_rag_chunks
+  [SKIP]   14 0014_mission_approvals
+  [SKIP]   15 0015_kernel_projects
+  [SKIP]   16 0016_govern_missions_artifacts
+  [SKIP]   17 0017_crm_governed
+  [SKIP]   18 0018_erp_governed
+  [SKIP]   19 0019_production_governed
+  [SKIP]   20 0020_notifications
+  [SKIP]   21 0021_mail_outbox
+  [SKIP]   22 0022_party_and_seller
+  [SKIP]   23 0023_seller_test_identity_correction
+  [SKIP]   24 0024_documents_and_inbound
+  [SKIP]   25 0025_en16931_full
+  [SKIP]   26 0026_project_workspace
+  [SKIP]   27 0027_orchestrated_mission_project
+  [SKIP]   28 0028_direct_mission_project
+  [SKIP]   29 0029_orchestrated_mission_approvals
+  [SKIP]   30 0030_fk_set_null_columns
+apply-all : APPLY 0 · SKIP 27 · ÉCHEC 0
+step3 exit=0 · ATTENDU « APPLY 0 · SKIP 27 · ÉCHEC 0 » : PRÉSENT
+
+=== 4 · Empreinte de la base reconstruite (structure seule, jamais les données) ===
+cible : longueur d'URL 71 (valeur jamais affichée)
+transport : psql
+empreinte : 1281 objets · sha256 c89fcf3a1612c807a191e9705ca5a49a6839461a58ed74ed9ce2ba01f30b969d · familles {"col":522,"contrainte":614,"extension":1,"index":99,"table":45}
+empreinte écrite : /tmp/empreinte-ci.json
+step4 exit=0
+
+=== 5 · Garde-fou live — une cible non locale est refusée sans `--confirm-live` ===
+cible : longueur d'URL 35 (valeur jamais affichée) · transport neon
+apply-all : REFUSÉ avant toute connexion — la cible n'est pas locale et `--confirm-live` est absent (FR-014).
+  locales acceptées sans confirmation : 127.0.0.1, localhost, ::1, nom de conteneur de test.
+  pour lire l'état sans rien écrire : --dry-run.
+step5 code observé 3 · GARDE OK : refus nommé, aucune connexion tentée (3 EST le code attendu ici)
+
+=== BILAN — code obtenu confronté au code ATTENDU (le 5 est attendu à 3, pas à 0) ===
+1 journal : obtenu 0 · attendu 0
+2 premier passage : obtenu 0 · attendu 0
+3 second passage : obtenu 0 · attendu 0 (et ligne « APPLY 0 · SKIP 27 · ÉCHEC 0 » présente)
+4 empreinte : obtenu 0 · attendu 0
+5 garde-fou : observé 3 · attendu 3 · conformité 0
+LOCAL_CI_RUN=0 — les cinq étapes du job sont conformes jouées localement
+=== 5 · descente de l'empreinte du service + parité avec la reconstruction du 03/11 ===
+empreinte copiée : log/v4-fingerprint-ci-service.json
+A = log/v4-fingerprint-ci-service.json
+B = log/v4-fingerprint-blank.json
+absents de B : 0
+absents de A : 0
+présents ailleurs mais DIFFÉRENTS : 0
+BILAN : A 1281 objets (c89fcf3a1612c807…) · B 1281 objets (c89fcf3a1612c807…) · absents de B 0 · absents de A 0 · différents 0 · SHA IDENTIQUES : OUI
+step5b (empreinte service via psql vs empreinte conteneur T017) exit=0
+=== 5b · l'empreinte de la live est-elle comparée ici ? NON, et c'est voulu ===
+La comparaison live ↔ reconstruite est T019/T020 : elle exige de lire `drizzle.__drizzle_migrations`
+et les catalogues d'une base de locataire, donc une clé. Elle est jouée LOCALEMENT avec
+`--env-file=.env.local`, jamais dans le job. Ce run-ci ne touche aucune base live : les deux cibles
+qu'il a vues sont des bases vierges de conteneur.
+=== 6 · nettoyage + résidu compté ===
+conteneurs nommés aria- restants : 0
+réseaux nommés aria- restants : 0
+V4_CI_LOCAL_EXIT=0

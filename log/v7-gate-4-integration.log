@@ -1,0 +1,16 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.7 [39m[90mD:/ALL_JARVIS/aria[39m
+
+ [32m✓[39m src/lib/kernel/login.integration.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 2654[2mms[22m[39m
+ [32m✓[39m src/lib/kernel/fail-closed.integration.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 2308[2mms[22m[39m
+ [32m✓[39m src/lib/kernel/session-lifecycle.integration.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 3230[2mms[22m[39m
+     [33m[2m✓[22m[39m logout revokes ONLY the current session (multi-tab preserved) and is idempotent [33m 412[2mms[22m[39m
+     [33m[2m✓[22m[39m GLOBAL revoke cuts ALL a principal's sessions and none other (SC-005) [33m 422[2mms[22m[39m
+     [33m[2m✓[22m[39m sliding renewal extends expiry but NEVER past the absolute cap, without changing identity [33m 319[2mms[22m[39m
+ [32m✓[39m src/lib/rag/rag.integration.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 5627[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[32m22 passed[39m[22m[90m (22)[39m
+[2m   Start at [22m 07:43:52
+[2m   Duration [22m 6.84s[2m (transform 941ms, setup 0ms, import 4.32s, tests 13.82s, environment 1ms)[22m
+

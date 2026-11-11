@@ -1,0 +1,18 @@
+◇ injected env (0) from .env.local
+DATABASE_URL : présent, longueur 151 (valeur jamais affichée)
+
+PRÉFLET 0032 — tables absentes : 2 / 2, colonne erp_payments.installment_id présente : false
+  ABSENTE : crm_followups
+  ABSENTE : erp_document_installments
+  ABSENTE : erp_payments.installment_id
+
+ARRÊT : `0032_pipeline_followups_schedules.sql` n'est pas appliquée dans la base de l'atelier.
+Son application est T010 (acte **D-1**) : un acte d'écriture qui exige l'accord **daté** du
+propriétaire, lequel n'est pas consigné à ce jour. Ce script ne SIMULE PAS la preuve —
+**0 assertion jouée, sortie 3** : les cinq mouvements et les neuf refus sont écrits, typés,
+rejouables dès l'acte signé, et **rien de ce qui n'a pas été joué n'est crédité ici**.
+Hors base, tout le reste de la feature est vert : `log/v7-gate-3-socle.log` (3146 tests),
+`log/v7-gate-6-audit.log` (`total : 0`), `log/v7-gate-8-build.log` (`BUILD_EXIT=0`).
+Ce que l'absence de l'acte coûte **déjà**, mesuré hors de ce script : la porte Playwright
+`log/v7-gate-7-playwright.log` rend 1 rouge (`e2e/navigation-parcours.spec.ts` N2) dont la cause
+est **cette colonne absente** — `log/v7-gate-7-sonde.log` : `column "installment_id" does not exist`.

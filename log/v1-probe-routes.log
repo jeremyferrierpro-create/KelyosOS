@@ -1,0 +1,40 @@
+TOTAL fichiers route.ts = 72
+gardes par runGuarded ou requireScope+resolveAuth = 60
+SANS GARDE reconnue = 12
+
+url | methodes | runGuarded requireScope resolveAuth origin | lignes
+/api/auth/login | POST | ---O | 72l
+/api/auth/logout | POST,DELETE | ---O | 61l
+/api/auth/register | GET,POST | ---O | 193l
+/api/dwwm | GET,POST | ---- | 34l
+/api/image | GET | --A- | 78l
+/api/runtime/catalogue | GET | ---- | 40l
+/api/runtime/catalogue/skills | GET | ---- | 27l
+/api/runtime/diagnostic | GET | ---- | 229l
+/api/runtime/engines | GET | --A- | 37l
+/api/search | POST | --A- | 73l
+/api/settings | GET,POST,DELETE | ---- | 95l
+/api/storage | POST,GET,DELETE | ---- | 87l
+
+=== routes gardee mais sans portee declaree (requireScope absent) ===
+   /api/chat | POST
+   /api/cockpit/missions/[id]/execute | POST
+   /api/connectors | GET,POST
+   /api/runtime/health | GET
+   /api/runtime/missions/[id]/execute | POST
+   /api/session | GET,POST,DELETE
+
+=== FOSSÉ D'ACCÈS (aucune garde ET pas de 401 sur resolveAuth) = 10 ===
+   /api/auth/login | POST | 72l
+   /api/auth/logout | POST,DELETE | 61l
+   /api/auth/register | GET,POST | 193l
+   /api/dwwm | GET,POST | 34l
+   /api/runtime/catalogue | GET | 40l
+   /api/runtime/catalogue/skills | GET | 27l
+   /api/runtime/diagnostic | GET | 229l
+   /api/runtime/engines | GET | 37l
+   /api/settings | GET,POST,DELETE | 95l
+   /api/storage | POST,GET,DELETE | 87l
+=== session déjà exigée (resolveAuth + 401) mais enveloppe non gouvernée = 2 ===
+   /api/image | GET
+   /api/search | POST

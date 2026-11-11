@@ -1,0 +1,75 @@
+DATABASE_URL présent : longueur 151 (valeur jamais affichée)
+
+=== 1. DÉCLARATIONS DU DÉPÔT ===
+_journal.json : version 7 · dialecte postgresql · 5 entrées
+  [journal] idx=0 tag=0000_init
+  [journal] idx=1 tag=0001_cool_johnny_blaze
+  [journal] idx=2 tag=0002_kernel_foundation
+  [journal] idx=3 tag=0003_kernel_missions
+  [journal] idx=4 tag=0004_orchestrated_missions
+fichiers .sql présents : 27
+fichiers .sql HORS journal : 22
+  [hors] 0009_executor_id.sql
+  [hors] 0010_mission_steps_journal.sql
+  [hors] 0011_workflow_continuity.sql
+  [hors] 0012_real_auth_us1.sql
+  [hors] 0013_rag_chunks.sql
+  [hors] 0014_mission_approvals.sql
+  [hors] 0015_kernel_projects.sql
+  [hors] 0016_govern_missions_artifacts.sql
+  [hors] 0017_crm_governed.sql
+  [hors] 0018_erp_governed.sql
+  [hors] 0019_production_governed.sql
+  [hors] 0020_notifications.sql
+  [hors] 0021_mail_outbox.sql
+  [hors] 0022_party_and_seller.sql
+  [hors] 0023_seller_test_identity_correction.sql
+  [hors] 0024_documents_and_inbound.sql
+  [hors] 0025_en16931_full.sql
+  [hors] 0026_project_workspace.sql
+  [hors] 0027_orchestrated_mission_project.sql
+  [hors] 0028_direct_mission_project.sql
+  [hors] 0029_orchestrated_mission_approvals.sql
+  [hors] 0030_fk_set_null_columns.sql
+
+=== 2. drizzle.__drizzle_migrations (base live) ===
+enregistrements : 24
+  [live]   1 617629747f60… 2026-10-23 = 0000_init.sql
+  [live]   2 229217399554… 2026-10-23 = 0001_cool_johnny_blaze.sql
+  [live]   3 d4a661cb16b3… 2026-10-23 = 0002_kernel_foundation.sql
+  [live]   4 0ef3e886331b… 2026-10-23 = 0003_kernel_missions.sql
+  [live]   5 8e4663de461c… 2026-10-26 = 0004_orchestrated_missions.sql
+  [live]   6 edfbe03e1cef… 2026-10-27 = 0011_workflow_continuity.sql
+  [live]   7 20d2d007b748… 2026-10-28 = 0013_rag_chunks.sql
+  [live]   9 029fe6ff4878… 2026-10-28 = 0015_kernel_projects.sql
+  [live]  10 fb713aa70f9b… 2026-10-29 = 0016_govern_missions_artifacts.sql
+  [live]  11 e6f0eb508316… 2026-10-29 = 0017_crm_governed.sql
+  [live]  12 71cc7be912fc… 2026-10-29 = 0018_erp_governed.sql
+  [live]  13 19b6f62522b8… 2026-10-29 = 0019_production_governed.sql
+  [live]  14 3a0fab1cebfb… 2026-10-29 = 0020_notifications.sql
+  [live]  15 8f249588e08b… 2026-10-29 → AUCUN FICHIER CORRESPONDANT (orphelin)
+  [live]   8 595c0c101711… 2026-10-29 = 0014_mission_approvals.sql
+  [live]  16 00dad846f4f4… 2026-10-30 = 0022_party_and_seller.sql
+  [live]  17 73724064c9a9… 2026-10-30 = 0023_seller_test_identity_correction.sql
+  [live]  18 1e136dcad522… 2026-10-30 = 0024_documents_and_inbound.sql
+  [live]  19 1db6f7e20b7d… 2026-10-30 = 0025_en16931_full.sql
+  [live]  20 6d8f3c271a1c… 2026-10-31 = 0026_project_workspace.sql
+  [live]  21 11f215f6bc00… 2026-10-31 = 0027_orchestrated_mission_project.sql
+  [live]  22 533d47aa8a5d… 2026-10-31 = 0028_direct_mission_project.sql
+  [live]  23 794747d4ee96… 2026-11-01 = 0029_orchestrated_mission_approvals.sql
+  [live]  24 f68272194e09… 2026-11-03 = 0030_fk_set_null_columns.sql
+fichiers .sql PRÉSENTS mais NON enregistrés en base : 4
+  [non-enregistré] 0009_executor_id.sql
+  [non-enregistré] 0010_mission_steps_journal.sql
+  [non-enregistré] 0012_real_auth_us1.sql
+  [non-enregistré] 0021_mail_outbox.sql
+enregistrements sans fichier (orphelins) : 1
+
+=== 3. OBJETS EN BASE vs FICHIERS DU DÉPÔT ===
+tables publiques en base : 45 · tables créées par un .sql du dépôt : 45
+tables en base que AUCUN fichier .sql du dépôt ne crée : 0
+tables déclarées par un .sql du dépôt et ABSENTES de la base : 0
+
+index publics : 174 · contraintes publiques : 614
+
+COMPTE FINAL : journal 5 · fichiers 27 · enregistrements live 24 · orphelins 1 · non enregistrés 4 · tables non produites 0

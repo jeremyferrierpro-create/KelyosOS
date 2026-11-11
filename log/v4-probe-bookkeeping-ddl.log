@@ -1,0 +1,15 @@
+◇ injected env (33) from .env.local
+DATABASE_URL présent : longueur 151 (valeur jamais affichée)
+colonne id · integer · null=NO · défaut=nextval('drizzle.__drizzle_migrations_id_seq'::regclass)
+colonne hash · text · null=NO · défaut=AUCUN
+colonne created_at · bigint · null=YES · défaut=AUCUN
+sequence de id : drizzle.__drizzle_migrations_id_seq
+contrainte __drizzle_migrations_hash_not_null · NOT NULL hash
+contrainte __drizzle_migrations_id_not_null · NOT NULL id
+contrainte __drizzle_migrations_pkey · PRIMARY KEY (id)
+index dans le schéma drizzle : 1
+  __drizzle_migrations_pkey · CREATE UNIQUE INDEX __drizzle_migrations_pkey ON drizzle.__drizzle_migrations USING btree (id)
+objets du schéma drizzle : 3
+  drizzle.__drizzle_migrations · relkind=r
+  drizzle.__drizzle_migrations_id_seq · relkind=S
+  drizzle.__drizzle_migrations_pkey · relkind=i

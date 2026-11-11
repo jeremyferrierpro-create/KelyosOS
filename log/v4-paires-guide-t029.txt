@@ -1,0 +1,131 @@
+@@REPLACE
+@FROM
+---
+
+## 3. Les preuves « live » par unité
+@TO
+### 2 ter Rejeu des portes du 03/11/2026 (clôture de `specs/048` / P072) — et **la CI n'est pas une preuve jouée**
+
+Huit portes rejouées après les écritures de `specs/048`, plus la porte **G10** (le job `reconstruct`),
+**jouée localement** :
+
+| Porte | Log du 03/11 | Compte mesuré |
+|---|---|---|
+| G1 `tsc --noEmit` | `log/v4-gate-tsc.log` | **`TSC_EXIT=0`** (avait rendu `EXIT=2` avec **4 × TS2345** `quand` manquant dans `apply-all-plan.test.ts` — corrigé par le test, pas par l'exigence) |
+| G2 `eslint .` | `log/v4-gate-eslint.log` puis `log/v4-gate-eslint-rejeu.log` | `48 problems (0 errors, 48 warnings)` → **47** après suppression de `'eols'` à `log/v4-controle-admission.mjs:12`. **Delta nommé**, aucune règle désactivée, **0 erreur** |
+| G3 `vitest` — **sans** `--env-file` | `log/v4-gate-vitest.log` | **2854 passed / 22 skipped (2876)**, 208 fichiers (+4 skipés), `VITEST_EXIT=0` — dont `journal.test.ts` **(6)** et `apply-all-plan.test.ts` **(14)**, les deux gardes de P072 |
+| G4 intégrations, 4 fichiers — **avec** `--env-file` | `log/v4-gate-integration.log` | **4 passed (4) / 22 passed (22)** |
+| G5 `race-atomicity.mjs` | `log/v4-gate-race.log` | **9 PASS / 0 FAIL**, `RACE_EXIT=0` |
+| G6 `next build` — **sans** `--env-file` | `log/v4-gate-next-build.log` | **`BUILD_EXIT=0`**, `✓ Compiled successfully in 37.8s`, **71** routes `/api/*` dans l'artefact |
+| G7 `audit-catalogue-evidence.ts` | `log/v4-gate-catalogue-rejeu.log` | **`total : 0`** violation · dénominateurs **29** moteurs / **174** preuves / **160** chemins exacts résolus / **0** introuvable |
+| G8 E2E Playwright complète | `log/v4-gate-e2e.log` puis `log/v4-gate-e2e-rejeu.log` | **90 collectés = 86 passed + 4 skipped**, `PW_EXIT=0` · le **1ᵉʳ** passage rendait **1 failed / did not run**, `PW_EXIT=1` (§ 4.5) |
+| G10 job `reconstruct` de la CI | `log/v4-ci-job.log` (+ `log/v4-fingerprint-ci-service.json`) | cinq étapes **conformes** : `LOCAL_CI_RUN=0`, `V4_CI_LOCAL_EXIT=0` · résidu **0 conteneur, 0 réseau** |
+
+**Ce que G10 contient, en cinq codes** (le détail est dans le log, pas ici) : `build-journal --check
+--offline` → `CHECK_EXIT=0`, **27** entrées journal / **27** produites ; premier `apply-all --psql` →
+**`APPLY 27 · SKIP 0 · ÉCHEC 0`** ; second passage → **`APPLY 0 · SKIP 27 · ÉCHEC 0`** (l'attente est
+**comptée depuis le journal**, pas codée en dur) ; empreinte → **1281 objets** ; garde-fou live →
+**`REFUSÉ avant toute connexion`**, code **3** attendu **3**.
+
+**Et la porte qui manque, dite au lieu d'être oubliée.** Le job `reconstruct` n'a **pas** été exécuté
+par GitHub Actions : rien n'a été poussé (principe VII), donc **la CI n'est pas une preuve jouée** — sa
+seule preuve est un **rejeu local** des cinq étapes, dans un conteneur `node:24-bookworm` contre un
+service `pgvector/pgvector:pg18`, avec les **mêmes scripts** (`build-journal`, `apply-all`,
+`schema-fingerprint`) et le **même transport** que le job (`--psql`, le binaire que le runner trouve
+déjà). Le log porte donc deux verdicts différents, et c'est voulu :
+
+1. **parité des deux reconstructions** : `BILAN : A 1281 objets (c89fcf3a…) · B 1281 objets (c89fcf3a…)
+· absents de B 0 · absents de A 0 · différents 0 · SHA IDENTIQUES : OUI` — la base du service CI et la
+base vierge de T018/019, reconstruites indépendamment, rendent la **même** empreinte bit à bit ;
+2. **ce que le job ne prouve pas**, écrit **dans le job lui-même** : il ne compare **rien** à Neon
+(aucune donnée de locataire dans une CI publique, FR-014 — la comparaison avec la live est T019, jouée
+**en local**) ; il ne **déploie** rien ; il ne valide **aucun** `drizzle-kit generate` (4 snapshots pour
+27 fichiers, D-2 refuse d'en fabriquer — un vert ici ne veut pas dire que `generate` marche, il ne
+marche pas).
+
+Un run de CI vert est une **affirmation**. Un **rejeu local avec son log** est une preuve. Écrire le
+job sans le rejouer aurait mis une promesse à la place d'une mesure ; l'inverse — rejouer sans écrire
+que la CI ne dit rien de la live — aurait fait croire à une parité non mesurée.
+
+---
+
+## 3. Les preuves « live » par unité
+@@END
+@@REPLACE
+@FROM
+rejeu : `curl -s http://127.0.0.1:11434/api/tags` → liste non vide.
+
+---
+
+## 5. Checklist d'une preuve (à dérouler à chaque fois)
+@TO
+rejeu : `curl -s http://127.0.0.1:11434/api/tags` → liste non vide.
+
+### 4.5 La jambe sur **artefact servi** (`next build` + `next start`)
+
+`specs/048` T025/T026 ajoute `e2e/prod-serve-smoke.spec.ts` : elle parle au **build**, pas au serveur
+de développement. Les trois commandes, dans cet ordre exact :
+
+```bash
+# 1 · le build, SANS --env-file (§ 1.3 bis : avec, il meurt en ERR_WORKER_INVALID_EXEC_ARGV)
+node node_modules/next/dist/bin/next build                       # log/v4-gate-next-build.log, BUILD_EXIT=0
+
+# 2 · le serveur de production sur son propre port (3777 reste le port du dev)
+KELYOS_DEMO_ENABLED=1 node node_modules/next/dist/bin/next start --port 3877   # log/v4-prod-start.log, « Ready in 323ms »
+
+# 3 · la suite ciblée, pointée sur CE serveur
+KELYOS_DEMO_ENABLED=1 E2E_BASE_URL=http://127.0.0.1:3877 node --env-file=.env.local \
+  node_modules/@playwright/test/cli.js test e2e/prod-serve-smoke.spec.ts --reporter=list
+#  → log/v4-e2e-prod-smoke.log : 4 passed (3.3s), PW_EXIT=0
+```
+
+**Le runner `--env-file` le garde** (§ 1.3) : son log s'ouvre sur `◇ injected env (N) from .env.local`.
+`playwright.config.ts` **n'est pas touché** : `reuseExistingServer: true` réutilise le serveur **déjà**
+à l'écoute sur le port déduit de `E2E_BASE_URL`, et `git status --short -- playwright.config.ts` rend une
+sortie **vide**.
+
+**Quatre mesures sans lesquelles cette jambe ment :**
+
+- **le mode se lit dans ce que le serveur rend**, jamais dans une variable. `E2E_BASE_URL` peut pointer
+  n'importe quoi : la spec détermine donc `production` / `development` d'après le HTML — le champ de
+  build `\"b\":\"development\"` **ou** les chunks `next-devtools` / `browser_dev_hmr-client` /
+  `root-of-the-server` → développement ; un `b` haché et des chunks `/_next/static/chunks/…` →
+  production. **Mode indéterminé = échec, pas saut.**
+- **`/_next/webpack-hmr` NE DISCRIMINE PAS** : mesuré `404` **des deux côtés** sous Next 16.2.6. Le
+  premier jet utilisait ce marqueur ; son verdict était donc inventé. Marqueur écarté, consigné.
+- **`APIResponse.body()` rend un Buffer**, pas une chaîne : `.includes` et `RegExp.test` l'avalent en
+  silence, `.replace` casse. C'est `.text()`. Le défaut n'a **pas** été trouvé par la relecture ni par
+  le run contre production (qui passait) : il est tombé au **contre-jeu** contre `next dev` —
+  `TypeError: (intermediate value).replace is not a function`
+  (`log/v4-e2e-prod-smoke-contre-dev.log`, **4 skipped**, `PW_EXIT=0`).
+- **la démo est refusée en production** par `demoEnabled()` (`src/lib/kernel/config.ts:57` :
+  `NODE_ENV === "production"` → `false`, flag ou pas flag). `/api/session` servi rend donc
+  `capabilities.demo.available = false` **avec son motif**, et la voie gouvernée se vérifie **sans**
+  cookie (`GET /api/missions` → **401**, enveloppe `ok:false`, code ∈ {unauthorized, unauthenticated,
+  forbidden}, `correlationId ≠ "unknown"`) : une session démo n'existe pas dans l'artefact servi, et
+  l'inventer aurait menti sur le produit. Les **4** sauts du G8 en development sont exactement cette
+  spec qui **se refuse** à parler du build depuis un serveur de dev.
+
+Contre-jeu complet, dans les deux sens : la même suite **verte** contre `next start` (`4 passed`) et
+**sautée avec motif** contre `next dev` (`4 skipped`) ; et la lecture du corps de `/api/session`
+**sous `data`** de l'enveloppe `{ok,data}` (lire `authenticated` au premier niveau échouait) sans
+jamais rencontrer une des `FORBIDDEN_KEYS` à profondeur quelconque.
+
+### 4.6 Une rougeur **motivée** ne se règle pas en abaissant la garde
+
+Le 1ᵉʳ passage de la suite complète (`log/v4-gate-e2e.log`) rend `84 passed / 4 skipped / 1 failed /
+1 did not run`, `PW_EXIT=1` : `e2e/orchestrated-approval.spec.ts:66` attend `getByTestId('orchestrated-
+approval-item')` sous **5000 ms**, ligne qui suit un panneau attendu jusqu'à **40 000 ms**. La garde
+n'a **pas** été retouchée — spec et config **intacts** (`git status --short` vide sur les deux
+fichiers), `timeout` et `retries: 0` inchangés. Deux rejeux : le fichier seul sur serveur **chaud**
+(**2 passed**, `PW_EXIT=0`, `log/v4-e2e-045-rejeu.log`), puis la suite **entière** sur le même serveur
+(**86 passed / 4 skipped**, `PW_EXIT=0`). Cause mesurée, pas inventée : le 1ᵉʳ passage jouait dans la
+foulée de `next build` + 2 854 tests + 4 intégrations, donc sur des routes **non encore compilées**
+sous charge — le « did not run » du même passage signe une exécution interrompue, pas une assertion
+devenue fausse. **Forme de preuve : rejouer, puis écrire ce qui a changé ; jamais changer la garde pour
+que le compte change.**
+
+---
+
+## 5. Checklist d'une preuve (à dérouler à chaque fois)
+@@END

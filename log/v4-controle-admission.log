@@ -1,0 +1,9 @@
+specs/REGISTRE.md : 384828 octets · 1628 lignes · EOL unique
+specs/CHANTIERS.md : 132455 octets · 514 lignes · EOL unique
+CHANTIERS § 2 : 26 lignes de chantier · 8 colonnes d'en-tête · écarts de largeur 0
+REGISTRE index : P070 L147 · P071 L148 · P072 L149 · référence 5 colonnes · P072 conforme · DÉVIATIONS PRÉEXISTANTES consignées (non corrigées ici) : L132 P056-reveil-proactif-notifications → 6 colonnes ; L139 P062-crm-erp-conformes-europe → 7 colonnes ; L147 P070-routes-hors-gouvernance → 6 colonnes
+REGISTRE index : ligne suivant P072 = « (vide — fin de tableau, contiguïté OK) »
+REGISTRE : section § P072 présente (1) · dernière ligne du fichier : « … »
+CHANTIERS : bloc § 3 C-125 présent (1)
+CHANTIERS § 5 : 39 lignes de journal · C-125 présent · dernière ligne L444
+CONTROLE_EXIT=0

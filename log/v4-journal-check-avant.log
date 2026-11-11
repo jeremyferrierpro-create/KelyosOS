@@ -1,0 +1,25 @@
+build-journal : base live consultée en LECTURE SEULE (DATABASE_URL longueur 151, valeur jamais affichée)
+--check : journal 5 entrées (drizzle/meta/_journal.json) · produit 27 entrées · trous de numérotation : 0005/0006/0007/0008
+CHECK_EXIT=1 — 22 écart(s) nommé(s) :
+  · fichier présent sans entrée de journal : 0009_executor_id.sql
+  · fichier présent sans entrée de journal : 0010_mission_steps_journal.sql
+  · fichier présent sans entrée de journal : 0011_workflow_continuity.sql
+  · fichier présent sans entrée de journal : 0012_real_auth_us1.sql
+  · fichier présent sans entrée de journal : 0013_rag_chunks.sql
+  · fichier présent sans entrée de journal : 0014_mission_approvals.sql
+  · fichier présent sans entrée de journal : 0015_kernel_projects.sql
+  · fichier présent sans entrée de journal : 0016_govern_missions_artifacts.sql
+  · fichier présent sans entrée de journal : 0017_crm_governed.sql
+  · fichier présent sans entrée de journal : 0018_erp_governed.sql
+  · fichier présent sans entrée de journal : 0019_production_governed.sql
+  · fichier présent sans entrée de journal : 0020_notifications.sql
+  · fichier présent sans entrée de journal : 0021_mail_outbox.sql
+  · fichier présent sans entrée de journal : 0022_party_and_seller.sql
+  · fichier présent sans entrée de journal : 0023_seller_test_identity_correction.sql
+  · fichier présent sans entrée de journal : 0024_documents_and_inbound.sql
+  · fichier présent sans entrée de journal : 0025_en16931_full.sql
+  · fichier présent sans entrée de journal : 0026_project_workspace.sql
+  · fichier présent sans entrée de journal : 0027_orchestrated_mission_project.sql
+  · fichier présent sans entrée de journal : 0028_direct_mission_project.sql
+  · fichier présent sans entrée de journal : 0029_orchestrated_mission_approvals.sql
+  · fichier présent sans entrée de journal : 0030_fk_set_null_columns.sql

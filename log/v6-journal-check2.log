@@ -1,0 +1,2 @@
+--check : journal 28 entrées (drizzle/meta/_journal.json) · produit 28 entrées · trous de numérotation : 0005/0006/0007/0008
+CHECK_EXIT=0 — le journal est dérivé des fichiers : 28 entrées, idx strictement croissant, aucun fantôme.

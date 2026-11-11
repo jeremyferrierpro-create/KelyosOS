@@ -1,0 +1,429 @@
+◇ injected env (0) from .env.local
+
+Running 100 tests using 1 worker
+
+◇ injected env (0) from .env.local
+T026 · parcours A terminé (gabarit → refus → correction → enregistrer → recharger → base).
+  ok   1 e2e\atelier-diagrammes.spec.ts:134:7 › T026 E2E — atelier · diagrammes (gabarit, refus nommé, enregistrement, PNG, cloison) › gabarit → rendu aux dimensions du moteur → faute nommée → correction → enregistrer → recharger → base (5.7s)
+T026 · image à l'écran : {"complete":true,"naturelle":376,"longueur":6454,"debut":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww."}
+T026 · parcours B terminé, PNG de 61159 octets.
+  ok   2 e2e\atelier-diagrammes.spec.ts:209:7 › T026 E2E — atelier · diagrammes (gabarit, refus nommé, enregistrement, PNG, cloison) › les deux exports sortent du navigateur : PNG rastérisé et SVG texte (3.9s)
+  ok   3 e2e\atelier-diagrammes.spec.ts:280:7 › T026 E2E — atelier · diagrammes (gabarit, refus nommé, enregistrement, PNG, cloison) › le voisin ne voit pas l'artefact, et la voie le lui rend vide sans lever (4.7s)
+[WebServer] [governance] refus route=/api/atelier/reverse-schema code=unauthorized correlationId=4qkmhrxiKp6iVnghLhh_H
+  ok   4 e2e\atelier-diagrammes.spec.ts:296:7 › T026 E2E — atelier · diagrammes (gabarit, refus nommé, enregistrement, PNG, cloison) › sans session, la relecture du schéma refuse et ne dit rien du tenant (75ms)
+◇ injected env (0) from .env.local
+  ok   5 e2e\atelier-schema.spec.ts:96:7 › T026 E2E — atelier · schéma (photographie datée, deux vues, diff, aucune écriture) › relecture → les deux vues, le refus nommé et le DDL d'un sous-ensemble ; la base du tenant reste vide (5.3s)
+  ok   6 e2e\atelier-schema.spec.ts:185:7 › T026 E2E — atelier · schéma (photographie datée, deux vues, diff, aucune écriture) › un nom de table hors format est refusé avant la base, et l'anti-énumération ne nomme pas l'absent (306ms)
+  ok   7 e2e\cockpit-orchestrated.spec.ts:58:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E1: List orchestrated missions returns valid envelope (436ms)
+  ok   8 e2e\cockpit-orchestrated.spec.ts:69:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E2: Create and execute a mission with system.info (2.3s)
+  ok   9 e2e\cockpit-orchestrated.spec.ts:98:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E3: Cancel terminal mission returns 409 (2.2s)
+  ok  10 e2e\cockpit-orchestrated.spec.ts:123:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E4: Idempotent cancel on already-cancel_requested state (982ms)
+[WebServer] [governance] refus route=/api/cockpit/missions/orchestrated code=unauthorized correlationId=u01L5:RLUbFHFa3O3m7vo
+  ok  11 e2e\cockpit-orchestrated.spec.ts:141:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E5: Unauthenticated request returns 401 (122ms)
+[WebServer] [governance] refus route=/api/cockpit/missions/orchestrated/fake-id/cancel code=unauthorized correlationId=F:uzf-vAvrp2wudMpz6UC
+  ok  12 e2e\cockpit-orchestrated.spec.ts:151:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E6: Unauthenticated cancel returns 401 (117ms)
+[WebServer] [kelyos] origine refusée { originHost: 'evil.example.com', accepted: [ 'localhost:3777' ] }
+[WebServer] [governance] refus route=/api/cockpit/missions/orchestrated code=forbidden correlationId=3N_69jNqkisaXdZvtkuZ6
+  ok  13 e2e\cockpit-orchestrated.spec.ts:162:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E7: POST with non-trusted origin is rejected (275ms)
+  ok  14 e2e\cockpit-orchestrated.spec.ts:180:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E8: Page loads with boot sequence (895ms)
+  ok  15 e2e\cockpit-orchestrated.spec.ts:190:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E9: Dashboard section renders (session required) (3.9s)
+  ok  16 e2e\cockpit-orchestrated.spec.ts:221:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E10: Dashboard OrchestratedSection renders missions list (5.8s)
+  ok  17 e2e\cockpit-orchestrated.spec.ts:260:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E11: Cancel button click triggers confirm dialog and API call (5.7s)
+  ok  18 e2e\cockpit-orchestrated.spec.ts:294:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E12: Terminal mission conflict via direct API (verified through UI state) (1.2s)
+  ok  19 e2e\cockpit-orchestrated.spec.ts:328:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E13: Cancel button accessibility (title, disabled state) (5.1s)
+  ok  20 e2e\cockpit-orchestrated.spec.ts:349:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E14: POST returns 202 with pending mission (8.0s)
+  ok  21 e2e\cockpit-orchestrated.spec.ts:380:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E15: Async mission transitions to running (2.4s)
+  ok  22 e2e\cockpit-orchestrated.spec.ts:410:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E16: Real cancel of running mission via API (4.9s)
+  ok  23 e2e\cockpit-orchestrated.spec.ts:451:7 › LOT 10 E2E: Cockpit API + Orchestrated Missions › E17: Dashboard real Cancel click on running mission (5.9s)
+◇ injected env (0) from .env.local
+[WebServer] [governance] refus route=/api/missions code=forbidden correlationId=MMxLUdoob8L7UI.zHW2Ud
+[WebServer] [governance] refus route=/api/artifacts code=forbidden correlationId=q3hUWrxzZkHRDFOK2liGy
+[WebServer] [browser] Hydratation Neon ignorée : Permission requise : mission:read. (src/store/useKelyos.ts:644:19)
+[WebServer] [governance] refus route=/api/company code=forbidden correlationId=4YFD4qWr34iNklmqGKJRb
+[WebServer] [governance] refus route=/api/settings/pricing/rate-cards code=forbidden correlationId=iYj6gF3VsMcbKa_hMgXzo
+[WebServer] [governance] refus route=/api/settings/pricing code=forbidden correlationId=qp:yWn6IK8Zb3AQDElMRR
+[WebServer] [governance] refus route=/api/settings code=forbidden correlationId=ApakMhsx7jDrhlxm3YkMD
+[WebServer] [governance] refus route=/api/settings/pricing/rate-cards code=forbidden correlationId=oaR9iRIzdHh6o4d2sD8IC
+[WebServer] [governance] refus route=/api/company code=forbidden correlationId=IomWi4VPt7l3ck2y9tlzi
+[WebServer] [governance] refus route=/api/settings/pricing code=forbidden correlationId=nQCfZqCed.1L0qqyYEs5A
+[WebServer] [governance] refus route=/api/settings code=forbidden correlationId=fbt_US4RVHwAVb2S4Ct1v
+  ok  24 e2e\connectors-settings.spec.ts:112:7 › P061 E2E — Réglages · section Connecteurs (passerelle gouvernée) › C1 : l'opérateur voit les onze connecteurs avec leurs états honnêtes, et ZÉRO secret (4.7s)
+[WebServer] [governance] refus route=/api/missions code=forbidden correlationId=dwCe.8vzWDC1-3r1PqdP4
+[WebServer] [governance] refus route=/api/artifacts code=forbidden correlationId=t0xFwWIso1g6ukqJwAL3j
+[WebServer] [browser] Hydratation Neon ignorée : Permission requise : mission:read. (src/store/useKelyos.ts:644:19)
+[WebServer] [governance] refus route=/api/company code=forbidden correlationId=swohnA2.VP-jDQSwGMHJW
+[WebServer] [governance] refus route=/api/settings/pricing code=forbidden correlationId=ywn2bZxfm_LGW:UbUooMb
+[WebServer] [governance] refus route=/api/settings code=forbidden correlationId=-3YsmATeZbLycQdiG6fs5
+[WebServer] [governance] refus route=/api/connectors code=forbidden correlationId=RuirlzM._COT8wMn8Zm5.
+[WebServer] [governance] refus route=/api/settings/pricing/rate-cards code=forbidden correlationId=qXH_E98IufGG1bkQ6uIXC
+[WebServer] [governance] refus route=/api/company code=forbidden correlationId=xrkjiLgXgzl2HIin4TkSA
+[WebServer] [governance] refus route=/api/settings/pricing code=forbidden correlationId=8mhO31K-.3ndT_xyFXWeE
+  ok  25 e2e\connectors-settings.spec.ts:146:7 › P061 E2E — Réglages · section Connecteurs (passerelle gouvernée) › C2 : un compte sans connector:read voit le refus NOMMÉ, jamais une liste vide (4.2s)
+[WebServer] [governance] refus route=/api/connectors code=unauthorized correlationId=pBFBjL1ALTu835K6oEDzp
+[WebServer] [governance] refus route=/api/connectors code=forbidden correlationId=_zt2aXP3Nn_R7zqUAC610
+[WebServer] [governance] refus route=/api/settings code=forbidden correlationId=cqU_4uX9aEZ6zJOCoyYtE
+[WebServer] [governance] refus route=/api/settings/pricing/rate-cards code=forbidden correlationId=TFG49s0co:uVpnEx1EiHt
+  ok  26 e2e\connectors-settings.spec.ts:154:7 › P061 E2E — Réglages · section Connecteurs (passerelle gouvernée) › C3 : anonyme → 401 du noyau sur la route réelle, aucune donnée servie (35ms)
+◇ injected env (0) from .env.local
+  ok  27 e2e\crm-relances.spec.ts:198:7 › T034 E2E — CRM · Relances (programmer, dériver, clore) › R1 : programmée à l'écran, dérivée à l'écran et en base, clôturée par un résultat — et la loi du jour gardée (13.6s)
+◇ injected env (0) from .env.local
+[WebServer] [governance] refus route=/api/projects code=forbidden correlationId=:iCHwkFJ_AZq0z5F4pxcf
+[WebServer] [governance] refus route=/api/projects code=forbidden correlationId=fWWvSagAtv58AHctbWPT8
+  ok  28 e2e\erp-installments.spec.ts:317:7 › T034 E2E — ERP · Échéancier (poser, rapprocher, lire l'étape) › E1 : plan posé par la voie gouvernée, lu à l'écran, rapproché par un règlement ciblé et un règlement d'écran — refus nommés (9.0s)
+◇ injected env (0) from .env.local
+[WebServer] [governance] refus route=/api/projects code=forbidden correlationId=:uVG2i.O0935blU2kupGf
+[WebServer] [governance] refus route=/api/crm/contacts code=forbidden correlationId=ZAN57NYu6sLgavGPmd-.C
+[WebServer] [governance] refus route=/api/projects code=forbidden correlationId=nJQjs5WT5cHh2IJ8Rz-.0
+[WebServer] [governance] refus route=/api/crm/contacts code=forbidden correlationId=bjOqf9jZv6ilMmvik:wAS
+  ok  29 e2e\erp-services.spec.ts:203:7 › T028 E2E — ERP · Prestations (reparution, prix relu, total du moteur) › S1 : prestation créée reparaît, chiffrée à la carte relue, total = celui que le moteur a écrit — et refus nommé sans carte (5.5s)
+  ok  30 e2e\journal-steps.spec.ts:44:7 › LOT 16 E2E: Step journal read API › S1/S2/S5: sync mission is journaled and readable via steps endpoint (2.2s)
+[WebServer] [governance] refus route=/api/cockpit/missions/orchestrated/00000000-0000-0000-0000-000000000000/steps code=unauthorized correlationId=4BWNiHL9UFYucuutLDCtQ
+  ok  31 e2e\journal-steps.spec.ts:90:7 › LOT 16 E2E: Step journal read API › S3: unauthenticated steps request → 401 (fail-closed) (39ms)
+  ok  32 e2e\journal-steps.spec.ts:99:7 › LOT 16 E2E: Step journal read API › S4: unknown/foreign mission id → 404 (no existence leak) (233ms)
+  ok  33 e2e\lot17-cancel-timeout.spec.ts:71:7 › LOT 17 E2E — annulations & timeouts › E1: async mission cancelled while running → terminal `cancelled` (démonstratif) (1.1s)
+  ok  34 e2e\lot17-cancel-timeout.spec.ts:99:7 › LOT 17 E2E — annulations & timeouts › E2: cancel AFTER terminal → 409 (no late overwrite) (1.0s)
+  ok  35 e2e\lot17-cancel-timeout.spec.ts:124:7 › LOT 17 E2E — annulations & timeouts › E3: cooperative tool timeout (?sync=1) → mission `timed_out`, journal step `uncertain` (1.2s)
+  ok  36 e2e\lot17-cancel-timeout.spec.ts:152:7 › LOT 17 E2E — annulations & timeouts › E4: sync journal non-regression — one journal row per declared step (974ms)
+[WebServer] [governance] refus route=/api/missions code=unauthorized correlationId=LdAlLN8ic_XOPq9_8BoNv
+[WebServer] [governance] refus route=/api/artifacts code=unauthorized correlationId=TejPbY_Wjdct.4O-Wto1I
+[WebServer] [browser] Hydratation Neon ignorée : Jeton d'accès requis. (src/store/useKelyos.ts:644:19)
+  ok  37 e2e\lot18-operator-core.spec.ts:84:7 › LOT 19 — Operator Core piloté depuis le cockpit (preuve réelle) › A : le cockpit déclenche la mission gouvernée et rend le journal RÉEL (7.5s)
+[WebServer] [governance] refus route=/api/missions code=unauthorized correlationId=a9zny3JU_-BIHVnNOKh1g
+[WebServer] [governance] refus route=/api/artifacts code=unauthorized correlationId=CchxKIViQ6:Xnu3gRSwlr
+[WebServer] [browser] Hydratation Neon ignorée : Jeton d'accès requis. (src/store/useKelyos.ts:644:19)
+  ok  38 e2e\lot18-operator-core.spec.ts:147:7 › LOT 19 — Operator Core piloté depuis le cockpit (preuve réelle) › B : annulation depuis le cockpit — l'issue RÉELLE du kernel est reflétée (7.5s)
+[WebServer] [governance] refus route=/api/missions code=unauthorized correlationId=eljny-qmtzwK5M0::acKz
+[WebServer] [governance] refus route=/api/artifacts code=unauthorized correlationId=Np8lVA0GgU70jxNvVBiA4
+[WebServer] [browser] Hydratation Neon ignorée : Jeton d'accès requis. (src/store/useKelyos.ts:644:19)
+  ok  39 e2e\lot18-operator-core.spec.ts:243:7 › LOT 19 — Operator Core piloté depuis le cockpit (preuve réelle) › C : échec réel du transport — jamais affiché comme un succès (5.9s)
+[WebServer] [governance] refus route=/api/cockpit/missions/orchestrated/8890e562-6f7d-46a2-96c5-2a8ad86c9e76 code=unauthorized correlationId=b7x_Yn0XXOOYjhbOPj1pz
+  ok  40 e2e\lot18-operator-core.spec.ts:260:7 › LOT 19 — Operator Core piloté depuis le cockpit (preuve réelle) › D : authentification et isolation — 401 fail-closed, 404 sans fuite (258ms)
+◇ injected env (0) from .env.local
+[LOT19 e2e] nettoyage : 2 mission(s) de test supprimée(s) (+ journal). Autres données intactes.
+  ok  41 e2e\lot18-operator-core.spec.ts:276:7 › LOT 19 — Operator Core piloté depuis le cockpit (preuve réelle) › E : mission terminale — garde UI + refus backend (409 conflict) (5.1s)
+  ok  42 e2e\lot20-continuation.spec.ts:129:7 › LOT 20 — Reprise contrôlée workflow-persistent (preuve réelle) › A : parent `partial` RÉEL → proposition éligible calculée depuis le journal persisté (3.0s)
+  ok  43 e2e\lot20-continuation.spec.ts:159:7 › LOT 20 — Reprise contrôlée workflow-persistent (preuve réelle) › B : POST acceptation (override opérateur) → enfant gouverné réel `succeeded` + lignée persistée (2.2s)
+  ok  44 e2e\lot20-continuation.spec.ts:207:7 › LOT 20 — Reprise contrôlée workflow-persistent (preuve réelle) › C : second POST → 409 avec l'enfant EXISTANT — une seule mission enfant, aucune 2ᵉ exécution (655ms)
+  ok  45 e2e\lot20-continuation.spec.ts:234:7 › LOT 20 — Reprise contrôlée workflow-persistent (preuve réelle) › D : `succeeded` → inéligible `already_succeeded` (GET 200 + POST 409) ; non terminale → `not_terminal` (2.6s)
+[WebServer] [governance] refus route=/api/cockpit/missions/orchestrated/2e462d89-2c5b-4e11-bf69-4b271498edf8/continuation code=unauthorized correlationId=k5ro.PFfB1kTgNoUjqwA5
+[WebServer] [governance] refus route=/api/cockpit/missions/orchestrated/2e462d89-2c5b-4e11-bf69-4b271498edf8/continuation code=unauthorized correlationId=_KCK0xT6jHOX75TLApOJs
+◇ injected env (0) from .env.local
+[LOT20 e2e] nettoyage : 4 mission(s) de test supprimée(s) (+ journal). Autres données intactes.
+  ok  46 e2e\lot20-continuation.spec.ts:288:7 › LOT 20 — Reprise contrôlée workflow-persistent (preuve réelle) › E : sécurité — 401 sans session (GET/POST), 404 id inconnu sans fuite d'existence (408ms)
+  ok  47 e2e\lot23-catalogue-code.spec.ts:62:7 › LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE) › C1 : la section Catalogue est intégrée au Dashboard et charge les moteurs RÉELS (4.0s)
+  ok  48 e2e\lot23-catalogue-code.spec.ts:90:7 › LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE) › C2 : NON-RÉGRESSION — navigation et applications existantes conservées (3.5s)
+  ok  49 e2e\lot23-catalogue-code.spec.ts:104:7 › LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE) › C3 : recherche Moteurs filtre réellement le catalogue (4.2s)
+  ok  50 e2e\lot23-catalogue-code.spec.ts:120:7 › LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE) › C4 : filtre par statut Moteurs (liste déroulante alimentée par l'API) (4.2s)
+  ok  51 e2e\lot23-catalogue-code.spec.ts:136:7 › LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE) › C5 : onglet Skills charge l'INVENTAIRE RÉEL via /api/runtime/catalogue/skills (4.7s)
+  ok  52 e2e\lot23-catalogue-code.spec.ts:156:7 › LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE) › C6 : SÉCURITÉ — aucun chemin interne / script / provenance exposé dans le DOM (4.1s)
+  ok  53 e2e\lot23-catalogue-code.spec.ts:180:7 › LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE) › C7 : aucun élément ne permet de lancer un skill arbitraire (informatif strict) (3.9s)
+[WebServer] [governance] refus route=/api/missions code=unauthorized correlationId=XBeS2L0tUtsi6WR6tYoXy
+[WebServer] [governance] refus route=/api/artifacts code=unauthorized correlationId=NHFW9DLUIglE773Mtofne
+[WebServer] [browser] Hydratation Neon ignorée : Jeton d'accès requis. (src/store/useKelyos.ts:644:19)
+  ok  54 e2e\lot23-catalogue-code.spec.ts:192:7 › LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE) › C8 : GARDE-FOUS (interception) — erreur API → état d'erreur, JAMAIS de faux succès (3.9s)
+  ok  55 e2e\lot23-catalogue-code.spec.ts:209:7 › LOT 23 E2E — Exécution JavaScript GOUVERNÉE (backend RÉEL, no interception) › J1 : parcours nominal — le noyau exécute vraiment le JS et le résultat est relu (7.9s)
+  ok  56 e2e\lot23-catalogue-code.spec.ts:244:7 › LOT 23 E2E — Exécution JavaScript GOUVERNÉE (backend RÉEL, no interception) › J2 : erreur runtime RÉELLE — le code lève côté serveur → verdict 'erreur', jamais un succès (5.3s)
+[WebServer] [governance] refus route=/api/missions code=unauthorized correlationId=yT1W-wO0OZ9vP60XPgaI7
+[WebServer] [governance] refus route=/api/artifacts code=unauthorized correlationId=eEeef5RRdc78QbX1zWja7
+[WebServer] [browser] Hydratation Neon ignorée : Jeton d'accès requis. (src/store/useKelyos.ts:644:19)
+  ok  57 e2e\lot23-catalogue-code.spec.ts:261:7 › LOT 23 E2E — Exécution JavaScript GOUVERNÉE (backend RÉEL, no interception) › J3 : Python gouverné BLOCKED — bouton désactivé, aucun succès simulé (4.2s)
+[WebServer] [governance] refus route=/api/cockpit/missions code=unauthorized correlationId=h0vQu3-FtGb6XrO0gAwEH
+  ok  58 e2e\lot23-catalogue-code.spec.ts:275:7 › LOT 23 E2E — Exécution JavaScript GOUVERNÉE (backend RÉEL, no interception) › J4 : SÉCURITÉ contrat — exécution sans session → refus 401 (le scope n'est pas contournable) (17ms)
+◇ injected env (0) from .env.local
+  ok  59 e2e\navigation-parcours.spec.ts:205:7 › P058 — parcours unique entre applications › N1 : un contact du CRM ouvre la facturation FILTRÉE sur ce contact (5.2s)
+  ok  60 e2e\navigation-parcours.spec.ts:224:7 › P058 — parcours unique entre applications › N2 : une pièce dépliée renvoie vers le CRM sur SON contact (repère visible) (4.8s)
+  ok  61 e2e\navigation-parcours.spec.ts:239:7 › P058 — parcours unique entre applications › N3 : un espace ouvre la facturation filtrée sur l'ESPACE (projectId) (5.2s)
+  ok  62 e2e\navigation-parcours.spec.ts:255:7 › P058 — parcours unique entre applications › N4 : ouvrir deux fois la même application ne crée jamais une seconde fenêtre (4.4s)
+◇ injected env (0) from .env.local
+◇ injected env (0) from .env.local
+[WebServer] [governance] refus route=/api/missions code=unauthorized correlationId=NYqF3E:yNuzX6MPhoAgDJ
+[WebServer] [governance] refus route=/api/artifacts code=unauthorized correlationId=M6astu-l_W7zs8IGpt4or
+[WebServer] [browser] Hydratation Neon ignorée : Jeton d'accès requis. (src/store/useKelyos.ts:644:19)
+  ok  63 e2e\orchestrated-approval.spec.ts:72:7 › 045 — garde d'approbation par pas : cérémonie navigateur › A : pause 0 effet → Approuver (clic) → Reprendre (clic) → succeeded + effet dans l'atelier (13.1s)
+◇ injected env (0) from .env.local
+[WebServer] [governance] refus route=/api/missions code=unauthorized correlationId=HDDsdCj-mYrqoNYe1xc.0
+[WebServer] [governance] refus route=/api/artifacts code=unauthorized correlationId=eQitE4keIDrqd-RkPnFHh
+[WebServer] [browser] Hydratation Neon ignorée : Jeton d'accès requis. (src/store/useKelyos.ts:644:19)
+◇ injected env (0) from .env.local
+◇ injected env (0) from .env.local
+[045 e2e] nettoyage : 2 mission(s) de test supprimée(s) (+ journal + demandes).
+  ok  64 e2e\orchestrated-approval.spec.ts:126:7 › 045 — garde d'approbation par pas : cérémonie navigateur › B : pause → Refuser (clic) → failed `denied` rendu tel quel, 0 effet (7.9s)
+◇ injected env (0) from .env.local
+[WebServer] [governance] refus route=/api/settings/pricing code=forbidden correlationId=:_shgQ9FBZ1HyzEQ0b1XH
+[WebServer] [governance] refus route=/api/settings/pricing/rate-cards code=forbidden correlationId=oiyJA0SGhYGlMGk.ZeQ98
+[WebServer] [governance] refus route=/api/connectors code=forbidden correlationId=3d3pfmeupL478KI4QTboo
+[WebServer] [governance] refus route=/api/settings/pricing code=forbidden correlationId=iDad6zu54tim4zcD5Y0nd
+[WebServer] [governance] refus route=/api/settings code=forbidden correlationId=VC75XAopX6Dg9x7h:5SGe
+[WebServer] [governance] refus route=/api/settings/pricing/rate-cards code=forbidden correlationId=m3JNXqq-CC5V.0ei7R5JR
+[WebServer] [governance] refus route=/api/connectors code=forbidden correlationId=lcBo_R95DUZNAg.RSfRqy
+[WebServer] [governance] refus route=/api/settings code=forbidden correlationId=7dB8J:O-:Q6E9jZvU2JhQ
+  ok  65 e2e\p062-company-settings.spec.ts:140:7 › P062 E2E-3 — Réglages · section Entreprise (identité légale du vendeur) › S1 : un espace sans identité dit le refus nommé, et n'invente AUCUNE valeur (4.2s)
+[WebServer] [governance] refus route=/api/settings/pricing/rate-cards code=forbidden correlationId=KaMRHZ2g1D7hUky_02HjA
+[WebServer] [governance] refus route=/api/settings code=forbidden correlationId=ooSni1Ik4gKZcUKHqEmcL
+[WebServer] [governance] refus route=/api/connectors code=forbidden correlationId=9n3vMuYsbrbdAdw_cbcx7
+[WebServer] [governance] refus route=/api/settings/pricing code=forbidden correlationId=Q9ZZRH2CPoJlw_FbT68F4
+[WebServer] [governance] refus route=/api/settings/pricing/rate-cards code=forbidden correlationId=j-ZcZvoC2W_vhPCwQHZ8y
+[WebServer] [governance] refus route=/api/settings code=forbidden correlationId=nddwKHs32r3prdtWb3tvB
+[WebServer] [governance] refus route=/api/connectors code=forbidden correlationId=b8VKcgTqSnbLb:Z10_UnC
+[WebServer] [governance] refus route=/api/settings/pricing code=forbidden correlationId=f8LadIQ.6rc8EF9YMT2Z.
+  ok  66 e2e\p062-company-settings.spec.ts:158:7 › P062 E2E-3 — Réglages · section Entreprise (identité légale du vendeur) › S2 : la saisie s'enregistre, est relue en base, et le pays est normalisé par le serveur (5.0s)
+[WebServer] [governance] refus route=/api/settings/pricing code=forbidden correlationId=IV:oV62Tt67J.YehUCi-Y
+[WebServer] [governance] refus route=/api/settings code=forbidden correlationId=uJ95DhvyjoB5EyQufSC1u
+[WebServer] [governance] refus route=/api/connectors code=forbidden correlationId=aHLSdUPvf1jmwv9O.v7V:
+[WebServer] [governance] refus route=/api/settings/pricing/rate-cards code=forbidden correlationId=UNRXw3.QL5gXgUBvncN3C
+[WebServer] [governance] refus route=/api/settings code=forbidden correlationId=9v2IdHpeTvt1OJfQ_IO18
+[WebServer] [governance] refus route=/api/settings/pricing code=forbidden correlationId=Q1ilCCoi2ouW01r4Pn79o
+[WebServer] [governance] refus route=/api/connectors code=forbidden correlationId=mYSGUavm_CMNuiAp-qS.Q
+[WebServer] [governance] refus route=/api/settings/pricing/rate-cards code=forbidden correlationId=vvvUC79.CCNmZl9usmdyp
+  ok  67 e2e\p062-company-settings.spec.ts:207:7 › P062 E2E-3 — Réglages · section Entreprise (identité légale du vendeur) › S3 : « Pré-remplir par annuaire » propose — et n'écrit rien, vérifié en base (4.7s)
+[WebServer] [governance] refus route=/api/settings/pricing/rate-cards code=forbidden correlationId=yR9j5aysL55A-T2D70Hk1
+[WebServer] [governance] refus route=/api/settings code=forbidden correlationId=4JeAT.LK3fRjpyrkOaE5g
+[WebServer] [governance] refus route=/api/settings/pricing code=forbidden correlationId=E_iK0idDw9uyP5Ef1qc4b
+[WebServer] [governance] refus route=/api/connectors code=forbidden correlationId=QJYSnA2k_GYZVeZ7Ydl-G
+[WebServer] [governance] refus route=/api/settings/pricing/rate-cards code=forbidden correlationId=.3WXW3yOev.E5K16Zwlq7
+[WebServer] [governance] refus route=/api/settings code=forbidden correlationId=CYBcUmjTo08iQCFiPefDt
+[WebServer] [governance] refus route=/api/settings/pricing code=forbidden correlationId=j:6lNjOliPG7ax:2eJS7s
+[WebServer] [governance] refus route=/api/connectors code=forbidden correlationId=UonwCLxYptn85137bGS6M
+  ok  68 e2e\p062-company-settings.spec.ts:236:7 › P062 E2E-3 — Réglages · section Entreprise (identité légale du vendeur) › S4 : une valeur mal formée est refusée à l'écriture, nommée, et rien n'est enregistré (4.8s)
+[WebServer] [governance] refus route=/api/connectors code=forbidden correlationId=uqxULOI4lnH1e:9Qawm7r
+[WebServer] [governance] refus route=/api/settings/pricing/rate-cards code=forbidden correlationId=gn94lLwCIB6snDM-KmX2K
+[WebServer] [governance] refus route=/api/settings/pricing code=forbidden correlationId=i1nPe8dFHCZ2Ry9JbTA.8
+[WebServer] [governance] refus route=/api/settings code=forbidden correlationId=nw.sRnAyyQ.4tM1bbh8tM
+[WebServer] [governance] refus route=/api/connectors code=forbidden correlationId=W62Qgh-PPByByYZG3zPST
+[WebServer] [governance] refus route=/api/settings/pricing/rate-cards code=forbidden correlationId=O8zxyMSZGQsK0bD2ssFc6
+[WebServer] [governance] refus route=/api/settings/pricing code=forbidden correlationId=:KWQpiXXxZ-YTm9Xz1CQM
+[WebServer] [governance] refus route=/api/settings code=forbidden correlationId=Kw0bj.A9I6ER2gfRjIN5R
+[WebServer] [governance] refus route=/api/company code=forbidden correlationId=r6HZfFTT6lvOA:SJ0RxpJ
+  ok  69 e2e\p062-company-settings.spec.ts:263:7 › P062 E2E-3 — Réglages · section Entreprise (identité légale du vendeur) › S5 : sans company:write, la configuration est REFUSÉE — et la lecture reste possible (4.4s)
+[WebServer] [governance] refus route=/api/settings/pricing/rate-cards code=forbidden correlationId=lm_m9s50LOauXDU8a7Pgt
+[WebServer] [governance] refus route=/api/settings/pricing code=forbidden correlationId=i-8vPcNNnhYDhKlS6Y5dj
+[WebServer] [governance] refus route=/api/settings code=forbidden correlationId=tDkVJlE17adHnS2fey_lM
+[WebServer] [governance] refus route=/api/connectors code=forbidden correlationId=cLuot.0vuUbGvO9kd-iCR
+[WebServer] [governance] refus route=/api/settings/pricing/rate-cards code=forbidden correlationId=N4Qmup2EgNrHKeBENnB-h
+[WebServer] [governance] refus route=/api/settings/pricing code=forbidden correlationId=R9dDWTxpnaE5imx7:524J
+[WebServer] [governance] refus route=/api/settings code=forbidden correlationId=QKsH9Y:8I303NPXfxQULH
+[WebServer] [governance] refus route=/api/connectors code=forbidden correlationId=aZeHWY7wYlNH2MB_95dHQ
+  ok  70 e2e\p062-company-settings.spec.ts:279:7 › P062 E2E-3 — Réglages · section Entreprise (identité légale du vendeur) › S6 : le bandeau « données de test » vient du serveur, et n'est pas saisissable (4.3s)
+◇ injected env (0) from .env.local
+  ok  71 e2e\p062-crm-party.spec.ts:123:7 › P062 E2E-1 — CRM · identité acheteuse additive (livraison, électronique, contact) › I1 : écrire l'identité additive la pose en base (livraison + paire électronique + contact) (613ms)
+  ok  72 e2e\p062-crm-party.spec.ts:154:7 › P062 E2E-1 — CRM · identité acheteuse additive (livraison, électronique, contact) › I2 : une paire électronique à moitié vide est refusée à l'entrée, rien n'est écrit (413ms)
+[WebServer] [governance] refus route=/api/crm/contacts/identity code=forbidden correlationId=dD3lMljitQYhdSoP-58VG
+  ok  73 e2e\p062-crm-party.spec.ts:166:7 › P062 E2E-1 — CRM · identité acheteuse additive (livraison, électronique, contact) › I3 : sans crm:write, l'écriture d'identité est REFUSÉE — la lecture reste possible (765ms)
+◇ injected env (0) from .env.local
+  ok  74 e2e\p062-erp-invoice.spec.ts:177:7 › P062 E2E-2 — ERP · émission Factur-X multi-taux, refusée puis acceptée (SC-007) › V1 : acheteur incomplet → transition draft→sent REFUSÉE (garde T015), manque NOMMÉ, PDF jamais produit (2.7s)
+  ok  75 e2e\p062-erp-invoice.spec.ts:201:7 › P062 E2E-2 — ERP · émission Factur-X multi-taux, refusée puis acceptée (SC-007) › V2 : acheteur complet → émission ACCEPTÉE (Factur-X PDF), mentions additives relues en base (2.6s)
+  ok  76 e2e\p062-erp-invoice.spec.ts:251:7 › P062 E2E-2 — ERP · émission Factur-X multi-taux, refusée puis acceptée (SC-007) › V3 : un taux hors pack du vendeur est refusé AU DÉPÔT (fail-closed), avant toute écriture (777ms)
+◇ injected env (0) from .env.local
+[WebServer] [governance] refus route=/api/projects code=forbidden correlationId=2TCBELCDo9-8C7CvGxMFi
+[WebServer] [governance] refus route=/api/projects code=forbidden correlationId=my1w4Bn_4qP-jn9fV7PGz
+[WebServer] [governance] refus route=/api/projects code=forbidden correlationId=l8nYalD3yWExkDx8k6SsS
+[WebServer] [governance] refus route=/api/projects code=forbidden correlationId=KNTftLwml2fqpgPXvM1M6
+  ok  77 e2e\p062-reception.spec.ts:202:7 › P062 E2E-4 — Réception : aller-retour émission→réception depuis l'écran (FR-011) › R1 : importer le CII réellement émis → ligne 'received' à l'écran, persistance relue en base (8.3s)
+[WebServer] [governance] refus route=/api/projects code=forbidden correlationId=YHLw5:Vbj:xALlM0wRky0
+[WebServer] [governance] refus route=/api/projects code=forbidden correlationId=CxGQWgzTX5wVvLdOlJVqT
+  ok  78 e2e\p062-reception.spec.ts:233:7 › P062 E2E-4 — Réception : aller-retour émission→réception depuis l'écran (FR-011) › R2 : fichier illisible → refus affiché TEL QUEL nommant « total (BT-112) », zéro écriture (4.8s)
+[WebServer] [governance] refus route=/api/projects code=forbidden correlationId=HIbJD6LhGHV7-9Azc8BvF
+[WebServer] [governance] refus route=/api/projects code=forbidden correlationId=kv3Xt8Sd8lT2phM.HzYlG
+  ok  79 e2e\p062-reception.spec.ts:251:7 › P062 E2E-4 — Réception : aller-retour émission→réception depuis l'écran (FR-011) › R3 : mêmes octets importés deux fois → 409 DIT à l'écran, toujours une seule ligne (4.8s)
+  ok  80 e2e\planner-ollama.spec.ts:110:7 › Feature 006 E2E : Planificateur gouverné (cerveau local) › PL1 : origine étiquetée + étapes formées + zéro outil fantôme (honnêteté) (9.1s)
+  ok  81 e2e\planner-ollama.spec.ts:135:7 › Feature 006 E2E : Planificateur gouverné (cerveau local) › PL2 : cerveau chaud → plan réel ≠ démo, ≥2 étapes enchaînées (SC-001/SC-005) (8.6s)
+  ok  82 e2e\planner-ollama.spec.ts:152:7 › Feature 006 E2E : Planificateur gouverné (cerveau local) › PL3 : le plan du cerveau est accepté puis journalisé par la voie gouvernée PROVEN (SC-002) (10.8s)
+[WebServer] [governance] refus route=/api/planner/mission code=unauthorized correlationId=kf7FdudMTeHFmB8lT:0W:
+[WebServer] [kelyos] origine refusée { originHost: 'evil.example.com', accepted: [ 'localhost:3777' ] }
+[WebServer] [governance] refus route=/api/planner/mission code=forbidden correlationId=3i0qrBLWAIBbwcwV-zj7V
+  ok  83 e2e\planner-ollama.spec.ts:218:7 › Feature 006 E2E : Planificateur gouverné (cerveau local) › PL4 : gardes d'accès — 401 sans session, 403 origine non fiable (304ms)
+mode du serveur à l'écoute (http://localhost:3777) : development
+  indice : HTML / : statut 200 · buildId lu "development"
+  indice : chunks de développement repérés : next-devtools, browser_dev_hmr-client, root-of-the-server
+  indice : référence à /_next/static/chunks/ : oui
+  -   84 e2e\prod-serve-smoke.spec.ts:94:7 › smoke artefact de production servi (P072 / T025) › le serveur interrogé est un build servi, pas next dev
+  -   85 e2e\prod-serve-smoke.spec.ts:102:7 › smoke artefact de production servi (P072 / T025) › la page ouvre sur l'artefact servi
+  -   86 e2e\prod-serve-smoke.spec.ts:114:7 › smoke artefact de production servi (P072 / T025) › /api/session rend 200 et une projection assainie (la promesse de P013 survit au build)
+  -   87 e2e\prod-serve-smoke.spec.ts:146:7 › smoke artefact de production servi (P072 / T025) › une voie d'API gouvernée rend son code réel, pas un 200 à liste vide
+◇ injected env (0) from .env.local
+[atelier] emplacement secret.apikey.openai : LIBRE (écriture live jouée)
+[WebServer] [governance] refus route=/api/missions code=unauthorized correlationId=Bmrk0-TUtwlaUEVYJy.xl
+[WebServer] [governance] refus route=/api/artifacts code=unauthorized correlationId=GV:GViBgqlKgsQCcN7EsJ
+[WebServer] [browser] Hydratation Neon ignorée : Jeton d'accès requis. (src/store/useKelyos.ts:644:19)
+[WebServer] [governance] refus route=/api/company code=unauthorized correlationId=g_hnLxkB2r08t3FKy9Dw2
+[WebServer] [governance] refus route=/api/settings/pricing code=unauthorized correlationId=W67XW9_OJRfPNOcpAeByJ
+[WebServer] [governance] refus route=/api/settings/pricing/rate-cards code=unauthorized correlationId=MRNlr0xwypkVtil1SoFA_
+[WebServer] [governance] refus route=/api/connectors code=unauthorized correlationId=QFhkfr98Ne4j0_Y-if:my
+[WebServer] [governance] refus route=/api/settings code=unauthorized correlationId=Ss:TaNrfuku-GDWYhjSTt
+[WebServer] [governance] refus route=/api/settings/pricing code=unauthorized correlationId=ScpUqNg6RdN-7NFE.owVX
+[WebServer] [governance] refus route=/api/company code=unauthorized correlationId=umAqtimUOULpf21_0ol1u
+[WebServer] [governance] refus route=/api/settings/pricing/rate-cards code=unauthorized correlationId=HKXuJ8m49GrKB6eph6vTu
+[WebServer] [governance] refus route=/api/connectors code=unauthorized correlationId=nAckF1mO6l:yx.9pHqUuZ
+[WebServer] [governance] refus route=/api/settings code=unauthorized correlationId=gzG9uN.pS1HLVHu-97Vdd
+[WebServer] [governance] refus route=/api/settings code=unauthorized correlationId=9Tu6gtEQlq0lhk94aXgVf
+[WebServer] [governance] refus route=/api/settings code=unauthorized correlationId=Ox1fTTds_af9bfYOIom2e
+[WebServer] [governance] refus route=/api/settings code=unauthorized correlationId=dTQ3DIPXa2DGYTK7F-egB
+  ok  88 e2e\settings-guard.spec.ts:148:7 › 046 E2E — Réglages · gouvernance des secrets (refus ≠ inventaire vide) › G1 : anonyme → l'écran AFFICHE le refus, et ne le rend pas comme un inventaire vide (4.4s)
+[WebServer] [governance] refus route=/api/settings/pricing code=forbidden correlationId=KG8AOhnwvZH4NQii4dyOo
+[WebServer] [governance] refus route=/api/connectors code=forbidden correlationId=QaghpHeEf6h:-QG26tjrt
+[WebServer] [governance] refus route=/api/company code=forbidden correlationId=9rt-9eqnBIB2:Cj8TbFuG
+[WebServer] [governance] refus route=/api/settings code=forbidden correlationId=SLrN8RcO5UXa0jwE4SQXn
+[WebServer] [governance] refus route=/api/settings/pricing/rate-cards code=forbidden correlationId=Ocy.dLboFl98nIJKGbkK_
+[WebServer] [governance] refus route=/api/settings/pricing code=forbidden correlationId=yqw52hE4dQ0pAkuPQjlCx
+[WebServer] [governance] refus route=/api/connectors code=forbidden correlationId=Vf_TeSM5O1kBjoAzyfq6i
+[WebServer] [governance] refus route=/api/company code=forbidden correlationId=kNnBqPf6CtPo_9Zm0zNFP
+[WebServer] [governance] refus route=/api/settings code=forbidden correlationId=MIKP5coRPTkLEg-cdTRTS
+[WebServer] [governance] refus route=/api/settings/pricing/rate-cards code=forbidden correlationId=.eUkM4DcroY9mJ8n--8XQ
+  ok  89 e2e\settings-guard.spec.ts:185:7 › 046 E2E — Réglages · gouvernance des secrets (refus ≠ inventaire vide) › G2 : session valide SANS la portée → 403 NOMMÉ + la commande de délivrance à l'écran (4.2s)
+[WebServer] [governance] refus route=/api/company code=forbidden correlationId=05Q4nsy2JicaC-8QYSKQQ
+[WebServer] [governance] refus route=/api/connectors code=forbidden correlationId=I-qzXHd2BJhm_EllS40Rj
+  ok  90 e2e\settings-guard.spec.ts:202:7 › 046 E2E — Réglages · gouvernance des secrets (refus ≠ inventaire vide) › G3 : avec settings:read → l'inventaire est RENDU et le bandeau de refus a disparu (4.1s)
+[WebServer] [governance] refus route=/api/company code=forbidden correlationId=MST_.tCH3Ddj3tVK3jhym
+[WebServer] [governance] refus route=/api/connectors code=forbidden correlationId=9qFY43ktGq3sALoj-8V44
+[WebServer] [governance] refus route=/api/company code=forbidden correlationId=P-vCy8s_hInb.Ccld3p.G
+[WebServer] [governance] refus route=/api/connectors code=forbidden correlationId=0Ia7K8qKKfA8bsxKK5t-s
+[WebServer] [governance] refus route=/api/company code=forbidden correlationId=F4TsddC6TQuyHiuK5QRxl
+[WebServer] [governance] refus route=/api/connectors code=forbidden correlationId=LU314:KygI2L.VJ_M:xWU
+  ok  91 e2e\settings-guard.spec.ts:221:7 › 046 E2E — Réglages · gouvernance des secrets (refus ≠ inventaire vide) › G4 : avec settings:write → la voie gouvernée pose, puis retire, résidu 0 (4.5s)
+[WebServer] [governance] refus route=/api/company code=forbidden correlationId=ey6v22AtBinbR710SQrVy
+[WebServer] [governance] refus route=/api/connectors code=forbidden correlationId=lZO5xTIXv-hHUMIrGdGle
+[WebServer] [governance] refus route=/api/company code=forbidden correlationId=xABstsLweyQ-OofpyfpxC
+[WebServer] [governance] refus route=/api/connectors code=forbidden correlationId=ZVaCVR_7QBDxN5pVHRA:2
+  ok  92 e2e\settings-guard.spec.ts:256:7 › 046 E2E — Réglages · gouvernance des secrets (refus ≠ inventaire vide) › G5 : écriture HORS FENÊTRE et pose EN CLAIR sont refusées nommément — rien n'est écrit (4.7s)
+◇ injected env (0) from .env.local
+[WebServer] [governance] refus route=/api/connectors code=forbidden correlationId=DlijkQCfYc860dq:W0cTn
+[WebServer] [governance] refus route=/api/company code=forbidden correlationId=y5HiSl9h0MFPLiX8z_iRw
+[WebServer] [governance] refus route=/api/connectors code=forbidden correlationId=smokV-rq2IbYsCKsIcbOv
+[WebServer] [governance] refus route=/api/company code=forbidden correlationId=p3C67zyIotVHTvCaAS6N_
+  ok  93 e2e\settings-pricing.spec.ts:127:7 › T027 E2E — Réglages · Paramétrage tarifaire (carte = période, pas valeur) › P1 : marge posée → carte insérée → carte REMPLACÉE à date (l'ancienne n'est pas modifiée) → recouvrement REFUSÉ et dit à l'écran (8.1s)
+  ok  94 e2e\ux-startup-boot.spec.ts:18:7 › LOT UX-STARTUP: moteur d'intégrité › le flux de diagnostic diffuse réellement des vérifications (NDJSON) (170ms)
+[WebServer] [governance] refus route=/api/missions code=unauthorized correlationId=Q-WZOs1o:Rp3RG_X75bDq
+[WebServer] [governance] refus route=/api/artifacts code=unauthorized correlationId=CFwUibJkBi0:2XVddNdTW
+[WebServer] [browser] Hydratation Neon ignorée : Jeton d'accès requis. (src/store/useKelyos.ts:644:19)
+  ok  95 e2e\ux-startup-boot.spec.ts:64:7 › LOT UX-STARTUP: moteur d'intégrité › l'écran affiche la grille des sous-systèmes puis atteint le bureau (3.3s)
+◇ injected env (0) from .env.local
+[WebServer] [kernel] unexpected error correlationId=emOztKdms:2mV_B_u:Ed_ Error: Failed query: insert into "kernel_missions" ("id", "tenant_id", "principal_id", "kernel_project_id", "correlation_id", "contract_version", "request", "state", "idempotency_key", "result", "error", "created_at", "started_at", "updated_at", "finished_at") values (default, $1, $2, $3, $4, $5, $6, $7, $8, default, default, default, default, default, default) returning "id", "tenant_id", "principal_id", "kernel_project_id", "correlation_id", "contract_version", "request", "state", "idempotency_key", "result", "error", "created_at", "started_at", "updated_at", "finished_at"
+[WebServer] params: a201d6a3-25f0-44f2-a1aa-3b25a93b1764,e5adf2c3-c00a-4e74-a7ff-995b561fd4be,,emOztKdms:2mV_B_u:Ed_,1,vérifier les relances de factures,queued,voix-62c345b1532ffe03
+[WebServer]     at async Object.insertMission (src\lib\kernel\missionstore.ts:99:21)
+[WebServer]     at async createMission (src\lib\kernel\operator.ts:39:19)
+[WebServer]     at async (src\app\api\cockpit\missions\route.ts:57:21)
+[WebServer]     at async runGuarded (src\lib\kernel\http.ts:64:18)
+[WebServer]    97 |   return {
+[WebServer]    98 |     async insertMission(a) {
+[WebServer] >  99 |       const [row] = await getDb()
+[WebServer]       |                     ^
+[WebServer]   100 |         .insert(kernelMissions)
+[WebServer]   101 |         .values({
+[WebServer]   102 |           tenantId: a.tenantId, {
+[WebServer]   query: 'insert into "kernel_missions" ("id", "tenant_id", "principal_id", "kernel_project_id", "correlation_id", "contract_version", "request", "state", "idempotency_key", "result", "error", "created_at", "started_at", "updated_at", "finished_at") values (default, $1, $2, $3, $4, $5, $6, $7, $8, default, default, default, default, default, default) returning "id", "tenant_id", "principal_id", "kernel_project_id", "correlation_id", "contract_version", "request", "state", "idempotency_key", "result", "error", "created_at", "started_at", "updated_at", "finished_at"',
+[WebServer]   params: [
+[WebServer]     'a201d6a3-25f0-44f2-a1aa-3b25a93b1764',
+[WebServer]     'e5adf2c3-c00a-4e74-a7ff-995b561fd4be',
+[WebServer]     null,
+[WebServer]     'emOztKdms:2mV_B_u:Ed_',
+[WebServer]     1,
+[WebServer]     'vérifier les relances de factures',
+[WebServer]     'queued',
+[WebServer]     'voix-62c345b1532ffe03'
+[WebServer]   ],
+[WebServer]   [cause]: Error [NeonDbError]: duplicate key value violates unique constraint "uq_kernel_missions_tenant_key"
+[WebServer]       at async Object.insertMission (src\lib\kernel\missionstore.ts:99:21)
+[WebServer]       at async createMission (src\lib\kernel\operator.ts:39:19)
+[WebServer]       at async (src\app\api\cockpit\missions\route.ts:57:21)
+[WebServer]       at async runGuarded (src\lib\kernel\http.ts:64:18)
+[WebServer]      97 |   return {
+[WebServer]      98 |     async insertMission(a) {
+[WebServer]   >  99 |       const [row] = await getDb()
+[WebServer]         |                     ^
+[WebServer]     100 |         .insert(kernelMissions)
+[WebServer]     101 |         .values({
+[WebServer]     102 |           tenantId: a.tenantId, {
+[WebServer]     severity: 'ERROR',
+[WebServer]     code: '23505',
+[WebServer]     detail: 'Key (tenant_id, idempotency_key)=(a201d6a3-25f0-44f2-a1aa-3b25a93b1764, voix-62c345b1532ffe03) already exists.',
+[WebServer]     hint: undefined,
+[WebServer]     position: undefined,
+[WebServer]     internalPosition: undefined,
+[WebServer]     internalQuery: undefined,
+[WebServer]     where: undefined,
+[WebServer]     schema: 'public',
+[WebServer]     table: 'kernel_missions',
+[WebServer]     column: undefined,
+[WebServer]     dataType: undefined,
+[WebServer]     constraint: 'uq_kernel_missions_tenant_key',
+[WebServer]     file: 'nbtinsert.c',
+[WebServer]     line: '667',
+[WebServer]     routine: '_bt_check_unique',
+[WebServer]     sourceError: undefined
+[WebServer]   }
+[WebServer] }
+[WebServer] [kernel] unexpected error correlationId=GMYOKtYEl9Gu12ENgvAK9 Error: Failed query: insert into "kernel_missions" ("id", "tenant_id", "principal_id", "kernel_project_id", "correlation_id", "contract_version", "request", "state", "idempotency_key", "result", "error", "created_at", "started_at", "updated_at", "finished_at") values (default, $1, $2, $3, $4, $5, $6, $7, $8, default, default, default, default, default, default) returning "id", "tenant_id", "principal_id", "kernel_project_id", "correlation_id", "contract_version", "request", "state", "idempotency_key", "result", "error", "created_at", "started_at", "updated_at", "finished_at"
+[WebServer] params: a201d6a3-25f0-44f2-a1aa-3b25a93b1764,e5adf2c3-c00a-4e74-a7ff-995b561fd4be,,GMYOKtYEl9Gu12ENgvAK9,1,vérifier les relances de factures,queued,voix-62c345b1532ffe03
+[WebServer]     at async Object.insertMission (src\lib\kernel\missionstore.ts:99:21)
+[WebServer]     at async createMission (src\lib\kernel\operator.ts:39:19)
+[WebServer]     at async (src\app\api\cockpit\missions\route.ts:57:21)
+[WebServer]     at async runGuarded (src\lib\kernel\http.ts:64:18)
+[WebServer]    97 |   return {
+[WebServer]    98 |     async insertMission(a) {
+[WebServer] >  99 |       const [row] = await getDb()
+[WebServer]       |                     ^
+[WebServer]   100 |         .insert(kernelMissions)
+[WebServer]   101 |         .values({
+[WebServer]   102 |           tenantId: a.tenantId, {
+[WebServer]   query: 'insert into "kernel_missions" ("id", "tenant_id", "principal_id", "kernel_project_id", "correlation_id", "contract_version", "request", "state", "idempotency_key", "result", "error", "created_at", "started_at", "updated_at", "finished_at") values (default, $1, $2, $3, $4, $5, $6, $7, $8, default, default, default, default, default, default) returning "id", "tenant_id", "principal_id", "kernel_project_id", "correlation_id", "contract_version", "request", "state", "idempotency_key", "result", "error", "created_at", "started_at", "updated_at", "finished_at"',
+[WebServer]   params: [
+[WebServer]     'a201d6a3-25f0-44f2-a1aa-3b25a93b1764',
+[WebServer]     'e5adf2c3-c00a-4e74-a7ff-995b561fd4be',
+[WebServer]     null,
+[WebServer]     'GMYOKtYEl9Gu12ENgvAK9',
+[WebServer]     1,
+[WebServer]     'vérifier les relances de factures',
+[WebServer]     'queued',
+[WebServer]     'voix-62c345b1532ffe03'
+[WebServer]   ],
+[WebServer]   [cause]: Error [NeonDbError]: duplicate key value violates unique constraint "uq_kernel_missions_tenant_key"
+[WebServer]       at async Object.insertMission (src\lib\kernel\missionstore.ts:99:21)
+[WebServer]       at async createMission (src\lib\kernel\operator.ts:39:19)
+[WebServer]       at async (src\app\api\cockpit\missions\route.ts:57:21)
+[WebServer]       at async runGuarded (src\lib\kernel\http.ts:64:18)
+[WebServer]      97 |   return {
+[WebServer]      98 |     async insertMission(a) {
+[WebServer]   >  99 |       const [row] = await getDb()
+[WebServer]         |                     ^
+[WebServer]     100 |         .insert(kernelMissions)
+[WebServer]     101 |         .values({
+[WebServer]     102 |           tenantId: a.tenantId, {
+[WebServer]     severity: 'ERROR',
+[WebServer]     code: '23505',
+[WebServer]     detail: 'Key (tenant_id, idempotency_key)=(a201d6a3-25f0-44f2-a1aa-3b25a93b1764, voix-62c345b1532ffe03) already exists.',
+[WebServer]     hint: undefined,
+[WebServer]     position: undefined,
+[WebServer]     internalPosition: undefined,
+[WebServer]     internalQuery: undefined,
+[WebServer]     where: undefined,
+[WebServer]     schema: 'public',
+[WebServer]     table: 'kernel_missions',
+[WebServer]     column: undefined,
+[WebServer]     dataType: undefined,
+[WebServer]     constraint: 'uq_kernel_missions_tenant_key',
+[WebServer]     file: 'nbtinsert.c',
+[WebServer]     line: '667',
+[WebServer]     routine: '_bt_check_unique',
+[WebServer]     sourceError: undefined
+[WebServer]   }
+[WebServer] }
+  ok  96 e2e\voice-pilotage.spec.ts:179:7 › P059 — la voix crée une mission réelle et refuse le reste › V1 : une phrase dictée crée une mission PERSISTÉE, retrouvée par l'API (5.4s)
+[WebServer] [governance] refus route=/api/erp/documents code=forbidden correlationId=8ozpdaM06l-N2-tye3ztV
+[WebServer] [governance] refus route=/api/crm/contacts code=forbidden correlationId=p3zsE0c5blefaP5EoJNs-
+[WebServer] [governance] refus route=/api/erp/finance code=forbidden correlationId=q13JaTb8KsDwiGT.5x3LJ
+[WebServer] [governance] refus route=/api/erp/documents code=forbidden correlationId=jI3_SNlY:ejuN.SOUbGj7
+[WebServer] [governance] refus route=/api/crm/contacts code=forbidden correlationId=z8uPqlObu3S2bpwi04N5t
+[WebServer] [governance] refus route=/api/erp/finance code=forbidden correlationId=IQWJf::aoAMQ:zWUS6GWB
+[WebServer] [governance] refus route=/api/projects code=forbidden correlationId=mo5hnSsexC.RNuasrQD.b
+[WebServer] [governance] refus route=/api/projects code=forbidden correlationId=MFW2gEPx.fXN8oU_GiUVX
+  ok  97 e2e\voice-pilotage.spec.ts:227:7 › P059 — la voix crée une mission réelle et refuse le reste › V2 : une commande écrite ouvre l'application demandée, sans rien créer (3.7s)
+  ok  98 e2e\voice-pilotage.spec.ts:253:7 › P059 — la voix crée une mission réelle et refuse le reste › V3 : une demande d'exécution est refusée, et n'écrit rien (3.4s)
+  ok  99 e2e\voice-pilotage.spec.ts:274:7 › P059 — la voix crée une mission réelle et refuse le reste › V4 : une phrase hors grammaire est refusée, sans supposition (3.5s)
+◇ injected env (0) from .env.local
+◇ injected env (0) from .env.local
+[T015 e2e] nettoyage : tenant b86a00aa-9580-40d2-aa6e-fc5e30153317 + projet + dossier atelier supprimés.
+  ok 100 e2e\workspace-root.spec.ts:78:7 › 039 T015 — Atelier (provisionnement confiné) depuis l'écran Espaces › provisionner l'atelier depuis l'écran, relire l'état, et ne plus pouvoir re-provisionner (5.0s)
+
+  4 skipped
+  96 passed (6.8m)
+G7_EXIT=0

@@ -1,0 +1,76 @@
+◇ injected env (0) from .env.local
+DATABASE_URL présent : longueur 151 (valeur jamais affichée)
+
+=== 1. ÉTAT AVANT (relu en base, pas dans le fichier) ===
+  prd_deliverables_artifact_fk :: FOREIGN KEY (tenant_id, artifact_id) REFERENCES artifacts(tenant_id, id) ON DELETE SET NULL
+     colonnes locales lues = [tenant_id, artifact_id] · qualification = AUCUNE
+  erp_documents_source_quote_fk :: FOREIGN KEY (tenant_id, source_quote_id) REFERENCES erp_documents(tenant_id, id) ON DELETE SET NULL
+     colonnes locales lues = [tenant_id, source_quote_id] · qualification = AUCUNE
+  erp_document_attachments_artifact_fk :: FOREIGN KEY (tenant_id, artifact_id) REFERENCES artifacts(tenant_id, id) ON DELETE SET NULL
+     colonnes locales lues = [tenant_id, artifact_id] · qualification = AUCUNE
+  état : au moins une non qualifiée · journal : 0030 absente du journal
+
+Tenant éphémère créé : 180e2a83-9eee-4eff-850b-451c7ead90e8 (slug epreuve-0030-1793690482385) — l'atelier de démo n'est pas touché.
+lignes hors tenant de preuve AVANT : {"prd_deliverables":0,"erp_documents":0,"erp_document_attachments":0}
+
+=== 2/3. ÉPREUVE AVANT — défaut attendu (23502 sur tenant_id) ===
+  · artefact → livrable (prd_deliverables_artifact_fk)
+      suppression cible : SQLSTATE=23502 colonne=tenant_id :: null value in column "tenant_id" of relation "prd_deliverables" violates not-null constraint
+      ligne fille : présente=true lien="08cabb9c-a733-4dfe-ad60-b38c8669d1b9"→"08cabb9c-a733-4dfe-ad60-b38c8669d1b9" tenant=intact (identique)
+  · artefact → pièce jointe (erp_document_attachments_artifact_fk)
+      suppression cible : SQLSTATE=23502 colonne=tenant_id :: null value in column "tenant_id" of relation "erp_document_attachments" violates not-null constraint
+      ligne fille : présente=true lien="562dd8be-1040-47c0-93d2-1750482e4633"→"562dd8be-1040-47c0-93d2-1750482e4633" tenant=intact (identique)
+  · devis → facture dérivée (erp_documents_source_quote_fk)
+      suppression cible : SQLSTATE=23502 colonne=tenant_id :: null value in column "tenant_id" of relation "erp_documents" violates not-null constraint
+      ligne fille : présente=true lien="ede766cd-28d0-4092-8b04-5b0ecd6ed329"→"ede766cd-28d0-4092-8b04-5b0ecd6ed329" tenant=intact (identique)
+  ✓ artefact → livrable (prd_deliverables_artifact_fk) : 23502 reproduit, colonne citée = tenant_id
+  ✓ artefact → pièce jointe (erp_document_attachments_artifact_fk) : 23502 reproduit, colonne citée = tenant_id
+  ✓ devis → facture dérivée (erp_documents_source_quote_fk) : 23502 reproduit, colonne citée = tenant_id
+
+=== 4. APPLICATION drizzle/0030_fk_set_null_columns.sql ===
+  6 instructions à jouer
+  OK: ALTER TABLE "prd_deliverables" DROP CONSTRAINT IF EXISTS "prd_deliverables_art
+  OK: ALTER TABLE "prd_deliverables"
+  OK: ALTER TABLE "erp_documents" DROP CONSTRAINT IF EXISTS "erp_documents_source_qu
+  OK: ALTER TABLE "erp_documents"
+  OK: ALTER TABLE "erp_document_attachments" DROP CONSTRAINT IF EXISTS "erp_document
+  OK: ALTER TABLE "erp_document_attachments"
+  RECORDED hash=f68272194e09
+
+=== 5. VÉRIFICATION STRUCTURELLE RELUE EN BASE (FR-005 / T013) ===
+  ✓ prd_deliverables_artifact_fk :: ON DELETE SET NULL (artifact_id) relu en base
+  ✓ erp_documents_source_quote_fk :: ON DELETE SET NULL (source_quote_id) relu en base
+  ✓ erp_document_attachments_artifact_fk :: ON DELETE SET NULL (artifact_id) relu en base
+  compte « SET NULL multi-colonnes non qualifié » en base : 0 (3 mesurés avant, 0 attendu)
+
+=== 6. ÉPREUVE APRÈS — suppression réussie, lien NULL, tenant intact ===
+  · artefact → livrable (prd_deliverables_artifact_fk)
+      suppression cible : SQLSTATE=AUCUNE_ERREUR
+      ligne fille : présente=true lien="08cabb9c-a733-4dfe-ad60-b38c8669d1b9"→null tenant=intact (identique)
+  · artefact → pièce jointe (erp_document_attachments_artifact_fk)
+      suppression cible : SQLSTATE=AUCUNE_ERREUR
+      ligne fille : présente=true lien="562dd8be-1040-47c0-93d2-1750482e4633"→null tenant=intact (identique)
+  · devis → facture dérivée (erp_documents_source_quote_fk)
+      suppression cible : SQLSTATE=AUCUNE_ERREUR
+      ligne fille : présente=true lien="ede766cd-28d0-4092-8b04-5b0ecd6ed329"→null tenant=intact (identique)
+  ✓ artefact → livrable (prd_deliverables_artifact_fk) : cible supprimée, ligne fille vivante, lien NULL, tenant_id intact (180e2a83-9eee-4eff-850b-451c7ead90e8)
+  ✓ artefact → pièce jointe (erp_document_attachments_artifact_fk) : cible supprimée, ligne fille vivante, lien NULL, tenant_id intact (180e2a83-9eee-4eff-850b-451c7ead90e8)
+  ✓ devis → facture dérivée (erp_documents_source_quote_fk) : cible supprimée, ligne fille vivante, lien NULL, tenant_id intact (180e2a83-9eee-4eff-850b-451c7ead90e8)
+lignes hors tenant de preuve APRÈS : {"prd_deliverables":0,"erp_documents":0,"erp_document_attachments":0}
+  ✓ FR-011 : prd_deliverables inchangé pour les autres tenants (0 lignes)
+  ✓ FR-011 : erp_documents inchangé pour les autres tenants (0 lignes)
+  ✓ FR-011 : erp_document_attachments inchangé pour les autres tenants (0 lignes)
+
+=== 7. RÉSIDU COMPTÉ (SC-004) ===
+  erp_document_attachments : 0 ligne(s) du tenant de preuve
+  erp_documents : 0 ligne(s) du tenant de preuve
+  crm_contacts : 0 ligne(s) du tenant de preuve
+  prd_deliverables : 0 ligne(s) du tenant de preuve
+  artifacts : 0 ligne(s) du tenant de preuve
+  kernel_projects : 0 ligne(s) du tenant de preuve
+  kernel_principals : 0 ligne(s) du tenant de preuve
+  kernel_tenants (le tenant de preuve lui-même) : 0
+  ✓ résidu compté : 0 ligne du tenant de preuve ne subsiste
+
+0030 : PREUVE OK — les trois suppressions sont rendues
+APPLY_EXIT=0

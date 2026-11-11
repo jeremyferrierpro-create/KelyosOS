@@ -1,0 +1,35 @@
+§ 2 : 26 lignes de chantier mesurées
+[ROUGE] specs/CHANTIERS.md:972 · 4 cellules (attendu 5) · ligne PRÉEXISTANTE · | 31/10/2026 | C-118 | **liaison de l'approbation d'écriture au projet
+[ROUGE] specs/CHANTIERS.md:973 · 4 cellules (attendu 5) · ligne PRÉEXISTANTE · | 31/10/2026 | C-118 | **modules purs d'entrée + client fail-fermé** (
+[ROUGE] specs/CHANTIERS.md:974 · 4 cellules (attendu 5) · ligne PRÉEXISTANTE · | 31/10/2026 | C-118 | **routes gouvernées + écran additif — le provis
+[ROUGE] specs/CHANTIERS.md:975 · 4 cellules (attendu 5) · ligne PRÉEXISTANTE · | 31/10/2026 | C-118 | **preuves live et écran verrouillées** (étapes 
+[ROUGE] specs/CHANTIERS.md:976 · 4 cellules (attendu 5) · ligne PRÉEXISTANTE · | 31/10/2026 | C-118 | **réparation des 13 erreurs `eslint` préexistan
+[ROUGE] specs/CHANTIERS.md:977 · 4 cellules (attendu 5) · ligne PRÉEXISTANTE · | 31/10/2026 | C-118 | **clôture tentée puis suspendue — troisième sit
+[ROUGE] specs/CHANTIERS.md:978 · 4 cellules (attendu 5) · ligne PRÉEXISTANTE · | 31/10/2026 | C-118 | **clôture — D-FK-12 fermé, le chemin direct con
+[ROUGE] specs/CHANTIERS.md:983 · 6 cellules (attendu 5) · ligne PRÉEXISTANTE · | 02/11/2026 | C-124 | **clôture consignée — `D-FK-11` radié avec preu
+[ROUGE] specs/CHANTIERS.md:985 · 4 cellules (attendu 5) · ligne PRÉEXISTANTE · | 02/11/2026 | C-102 · `specs/046` | **CLÔTURE — C-102 LIVRÉ‑PROUVÉ, `
+[ROUGE] specs/CHANTIERS.md:989 · 6 cellules (attendu 5) · ligne PRÉEXISTANTE · | 03/11/2026 | C-125 · `specs/048` | **CLÔTURE — C-125 LIVRÉ‑PROUVÉ, P
+§ 5 : 48 lignes de journal mesurées · mal formées préexistantes : 10 (972, 973, 974, 975, 976, 977, 978, 983, 985, 989)
+[ROUGE] specs/REGISTRE.md:1545 · 4 cellules (attendu 2) · section P067 — Moteur de se · | Exigence (`spec.md`, Done When / SC) | Ce qui a été **joué** | Ce qu
+[ROUGE] specs/REGISTRE.md:1547 · 4 cellules (attendu 2) · section P067 — Moteur de se · | `SC-001` — tables et colonnes **présentes** en base réelle | Le DDL 
+[ROUGE] specs/REGISTRE.md:1548 · 4 cellules (attendu 2) · section P067 — Moteur de se · | `SC-002` — les **13** familles ont chacune un test, et le test **cas
+[ROUGE] specs/REGISTRE.md:1549 · 4 cellules (attendu 2) · section P067 — Moteur de se · | `SC-003` — deux cartes **chevauchées refusées**, refus **nommé** | R
+[ROUGE] specs/REGISTRE.md:1550 · 4 cellules (attendu 2) · section P067 — Moteur de se · | `SC-004` — `verify-pricing-live.ts` **100 % d'assertions jouées**, r
+[ROUGE] specs/REGISTRE.md:1551 · 4 cellules (attendu 2) · section P067 — Moteur de se · | `SC-005` — les **deux écrans joués en navigateur** | Les écrans **ex
+[ROUGE] specs/REGISTRE.md:1552 · 4 cellules (attendu 2) · section P067 — Moteur de se · | `SC-006` — huit portes **toutes vertes** + fraîcheur catalogue | **H
+[ROUGE] specs/REGISTRE.md:1553 · 4 cellules (attendu 2) · section P067 — Moteur de se · | `SC-007` — registres clos **par la sonde**, `P067` **LIVRÉE‑PROUVÉE*
+[ROUGE] specs/REGISTRE.md:1605 · 3 cellules (attendu 2) · section P069 — Approbation  · | Exigence du `spec.md` (Done When) | Ce qui a été joué | Où voir la m
+[ROUGE] specs/REGISTRE.md:1607 · 3 cellules (attendu 2) · section P069 — Approbation  · | Admission avant implémentation (FR‑004) | P0 consigné ici **avant** 
+[ROUGE] specs/REGISTRE.md:1608 · 3 cellules (attendu 2) · section P069 — Approbation  · | Garde **par pas** + demande persistée + transitions atomiques + repr
+[ROUGE] specs/REGISTRE.md:1609 · 3 cellules (attendu 2) · section P069 — Approbation  · | Routes gouvernées + surface navigateur | `GET .../orchestrated/[id]/
+[ROUGE] specs/REGISTRE.md:1610 · 3 cellules (attendu 2) · section P069 — Approbation  · | Tests unitaires (pureté, store, routes simulées, journal non touché)
+[ROUGE] specs/REGISTRE.md:1611 · 3 cellules (attendu 2) · section P069 — Approbation  · | Épreuve réelle sur base managée (cérémonie complète) | `scripts/veri
+[ROUGE] specs/REGISTRE.md:1612 · 3 cellules (attendu 2) · section P069 — Approbation  · | E2E navigateur `approuver → reprendre → succeeded` **et** `refuser →
+[ROUGE] specs/REGISTRE.md:1613 · 3 cellules (attendu 2) · section P069 — Approbation  · | Portes agrégées + non‑régression + radiation | `tsc --noEmit` **EXIT
+[ROUGE] specs/REGISTRE.md:1691 · 3 cellules (attendu 2) · section P072 — Le dépôt peu · | Écart d'empreinte (T016 · T019) | Live `7b825199…` ↔ base vierge rec
+[ROUGE] specs/REGISTRE.md:1695 · 3 cellules (attendu 2) · section P072 — Le dépôt peu · | **Ce que cette radiation ne prétend pas** | (1) **`drizzle-kit gener
+REGISTRE : 157 lignes de table de section mesurées
+
+défauts de forme relevés : 28
+FORME À RELIRE — les lignes nommées ci-dessus décalent ou tronquent des cellules.
+TABLES_EXIT=0

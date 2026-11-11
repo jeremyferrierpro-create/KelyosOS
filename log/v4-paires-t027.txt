@@ -1,0 +1,82 @@
+@@REPLACE
+@FROM
+      `playwright.config.ts`). Archive `log/v4-e2e-prod-smoke.log` avec `PW_EXIT`.
+
+## P6 — Portes agrégées et clôture
+      **Jouée dans la forme validée (03/11), trois logs, trois codes** :
+@TO
+      `playwright.config.ts`). Archive `log/v4-e2e-prod-smoke.log` avec `PW_EXIT`.
+      **Jouée dans la forme validée (03/11), trois logs, trois codes** :
+@@END
+@@REPLACE
+@FROM
+- [ ] **T027** Portes rejouées **entièrement**, avec commande, compte et code de sortie — aucune
+      affaiblie (FR-013) : socle `vitest` **sans** `--env-file`, intégrations **avec** (4 fichiers),
+      `tsc --noEmit`, `eslint`, `race-atomicity`, `audit-catalogue-evidence`, `next build`, suite E2E
+      complète contre le serveur de dev. Logs `log/v4-gate-*.log`. Attendu explicite : le socle porte
+      les **nouveaux** tests de T008/T014, le compte E2E porte la jambe de T025 **en plus** des 86.
+@TO
+## P6 — Portes agrégées et clôture
+
+- [x] **T027** Portes rejouées **entièrement**, avec commande, compte et code de sortie — aucune
+      affaiblie (FR-013) : socle `vitest` **sans** `--env-file`, intégrations **avec** (4 fichiers),
+      `tsc --noEmit`, `eslint`, `race-atomicity`, `audit-catalogue-evidence`, `next build`, suite E2E
+      complète contre le serveur de dev. Logs `log/v4-gate-*.log`. Attendu explicite : le socle porte
+      les **nouveaux** tests de T008/T014, le compte E2E porte la jambe de T025 **en plus** des 86.
+      **Huit portes, huit codes, toutes rejouées le 03/11.** Pour chacune : la forme publiée au
+      `docs/GUIDE-PREUVES-KELYOS.md`, le compte **lu dans le log**, le code de sortie **écrit dans le log**.
+      1. **Socle `vitest`, sans `--env-file`** : `node node_modules/vitest/vitest.mjs run` →
+         `Test Files 208 passed | 4 skipped (212)` et `Tests 2854 passed | 22 skipped (2876)`,
+         **`VITEST_EXIT=0`** (`log/v4-gate-vitest.log`). L'attendu de T027 y est nommé, pas deviné :
+         `src/lib/db/migrations/journal.test.ts` **(6 tests**, la garde de T008) et
+         `src/lib/db/migrations/apply-all-plan.test.ts` **(14 tests**, la garde de T014) — plus
+         `fk-set-null.test.ts` (8), le fichier de migration `0030`.
+      2. **Intégrations, avec `--env-file`** : `node --env-file=.env.local node_modules/vitest/vitest.mjs run`
+         suivi des **quatre fichiers nommés** (`login`, `rag`, `fail-closed`, `session-lifecycle`) →
+         `Test Files 4 passed (4)` / `Tests 22 passed (22)`, **`IT_EXIT=0`** (`log/v4-gate-integration.log`).
+         Les quatre sont écrits en toutes lettres : un **glob** en position de filtre rend « No test files
+         found » (mesuré) — les positionnels de vitest sont des filtres, pas des motifs de fichiers.
+      3. **`tsc --noEmit`** : `node node_modules/typescript/bin/tsc --noEmit` → **`TSC_EXIT=0`**
+         (`log/v4-gate-tsc.log`). Ce vert a été **arraché par une rougeur réelle** : le premier passage
+         rendait `EXIT=2` avec **4 × TS2345** « Property `quand` is missing … but required » dans
+         `apply-all-plan.test.ts`. La correction n'a pas supprimé l'exigence : le test **fournit**
+         l'horodatage et **asserte** maintenant `created_at` (`runner.regus` comparé à
+         `[{ tag: "0002_b", created_at: QUAND }]`). Un typage plus strict, pas plus souple.
+      4. **`eslint`** : `node node_modules/eslint/bin/eslint.js .` → **0 erreur**, `ESLINT_EXIT=0`.
+         Le compte de warnings a un **delta nommé** : `log/v4-gate-eslint.log` rend **48** warnings,
+         le rejeu `log/v4-gate-eslint-rejeu.log` en rend **47** — la différence est exactement
+         `'eols' is assigned a value but never used` à `log/v4-controle-admission.mjs:12`, variable
+         supprimée depuis. **Aucune règle désactivée, aucun `--quiet`** : le compteur est rendu tel quel.
+      5. **`race-atomicity`** : `node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/race-atomicity.mjs`
+         → `=== RESULTS: 9 PASS, 0 FAIL ===`, **`RACE_EXIT=0`** (`log/v4-gate-race.log`).
+      6. **`audit-catalogue-evidence`** : `node node_modules/tsx/dist/cli.mjs scripts/audit-catalogue-evidence.ts`
+         → **« total : 0 »** violations d'invariant, **`AUDIT_EXIT=0`** (`log/v4-gate-catalogue-rejeu.log`),
+         avec ses dénominateurs : **29** moteurs recensés, **174** preuves déclarées dont **160** chemins
+         exacts résolus et **0** introuvable dans le dépôt.
+      7. **`next build`** : `BUILD_EXIT=0`, compilation `37.8s`, **71** routes `/api/*` dans l'artefact
+         (T026, `log/v4-gate-next-build.log`).
+      8. **Suite E2E complète contre le serveur de développement** — jouée **deux fois**, et c'est le
+         point. Premier passage (`log/v4-gate-e2e.log`) : 90 collectés → **84 passed, 4 skipped,
+         1 failed, 1 did not run**, **`PW_EXIT=1`**, le rouge étant
+         `e2e/orchestrated-approval.spec.ts:66` (test A) : `getByTestId('orchestrated-approval-item')`
+         absent après les **5000 ms** du `toBeVisible()`, alors que le panneau, lui, avait été attendu
+         jusqu'à **40 000 ms** sur la ligne précédente.
+         **Ce qui a été fait : rien d'affaibli.** Le fichier de spec et `playwright.config.ts` sont
+         **intacts** — `git status --short e2e/orchestrated-approval.spec.ts playwright.config.ts` rend
+         une sortie **vide**. Les timeouts restent ceux de la spec, les `retries` restent `0`.
+         Deux rejeux, dans cet ordre : (a) le fichier seul sur serveur **chaud** → **2 passed (22.1s)**,
+         `PW_EXIT=0` (`log/v4-e2e-045-rejeu.log`) ; (b) la suite **entière** sur le même serveur chaud →
+         90 collectés → **86 passed, 4 skipped**, **`PW_EXIT=0`** (`log/v4-gate-e2e-rejeu.log`).
+         **La cause est mesurée, pas inventée** : le premier passage a été joué juste après
+         `next build`, le socle de 2 854 tests et les quatre intégrations — routes non compilées à froid
+         sous cette charge, la page met plus de 5 s à rendre son item alors que le panneau arrive dans
+         son budget de 40 s. Le second passage, sur le **même serveur** devenu chaud, rend les deux
+         tests verts **sans retoucher la garde** ; et le premier passage avait aussi produit
+         « 1 did not run », signe d'une exécution interrompue, pas d'une assertion devenue fausse.
+         **Attendu de T027 atteint** : le compte E2E porte bien la jambe de T025 **en plus** des 86 —
+         **90 = 86 + 4**. Les **4** sauts sont `e2e/prod-serve-smoke.spec.ts` qui **se refuse** à
+         prétendre parler de l'artefact servi quand le serveur rendu est en mode `development`
+         (contre-jeu archivé `log/v4-e2e-prod-smoke-contre-dev.log`) ; les mêmes 4 sont **passés** contre
+         `next start` (`log/v4-e2e-prod-smoke.log`). Un saut motivé et prouvé par l'autre jambe n'est pas
+         une porte affaiblie.
+@@END

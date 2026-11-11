@@ -1,0 +1,22 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.7 [39m[90mD:/ALL_JARVIS/aria[39m
+
+[90mstderr[2m | src/app/api/erp/payments/route.test.ts[2m > [22m[2mGET /api/erp/payments[2m > [22m[2msans session → 401
+[22m[39m[governance] refus route=/api/erp/payments code=unauthorized correlationId=01QI0lub3dQoCagizy2ip
+
+[90mstderr[2m | src/app/api/erp/payments/route.test.ts[2m > [22m[2mGET /api/erp/payments[2m > [22m[2merp:write seul ne suffit pas à lire → 403
+[22m[39m[governance] refus route=/api/erp/payments code=forbidden correlationId=GaarUbu6nXEYzvdX:gN.-
+
+[90mstderr[2m | src/app/api/erp/payments/route.test.ts[2m > [22m[2mPOST /api/erp/payments[2m > [22m[2mcross-site → 403 avant résolution d'identité
+[22m[39m[governance] refus route=/api/erp/payments code=forbidden correlationId=LN_Lu549xC-hRs04Gxylz
+
+[90mstderr[2m | src/app/api/erp/payments/route.test.ts[2m > [22m[2mPOST /api/erp/payments[2m > [22m[2msans erp:write → 403
+[22m[39m[governance] refus route=/api/erp/payments code=forbidden correlationId=:xHR0RBreY1w3hxf1mvyz
+
+ [32m✓[39m src/app/api/erp/payments/route.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m23 passed[39m[22m[90m (23)[39m
+[2m   Start at [22m 21:02:52
+[2m   Duration [22m 1.75s[2m (transform 334ms, setup 0ms, import 1.47s, tests 38ms, environment 0ms)[22m
+

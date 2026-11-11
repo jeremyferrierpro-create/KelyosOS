@@ -1,0 +1,70 @@
+
+Running 2 tests using 1 worker
+
+[1/2] e2e\mail-navigation.spec.ts:8:5 › 049 — onglets et quatre groupes ; refus Mail sans faux compte absent
+[2/2] e2e\mail-navigation.spec.ts:22:5 › 049 — lecture sûre, génération, brouillon et revue avant envoi (services interceptés)
+  1) e2e\mail-navigation.spec.ts:22:5 › 049 — lecture sûre, génération, brouillon et revue avant envoi (services interceptés) 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Browser logs:
+
+    <launching> C:\Users\jerem\AppData\Local\ms-playwright\chromium_headless_shell-1248\chrome-headless-shell-win64\chrome-headless-shell.exe --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,AvoidCorsURLLoaderRestartOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=C:\Users\jerem\AppData\Local\Temp\playwright_chromiumdev_profile-qRqwS7 --remote-debugging-pipe --no-startup-window
+    <launched> pid=19196
+    [pid=19196][err] [1109/140206.363:INFO:CONSOLE:2478] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:3777/_next/static/chunks/node_modules_next_dist_115brz8._.js (2478)
+    [pid=19196][err] [1109/140206.488:INFO:CONSOLE:2478] "[HMR] connected", source: http://127.0.0.1:3777/_next/static/chunks/node_modules_next_dist_115brz8._.js (2478)
+    [pid=19196][err] [1109/140208.836:INFO:CONSOLE:2478] "[Fast Refresh] rebuilding", source: http://127.0.0.1:3777/_next/static/chunks/node_modules_next_dist_115brz8._.js (2478)
+    [pid=19196][err] [1109/140208.972:INFO:CONSOLE:2478] "Hydratation Neon ignorée : Jeton d'accès requis.", source: http://127.0.0.1:3777/_next/static/chunks/node_modules_next_dist_115brz8._.js (2478)
+    [pid=19196][err] [1109/140209.106:INFO:CONSOLE:2478] "[Fast Refresh] done in 381ms", source: http://127.0.0.1:3777/_next/static/chunks/node_modules_next_dist_115brz8._.js (2478)
+    [pid=19196][err] [1109/140209.774:INFO:CONSOLE:2478] "[Fast Refresh] rebuilding", source: http://127.0.0.1:3777/_next/static/chunks/node_modules_next_dist_115brz8._.js (2478)
+    [pid=19196][err] [1109/140209.871:INFO:CONSOLE:2478] "[Fast Refresh] done in 206ms", source: http://127.0.0.1:3777/_next/static/chunks/node_modules_next_dist_115brz8._.js (2478)
+    [pid=19196][err] [1109/140210.624:INFO:CONSOLE:2478] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://127.0.0.1:3777/_next/static/chunks/node_modules_next_dist_115brz8._.js (2478)
+    [pid=19196][err] [1109/140210.762:INFO:CONSOLE:2478] "[HMR] connected", source: http://127.0.0.1:3777/_next/static/chunks/node_modules_next_dist_115brz8._.js (2478)
+    [pid=19196][err] [1109/140213.047:INFO:CONSOLE:2478] "[Fast Refresh] rebuilding", source: http://127.0.0.1:3777/_next/static/chunks/node_modules_next_dist_115brz8._.js (2478)
+    [pid=19196][err] [1109/140213.131:INFO:CONSOLE:2478] "Hydratation Neon ignorée : Jeton d'accès requis.", source: http://127.0.0.1:3777/_next/static/chunks/node_modules_next_dist_115brz8._.js (2478)
+    [pid=19196][err] [1109/140213.380:INFO:CONSOLE:2478] "[Fast Refresh] done in 459ms", source: http://127.0.0.1:3777/_next/static/chunks/node_modules_next_dist_115brz8._.js (2478)
+    [pid=19196] <gracefully close start>
+    Call log:
+      - waiting for getByRole('button', { name: 'Enregistrer le brouillon Gmail' })
+        - locator resolved to <button class="rounded-lg border border-line px-3 py-2 text-[12px] hover:bg-white/10 disabled:opacity-40">Enregistrer le brouillon Gmail</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <div class="flex items-end gap-1.5">…</div> from <div class="pointer-events-none fixed inset-x-0 bottom-2 z-[110] flex justify-center">…</div> subtree intercepts pointer events
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <div class="flex items-end gap-1.5">…</div> from <div class="pointer-events-none fixed inset-x-0 bottom-2 z-[110] flex justify-center">…</div> subtree intercepts pointer events
+        - retrying click action
+          - waiting 100ms
+        42 × waiting for element to be visible, enabled and stable
+           - element is visible, enabled and stable
+           - scrolling into view if needed
+           - done scrolling
+           - <div class="flex items-end gap-1.5">…</div> from <div class="pointer-events-none fixed inset-x-0 bottom-2 z-[110] flex justify-center">…</div> subtree intercepts pointer events
+         - retrying click action
+           - waiting 500ms
+        - waiting for element to be visible, enabled and stable
+
+
+      38 |   await expect(page.getByLabel("Texte de la réponse")).toHaveValue("Bonjour Marie, merci pour votre message.");
+      39 |   expect(calls).toHaveLength(0);
+    > 40 |   await page.getByRole("button", { name: "Enregistrer le brouillon Gmail" }).click();
+         |                                                                              ^
+      41 |   await expect(page.getByRole("status")).toContainText("Rien n’a été envoyé");
+      42 |   expect(calls[0]).toMatchObject({ accountId: "a", mode: "draft", confirmed: false });
+      43 |   await page.getByRole("button", { name: "Relire avant envoi" }).click();
+        at D:\ALL_JARVIS\aria\e2e\mail-navigation.spec.ts:40:78
+
+    Error Context: test-results\mail-navigation-049-—-lect-05401-envoi-services-interceptés-\error-context.md
+
+
+  1 failed
+    e2e\mail-navigation.spec.ts:22:5 › 049 — lecture sûre, génération, brouillon et revue avant envoi (services interceptés) 
+  1 passed (37.0s)

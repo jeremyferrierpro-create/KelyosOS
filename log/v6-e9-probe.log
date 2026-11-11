@@ -1,0 +1,11 @@
+src/components/apps/pricing/PricingSettingsPanel.tsx
+  opérations sur un montant ou un taux : 0
+  imports hors client-pur : 0
+src/components/apps/ServicesSection.tsx
+  opérations sur un montant ou un taux : 0
+  imports hors client-pur : 0
+
+TOTAL opérations monétaires dans les deux écrans : 0 (attendu : 0)
+TOTAL imports hors client-pur : 0 (attendu : 0)
+routes /api — fichiers `route.ts` dans src/app/api : 75 (attendu : 75 = 71 + 4)
+routes /api — journal de build : 75

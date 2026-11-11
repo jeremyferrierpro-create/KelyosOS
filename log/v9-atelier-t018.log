@@ -1,0 +1,16 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.7 [39m[90mD:/ALL_JARVIS/aria[39m
+
+[90mstderr[2m | src/app/api/atelier/reverse-schema/route.test.ts[2m > [22m[2mGET /api/atelier/reverse-schema[2m > [22m[2msans session → 401, et aucune lecture de catalogue n'est tentée
+[22m[39m[governance] refus route=/api/atelier/reverse-schema code=unauthorized correlationId=aFLeYLtfFddpdC-dG_zEU
+
+[90mstderr[2m | src/app/api/atelier/reverse-schema/route.test.ts[2m > [22m[2mGET /api/atelier/reverse-schema[2m > [22m[2msans portée project:read → 403 nommé, aucune lecture tentée
+[22m[39m[governance] refus route=/api/atelier/reverse-schema code=forbidden correlationId=MhkliiTM-7Ur3t6x7jFR-
+
+ [32m✓[39m src/app/api/atelier/reverse-schema/route.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m13 passed[39m[22m[90m (13)[39m
+[2m   Start at [22m 13:05:57
+[2m   Duration [22m 1.21s[2m (transform 257ms, setup 0ms, import 964ms, tests 24ms, environment 0ms)[22m
+

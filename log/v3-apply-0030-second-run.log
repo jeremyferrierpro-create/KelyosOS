@@ -1,0 +1,59 @@
+◇ injected env (0) from .env.local
+DATABASE_URL présent : longueur 151 (valeur jamais affichée)
+
+=== 1. ÉTAT AVANT (relu en base, pas dans le fichier) ===
+  prd_deliverables_artifact_fk :: FOREIGN KEY (tenant_id, artifact_id) REFERENCES artifacts(tenant_id, id) ON DELETE SET NULL (artifact_id)
+     colonnes locales lues = [tenant_id, artifact_id] · qualification = artifact_id
+  ✓ prd_deliverables_artifact_fk est DÉJÀ qualifiée sur (artifact_id)
+  erp_documents_source_quote_fk :: FOREIGN KEY (tenant_id, source_quote_id) REFERENCES erp_documents(tenant_id, id) ON DELETE SET NULL (source_quote_id)
+     colonnes locales lues = [tenant_id, source_quote_id] · qualification = source_quote_id
+  ✓ erp_documents_source_quote_fk est DÉJÀ qualifiée sur (source_quote_id)
+  erp_document_attachments_artifact_fk :: FOREIGN KEY (tenant_id, artifact_id) REFERENCES artifacts(tenant_id, id) ON DELETE SET NULL (artifact_id)
+     colonnes locales lues = [tenant_id, artifact_id] · qualification = artifact_id
+  ✓ erp_document_attachments_artifact_fk est DÉJÀ qualifiée sur (artifact_id)
+  état : TROIS DÉJÀ QUALIFIÉES · journal : 0030 DÉJÀ ENREGISTRÉE
+SKIP — déjà enregistrée, AUCUNE instruction rejouée. hash=f68272194e09
+
+=== 2/3. ÉPREUVE AVANT — NON JOUEE : la base est déjà qualifiée, le défaut n'est plus reproductible ici ===
+  · le journal contient 0030 et la forme en base est corrective ;
+  · la reproduction du 23502 est consignée dans log/v3-apply-0030.log (premier passage joué).
+
+=== 5. VÉRIFICATION STRUCTURELLE RELUE EN BASE (FR-005 / T013) ===
+  ✓ prd_deliverables_artifact_fk :: ON DELETE SET NULL (artifact_id) relu en base
+  ✓ erp_documents_source_quote_fk :: ON DELETE SET NULL (source_quote_id) relu en base
+  ✓ erp_document_attachments_artifact_fk :: ON DELETE SET NULL (artifact_id) relu en base
+  compte « SET NULL multi-colonnes non qualifié » en base : 0 (3 mesurés avant, 0 attendu)
+
+Tenant éphémère créé pour l'épreuve APRÈS : 29978535-8967-4412-ae14-b5764aa37c1a
+
+=== 6. ÉPREUVE APRÈS — suppression réussie, lien NULL, tenant intact ===
+  · artefact → livrable (prd_deliverables_artifact_fk)
+      suppression cible : SQLSTATE=AUCUNE_ERREUR
+      ligne fille : présente=true lien="7dd96983-0786-40d8-8d25-fd4db7381eb2"→null tenant=intact (identique)
+  · artefact → pièce jointe (erp_document_attachments_artifact_fk)
+      suppression cible : SQLSTATE=AUCUNE_ERREUR
+      ligne fille : présente=true lien="2926a091-d04d-4c88-b6fc-554bce68e11c"→null tenant=intact (identique)
+  · devis → facture dérivée (erp_documents_source_quote_fk)
+      suppression cible : SQLSTATE=AUCUNE_ERREUR
+      ligne fille : présente=true lien="d751b5f8-1d98-46a7-b44f-1d4594fd6c61"→null tenant=intact (identique)
+  ✓ artefact → livrable (prd_deliverables_artifact_fk) : cible supprimée, ligne fille vivante, lien NULL, tenant_id intact (29978535-8967-4412-ae14-b5764aa37c1a)
+  ✓ artefact → pièce jointe (erp_document_attachments_artifact_fk) : cible supprimée, ligne fille vivante, lien NULL, tenant_id intact (29978535-8967-4412-ae14-b5764aa37c1a)
+  ✓ devis → facture dérivée (erp_documents_source_quote_fk) : cible supprimée, ligne fille vivante, lien NULL, tenant_id intact (29978535-8967-4412-ae14-b5764aa37c1a)
+lignes hors tenant de preuve APRÈS : {"prd_deliverables":0,"erp_documents":0,"erp_document_attachments":0}
+  ✓ FR-011 : prd_deliverables inchangé pour les autres tenants (0 lignes)
+  ✓ FR-011 : erp_documents inchangé pour les autres tenants (0 lignes)
+  ✓ FR-011 : erp_document_attachments inchangé pour les autres tenants (0 lignes)
+
+=== 7. RÉSIDU COMPTÉ (SC-004) ===
+  erp_document_attachments : 0 ligne(s) du tenant de preuve
+  erp_documents : 0 ligne(s) du tenant de preuve
+  crm_contacts : 0 ligne(s) du tenant de preuve
+  prd_deliverables : 0 ligne(s) du tenant de preuve
+  artifacts : 0 ligne(s) du tenant de preuve
+  kernel_projects : 0 ligne(s) du tenant de preuve
+  kernel_principals : 0 ligne(s) du tenant de preuve
+  kernel_tenants (le tenant de preuve lui-même) : 0
+  ✓ résidu compté : 0 ligne du tenant de preuve ne subsiste
+
+0030 : PREUVE OK — les trois suppressions sont rendues
+APPLY_EXIT=0

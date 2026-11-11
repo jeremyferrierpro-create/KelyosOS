@@ -1,0 +1,8 @@
+# specs/044 E6·T021 — ROUGE (modules  et  non écrits)
+$ node_modules/vitest/vitest.mjs run src/lib/crm/relance-policy.test.ts src/lib/crm/followup-message.test.ts
+[41m[1m FAIL [22m[49m src/lib/crm/followup-message.test.ts[2m [ src/lib/crm/followup-message.test.ts ][22m
+[31m[1mError[22m: Cannot find module './followup-message' imported from D:/ALL_JARVIS/aria/src/lib/crm/followup-message.test.ts[39m
+[41m[1m FAIL [22m[49m src/lib/crm/relance-policy.test.ts[2m [ src/lib/crm/relance-policy.test.ts ][22m
+[31m[1mError[22m: Cannot find module './relance-policy' imported from D:/ALL_JARVIS/aria/src/lib/crm/relance-policy.test.ts[39m
+[2m Test Files [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m      Tests [22m [2mno tests[22m

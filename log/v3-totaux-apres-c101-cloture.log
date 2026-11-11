@@ -1,0 +1,28 @@
+lignes de chantier : 25 {"en cours":2,"livré":5,"fusionné":1,"bloqué":1,"à ouvrir":16}
+TOTAUX : {"etapes":221,"tests":413,"e2e":29}
+hors somme (cellules non chiffrées) : C-100·e2e«—» | C-103·etapes«—» | C-103·tests«—» | C-103·e2e«—» | C-105·etapes«—» | C-105·tests«—» | C-105·e2e«—» | C-120·e2e«—» | C-121·etapes«n/c» | C-121·tests«n/c» | C-121·e2e«n/c» | C-122·etapes«n/c» | C-122·tests«n/c» | C-122·e2e«n/c» | C-123·etapes«n/c» | C-123·tests«n/c» | C-123·e2e«n/c»
+C-100 [en cours] étapes=6 tests=0 e2e=-
+C-101 [livré] étapes=25 tests=8 e2e=0
+C-102 [livré] étapes=29 tests=93 e2e=5
+C-103 [fusionné] étapes=- tests=- e2e=-
+C-104 [livré] étapes=8 tests=48 e2e=3
+C-105 [bloqué] étapes=- tests=- e2e=-
+C-106 [en cours] étapes=23 tests=21 e2e=3
+C-107 [à ouvrir] étapes=7 tests=5 e2e=2
+C-108 [à ouvrir] étapes=8 tests=5 e2e=1
+C-109 [à ouvrir] étapes=7 tests=4 e2e=1
+C-110 [à ouvrir] étapes=7 tests=4 e2e=1
+C-111 [à ouvrir] étapes=8 tests=4 e2e=1
+C-112 [à ouvrir] étapes=7 tests=4 e2e=1
+C-113 [à ouvrir] étapes=7 tests=6 e2e=2
+C-114 [à ouvrir] étapes=7 tests=5 e2e=1
+C-115 [à ouvrir] étapes=6 tests=3 e2e=1
+C-116 [à ouvrir] étapes=6 tests=3 e2e=1
+C-117 [à ouvrir] étapes=12 tests=8 e2e=2
+C-118 [livré] étapes=10 tests=72 e2e=1
+C-119 [à ouvrir] étapes=11 tests=10 e2e=2
+C-120 [à ouvrir] étapes=6 tests=4 e2e=-
+C-121 [à ouvrir] étapes=- tests=- e2e=-
+C-122 [à ouvrir] étapes=- tests=- e2e=-
+C-123 [à ouvrir] étapes=- tests=- e2e=-
+C-124 [livré] étapes=21 tests=106 e2e=1

@@ -1,0 +1,58 @@
+◇ injected env (33) from .env.local
+DATABASE_URL : présent, 151 caractères (valeur jamais affichée)
+crm_followups : ABSENTE
+erp_document_installments : ABSENTE
+erp_service_families (0031) : erp_service_families
+erp_pricing_traces (0031) : erp_pricing_traces
+
+--- colonnes NOT NULL sans défaut + installment_id ---
+  crm_contacts :
+     tenant_id (nullable=NO, défaut=aucun)
+     name (nullable=NO, défaut=aucun)
+  crm_deals :
+     tenant_id (nullable=NO, défaut=aucun)
+     contact_id (nullable=NO, défaut=aucun)
+     title (nullable=NO, défaut=aucun)
+  erp_documents :
+     tenant_id (nullable=NO, défaut=aucun)
+     contact_id (nullable=NO, défaut=aucun)
+     kind (nullable=NO, défaut=aucun)
+     number (nullable=NO, défaut=aucun)
+     issued_on (nullable=NO, défaut=aucun)
+  erp_payments :
+     tenant_id (nullable=NO, défaut=aucun)
+     document_id (nullable=NO, défaut=aucun)
+     amount_cents (nullable=NO, défaut=aucun)
+     paid_on (nullable=NO, défaut=aucun)
+  kernel_mail_outbox :
+     tenant_id (nullable=NO, défaut=aucun)
+     principal_id (nullable=NO, défaut=aucun)
+     to_email (nullable=NO, défaut=aucun)
+     subject (nullable=NO, défaut=aucun)
+     body_text (nullable=NO, défaut=aucun)
+     dedupe_key (nullable=NO, défaut=aucun)
+     expires_at (nullable=NO, défaut=aucun)
+  kernel_notifications :
+     tenant_id (nullable=NO, défaut=aucun)
+     principal_id (nullable=NO, défaut=aucun)
+     kind (nullable=NO, défaut=aucun)
+     dedupe_key (nullable=NO, défaut=aucun)
+     title (nullable=NO, défaut=aucun)
+     entity_kind (nullable=NO, défaut=aucun)
+     entity_id (nullable=NO, défaut=aucun)
+     as_of (nullable=NO, défaut=aucun)
+
+--- contraintes concernées, relues en base ---
+  crm_deals_stage_chk :: CHECK (((stage)::text = ANY ((ARRAY['new'::character varying, 'qualified'::character varying, 'proposal'::character varying, 'negotiation'::character varying, 'won'::character varying, 'lost'::character varying])::text[])))
+  kernel_notifications_entity_kind_chk :: CHECK (((entity_kind)::text = ANY ((ARRAY['document'::character varying, 'deliverable'::character varying, 'mission'::character varying, 'approval'::character varying, 'orchestrated'::character varying, 'deal'::character varying])::text[])))
+  kernel_notifications_kind_chk :: CHECK (((kind)::text = ANY ((ARRAY['invoice_overdue'::character varying, 'invoice_due_soon'::character varying, 'deliverable_overdue'::character varying, 'deliverable_due_soon'::character varying, 'deliverable_blocked'::character varying, 'approval_pending'::character varying, 'approval_expiring'::character varying, 'mission_awaiting_approval'::character varying, 'orchestrated_blocked'::character varying, 'orchestrated_timed_out'::character varying, 'deal_expected_close'::character varying])::text[])))
+  contraintes lues : 3 / 4 attendues
+
+volumes : {"deals":"0","docs":"0","paiements":"0","notifs":"0","contacts":"10"}
+étapes réellement présentes : (aucune)
+
+lignes au journal : 29
+
+--- la forme de requête qui cause le rouge gate 7 ---
+SELECT installment_id : ERREUR 42703 :: column "installment_id" does not exist
+PROBE_EXIT=0

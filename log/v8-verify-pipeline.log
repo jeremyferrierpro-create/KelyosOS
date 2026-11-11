@@ -1,0 +1,53 @@
+◇ injected env (0) from .env.local
+DATABASE_URL : présent, longueur 151 (valeur jamais affichée)
+
+PRÉFLET 0032 — tables absentes : 0 / 2, colonne erp_payments.installment_id présente : true
+
+M1 — contact, affaire, facture : écrire puis RELIRE dans le tenant de preuve
+  [OK]    T-A affaire relue à son étape · stage = new, contact = ce8c46e9
+  [OK]    T-A facture relue avec son total SERVEUR · numéro = FA-2026-0001, total_cents = 1440000
+
+M2 — trois lignes à 30/30/40 % : la somme est jugée AVANT l'écriture, le montant APRÈS
+  [OK]    T-B pose acceptée · lignes = 3, total = 1440000
+  [OK]    T-B la part écrite, le montant **résolu** (pas la promesse figée) · parts = 3000/3000/4000, montants stockés = //
+  [OK]    T-B somme des parts = 10 000 bps · somme = 10000
+
+M3 — programmer une relance : UNE ligne `crm_followups`, et rien d'autre
+  [OK]    T-C relance programmée · id = 5acfa273, result = null
+  [OK]    T-C relue ouverte, à son jour, avec son auteur · lignes = 1, result = null, due_on = 2026-11-04, état dérivé = today
+
+M4 — `kernel_mail_outbox` : la relance programmée n'y écrit RIEN (invariant 4)
+  [OK]    T-D aucune ligne d'outbox créée par la programmation · lignes d'outbox du tenant de preuve = 0
+
+M5 — un règlement sur la première échéance, puis l'état lu **dérivé**, jamais stocké
+  [OK]    T-E la facture de preuve est émise (`sent`) avant l'encaissement · statut lu = sent
+  [OK]    T-E la première échéance porte son montant **résolu** (3 000 bps du total) · montant résolu = 432000 pour un total de 1440000
+  [OK]    T-E règlement accepté sur sa cible · montant = 432000
+  [OK]    T-E l'échéance réglée est `paid`, les deux autres `unpaid` · état ligne 1 = paid, unpaid = 2
+  [OK]    T-E le document porte son encaissé · paid_cents = 432000, attendu 432000
+  [OK]    T-F l'état n'est PAS une colonne : il est dérivé à la lecture · colonnes d'état dans le schéma = 0
+
+R — les neuf refus (un refus attendu qui ne vient pas est une ROUGE)
+  [OK]    R1 `crm_deals_stage_chk` mord en base · sqlstate = 23514, contrainte = crm_deals_stage_chk
+  [OK]    R2 `SCHEDULE_SHARE_SUM` · code = SCHEDULE_SHARE_SUM
+  [OK]    R2 le refus n'a PAS effacé le plan posé en M2 · lignes relues = 3
+  [OK]    R3 `INSTALLMENT_LINE_KIND` · code = INSTALLMENT_LINE_KIND
+  [OK]    R3 `erp_document_installments_kind_chk` mord · sqlstate = 23514, contrainte = erp_document_installments_kind_chk
+  [OK]    R4 pose refusée sur un plan rapproché · reason = reconciled, lignes rapprochées = 1
+  [OK]    R5 l'avancement est reçu · stage = qualified
+  [OK]    R5 le recul est refusé · reason = illegal_transition, message = Recul d'étape refusé : « Qualifié » ne revient pas à « Nouve
+  [OK]    R5 l'étape restée en base est bien celle d'avant le refus · stage = qualified
+  [OK]    R6 clôture avant le jour attendu refusée · reason = closed_before_due, due_on = 2026-12-04, jours avant = 30
+  [OK]    R7 la FK composite rend l'affaire d'un autre ABSENTE · reason = not_found
+  [OK]    R7 le voisin ne voit aucune relance · lignes vues = 0
+  [OK]    R7 le voisin ne voit aucun échéancier · plan rendu = aucun
+  [OK]    R8 `crm_followups_closure_chk` mord · sqlstate = 23514, contrainte = crm_followups_closure_chk
+  [OK]    R9 retrait refusé sur un plan rapproché · reason = reconciled, lignes du plan restées entières = 3
+
+N — nettoyage et résidu MESURÉ
+  [OK]    T-G résidu 0 sur les tables liées et les deux tenants · lignes résiduelles = 0 sur 11 tables comptées (compte rendu par le code, pas recopié)
+
+ASSERTIONS : 30 jouées, 0 rouges.
+
+✅ PREUVE LIVE PIPELINE / RELANCES / ÉCHÉANCIER VERTE SUR NEON RÉEL.
+

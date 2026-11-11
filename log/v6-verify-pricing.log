@@ -1,0 +1,20 @@
+◇ injected env (0) from .env.local
+DATABASE_URL : présent, longueur 151 (valeur jamais affichée)
+
+PRÉFLET 0031 — tables absentes en base : 10 / 10
+  ABSENTE : erp_service_families
+  ABSENTE : erp_services
+  ABSENTE : erp_rate_cards
+  ABSENTE : erp_payment_terms
+  ABSENTE : erp_payment_term_lines
+  ABSENTE : erp_fx_rates
+  ABSENTE : erp_price_versions
+  ABSENTE : erp_price_version_lines
+  ABSENTE : erp_pricing_traces
+  ABSENTE : erp_pricing_settings
+
+ARRET : `0031_pricing_engine.sql` n'est pas appliquée dans la base de l'atelier.
+Son application est T008 (W1) : un acte d'écriture qui exige l'accord DATÉ du propriétaire,
+lequel n'est pas consigné. Ce script ne SIMULE PAS la preuve — 0 assertion jouée, sortie 3.
+Hors base, tout le reste de la feature est vert : log/v6-e9-socle.log (2936 tests),
+log/v6-e9-build.log (75 routes /api), log/v6-e9-probe.log (0 calcul client).

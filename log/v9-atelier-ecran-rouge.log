@@ -1,0 +1,199 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.7 [39m[90mD:/ALL_JARVIS/aria[39m
+
+ [31m❯[39m src/lib/atelierClient.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m src/components/apps/Diagrammes.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m src/lib/voice/commands.test.ts [2m([22m[2m55 tests[22m[2m | [22m[31m5 failed[39m[2m)[22m[32m 33[2mms[22m[39m
+     [32m✓[39m retire les accents, la casse, la ponctuation finale et les espaces multiples[32m 3[2mms[22m[39m
+     [32m✓[39m unifie les apostrophes typographiques[32m 0[2mms[22m[39m
+     [32m✓[39m conserve les accents internes du texte (seule la forme de comparaison est normalisée)[32m 0[2mms[22m[39m
+     [32m✓[39m une entrée non textuelle ne produit pas de commande[32m 0[2mms[22m[39m
+     [32m✓[39m « aide » est une intention d'aide, jamais une cible[32m 0[2mms[22m[39m
+     [32m✓[39m reconnaît les formes longues, avec ou sans accents[32m 1[2mms[22m[39m
+     [32m✓[39m « lance la mission de relance » est un refus, pas une création[32m 1[2mms[22m[39m
+     [32m✓[39m « lancez la mission des impayés » est un refus, pas une création[32m 0[2mms[22m[39m
+     [32m✓[39m « exécute la mission » est un refus, pas une création[32m 0[2mms[22m[39m
+     [32m✓[39m « démarre la mission de contrôle » est un refus, pas une création[32m 0[2mms[22m[39m
+     [32m✓[39m « relance la mission » est un refus, pas une création[32m 0[2mms[22m[39m
+     [32m✓[39m « approuve la mission » est un refus, pas une création[32m 0[2mms[22m[39m
+     [32m✓[39m « valide la mission » est un refus, pas une création[32m 0[2mms[22m[39m
+     [32m✓[39m un verbe d'exécution SANS le mot « mission » n'est pas un refus d'exécution[32m 1[2mms[22m[39m
+     [32m✓[39m conserve les accents et la casse de la demande, et retire le liant « pour »[32m 0[2mms[22m[39m
+     [32m✓[39m « Prépare une mission de relance client » → demande « relance client »[32m 0[2mms[22m[39m
+     [32m✓[39m « enregistre une mission pour revoir le plan » → demande « revoir le plan »[32m 0[2mms[22m[39m
+     [32m✓[39m « fais une mission pour tester le parcours » → demande « tester le parcours »[32m 0[2mms[22m[39m
+     [32m✓[39m « ajoute une mission : auditer le CRM » → demande « auditer le crm »[32m 0[2mms[22m[39m
+     [32m✓[39m « mission surveiller les impayés » → demande « surveiller les impayés »[32m 0[2mms[22m[39m
+     [32m✓[39m « Mission : revoir la facturation » → demande « revoir la facturation »[32m 0[2mms[22m[39m
+     [32m✓[39m une mission sans contenu est refusée, jamais créée vide[32m 0[2mms[22m[39m
+     [32m✓[39m une demande plus longue que le contrat serveur est refusée, jamais tronquée[32m 1[2mms[22m[39m
+     [32m✓[39m une demande exactement à la borne passe[32m 0[2mms[22m[39m
+     [32m✓[39m « ouvre la facturation » → erp[32m 1[2mms[22m[39m
+     [32m✓[39m « Ouvre le CRM ! » → crm[32m 0[2mms[22m[39m
+     [32m✓[39m « affiche les espaces » → workspaces[32m 0[2mms[22m[39m
+     [32m✓[39m « montre-moi le tableau de bord » → dashboard[32m 0[2mms[22m[39m
+     [32m✓[39m « va sur le terminal » → terminal[32m 0[2mms[22m[39m
+     [32m✓[39m « ouvre l’assistant » → assistant[32m 0[2mms[22m[39m
+     [32m✓[39m « ouvre le code » → code[32m 0[2mms[22m[39m
+     [32m✓[39m « ouvre les notes » → notes[32m 0[2mms[22m[39m
+     [32m✓[39m « ouvre les fichiers » → files[32m 0[2mms[22m[39m
+     [32m✓[39m « ouvre les réglages » → settings[32m 0[2mms[22m[39m
+     [32m✓[39m « ouvre les agents » → agents[32m 0[2mms[22m[39m
+     [32m✓[39m une application inconnue est refusée AVANT tout appel, en nommant ce qui existe[32m 0[2mms[22m[39m
+     [32m✓[39m une phrase hors grammaire n'est pas devinée[32m 0[2mms[22m[39m
+     [32m✓[39m une commande vide est refusée avec un motif[32m 0[2mms[22m[39m
+     [32m✓[39m le catalogue de refus est déterministe (deux appels, même sortie)[32m 0[2mms[22m[39m
+     [32m✓[39m résout après articles et qualificatifs[32m 0[2mms[22m[39m
+     [32m✓[39m n'invente rien[32m 0[2mms[22m[39m
+     [32m✓[39m toutes les applications du registre sont adressables[32m 1[2mms[22m[39m
+     [32m✓[39m deux formulations identiques rendent la même clé[32m 0[2mms[22m[39m
+     [32m✓[39m deux demandes différentes rendent deux clés[32m 0[2mms[22m[39m
+     [32m✓[39m la clé est stable, préfixée et bornée[32m 0[2mms[22m[39m
+     [32m✓[39m les intentions sont une liste fermée de cinq valeurs[32m 0[2mms[22m[39m
+     [32m✓[39m tout libellé d'état gouverné est en français ; un état inconnu est rendu tel quel[32m 0[2mms[22m[39m
+     [32m✓[39m toute commande produite porte un texte normalisé et un libellé[32m 1[2mms[22m[39m
+[31m     [31m×[31m « ouvre diagrammes » → diagrammes[39m[32m 8[2mms[22m[39m
+[31m     [31m×[31m « Ouvre les diagrammes ! » → diagrammes[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m « affiche l'atelier » → diagrammes[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m « montre-moi les diagrammes » → diagrammes[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m le libellé entendu est celui du registre, pas une chaîne écrite pour la voix[39m[32m 1[2mms[22m[39m
+     [32m✓[39m `VOICE_APP_ALIASES` couvre exactement le registre : pas d'app sans alias, pas d'alias orphelin[32m 0[2mms[22m[39m
+     [32m✓[39m rien n'est deviné : deux mots hors registre restent un refus qui nomme ce qui existe[32m 0[2mms[22m[39m
+ [31m❯[39m src/lib/atelier/diagrams/png.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m src/components/apps/ecran-diagrammes-surface.test.ts [2m([22m[2m5 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[32m 23[2mms[22m[39m
+     [32m✓[39m la table mesurée des 11 applications d'avant T020 est rendue à l'identique[32m 4[2mms[22m[39m
+[31m     [31m×[31m la surface est ADDITIVE : exactement un Id nouveau, et lui seul[39m[32m 11[2mms[22m[39m
+[31m     [31m×[31m la fiche Diagrammes : libellé français, icône réellement connue de lucide, dock, tailles cohérentes[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m `AppView` couvre les douze `AppId`, une fois et une seule chacun[39m[32m 2[2mms[22m[39m
+     [32m✓[39m les quatre surfaces du shell n'ont pas eu à nommer la douzième : elles dérivent de `APPS`[32m 2[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/lib/atelierClient.test.ts[2m [ src/lib/atelierClient.test.ts ][22m
+[31m[1mError[22m: Cannot find module './atelierClient' imported from D:/ALL_JARVIS/aria/src/lib/atelierClient.test.ts[39m
+[36m [2m❯[22m src/lib/atelierClient.test.ts:[2m20:1[22m[39m
+    [90m 18|[39m [35mimport[39m { afterEach[33m,[39m describe[33m,[39m expect[33m,[39m it[33m,[39m vi } [35mfrom[39m [32m"vitest"[39m[33m;[39m
+    [90m 19|[39m
+    [90m 20|[39m import { AtelierClientError, lireRelectureSchema } from "./atelierClie…
+    [90m   |[39m [31m^[39m
+    [90m 21|[39m
+    [90m 22|[39m [35mconst[39m [33mENVELOPPE[39m [33m=[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/components/apps/Diagrammes.test.ts[2m [ src/components/apps/Diagrammes.test.ts ][22m
+[31m[1mError[22m: Cannot find module './Diagrammes' imported from D:/ALL_JARVIS/aria/src/components/apps/Diagrammes.test.ts[39m
+[36m [2m❯[22m src/components/apps/Diagrammes.test.ts:[2m38:1[22m[39m
+    [90m 36|[39m [35mimport[39m { describe[33m,[39m expect[33m,[39m it } [35mfrom[39m [32m"vitest"[39m[33m;[39m
+    [90m 37|[39m
+    [90m 38|[39m import Diagrammes, { FigureRendue, ListeErreurs, PanneauSchema } from …
+    [90m   |[39m [31m^[39m
+    [90m 39|[39m [35mimport[39m { [33mDIAGRAM_KINDS[39m[33m,[39m kindById } [35mfrom[39m [32m"@/lib/atelier/diagrams/kinds"[39m[33m;[39m
+    [90m 40|[39m [35mimport[39m { [33mDIAGRAM_TEMPLATES[39m } [35mfrom[39m [32m"@/lib/atelier/diagrams/templates"[39m[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/atelier/diagrams/png.test.ts[2m [ src/lib/atelier/diagrams/png.test.ts ][22m
+[31m[1mError[22m: Cannot find module './png' imported from D:/ALL_JARVIS/aria/src/lib/atelier/diagrams/png.test.ts[39m
+[36m [2m❯[22m src/lib/atelier/diagrams/png.test.ts:[2m24:1[22m[39m
+    [90m 22|[39m
+    [90m 23|[39m [35mimport[39m { renderDiagram } [35mfrom[39m [32m"./render"[39m[33m;[39m
+    [90m 24|[39m [35mimport[39m {
+    [90m   |[39m [31m^[39m
+    [90m 25|[39m   [33mPNG_ECHELLE_MAX[39m[33m,[39m
+    [90m 26|[39m   [33mPNG_ECHELLE_MIN[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯[22m[39m
+
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 8 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/components/apps/ecran-diagrammes-surface.test.ts[2m > [22m030 T020 — surface des applications : les onze existantes sont gelées[2m > [22mla surface est ADDITIVE : exactement un Id nouveau, et lui seul
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'diagrammes' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "diagrammes",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m src/components/apps/ecran-diagrammes-surface.test.ts:[2m76:101[22m[39m
+    [90m 74|[39m     [35mconst[39m ids [33m=[39m [33mAPPS[39m[33m.[39m[34mmap[39m((a) [33m=>[39m a[33m.[39mid)[33m;[39m
+    [90m 75|[39m     [34mexpect[39m([35mnew[39m [33mSet[39m(ids)[33m.[39msize)[33m.[39m[34mtoBe[39m(ids[33m.[39mlength)[33m;[39m
+    [90m 76|[39m     expect(ids.filter((id) => !(SURFACE_GELEEE as Array<{ id: string }…
+    [90m   |[39m                                                                                                     [31m^[39m
+    [90m 77|[39m       [32m"diagrammes"[39m[33m,[39m
+    [90m 78|[39m     ])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/components/apps/ecran-diagrammes-surface.test.ts[2m > [22m030 T020 — surface des applications : les onze existantes sont gelées[2m > [22mla fiche Diagrammes : libellé français, icône réellement connue de lucide, dock, tailles cohérentes
+[31m[1mAssertionError[22m: expected undefined to be defined[39m
+[36m [2m❯[22m src/components/apps/ecran-diagrammes-surface.test.ts:[2m84:18[22m[39m
+    [90m 82|[39m   it("la fiche Diagrammes : libellé français, icône réellement connue …
+    [90m 83|[39m     [35mconst[39m meta [33m=[39m [33mAPP_MAP[39m[33m.[39mdiagrammes[33m;[39m
+    [90m 84|[39m     [34mexpect[39m(meta)[33m.[39m[34mtoBeDefined[39m()[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 85|[39m     [34mexpect[39m(meta[33m.[39mid)[33m.[39m[34mtoBe[39m([32m"diagrammes"[39m)[33m;[39m
+    [90m 86|[39m     [34mexpect[39m(meta[33m.[39mname)[33m.[39m[34mtoBe[39m([32m"Diagrammes"[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/components/apps/ecran-diagrammes-surface.test.ts[2m > [22m030 T020 — registry et shell : une case par application, aucune liste re-déclarée[2m > [22m`AppView` couvre les douze `AppId`, une fois et une seule chacun
+[31m[1mAssertionError[22m: expected 11 to be 12 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 12[39m
+[31m+ 11[39m
+
+[36m [2m❯[22m src/components/apps/ecran-diagrammes-surface.test.ts:[2m105:49[22m[39m
+    [90m103|[39m       [34mexpect[39m(comptes[33m,[39m [32m`case "[39m[36m${[39mid[36m}[39m[32m": [39m[36m${[39mcomptes[36m}[39m[32m`[39m)[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m104|[39m     }
+    [90m105|[39m     [34mexpect[39m((reg[33m.[39m[34mmatch[39m([36m/case "/g[39m) [33m??[39m [])[33m.[39mlength)[33m.[39m[34mtoBe[39m([34m12[39m)[33m;[39m
+    [90m   |[39m                                                 [31m^[39m
+    [90m106|[39m     [34mexpect[39m(reg)[33m.[39m[34mtoMatch[39m([36m/import Diagrammes from "\.\/Diagrammes"/[39m)[33m;[39m
+    [90m107|[39m     expect(reg).toMatch(/case "diagrammes":\s*\n\s*return <Diagrammes/…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/voice/commands.test.ts[2m > [22m030 T023 — la douzième application est adressable sans toucher la grammaire[2m > [22m« ouvre diagrammes » → diagrammes
+[41m[1m FAIL [22m[49m src/lib/voice/commands.test.ts[2m > [22m030 T023 — la douzième application est adressable sans toucher la grammaire[2m > [22m« Ouvre les diagrammes ! » → diagrammes
+[41m[1m FAIL [22m[49m src/lib/voice/commands.test.ts[2m > [22m030 T023 — la douzième application est adressable sans toucher la grammaire[2m > [22m« affiche l'atelier » → diagrammes
+[41m[1m FAIL [22m[49m src/lib/voice/commands.test.ts[2m > [22m030 T023 — la douzième application est adressable sans toucher la grammaire[2m > [22m« montre-moi les diagrammes » → diagrammes
+[31m[1mAssertionError[22m: expected 'unknown' to be 'app.open' // Object.is equality[39m
+
+Expected: [32m"[7mapp.ope[27mn"[39m
+Received: [31m"[7munknow[27mn"[39m
+
+[36m [2m❯[22m src/lib/voice/commands.test.ts:[2m250:20[22m[39m
+    [90m248|[39m   ])([32m"« %s » → %s"[39m[33m,[39m (phrase[33m,[39m appId) [33m=>[39m {
+    [90m249|[39m     [35mconst[39m c [33m=[39m [34mparseVoiceCommand[39m(phrase)[33m;[39m
+    [90m250|[39m     [34mexpect[39m(c[33m.[39mkind)[33m.[39m[34mtoBe[39m([32m"app.open"[39m)[33m;[39m
+    [90m   |[39m                    [31m^[39m
+    [90m251|[39m     [34mexpect[39m(c[33m.[39mappId)[33m.[39m[34mtoBe[39m(appId)[33m;[39m
+    [90m252|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/voice/commands.test.ts[2m > [22m030 T023 — la douzième application est adressable sans toucher la grammaire[2m > [22mle libellé entendu est celui du registre, pas une chaîne écrite pour la voix
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'name')[39m
+[36m [2m❯[22m src/lib/voice/commands.test.ts:[2m256:55[22m[39m
+    [90m254|[39m   it("le libellé entendu est celui du registre, pas une chaîne écrite …
+    [90m255|[39m     [35mconst[39m c [33m=[39m [34mparseVoiceCommand[39m([32m"ouvre diagrammes"[39m)[33m;[39m
+    [90m256|[39m     [34mexpect[39m(c[33m.[39mlabel)[33m.[39m[34mtoBe[39m([32m`Ouvrir [39m[36m${[39m[33mAPP_MAP[39m[33m.[39mdiagrammes[33m.[39mname[36m}[39m[32m`[39m)[33m;[39m
+    [90m   |[39m                                                       [31m^[39m
+    [90m257|[39m     [34mexpect[39m(c[33m.[39mlabel)[33m.[39m[34mtoBe[39m([32m"Ouvrir Diagrammes"[39m)[33m;[39m
+    [90m258|[39m     [34mexpect[39m([34mvoiceAppCatalogue[39m())[33m.[39m[34mtoContain[39m([32m"Diagrammes"[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m5 failed[39m[22m[90m (5)[39m
+[2m      Tests [22m [1m[31m8 failed[39m[22m[2m | [22m[1m[32m52 passed[39m[22m[90m (60)[39m
+[2m   Start at [22m 13:23:48
+[2m   Duration [22m 587ms[2m (transform 508ms, setup 0ms, import 412ms, tests 56ms, environment 1ms)[22m
+

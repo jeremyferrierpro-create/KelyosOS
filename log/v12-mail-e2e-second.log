@@ -1,0 +1,6 @@
+
+Running 2 tests using 1 worker
+
+[1/2] e2e\mail-navigation.spec.ts:8:5 › 049 — onglets et quatre groupes ; refus Mail sans faux compte absent
+[2/2] e2e\mail-navigation.spec.ts:22:5 › 049 — lecture sûre, génération, brouillon et revue avant envoi (services interceptés)
+  2 passed (10.7s)

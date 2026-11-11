@@ -1,0 +1,37 @@
+◇ injected env (0) from .env.local
+gestes A/B — routage local d'abord (moteur #20) · preuve live
+ollama mesuré sur http://127.0.0.1:11434 · modèle de génération qwen3:1.7b
+
+1 — Ollama (local, gratuit, illimité)
+  modèles installés : 3 (orcarouter/Qwen3.8-Flash-Next-Uncensored:latest, nomic-embed-text:latest, qwen3:1.7b)
+  [OK]    Ollama répond sur /api/tags · 3 modèle(s)
+  [OK]    le modèle de génération par défaut est INSTALLÉ · attendu qwen3:1.7b
+  [OK]    le modèle d'embeddings par défaut est INSTALLÉ · attendu nomic-embed-text
+  [OK]    le routeur vise le MÊME modèle local que le planificateur · qwen3:1.7b
+  [OK]    génération locale réelle · 11183 ms, OK
+
+2 — le local passe en premier, et AUCUN octet ne sort
+  [OK]    le routeur répond par `local` · local · 1 tentative(s)
+  [OK]    egress cloud = 0 · sorties = 0
+
+3 — `local_only` : le cloud n'est PAS une option
+  [OK]    refus `local_unavailable` · local_unavailable
+  [OK]    aucun appel cloud tenté · sorties = 0
+
+4 — les modèles par défaut sont dans la liste réellement servie
+  [OK]    llm.gemini sert bien « gemini-flash-latest » · 50 modèles servis
+  [OK]    llm.groq sert bien « openai/gpt-oss-120b » · 11 modèles servis
+  [OK]    llm.openrouter sert bien « deepseek/deepseek-v4.1-flash » · 425 modèles servis
+  [note]  llm.openai : liste non rendue (op_undeclared) — non jugé
+  [note]  llm.anthropic : liste non rendue (op_undeclared) — non jugé
+  [note]  llm.xai : liste non rendue (upstream_error) — non jugé
+
+5 — `budget_exceeded` est OBSERVABLE (avant tout appel sortant)
+  [OK]    code `budget_exceeded` · budget_exceeded
+  [OK]    aucun appel cloud parti · sorties = 0
+
+6 — `model_unavailable` est OBSERVABLE (modèle fabriqué, fournisseur réel)
+  [ROUGE] un modèle inexistant rend un échec fournisseur typé · param_invalid undefined
+
+ASSERTIONS : 15 jouées, 1 rouges
+VERDICT : ROUGE — une assertion n'est pas tenue

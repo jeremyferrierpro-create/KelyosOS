@@ -1,0 +1,11 @@
+Collecting torchao==0.14.1
+  Downloading torchao-0.14.1-py3-none-any.whl.metadata (19 kB)
+Downloading torchao-0.14.1-py3-none-any.whl (1.1 MB)
+   ---------------------------------------- 1.1/1.1 MB 17.5 MB/s  0:00:00
+Installing collected packages: torchao
+  Attempting uninstall: torchao
+    Found existing installation: torchao 0.18.0
+    Uninstalling torchao-0.18.0:
+      Successfully uninstalled torchao-0.18.0
+Successfully installed torchao-0.14.1
+FIX_EXIT=0

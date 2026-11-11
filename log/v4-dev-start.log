@@ -1,0 +1,11 @@
+▲ Next.js 16.2.6 (Turbopack)
+- Local:         http://localhost:3777
+- Network:       http://192.168.56.1:3777
+- Environments: .env.local
+✓ Ready in 790ms
+
+ GET / 200 in 929ms (next.js: 238ms, application-code: 691ms)
+ GET /_next/webpack-hmr?authToken=x 404 in 83ms (next.js: 43ms, application-code: 40ms)
+ GET / 200 in 40ms (next.js: 6ms, application-code: 34ms)
+ GET / 200 in 51ms (next.js: 6ms, application-code: 45ms)
+ GET / 200 in 45ms (next.js: 7ms, application-code: 38ms)

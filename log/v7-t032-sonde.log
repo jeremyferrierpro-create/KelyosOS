@@ -1,0 +1,31 @@
+=== src/components/apps/CrmRelances.tsx
+  appels de dérivation : []
+  <button> : 1 | mailto: false | fetch( : 0
+  imports : ["react","@/lib/crmClient","@/lib/crm/followups","@/lib/crm/pipeline","@/lib/session/auth-display"]
+  motifs interdits hors commentaire (Envoi/Exécution) : []
+=== src/components/apps/ErpEcheancier.tsx
+  appels de dérivation : []
+  <button> : 0 | mailto: false | fetch( : 0
+  imports : ["react","@/lib/erpClient","@/lib/erp/installments","@/lib/erp/reconcile","@/lib/erp/schedule","@/lib/crm/pipeline","@/lib/session/auth-display"]
+  motifs interdits hors commentaire (Envoi/Exécution) : []
+=== src/components/os/ServerNotifications.tsx
+  appels de dérivation : []
+  <button> : 3 | mailto: false | fetch( : 0
+  imports : ["react","@/components/ui/Icon","@/lib/notificationClient","@/lib/notifications/limits"]
+  motifs interdits hors commentaire (Envoi/Exécution) : []
+=== src/components/apps/Crm.tsx
+  appels de dérivation : []
+  <button> : 20 | mailto: false | fetch( : 0
+  imports : ["react","@/components/ui/Icon","@/components/apps/CrmRelances","@/lib/crmClient","@/lib/crm/pipeline","@/lib/navigation/useNav","@/lib/navigation/target","@/lib/session/auth-display","@/lib/session/useSession","@/lib/crm/party"]
+  motifs interdits hors commentaire (Envoi/Exécution) : []
+=== src/components/apps/Facturation.tsx
+  appels de dérivation : [["settlementOf",1]]
+  <button> : 19 | mailto: false | fetch( : 1
+  imports : ["react","@/components/ui/Icon","@/components/apps/MailSection","@/components/apps/ErpEcheancier","@/lib/erpClient","@/lib/crmClient","@/lib/projectsClient","@/lib/navigation/useNav","@/lib/navigation/target","@/lib/session/auth-display","@/lib/session/useSession","@/lib/erp/lineage","@/lib/erp/numbering","@/lib/erp/transitions","@/lib/erp/schedule","@/lib/erp/finance-view","@/lib/erp/money","@/lib/erp/tax","@/lib/crm/pipeline"]
+  motifs interdits hors commentaire (Envoi/Exécution) : []
+--- pur src/lib/crm/pipeline.ts : fetch( 0 | minuteur 0 | cron false
+--- pur src/lib/crm/followups.ts : fetch( 0 | minuteur 0 | cron false
+--- pur src/lib/crm/relance-policy.ts : fetch( 0 | minuteur 0 | cron false
+--- pur src/lib/crm/followup-message.ts : fetch( 0 | minuteur 0 | cron false
+--- pur src/lib/erp/installments.ts : fetch( 0 | minuteur 0 | cron false
+--- pur src/lib/erp/reconcile.ts : fetch( 0 | minuteur 0 | cron false

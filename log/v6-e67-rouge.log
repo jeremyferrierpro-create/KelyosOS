@@ -1,0 +1,202 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.7 [39m[90mD:/ALL_JARVIS/aria[39m
+
+ [31m❯[39m src/lib/pricing/absence-io.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 13[2mms[22m[39m
+[31m     [31m×[31m les seize modules existent, et aucun ne contient un seul des interdits[39m[32m 9[2mms[22m[39m
+[31m     [31m×[31m le graphe d'imports reste fermé sur le dossier : la donnée arrive par argument, jamais par appel[39m[32m 2[2mms[22m[39m
+ [31m❯[39m src/lib/pricing/schedule.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m src/lib/pricing/vat.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m src/lib/pricing/engine.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [32m✓[39m src/lib/pricing/refs.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/lib/pricing/money.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/lib/pricing/rate-card.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/lib/pricing/margin.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [31m❯[39m src/lib/pricing/training.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m src/lib/pricing/fx.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m src/lib/pricing/internal-cost.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m src/lib/pricing/lateness.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m src/lib/pricing/recurring.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m src/lib/pricing/versions.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m src/lib/pricing/regie.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m src/lib/pricing/rework.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m src/lib/pricing/flat.test.ts [2m([22m[2m0 test[22m[2m)[22m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 12 [49m[22m[31m⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/lib/pricing/engine.test.ts[2m [ src/lib/pricing/engine.test.ts ][22m
+[31m[1mError[22m: Cannot find module './engine' imported from D:/ALL_JARVIS/aria/src/lib/pricing/engine.test.ts[39m
+[36m [2m❯[22m src/lib/pricing/engine.test.ts:[2m5:1[22m[39m
+    [90m  3|[39m [35mimport[39m { describe[33m,[39m expect[33m,[39m it } [35mfrom[39m [32m"vitest"[39m[33m;[39m
+    [90m  4|[39m
+    [90m  5|[39m import { PRICE_ENGINE_VERSION, canonicalJson, computePriceVersion } fr…
+    [90m   |[39m [31m^[39m
+    [90m  6|[39m [35mimport[39m { lineTotalCents } [35mfrom[39m [32m"./money"[39m[33m;[39m
+    [90m  7|[39m [35mimport[39m type { [33mPricingLine[39m } [35mfrom[39m [32m"./refs"[39m[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/pricing/flat.test.ts[2m [ src/lib/pricing/flat.test.ts ][22m
+[31m[1mError[22m: Cannot find module './flat' imported from D:/ALL_JARVIS/aria/src/lib/pricing/flat.test.ts[39m
+[36m [2m❯[22m src/lib/pricing/flat.test.ts:[2m3:1[22m[39m
+    [90m  1|[39m [35mimport[39m { describe[33m,[39m expect[33m,[39m it } [35mfrom[39m [32m"vitest"[39m[33m;[39m
+    [90m  2|[39m
+    [90m  3|[39m [35mimport[39m { forfaitLine } [35mfrom[39m [32m"./flat"[39m[33m;[39m
+    [90m   |[39m [31m^[39m
+    [90m  4|[39m [35mimport[39m type { [33mRateCardLike[39m } [35mfrom[39m [32m"./rate-card"[39m[33m;[39m
+    [90m  5|[39m [35mimport[39m { [33mPricingError[39m } [35mfrom[39m [32m"./refs"[39m[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/pricing/fx.test.ts[2m [ src/lib/pricing/fx.test.ts ][22m
+[31m[1mError[22m: Cannot find module './fx' imported from D:/ALL_JARVIS/aria/src/lib/pricing/fx.test.ts[39m
+[36m [2m❯[22m src/lib/pricing/fx.test.ts:[2m3:1[22m[39m
+    [90m  1|[39m [35mimport[39m { describe[33m,[39m expect[33m,[39m it } [35mfrom[39m [32m"vitest"[39m[33m;[39m
+    [90m  2|[39m
+    [90m  3|[39m [35mimport[39m { convertCents[33m,[39m type [33mFxRateRow[39m } [35mfrom[39m [32m"./fx"[39m[33m;[39m
+    [90m   |[39m [31m^[39m
+    [90m  4|[39m [35mimport[39m { [33mPricingError[39m } [35mfrom[39m [32m"./refs"[39m[33m;[39m
+    [90m  5|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/pricing/internal-cost.test.ts[2m [ src/lib/pricing/internal-cost.test.ts ][22m
+[31m[1mError[22m: Cannot find module './internal-cost' imported from D:/ALL_JARVIS/aria/src/lib/pricing/internal-cost.test.ts[39m
+[36m [2m❯[22m src/lib/pricing/internal-cost.test.ts:[2m3:1[22m[39m
+    [90m  1|[39m [35mimport[39m { describe[33m,[39m expect[33m,[39m it } [35mfrom[39m [32m"vitest"[39m[33m;[39m
+    [90m  2|[39m
+    [90m  3|[39m import { internalCostLine, minutesToHundredths } from "./internal-cost…
+    [90m   |[39m [31m^[39m
+    [90m  4|[39m [35mimport[39m type { [33mRateCardLike[39m } [35mfrom[39m [32m"./rate-card"[39m[33m;[39m
+    [90m  5|[39m [35mimport[39m { [33mPricingError[39m } [35mfrom[39m [32m"./refs"[39m[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/pricing/lateness.test.ts[2m [ src/lib/pricing/lateness.test.ts ][22m
+[31m[1mError[22m: Cannot find module './lateness' imported from D:/ALL_JARVIS/aria/src/lib/pricing/lateness.test.ts[39m
+[36m [2m❯[22m src/lib/pricing/lateness.test.ts:[2m3:1[22m[39m
+    [90m  1|[39m [35mimport[39m { describe[33m,[39m expect[33m,[39m it } [35mfrom[39m [32m"vitest"[39m[33m;[39m
+    [90m  2|[39m
+    [90m  3|[39m [35mimport[39m { lateCharges[33m,[39m [33mLATE_BOUNDS[39m } [35mfrom[39m [32m"./lateness"[39m[33m;[39m
+    [90m   |[39m [31m^[39m
+    [90m  4|[39m
+    [90m  5|[39m [90m/**
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/pricing/recurring.test.ts[2m [ src/lib/pricing/recurring.test.ts ][22m
+[31m[1mError[22m: Cannot find module './recurring' imported from D:/ALL_JARVIS/aria/src/lib/pricing/recurring.test.ts[39m
+[36m [2m❯[22m src/lib/pricing/recurring.test.ts:[2m3:1[22m[39m
+    [90m  1|[39m [35mimport[39m { describe[33m,[39m expect[33m,[39m it } [35mfrom[39m [32m"vitest"[39m[33m;[39m
+    [90m  2|[39m
+    [90m  3|[39m import { annualMaintenanceLine, yearHundredthsBetween } from "./recurr…
+    [90m   |[39m [31m^[39m
+    [90m  4|[39m [35mimport[39m type { [33mRateCardLike[39m } [35mfrom[39m [32m"./rate-card"[39m[33m;[39m
+    [90m  5|[39m [35mimport[39m { [33mPricingError[39m } [35mfrom[39m [32m"./refs"[39m[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/pricing/regie.test.ts[2m [ src/lib/pricing/regie.test.ts ][22m
+[31m[1mError[22m: Cannot find module './regie' imported from D:/ALL_JARVIS/aria/src/lib/pricing/regie.test.ts[39m
+[36m [2m❯[22m src/lib/pricing/regie.test.ts:[2m3:1[22m[39m
+    [90m  1|[39m [35mimport[39m { describe[33m,[39m expect[33m,[39m it } [35mfrom[39m [32m"vitest"[39m[33m;[39m
+    [90m  2|[39m
+    [90m  3|[39m [35mimport[39m { regieLines } [35mfrom[39m [32m"./regie"[39m[33m;[39m
+    [90m   |[39m [31m^[39m
+    [90m  4|[39m [35mimport[39m type { [33mRateCardLike[39m } [35mfrom[39m [32m"./rate-card"[39m[33m;[39m
+    [90m  5|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/pricing/rework.test.ts[2m [ src/lib/pricing/rework.test.ts ][22m
+[31m[1mError[22m: Cannot find module './rework' imported from D:/ALL_JARVIS/aria/src/lib/pricing/rework.test.ts[39m
+[36m [2m❯[22m src/lib/pricing/rework.test.ts:[2m3:1[22m[39m
+    [90m  1|[39m [35mimport[39m { describe[33m,[39m expect[33m,[39m it } [35mfrom[39m [32m"vitest"[39m[33m;[39m
+    [90m  2|[39m
+    [90m  3|[39m [35mimport[39m { reworkLine } [35mfrom[39m [32m"./rework"[39m[33m;[39m
+    [90m   |[39m [31m^[39m
+    [90m  4|[39m [35mimport[39m { [33mPricingError[39m } [35mfrom[39m [32m"./refs"[39m[33m;[39m
+    [90m  5|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/pricing/schedule.test.ts[2m [ src/lib/pricing/schedule.test.ts ][22m
+[31m[1mError[22m: Cannot find module './schedule' imported from D:/ALL_JARVIS/aria/src/lib/pricing/schedule.test.ts[39m
+[36m [2m❯[22m src/lib/pricing/schedule.test.ts:[2m3:1[22m[39m
+    [90m  1|[39m [35mimport[39m { describe[33m,[39m expect[33m,[39m it } [35mfrom[39m [32m"vitest"[39m[33m;[39m
+    [90m  2|[39m
+    [90m  3|[39m import { assertScheduleLines, scheduleAmounts, type ScheduleLine } fro…
+    [90m   |[39m [31m^[39m
+    [90m  4|[39m [35mimport[39m { [33mPricingError[39m } [35mfrom[39m [32m"./refs"[39m[33m;[39m
+    [90m  5|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/pricing/training.test.ts[2m [ src/lib/pricing/training.test.ts ][22m
+[31m[1mError[22m: Cannot find module './training' imported from D:/ALL_JARVIS/aria/src/lib/pricing/training.test.ts[39m
+[36m [2m❯[22m src/lib/pricing/training.test.ts:[2m3:1[22m[39m
+    [90m  1|[39m [35mimport[39m { describe[33m,[39m expect[33m,[39m it } [35mfrom[39m [32m"vitest"[39m[33m;[39m
+    [90m  2|[39m
+    [90m  3|[39m [35mimport[39m { trainingLines } [35mfrom[39m [32m"./training"[39m[33m;[39m
+    [90m   |[39m [31m^[39m
+    [90m  4|[39m [35mimport[39m type { [33mRateCardLike[39m } [35mfrom[39m [32m"./rate-card"[39m[33m;[39m
+    [90m  5|[39m [35mimport[39m { [33mPricingError[39m } [35mfrom[39m [32m"./refs"[39m[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/pricing/vat.test.ts[2m [ src/lib/pricing/vat.test.ts ][22m
+[31m[1mError[22m: Cannot find module './vat' imported from D:/ALL_JARVIS/aria/src/lib/pricing/vat.test.ts[39m
+[36m [2m❯[22m src/lib/pricing/vat.test.ts:[2m3:1[22m[39m
+    [90m  1|[39m [35mimport[39m { describe[33m,[39m expect[33m,[39m it } [35mfrom[39m [32m"vitest"[39m[33m;[39m
+    [90m  2|[39m
+    [90m  3|[39m [35mimport[39m { applyVat[33m,[39m resolveTaxRate } [35mfrom[39m [32m"./vat"[39m[33m;[39m
+    [90m   |[39m [31m^[39m
+    [90m  4|[39m [35mimport[39m type { [33mCountryPackRow[39m[33m,[39m [33mTaxRateRow[39m } [35mfrom[39m [32m"./vat"[39m[33m;[39m
+    [90m  5|[39m [35mimport[39m { [33mPricingError[39m } [35mfrom[39m [32m"./refs"[39m[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/pricing/versions.test.ts[2m [ src/lib/pricing/versions.test.ts ][22m
+[31m[1mError[22m: Cannot find module './versions' imported from D:/ALL_JARVIS/aria/src/lib/pricing/versions.test.ts[39m
+[36m [2m❯[22m src/lib/pricing/versions.test.ts:[2m3:1[22m[39m
+    [90m  1|[39m [35mimport[39m { describe[33m,[39m expect[33m,[39m it } [35mfrom[39m [32m"vitest"[39m[33m;[39m
+    [90m  2|[39m
+    [90m  3|[39m import { assertEditable, assertTarget, nextVersionNumber, assertCurren…
+    [90m   |[39m [31m^[39m
+    [90m  4|[39m
+    [90m  5|[39m [90m/**
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/14]⎯[22m[39m
+
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/lib/pricing/absence-io.test.ts[2m > [22m043 T017 — le chemin de calcul ne touche ni disque, ni réseau, ni LLM (prouvé par structure)[2m > [22mles seize modules existent, et aucun ne contient un seul des interdits
+[31m[1mAssertionError[22m: module de tarification absent : flat.ts: expected [ 'margin.ts', 'money.ts', …(2) ] to include 'flat.ts'[39m
+[36m [2m❯[22m src/lib/pricing/absence-io.test.ts:[2m71:70[22m[39m
+    [90m 69|[39m     const fichiers = readdirSync(DOSSIER).filter((f) => f.endsWith(".t…
+    [90m 70|[39m     [35mfor[39m ([35mconst[39m attendu [35mof[39m [33mMODULES_ATTENDUS[39m) {
+    [90m 71|[39m       expect(fichiers, `module de tarification absent : ${attendu}`).t…
+    [90m   |[39m                                                                      [31m^[39m
+    [90m 72|[39m     }
+    [90m 73|[39m     expect(fichiers.length).toBeGreaterThanOrEqual(MODULES_ATTENDUS.le…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/pricing/absence-io.test.ts[2m > [22m043 T017 — le chemin de calcul ne touche ni disque, ni réseau, ni LLM (prouvé par structure)[2m > [22mle graphe d'imports reste fermé sur le dossier : la donnée arrive par argument, jamais par appel
+[31m[1mError[22m: ENOENT: no such file or directory, open 'D:\ALL_JARVIS\aria\src\lib\pricing\flat.ts'[39m
+[36m [2m❯[22m src/lib/pricing/absence-io.test.ts:[2m87:45[22m[39m
+    [90m 85|[39m     [35mconst[39m horsDossier[33m:[39m [33mArray[39m[33m<[39m{ fichier[33m:[39m string[33m;[39m [35mimport[39m[33m:[39m string }[33m>[39m [33m=[39m [][33m;[39m
+    [90m 86|[39m     [35mfor[39m ([35mconst[39m f [35mof[39m [33mMODULES_ATTENDUS[39m) {
+    [90m 87|[39m       for (const specifier of importsLocaux(readFileSync(join(DOSSIER,…
+    [90m   |[39m                                             [31m^[39m
+    [90m 88|[39m         if (!specifier.startsWith("./")) horsDossier.push({ fichier: f…
+    [90m 89|[39m       }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/14]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m13 failed[39m[22m[2m | [22m[1m[32m4 passed[39m[22m[90m (17)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m14 passed[39m[22m[90m (16)[39m
+[2m   Start at [22m 16:44:35
+[2m   Duration [22m 1.46s[2m (transform 1.02s, setup 0ms, import 752ms, tests 59ms, environment 3ms)[22m
+

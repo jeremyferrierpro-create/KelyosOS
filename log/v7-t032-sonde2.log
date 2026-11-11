@@ -1,0 +1,7 @@
+=== src/components/apps/CrmRelances.tsx
+  libellé brut : "{busy ? \"…\" : \"Programmer\"}"
+=== src/components/apps/ErpEcheancier.tsx
+=== src/components/os/ServerNotifications.tsx
+  libellé brut : "{scanning ? \"Relevé…\" : \"Réveiller\"}"
+  libellé brut : "Marquer lu"
+  libellé brut : "Écarter"

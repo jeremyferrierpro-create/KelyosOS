@@ -1,0 +1,95 @@
+@@REPLACE
+@FROM
+| C-101 | Défaut mesuré **D-FK-01** — clés étrangères composites `ON DELETE SET NULL` **non qualifiées** qui font **échouer** la suppression promise ; **re-mesuré à 3 contraintes** (le registre en nommait 2) | `specs/047` (P071) | **ADMIS · SPÉCIFIÉ · PLANIFIÉ · TÂCHES écrits** le 02/11/2026 (P0 fait : sonde lecture seule jouée en base, `spec.md` FR-001…FR-014 / SC-001…SC-005 / D-1…D-7, 0 `NEEDS CLARIFICATION` compté ; **P1…P7 à jouer**) | 25 | P0–P7 | **8** attendus (`src/lib/db/migrations/fk-set-null.test.ts` : garde sur fichiers, liste gelée **vide**, équivalence dans les deux sens, fixture de forme qualifiée) + **preuve live rejouable** `verify-fk-set-null-live.ts` (3 scénarios de suppression) + **sonde d'inventaire** `scripts/probe-fk-setnull.mjs` rejouée avant/après | **0 nouvelle** E2E (aucun écran touché, dit et motivé — invariant 11) ; socle Playwright **rejoué intégralement** (86/0 attendu) |
+@TO
+| C-101 | Défaut mesuré **D-FK-01** — clés étrangères composites `ON DELETE SET NULL` **non qualifiées** qui font **échouer** la suppression promise ; **re-mesuré à 3 contraintes** (le registre en nommait 2) | `specs/047` (P071) | **LIVRÉ‑PROUVÉ le 03/11/2026** (admise, spécifiée, planifiée, découpée le 02/11 — **jouée le 03/11** : T001–T025 cochés **avec la commande et la mesure en face** ; migration `drizzle/0030_fk_set_null_columns.sql` **appliquée sur Neon** après confirmation explicite du propriétaire — **6 instructions**, `APPLY_EXIT=0`, hash `f68272194e09`, 2ᵉ exécution `SKIP` + `EXIT 0` ; les **trois** contraintes relues en base à la forme `SET NULL (colonne)` ; `23502` **reproduit avant** (tenant éphémère, colonne citée) puis **absent après** ; sonde **3 → 0** en défaut, total **93** inchangé ; **D-FK-01 RADIÉ** au `REGISTRE.md`, avec ce que la radiation ne prétend pas) | 25 | P0–P7 | **8** mesurés (`src/lib/db/migrations/fk-set-null.test.ts` : garde sur fichiers `drizzle/*.sql`, liste gelée **vide**, équivalence **dans les deux sens**, fixture `SET NULL ("project_id")` reconnue, injection **vue** ; **rougeur jouée** en retirant physiquement `0030`) + **preuve live rejouable** `verify-fk-set-null-live.ts` **21/21** (`COUVERTURE=100 %`, `LIVE_EXIT=0`, résidu **0 compté**, FR-011 croisé) + **sonde d'inventaire** `scripts/probe-fk-setnull.mjs` rejouée avant/après (`log/v2-probe-fk-setnull.log`, `log/v3-probe-fk-setnull-after.log`) | **0 nouvelle** E2E (aucun écran touché, **dit et motivé** — invariant 11) ; socle Playwright **rejoué intégralement** : **86 passed / 0 failed** (`log/v3-gate-e2e.log`) — le socle est rejoué parce que la capacité de suppression est atteignable depuis l'atelier |
+@@END
+
+@@REPLACE
+@FROM
+**Statut : ADMIS · SPÉCIFIÉ · PLANIFIÉ · TÂCHES écrits le 02/11/2026 — P0 fait, P1…P7 à jouer.**
+@TO
+**Statut : LIVRÉ‑PROUVÉ le 03/11/2026** — unité jouée **en entier** (T001–T025), migration **appliquée sur Neon** (T012, **après** confirmation explicite du propriétaire), défaut **D-FK-01 radié** au REGISTRE. Le tableau ci-dessous est l'**engagement** écrit le 02/11 ; le **mesuré** est rendu juste après, ligne par ligne.
+
+**Ce que la base dit aujourd'hui** (`pg_get_constraintdef` relu, `log/v3-apply-0030.log` § 5 ; sonde `log/v3-probe-fk-setnull-after.log`) : les **trois** contraintes portent `ON DELETE SET NULL (<col>)` · **0** en défaut contre **3** · total **93 FK inchangé** · « qualifiée — OK » **2 → 5**.
+@@END
+
+@@REPLACE
+@FROM
+| 7 | Clôture : **D-FK-01 radié avec preuve** + « ce que la radiation ne prétend pas », P071 → LIVRÉE‑PROUVÉ, C-101 → LIVRÉ‑PROUVÉ, totaux recalculés | P7 | cases `Done When` cochées **avec la mesure en face** |
+@TO
+| 7 | Clôture : **D-FK-01 radié avec preuve** + « ce que la radiation ne prétend pas », P071 → LIVRÉE‑PROUVÉ, C-101 → LIVRÉ‑PROUVÉ, totaux recalculés | P7 | cases `Done When` cochées **avec la mesure en face** |
+
+**Ce qui a été mesuré le 03/11/2026, ligne par ligne** (mêmes numéros d'étape que le tableau d'engagement ci-dessus, qui n'est **pas** réécrit) :
+
+| # | Mesure rendue |
+|---|---|
+| 1 | `grep -v '^--' drizzle/0030_fk_set_null_columns.sql \| grep -c …` → **3** `DROP CONSTRAINT` / **3** `ADD CONSTRAINT` / **3** `ON DELETE SET NULL (` ; aucune **autre** contrainte citée dans le fichier ; en-tête nommant **la sonde et son log** présent. La divergence avec un `grep -c` **brut** (qui lit 4 et 5 à cause des citations du commentaire) est écrite à T004 : la commande **publiée** est celle qui exclut les commentaires |
+| 2 | `log/v2-guard-fk-red-before.log` : **3 failed / 5 passed**, `VITEST_EXIT=1`, l'échec **nomme les trois** contraintes → `log/v2-guard-fk-green-after-file.log` : **8 passed**. Rougeur **jouée** (pas affirmée) : `0030` retiré physiquement vers `log/v0-backup/`, rejeu, remise en place **5 514 octets vérifiés** |
+| 3 | `APPLY_EXIT=0` · état **relu en base** avant (les trois non qualifiées, sinon échec nommé) · **23502 reproduit** sur les trois scènes, colonne `tenant_id` citée, dans le tenant éphémère `slug epreuve-0030-…` · **6 instructions** `OK` · `RECORDED hash=f68272194e09` · vérification `pg_get_constraintdef` **3/3** · épreuve après (fille vivante, lien **NULL**, `tenant_id` **identique**) · **résidu 0 compté** sur sept tables · 2ᵉ exécution `SKIP` + `APPLY_EXIT=0` **et refus de rejouer l'épreuve avant** (« la base est déjà qualifiée, le défaut n'est plus reproductible ici ») |
+| 4 | `log/v3-verify-fk-setnull-live.log` : **21 ✓ / 21 étapes**, `COUVERTURE=100 %`, **0** pas dit « non jouable », `LIVE_EXIT=0` — (b) suppression réussie ×3 · (c) fille survivante + lien relu NULL ×3 · (d) `tenant_id` identique ×3 · (e) le **voisin** voit **0** ligne de la preuve · (e′) la fille détachée reste rattachée à **son** tenant · FR-011 `{"prd_deliverables":0,"erp_documents":0,"erp_document_attachments":0}` **avant** = **après** |
+| 5 | `src/lib/db/schema.ts` : **trois commentaires** portant la forme réellement lue + le renvoi à `0030` ; **aucun** `.onDelete` changé, **aucune** colonne ajoutée ; `tsc` **EXIT 0** (sortie **0 octet**) |
+| 6 | socle `vitest` **sans** `--env-file` : **206 fichiers passed / 4 skipped · 2834 passed / 22 skipped / 0 failed** (2826 du 02/11 **+ 8**) · intégrations **avec** `--env-file` : **4 fichiers · 22 passed** · E2E **en entier** : **86 passed / 0 failed** · `tsc` **EXIT 0** · `eslint` **0 erreur / 47 warnings** (46 préexistants + `log/v1-find-prefix.mjs`) · `race-atomicity` **9 PASS / 0 FAIL** · `audit-catalogue-evidence` **0 violation** · `next build` **sans** `--env-file` : **EXIT 0** · `git diff --stat -- drizzle/` **VIDE** et `git status --porcelain -- drizzle/` = **1** ligne `??` → les **26** migrations suivies ne sont pas retouchées (principe VI) |
+| 7 | **D-FK-01 radié avec preuve** + « ce que cette radiation ne prétend pas » (§ D-FK-01 du `REGISTRE.md`) · **P071 LIVRÉE‑PROUVÉE** (index et § P071) · **C-101 LIVRÉ‑PROUVÉ** (ligne du § 2 et présente section) · **totaux recalculés par la sonde** : `log/v3-totaux-avant-cloture-c101.log` → `log/v3-totaux-apres-c101-cloture.log` |
+@@END
+
+@@REPLACE
+@FROM
+**Total recalculé le 02/11/2026 après l'admission de C-102 (clôturé) et de C-101 (admis)** (sonde
+`log/v0-totaux.mjs`, sorties `log/v1-totaux-apres-c102.log` puis
+`log/v3-totaux-apres-c101-admission.log`) : **25 lignes** de chantier — **4 livrés‑prouvés**
+(`C-102`, `C-104`, `C-118`, `C-124`), **2 en cours** (`C-100`, `C-106`), **1 admis écrit non joué**
+(`C-101` — P0 fait, P1…P7 à jouer), **1 bloqué** (`C-105`), **1 fusionné** (`C-103`),
+**16 à ouvrir** — · **221 étapes · 413 tests unitaires · 29 E2E**, sommes **y compris** les lignes
+livrées (leurs compteurs sont désormais des faits, plus des engagements).
+**Aucune ligne n'est plus « ouverte »** au sens du relevé : `C-102` est passé de
+`8 étapes · 13 tests · 1 E2E` (état « ouvert » à l'ouverture) à **29 · 93 · 5** (livré‑prouvé) —
+delta **exactement +21 étapes, +80 tests, +4 E2E** avec le total intermédiaire
+(**175 · 325 · 25**, `log/v1-totaux-chantiers.log`), aucune autre ligne n'ayant bougé — et `C-101`
+est sorti de la liste « non chiffrées » (**25 · 8 · 0**). Face au total du matin
+(**172 · 316 · 25**), l'écart cumulé est **+49 · +97 · +4**.
+**Correction de méthode conservée** : la sonde classait `C-106` en « livré » parce que le test
+`/LIVR/` passait avant `/EN COURS/` — un libellé « EN COURS (… LIVRÉE–PROUVÉE le 01/11 …) »
+était donc mal bucketé. L'ordre est corrigé dans `log/v0-totaux.mjs`, et une catégorie
+`admis (écrit, non joué)` a été **ajoutée le 02/11** parce que le statut de `C-101`
+(« ADMIS · SPÉCIFIÉ · PLANIFIÉ · TÂCHES écrits ») tombait dans `autre` : un total qui ne sait pas
+nommer un état est un total qui va le masquer. Les totaux ci‑dessus sortent de la version corrigée,
+relue : `2 en cours`, `4 livrés`, `1 admis`, `16 à ouvrir`, `1 bloqué`, `1 fusionné`, `0 autre`.
+@TO
+**Total recalculé le 03/11/2026 après la clôture de `C-101`** (sonde `log/v0-totaux.mjs`, sorties
+`log/v3-totaux-avant-cloture-c101.log` puis `log/v3-totaux-apres-c101-cloture.log`) :
+**25 lignes** de chantier — **5 livrés‑prouvés** (`C-101`, `C-102`, `C-104`, `C-118`, `C-124`),
+**2 en cours** (`C-100`, `C-106`), **1 bloqué** (`C-105`), **1 fusionné** (`C-103`),
+**16 à ouvrir** — · **221 étapes · 413 tests unitaires · 29 E2E**, sommes **y compris** les lignes
+livrées (leurs compteurs sont désormais des faits, plus des engagements).
+
+**La clôture de `C-101` ne change rien aux trois sommes, et c'est écrit au lieu d'être caché** : la
+ligne passait de `admis (écrit, non joué)` à `livré` **avec les mêmes compteurs** (`25 · 8 · 0`),
+parce que ces compteurs avaient été **écrits à l'admission** depuis `specs/047/tasks.md` et que
+l'exécution les a **tenus** — **8** tests unitaires rendus, **0** E2E nouvelle, **25** tâches jouées.
+Un total qui bougerait à chaque clôture serait un total qui **suit les chiffres** au lieu de les
+vérifier. La **catégorie** `admis` disparaît du relevé du jour : ajoutée le 02/11 faute de savoir
+nommer l'état de `C-101` (« un total qui ne sait pas nommer un état est un total qui va le masquer »),
+cet état est aujourd'hui **nommé et clos**.
+
+**Aucune ligne n'est plus « ouverte »** au sens du relevé : `C-102` est passé de
+`8 étapes · 13 tests · 1 E2E` (état « ouvert » à l'ouverture) à **29 · 93 · 5** (livré‑prouvé) —
+delta **exactement +21 étapes, +80 tests, +4 E2E** avec le total intermédiaire
+(**175 · 325 · 25**, `log/v1-totaux-chantiers.log`) ; `C-101` est passé de « non chiffrée » à
+**25 · 8 · 0** à l'admission, puis de « écrit non joué » à **joué** le 03/11 sans changement de
+compteur. Face au total du matin du 02/11 (**172 · 316 · 25**), l'écart cumulé reste **+49 · +97 · +4**.
+**Correction de méthode conservée** : la sonde classait `C-106` en « livré » parce que le test
+`/LIVR/` passait avant `/EN COURS/` — un libellé « EN COURS (… LIVRÉE–PROUVÉE le 01/11 …) »
+était donc mal bucketé. L'ordre est corrigé dans `log/v0-totaux.mjs`, et une catégorie
+`admis (écrit, non joué)` y a été **ajoutée le 02/11**. Les totaux ci‑dessus sortent de la version
+corrigée, relue le 03/11 : `2 en cours`, `5 livrés`, `0 admis`, `16 à ouvrir`, `1 bloqué`,
+`1 fusionné`, `0 autre`.
+@@END
+
+@@REPLACE
+@FROM
+aucune migration appliquée, aucun commit, aucune valeur de `.env.local` lue** |
+@TO
+aucune migration appliquée, aucun commit, aucune valeur de `.env.local` lue** |
+| 03/11/2026 | C-101 · `specs/047` | **CLÔTURE — C-101 LIVRÉ‑PROUVÉ, `D-FK-01` radié avec preuve** (les **trois** FK composites `SET NULL` sont qualifiées ; la suppression promise redevient **jouable**) | **Ce qui a été fait, mesuré** : garde **n° 1 écrite avant** l'application (`src/lib/db/migrations/fk-set-null.test.ts`, **8** tests, liste gelée **vide**, égalité d'ensemble **dans les deux sens**, modèle « la **dernière** déclaration par `table.contrainte` fait foi ») et sa **rougeur jouée** — `0030` **physiquement retiré** vers `log/v0-backup/`, rejeu **3 failed / 5 passed** nommant les trois contraintes, fichier rendu **5 514 octets vérifiés**, garde **verte** (`log/v2-guard-fk-*.log`). `drizzle/0030_fk_set_null_columns.sql` : en-tête qui **nomme la sonde et son log**, trois paires `DROP`/`ADD` surmontées du **motif en une ligne** et de la **ligne d'origine** (`0019` L84–85, `0018` L83–84, `0025` L393–394), compteurs **hors commentaires** **3/3/3** (la divergence avec un `grep -c` brut — qui lit 4 et 5 à cause des citations du commentaire — est écrite à T004). **`scripts/apply-0030.mjs`** : état **relu en base** (les trois devaient être non qualifiées, sinon échec nommé) → **épreuve avant** dans un **tenant éphémère** (`slug epreuve-0030-…`, **D-3**) → les trois `DELETE` rendent `23502` avec la **colonne citée** (`tenant_id`, table fille nommée) → application **6 instructions** → **vérification** `pg_get_constraintdef` **3/3 qualifiées** → **épreuve après** (fille vivante, lien **NULL**, `tenant_id` **identique**) → **résidu 0 compté** sur sept tables ; `APPLY_EXIT=0`, `RECORDED hash=f68272194e09` ; **idempotence jouée** : 2ᵉ exécution `SKIP — déjà enregistrée, AUCUNE instruction rejouée` + `APPLY_EXIT=0`, le script **refusant** de rejouer l'épreuve avant plutôt que de la simuler. **Sonde rejouée après** : fossé « **aucun** », multi-brut **3 → 0**, total **93 inchangé**, « qualifiée — OK » **2 → 5**. **Preuve live rejouable** `scripts/verify-fk-set-null-live.ts` : **21 ✓ · `COUVERTURE=100 %` · `LIVE_EXIT=0`**, cloisonnement **lu depuis un tenant voisin**, FR-011 `{0,0,0} → {0,0,0}`. **`schema.ts`** : trois commentaires mis à la forme **réellement lue**, **aucun faux `onDelete`** (**D-7**, precedent `kernel_notifications_project_fk`), aucune colonne. **Portes** : socle `vitest` **2834 passed / 22 skipped / 0 failed** (2826 + **8**) · intégrations **22 passed** · **E2E 86 passed / 0 failed** rejouée **en entier** · `tsc` **EXIT 0** (0 octet) · `eslint` **0 erreur / 47 warnings** · `race` **9/0** · `evidence` **0 violation** · `next build` **EXIT 0** · `git diff --stat -- drizzle/` **VIDE** + `git status --porcelain -- drizzle/` = **1** ligne `??` (**26** migrations suivies non retouchées, principe VI). | **`D-FK-01` RADIÉ avec preuve** au REGISTRE (§ D-FK-01, lignes « Radiation » et « Ce que cette radiation ne prétend pas »), **P071 LIVRÉE‑PROUVÉE**, **C-101 LIVRÉ‑PROUVÉ**, § 3 **mis au réel** (tableau « mesuré » ajouté sous le tableau d'engagement, celui-ci **non réécrit**), **totaux recalculés par la sonde** : les trois sommes **ne bougent pas** (`221 · 413 · 29`) parce que les compteurs de `C-101` avaient été écrits **à l'admission** et **tenus** — la catégorie `admis (écrit, non joué)` disparaît du relevé, `5 lignes livrées`. **Ce que la clôture n'emporte pas, écrit** : les **18** FK correctes sont classées **structurellement**, pas supprimées une par une ; **aucune** suppression jouée **en HTTP live** (motif **D-3**, dit) ; les trois tables filles portent **0 ligne** en base réelle (`log/v3-probe-volumes.log`) donc FR-011 est **vrai mais peu bavard** — la capacité est prouvée par l'épreuve en tenant éphémère ; `erp_documents` = **0** mesuré le 03/11 contre **8** à la « vérité d'inventaire » du 30/10, écart **consigné sans être expliqué** (et déjà **0 pendant** le run, donc imputable à rien dans cette unité). **Deux accidents d'outillage, écrits au lieu d'être effacés** : (a) `tsx` en sortie `cjs` **refuse le top-level await** — le script live a été enveloppé dans `async function main()` en suivant le patron du dépôt, et **l'échec d'abord obtenu est consigné à T016** ; (b) `next dev` **refuse** `--env-file` (`--env-file= is not allowed in NODE_OPTIONS`, exit 9) — le serveur a été lancé **sans**, Next charge `.env.local` lui-même (`log/v3-dev-server-3777.log`), correction **à porter** au `docs/GUIDE-PREUVES-KELYOS.md`. **Aucune garde affaiblie** pour rendre une porte verte ; **aucun commit, aucun push** (principe VII / G12) ; **aucune valeur de `.env.local` lue ni affichée** (longueurs et noms uniquement). Vague 1 : `specs/046` **clos**, `specs/047` **clos**, la suite est `specs/048` (P072) |
+@@END

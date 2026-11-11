@@ -1,0 +1,29 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.7 [39m[90mD:/ALL_JARVIS/aria[39m
+
+ [32m✓[39m src/lib/validators/index.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+[90mstderr[2m | src/app/api/artifacts/route.test.ts[2m > [22m[2mGET /api/artifacts[2m > [22m[2msans session → 401
+[22m[39m[governance] refus route=/api/artifacts code=unauthorized correlationId=otQs85eJYEVMPGMsKE4Xi
+
+[90mstderr[2m | src/app/api/artifacts/route.test.ts[2m > [22m[2mGET /api/artifacts[2m > [22m[2msans portée mission:read → 403
+[22m[39m[governance] refus route=/api/artifacts code=forbidden correlationId=E4BgDBAXlJf:-cbONFgDg
+
+[90mstderr[2m | src/app/api/artifacts/route.test.ts[2m > [22m[2mPOST /api/artifacts[2m > [22m[2msans portée mission:write → 403
+[22m[39m[governance] refus route=/api/artifacts code=forbidden correlationId=6xCX0l1RvmreJA82w.7BY
+
+[90mstderr[2m | src/app/api/artifacts/route.test.ts[2m > [22m[2mPOST /api/artifacts[2m > [22m[2mentorse d'origine → 403 AVANT toute résolution d'identité
+[22m[39m[governance] refus route=/api/artifacts code=forbidden correlationId=ty-dVEsurZ3jipTVer8RB
+
+[90mstderr[2m | src/app/api/artifacts/route.test.ts[2m > [22m[2mPOST /api/artifacts — atelier (030 T017)[2m > [22m[2msans portée mission:write, un diagramme n'est pas enregistré davantage qu'un document
+[22m[39m[governance] refus route=/api/artifacts code=forbidden correlationId=DeH4FLkKm.3DeK94FXEfy
+
+[90mstderr[2m | src/app/api/artifacts/route.test.ts[2m > [22m[2mDELETE /api/artifacts[2m > [22m[2msans portée mission:write → 403
+[22m[39m[governance] refus route=/api/artifacts code=forbidden correlationId=yGrT5TgxwFPcHV5qNZH2b
+
+ [32m✓[39m src/app/api/artifacts/route.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m39 passed[39m[22m[90m (39)[39m
+[2m   Start at [22m 13:03:37
+[2m   Duration [22m 1.38s[2m (transform 335ms, setup 0ms, import 1.33s, tests 45ms, environment 0ms)[22m
+

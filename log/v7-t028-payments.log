@@ -1,0 +1,132 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.7 [39m[90mD:/ALL_JARVIS/aria[39m
+
+ [31m❯[39m src/lib/erp/repository.test.ts [2m([22m[2m31 tests[22m[2m | [22m[31m5 failed[39m[2m)[22m[32m 31[2mms[22m[39m
+     [32m✓[39m numérotation, en-tête et lignes partent dans LA MÊME instruction[32m 6[2mms[22m[39m
+     [32m✓[39m un contact hors du tenant refuse la création AVANT toute écriture[32m 1[2mms[22m[39m
+     [32m✓[39m une devise qui n'est pas la forme jugée par la base est refusée sans toucher la base[32m 0[2mms[22m[39m
+     [32m✓[39m une ligne arithmétiquement fausse est refusée AVANT d'écrire, avec le motif exact[32m 1[2mms[22m[39m
+     [32m✓[39m la contrainte de numéro rend « séquence épuisée », pas un incident[32m 1[2mms[22m[39m
+     [32m✓[39m un 23505 (numéro déjà pris) est un conflit, jamais un 500[32m 1[2mms[22m[39m
+     [32m✓[39m un 23503 (cible hors tenant) répond introuvable[32m 0[2mms[22m[39m
+     [32m✓[39m une erreur sans code remonte telle quelle (le dépôt ne devine pas)[32m 1[2mms[22m[39m
+     [32m✓[39m le WHERE porte le statut LU, et l'écriture est une seule instruction[32m 1[2mms[22m[39m
+     [32m✓[39m une transition interdite ne tente AUCUNE écriture[32m 1[2mms[22m[39m
+     [32m✓[39m des lignes sur un document envoyé sont refusées comme non modifiables[32m 0[2mms[22m[39m
+     [32m✓[39m remplacer les lignes garde en-tête, upsert et positions surnuméraires dans une instruction[32m 1[2mms[22m[39m
+     [32m✓[39m si le garde n'a rien écrit, le dépôt le DIT au lieu de confirmer un succès[32m 1[2mms[22m[39m
+     [32m✓[39m une écriture refusée par la base (23514) est nommée, pas transformée en succès[32m 0[2mms[22m[39m
+     [32m✓[39m un devis accepté n'est pas encaissable : aucune instruction[32m 0[2mms[22m[39m
+     [32m✓[39m le règlement qui dépasserait le total est refusé avec la place RÉELLE[32m 0[2mms[22m[39m
+     [32m✓[39m la garde de place est une instruction dont le WHERE compare à la SOMME des règlements[32m 0[2mms[22m[39m
+     [32m✓[39m une facture hors tenant répond introuvable à l'insertion (23503)[32m 0[2mms[22m[39m
+[31m     [31m×[31m NON-RÉGRESSION : sans `installmentId`, l'instruction ne nomme ni l'échéance ni la colonne[39m[32m 6[2mms[22m[39m
+[31m     [31m×[31m cibler une échéance ajoute TROIS gardes au même verrou, pas une seconde voie[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m la place se juge PAR ÉCHÉANCE : le refus rend la place relue, pas celle du client[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m total changé sous le verrou : `plan_changed`, rien n'est écrit et la part stale n'est pas utilisée[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m échéance d'un autre document ou voisin : `installment_not_found`, avant toute écriture[39m[32m 1[2mms[22m[39m
+     [32m✓[39m document sans échéancier, cible demandée : même refus — l'absence n'est pas devinée[32m 0[2mms[22m[39m
+     [32m✓[39m un devis déjà converti rend la facture existante sans écrire[32m 0[2mms[22m[39m
+     [32m✓[39m la conversion pose la trace du devis dans la MÊME instruction que la création[32m 1[2mms[22m[39m
+     [32m✓[39m un devis sans ligne ne se convertit pas[32m 0[2mms[22m[39m
+     [32m✓[39m un devis brouillon ne se convertit pas[32m 0[2mms[22m[39m
+     [32m✓[39m un document déjà encaissé refuse la suppression EN DONNANT LE COMPTE[32m 1[2mms[22m[39m
+     [32m✓[39m un brouillon sans règlement se supprime[32m 0[2mms[22m[39m
+     [32m✓[39m un document absent du tenant n'est pas détruit deux fois[32m 0[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 5 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/lib/erp/repository.test.ts[2m > [22maddPayment — la place se vérifie AVANT l'écriture[2m > [22mNON-RÉGRESSION : sans `installmentId`, l'instruction ne nomme ni l'échéance ni la colonne
+[31m[1mAssertionError[22m: expected [ { …(2) } ] to have a length of 2 but got 1[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 2[39m
+[31m+ 1[39m
+
+[36m [2m❯[22m src/lib/erp/repository.test.ts:[2m466:28[22m[39m
+    [90m464|[39m
+    [90m465|[39m     [34mexpect[39m(res[33m.[39mok)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m466|[39m     expect(h.statements()).toHaveLength(2); // pas de résolution d'éch…
+    [90m   |[39m                            [31m^[39m
+    [90m467|[39m     [35mconst[39m verrou [33m=[39m h[33m.[39m[34mstatements[39m()[[34m0[39m][33m.[39msql[33m;[39m
+    [90m468|[39m     [34mexpect[39m(verrou)[33m.[39mnot[33m.[39m[34mtoMatch[39m([36m/erp_document_installments/[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/erp/repository.test.ts[2m > [22maddPayment — la place se vérifie AVANT l'écriture[2m > [22mcibler une échéance ajoute TROIS gardes au même verrou, pas une seconde voie
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'sql')[39m
+[36m [2m❯[22m src/lib/erp/repository.test.ts:[2m481:35[22m[39m
+    [90m479|[39m
+    [90m480|[39m     [34mexpect[39m(res[33m.[39mok)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m481|[39m     [35mconst[39m verrou [33m=[39m h[33m.[39m[34mstatements[39m()[[34m2[39m][33m.[39msql[33m;[39m
+    [90m   |[39m                                   [31m^[39m
+    [90m482|[39m     // (a) la cible appartient bien à CE document, (b) le total qui a …
+    [90m483|[39m     // bougé sous le verrou, (c) la place de la LIGUE se compare à la …
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/erp/repository.test.ts[2m > [22maddPayment — la place se vérifie AVANT l'écriture[2m > [22mla place se juge PAR ÉCHÉANCE : le refus rend la place relue, pas celle du client
+[31m[1mAssertionError[22m: expected [ { …(2) }, { …(2) } ] to have a length of 5 but got 2[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 5[39m
+[31m+ 2[39m
+
+[36m [2m❯[22m src/lib/erp/repository.test.ts:[2m507:28[22m[39m
+    [90m505|[39m       [34mexpect[39m(res[33m.[39minstallmentId)[33m.[39m[34mtoBe[39m([33mECHEANCE_2[39m)[33m;[39m
+    [90m506|[39m     }
+    [90m507|[39m     [34mexpect[39m(h[33m.[39m[34mstatements[39m())[33m.[39m[34mtoHaveLength[39m([34m5[39m)[33m;[39m
+    [90m   |[39m                            [31m^[39m
+    [90m508|[39m   })[33m;[39m
+    [90m509|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/erp/repository.test.ts[2m > [22maddPayment — la place se vérifie AVANT l'écriture[2m > [22mtotal changé sous le verrou : `plan_changed`, rien n'est écrit et la part stale n'est pas utilisée
+[31m[1mAssertionError[22m: expected [ { …(2) } ] to have a length of 4 but got 1[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 4[39m
+[31m+ 1[39m
+
+[36m [2m❯[22m src/lib/erp/repository.test.ts:[2m520:28[22m[39m
+    [90m518|[39m     [34mexpect[39m(res[33m.[39mok)[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m519|[39m     [35mif[39m ([33m![39mres[33m.[39mok) [34mexpect[39m(res[33m.[39mreason)[33m.[39m[34mtoBe[39m([32m"plan_changed"[39m)[33m;[39m
+    [90m520|[39m     expect(h.statements()).toHaveLength(4); // pas de relecture de cap…
+    [90m   |[39m                            [31m^[39m
+    [90m521|[39m   })[33m;[39m
+    [90m522|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/erp/repository.test.ts[2m > [22maddPayment — la place se vérifie AVANT l'écriture[2m > [22méchéance d'un autre document ou voisin : `installment_not_found`, avant toute écriture
+[31m[1mAssertionError[22m: expected [] to have a length of 2 but got +0[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 2[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m src/lib/erp/repository.test.ts:[2m535:28[22m[39m
+    [90m533|[39m     [34mexpect[39m(res[33m.[39mok)[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m534|[39m     [35mif[39m ([33m![39mres[33m.[39mok) [34mexpect[39m(res[33m.[39mreason)[33m.[39m[34mtoBe[39m([32m"installment_not_found"[39m)[33m;[39m
+    [90m535|[39m     expect(h.statements()).toHaveLength(2); // lecture du document, le…
+    [90m   |[39m                            [31m^[39m
+    [90m536|[39m   })[33m;[39m
+    [90m537|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m5 failed[39m[22m[2m | [22m[1m[32m26 passed[39m[22m[90m (31)[39m
+[2m   Start at [22m 21:00:48
+[2m   Duration [22m 1.42s[2m (transform 354ms, setup 0ms, import 1.16s, tests 31ms, environment 0ms)[22m
+

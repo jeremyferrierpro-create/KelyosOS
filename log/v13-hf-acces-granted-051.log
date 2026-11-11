@@ -1,0 +1,11 @@
+HF_TOKEN: present=true len=37 prefix_hf_=true
+whoami-v2 (avec jeton .env.local): 200
+config.json AVEC jeton: 200
+config.json SANS jeton (controle): 401
+--- sidecar /health (processus actuel, peut etre stale) ---
+{"ok": false, "model": "neuphonic/neutts-nano-french", "error": "chargement neuphonic/neutts-nano-french impossible (You are trying to access a gated repo.\nMake sure to have access to it at https://huggingface.co/neuphonic/neutts-nano-french.\n403 Client Error. (Request ID: Root=1-6af2ebce-5d79f9e1
+--- samples ---
+ls: samples/juliette.wav: No such file or directory
+docs/neutts/samples/juliette.wav
+--- hf auth list (login stocke ?) ---
+No access tokens found.

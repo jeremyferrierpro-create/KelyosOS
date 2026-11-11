@@ -1,0 +1,83 @@
+◇ injected env (33) from .env.local
+Comptes opérateurs trouvés : 10
+
+Adresse  : a•••••••••••@k•••••.dev   (masquée — l'adresse réelle est dans votre gestionnaire de mots de passe)
+Compte   : Operateur atelier
+Espace   : atelier-demo  (réel)
+État     : active · adresse vérifiée
+Portées  : project:read, project:write
+Cockpit  : il manque mission:read, mission:write, tool:execute pour piloter une mission depuis l'écran.
+Commande : node node_modules/tsx/dist/cli.mjs scripts/operator-account.ts --email atelier-demo@kelyos.dev --grant mission:read,mission:write,tool:execute
+
+Adresse  : j••••••••••••••••@g••••.com   (masquée — l'adresse réelle est dans votre gestionnaire de mots de passe)
+Compte   : Jérémy
+Espace   : kelyos-jeremy  (réel)
+État     : active · adresse vérifiée
+Portées  : company:read, company:write, crm:read, crm:write, erp:read, erp:write, identity:read, mail:read, mail:write, mission:read, mission:write, notification:read, notification:write, production:read, production:write, project:read, project:write, runtime:read, tool:execute
+Cockpit  : les portées de pilotage de mission sont accordées.
+Commande : node node_modules/tsx/dist/cli.mjs scripts/operator-account.ts --email jeremy.ferrierpro@gmail.com --grant mission:read,mission:write,tool:execute
+
+Adresse  : t•••@k•••••.io   (masquée — l'adresse réelle est dans votre gestionnaire de mots de passe)
+Compte   : Opérateur Test P062
+Espace   : kelyos-test-p062  (réel)
+État     : active · adresse vérifiée
+Portées  : company:read, company:write, crm:read, crm:write, erp:read, erp:write, identity:read, mail:read, mission:read, notification:read, project:read
+Cockpit  : il manque mission:write, tool:execute pour piloter une mission depuis l'écran.
+Commande : node node_modules/tsx/dist/cli.mjs scripts/operator-account.ts --email test@kelyos.io --grant mission:write,tool:execute
+
+Adresse  : p••••••••••••@e••.test   (masquée — l'adresse réelle est dans votre gestionnaire de mots de passe)
+Compte   : Opérateur E2E P058
+Espace   : p058-e2e-mvy5k4zp  (réel)
+État     : active · adresse vérifiée
+Portées  : crm:read, crm:write, erp:read, erp:write, identity:read, mission:read, project:read, project:write
+Cockpit  : il manque mission:write, tool:execute pour piloter une mission depuis l'écran.
+Commande : node node_modules/tsx/dist/cli.mjs scripts/operator-account.ts --email p058-mvy5k4zp@e2e.test --grant mission:write,tool:execute
+
+Adresse  : p••••••••••••@e••.test   (masquée — l'adresse réelle est dans votre gestionnaire de mots de passe)
+Compte   : Opérateur E2E P058
+Espace   : p058-e2e-mvy5rpkk  (réel)
+État     : active · adresse vérifiée
+Portées  : crm:read, crm:write, erp:read, erp:write, identity:read, mission:read, project:read, project:write
+Cockpit  : il manque mission:write, tool:execute pour piloter une mission depuis l'écran.
+Commande : node node_modules/tsx/dist/cli.mjs scripts/operator-account.ts --email p058-mvy5rpkk@e2e.test --grant mission:write,tool:execute
+
+Adresse  : p••••••••••••@e••.test   (masquée — l'adresse réelle est dans votre gestionnaire de mots de passe)
+Compte   : Opérateur E2E P058
+Espace   : p058-e2e-mvyahkud  (réel)
+État     : active · adresse vérifiée
+Portées  : crm:read, crm:write, erp:read, erp:write, identity:read, mission:read, project:read, project:write
+Cockpit  : il manque mission:write, tool:execute pour piloter une mission depuis l'écran.
+Commande : node node_modules/tsx/dist/cli.mjs scripts/operator-account.ts --email p058-mvyahkud@e2e.test --grant mission:write,tool:execute
+
+Adresse  : p•••••••••••••••••••@e••.test   (masquée — l'adresse réelle est dans votre gestionnaire de mots de passe)
+Compte   : Opérateur E2E P062
+Espace   : p062-seller-mw0yekcf  (réel)
+État     : active · adresse vérifiée
+Portées  : company:read, company:write, identity:read, mission:read
+Cockpit  : il manque mission:write, tool:execute pour piloter une mission depuis l'écran.
+Commande : node node_modules/tsx/dist/cli.mjs scripts/operator-account.ts --email p062-seller-mw0yekcf@e2e.test --grant mission:write,tool:execute
+
+Adresse  : t••••••••••••••••••••••••@e••.test   (masquée — l'adresse réelle est dans votre gestionnaire de mots de passe)
+Compte   : Opérateur E2E T028
+Espace   : t028-prestations-mw7w0q6i  (réel)
+État     : active · adresse vérifiée
+Portées  : company:read, company:write, erp:read, erp:write, identity:read, mission:read, settings:read, settings:write
+Cockpit  : il manque mission:write, tool:execute pour piloter une mission depuis l'écran.
+Commande : node node_modules/tsx/dist/cli.mjs scripts/operator-account.ts --email t028-prestations-mw7w0q6i@e2e.test --grant mission:write,tool:execute
+
+Adresse  : t•••••••••••••••••••••••@e••.test   (masquée — l'adresse réelle est dans votre gestionnaire de mots de passe)
+Compte   : Opérateur E2E T034 échéancier
+Espace   : t034-echeancier-mw7w0l92  (réel)
+État     : active · adresse vérifiée
+Portées  : company:read, company:write, crm:read, crm:write, erp:read, erp:write, identity:read, mission:read
+Cockpit  : il manque mission:write, tool:execute pour piloter une mission depuis l'écran.
+Commande : node node_modules/tsx/dist/cli.mjs scripts/operator-account.ts --email t034-echeancier-mw7w0l92@e2e.test --grant mission:write,tool:execute
+
+Adresse  : t•••••••••••••••••••••@e••.test   (masquée — l'adresse réelle est dans votre gestionnaire de mots de passe)
+Compte   : Opérateur E2E T034
+Espace   : t034-relances-mw7w0ieu  (réel)
+État     : active · adresse vérifiée
+Portées  : crm:read, crm:write, identity:read, mission:read
+Cockpit  : il manque mission:write, tool:execute pour piloter une mission depuis l'écran.
+Commande : node node_modules/tsx/dist/cli.mjs scripts/operator-account.ts --email t034-relances-mw7w0ieu@e2e.test --grant mission:write,tool:execute
+

@@ -1,0 +1,154 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.7 [39m[90mD:/ALL_JARVIS/aria[39m
+
+ [32m✓[39m src/components/apps/ErpEcheancier.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 64[2mms[22m[39m
+ [32m✓[39m src/lib/erpClient.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 65[2mms[22m[39m
+ [32m✓[39m src/lib/erp/erp-pure.test.ts [2m([22m[2m39 tests[22m[2m)[22m[32m 61[2mms[22m[39m
+ [32m✓[39m src/lib/pricingClient.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 52[2mms[22m[39m
+ [32m✓[39m src/lib/crmClient.pagination.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 71[2mms[22m[39m
+ [32m✓[39m src/lib/crm/followups-store.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 49[2mms[22m[39m
+ [32m✓[39m src/lib/notifications/repository.test.ts [2m([22m[2m28 tests[22m[2m)[22m[32m 158[2mms[22m[39m
+ [32m✓[39m src/lib/erp/inbound.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 54[2mms[22m[39m
+ [32m✓[39m src/lib/crmClient.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 53[2mms[22m[39m
+[90mstderr[2m | src/app/api/erp/documents/route.test.ts[2m > [22m[2mGET /api/erp/documents[2m > [22m[2msans session → 401, dépôt jamais appelé
+[22m[39m[governance] refus route=/api/erp/documents code=unauthorized correlationId=MJGrWLUivlEdUSE_:EI0p
+
+[90mstderr[2m | src/app/api/erp/documents/route.test.ts[2m > [22m[2mGET /api/erp/documents[2m > [22m[2merp:write seul ne donne pas le droit de lire → 403
+[22m[39m[governance] refus route=/api/erp/documents code=forbidden correlationId=ivWH9eLe3ZT3RsD_r_vgZ
+
+[90mstderr[2m | src/app/api/erp/documents/route.test.ts[2m > [22m[2mPOST /api/erp/documents[2m > [22m[2mcross-site → 403 AVANT toute résolution d'identité
+[22m[39m[governance] refus route=/api/erp/documents code=forbidden correlationId=IAIcLcJlm1c-jkP2bo8Cf
+
+[90mstderr[2m | src/app/api/erp/documents/route.test.ts[2m > [22m[2mPOST /api/erp/documents[2m > [22m[2msans erp:write → 403
+[22m[39m[governance] refus route=/api/erp/documents code=forbidden correlationId=aCPeRFHaFXoBafaRroUV0
+
+ [32m✓[39m src/lib/notifications/signals.test.ts [2m([22m[2m53 tests[22m[2m)[22m[32m 48[2mms[22m[39m
+ [32m✓[39m src/app/api/erp/documents/route.test.ts [2m([22m[2m30 tests[22m[2m)[22m[32m 88[2mms[22m[39m
+ [32m✓[39m src/components/os/ServerNotifications.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 50[2mms[22m[39m
+[90mstderr[2m | src/app/api/erp/finance/route.test.ts[2m > [22m[2mGET /api/erp/finance[2m > [22m[2msans session → 401
+[22m[39m[governance] refus route=/api/erp/finance code=unauthorized correlationId=2svdDeG5b1:VW-GYbpm.T
+
+[90mstderr[2m | src/app/api/erp/finance/route.test.ts[2m > [22m[2mGET /api/erp/finance[2m > [22m[2merp:write seul ne donne pas la lecture financière → 403
+[22m[39m[governance] refus route=/api/erp/finance code=forbidden correlationId=a7vW5-FYWqMoHxnk25UrA
+
+ [32m✓[39m src/app/api/erp/finance/route.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 55[2mms[22m[39m
+ [32m✓[39m src/components/apps/CrmRelances.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 47[2mms[22m[39m
+[90mstderr[2m | src/app/api/erp/payments/route.test.ts[2m > [22m[2mGET /api/erp/payments[2m > [22m[2msans session → 401
+[22m[39m[governance] refus route=/api/erp/payments code=unauthorized correlationId=X4hPwkLC7Tl7ZV1bgv:Gj
+
+[90mstderr[2m | src/app/api/erp/payments/route.test.ts[2m > [22m[2mGET /api/erp/payments[2m > [22m[2merp:write seul ne suffit pas à lire → 403
+[22m[39m[governance] refus route=/api/erp/payments code=forbidden correlationId=nKaQT:lrTUqvCz9:gcXx3
+
+[90mstderr[2m | src/app/api/erp/payments/route.test.ts[2m > [22m[2mPOST /api/erp/payments[2m > [22m[2mcross-site → 403 avant résolution d'identité
+[22m[39m[governance] refus route=/api/erp/payments code=forbidden correlationId=QBxVZwV_iv1KJRS.Wz16j
+
+[90mstderr[2m | src/app/api/erp/payments/route.test.ts[2m > [22m[2mPOST /api/erp/payments[2m > [22m[2msans erp:write → 403
+[22m[39m[governance] refus route=/api/erp/payments code=forbidden correlationId=tzBn3O7dt:7nj.ha_3UtU
+
+ [32m✓[39m src/app/api/erp/payments/route.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 52[2mms[22m[39m
+ [32m✓[39m src/lib/erp/installments-store.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+[90mstderr[2m | src/app/api/erp/installments/route.test.ts[2m > [22m[2mGET /api/erp/installments[2m > [22m[2mREFUS 1 — sans session → 401, et le dépôt n'est pas appelé
+[22m[39m[governance] refus route=/api/erp/installments code=unauthorized correlationId=QRO3dffWB7HEL-6mmlKw5
+
+[90mstderr[2m | src/app/api/erp/installments/route.test.ts[2m > [22m[2mGET /api/erp/installments[2m > [22m[2mREFUS 2 — erp:write seul ne suffit pas à lire → 403
+[22m[39m[governance] refus route=/api/erp/installments code=forbidden correlationId=UCe-QVVoQtKlQVE2yrHUr
+
+[90mstderr[2m | src/app/api/erp/installments/route.test.ts[2m > [22m[2mPOST /api/erp/installments — poser ou régénérer le plan[2m > [22m[2mcross-site → 403 avant même de résoudre l'identité
+[22m[39m[governance] refus route=/api/erp/installments code=forbidden correlationId=tWVNW0UU7IvDEeV8sj:nc
+
+[90mstderr[2m | src/app/api/erp/installments/route.test.ts[2m > [22m[2mPOST /api/erp/installments — poser ou régénérer le plan[2m > [22m[2mREFUS 2 — sans erp:write → 403, aucune écriture
+[22m[39m[governance] refus route=/api/erp/installments code=forbidden correlationId=LwFpe8siujH7UWRxHJtgk
+
+ [32m✓[39m src/app/api/erp/installments/route.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 52[2mms[22m[39m
+ [32m✓[39m src/lib/erp/repository.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+ [32m✓[39m src/lib/absence-io-044.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m src/lib/pricing/absence-io.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+[90mstderr[2m | src/app/api/erp/services/route.test.ts[2m > [22m[2m043 T020 — /api/erp/services est cloisonné par portée et par tenant[2m > [22m[2m401 anonyme sans SQL, et `settings:write` ne donne NI `erp:read` NI `erp:write`
+[22m[39m[governance] refus route=/api/erp/services code=unauthorized correlationId=3hecn:N6avS_KZr83J7k6
+
+[90mstderr[2m | src/app/api/erp/services/route.test.ts[2m > [22m[2m043 T020 — /api/erp/services est cloisonné par portée et par tenant[2m > [22m[2m401 anonyme sans SQL, et `settings:write` ne donne NI `erp:read` NI `erp:write`
+[22m[39m[governance] refus route=/api/erp/services code=unauthorized correlationId=MbI6TuU-yR_cUoegHCRIM
+
+[90mstderr[2m | src/app/api/erp/services/route.test.ts[2m > [22m[2m043 T020 — /api/erp/services est cloisonné par portée et par tenant[2m > [22m[2m401 anonyme sans SQL, et `settings:write` ne donne NI `erp:read` NI `erp:write`
+[22m[39m[governance] refus route=/api/erp/services code=forbidden correlationId=ll6T8MIiHjNrFLPy3XCya
+
+[90mstderr[2m | src/app/api/erp/services/route.test.ts[2m > [22m[2m043 T020 — /api/erp/services est cloisonné par portée et par tenant[2m > [22m[2m401 anonyme sans SQL, et `settings:write` ne donne NI `erp:read` NI `erp:write`
+[22m[39m[governance] refus route=/api/erp/services code=forbidden correlationId=x2Hreun21jh4nWHRRKaKL
+
+ [32m✓[39m src/app/api/erp/services/route.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 40[2mms[22m[39m
+ [32m✓[39m src/components/apps/ecrans-gardes-044.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 35[2mms[22m[39m
+[90mstderr[2m | src/app/api/erp/inbound/route.test.ts[2m > [22m[2mGET /api/erp/inbound[2m > [22m[2msans session → 401, service jamais appelé
+[22m[39m[governance] refus route=/api/erp/inbound code=unauthorized correlationId=j8HK_mNyv2WbzTGjHAuQQ
+
+[90mstderr[2m | src/app/api/erp/inbound/route.test.ts[2m > [22m[2mGET /api/erp/inbound[2m > [22m[2merp:write seul ne donne pas le droit de lire le journal → 403
+[22m[39m[governance] refus route=/api/erp/inbound code=forbidden correlationId=g1m7_VL.lLbd70leuV:bp
+
+[90mstderr[2m | src/app/api/erp/inbound/route.test.ts[2m > [22m[2mPOST /api/erp/inbound[2m > [22m[2mcross-site → 403 AVANT toute résolution d'identité, service jamais appelé
+[22m[39m[governance] refus route=/api/erp/inbound code=forbidden correlationId=BCAbQSlcqqg4gJ51PH0c:
+
+[90mstderr[2m | src/app/api/erp/inbound/route.test.ts[2m > [22m[2mPOST /api/erp/inbound[2m > [22m[2msans session → 401
+[22m[39m[governance] refus route=/api/erp/inbound code=unauthorized correlationId=UWlusthKyHyU.Anx6VL6D
+
+[90mstderr[2m | src/app/api/erp/inbound/route.test.ts[2m > [22m[2mPOST /api/erp/inbound[2m > [22m[2msans erp:write → 403
+[22m[39m[governance] refus route=/api/erp/inbound code=forbidden correlationId=lu9uhtVS7bPMsFGvF2Sgn
+
+ [32m✓[39m src/app/api/erp/inbound/route.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 40[2mms[22m[39m
+[90mstderr[2m | src/app/api/erp/documents/convert/route.test.ts[2m > [22m[2mPOST /api/erp/documents/convert[2m > [22m[2msans session → 401
+[22m[39m[governance] refus route=/api/erp/documents/convert code=unauthorized correlationId=g3KOwNQxF.qkNOG04Tb2A
+
+[90mstderr[2m | src/app/api/erp/documents/convert/route.test.ts[2m > [22m[2mPOST /api/erp/documents/convert[2m > [22m[2mcross-site → 403 AVANT résolution d'identité
+[22m[39m[governance] refus route=/api/erp/documents/convert code=forbidden correlationId=E1Y3:n0SRUVHw6io66H7H
+
+[90mstderr[2m | src/app/api/erp/documents/convert/route.test.ts[2m > [22m[2mPOST /api/erp/documents/convert[2m > [22m[2msans erp:write → 403
+[22m[39m[governance] refus route=/api/erp/documents/convert code=forbidden correlationId=nkVIiELI55ALssxhfNA-S
+
+ [32m✓[39m src/app/api/erp/documents/convert/route.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+ [32m✓[39m src/lib/notifications/limits.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/lib/crm/crm-input.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m src/lib/crm/party-input.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m src/lib/crm/party.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/lib/notifications/signals.delegation.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/lib/crm/followups.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/lib/crm/pipeline.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/lib/pricing/refs.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/lib/erp/installments.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/lib/crm/pipeline-relances.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/lib/crm/crm-input-stages.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/lib/erp/reconcile.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/lib/pricing/rate-card.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/lib/notifications/state.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/lib/pricing/engine.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/lib/erp/tax-breakdown.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+[90mstderr[2m | src/app/api/erp/services/estimate/route.test.ts[2m > [22m[2m043 T021 — le montant rendu vient du moteur, et un refus n'écrit rien[2m > [22m[2m401 anonyme sans écriture, 403 sans `erp:write`, et un total déclaré par le client ne change rien
+[22m[39m[governance] refus route=/api/erp/services/estimate code=unauthorized correlationId=bJJd5G9q58dCIh04:mizW
+
+[90mstderr[2m | src/app/api/erp/services/estimate/route.test.ts[2m > [22m[2m043 T021 — le montant rendu vient du moteur, et un refus n'écrit rien[2m > [22m[2m401 anonyme sans écriture, 403 sans `erp:write`, et un total déclaré par le client ne change rien
+[22m[39m[governance] refus route=/api/erp/services/estimate code=forbidden correlationId=8wQTDatVnJs_6gtwOhmkc
+
+ [32m✓[39m src/app/api/erp/services/estimate/route.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 40[2mms[22m[39m
+ [32m✓[39m src/lib/pricing/money.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/lib/pricing/schedule.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/lib/pricing/training.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m src/lib/pricing/fx.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m src/lib/kernel/routes-governance.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m src/lib/pricing/vat.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/lib/pricing/regie.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/lib/pricing/versions.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/lib/pricing/lateness.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/components/apps/ServicesSection.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/lib/crm/relance-policy.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/lib/pricing/recurring.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/lib/pricing/margin.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/lib/pricing/rework.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/lib/pricing/internal-cost.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/lib/crm/repository.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/lib/crm/followup-message.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m src/lib/erp/lineage.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/lib/pricing/flat.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/components/apps/pricing/PricingSettingsPanel.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m61 passed[39m[22m[90m (61)[39m
+[2m      Tests [22m [1m[32m651 passed[39m[22m[90m (651)[39m
+[2m   Start at [22m 07:21:05
+[2m   Duration [22m 8.18s[2m (transform 5.04s, setup 0ms, import 28.85s, tests 1.75s, environment 10ms)[22m
+

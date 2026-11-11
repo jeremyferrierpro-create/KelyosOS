@@ -1,0 +1,259 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.7 [39m[90mD:/ALL_JARVIS/aria[39m
+
+ [31m❯[39m src/lib/atelier/diagrams/parse.test.ts [2m([22m[2m56 tests[22m[2m | [22m[31m9 failed[39m[2m)[22m[32m 58[2mms[22m[39m
+     [32m✓[39m six natures demandées par le produit, cinq tenues[32m 3[2mms[22m[39m
+     [32m✓[39m le cas d'usage est déclaré non tenu, avec son motif écrit pour l'opérateur[32m 1[2mms[22m[39m
+     [32m✓[39m chaque nature tenue a au moins un en-tête et une description de ce qu'elle couvre[32m 0[2mms[22m[39m
+     [32m✓[39m les alias d'en-tête sont reconnus sans regarder la casse[32m 0[2mms[22m[39m
+[31m     [31m×[31m rend les cinq formes de nœud et les quatre styles d'arête[39m[32m 11[2mms[22m[39m
+     [32m✓[39m distingue les deux écritures d'une étiquette sur arête[32m 1[2mms[22m[39m
+     [32m✓[39m accepte un sous-graphe et rattache ses nœuds[32m 1[2mms[22m[39m
+     [32m✓[39m un libellé contenant une flèche reste du texte[32m 0[2mms[22m[39m
+[31m     [31m×[31m classDiagram : membres et trois relations[39m[32m 4[2mms[22m[39m
+     [32m✓[39m sequenceDiagram : acteurs, messages, loop et alt/else[32m 3[2mms[22m[39m
+     [32m✓[39m erDiagram : cardinalités crochues et blocs d'attributs[32m 3[2mms[22m[39m
+     [32m✓[39m C4Context : frontière, éléments et relation étiquetée[32m 1[2mms[22m[39m
+     [32m✓[39m « '' » est refusé sous 'SOURCE_EMPTY'[32m 0[2mms[22m[39m
+     [32m✓[39m « '   \n\t\n' » est refusé sous 'SOURCE_EMPTY'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'bonjour le monde' » est refusé sous 'HEADER_UNKNOWN'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'gantt\nsection a\na : 0, 3' » est refusé sous 'KIND_NOT_IN_SUBSET'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'journee\n' » est refusé sous 'HEADER_UNKNOWN'[32m 0[2mms[22m[39m
+[31m     [31m×[31m « 'flowchart XY\nA --> B' » est refusé sous 'DIRECTION_UNKNOWN'[39m[32m 2[2mms[22m[39m
+     [32m✓[39m « 'flowchart TD\nA --> ' » est refusé sous 'EDGE_END_ORPHAN'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'flowchart TD\n--> B' » est refusé sous 'EDGE_START_ORPHAN'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'flowchart TD\nA[non fermé --> B' » est refusé sous 'SHAPE_UNCLOSED'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'flowchart TD\nA{fermé mais pas pareil…' » est refusé sous 'SHAPE_UNCLOSED'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'flowchart TD\nA@libellé@ --> B' » est refusé sous 'SHAPE_NOT_IN_SUBSET'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'flowchart TD\nA[] --> B' » est refusé sous 'LABEL_EMPTY'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'flowchart TD\nA -- sans flèche' » est refusé sous 'ARROW_INCOMPLETE'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'flowchart TD\nA --> B\nstyle A fill:#…' » est refusé sous 'LINE_NOT_IN_SUBSET'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'flowchart TD\nclassDef x fill:red' » est refusé sous 'LINE_NOT_IN_SUBSET'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'flowchart TD\nA --> B\nclick A "https…' » est refusé sous 'LINE_NOT_IN_SUBSET'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'flowchart TD\nA --> B\nlinkStyle 0 st…' » est refusé sous 'LINE_NOT_IN_SUBSET'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'flowchart TD\nend' » est refusé sous 'BLOCK_UNOPENED'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'flowchart TD\nsubgraph s\nA --> B' » est refusé sous 'BLOCK_UNCLOSED'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'classDiagram\nCommande --|| Ligne' » est refusé sous 'RELATION_NOT_IN_SUBSET'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'classDiagram\nclass Commande {' » est refusé sous 'BLOCK_UNCLOSED'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'sequenceDiagram\nA->B: ok\nelse seul' » est refusé sous 'ELSE_WITHOUT_ALT'[32m 0[2mms[22m[39m
+[31m     [31m×[31m « 'sequenceDiagram\nClient=>>Facturier: …' » est refusé sous 'MSG_NOT_IN_SUBSET'[39m[32m 1[2mms[22m[39m
+     [32m✓[39m « 'sequenceDiagram\nautonumber' » est refusé sous 'LINE_NOT_IN_SUBSET'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'sequenceDiagram\nactivate A' » est refusé sous 'LINE_NOT_IN_SUBSET'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'sequenceDiagram\nnote right of A: tex…' » est refusé sous 'LINE_NOT_IN_SUBSET'[32m 0[2mms[22m[39m
+[31m     [31m×[31m « 'erDiagram\nCLIENT ??--o{ CONTRAT : x' » est refusé sous 'CARDINALITY_UNKNOWN'[39m[32m 1[2mms[22m[39m
+     [32m✓[39m « 'erDiagram\nCLIENT {\nstring\n}' » est refusé sous 'ATTRIBUTE_INVALID'[32m 0[2mms[22m[39m
+[31m     [31m×[31m « 'C4Context\nPerson(client "Client")' » est refusé sous 'ARGS_INVALID'[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m « 'C4Context\nPersonne(client, "Client")' » est refusé sous 'LINE_NOT_IN_SUBSET'[39m[32m 1[2mms[22m[39m
+     [32m✓[39m « 'C4Context\nRel(client hub, "x")' » est refusé sous 'REL_ARGS'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'C4Context\nSystem_Boundary(atelier) {' » est refusé sous 'ELEMENT_ARGS'[32m 0[2mms[22m[39m
+     [32m✓[39m « 'C4Context\nUpdateLayout()' » est refusé sous 'LINE_NOT_IN_SUBSET'[32m 0[2mms[22m[39m
+[31m     [31m×[31m « 'flowchart TD\ntrès mauvais identifian…' » est refusé sous 'ID_INVALID'[39m[32m 1[2mms[22m[39m
+     [32m✓[39m au moins douze codes de refus distincts sont atteignables[32m 0[2mms[22m[39m
+     [32m✓[39m un refus ne laisse jamais un modèle exploitable derrière lui[32m 2[2mms[22m[39m
+     [32m✓[39m le refus cite la liste des natures tenues quand la nature est hors sous-ensemble[32m 0[2mms[22m[39m
+     [32m✓[39m refuse une arête vers un nœud jamais déclaré[32m 1[2mms[22m[39m
+     [32m✓[39m refuse deux nœuds de même identité[32m 0[2mms[22m[39m
+     [32m✓[39m refuse un message dont l'acteur n'est pas déclaré[32m 0[2mms[22m[39m
+     [32m✓[39m refuse un bloc débordant et une frontière orpheline[32m 0[2mms[22m[39m
+     [32m✓[39m un modèle cohérent ne lève aucun invariant[32m 0[2mms[22m[39m
+     [32m✓[39m la même source rend le même modèle, rejouée cent fois[32m 14[2mms[22m[39m
+[31m     [31m×[31m les commentaires `%%` et le bloc `---` ne changent ni le modèle ni les numéros de ligne[39m[32m 1[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 9 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/lib/atelier/diagrams/parse.test.ts[2m > [22mflux — ce que le sous-ensemble tient[2m > [22mrend les cinq formes de nœud et les quatre styles d'arête
+[31m[1mAssertionError[22m: expected [ …(3) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   {[39m
+[31m+     "attendu": "un libellé cohérent pour « B », qui porte déjà « arrondi »",[39m
+[31m+     "code": "LABEL_REDEFINED",[39m
+[31m+     "colonne": 1,[39m
+[31m+     "ligne": 3,[39m
+[31m+     "recu": "B",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "attendu": "un libellé cohérent pour « C », qui porte déjà « losange »",[39m
+[31m+     "code": "LABEL_REDEFINED",[39m
+[31m+     "colonne": 1,[39m
+[31m+     "ligne": 4,[39m
+[31m+     "recu": "C",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "attendu": "un libellé cohérent pour « B », qui porte déjà « arrondi »",[39m
+[31m+     "code": "LABEL_REDEFINED",[39m
+[31m+     "colonne": 1,[39m
+[31m+     "ligne": 5,[39m
+[31m+     "recu": "B",[39m
+[31m+   },[39m
+[31m+ ][39m
+
+[36m [2m❯[22m src/lib/atelier/diagrams/parse.test.ts:[2m58:27[22m[39m
+    [90m 56|[39m   it("rend les cinq formes de nœud et les quatre styles d'arête", () =…
+    [90m 57|[39m     const r = parseDiagram(["flowchart TD", "A[carré] --> B(arrondi)",…
+    [90m 58|[39m     [34mexpect[39m(r[33m.[39mdiagnostics)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m 59|[39m     [34mexpect[39m(r[33m.[39mkind)[33m.[39m[34mtoBe[39m([32m"flowchart"[39m)[33m;[39m
+    [90m 60|[39m     [35mconst[39m model [33m=[39m r[33m.[39mmodel[33m![39m[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/atelier/diagrams/parse.test.ts[2m > [22mclasses, séquence, ERD et C4 — une nature tenues chacune leur tour[2m > [22mclassDiagram : membres et trois relations
+[31m[1mAssertionError[22m: expected [ { …(5) }, { …(5) } ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   {[39m
+[31m+     "attendu": "class Nom { … } ou class Nom",[39m
+[31m+     "code": "CLASS_DECL_INVALID",[39m
+[31m+     "colonne": 1,[39m
+[31m+     "ligne": 2,[39m
+[31m+     "recu": "Commande { +ref: String ",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "attendu": "un opérateur de relation (<|--, ..|>, *--, o--, -->, ..>)",[39m
+[31m+     "code": "RELATION_NOT_IN_SUBSET",[39m
+[31m+     "colonne": 10,[39m
+[31m+     "ligne": 6,[39m
+[31m+     "recu": ":",[39m
+[31m+   },[39m
+[31m+ ][39m
+
+[36m [2m❯[22m src/lib/atelier/diagrams/parse.test.ts:[2m93:27[22m[39m
+    [90m 91|[39m   [34mit[39m([32m"classDiagram : membres et trois relations"[39m[33m,[39m () [33m=>[39m {
+    [90m 92|[39m     const r = parseDiagram(["classDiagram", "class Commande { +ref: St…
+    [90m 93|[39m     [34mexpect[39m(r[33m.[39mdiagnostics)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m 94|[39m     expect(r.model!.nodes.find((n) => n.id === "Commande")!.attributes…
+    [90m 95|[39m     expect(r.model!.edges.map((e) => e.style).sort()).toEqual(["associ…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/atelier/diagrams/parse.test.ts[2m > [22mSC-002 — les refus nommés (douze au moins, et chacun avec son « attendu »)[2m > [22m« 'flowchart XY\nA --> B' » est refusé sous 'DIRECTION_UNKNOWN'
+[31m[1mAssertionError[22m: expected 'HEADER_UNKNOWN' to be 'DIRECTION_UNKNOWN' // Object.is equality[39m
+
+Expected: [32m"[7mDIRECTION[27m_UNKNOWN"[39m
+Received: [31m"[7mHEADER[27m_UNKNOWN"[39m
+
+[36m [2m❯[22m src/lib/atelier/diagrams/parse.test.ts:[2m170:20[22m[39m
+    [90m168|[39m   it.each(cas)("« $source » est refusé sous $code", ({ source, code, d…
+    [90m169|[39m     [35mconst[39m d [33m=[39m [34mfirstDiagnostic[39m(source)[33m;[39m
+    [90m170|[39m     [34mexpect[39m(d[33m.[39mcode)[33m.[39m[34mtoBe[39m(code)[33m;[39m
+    [90m   |[39m                    [31m^[39m
+    [90m171|[39m     expect(d.attendu.length, `refus $code sans « attendu » écrit`).toB…
+    [90m172|[39m     [35mif[39m (dit) [34mexpect[39m([32m`[39m[36m${[39md[33m.[39mattendu[36m}[39m[32m [39m[36m${[39md[33m.[39mrecu[36m}[39m[32m`[39m)[33m.[39m[34mtoMatch[39m(dit)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/atelier/diagrams/parse.test.ts[2m > [22mSC-002 — les refus nommés (douze au moins, et chacun avec son « attendu »)[2m > [22m« 'sequenceDiagram\nClient=>>Facturier: …' » est refusé sous 'MSG_NOT_IN_SUBSET'
+[31m[1mAssertionError[22m: expected 'LINE_NOT_UNDERSTOOD' to be 'MSG_NOT_IN_SUBSET' // Object.is equality[39m
+
+Expected: [32m"MSG_NOT_IN_SUBSET"[39m
+Received: [31m"LINE_NOT_UNDERSTOOD"[39m
+
+[36m [2m❯[22m src/lib/atelier/diagrams/parse.test.ts:[2m170:20[22m[39m
+    [90m168|[39m   it.each(cas)("« $source » est refusé sous $code", ({ source, code, d…
+    [90m169|[39m     [35mconst[39m d [33m=[39m [34mfirstDiagnostic[39m(source)[33m;[39m
+    [90m170|[39m     [34mexpect[39m(d[33m.[39mcode)[33m.[39m[34mtoBe[39m(code)[33m;[39m
+    [90m   |[39m                    [31m^[39m
+    [90m171|[39m     expect(d.attendu.length, `refus $code sans « attendu » écrit`).toB…
+    [90m172|[39m     [35mif[39m (dit) [34mexpect[39m([32m`[39m[36m${[39md[33m.[39mattendu[36m}[39m[32m [39m[36m${[39md[33m.[39mrecu[36m}[39m[32m`[39m)[33m.[39m[34mtoMatch[39m(dit)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/atelier/diagrams/parse.test.ts[2m > [22mSC-002 — les refus nommés (douze au moins, et chacun avec son « attendu »)[2m > [22m« 'erDiagram\nCLIENT ??--o{ CONTRAT : x' » est refusé sous 'CARDINALITY_UNKNOWN'
+[31m[1mAssertionError[22m: expected 'LINE_NOT_UNDERSTOOD' to be 'CARDINALITY_UNKNOWN' // Object.is equality[39m
+
+Expected: [32m"CARDINALITY_UNKNOWN"[39m
+Received: [31m"LINE_NOT_UNDERSTOOD"[39m
+
+[36m [2m❯[22m src/lib/atelier/diagrams/parse.test.ts:[2m170:20[22m[39m
+    [90m168|[39m   it.each(cas)("« $source » est refusé sous $code", ({ source, code, d…
+    [90m169|[39m     [35mconst[39m d [33m=[39m [34mfirstDiagnostic[39m(source)[33m;[39m
+    [90m170|[39m     [34mexpect[39m(d[33m.[39mcode)[33m.[39m[34mtoBe[39m(code)[33m;[39m
+    [90m   |[39m                    [31m^[39m
+    [90m171|[39m     expect(d.attendu.length, `refus $code sans « attendu » écrit`).toB…
+    [90m172|[39m     [35mif[39m (dit) [34mexpect[39m([32m`[39m[36m${[39md[33m.[39mattendu[36m}[39m[32m [39m[36m${[39md[33m.[39mrecu[36m}[39m[32m`[39m)[33m.[39m[34mtoMatch[39m(dit)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/atelier/diagrams/parse.test.ts[2m > [22mSC-002 — les refus nommés (douze au moins, et chacun avec son « attendu »)[2m > [22m« 'C4Context\nPerson(client "Client")' » est refusé sous 'ARGS_INVALID'
+[31m[1mAssertionError[22m: expected 'ELEMENT_ARGS' to be 'ARGS_INVALID' // Object.is equality[39m
+
+Expected: [32m"ARGS_INVALID"[39m
+Received: [31m"ELEMENT_ARGS"[39m
+
+[36m [2m❯[22m src/lib/atelier/diagrams/parse.test.ts:[2m170:20[22m[39m
+    [90m168|[39m   it.each(cas)("« $source » est refusé sous $code", ({ source, code, d…
+    [90m169|[39m     [35mconst[39m d [33m=[39m [34mfirstDiagnostic[39m(source)[33m;[39m
+    [90m170|[39m     [34mexpect[39m(d[33m.[39mcode)[33m.[39m[34mtoBe[39m(code)[33m;[39m
+    [90m   |[39m                    [31m^[39m
+    [90m171|[39m     expect(d.attendu.length, `refus $code sans « attendu » écrit`).toB…
+    [90m172|[39m     [35mif[39m (dit) [34mexpect[39m([32m`[39m[36m${[39md[33m.[39mattendu[36m}[39m[32m [39m[36m${[39md[33m.[39mrecu[36m}[39m[32m`[39m)[33m.[39m[34mtoMatch[39m(dit)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/atelier/diagrams/parse.test.ts[2m > [22mSC-002 — les refus nommés (douze au moins, et chacun avec son « attendu »)[2m > [22m« 'C4Context\nPersonne(client, "Client")' » est refusé sous 'LINE_NOT_IN_SUBSET'
+[31m[1mAssertionError[22m: expected 'ELEMENT_NOT_IN_SUBSET' to be 'LINE_NOT_IN_SUBSET' // Object.is equality[39m
+
+Expected: [32m"[7mLINE[27m_NOT_IN_SUBSET"[39m
+Received: [31m"[7mELEMENT[27m_NOT_IN_SUBSET"[39m
+
+[36m [2m❯[22m src/lib/atelier/diagrams/parse.test.ts:[2m170:20[22m[39m
+    [90m168|[39m   it.each(cas)("« $source » est refusé sous $code", ({ source, code, d…
+    [90m169|[39m     [35mconst[39m d [33m=[39m [34mfirstDiagnostic[39m(source)[33m;[39m
+    [90m170|[39m     [34mexpect[39m(d[33m.[39mcode)[33m.[39m[34mtoBe[39m(code)[33m;[39m
+    [90m   |[39m                    [31m^[39m
+    [90m171|[39m     expect(d.attendu.length, `refus $code sans « attendu » écrit`).toB…
+    [90m172|[39m     [35mif[39m (dit) [34mexpect[39m([32m`[39m[36m${[39md[33m.[39mattendu[36m}[39m[32m [39m[36m${[39md[33m.[39mrecu[36m}[39m[32m`[39m)[33m.[39m[34mtoMatch[39m(dit)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/atelier/diagrams/parse.test.ts[2m > [22mSC-002 — les refus nommés (douze au moins, et chacun avec son « attendu »)[2m > [22m« 'flowchart TD\ntrès mauvais identifian…' » est refusé sous 'ID_INVALID'
+[31m[1mAssertionError[22m: expected 'SHAPE_NOT_IN_SUBSET' to be 'ID_INVALID' // Object.is equality[39m
+
+Expected: [32m"ID_INVALID"[39m
+Received: [31m"SHAPE_NOT_IN_SUBSET"[39m
+
+[36m [2m❯[22m src/lib/atelier/diagrams/parse.test.ts:[2m170:20[22m[39m
+    [90m168|[39m   it.each(cas)("« $source » est refusé sous $code", ({ source, code, d…
+    [90m169|[39m     [35mconst[39m d [33m=[39m [34mfirstDiagnostic[39m(source)[33m;[39m
+    [90m170|[39m     [34mexpect[39m(d[33m.[39mcode)[33m.[39m[34mtoBe[39m(code)[33m;[39m
+    [90m   |[39m                    [31m^[39m
+    [90m171|[39m     expect(d.attendu.length, `refus $code sans « attendu » écrit`).toB…
+    [90m172|[39m     [35mif[39m (dit) [34mexpect[39m([32m`[39m[36m${[39md[33m.[39mattendu[36m}[39m[32m [39m[36m${[39md[33m.[39mrecu[36m}[39m[32m`[39m)[33m.[39m[34mtoMatch[39m(dit)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/atelier/diagrams/parse.test.ts[2m > [22mSC-001 — déterminisme de l'analyse[2m > [22mles commentaires `%%` et le bloc `---` ne changent ni le modèle ni les numéros de ligne
+[31m[1mAssertionError[22m: expected null to be 'essai' // Object.is equality[39m
+
+[32m- Expected:[39m
+"essai"
+
+[31m+ Received:[39m
+null
+
+[36m [2m❯[22m src/lib/atelier/diagrams/parse.test.ts:[2m240:31[22m[39m
+    [90m238|[39m     const avec = parseDiagram(["---", "title: essai", "---", "flowchar…
+    [90m239|[39m     [34mexpect[39m(avec[33m.[39mdiagnostics)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m240|[39m     [34mexpect[39m(avec[33m.[39mmodel[33m![39m[33m.[39mtitle)[33m.[39m[34mtoBe[39m([32m"essai"[39m)[33m;[39m
+    [90m   |[39m                               [31m^[39m
+    [90m241|[39m     const sansT = parseDiagram(["flowchart TD", "A --> B", "A -- sans …
+    [90m242|[39m     [34mexpect[39m(sansT[33m.[39mdiagnostics[[34m0[39m][33m![39m[33m.[39mligne)[33m.[39m[34mtoBe[39m([34m3[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m9 failed[39m[22m[2m | [22m[1m[32m47 passed[39m[22m[90m (56)[39m
+[2m   Start at [22m 12:28:09
+[2m   Duration [22m 615ms[2m (transform 86ms, setup 0ms, import 117ms, tests 58ms, environment 0ms)[22m
+

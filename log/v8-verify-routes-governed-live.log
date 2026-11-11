@@ -1,0 +1,80 @@
+◇ injected env (0) from .env.local
+[env] ENCRYPTION_KEY : présent (longueur 64)
+[env] AWS_ENDPOINT_URL_S3 : présent (longueur 71)
+[env] AWS_ACCESS_KEY_ID : présent (longueur 41)
+[env] AWS_SECRET_ACCESS_KEY : présent (longueur 73)
+[env] AWS_REGION : présent (longueur 12)
+[L-A] OK — settings GET sans session → 401
+[L-A] OK — code machine « unauthorized » (plus de {error} brut)
+[L-A] OK — enveloppe {ok:false,error,correlationId}
+[L-A] OK — settings POST sans session → 401
+[L-A] OK — code machine « unauthorized » (plus de {error} brut)
+[L-A] OK — enveloppe {ok:false,error,correlationId}
+[L-A] OK — settings DELETE sans session → 401
+[L-A] OK — code machine « unauthorized » (plus de {error} brut)
+[L-A] OK — enveloppe {ok:false,error,correlationId}
+[L-A] OK — storage GET sans session → 401
+[L-A] OK — code machine « unauthorized » (plus de {error} brut)
+[L-A] OK — enveloppe {ok:false,error,correlationId}
+[L-A] OK — catalogue engines sans session → 401
+[L-A] OK — code machine « unauthorized » (plus de {error} brut)
+[L-A] OK — enveloppe {ok:false,error,correlationId}
+[L-A] OK — catalogue skills sans session → 401
+[L-A] OK — code machine « unauthorized » (plus de {error} brut)
+[L-A] OK — enveloppe {ok:false,error,correlationId}
+[L-A] OK — 6 lignes [governance] pour les 401 anonymes
+[L-B] OK — deux sessions RÉELLES ouvertes par /api/auth/login
+[L-B] OK — settings GET sans settings:read → 403/forbidden
+[L-B] OK — le message nomme « settings:read »
+[L-B] OK — settings POST sans settings:write → 403/forbidden
+[L-B] OK — le message nomme « settings:write »
+[L-B] OK — settings DELETE sans settings:write → 403/forbidden
+[L-B] OK — le message nomme « settings:write »
+[L-B] OK — storage GET sans storage:read → 403/forbidden
+[L-B] OK — le message nomme « storage:read »
+[L-B] OK — catalogue engines sans runtime:read → 403/forbidden
+[L-B] OK — le message nomme « runtime:read »
+[L-B] OK — catalogue skills sans runtime:read → 403/forbidden
+[L-B] OK — le message nomme « runtime:read »
+[L-C] OK — POST refusé → 403
+[L-C] OK — table settings relue inchangée (0 ligne(s))
+[L-B] OK — engines avec runtime:read → 200
+[L-B] OK — skills avec runtime:read → 200
+[L-B] OK — inventaire settings avec settings:read → 200
+[L-B] OK — inventaire sans aucune valeur de clé
+[L-D] OK — ?bucket= → 400/invalid_input
+[L-D] OK — le refus NOMME le paramètre forgé
+[L-D] OK — catégorie hors liste → 400
+[L-D] OK — clé hors fenêtre → 422/unprocessable
+[L-D] OK — aucune ligne écrite pour la clé refusée
+[L-D] OK — pose EN CLAIR refusée → 422 (le chiffrage n'est pas une option du client)
+[L-E] OK — src/app/api/dwwm/route.ts absent du dépôt
+[L-E] OK — GET http://localhost:3777/api/dwwm → 404
+[L-F] OK — /api/runtime/health reste public → 200
+[L-F] OK — /api/runtime/health : aucune valeur d'environnement dans la trame
+[L-F] OK — /api/runtime/health : aucune valeur d'environnement dans la trame
+[L-F] OK — /api/runtime/health : aucune valeur d'environnement dans la trame
+[L-F] OK — /api/runtime/health : aucune valeur d'environnement dans la trame
+[L-F] OK — /api/runtime/health : aucune chaîne de connexion
+[L-F] OK — /api/runtime/health : aucun chemin interne
+[L-F] OK — /api/runtime/health : aucun message d'erreur brut ni stack
+[L-F] OK — /api/runtime/diagnostic reste public → 200
+[L-F] OK — /api/runtime/diagnostic : aucune valeur d'environnement dans la trame
+[L-F] OK — /api/runtime/diagnostic : aucune valeur d'environnement dans la trame
+[L-F] OK — /api/runtime/diagnostic : aucune valeur d'environnement dans la trame
+[L-F] OK — /api/runtime/diagnostic : aucune valeur d'environnement dans la trame
+[L-F] OK — /api/runtime/diagnostic : aucune chaîne de connexion
+[L-F] OK — /api/runtime/diagnostic : aucun chemin interne
+[L-F] OK — /api/runtime/diagnostic : aucun message d'erreur brut ni stack
+[L-G] OK — 403 → 1 ligne [governance]
+[L-G] OK — la trace porte LE MÊME correlationId (RMzsQXj-…) que l'enveloppe
+[L-G] OK — la trace nomme la voie refusée
+[L-G] OK — la trace ne contient ni valeur ni mot de passe
+[L-H] OK — pose sous settings:write → 200
+[L-H] OK — ligne écrite, isEncrypted vrai
+[L-H] OK — la valeur stockée n'EST PAS le clair soumis
+[L-H] OK — retrait → 200
+[L-H] OK — résidu de la preuve d'écriture à ZÉRO
+[nettoyage] 2 tenant(s) éphémère(s) supprimé(s).
+[NET] OK — résidents : 0 tenant(s), 0 réglage(s)
+RÉSULTAT : 100 % OK (0 pas dit(s) non jouable(s))

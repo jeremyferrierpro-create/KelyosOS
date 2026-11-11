@@ -1,0 +1,26 @@
+DATABASE_URL présent : longueur 151 (valeur jamais affichée)
+  table crm_deals                  : PRÉSENTE
+  table crm_followups              : ABSENTE
+  table crm_activities             : ABSENTE
+  table erp_documents              : PRÉSENTE
+  table erp_payments               : PRÉSENTE
+  table erp_document_schedules     : ABSENTE
+  table erp_document_installments  : ABSENTE
+  table kernel_mail_outbox         : PRÉSENTE
+  table kernel_notifications       : PRÉSENTE
+tables candidates absentes : 4 / 9
+tables homonymes (followup/relance/installment/schedule/échéance/term) : 0
+crm_deals : 15 colonnes
+  stage → type=character varying nullable=NO default='new'::character varying
+  colonnes que 044 aurait pu « ajouter » et qui existent déjà : 0
+crm_deals : 17 contraintes
+  - crm_deals_stage_chk :: CHECK (((stage)::text = ANY ((ARRAY['new'::character varying, 'qualified'::character varying, 'proposal'::character varying, 'negotiation'::character varying, 'won'::character varying, 'lost'::character varying])::text[])))
+  - crm_deals_stage_not_null :: NOT NULL stage
+erp_documents : 35 colonnes, dont celles de l'argent et de l'échéance → kind, number, status, due_on, payment_term_days, subtotal_cents, total_cents, payment_terms, discount_terms_bps, discount_due_date
+kernel_mail_outbox : 1 états présents, 1 lignes
+  - approved : 1
+  colonnes outbox (18) : id, tenant_id, principal_id, document_id, to_email, to_name, subject, body_text, state, dedupe_key, error_code, provider_message_id, attempts, expires_at, decided_at, decided_by, created_at, updated_at
+volumes : {"deals":0,"documents":0,"reglements":0,"notifications":0}
+  table de journal : drizzle.__drizzle_migrations
+journal (drizzle.__drizzle_migrations) : 28 enregistrements, max id 28
+sonde jouée en lecture seule : aucune instruction INSERT/UPDATE/DELETE/DDL émise

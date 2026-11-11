@@ -1,0 +1,20 @@
+=== REJEU après la coche de T029 et T030 (lecture seule) ===
+[OK]    tasks.md : 31 cases [x] / 31, 0 ouverte · 31/31
+[OK]    tasks.md : 30 tâches distinctes, doublon T019 nommé
+[OK]    tasks.md : en-tête de clôture écrit
+[OK]    CHANTIERS §3 C-109 LIVRÉ-PROUVÉ
+[OK]    CHANTIERS §3 : mention ADMIS conservée
+[OK]    CHANTIERS §5 : journal 08/11 C-109
+[OK]    REGISTRE P073 LIVRÉE-PROUVÉE
+[OK]    REGISTRE P073 : 11 dettes
+[OK]    REGISTRE : lot 237 / additifs 15
+[OK]    CHANTIERS : lot 237 / additifs 15
+[OK]    rapport-unite.md : 9 sections
+[OK]    chaîne segment 3 : PARTIEL + LIVRÉ-PROUVÉ
+[OK]    chaîne segment 3 : 5 manques nommés
+[OK]    chaîne §7 ligne 4 : 030 livré / 032 vide
+[OK]    chaîne : dettes 5/8/10/11 signalées non réécrites
+[OK]    totaux identiques avant/après · TOTAUX : {"etapes":275,"tests":507,"e2e":34}
+
+BILAN : 16 OK, 0 rouge. Aucune écriture, aucun accès base.
+REJEU_EXIT=0

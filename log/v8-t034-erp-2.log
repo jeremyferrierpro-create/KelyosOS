@@ -1,0 +1,105 @@
+
+Running 1 test using 1 worker
+
+◇ injected env (0) from .env.local
+  x  1 e2e\erp-installments.spec.ts:311:7 › T034 E2E — ERP · Échéancier (poser, rapprocher, lire l'étape) › E1 : plan posé par la voie gouvernée, lu à l'écran, rapproché par un règlement ciblé et un règlement d'écran — refus nommés (30.1s)
+
+
+  1) e2e\erp-installments.spec.ts:311:7 › T034 E2E — ERP · Échéancier (poser, rapprocher, lire l'étape) › E1 : plan posé par la voie gouvernée, lu à l'écran, rapproché par un règlement ciblé et un règlement d'écran — refus nommés 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Browser logs:
+
+    <launching> C:\Users\jerem\AppData\Local\ms-playwright\chromium_headless_shell-1248\chrome-headless-shell-win64\chrome-headless-shell.exe --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,AvoidCorsURLLoaderRestartOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=C:\Users\jerem\AppData\Local\Temp\playwright_chromiumdev_profile-jz9FFs --remote-debugging-pipe --no-startup-window
+    <launched> pid=18464
+    [pid=18464][err] [1104/102348.794:INFO:CONSOLE:2478] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://localhost:3777/_next/static/chunks/node_modules_next_dist_115brz8._.js (2478)
+    [pid=18464][err] [1104/102348.923:INFO:CONSOLE:2478] "[HMR] connected", source: http://localhost:3777/_next/static/chunks/node_modules_next_dist_115brz8._.js (2478)
+    [pid=18464][err] [1104/102353.330:INFO:CONSOLE:2478] "[Fast Refresh] rebuilding", source: http://localhost:3777/_next/static/chunks/node_modules_next_dist_115brz8._.js (2478)
+    [pid=18464][err] [1104/102353.911:INFO:CONSOLE:2478] "[Fast Refresh] done in 687ms", source: http://localhost:3777/_next/static/chunks/node_modules_next_dist_115brz8._.js (2478)
+    [pid=18464] <gracefully close start>
+    Call log:
+      - waiting for getByRole('button', { name: 'Encaisser' })
+        - locator resolved to <button class="rounded-lg bg-good/20 px-2.5 py-1 text-[11px] text-good hover:bg-good/30 disabled:opacity-40">Encaisser</button>
+      - attempting click action
+        - waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - <svg width="26" height="26" fill="none" stroke="#7c6cff" stroke-width="2" aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles" xmlns="http://www.w3.org/2000/svg">…</svg> from <div class="pointer-events-none fixed inset-x-0 bottom-2 z-[110] flex justify-center">…</div> subtree intercepts pointer events
+      - retrying click action
+        - waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - <div role="toolbar" aria-label="Dock des applications" class="pointer-events-auto flex items-end gap-1.5 rounded-2xl glass-strong px-2.5 py-1.5 shadow-2xl">…</div> from <div class="pointer-events-none fixed inset-x-0 bottom-2 z-[110] flex justify-center">…</div> subtree intercepts pointer events
+      - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <svg width="26" height="26" fill="none" stroke="#7c6cff" stroke-width="2" aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles" xmlns="http://www.w3.org/2000/svg">…</svg> from <div class="pointer-events-none fixed inset-x-0 bottom-2 z-[110] flex justify-center">…</div> subtree intercepts pointer events
+        - retrying click action
+          - waiting 100ms
+        9 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <svg width="26" height="26" fill="none" stroke="#7c6cff" stroke-width="2" aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles" xmlns="http://www.w3.org/2000/svg">…</svg> from <div class="pointer-events-none fixed inset-x-0 bottom-2 z-[110] flex justify-center">…</div> subtree intercepts pointer events
+        - retrying click action
+          - waiting 500ms
+          - waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <div role="toolbar" aria-label="Dock des applications" class="pointer-events-auto flex items-end gap-1.5 rounded-2xl glass-strong px-2.5 py-1.5 shadow-2xl">…</div> from <div class="pointer-events-none fixed inset-x-0 bottom-2 z-[110] flex justify-center">…</div> subtree intercepts pointer events
+        - retrying click action
+          - waiting 500ms
+          - waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <svg width="26" height="26" fill="none" stroke="#7c6cff" stroke-width="2" aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles" xmlns="http://www.w3.org/2000/svg">…</svg> from <div class="pointer-events-none fixed inset-x-0 bottom-2 z-[110] flex justify-center">…</div> subtree intercepts pointer events
+        - retrying click action
+          - waiting 500ms
+          - waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <svg width="26" height="26" fill="none" stroke="#7c6cff" stroke-width="2" aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles" xmlns="http://www.w3.org/2000/svg">…</svg> from <div class="pointer-events-none fixed inset-x-0 bottom-2 z-[110] flex justify-center">…</div> subtree intercepts pointer events
+        - retrying click action
+          - waiting 500ms
+        - waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - <svg width="26" height="26" fill="none" stroke="#7c6cff" stroke-width="2" aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles" xmlns="http://www.w3.org/2000/svg">…</svg> from <div class="pointer-events-none fixed inset-x-0 bottom-2 z-[110] flex justify-center">…</div> subtree intercepts pointer events
+      - retrying click action
+        - waiting 500ms
+        - waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - <div role="toolbar" aria-label="Dock des applications" class="pointer-events-auto flex items-end gap-1.5 rounded-2xl glass-strong px-2.5 py-1.5 shadow-2xl">…</div> from <div class="pointer-events-none fixed inset-x-0 bottom-2 z-[110] flex justify-center">…</div> subtree intercepts pointer events
+      - retrying click action
+        - waiting 500ms
+        - waiting for element to be visible, enabled and stable
+
+
+      402 |     await page.getByLabel("Montant du règlement").fill("100,00");
+      403 |     await page.getByLabel("Moyen de paiement").selectOption("cheque");
+    > 404 |     await page.getByRole("button", { name: "Encaisser" }).click();
+          |                                                           ^
+      405 |     await expect(page.getByText(/Règlement de 100,00 EUR enregistré/)).toBeVisible({ timeout: 20_000 });
+      406 |     const reglementEcran = (await reglementsEnBase(who.tenantId)).find((p) => p.installmentId === null);
+      407 |     expect(reglementEcran, "l'écran a bien écrit un règlement").toBeDefined();
+        at D:\ALL_JARVIS\aria\e2e\erp-installments.spec.ts:404:59
+
+    Error Context: test-results\erp-installments-T034-E2E--2d52b-ment-d-écran-—-refus-nommés\error-context.md
+
+    Error Context: test-results\erp-installments-T034-E2E--2d52b-ment-d-écran-—-refus-nommés\error-context.md
+
+  1 failed
+    e2e\erp-installments.spec.ts:311:7 › T034 E2E — ERP · Échéancier (poser, rapprocher, lire l'étape) › E1 : plan posé par la voie gouvernée, lu à l'écran, rapproché par un règlement ciblé et un règlement d'écran — refus nommés 

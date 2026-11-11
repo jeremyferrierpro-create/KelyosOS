@@ -1,0 +1,48 @@
+◇ injected env (0) from .env.local
+DATABASE_URL : présent, longueur 151 (valeur jamais affichée)
+marque de la preuve : v9-atelier-mw2584j2
+
+T024 — `artifacts.type` porte-t-il un CHECK ? (rejoué en base, lecture seule)
+  colonne mesurée : character varying(50) nullable=NO — lu en base, pas supposé
+  contraintes CHECK de la table : 0 (aucune)
+  [OK]    aucun CHECK sur `type` : `diagram` et `schema_model` sont légaux en base, sans migration · CHECK sur type = 0
+  [OK]    les deux valeurs nouvelles tiennent dans la largeur mesurée · largeur = 50, « schema_model » = 12 caractères
+  valeurs présentes en base : 1 (doc:3)
+
+PRÉFLET — objets attendus par l'atelier
+  présent   artifacts
+  présent   kernel_projects
+  présent   kernel_tenants
+  [OK]    les trois objets de la persistance atelier existent · rendus = 3, absents = 0
+
+PRÉFLET — relecture du catalogue (la voie de T018, sans passer par HTTP)
+  [OK]    relecture ciblée : les deux tables sont rendues · tables = 2, colonnes = 40
+  [OK]    et la relecture porte des clés étrangères réelles · clés étrangères = 1
+
+PRÉFLET — le moteur de rendu rejoué (hors fenêtre, hors horloge)
+  [OK]    le gabarit de l'écran se rend · 320×232, 1952 caractères
+
+T025 — écriture et relecture réelles (deux tenants éphémères)
+  [OK]    M1 `diagram` accepté par la base · id = feda3856-c71e-48e1-81ad-33add2ed2625, type = diagram
+  [OK]    M1 relecture : contenu intact octet pour octet · artefacts du projet = 1, longueur relue = 1952
+  M1 metadata relu : {"tags":["atelier","flux"],"language":"mermaid"} — aucune clé libre n'est passée par la voie
+  [OK]    M2 le modèle de preuve est valide (DDL généré) · 389 caractères
+  [OK]    M2 `schema_model` accepté par la base · id = 1f22d58c-313c-4373-bddb-1f07acf559b6, type = schema_model
+  [OK]    M2 le DDL relu est celui qui a été envoyé · artefacts = 2
+  [OK]    M2 les deux vues se relisent depuis le même modèle (SC-002) · MCD 233 · MLD 230 caractères
+  [OK]    M3 la même identité n'est pas écrasée silencieusement · SQLSTATE = 23505
+  [OK]    M3 aucune ligne double n'a été insérée · lignes du tenant = 2
+  [OK]    M3 le contenu d'origine est resté intact · longueur relue = 1952
+  [OK]    M4 le tenant voisin ne liste aucun artefact · chez le voisin = 0
+  [OK]    M4 le voisin ne possède pas l'artefact de A · artifactInTenant(voisin) = false
+  [OK]    M4 A possède bien son artefact · artifactInTenant(A) = true
+  [OK]    M4 le voisin n'hérite d'aucun espace · espaces du voisin = 0
+
+M5 — nettoyage et résidu MESURÉ
+  [OK]    M5 résidu 0 sur les trois tables · lignes résiduelles = 0
+  [OK]    M5 aucune ligne ne porte la marque de la preuve · lignes marquées = 0
+
+ASSERTIONS : 21 jouées, 0 rouges.
+
+✅ PREUVE LIVE ATELIER VERTE SUR NEON RÉEL.
+

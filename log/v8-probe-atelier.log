@@ -1,0 +1,38 @@
+DATABASE_URL : présent, 151 caractères (valeur jamais affichée)
+
+[1] table artifacts : PRÉSENTE — 14 colonnes
+    colonnes : id:uuid:NO project_id:uuid:YES mission_id:uuid:YES title:character varying:NO type:character varying:NO file_path:character varying:YES content:text:NO version:integer:NO checksum:character varying:NO metadata:jsonb:YES created_at:timestamp with time zone:NO updated_at:timestamp with time zone:NO tenant_id:uuid:NO kernel_project_id:uuid:YES
+
+[2] contraintes de artifacts : 14
+    - artifacts_checksum_not_null | NOT NULL checksum
+    - artifacts_content_not_null | NOT NULL content
+    - artifacts_created_at_not_null | NOT NULL created_at
+    - artifacts_id_not_null | NOT NULL id
+    - artifacts_kernel_project_id_fkey | FOREIGN KEY (kernel_project_id) REFERENCES kernel_projects(id) ON DELETE CASCADE
+    - artifacts_mission_id_missions_id_fk | FOREIGN KEY (mission_id) REFERENCES missions(id) ON DELETE SET NULL
+    - artifacts_pkey | PRIMARY KEY (id)
+    - artifacts_project_id_projects_id_fk | FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
+    - artifacts_tenant_id_fkey | FOREIGN KEY (tenant_id) REFERENCES kernel_tenants(id) ON DELETE CASCADE
+    - artifacts_tenant_id_not_null | NOT NULL tenant_id
+    - artifacts_title_not_null | NOT NULL title
+    - artifacts_type_not_null | NOT NULL type
+    - artifacts_updated_at_not_null | NOT NULL updated_at
+    - artifacts_version_not_null | NOT NULL version
+    CHECK portant sur `type` : artifacts_type_not_null
+
+[3] valeurs distinctes de artifacts.type en base : 1
+    - doc : 3 ligne(s)
+    total artifacts en base : 3
+
+[4] kernel_projects en base : 11
+
+[5] matière de l'ERD : tables 45 · colonnes 522 · FK 93 · colonnes de FK 118
+    échantillon de 3 relations : mission_id → missions.id | kernel_project_id → kernel_projects.id | mission_id → missions.id
+
+[7] inventaire des routes API (matière du C4) : 77 voie(s)
+    les 6 premières : artifacts, auth/login, auth/logout, auth/register, chat, cockpit/decision/explain
+
+[8] dépendances de rendu graphique ou de tête de lecture : @playwright/test, puppeteer-core
+    (donc : rendre = écrire le moteur, pas appeler un service externe — la demande du produit est « local »)
+
+SONDE OK — 0 écart(s) de faisabilité.

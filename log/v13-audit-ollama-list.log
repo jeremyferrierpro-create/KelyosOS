@@ -1,0 +1,7 @@
+NAME                ID              SIZE      MODIFIED    
+gemma4:e2b          b37049369adf    4.6 GB    2 hours ago    
+qwen3:4b            359d7dd4bcda    2.5 GB    2 hours ago    
+qwen2.5-coder:3b    f72c60cabf62    1.9 GB    2 hours ago    
+qwen3:1.7b          8f68893c685c    1.4 GB    5 weeks ago    
+SIDECAR_8765: connexion refusée (exit 7 à 10:27)
+ModuleNotFoundError: No module named 'neutts'

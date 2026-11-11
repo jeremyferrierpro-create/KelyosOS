@@ -1,0 +1,10 @@
+@@REPLACE
+@FROM
+
+@CONTENT
+
+---
+@TO
+
+---
+@@END

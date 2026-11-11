@@ -1,0 +1,55 @@
+◇ injected env (0) from .env.local
+DATABASE_URL present : longueur 151 (valeur jamais affichée)
+
+=== contraintes ON DELETE SET NULL / SET DEFAULT (21) ===
+- artifacts.artifacts_mission_id_missions_id_fk -> missions [n] colonnes=mission_id nullabilité=nullable :: non qualifiée, toutes colonnes nullables — OK
+    définition: FOREIGN KEY (mission_id) REFERENCES missions(id) ON DELETE SET NULL
+- crm_contacts.crm_contacts_created_by_fkey -> kernel_principals [n] colonnes=created_by nullabilité=nullable :: non qualifiée, toutes colonnes nullables — OK
+    définition: FOREIGN KEY (created_by) REFERENCES kernel_principals(id) ON DELETE SET NULL
+- crm_contacts.crm_contacts_kernel_project_id_fkey -> kernel_projects [n] colonnes=kernel_project_id nullabilité=nullable :: non qualifiée, toutes colonnes nullables — OK
+    définition: FOREIGN KEY (kernel_project_id) REFERENCES kernel_projects(id) ON DELETE SET NULL
+- crm_deals.crm_deals_created_by_fkey -> kernel_principals [n] colonnes=created_by nullabilité=nullable :: non qualifiée, toutes colonnes nullables — OK
+    définition: FOREIGN KEY (created_by) REFERENCES kernel_principals(id) ON DELETE SET NULL
+- crm_deals.crm_deals_kernel_project_id_fkey -> kernel_projects [n] colonnes=kernel_project_id nullabilité=nullable :: non qualifiée, toutes colonnes nullables — OK
+    définition: FOREIGN KEY (kernel_project_id) REFERENCES kernel_projects(id) ON DELETE SET NULL
+- erp_document_attachments.erp_document_attachments_artifact_fk -> artifacts [n] colonnes=tenant_id,artifact_id nullabilité=NOT NULL,nullable :: qualifiée — OK
+    définition: FOREIGN KEY (tenant_id, artifact_id) REFERENCES artifacts(tenant_id, id) ON DELETE SET NULL (artifact_id)
+- erp_documents.erp_documents_created_by_fkey -> kernel_principals [n] colonnes=created_by nullabilité=nullable :: non qualifiée, toutes colonnes nullables — OK
+    définition: FOREIGN KEY (created_by) REFERENCES kernel_principals(id) ON DELETE SET NULL
+- erp_documents.erp_documents_kernel_project_id_fkey -> kernel_projects [n] colonnes=kernel_project_id nullabilité=nullable :: non qualifiée, toutes colonnes nullables — OK
+    définition: FOREIGN KEY (kernel_project_id) REFERENCES kernel_projects(id) ON DELETE SET NULL
+- erp_documents.erp_documents_source_quote_fk -> erp_documents [n] colonnes=tenant_id,source_quote_id nullabilité=NOT NULL,nullable :: qualifiée — OK
+    définition: FOREIGN KEY (tenant_id, source_quote_id) REFERENCES erp_documents(tenant_id, id) ON DELETE SET NULL (source_quote_id)
+- erp_payments.erp_payments_created_by_fkey -> kernel_principals [n] colonnes=created_by nullabilité=nullable :: non qualifiée, toutes colonnes nullables — OK
+    définition: FOREIGN KEY (created_by) REFERENCES kernel_principals(id) ON DELETE SET NULL
+- kernel_mail_outbox.kernel_mail_outbox_document_fk -> erp_documents [n] colonnes=tenant_id,document_id nullabilité=NOT NULL,nullable :: qualifiée — OK
+    définition: FOREIGN KEY (tenant_id, document_id) REFERENCES erp_documents(tenant_id, id) ON DELETE SET NULL (document_id)
+- kernel_mission_approvals.kernel_mission_approvals_decided_by_fk -> kernel_principals [n] colonnes=decided_by nullabilité=nullable :: non qualifiée, toutes colonnes nullables — OK
+    définition: FOREIGN KEY (decided_by) REFERENCES kernel_principals(id) ON DELETE SET NULL
+- kernel_missions.kernel_missions_kernel_project_id_fkey -> kernel_projects [n] colonnes=kernel_project_id nullabilité=nullable :: non qualifiée, toutes colonnes nullables — OK
+    définition: FOREIGN KEY (kernel_project_id) REFERENCES kernel_projects(id) ON DELETE SET NULL
+- kernel_notifications.kernel_notifications_project_fk -> kernel_projects [n] colonnes=tenant_id,project_id nullabilité=NOT NULL,nullable :: qualifiée — OK
+    définition: FOREIGN KEY (tenant_id, project_id) REFERENCES kernel_projects(tenant_id, id) ON DELETE SET NULL (project_id)
+- kernel_orchestrated_mission_approvals.kernel_orchestrated_mission_approvals_decided_by_fk -> kernel_principals [n] colonnes=decided_by nullabilité=nullable :: non qualifiée, toutes colonnes nullables — OK
+    définition: FOREIGN KEY (decided_by) REFERENCES kernel_principals(id) ON DELETE SET NULL
+- kernel_orchestrated_missions.kernel_orch_missions_parent_fk -> kernel_orchestrated_missions [n] colonnes=parent_mission_id nullabilité=nullable :: non qualifiée, toutes colonnes nullables — OK
+    définition: FOREIGN KEY (parent_mission_id) REFERENCES kernel_orchestrated_missions(id) ON DELETE SET NULL
+- kernel_orchestrated_missions.kernel_orchestrated_missions_kernel_project_id_fkey -> kernel_projects [n] colonnes=kernel_project_id nullabilité=nullable :: non qualifiée, toutes colonnes nullables — OK
+    définition: FOREIGN KEY (kernel_project_id) REFERENCES kernel_projects(id) ON DELETE SET NULL
+- kernel_projects.kernel_projects_created_by_fkey -> kernel_principals [n] colonnes=created_by nullabilité=nullable :: non qualifiée, toutes colonnes nullables — OK
+    définition: FOREIGN KEY (created_by) REFERENCES kernel_principals(id) ON DELETE SET NULL
+- prd_deliverables.prd_deliverables_artifact_fk -> artifacts [n] colonnes=tenant_id,artifact_id nullabilité=NOT NULL,nullable :: qualifiée — OK
+    définition: FOREIGN KEY (tenant_id, artifact_id) REFERENCES artifacts(tenant_id, id) ON DELETE SET NULL (artifact_id)
+- prd_deliverables.prd_deliverables_created_by_fkey -> kernel_principals [n] colonnes=created_by nullabilité=nullable :: non qualifiée, toutes colonnes nullables — OK
+    définition: FOREIGN KEY (created_by) REFERENCES kernel_principals(id) ON DELETE SET NULL
+- prd_time_entries.prd_time_entries_created_by_fkey -> kernel_principals [n] colonnes=created_by nullabilité=nullable :: non qualifiée, toutes colonnes nullables — OK
+    définition: FOREIGN KEY (created_by) REFERENCES kernel_principals(id) ON DELETE SET NULL
+
+=== FOSSÉ (nominatif) ===
+   aucun
+
+=== SET NULL non qualifiés multi-colonnes (0) ===
+
+TOTAL FK du schéma public relu : 93 — dont SET NULL/SET DEFAULT : 21
+
+PROBE_EXIT=0

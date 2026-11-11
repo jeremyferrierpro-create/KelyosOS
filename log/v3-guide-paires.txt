@@ -1,0 +1,154 @@
+@@REPLACE
+@FROM
+### 1.3 bis `next build` : **jamais** avec `--env-file`
+@TO
+### 1.3 bis `next build` **et** `next dev` : **jamais** avec `--env-file`
+
+@@ROWS_BEFORE
+@FROM
+### 1.4 Lire le bandeau `◇ injected env (N) from .env.local` dans un log de preuve
+@ROWS
+
+**Le même refus est mesuré sur `next dev`** — et c'était la commande **publiée** en § 4.3 depuis la
+création de ce guide, sans avoir jamais été jouée. Mesuré le 03/11 (`specs/047` T021) :
+`node --env-file=.env.local node_modules/next/dist/bin/next dev --port 3777` sort **exit 9** avec
+`node.exe: --env-file= is not allowed in NODE_OPTIONS` — le serveur de développement détache des
+workers, comme le build. La forme validée est **`next dev` nu**, et c'est son propre bandeau qui le
+dit : `log/v3-dev-server-3777.log` → `- Environments: .env.local`, `✓ Ready in 956ms`, **aucun**
+`--env-file` dans la ligne de commande.
+
+**Règle :** `--env-file=.env.local` s'applique aux **scripts Node / tsx / vitest-du-dépôt** (§ 1.2
+et § 1.3) et **jamais** aux binaires **Next** — ni `build`, ni `dev`. Le doute se tranche en lisant
+le bandeau du log, pas en ajoutant le flag « pour être sûr » : ici, l'ajout faisait **échouer** le
+démarrage.
+
+@@REPLACE
+@FROM
+| Scripts qui **s'auto-chargent** (`import * as dotenv` + `dotenv.config({ path: ".env.local" })`) | la commande fonctionne avec ou sans `--env-file` | 20 des 25 scripts `verify-*` + `seed-demo-atelier.ts` |
+@TO
+| Scripts qui **s'auto-chargent** (`import * as dotenv` + `dotenv.config({ path: ".env.local" })`) | la commande fonctionne avec ou sans `--env-file` | 22 des 27 scripts `verify-*` (relevé 03/11) + `seed-demo-atelier.ts` |
+
+@@REPLACE
+@FROM
+### 3.2 Les 25 scripts `verify-*` disponibles
+@TO
+### 3.2 Les 27 scripts `verify-*` disponibles
+
+@@REPLACE
+@FROM
+**23 `.ts` + 2 `.mjs`.** Marqués ◐ = exigent `--env-file` (section 1.2).
+@TO
+**25 `.ts` + 2 `.mjs`.** Marqués ◐ = exigent `--env-file` (section 1.2).
+
+@@ROWS_BEFORE
+@FROM
+| `verify-skill-inventory.mjs` ◐ | inventaire des skills — **aucun** `dotenv` importé : même famille de piège que les quatre moteurs |
+@ROWS
+| `verify-routes-governed-live.ts` | C-102 / `specs/046` — les six routes répondent 401 ou 403 **nommés**, ligne `[governance]` avec `correlationId`, anti-fuite des trames, résidu 0 |
+| `verify-fk-set-null-live.ts` | C-101 / `specs/047` — forme **lue** en base (`pg_get_constraintdef`), les trois `DELETE` réellement rejoués, cloisonnement lu depuis un tenant voisin, résidu 0 |
+
+@@REPLACE
+@FROM
+> **Ne jamais affaiblir une garde pour rendre une porte verte.** Une porte qui échoue se
+> consigne avec son compte réel et sa cause mesurée ; c'est le contrat du projet.
+@TO
+> **Ne jamais affaiblir une garde pour rendre une porte verte.** Une porte qui échoue se
+> consigne avec son compte réel et sa cause mesurée ; c'est le contrat du projet.
+
+### 2 bis Rejeu complet du 03/11/2026 (clôture de `specs/047`)
+
+Neuf portes rejouées **après** les écritures de `specs/046` et `specs/047`, chacune avec son log
+nommé. Les comptes sont ceux **du jour**, pas une moyenne ni un souvenir :
+
+| Porte | Log du 03/11 | Compte mesuré |
+|---|---|---|
+| G1 `tsc --noEmit` | `log/v3-gate-tsc.log` | **0 octet** · EXIT 0 |
+| G2 `eslint .` | `log/v3-gate-eslint.log` | `47 problems (0 errors, 47 warnings)` |
+| G3 `vitest` — **sans** `--env-file` | `log/v3-gate-vitest.log` | **2834 passed / 22 skipped / 0 failed** (2826 + **8** : la garde de `specs/047`) |
+| G4 intégrations, 4 fichiers — **avec** `--env-file` | `log/v3-gate-integration.log` | **22 passed / 0 failed** |
+| G5 `race-atomicity.mjs` | `log/v3-gate-race.log` | **9 PASS / 0 FAIL** |
+| G6 `next build` — **sans** `--env-file` | `log/v3-gate-build.log` | **BUILD_EXIT=0**, bandeau `- Environments: .env.local` |
+| G7 `audit-catalogue-evidence.ts` | `log/v3-gate-evidence.log` | `total : 0` violation d'invariant |
+| G8 journal `drizzle/` | — | `git diff --stat -- drizzle/` **VIDE** ; `git status --porcelain -- drizzle/` = **1** ligne `??` (`0030`, ajout **sans retouche** des 26 migrations suivies — principe VI) |
+| G9 E2E Playwright complète | `log/v3-gate-e2e.log` | **86 passed / 0 failed**, serveur lancé **nu** (`log/v3-dev-server-3777.log`) |
+
+**Ce que ce rejeu change et ce qu'il ne change pas** : le socle passe de **2826** à **2834** parce
+que `specs/047` apporte **8** tests sur les fichiers de migration ; le compte E2E **reste 86** parce
+que `specs/047` ouvre **0 écran** — la capacité est prouvée **en base** par la suppression réellement
+jouée, pas par un scénario navigateur. Deux chiffres qui ne bougent pas sont une information, pas un
+oubli : ils se lisent avec la commande qui les produit. Les *warnings* d'eslint suivent le dépôt
+(**49** le 02/11, **47** le 03/11) — la porte est **0 erreur**, pas « 0 signal ».
+
+@@REPLACE
+@FROM
+KELYOS_DEMO_ENABLED=1 node --env-file=.env.local node_modules/next/dist/bin/next dev --port 3777
+@TO
+KELYOS_DEMO_ENABLED=1 node node_modules/next/dist/bin/next dev --port 3777
+
+@@ROWS_BEFORE
+@FROM
+### 4.4 Ollama
+@ROWS
+
+### 4.3 bis Rejeu du 03/11/2026, serveur **nu**
+
+Les deux lignes de commande ci-dessus, jouées telles quelles le 03/11 :
+
+```bash
+KELYOS_DEMO_ENABLED=1 node node_modules/next/dist/bin/next dev --port 3777
+#   -> log/v3-dev-server-3777.log : « - Environments: .env.local », « ✓ Ready in 956ms »
+
+KELYOS_DEMO_ENABLED=1 node --env-file=.env.local node_modules/@playwright/test/cli.js test \
+  2>&1 | tee log/v3-gate-e2e.log
+#   -> « Running 86 tests using 4 workers » puis « 86 passed (2.5m) », PW_EXIT=0
+```
+
+Le runner Playwright, lui, **garde** `--env-file` : son log s'ouvre sur
+`◇ injected env (33) from .env.local` (§ 1.4) — c'est bien un process Node du dépôt, pas un
+binaire Next. La distinction § 1.3 bis porte donc sur **Next**, pas sur « tout ce qui touche le
+navigateur ».
+
+@@REPLACE
+@FROM
+1. Quelle **famille de script** ? → employer `--env-file=.env.local` par défaut (§ 1.2).
+@TO
+1. Quelle **famille de script** ? → `--env-file=.env.local` par défaut pour Node / tsx / le runner
+   Playwright, **jamais** pour un binaire Next, `build` comme `dev` (§ 1.2, § 1.3, § 1.3 bis).
+
+@@REPLACE
+@FROM
+| `verify-skill-inventory.mjs` ◐ | inventaire des skills — **aucun** `dotenv` importé : même famille de piège que les quatre moteurs |
+@TO
+| `verify-skill-inventory.mjs` ◐ | inventaire des skills — **aucun** `dotenv` importé : même famille de piège que les quatre moteurs |
+
+### 3.3 Patron d'écriture d'un script `verify-*` live (mesuré, pas déduit)
+
+Un script de preuve live du dépôt s'écrit avec une **fonction `main` asynchrone**, jamais en `await`
+de premier niveau :
+
+```ts
+async function main(): Promise<number> { /* assertions, comptes, cleanup */ return 0 }
+void main().then((code) => { process.exitCode = code })
+```
+
+**Pourquoi (mesuré le 03/11, `specs/047` T016)** : `tsx` compile ces scripts en sortie **`cjs`**, et
+le top-level `await` y est refusé — `SyntaxError: Top-level await is not available in the configured
+target environment`. Le script ne sort pas `EXIT 1` avec un compte rouge : il **ne s'exécute pas du
+tout**, ce qui ne se lit nulle part dans un log. Les deux échecs obtenus d'abord sont consignés à
+T016 au lieu d'être gommés, puis le patron du dépôt a été suivi ; `verify-routes-governed-live.ts`
+et `verify-fk-set-null-live.ts` sont tous deux écrits et joués de cette forme.
+
+Renvois utile : le `return` d'un code et son `process.exitCode` sont ce qui rend une porte
+**rejouable par script**. Un compte en dernière ligne sans code de sortie n'est pas une preuve, c'est
+une affirmation lisible par un humain.
+
+@@REPLACE
+@FROM
+*Créé le 02/11/2026 (plan de convergence, cas 0.5). Référencé par
+`specs/005` · `specs/008` · `specs/009` · `specs/011` · `specs/012` · `specs/013`.*
+@TO
+*Créé le 02/11/2026 (plan de convergence, cas 0.5), **mis à jour le 03/11/2026** à la clôture de
+`specs/047` : la forme `next dev` était **publiée fausse** (§ 1.3 bis, § 4.3), les portes ont un
+rejeu daté et nommé (§ 2 bis), deux scripts de preuve sont apparus depuis la création du guide
+(§ 3.2) et le patron `main()` est écrit (§ 3.3). Référencé par `specs/005` · `specs/008` ·
+`specs/009` · `specs/011` · `specs/012` · `specs/013` · `specs/046` · `specs/047`.*

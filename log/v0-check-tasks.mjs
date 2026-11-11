@@ -21,7 +21,6 @@ for (const dir of units) {
     else { bad++; missingReport.push(`   ${cur.id} → manque: ${miss.join(", ")}`); }
   };
   for (const ln of lines) {
-    const m = /^- \[( |x)\] \**T?(\d+)/.exec(ln) || /^- \[( |x)\] (T\d+)/.exec(ln);
     if (/^- \[ \]/.test(ln) || /^- \[x\]/.test(ln)) {
       flush();
       cur = /^- \[ \]/.test(ln)

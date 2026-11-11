@@ -1,0 +1,35 @@
+# T025 — rouge jouée AVANT la verte (feature 044 / P068 / C-123, E9 notifications)
+
+Commande : `npx vitest run src/lib/notifications` (sans `--env-file`, modules purs)
+Date : 03/11/2026 · Sortie conservée telle quelle (3 rouges, 116 vertes).
+
+    Test Files  1 failed | 4 passed (5)
+          Tests  3 failed | 116 passed (119)
+
+Les trois rouges, nommées :
+
+1. `limits.test.ts > les 11 kinds du code sont exactement ceux du CHECK de la base`
+   → `expected [ 'approval', 'deal', …(11) ] to deeply equal [ …(11) ]`
+   Motif : `NOTIFICATION_KINDS` passe de 11 à 13 (`followup_due`, `installment_due`).
+2. `limits.test.ts > les 3 sévérités et les 6 natures d'objet sont exactement ceux du CHECK de la base`
+   → écart sur `NOTIFICATION_ENTITY_KINDS` (`+ followup`, `+ installment`).
+3. `limits.test.ts > les six sources attendues sont là, ni plus ni moins`
+   → écart sur `NOTIFICATION_SOURCES` (`+ crm_followups`, `+ erp_document_installments`).
+
+CE QUI N'A PAS ÉTÉ FAIT POUR PASSER AU VERT : la garde n'a pas été élargie d'un `expect(...).toContain`
+tolérant ni affaiblie. `limits.test.ts` épingle une **mesure** (les 11 valeurs lues dans
+`pg_get_constraintdef` le 29/10/2026) : la mesure reste écrite comme mesurée, et l'égalité code ↔ dépôt
+est **re-jouée contre le fichier** `drizzle/0032_pipeline_followups_schedules.sql` § 5 (les 13 valeurs y
+sont lues, pas recopiées dans le test). L'écart code ↔ base est rendu par un test **séparé** qui nomme
+les quatre valeurs en sursis et échoue dans les deux sens (un écart qui grandirait AU-DELÀ de `0032`,
+et un écart qui se résorberait sans re-mesure réelle).
+
+Accident consigné (le mien, pas celui de la garde) — `signals.test.ts` :
+`FAIL > date absente = silence, date illisible = ligne COMPTEE, et jamais un montant ni une adresse`
+`AssertionError: expected 'Relance en retard : Relancer 12 500 €…' not to contain '€'`
+Mon test était faux, pas le module : le `title` du signal **cite** le titre saisi par l'humain (même loi
+que `Livrable en retard : ${label}` chez la feature 021). FR-015 interdit ce que le **réveil compose**,
+et la vraie garde est **structurelle** : `FollowupInput` / `InstallmentInput` ne portent ni montant ni
+destinataire. Le cas est coupé en deux tests — « bord n'apporte ni montant ni destinataire » (égalité des
+clés + `constat`/`suggestedAction` sans `€` ni `@`) et « titre long borné AVEC marque » — rejoués au vert.
+La garde n'a pas été baissée pour faire passer l'assertion.

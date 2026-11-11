@@ -391,10 +391,23 @@ export default function VoiceOrb() {
       setTranscript("");
       setTyped("");
       setMode("idle");
-      if (!muted && supported) {
-        setTimeout(() => {
-          if (activeRef.current && modeRef.current === "idle") startListening();
-        }, 1200);
+      if (!muted) {
+        setTimeout(async () => {
+          if (!activeRef.current) return;
+          try {
+            const res = await fetch("/api/voice/greeting", { credentials: "same-origin" });
+            if (res.ok) {
+              const body = (await res.json().catch(() => null)) as { text?: string } | null;
+              if (body?.text) {
+                setMode("speaking");
+                await speakThrough(body.text);
+              }
+            }
+          } catch { /* silencieux */ }
+          if (activeRef.current && modeRef.current === "idle" && supported) {
+            startListening();
+          }
+        }, 800);
       }
       return;
     }

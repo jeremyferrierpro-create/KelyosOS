@@ -1,0 +1,10 @@
+
+D:\ALL_JARVIS\aria\scripts\verify-jarvis-live.ts
+  0:0  warning  File ignored because of a matching ignore pattern. Use "--no-ignore" to disable file ignore settings or use "--no-warn-ignored" to suppress this warning
+
+D:\ALL_JARVIS\aria\src\components\os\VoiceOrb.tsx
+   28:3  warning  'speak' is defined but never used                                                                                       @typescript-eslint/no-unused-vars
+  299:6  warning  React Hook useCallback has an unnecessary dependency: 'speakThrough'. Either exclude it or remove the dependency array  react-hooks/exhaustive-deps
+
+✖ 3 problems (0 errors, 3 warnings)
+

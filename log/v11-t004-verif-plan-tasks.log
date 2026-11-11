@@ -1,0 +1,11 @@
+T004 plan.md sections : 8 | octets : 22073
+T004 tasks.md tâches distinctes : 30 | doublons : T030
+T004 cases [x] : 3 | [ ] : 27
+VERDICT plan 8 sections : [OK]
+VERDICT 30 tâches + T030 écrit deux fois (consigné) : [OK]
+T004 plan.md sections : 8 | octets : 22073
+T004 tasks.md taches distinctes : 30 | doublons : T030
+T004 cases [x] : 3 | [ ] : 27
+VERDICT plan 8 sections : [OK]
+VERDICT 30 taches, T030 ecrit deux fois (consigne) : [OK]
+T004_EXIT=0

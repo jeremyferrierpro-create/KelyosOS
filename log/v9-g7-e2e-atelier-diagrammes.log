@@ -1,0 +1,65 @@
+
+Running 4 tests using 1 worker
+
+◇ injected env (0) from .env.local
+T026 · parcours A terminé (gabarit → refus → correction → enregistrer → recharger → base).
+  ok 1 e2e\atelier-diagrammes.spec.ts:134:7 › T026 E2E — atelier · diagrammes (gabarit, refus nommé, enregistrement, PNG, cloison) › gabarit → rendu aux dimensions du moteur → faute nommée → correction → enregistrer → recharger → base (4.3s)
+  x  2 e2e\atelier-diagrammes.spec.ts:209:7 › T026 E2E — atelier · diagrammes (gabarit, refus nommé, enregistrement, PNG, cloison) › les deux exports sortent du navigateur : PNG rastérisé et SVG texte (2.0m)
+  -  3 e2e\atelier-diagrammes.spec.ts:247:7 › T026 E2E — atelier · diagrammes (gabarit, refus nommé, enregistrement, PNG, cloison) › le voisin ne voit pas l'artefact, et la voie le lui rend vide sans lever
+  -  4 e2e\atelier-diagrammes.spec.ts:263:7 › T026 E2E — atelier · diagrammes (gabarit, refus nommé, enregistrement, PNG, cloison) › sans session, la relecture du schéma refuse et ne dit rien du tenant
+
+
+  1) e2e\atelier-diagrammes.spec.ts:209:7 › T026 E2E — atelier · diagrammes (gabarit, refus nommé, enregistrement, PNG, cloison) › les deux exports sortent du navigateur : PNG rastérisé et SVG texte 
+
+    Test timeout of 120000ms exceeded.
+
+    Error: locator.click: Test timeout of 120000ms exceeded.
+    Call log:
+      - waiting for getByTestId('atelier-action-png')
+        - locator resolved to <button type="button" data-testid="atelier-action-png" class="rounded-lg border border-line bg-bg1/60 px-2.5 py-1.5 text-[11px] text-text1 hover:border-accent disabled:opacity-40">Exporter PNG</button>
+      - attempting click action
+        - waiting for element to be visible, enabled and stable
+        - element is not stable
+      - retrying click action
+        - waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - <button title="Dashboard" data-dock-item="dashboard" aria-label="Lancer l'application Dashboard" class="group relative flex flex-col items-center">…</button> from <div class="pointer-events-none fixed inset-x-0 bottom-2 z-[110] flex justify-center">…</div> subtree intercepts pointer events
+      - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <button title="Dashboard" data-dock-item="dashboard" aria-label="Lancer l'application Dashboard" class="group relative flex flex-col items-center">…</button> from <div class="pointer-events-none fixed inset-x-0 bottom-2 z-[110] flex justify-center">…</div> subtree intercepts pointer events
+        - retrying click action
+          - waiting 100ms
+        204 × waiting for element to be visible, enabled and stable
+            - element is visible, enabled and stable
+            - scrolling into view if needed
+            - done scrolling
+            - <button title="Dashboard" data-dock-item="dashboard" aria-label="Lancer l'application Dashboard" class="group relative flex flex-col items-center">…</button> from <div class="pointer-events-none fixed inset-x-0 bottom-2 z-[110] flex justify-center">…</div> subtree intercepts pointer events
+          - retrying click action
+            - waiting 500ms
+        - waiting for element to be visible, enabled and stable
+
+
+      222 |     const exporte = async (action: string, suffixe: RegExp): Promise<Download> => {
+      223 |       const attend = page.waitForEvent("download", { timeout: 25_000 }).catch(() => null);
+    > 224 |       await page.getByTestId(action).click();
+          |                                      ^
+      225 |       const download = await attend;
+      226 |       if (download === null) {
+      227 |         const refus = page.getByTestId("atelier-error-global");
+        at exporte (D:\ALL_JARVIS\aria\e2e\atelier-diagrammes.spec.ts:224:38)
+        at D:\ALL_JARVIS\aria\e2e\atelier-diagrammes.spec.ts:237:23
+
+    Error Context: test-results\atelier-diagrammes-T026-E2-ee5ee--PNG-rastérisé-et-SVG-texte\error-context.md
+
+    Error Context: test-results\atelier-diagrammes-T026-E2-ee5ee--PNG-rastérisé-et-SVG-texte\error-context.md
+
+  1 failed
+    e2e\atelier-diagrammes.spec.ts:209:7 › T026 E2E — atelier · diagrammes (gabarit, refus nommé, enregistrement, PNG, cloison) › les deux exports sortent du navigateur : PNG rastérisé et SVG texte 
+  2 did not run
+  1 passed (2.1m)
