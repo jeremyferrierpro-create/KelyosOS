@@ -77,8 +77,13 @@ describe("canTransition", () => {
     if (!check.ok) expect(check.reason).toContain("Recul d'étape refusé");
   });
 
-  it("allowedStagesFrom('new') liste tout l'avancement et les deux issues", () => {
-    expect(allowedStagesFrom("new")).toEqual([...DEAL_STAGES]);
+  it("allowedStagesFrom('new') liste l'avancement ouvert et les issues — ni plus ni moins", () => {
+    // Attestation **rejouée le 03/11/2026** à l'ouverture de `specs/044` (C-123) : elle écrivait
+    // `toEqual([...DEAL_STAGES])` quand la liste en comptait six. Elle en compte dix, et la règle
+    // nouvelle refuse `new → relance_1` (on ne relance pas avant d'avoir proposé). L'assertion est
+    // donc resserrée sur les **six** étapes de la feature 016 : depuis une affaire neuve, la veille
+    // n'est **pas** atteignable — c'est l'exact contraire d'un affaiblissement.
+    expect(allowedStagesFrom("new")).toEqual(["new", "qualified", "proposal", "negotiation", "won", "lost"]);
   });
 });
 

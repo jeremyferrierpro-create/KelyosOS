@@ -235,7 +235,10 @@ const ImageAnalyzeInput = z
     /** Chemin relatif vers l'image dans le périmètre autorisé. */
     subpath: z.string().min(1).max(300),
     /** Opérations à effectuer. */
-    operations: z.array(z.enum(["metadata", "dimensions", "format"])).default(["metadata", "dimensions", "format"]),
+    // Geste E du 08/11/2026 — les deux capacités SÉMANTIQUES rejoignent la liste fermée de la chaîne vision
+    // (`src/lib/vision/chain.ts`). Une capacité sans modèle est refusée NOMMÉMENT (`vision_model_unavailable`),
+    // jamais rendue comme une métadonnée déguisée en analyse.
+    operations: z.array(z.enum(["metadata", "dimensions", "format", "describe", "ocr"])).default(["metadata", "dimensions", "format"]),
   })
   .strict();
 type ImageAnalyzeInputT = z.infer<typeof ImageAnalyzeInput>;
@@ -303,12 +306,30 @@ const imageAnalyze: ToolDefinition<ImageAnalyzeInputT> = {
       }
     }
 
-    // Vision analysis: BLOCKED — no model available
+    // Chaîne vision DÉCLARÉE (moteur #11, geste E) : les capacités tenues par lecture d'en-tête le restent, et
+    // les deux capacités sémantiques passent par le modèle local — ou rendent un refus NOMMÉ qui dit quoi faire.
+    const { analyzeImage } = await import("@/lib/vision/service");
+    const sémantiques = input.operations.filter((o) => o === "describe" || o === "ocr");
+    const rapport = await analyzeImage(input.operations, {
+      metadata: { sizeBytes: stat.size, createdAt: stat.birthtime.toISOString(), modifiedAt: stat.mtime.toISOString() },
+      dimensions: result.width !== undefined ? { width: result.width, height: result.height } : null,
+      format: ext.replace(".", ""),
+      base64: sémantiques.length > 0 ? fs.readFileSync(target).toString("base64") : undefined,
+    });
+    result.capabilities = rapport.outcomes.map((o) =>
+      o.status === "held"
+        ? { capability: o.capability, status: "held" }
+        : o.status === "unavailable"
+          ? { capability: o.capability, status: "unavailable", code: o.code, message: o.message }
+          : { capability: o.capability, status: "failed", message: o.message },
+    );
+    result.visionModel = rapport.model;
+    // Compatibilité : `semanticAnalysis` reste rendu, mais il DIT la vérité mesurée au lieu d'un BLOCKED figé.
     result.semanticAnalysis = {
-      status: "BLOCKED",
-      reason: "Aucun modèle de vision (Ollama, cloud) disponible dans cet environnement.",
-      ocr: "BLOCKED",
-      objectDetection: "BLOCKED",
+      status: sémantiques.length === 0 ? "not_requested" : rapport.model.ok ? "available" : "unavailable",
+      model: rapport.model.model,
+      reason: rapport.model.ok ? null : rapport.model.message,
+      installCommand: rapport.model.installCommand,
     };
 
     result.generatedAt = new Date().toISOString();

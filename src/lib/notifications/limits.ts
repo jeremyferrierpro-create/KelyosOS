@@ -81,8 +81,16 @@ export const MAX_BODY_CHARS = 500;
 export const MAX_DEDUPE_KEY_CHARS = 160;
 
 /**
- * Les onze signaux licites — liste fermée, DUO avec le CHECK `kernel_notifications_kind_chk`.
+ * Les treize signaux licites — liste fermée, DUO avec le CHECK `kernel_notifications_kind_chk`.
  * Chaque entrée est un fait que le noyau a DÉJÀ écrit : aucun de ces kinds n'invente un état.
+ *
+ * LES DEUX DERNIÈRES ENTRÉES VIENNENT DE `0032`, ET LE DUO EST EN SUSPENSION tant que
+ * l'acte D-1 n'est pas joué. La liste **mesurée** en base le 29/10/2026 (`limits.test.ts`,
+ * relue dans `pg_get_constraintdef`) en portait **onze** ; `drizzle/0032_pipeline_followups_
+ * schedules.sql` § 5 en déclare **treize** et n'est **pas appliqué** (`log/v7-probe-0032.log`).
+ * Écrire ici dans le sens code → base est le seul ordre qui ne casse rien : la base refuse
+ * aujourd'hui une ligne `followup_due` (`23514`), et `0032` n'est pas rejoué pour faire passer
+ * un compte. L'état est NOMMÉ (invariant 15), pas ravalé.
  */
 export const NOTIFICATION_KINDS = [
   "invoice_overdue",
@@ -96,6 +104,8 @@ export const NOTIFICATION_KINDS = [
   "orchestrated_blocked",
   "orchestrated_timed_out",
   "deal_expected_close",
+  "followup_due",
+  "installment_due",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -103,7 +113,11 @@ export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 export const NOTIFICATION_SEVERITIES = ["info", "warning", "urgent"] as const;
 export type NotificationSeverity = (typeof NOTIFICATION_SEVERITIES)[number];
 
-/** Les six natures d'objet signalable, DUO avec `kernel_notifications_entity_kind_chk`. */
+/**
+ * Les huit natures d'objet signalable, DUO avec `kernel_notifications_entity_kind_chk`.
+ * Même suspension que `NOTIFICATION_KINDS` : `followup` et `installment` sont déclarées par
+ * `0032` § 5, pas encore par la base.
+ */
 export const NOTIFICATION_ENTITY_KINDS = [
   "document",
   "deliverable",
@@ -111,6 +125,8 @@ export const NOTIFICATION_ENTITY_KINDS = [
   "approval",
   "orchestrated",
   "deal",
+  "followup",
+  "installment",
 ] as const;
 export type NotificationEntityKind = (typeof NOTIFICATION_ENTITY_KINDS)[number];
 
@@ -127,6 +143,8 @@ export const NOTIFICATION_SOURCES = [
   "kernel_mission_approvals",
   "kernel_orchestrated_missions",
   "crm_deals",
+  "crm_followups",
+  "erp_document_installments",
 ] as const;
 export type NotificationSource = (typeof NOTIFICATION_SOURCES)[number];
 
@@ -138,6 +156,8 @@ export const SOURCE_REQUIRED_SCOPE: Record<NotificationSource, string> = {
   kernel_mission_approvals: "mission:read",
   kernel_orchestrated_missions: "mission:read",
   crm_deals: "crm:read",
+  crm_followups: "crm:read",
+  erp_document_installments: "erp:read",
 };
 
 /**
@@ -150,6 +170,13 @@ export const SOURCE_REQUIRED_SCOPE: Record<NotificationSource, string> = {
  *   * `warning` = ça glisse (livrable en retard ou bloqué, mission en attente dont
  *     l'approbation se lit par sa propre alerte) ;
  *   * `info` = ça arrive (échéance dans l'horizon, clôture attendue).
+ *
+ * LES DEUX LIGNES `0032`, ET POURQUOI ELLES NE SONT PAS `urgent`. Une relance due n'est ni une
+ * somme due en retard ni le noyau arrêté : c'est une tâche humaine qui **glisse** si on ne la
+ * fait pas, donc `warning`. Et une échéance de règlement **dans l'horizon** est un rappel, donc
+ * `info` : le retard d'argent sur un document est déjà dit par `invoice_overdue`, et une seconde
+ * alerte plus urgente sur le même fait divis l'attention au lieu de la donner (même raison que
+ * le livrable bloqué qui ne produit pas sa propre alerte d'échéance, `signals.ts:299`).
  */
 export const KIND_META: Record<NotificationKind, { entityKind: NotificationEntityKind; severity: NotificationSeverity }> = {
   invoice_overdue: { entityKind: "document", severity: "urgent" },
@@ -163,6 +190,8 @@ export const KIND_META: Record<NotificationKind, { entityKind: NotificationEntit
   orchestrated_blocked: { entityKind: "orchestrated", severity: "urgent" },
   orchestrated_timed_out: { entityKind: "orchestrated", severity: "urgent" },
   deal_expected_close: { entityKind: "deal", severity: "info" },
+  followup_due: { entityKind: "followup", severity: "warning" },
+  installment_due: { entityKind: "installment", severity: "info" },
 };
 
 /** Les kinds qui portent un chiffre de temps (et donc un `as_of` qui date le jugement). */
@@ -173,6 +202,8 @@ const TIME_BEARING_KINDS: readonly NotificationKind[] = [
   "deliverable_due_soon",
   "approval_expiring",
   "deal_expected_close",
+  "followup_due",
+  "installment_due",
 ];
 
 export function isNotificationKind(value: unknown): value is NotificationKind {

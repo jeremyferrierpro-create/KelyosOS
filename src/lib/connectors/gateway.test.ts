@@ -65,7 +65,7 @@ describe("callUpstream — formes de requête construites serveur", () => {
     await callUpstream(
       CONNECTORS["llm.gemini"],
       "complete",
-      { prompt: "Bonjour", model: "gemini-2.0-flash" },
+      { prompt: "Bonjour", model: "gemini-2.5-flash-lite" },
       SECRET,
       { fetchImpl: fetchMock as unknown as typeof fetch, now: () => 0 },
     );

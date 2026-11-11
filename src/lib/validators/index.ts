@@ -43,7 +43,14 @@ export const ArtifactSaveSchema = z.object({
   projectId: z.string().uuid().optional(),
   missionId: z.string().uuid().optional(),
   title: z.string().min(1, "Le titre de l'artefact est requis").max(255),
-  type: z.enum(["spec", "code", "design", "test", "doc", "dwwm_deliverable"]).default("doc"),
+  // 030 T016 — deux valeurs **additives** (`diagram`, `schema_model`). 032 T016 — une troisième (`maquette`),
+  // **additive** elle aussi. La colonne `artifacts.type` est un `varchar(50)` sans `CHECK` (mesuré en base,
+  // `log/v8-probe-atelier.log` § « 0 CHECK de type », re-mesuré le 08/11 par `log/v10-probe-maquettage4.log`) :
+  // la frontière est donc **ici**, et l'élargir n'exige ni migration ni acte de base.
+  // `design` **n'est pas détourné** : il signifie `note` côté client (`persistenceClient.ts:274`).
+  type: z
+    .enum(["spec", "code", "design", "test", "doc", "dwwm_deliverable", "diagram", "schema_model", "maquette"])
+    .default("doc"),
   filePath: z.string().max(255).optional(),
   // CRITIQUE : Interdire le contenu vide pour éliminer le bug P0 d'artefacts tronqués
   content: z.string().min(1, "Le contenu de l'artefact ne peut pas être vide"),

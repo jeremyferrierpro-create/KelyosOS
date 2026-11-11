@@ -23,6 +23,8 @@ import { SCOPE } from "./types";
 // `src/lib/catalogue/evidence.test.ts`). Un registre d'outils ne doit pas être optionnel.
 import { DEV_TOOLS } from "./tools-dev";
 import { SPECIALIZED_TOOLS } from "./tools-specialized";
+import { MAIL_TOOLS } from "./tools-mail";
+import { CRM_TOOLS } from "./tools-crm";
 
 /** Server-provided context handed to every tool. `root` is never caller-controlled. */
 export interface ToolRunContext {
@@ -200,6 +202,8 @@ export function buildDefaultRegistry(): ToolRegistry {
   // manque, l'échec doit être bruyant, pas un registre amputé.
   for (const t of DEV_TOOLS as ToolDefinition[]) r.set(t.id, t);
   for (const t of SPECIALIZED_TOOLS as ToolDefinition[]) r.set(t.id, t);
+  for (const t of MAIL_TOOLS as ToolDefinition[]) r.set(t.id, t);
+  for (const t of CRM_TOOLS as ToolDefinition[]) r.set(t.id, t);
   return r;
 }
 

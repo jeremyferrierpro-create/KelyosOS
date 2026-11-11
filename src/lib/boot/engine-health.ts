@@ -2,10 +2,13 @@
  * KelyOS — Santé par moteur : logique PURE du balayage du catalogue.
  *
  * Le moteur d'intégrité ne se contente pas de compter les moteurs : il évalue
- * CHACUN d'eux (les 28 historiques + tout moteur futur ajouté au catalogue,
- * itérés dynamiquement) à partir de FAITS RÉELS et non sensibles :
+ * CHACUN d'eux (les 31 du catalogue — 28 historiques + ajouts ADR-0003 — et
+ * tout moteur futur ajouté au catalogue, itérés dynamiquement) à partir de
+ * FAITS RÉELS et non sensibles :
  *  - intégrité des dépendances (tous les `dependencies` existent dans le catalogue) ;
  *  - validité des références skills (tous les `skillRefs` existent) ;
+ *  - activité RÉELLE des outils du registre (`toolRefs` résolus dans
+ *    `buildDefaultRegistry`, jamais supposés présents) ;
  *  - maturité et validation RÉELLES (issues de l'audit, jamais réévaluées à la hausse) ;
  *  - disponibilité des ressources que l'on sait réellement mesurer (base, secret).
  *
@@ -23,6 +26,10 @@ export interface EngineHealthContext {
   engineIds: Set<string>;
   /** IDs de tous les skills du catalogue (validité des `skillRefs`). */
   skillIds: Set<string>;
+  /** IDs de tous les outils du registre gouverné (`buildDefaultRegistry`).
+   * Un moteur qui déclare un `toolRefs` absent du registre est `fail`
+   * (référence cassée réelle — 051 : garde anti-fantôme). */
+  toolIds?: Set<string>;
   /** Ressources réellement sondées côté serveur (on n'affirme que ce qu'on mesure). */
   resources: { database: boolean; authSecret: boolean };
 }
@@ -36,6 +43,8 @@ export interface EngineHealth {
   status: DiagStatus;
   missingDeps: string[];
   invalidSkills: string[];
+  /** Outils déclarés en `toolRefs` mais absents du registre gouverné. */
+  missingTools: string[];
   missingResources: string[];
   /** Libellé court ASSAINI (aucun secret, aucun chemin). */
   reason: string;
@@ -49,6 +58,9 @@ const DEAD_MATURITY = new Set(["BLOCKED", "DEPRECATED"]);
 export function assessEngine(e: EngineEntry, ctx: EngineHealthContext): EngineHealth {
   const missingDeps = e.dependencies.filter((d) => !ctx.engineIds.has(d));
   const invalidSkills = e.skillRefs.filter((s) => !ctx.skillIds.has(s));
+  // 051 — un moteur qui déclare un outil absent du registre ment sur son
+  // activité réelle : référence cassée, comme une dépendance cassée.
+  const missingTools = ctx.toolIds ? e.toolRefs.filter((t) => !ctx.toolIds!.has(t)) : [];
 
   const needsDb = e.resourceRequirements.some((r) => /DATABASE_URL/i.test(r));
   const needsSecret = e.resourceRequirements.some((r) => /RUNTIME_SECRET/i.test(r));
@@ -68,6 +80,9 @@ export function assessEngine(e: EngineEntry, ctx: EngineHealthContext): EngineHe
   } else if (invalidSkills.length > 0) {
     status = "fail";
     reason = `${invalidSkills.length} référence(s) skill invalide(s)`;
+  } else if (missingTools.length > 0) {
+    status = "fail";
+    reason = `${missingTools.length} outil(s) du registre absent(s) : ${missingTools.slice(0, 3).join(", ")}`;
   } else if (DEAD_MATURITY.has(e.implementationStatus)) {
     status = "fail";
     reason = "moteur bloqué / déprécié";
@@ -94,6 +109,7 @@ export function assessEngine(e: EngineEntry, ctx: EngineHealthContext): EngineHe
     status,
     missingDeps,
     invalidSkills,
+    missingTools,
     missingResources,
     reason,
   };
@@ -110,7 +126,7 @@ export interface EngineSweepSummary {
   warn: number;
   fail: number;
   unavailable: number;
-  /** Moteurs avec au moins une anomalie de référence (dépendance/skill cassée). */
+  /** Moteurs avec au moins une anomalie de référence (dépendance/skill/outil cassée). */
   brokenRefs: number;
 }
 
@@ -118,7 +134,7 @@ export function summarizeSweep(list: EngineHealth[]): EngineSweepSummary {
   const s: EngineSweepSummary = { total: list.length, ok: 0, warn: 0, fail: 0, unavailable: 0, brokenRefs: 0 };
   for (const h of list) {
     s[h.status] += 1;
-    if (h.missingDeps.length > 0 || h.invalidSkills.length > 0) s.brokenRefs += 1;
+    if (h.missingDeps.length > 0 || h.invalidSkills.length > 0 || h.missingTools.length > 0) s.brokenRefs += 1;
   }
   return s;
 }

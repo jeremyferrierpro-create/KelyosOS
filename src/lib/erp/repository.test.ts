@@ -421,6 +421,135 @@ describe("addPayment — la place se vérifie AVANT l'écriture", () => {
     expect(res.ok).toBe(false);
     if (!res.ok) expect(res.reason).toBe("not_found");
   });
+
+  // --- Feature 044, FR-007 : `installmentId` est ADDITIF, la voie reste unique ------------------
+
+  const ECHEANCE_1 = "eeeeeeee-0000-4000-8000-0000000000e1";
+  const ECHEANCE_2 = "eeeeeeee-0000-4000-8000-0000000000e2";
+
+  /** Deux parts sur un total de 18 000 : 6 000 bps puis le **solde** (7 200), résolues par 043. */
+  function echeances() {
+    return [
+      {
+        id: ECHEANCE_1,
+        position: 1,
+        label: "Acompte",
+        shareBps: 6000,
+        amountCents: null,
+        triggerCode: "date",
+        dueAfterDays: null,
+        dueOn: "2026-11-15",
+        sourceTermsCode: null,
+      },
+      {
+        id: ECHEANCE_2,
+        position: 2,
+        label: "Solde",
+        shareBps: 4000,
+        amountCents: null,
+        triggerCode: "date",
+        dueAfterDays: null,
+        dueOn: "2026-12-15",
+        sourceTermsCode: null,
+      },
+    ];
+  }
+
+  it("NON-RÉGRESSION : sans `installmentId`, l'instruction ne nomme ni l'échéance ni la colonne", async () => {
+    h.rows([documentRow(encaissable)]);
+    h.rows([{ id: DOC }]);
+    h.rows([{ id: "p9", documentId: DOC, installmentId: null, amountCents: 1000, method: "transfer", reference: null, paidOn: "2026-02-02", createdAt: new Date("2026-02-02T09:00:00Z") }]);
+
+    const res = await addPayment(TENANT, { documentId: DOC, amountCents: 1000 }, null);
+
+    expect(res.ok).toBe(true);
+    // Une seule instruction NUE (le verrou) : la résolution d'échéancier n'a même pas été lue.
+    expect(h.statements()).toHaveLength(1);
+    const verrou = h.statements()[0].sql;
+    expect(verrou).not.toMatch(/erp_document_installments/);
+    expect(verrou).not.toMatch(/installment_id/);
+  });
+
+  it("cibler une échéance ajoute TROIS gardes au même verrou, pas une seconde voie", async () => {
+    h.rows([documentRow(encaissable)]);
+    h.rows(echeances());
+    h.rows([{ id: DOC }]);
+    h.rows([{ id: "p8", documentId: DOC, installmentId: ECHEANCE_1, amountCents: 10000, method: "transfer", reference: null, paidOn: "2026-02-02", createdAt: new Date("2026-02-02T09:00:00Z") }]);
+
+    const res = await addPayment(TENANT, { documentId: DOC, amountCents: 10000, installmentId: ECHEANCE_1 }, null);
+
+    expect(res.ok).toBe(true);
+    const verrou = h.statements()[0].sql;
+    // (a) la cible appartient bien à CE document, (b) le total qui a servi à résoudre la part n'a pas
+    // bougé sous le verrou, (c) la place de la LIGUE se compare à la somme relue en base.
+    expect(verrou).toMatch(/EXISTS \([\s\S]*?"erp_document_installments" i[\s\S]*?i\."document_id" = d\."id"/);
+    expect(verrou).toMatch(/d\."total_cents" = /);
+    expect(verrou).toMatch(/p\."installment_id" = /);
+    // Et le plafond du DOCUMENT reste exigé : une échéance n'ouvre pas le droit de dépasser le total.
+    expect(verrou).toMatch(/d\."total_cents" >= COALESCE\(\([\s\S]*?p\."document_id" = d\."id"/);
+    if (res.ok) expect(res.payment.installmentId).toBe(ECHEANCE_1);
+  });
+
+  it("la place se juge PAR ÉCHÉANCE : le refus rend la place relue, pas celle du client", async () => {
+    h.rows([documentRow(encaissable)]); // 18 000 → solde résolu 7 200
+    h.rows(echeances());
+    h.rows([{ id: null }]); // le verrou n'a rien rendu
+    h.rows([documentRow(encaissable)]); // relecture : le total n'a pas bougé
+    h.rows([{ deja: 6000 }]); // 6 000 déjà rattachés à cette échéance
+
+    const res = await addPayment(TENANT, { documentId: DOC, amountCents: 3000, installmentId: ECHEANCE_2 }, null);
+
+    expect(res.ok).toBe(false);
+    if (!res.ok && res.reason === "installment_over_capacity") {
+      expect(res.allowedCents).toBe(1200); // 7 200 − 6 000, par `installmentCapacityCents` (rappelé)
+      expect(res.message).toMatch(/1200/);
+      expect(res.installmentId).toBe(ECHEANCE_2);
+    }
+    // Deux instructions NUEs : le verrou qui a refusé, puis la somme relue pour NOMMER la place.
+    expect(h.statements()).toHaveLength(2);
+    expect(h.pending()).toBe(0);
+  });
+
+  it("total changé sous le verrou : `plan_changed`, rien n'est écrit et la part stale n'est pas utilisée", async () => {
+    h.rows([documentRow(encaissable)]); // 18 000 au moment de résoudre
+    h.rows(echeances());
+    h.rows([{ id: null }]);
+    h.rows([documentRow({ subtotalCents: 20000, taxCents: 0 })]); // relu à 20 000
+
+    const res = await addPayment(TENANT, { documentId: DOC, amountCents: 7000, installmentId: ECHEANCE_2 }, null);
+
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.reason).toBe("plan_changed");
+    expect(h.statements()).toHaveLength(1); // le verrou seul : pas de relecture de capacité
+  });
+
+  it("échéance d'un autre document ou voisin : `installment_not_found`, avant toute écriture", async () => {
+    h.rows([documentRow(encaissable)]);
+    h.rows(echeances());
+
+    const res = await addPayment(
+      TENANT,
+      { documentId: DOC, amountCents: 1000, installmentId: "eeeeeeee-0000-4000-8000-0000000000ff" },
+      null,
+    );
+
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.reason).toBe("installment_not_found");
+    // Aucune instruction NUE : le refus tombe avant d'écrire, et les deux lectures ont consommé leurs
+    // étapes (`pending` à zéro prouve qu'il n'en reste pas une troisième en file).
+    expect(h.statements()).toHaveLength(0);
+    expect(h.pending()).toBe(0);
+  });
+
+  it("document sans échéancier, cible demandée : même refus — l'absence n'est pas devinée", async () => {
+    h.rows([documentRow(encaissable)]);
+    h.rows([]); // aucun plan posé
+
+    const res = await addPayment(TENANT, { documentId: DOC, amountCents: 1000, installmentId: ECHEANCE_1 }, null);
+
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.reason).toBe("installment_not_found");
+  });
 });
 
 describe("convertQuote — une facture, sa trace, un seul chemin", () => {

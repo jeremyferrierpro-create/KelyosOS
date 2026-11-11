@@ -15,6 +15,7 @@ import Spotlight from "./Spotlight";
 import ControlCenter from "./ControlCenter";
 import Notifications from "./Notifications";
 import VoiceOrb from "./VoiceOrb";
+import JarvisButton from "./JarvisButton";
 import { useSession } from "@/lib/session/useSession";
 import { asset } from "@/lib/env";
 
@@ -47,6 +48,34 @@ export default function Desktop() {
   // métier. L'interface connaît donc son identité sans essuyer un 401.
   useEffect(() => {
     if (booted) void useSession.getState().refresh();
+  }, [booted]);
+
+  // Moteur #18 : le retour du consentement Google arrive avec `?app=settings&section=messagerie&mail=…`
+  // dans l'URL. On ouvre Réglages sur l'onglet Messagerie et on affiche le verdict, au lieu de
+  // laisser l'utilisateur deviner pourquoi rien ne s'est connecté.
+  useEffect(() => {
+    if (!booted || typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("app") !== "settings" || params.get("section") !== "messagerie") return;
+    const verdict = params.get("mail");
+    const reason = params.get("reason");
+    if (verdict === "connected") {
+      useOS.getState().openApp("settings");
+      window.setTimeout(() => window.dispatchEvent(new CustomEvent("kelyos:settings-tab", { detail: "messagerie" })), 100);
+      const account = params.get("account");
+      useOS.getState().notify({ title: "Boîte connectée", body: account ? `${account} est connectée.` : "Boîte Gmail connectée." });
+    } else if (verdict === "error") {
+      useOS.getState().openApp("settings");
+      window.setTimeout(() => window.dispatchEvent(new CustomEvent("kelyos:settings-tab", { detail: "messagerie" })), 100);
+      useOS.getState().notify({ title: "Connexion Google refusée", body: reason ?? "Consentement incomplet.", icon: "Mail", color: "#fb7185" });
+    }
+    if (verdict) {
+      params.delete("mail");
+      params.delete("reason");
+      params.delete("account");
+      const rest = params.toString();
+      window.history.replaceState(null, "", `${window.location.pathname}${rest ? `?${rest}` : ""}`);
+    }
   }, [booted]);
 
   // sync accent into the CSS custom property
@@ -101,6 +130,10 @@ export default function Desktop() {
           <ControlCenter />
           <Notifications />
           <VoiceOrb />
+          {/* 051 — bouton Jarvis global : omniprésent, hors fenêtre, même geste que le micro */}
+          <div className="pointer-events-auto fixed bottom-2 right-2 z-[115]">
+            <JarvisButton />
+          </div>
           {/* spotlight hint, bottom-left */}
           {wins.length === 0 && !spotlightOpen && (
             <div className="pointer-events-none fixed bottom-24 left-6 z-0">

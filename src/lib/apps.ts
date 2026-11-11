@@ -11,7 +11,15 @@ export type AppId =
   | "terminal"
   | "files"
   | "notes"
-  | "settings";
+  | "calendar"
+  | "settings"
+  /** 030 T020 — la 12ᵉ application, ajoutée **sans toucher aux onze autres** (garde `ecran-diagrammes-surface.test.ts`). */
+  | "diagrammes"
+  /** 032 T019 — la 13ᵉ application, ajoutée **sans toucher aux douze autres** (garde `ecran-maquettes-surface.test.ts`). */
+  | "maquettes"
+  | "mail"
+  /** 042 — le hub production web : lecture agrégée deal, jamais d'écriture directe. */
+  | "production";
 
 export interface AppMeta {
   id: AppId;
@@ -144,6 +152,17 @@ export const APPS: AppMeta[] = [
     dock: true,
   },
   {
+    id: "calendar",
+    name: "Agenda",
+    icon: "Calendar",
+    color: "#34d399",
+    w: 1080,
+    h: 720,
+    minW: 680,
+    minH: 480,
+    dock: true,
+  },
+  {
     id: "settings",
     name: "Settings",
     icon: "Settings",
@@ -154,7 +173,65 @@ export const APPS: AppMeta[] = [
     minH: 420,
     dock: true,
   },
+  {
+    // 030 T020 (C-109 / P073) — l'atelier de modélisation : rendu local d'un sous-ensemble Mermaid
+    // et modèle de schéma avec ses deux vues. Large fenêtre assumée : deux volets côte à côte
+    // (source / rendu) plus un onglet schéma. `dock: true` comme les onze autres.
+    id: "diagrammes",
+    name: "Diagrammes",
+    icon: "Shapes",
+    color: "#5eead4",
+    w: 1120,
+    h: 720,
+    minW: 720,
+    minH: 480,
+    dock: true,
+  },
+  {
+    // 032 T019 (C-111 / P074) — l'atelier de maquettage : canevas de blocs ordonnés, trois largeurs,
+    // jetons lus à la source et export TSX gouverné. Large fenêtre assumée : trois volets côte à côte
+    // (canevas / aperçu / export). `dock: true` comme les douze autres.
+    id: "maquettes",
+    name: "Maquettes",
+    icon: "LayoutTemplate",
+    color: "#f0abfc",
+    w: 1160,
+    h: 740,
+    minW: 760,
+    minH: 500,
+    dock: true,
+  },
+  { id: "mail", name: "Mail", icon: "Mail", color: "#38bdf8", w: 1080, h: 720, minW: 680, minH: 480, dock: true },
+  { id: "production", name: "Production", icon: "Factory", color: "#fb923c", w: 1120, h: 720, minW: 720, minH: 480, dock: true },
 ];
+
+export const DOCK_GROUPS = [
+  // 051 — Dock « espaces d'abord » : l'espace s'affiche en premier,
+  // les applications apparaissent au survol de l'espace (menu vertical).
+  // Intitulés demandés : Gestion, Projet, IA, Outils, Pilotage, Système.
+  // Couleurs conservées (menu coloré comme initialement) : chaque espace
+  // porte sa couleur, chaque app garde la sienne dans le menu au survol.
+  { id: "gestion", label: "Gestion", icon: "Briefcase", color: "#38bdf8" },
+  { id: "projet", label: "Projet", icon: "FolderKanban", color: "#f472b6" },
+  { id: "ia", label: "IA", icon: "BrainCircuit", color: "#7c6cff" },
+  { id: "outils", label: "Outils", icon: "Wrench", color: "#f59e0b" },
+  { id: "pilotage", label: "Pilotage", icon: "Gauge", color: "#22d3ee" },
+  { id: "systeme", label: "Système", icon: "Settings", color: "#9aa3b8" },
+] as const;
+export type DockGroupId = (typeof DOCK_GROUPS)[number]["id"];
+/** Classement central : le shell ne redéclare aucune liste d'applications.
+ * 051 — reclassement demandé : CRM/ERP/facturation + mail/agenda en Gestion ;
+ * espaces + production + files en Projet ; assistant + agents en IA ;
+ * code/terminal/diagrammes/maquettes en Outils ; dashboard seul en Pilotage
+ * (supervision, lancement direct au clic) ; notes + réglages en Système. */
+export const DOCK_APP_GROUP: Record<AppId, DockGroupId> = {
+  crm: "gestion", erp: "gestion", mail: "gestion", calendar: "gestion",
+  workspaces: "projet", production: "projet", files: "projet",
+  assistant: "ia", agents: "ia",
+  code: "outils", terminal: "outils", diagrammes: "outils", maquettes: "outils",
+  dashboard: "pilotage",
+  notes: "systeme", settings: "systeme",
+};
 
 export const APP_MAP: Record<AppId, AppMeta> = Object.fromEntries(
   APPS.map((a) => [a.id, a]),

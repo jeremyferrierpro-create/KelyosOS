@@ -55,6 +55,15 @@ export const DEMO_SCOPES: string[] = [
   // commercial (décision 018, épinglée ci-dessous). Le donner quand même rendrait la capacité
   // « atteignable » sans qu'elle puisse aboutir — une promesse creuse, pas une livraison.
   SCOPE.mailRead,
+  // Feature 046 (FR-009, arbitrage G6) — le catalogue runtime passe sous session + portée.
+  // La section « Catalogue » du cockpit est une surface DÉMONTREE et livrée (LOT 22/23) : sans
+  // cette LECTURE, chaque visiteur démo verrait un 403 à la place du catalogue — une régression
+  // fonctionnelle créée par la garde, ce qu'une garde ne doit jamais faire. Le présent acquis
+  // était ANONYME sur ces trois voies ; accorder `runtime:read` au seul tenant démo est donc
+  // STRICTEMENT plus étroit qu'avant, et ne touche aucun domaine métier (`erp/crm/production`).
+  // Les deux tests qui épinglent cette liste (`session.test.ts`, `session-lifecycle.test.ts`)
+  // sont mis à jour dans la MÊME décision, comme la règle 021 l'exige.
+  SCOPE.runtimeRead,
 ];
 
 function needDb() {

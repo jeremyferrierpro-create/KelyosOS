@@ -25,6 +25,12 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
  * écritures, ce qui veut dire qu'un règlement supprimé rend l'état juste sans aucune
  * écriture de correction.
  *
+ * Feature 044 — **additif** : le corps peut nommer une `installmentId` (échéance du même document,
+ * même tenant). Cela n'ouvre **aucune voie parallèle** : c'est le même `addPayment`, la même
+ * instruction, et le plafond du document reste exigé en plus de celui de la ligne. Sans
+ * `installmentId`, la voie est exactement celle d'avant (`over_capacity` compris) — non-régression
+ * testée.
+ *
  * LE REFUS QUI COMPTE : un règlement qui dépasserait le total de la facture répond **409**
  * avec la place réellement restante (`allowedCents`, en centimes). Ce plafond n'est pas
  * contrôlé par une lecture suivie d'une écriture — deux requêtes concurrentes s'y glisseraient :
@@ -75,6 +81,23 @@ export async function POST(req: NextRequest) {
         reason: "over_capacity",
         allowedCents: result.allowedCents,
       });
+    }
+    // Feature 044 (FR-007) — le règlement visait une **échéance** : la place rendue est celle de cette
+    // ligne, pas du document. Les deux plafonds sont dans la même instruction, donc aucun des deux ne
+    // se contrôle par une lecture suivie d'une écriture.
+    if (result.reason === "installment_over_capacity") {
+      throw KernelError.conflict(result.message, {
+        reason: "installment_over_capacity",
+        allowedCents: result.allowedCents,
+        installmentId: result.installmentId,
+      });
+    }
+    if (result.reason === "plan_changed") {
+      throw KernelError.conflict(result.message, { reason: "plan_changed" });
+    }
+    if (result.reason === "installment_not_found") {
+      // Échéance d'un voisin, d'une autre facture, ou inexistante : les trois se rendent identiques.
+      throw KernelError.notFound(result.message, { reason: "installment_not_found" });
     }
     // Ni une facture, ni émise : un paiement sur un brouillon ou sur un devis serait une
     // écriture comptable sans titre opposable.

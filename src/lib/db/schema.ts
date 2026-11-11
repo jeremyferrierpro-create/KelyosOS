@@ -111,7 +111,7 @@ export const artifacts = pgTable(
       onDelete: "cascade",
     }),
     title: varchar("title", { length: 255 }).notNull(),
-    type: varchar("type", { length: 50 }).notNull(), // spec | code | design | test | doc | dwwm_deliverable
+    type: varchar("type", { length: 50 }).notNull(), // spec | code | design | test | doc | dwwm_deliverable | diagram | schema_model (030 T016, additif ; aucun CHECK en base, la frontière est dans `validators`)
     filePath: varchar("file_path", { length: 255 }),
     content: text("content").notNull(), // Contenu Markdown / Code intégral (P0 Fix)
     version: integer("version").default(1).notNull(),
@@ -1066,6 +1066,10 @@ export const crmDeals = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [
+    // Index **unique** (et non contrainte) posé par `0031:54` et rejoué par `0032` sous le même nom avec
+    // `IF NOT EXISTS` : il porte la cible de la FK composite `erp_price_versions_deal_fk` (0031) puis
+    // de `crm_followups_deal_fk` (0032). Les deux actes sont ainsi indépendants de leur ordre.
+    uniqueIndex("crm_deals_tenant_id_unique_index").on(table.tenantId, table.id),
     foreignKey({
       name: "crm_deals_contact_fk",
       columns: [table.tenantId, table.contactId],
@@ -1077,7 +1081,7 @@ export const crmDeals = pgTable(
     index("idx_crm_deals_tenant_project").on(table.tenantId, table.kernelProjectId),
     check(
       "crm_deals_stage_chk",
-      sql`${table.stage} IN ('new', 'qualified', 'proposal', 'negotiation', 'won', 'lost')`,
+      sql`${table.stage} IN ('new', 'qualified', 'proposal', 'negotiation', 'relance_1', 'relance_2', 'relance_3', 'won', 'lost', 'dead')`,
     ),
     check("crm_deals_amount_chk", sql`${table.amountCents} >= 0`),
     check("crm_deals_currency_chk", sql`${table.currency} ~ '^[A-Z]{3}$'`),
@@ -1124,12 +1128,15 @@ export const erpDocuments = pgTable(
     dueOn: date("due_on", { mode: "string" }),
     paymentTermDays: integer("payment_term_days").default(30).notNull(),
     // La clé étrangère COMPOSITE de cette colonne vers `erp_documents (tenant_id, id)`
-    // (`erp_documents_source_quote_fk`, `ON DELETE SET NULL`) existe dans la migration
-    // 0018 et est Vérifiée en base par `apply-0018.mjs`. Elle n'est PAS déclarée ici :
-    // une table qui se référence elle-même dans son propre initialiseur tombe sous
-    // l'inférence circulaire de TypeScript (TS7022). La base reste la source de
-    // l'intégrité — le dépôt, lui, passe par `convertQuote` qui ne fabrique que des
-    // devis `accepted` DU MÊME tenant.
+    // (`erp_documents_source_quote_fk`) existe dans la migration 0018 et est VÉRIFIÉE en base par
+    // `apply-0018.mjs`. Elle n'est PAS déclarée ici : une table qui se référence elle-même dans
+    // son propre initialiseur tombe sous l'inférence circulaire de TypeScript (TS7022).
+    // FORME RÉELLE EN BASE, relue le 03/11 : `ON DELETE SET NULL ("source_quote_id")` — la
+    // qualification par colonne est l'objet de `drizzle/0030_fk_set_null_columns.sql` (feature
+    // 047) : le `SET NULL` non qualifié de 0018 nullifiait aussi `tenant_id` et faisait échouer
+    // la suppression du devis en `23502`, ce qui contredisait la promesse « le devis d'origine
+    // est une trace, pas une dépendance ». La base reste l'autorité de l'intégrité ; le dépôt
+    // passe par `convertQuote`, qui ne fabrique que des devis `accepted` DU MÊME tenant.
     sourceQuoteId: uuid("source_quote_id"),
     // Recalculés par le dépôt depuis les lignes à chaque écriture ; une valeur
     // transmise par un client n'est jamais lue (FR-004).
@@ -1243,6 +1250,10 @@ export const erpDocumentLines = pgTable(
     netWeightGrams: integer("net_weight_grams"),
     // BT-130 : référencé dans `ref_unit_codes` (code RÉEL ou absent ; jamais un `UNIT` inventé).
     unitCode: varchar("unit_code", { length: 3 }),
+    // 0031 / FR-007 : **trace** de la prestation d'origine. Jamais un chemin de résolution de prix (D-5).
+    // Sa FK composite `erp_document_lines_service_fk` n'existe que dans `drizzle/0031` § 11 : la cible
+    // `erpServices` est déclarée plus bas et `drizzle-orm` exige la colonne cible immédiatement.
+    serviceId: uuid("service_id"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
@@ -1293,6 +1304,67 @@ export const erpDocumentLines = pgTable(
 export type ErpDocumentLine = typeof erpDocumentLines.$inferSelect;
 export type NewErpDocumentLine = typeof erpDocumentLines.$inferInsert;
 
+export const erpDocumentInstallments = pgTable(
+  "erp_document_installments",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => kernelTenants.id, { onDelete: "cascade" }),
+    documentId: uuid("document_id").notNull(),
+    label: varchar("label", { length: 120 }).notNull(),
+    position: integer("position").notNull(),
+    shareBps: integer("share_bps"),
+    amountCents: integer("amount_cents"),
+    triggerCode: varchar("trigger_code", { length: 20 }).default("date").notNull(),
+    dueAfterDays: integer("due_after_days"),
+    dueOn: date("due_on", { mode: "string" }),
+    sourceTermsCode: varchar("source_terms_code", { length: 30 }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    unique("erp_document_installments_tenant_id_unique").on(table.tenantId, table.id),
+    unique("erp_document_installments_document_position_unique").on(
+      table.tenantId,
+      table.documentId,
+      table.position,
+    ),
+    foreignKey({
+      name: "erp_document_installments_document_fk",
+      columns: [table.tenantId, table.documentId],
+      foreignColumns: [erpDocuments.tenantId, erpDocuments.id],
+    }).onDelete("cascade"),
+    check(
+      "erp_document_installments_trigger_chk",
+      sql`${table.triggerCode} IN ('on_acceptance', 'on_delivery', 'date')`,
+    ),
+    check(
+      "erp_document_installments_kind_chk",
+      sql`(${table.shareBps} IS NULL AND ${table.amountCents} IS NOT NULL)
+        OR (${table.shareBps} IS NOT NULL AND ${table.amountCents} IS NULL)`,
+    ),
+    check("erp_document_installments_share_chk", sql`${table.shareBps} IS NULL OR ${table.shareBps} BETWEEN 1 AND 10000`),
+    check("erp_document_installments_amount_chk", sql`${table.amountCents} IS NULL OR ${table.amountCents} > 0`),
+    check("erp_document_installments_position_chk", sql`${table.position} >= 1`),
+    check("erp_document_installments_label_chk", sql`char_length(${table.label}) BETWEEN 1 AND 120`),
+    check(
+      "erp_document_installments_due_days_chk",
+      sql`${table.dueAfterDays} IS NULL OR ${table.dueAfterDays} BETWEEN 0 AND 3650`,
+    ),
+    check(
+      "erp_document_installments_date_chk",
+      sql`(${table.triggerCode} = 'date' AND ${table.dueOn} IS NOT NULL AND ${table.dueAfterDays} IS NULL)
+        OR (${table.triggerCode} <> 'date' AND ${table.dueOn} IS NULL AND ${table.dueAfterDays} IS NOT NULL)`,
+    ),
+  ],
+);
+
+export type CrmFollowup = typeof crmFollowups.$inferSelect;
+export type NewCrmFollowup = typeof crmFollowups.$inferInsert;
+export type ErpDocumentInstallment = typeof erpDocumentInstallments.$inferSelect;
+export type NewErpDocumentInstallment = typeof erpDocumentInstallments.$inferInsert;
+
 export const erpPayments = pgTable(
   "erp_payments",
   {
@@ -1301,6 +1373,9 @@ export const erpPayments = pgTable(
       .notNull()
       .references(() => kernelTenants.id, { onDelete: "cascade" }),
     documentId: uuid("document_id").notNull(),
+    // Feature 044 (0032) : le rattachement **descend** d'un cran — un règlement peut pointer l'échéance
+    // qu'il solde. Nullable : les encaissements nés avant cette migration gardent leur lien au document.
+    installmentId: uuid("installment_id"),
     amountCents: integer("amount_cents").notNull(),
     method: varchar("method", { length: 20 }).default("transfer").notNull(),
     reference: varchar("reference", { length: 120 }),
@@ -1318,8 +1393,18 @@ export const erpPayments = pgTable(
       columns: [table.tenantId, table.documentId],
       foreignColumns: [erpDocuments.tenantId, erpDocuments.id],
     }).onDelete("restrict"),
+    // `RESTRICT` et non `SET NULL` : un encaissement constaté garde la trace de ce qu'il a réglé.
+    // Le DDL de `0032` reste l'autorité (invariant 12) ; ce miroir sert à croiser les noms, pas à engendrer le SQL.
+    foreignKey({
+      name: "erp_payments_installment_fk",
+      columns: [table.tenantId, table.installmentId],
+      foreignColumns: [erpDocumentInstallments.tenantId, erpDocumentInstallments.id],
+    }).onDelete("restrict"),
     index("idx_erp_payments_tenant_document").on(table.tenantId, table.documentId),
     index("idx_erp_payments_tenant_paid_on").on(table.tenantId, table.paidOn),
+    index("idx_erp_payments_tenant_installment")
+      .on(table.tenantId, table.installmentId)
+      .where(sql`${table.installmentId} IS NOT NULL`),
     check("erp_payments_amount_chk", sql`${table.amountCents} > 0`),
     check(
       "erp_payments_method_chk",
@@ -1649,6 +1734,13 @@ export const erpDocumentAttachments = pgTable(
       columns: [table.tenantId, table.documentId],
       foreignColumns: [erpDocuments.tenantId, erpDocuments.id],
     }).onDelete("cascade"),
+    // Pièce jointe = RÉFÉRENCE à l'artefact (`specs/027`), pas copie : elle lui survit.
+    // FORME RÉELLE EN BASE, relue le 03/11 : `ON DELETE SET NULL ("artifact_id")`
+    // (`drizzle/0030_fk_set_null_columns.sql`, feature 047). La qualification par colonne est
+    // hors de portée de `drizzle-orm` (`onDelete` ne prend qu'une action), donc le miroir déclare
+    // `set null` — la variante non qualifiée, mesurée cassante (`23502` sur `tenant_id`) — et le
+    // filet est `src/lib/db/migrations/fk-set-null.test.ts`. Voir le commentaire jumeau de
+    // `prd_deliverables_artifact_fk`.
     foreignKey({
       name: "erp_document_attachments_artifact_fk",
       columns: [table.tenantId, table.artifactId],
@@ -1712,6 +1804,15 @@ export const prdDeliverables = pgTable(
     }).onDelete("cascade"),
     // Preuve de livraison du MÊME tenant, et elle survit au nettoyage du stockage : `SET
     // NULL`, pas `CASCADE` (FR-006 / US4.3).
+    // FORME RÉELLE EN BASE, mesurée le 03/11 : `ON DELETE SET NULL ("artifact_id")` — l'action
+    // est qualifiée COLONNE PAR COLONNE (`drizzle/0030_fk_set_null_columns.sql`, feature 047).
+    // `drizzle-orm` 0.45.4 ne sait pas l'exprimer : `onDelete(action)` prend une action, jamais
+    // une liste de colonnes. Écrire ici `.onDelete("set null")` est donc la seule forme que le
+    // miroir peut dire, et c'est la variante MESURÉE CASSANTE si un `db:generate` la recréait
+    // telle quelle : le `SET NULL` non qualifié nullifie aussi `tenant_id` (`NOT NULL`) et fait
+    // échouer la suppression de l'artefact en `23502`. Le filet est `src/lib/db/migrations/
+    // fk-set-null.test.ts`, qui rend rouge toute migration nouvelle portant cette forme ;
+    // l'autorité du DDL reste `drizzle/`, pas ce fichier.
     foreignKey({
       name: "prd_deliverables_artifact_fk",
       columns: [table.tenantId, table.artifactId],
@@ -1899,12 +2000,12 @@ export const kernelNotifications = pgTable(
     index("idx_kernel_notifications_tenant_entity").on(table.tenantId, table.entityKind, table.entityId),
     check(
       "kernel_notifications_kind_chk",
-      sql`${table.kind} IN ('invoice_overdue', 'invoice_due_soon', 'deliverable_overdue', 'deliverable_due_soon', 'deliverable_blocked', 'approval_pending', 'approval_expiring', 'mission_awaiting_approval', 'orchestrated_blocked', 'orchestrated_timed_out', 'deal_expected_close')`,
+      sql`${table.kind} IN ('invoice_overdue', 'invoice_due_soon', 'deliverable_overdue', 'deliverable_due_soon', 'deliverable_blocked', 'approval_pending', 'approval_expiring', 'mission_awaiting_approval', 'orchestrated_blocked', 'orchestrated_timed_out', 'deal_expected_close', 'followup_due', 'installment_due')`,
     ),
     check("kernel_notifications_severity_chk", sql`${table.severity} IN ('info', 'warning', 'urgent')`),
     check(
       "kernel_notifications_entity_kind_chk",
-      sql`${table.entityKind} IN ('document', 'deliverable', 'mission', 'approval', 'orchestrated', 'deal')`,
+      sql`${table.entityKind} IN ('document', 'deliverable', 'mission', 'approval', 'orchestrated', 'deal', 'followup', 'installment')`,
     ),
     check("kernel_notifications_title_chk", sql`char_length(${table.title}) BETWEEN 1 AND 200`),
     check(
@@ -2039,3 +2140,550 @@ export const kernelMailOutbox = pgTable(
 
 export type KernelMailOutboxRow = typeof kernelMailOutbox.$inferSelect;
 export type NewKernelMailOutbox = typeof kernelMailOutbox.$inferInsert;
+
+/* ============================================================================================
+ * 0031 — MOTEUR DE SERVICES, COÛTS ET TARIFICATION (feature 043 / P067 / C-122, moteur `#29`).
+ *
+ * L'autorité du DDL reste `drizzle/0031_pricing_engine.sql` ; ce qui suit est le **miroir** que
+ * le code interroge. Les formes que `drizzle-orm` 0.45.4 ne sait pas exprimer (l'index partiel
+ * fonctionnel `erp_rate_cards_open_unique`, l'`EXCLUDE USING gist`) n'existent qu'en SQL.
+ * ============================================================================================ */
+
+export const erpServiceFamilies = pgTable(
+  "erp_service_families",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => kernelTenants.id, { onDelete: "cascade" }),
+    code: varchar("code", { length: 30 }).notNull(),
+    label: varchar("label", { length: 120 }).notNull(),
+    targetMarginBps: integer("target_margin_bps").default(3000).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    unique("erp_service_families_tenant_code_unique").on(table.tenantId, table.code),
+    unique("erp_service_families_tenant_id_unique").on(table.tenantId, table.id),
+    check("erp_service_families_margin_chk", sql`${table.targetMarginBps} BETWEEN 0 AND 9999`),
+  ],
+);
+
+export const erpServices = pgTable(
+  "erp_services",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => kernelTenants.id, { onDelete: "cascade" }),
+    familyId: uuid("family_id").notNull(),
+    code: varchar("code", { length: 60 }).notNull(),
+    title: varchar("title", { length: 200 }).notNull(),
+    unit: varchar("unit", { length: 20 }).notNull(),
+    description: varchar("description", { length: 1000 }),
+    active: boolean("active").default(true).notNull(),
+    recurrenceYears: integer("recurrence_years"),
+    createdBy: uuid("created_by").references(() => kernelPrincipals.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    unique("erp_services_tenant_code_unique").on(table.tenantId, table.code),
+    unique("erp_services_tenant_id_unique").on(table.tenantId, table.id),
+    foreignKey({
+      name: "erp_services_family_fk",
+      columns: [table.tenantId, table.familyId],
+      foreignColumns: [erpServiceFamilies.tenantId, erpServiceFamilies.id],
+    }).onDelete("restrict"),
+    index("idx_erp_services_tenant_family").on(table.tenantId, table.familyId),
+    check("erp_services_recurrence_chk", sql`${table.recurrenceYears} IS NULL OR ${table.recurrenceYears} BETWEEN 1 AND 10`),
+  ],
+);
+
+/**
+ * Cartes de taux **versionnées par date de départ**. `bill` = ce qu'on facture (TJM), `cost` = ce
+ * qu'il coûte en interne : la différence des deux **est** la marge. Une carte ne se modifie pas,
+ * elle se remplace à compter d'une date — la seule écriture admise sur une carte existante est la
+ * clôture de `valid_to`. Non-chevauchement : `erp_rate_cards_period_excl` (SQL) **et**
+ * `rate-card.ts :: findCardOverlap` (code).
+ */
+export const erpRateCards = pgTable(
+  "erp_rate_cards",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => kernelTenants.id, { onDelete: "cascade" }),
+    rateKind: varchar("rate_kind", { length: 10 }).default("bill").notNull(),
+    familyId: uuid("family_id"),
+    roleCode: varchar("role_code", { length: 20 }),
+    rateCents: integer("rate_cents").notNull(),
+    currency: varchar("currency", { length: 3 }).default("EUR").notNull(),
+    unit: varchar("unit", { length: 20 }).notNull(),
+    validFrom: date("valid_from", { mode: "string" }).notNull(),
+    validTo: date("valid_to", { mode: "string" }),
+    note: varchar("note", { length: 300 }),
+    createdBy: uuid("created_by").references(() => kernelPrincipals.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    unique("erp_rate_cards_start_unique").on(table.tenantId, table.rateKind, table.familyId, table.roleCode, table.validFrom),
+    unique("erp_rate_cards_tenant_id_unique").on(table.tenantId, table.id),
+    foreignKey({
+      name: "erp_rate_cards_family_fk",
+      columns: [table.tenantId, table.familyId],
+      foreignColumns: [erpServiceFamilies.tenantId, erpServiceFamilies.id],
+    }).onDelete("cascade"),
+    check("erp_rate_cards_rate_chk", sql`${table.rateCents} >= 0`),
+    check("erp_rate_cards_period_chk", sql`${table.validTo} IS NULL OR ${table.validTo} >= ${table.validFrom}`),
+    index("idx_erp_rate_cards_lookup").on(table.tenantId, table.rateKind, table.roleCode, table.validFrom),
+  ],
+);
+
+export const erpPaymentTerms = pgTable(
+  "erp_payment_terms",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => kernelTenants.id, { onDelete: "cascade" }),
+    code: varchar("code", { length: 30 }).notNull(),
+    label: varchar("label", { length: 120 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    unique("erp_payment_terms_tenant_code_unique").on(table.tenantId, table.code),
+    unique("erp_payment_terms_tenant_id_unique").on(table.tenantId, table.id),
+  ],
+);
+
+/**
+ * Lignes d'échéancier d'une modalité de paiement. Un `CHECK` ne voit pas les autres lignes
+ * (précédent `isLegalRate()`, feature 027) : la **somme** des parts d'une modalité — exactement
+ * `10 000 bps` — est tenue par `schedule.ts`, pas par la base.
+ */
+export const erpPaymentTermLines = pgTable(
+  "erp_payment_term_lines",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => kernelTenants.id, { onDelete: "cascade" }),
+    termId: uuid("term_id").notNull(),
+    position: integer("position").notNull(),
+    shareBps: integer("share_bps"),
+    amountCents: integer("amount_cents"),
+    triggerCode: varchar("trigger_code", { length: 20 }).default("on_acceptance").notNull(),
+    dueAfterDays: integer("due_after_days"),
+    fixedOn: date("fixed_on", { mode: "string" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    unique("erp_payment_term_lines_tenant_id_unique").on(table.tenantId, table.id),
+    unique("erp_payment_term_lines_term_position_unique").on(table.tenantId, table.termId, table.position),
+    foreignKey({
+      name: "erp_payment_term_lines_term_fk",
+      columns: [table.tenantId, table.termId],
+      foreignColumns: [erpPaymentTerms.tenantId, erpPaymentTerms.id],
+    }).onDelete("cascade"),
+    check("erp_payment_term_lines_position_chk", sql`${table.position} >= 1`),
+    check("erp_payment_term_lines_share_chk", sql`${table.shareBps} IS NULL OR ${table.shareBps} BETWEEN 1 AND 10000`),
+    check("erp_payment_term_lines_amount_chk", sql`${table.amountCents} IS NULL OR ${table.amountCents} > 0`),
+    check("erp_payment_term_lines_due_days_chk", sql`${table.dueAfterDays} IS NULL OR ${table.dueAfterDays} BETWEEN 0 AND 3650`),
+    check(
+      "erp_payment_term_lines_kind_chk",
+      sql`(${table.shareBps} IS NULL AND ${table.amountCents} IS NOT NULL) OR (${table.shareBps} IS NOT NULL AND ${table.amountCents} IS NULL)`,
+    ),
+    check(
+      "erp_payment_term_lines_date_chk",
+      sql`(${table.triggerCode} = 'date' AND ${table.fixedOn} IS NOT NULL) OR (${table.triggerCode} <> 'date' AND ${table.dueAfterDays} IS NOT NULL)`,
+    ),
+    index("idx_erp_payment_term_lines_term_position").on(table.tenantId, table.termId, table.position),
+  ],
+);
+
+/**
+ * Taux de change **apportés** (D-6) : le nom de la `source` est une donnée, jamais un appel.
+ * Un taux absent est un refus nommé dans le moteur, jamais `1`.
+ */
+export const erpFxRates = pgTable(
+  "erp_fx_rates",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => kernelTenants.id, { onDelete: "cascade" }),
+    fromCurrency: varchar("from_currency", { length: 3 }).notNull(),
+    toCurrency: varchar("to_currency", { length: 3 }).notNull(),
+    rateMillionths: integer("rate_millionths").notNull(),
+    source: varchar("source", { length: 120 }).notNull(),
+    validOn: date("valid_on", { mode: "string" }).notNull(),
+    createdBy: uuid("created_by").references(() => kernelPrincipals.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    unique("erp_fx_rates_tenant_id_unique").on(table.tenantId, table.id),
+    unique("erp_fx_rates_tenant_pair_date_unique").on(table.tenantId, table.fromCurrency, table.toCurrency, table.validOn),
+    check("erp_fx_rates_pair_chk", sql`${table.fromCurrency} <> ${table.toCurrency}`),
+    check("erp_fx_rates_from_chk", sql`${table.fromCurrency} ~ '^[A-Z]{3}$'`),
+    check("erp_fx_rates_to_chk", sql`${table.toCurrency} ~ '^[A-Z]{3}$'`),
+    check("erp_fx_rates_rate_chk", sql`${table.rateMillionths} > 0`),
+    index("idx_erp_fx_rates_pair_valid").on(table.tenantId, table.fromCurrency, table.toCurrency, table.validOn),
+  ],
+);
+
+/**
+ * Version de prix : le **conteneur gelé** d'un calcul. Une version naît avant d'être rattachée
+ * (`deal_id` et `document_id` nullables) ; les deux à la fois est refusé par le moteur, pas par la base.
+ */
+export const erpPriceVersions = pgTable(
+  "erp_price_versions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => kernelTenants.id, { onDelete: "cascade" }),
+    dealId: uuid("deal_id"),
+    documentId: uuid("document_id"),
+    number: integer("number").default(1).notNull(),
+    currency: varchar("currency", { length: 3 }).default("EUR").notNull(),
+    subtotalCents: integer("subtotal_cents").default(0).notNull(),
+    taxCents: integer("tax_cents").default(0).notNull(),
+    totalCents: integer("total_cents").default(0).notNull(),
+    marginBps: integer("margin_bps"),
+    status: varchar("status", { length: 10 }).default("draft").notNull(),
+    engineVersion: varchar("engine_version", { length: 20 }).notNull(),
+    computedAt: timestamp("computed_at", { withTimezone: true }).defaultNow().notNull(),
+    createdBy: uuid("created_by").references(() => kernelPrincipals.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    unique("erp_price_versions_tenant_id_unique").on(table.tenantId, table.id),
+    foreignKey({
+      name: "erp_price_versions_deal_fk",
+      columns: [table.tenantId, table.dealId],
+      foreignColumns: [crmDeals.tenantId, crmDeals.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "erp_price_versions_document_fk",
+      columns: [table.tenantId, table.documentId],
+      foreignColumns: [erpDocuments.tenantId, erpDocuments.id],
+    }).onDelete("cascade"),
+    check("erp_price_versions_number_chk", sql`${table.number} >= 1`),
+    check("erp_price_versions_currency_chk", sql`${table.currency} ~ '^[A-Z]{3}$'`),
+    check("erp_price_versions_subtotal_chk", sql`${table.subtotalCents} >= 0`),
+    check("erp_price_versions_tax_chk", sql`${table.taxCents} >= 0`),
+    check("erp_price_versions_total_chk", sql`${table.totalCents} >= 0`),
+    check("erp_price_versions_margin_chk", sql`${table.marginBps} IS NULL OR ${table.marginBps} BETWEEN 0 AND 9999`),
+    index("idx_erp_price_versions_tenant_status").on(table.tenantId, table.status, table.createdAt),
+  ],
+);
+
+/**
+ * Lignes d'une version de prix. Le taux est recopié **dans la ligne** (invariant 6) : la carte peut
+ * être remplacée demain, une version émise ne bouge plus. `service_id` et `rate_card_id` sont des
+ * **traces**, jamais un chemin de résolution de prix (D-5).
+ *
+ * Miroir : les deux `ON DELETE SET NULL` composites sont écrits **qualifiés par colonne** dans
+ * `drizzle/0031` (`SET NULL ("service_id")`) ; `drizzle-orm` 0.45.4 ne sait pas exprimer cette
+ * qualification. Le SQL reste l'autorité du DDL — la garde `fk-set-null.test.ts` veille.
+ */
+export const erpPriceVersionLines = pgTable(
+  "erp_price_version_lines",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => kernelTenants.id, { onDelete: "cascade" }),
+    versionId: uuid("version_id").notNull(),
+    position: integer("position").notNull(),
+    serviceId: uuid("service_id"),
+    rateCardId: uuid("rate_card_id"),
+    description: varchar("description", { length: 500 }).notNull(),
+    quantityHundredths: integer("quantity_hundredths").notNull(),
+    rateCents: integer("rate_cents").notNull(),
+    rateUnit: varchar("rate_unit", { length: 20 }).notNull(),
+    cardValidFrom: date("card_valid_from", { mode: "string" }),
+    lineTotalCents: integer("line_total_cents").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    unique("erp_price_version_lines_tenant_id_unique").on(table.tenantId, table.id),
+    unique("erp_price_version_lines_position_unique").on(table.tenantId, table.versionId, table.position),
+    foreignKey({
+      name: "erp_price_version_lines_version_fk",
+      columns: [table.tenantId, table.versionId],
+      foreignColumns: [erpPriceVersions.tenantId, erpPriceVersions.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "erp_price_version_lines_service_fk",
+      columns: [table.tenantId, table.serviceId],
+      foreignColumns: [erpServices.tenantId, erpServices.id],
+    }).onDelete("set null"),
+    foreignKey({
+      name: "erp_price_version_lines_card_fk",
+      columns: [table.tenantId, table.rateCardId],
+      foreignColumns: [erpRateCards.tenantId, erpRateCards.id],
+    }).onDelete("set null"),
+    check("erp_price_version_lines_position_chk", sql`${table.position} >= 1`),
+    check("erp_price_version_lines_quantity_chk", sql`${table.quantityHundredths} > 0`),
+    check("erp_price_version_lines_rate_chk", sql`${table.rateCents} >= 0`),
+    check("erp_price_version_lines_total_chk", sql`${table.lineTotalCents} >= 0`),
+    // La **même** règle d'arrondi que `erp_document_lines_rounding_chk` (D-1).
+    check(
+      "erp_price_version_lines_rounding_chk",
+      sql`${table.lineTotalCents} = FLOOR((${table.quantityHundredths}::bigint * ${table.rateCents} + 50) / 100)::integer`,
+    ),
+    check("erp_price_version_lines_description_chk", sql`char_length(${table.description}) BETWEEN 1 AND 500`),
+    index("idx_erp_price_version_lines_version_position").on(table.tenantId, table.versionId, table.position),
+  ],
+);
+
+/**
+ * Trace re-calculable d'un calcul (FR-003) : entrées, cartes utilisées, sortie et empreinte SHA-256.
+ * Sans elle, un prix d'il y a deux ans est relisible mais plus rejouable.
+ */
+export const erpPricingTraces = pgTable(
+  "erp_pricing_traces",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => kernelTenants.id, { onDelete: "cascade" }),
+    versionId: uuid("version_id").notNull(),
+    engineVersion: varchar("engine_version", { length: 20 }).notNull(),
+    inputsJson: jsonb("inputs_json").notNull(),
+    cardsJson: jsonb("cards_json").notNull(),
+    outputTotalCents: integer("output_total_cents").notNull(),
+    digest: char("digest", { length: 64 }).notNull(),
+    computedAt: timestamp("computed_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    unique("erp_pricing_traces_tenant_id_unique").on(table.tenantId, table.id),
+    foreignKey({
+      name: "erp_pricing_traces_version_fk",
+      columns: [table.tenantId, table.versionId],
+      foreignColumns: [erpPriceVersions.tenantId, erpPriceVersions.id],
+    }).onDelete("cascade"),
+    check("erp_pricing_traces_digest_chk", sql`${table.digest} ~ '^[0-9a-f]{64}$'`),
+    check("erp_pricing_traces_output_chk", sql`${table.outputTotalCents} >= 0`),
+    index("idx_erp_pricing_traces_version").on(table.tenantId, table.versionId),
+  ],
+);
+
+/** Réglages de tarification du tenant : **une** ligne par tenant (`tenant_id` unique). */
+export const erpPricingSettings = pgTable(
+  "erp_pricing_settings",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => kernelTenants.id, { onDelete: "cascade" }),
+    defaultCurrency: varchar("default_currency", { length: 3 }).default("EUR").notNull(),
+    defaultPaymentTermId: uuid("default_payment_term_id"),
+    engineVersion: varchar("engine_version", { length: 20 }).default("1").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    unique("erp_pricing_settings_tenant_one_row_unique").on(table.tenantId),
+    unique("erp_pricing_settings_tenant_id_unique").on(table.tenantId, table.id),
+    foreignKey({
+      name: "erp_pricing_settings_term_fk",
+      columns: [table.tenantId, table.defaultPaymentTermId],
+      foreignColumns: [erpPaymentTerms.tenantId, erpPaymentTerms.id],
+    }).onDelete("set null"),
+    check("erp_pricing_settings_currency_chk", sql`${table.defaultCurrency} ~ '^[A-Z]{3}$'`),
+  ],
+);
+
+// --- PIPELINE, RELANCES ET ÉCHÉANCIER (feature 044, migration 0032) ---
+//
+// Trois choix, tous **dictés par une mesure** et non par un goût :
+//   * `crm_followups` stocke l'**acte** (canal, jour attendu, modèle, clôture humaine) et **aucun état** :
+//     « à faire » et « en retard » se **dérivent**, comme `erp/schedule.ts` (018) l'a déjà édicté ;
+//   * `erp_document_installments` porte l'**engagement** (part **ou** montant, déclencheur, rang) et
+//     **pas** son règlement : la **somme** des parts ne peut pas être un `CHECK` (il ne voit pas les
+//     autres lignes), elle est jugée par `pricing/schedule.ts` **rappelé**, pas réécrit ;
+//   * `erp_payments.installment_id` **descend** d'un cran le rattachement déjà existant (document →
+//     échéance) et sa FK est `RESTRICT` : un encaissement constaté garde ce qu'il a réglé.
+//
+// La déclaration `SET NULL` de `crmFollowupsMailOutboxFk` est **non qualifiée** ici parce que
+// l'API de drizzle-orm ne **sait pas** exprimer la qualification par colonne. L'autorité est le
+// DDL : `drizzle/0032_pipeline_followups_schedules.sql` porte `ON DELETE SET NULL ("mail_outbox_id")`
+// (invariant 12) et la garde `src/lib/db/migrations/fk-set-null.test.ts` lit les **fichiers de
+// migration**, pas ce miroir. Ce miroir ne doit donc **jamais** servir à engendrer du DDL (déjà
+// interdit par `specs/048` : `drizzle-kit generate` n'est pas joué ici).
+
+export const crmFollowups = pgTable(
+  "crm_followups",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => kernelTenants.id, { onDelete: "cascade" }),
+    dealId: uuid("deal_id").notNull(),
+    channel: varchar("channel", { length: 10 }).default("mail").notNull(), // mail | tel
+    dueOn: date("due_on", { mode: "string" }).notNull(),
+    templateCode: varchar("template_code", { length: 30 }).default("relance_devis").notNull(),
+    title: varchar("title", { length: 200 }).notNull(),
+    notes: text("notes"),
+    // Les trois faits de clôture tombent ensemble ou ne tombent pas (see `crm_followups_closure_chk`).
+    completedOn: date("completed_on", { mode: "string" }),
+    result: varchar("result", { length: 20 }),
+    decidedBy: uuid("decided_by").references(() => kernelPrincipals.id, { onDelete: "set null" }),
+    mailOutboxId: uuid("mail_outbox_id"),
+    createdBy: uuid("created_by").references(() => kernelPrincipals.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    unique("crm_followups_tenant_id_unique").on(table.tenantId, table.id),
+    foreignKey({
+      name: "crm_followups_deal_fk",
+      columns: [table.tenantId, table.dealId],
+      foreignColumns: [crmDeals.tenantId, crmDeals.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "crm_followups_mail_outbox_fk",
+      columns: [table.tenantId, table.mailOutboxId],
+      foreignColumns: [kernelMailOutbox.tenantId, kernelMailOutbox.id],
+    }).onDelete("set null"),
+    index("idx_crm_followups_tenant_deal").on(table.tenantId, table.dealId),
+    // Partiel comme en base : ce que l'écran et les signaux demandent est la file **ouverte**.
+    index("idx_crm_followups_tenant_open_due")
+      .on(table.tenantId, table.dueOn)
+      .where(sql`${table.result} IS NULL`),
+    check("crm_followups_channel_chk", sql`${table.channel} IN ('mail', 'tel')`),
+    check(
+      "crm_followups_template_chk",
+      sql`${table.templateCode} IN ('relance_devis', 'relance_attente', 'relance_finale')`,
+    ),
+    check(
+      "crm_followups_result_chk",
+      sql`${table.result} IS NULL OR ${table.result} IN ('answered', 'no_answer', 'refused', 'rescheduled', 'unreachable')`,
+    ),
+    check(
+      "crm_followups_closure_chk",
+      sql`(${table.result} IS NULL AND ${table.completedOn} IS NULL AND ${table.decidedBy} IS NULL)
+        OR (${table.result} IS NOT NULL AND ${table.completedOn} IS NOT NULL AND ${table.decidedBy} IS NOT NULL)`,
+    ),
+    check("crm_followups_title_chk", sql`char_length(${table.title}) BETWEEN 1 AND 200`),
+    check("crm_followups_notes_chk", sql`${table.notes} IS NULL OR char_length(${table.notes}) <= 2000`),
+  ],
+);
+
+
+export type ErpServiceFamily = typeof erpServiceFamilies.$inferSelect;
+export type NewErpServiceFamily = typeof erpServiceFamilies.$inferInsert;
+export type ErpService = typeof erpServices.$inferSelect;
+export type NewErpService = typeof erpServices.$inferInsert;
+export type ErpRateCard = typeof erpRateCards.$inferSelect;
+export type NewErpRateCard = typeof erpRateCards.$inferInsert;
+export type ErpPaymentTerm = typeof erpPaymentTerms.$inferSelect;
+export type NewErpPaymentTerm = typeof erpPaymentTerms.$inferInsert;
+export type ErpPaymentTermLine = typeof erpPaymentTermLines.$inferSelect;
+export type NewErpPaymentTermLine = typeof erpPaymentTermLines.$inferInsert;
+export type ErpFxRate = typeof erpFxRates.$inferSelect;
+export type NewErpFxRate = typeof erpFxRates.$inferInsert;
+export type ErpPriceVersion = typeof erpPriceVersions.$inferSelect;
+export type NewErpPriceVersion = typeof erpPriceVersions.$inferInsert;
+export type ErpPriceVersionLine = typeof erpPriceVersionLines.$inferSelect;
+export type NewErpPriceVersionLine = typeof erpPriceVersionLines.$inferInsert;
+export type ErpPricingTrace = typeof erpPricingTraces.$inferSelect;
+export type NewErpPricingTrace = typeof erpPricingTraces.$inferInsert;
+export type ErpPricingSetting = typeof erpPricingSettings.$inferSelect;
+export type NewErpPricingSetting = typeof erpPricingSettings.$inferInsert;
+
+/* ============================================================================================
+ * 0033 — COMPTES DE MESSAGERIE DU TENANT (geste F du 08/11/2026, moteur `#18`).
+ *
+ * L'autorité du DDL reste `drizzle/0033_mail_accounts.sql` ; ce qui suit est le **miroir** que le
+ * code interroge. Ce que la table NE porte PAS, et c'est le contrat : aucun mot de passe, aucun
+ * jeton en clair. `refresh_token_enc` est un **blob chiffré** (AES-256-GCM, `crypto/secrets.ts`),
+ * jamais rendu par une lecture d'écran. `last_auth_error` est la cause **assainie** d'un
+ * `reauth_required` : elle est stockée pour que l'écran dise *pourquoi*, pas seulement *que*.
+ * ============================================================================================ */
+
+export const kernelMailAccounts = pgTable(
+  "kernel_mail_accounts",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => kernelTenants.id, { onDelete: "cascade" }),
+    /** Fournisseur fermé côté code (`gmail` aujourd'hui) ; la borne est ici ET en base. */
+    provider: varchar("provider", { length: 20 }).notNull().default("gmail"),
+    /** Adresse de la boîte, telle que Google la rend (`userinfo.email`), en minuscules. */
+    email: varchar("email", { length: 320 }).notNull(),
+    /** Libellé libre (« Pro », « Perso »), borné à 60. */
+    label: varchar("label", { length: 60 }),
+    /** Le refresh token CHIFFRÉ. Aucun chemin de lecture d'écran ne le rend. */
+    refreshTokenEnc: text("refresh_token_enc").notNull(),
+    /** Scopes accordés au consentement, séparés par un espace (ce que Google a réellement donné). */
+    scopes: text("scopes").notNull().default(""),
+    isDefault: boolean("is_default").notNull().default(false),
+    /** Désactivation humaine : `NULL` = active. */
+    disabledAt: timestamp("disabled_at", { withTimezone: true }),
+    /** Dernière erreur d'authentification mesurée, assainie. `NULL` = aucune. */
+    lastAuthError: text("last_auth_error"),
+    connectedAt: timestamp("connected_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    // Une boîte = une ligne par tenant : reconnecter la même adresse MET À JOUR, elle ne duplique pas.
+    uniqueIndex("kernel_mail_accounts_tenant_email_uq").on(table.tenantId, table.email),
+    index("kernel_mail_accounts_tenant_idx").on(table.tenantId),
+    check("kernel_mail_accounts_provider_chk", sql`${table.provider} IN ('gmail')`),
+    // Une seule boîte par défaut par tenant : la contrainte est partielle, comme l'index de dédoublonnage
+    // de l'outbox (la forme que drizzle-orm ne sait pas exprimer vit dans le SQL).
+    check("kernel_mail_accounts_email_len_chk", sql`length(${table.email}) BETWEEN 3 AND 320`),
+  ],
+);
+
+// --- AGENDA NATIF KELYOS (050) ---
+//
+// Le calendrier interne : des rendez-vous liés aux contacts (CRM), affaires, ERP et mails,
+// pilotables par la voix et le système IA, avec OU SANS Google connecté.
+// Google Calendar reste un miroir optionnel (`googleEventId`) — jamais la source de vérité.
+// Chaque écriture demande une validation (`mail:write`), chaque lecture `mail:read`.
+export const calendarEvents = pgTable(
+  "calendar_events",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => kernelTenants.id, { onDelete: "cascade" }),
+    title: varchar("title", { length: 200 }).notNull(),
+    description: text("description"),
+    startAt: timestamp("start_at", { withTimezone: true }).notNull(),
+    endAt: timestamp("end_at", { withTimezone: true }),
+    location: varchar("location", { length: 200 }),
+    contactId: uuid("contact_id"),
+    dealId: uuid("deal_id"),
+    documentId: uuid("document_id"),
+    mailAccountId: uuid("mail_account_id"),
+    googleEventId: varchar("google_event_id", { length: 256 }),
+    createdBy: uuid("created_by"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    unique("calendar_events_tenant_id_unique").on(table.tenantId, table.id),
+    index("idx_calendar_events_tenant_start").on(table.tenantId, table.startAt),
+    index("idx_calendar_events_tenant_contact").on(table.tenantId, table.contactId),
+    index("idx_calendar_events_tenant_google").on(table.tenantId, table.googleEventId),
+    check("calendar_events_title_chk", sql`char_length(${table.title}) BETWEEN 1 AND 200`),
+  ],
+);
+
+export type CalendarEventRow = typeof calendarEvents.$inferSelect;
+export type NewCalendarEvent = typeof calendarEvents.$inferInsert;
+
+export type KernelMailAccountRow = typeof kernelMailAccounts.$inferSelect;
+export type NewKernelMailAccount = typeof kernelMailAccounts.$inferInsert;

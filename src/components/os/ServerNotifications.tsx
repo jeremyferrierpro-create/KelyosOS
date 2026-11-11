@@ -44,8 +44,12 @@ const messageOf = (err: unknown) => (err instanceof Error ? err.message : String
 /**
  * Libellés d'écran. Ils sont ICI parce qu'un libellé est une affaire d'interface ; la VALEUR, elle,
  * vient de la liste fermée du domaine (`limits.ts`, vérifiée contre le CHECK de base). Aucun de ces
- * textes ne prétend décrire un état que le code ne connaît pas : la table est indexée sur les onze
+ * textes ne prétend décrire un état que le code ne connaît pas : la table est indexée sur les treize
  * `kind` exacts, donc un `kind` nouveau serait une erreur de compilation, pas une chaîne vide.
+ *
+ * Les deux derniers sont ceux de la feature 044 et ne seront **visibles** qu'après l'acte D-1
+ * (`drizzle/0032` § 5 applied) : tant que la borne de base reste à onze valeurs, le scan ne peut pas
+ * persister une relance ni une échéance — `23514` le refuserait. Rien ici ne simule leur apparition.
  */
 const KIND_LABELS: Record<NotificationKind, string> = {
   invoice_overdue: "Facture en retard",
@@ -59,6 +63,8 @@ const KIND_LABELS: Record<NotificationKind, string> = {
   orchestrated_blocked: "Mission orchestrée bloquée",
   orchestrated_timed_out: "Mission orchestrée expirée",
   deal_expected_close: "Affaire à clôturer",
+  followup_due: "Relance à faire",
+  installment_due: "Échéance à rappeler",
 };
 
 const STATE_LABELS: Record<string, string> = {
@@ -258,8 +264,16 @@ export default function ServerNotifications() {
   );
 }
 
-/** Une ligne d'alerte, avec ses deux gestes humains — et rien d'autre. */
-function AlertRow({
+/**
+ * Une ligne d'alerte, avec ses deux gestes humains — et rien d'autre.
+ *
+ * `export` pour T032 (rendu jugé **hors navigateur**, patron `C-122`/`C-123`) : c'est la seule pièce
+ * de ce panneau qui rende un `kind`, donc la seule où l'on peut montrer que « Relance à faire » et
+ * « Échéance à rappeler » s'affichent **sans** qu'un bouton d'exécution ou de relance les accompagne.
+ * Deux gestes, `Marquer lu` et `Écarter`, portent sur L'ALERTE : rien d'autre ne sort de cette
+ * fonction, et un test le garde.
+ */
+export function AlertRow({
   alert,
   busy,
   onGesture,

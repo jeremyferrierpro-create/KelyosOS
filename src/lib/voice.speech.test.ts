@@ -362,4 +362,66 @@ describe("listen — fr-FR et erreurs rendues", () => {
     expect(listener).toBeNull();
     expect(onError.mock.calls[0][0]).toMatchObject({ code: "unsupported", fatal: true });
   });
+
+  it("une écoute sans AUCUN événement est déclarée morte après la borne — fatale, en français", () => {
+    vi.useFakeTimers();
+    try {
+      installWindow();
+      const onError = vi.fn<(failure: RecognitionFailure) => void>();
+      listen({ onResult: () => undefined, onError });
+      requireRecognition(); // start() ne lève pas, mais ne produit jamais d'événement
+      vi.advanceTimersByTime(12_000);
+      expect(onError).toHaveBeenCalledTimes(1);
+      const failure = onError.mock.calls[0][0];
+      expect(failure).toMatchObject({ code: "timeout", fatal: true });
+      expect(failure.message).toContain("Aucun son détecté");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("un résultat recule l'échéance : le timeout ne frappe pas une écoute qui parle", () => {
+    vi.useFakeTimers();
+    try {
+      installWindow();
+      const onError = vi.fn<(failure: RecognitionFailure) => void>();
+      const onResult = vi.fn();
+      listen({ onResult, onError });
+      const rec = requireRecognition();
+      vi.advanceTimersByTime(11_000);
+      rec.onresult({
+        resultIndex: 0,
+        results: [Object.assign([{ transcript: "bonjour" }], { isFinal: false })],
+      });
+      vi.advanceTimersByTime(11_000);
+      expect(onError).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1_000);
+      expect(onError).toHaveBeenCalledTimes(1);
+      expect(onError.mock.calls[0][0].code).toBe("timeout");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("une erreur désarme le timeout, puis `end` clôt la session une seule fois", () => {
+    vi.useFakeTimers();
+    try {
+      installWindow();
+      const onError = vi.fn<(failure: RecognitionFailure) => void>();
+      const onEnd = vi.fn();
+      listen({ onResult: () => undefined, onError, onEnd });
+      const rec = requireRecognition();
+      rec.onerror({ error: "not-allowed" });
+      expect(onError).toHaveBeenCalledTimes(1);
+      expect(onError.mock.calls[0][0].code).toBe("not-allowed");
+      vi.advanceTimersByTime(20_000);
+      expect(onError).toHaveBeenCalledTimes(1); // le timeout ne parle plus
+      rec.onend();
+      expect(onEnd).toHaveBeenCalledTimes(1);
+      rec.onend();
+      expect(onEnd).toHaveBeenCalledTimes(1); // une seule issue matérialisée
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

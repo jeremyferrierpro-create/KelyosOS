@@ -11,7 +11,12 @@ import Code from "./Code";
 import Terminal from "./Terminal";
 import Files from "./Files";
 import Notes from "./Notes";
+import Calendar from "./Calendar";
 import Settings from "./Settings";
+import Diagrammes from "./Diagrammes";
+import Maquettes from "./Maquettes";
+import Mail from "./Mail";
+import Production from "./Production";
 
 export function AppView({ appId }: { appId: AppId; winId: string }) {
   switch (appId) {
@@ -35,8 +40,18 @@ export function AppView({ appId }: { appId: AppId; winId: string }) {
       return <Files />;
     case "notes":
       return <Notes />;
+    case "calendar":
+      return <Calendar />;
     case "settings":
       return <Settings />;
+    case "diagrammes":
+      return <Diagrammes />;
+    case "maquettes":
+      return <Maquettes />;
+    case "mail":
+      return <Mail />;
+    case "production":
+      return <Production />;
     default:
       return null;
   }

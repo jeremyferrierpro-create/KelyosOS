@@ -106,10 +106,13 @@ function validateArgs(tool: ToolDefinition, rawArgs: unknown): unknown {
  * the mission is `running`, the outcome is always persisted and returned (not thrown).
  */
 export async function executeMission(deps: ExecuteDeps): Promise<ExecutionOutcome> {
-  const { store, registry, auth, correlationId, missionId, input, root, signal, approvals } = deps;
+    const { store, registry, auth, correlationId, missionId, input, root, signal, approvals } = deps;
 
   // Tenant-scoped read + existence (throws not_found / unavailable) BEFORE any change.
   await getMission(store, auth, missionId);
+
+  // Outils Mail/Crm : le tenant vient de l'authentification vérifiée, jamais des arguments.
+  // Sans cela, une mission hébergerait un tenantId contrefait dans ses pas.
 
   // 1) tool must exist (a bad tool name is a rejected request, not a failed execution).
   const tool = registry.get(input.tool);
@@ -135,7 +138,11 @@ export async function executeMission(deps: ExecuteDeps): Promise<ExecutionOutcom
   requireScope(auth.principal, TOOL_EXECUTE_SCOPE, ...tool.permissions);
 
   // 3) input contract validated against the tool schema (pre-dispatch).
-  const args = validateArgs(tool, input.args);
+  // Outils CRM (051, patron mail.* R-1) : le tenant vient de la session, jamais des args.
+  const rawArgs = validateArgs(tool, input.args);
+  const args = tool.id.startsWith("mail.") || tool.id.startsWith("crm.")
+    ? { ...(rawArgs as Record<string, unknown>), tenantId: auth.tenant.id, createdBy: auth.principal.id }
+    : rawArgs;
 
   // 3b) Feature 008 (#09) — GARDE D'ÉCRITURE PAR PALIER DE RISQUE (ADR-0005).
   // Un outil high-risk (écriture réelle, ex. `file.write`) ne peut être dispatché
@@ -216,7 +223,7 @@ export async function executeMission(deps: ExecuteDeps): Promise<ExecutionOutcom
     | { state: "completed"; result: unknown }
     | { state: "failed"; error: { code: string; message: string } };
   try {
-    const output = await withTimeout((sig) => tool.run(args, { signal: sig, root }), {
+    const output = await withTimeout((sig) => tool.run(args, { signal: sig, root, ...(tool.id.startsWith("mail.") || tool.id.startsWith("crm.") ? { tenantId: auth.tenant.id, createdBy: auth.principal.id } : {}) }), {
       ms: tool.timeoutMs,
       signal,
     });

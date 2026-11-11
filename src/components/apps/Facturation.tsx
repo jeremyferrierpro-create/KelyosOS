@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Icon from "@/components/ui/Icon";
 import MailSection from "@/components/apps/MailSection";
+import ErpEcheancier from "@/components/apps/ErpEcheancier";
 import {
   addPayment,
   convertQuote,
@@ -1015,6 +1016,11 @@ function DocumentsTab(props: {
                     ))}
                   </div>
                 )}
+
+                {/* specs/044 T031 — l'échéancier du document : lignes, promesse (part OU montant),
+                    déclencheur, jour, état dérivé et sommes, tous LUS de `/api/erp/installments`. Ce bloc
+                    ne calcule rien et n'encaisse rien (voir son en-tête). */}
+                <ErpEcheancier key={doc.id} documentId={doc.id} documentLabel={doc.number} />
 
                 {targets.length > 0 && (
                   <div className="flex flex-wrap items-center gap-1.5 pt-1">

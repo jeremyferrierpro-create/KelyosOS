@@ -2,9 +2,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useOS } from "@/store/useOS";
+import { KNOWN_OLLAMA_MODELS, useOS } from "@/store/useOS";
 import { useKelyos } from "@/store/useKelyos";
-import { api, apiKeySettingKey } from "@/lib/api";
+import { api, apiKeySettingKey, type ApiError } from "@/lib/api";
 import { WALLPAPERS } from "@/lib/apps";
 import Icon from "@/components/ui/Icon";
 import {
@@ -19,6 +19,9 @@ import {
 import { centsToEuroInput, parseEuroAmount } from "@/lib/company/capital";
 import { reseedOnReload } from "@/lib/company/form-reload";
 import ConnectorsSection from "@/components/apps/ConnectorsSection";
+// 08/11/2026 — moteur `#18` (geste F) : la section « Messagerie » monte ici et nulle part ailleurs.
+import MailAccountsSection from "@/components/apps/MailAccountsSection";
+import PricingSettingsPanel from "@/components/apps/pricing/PricingSettingsPanel";
 import {
   LOCAL_MODELS,
   loadLocalModel,
@@ -115,6 +118,60 @@ function LocalBrainPanel() {
         </div>
       )}
       {err && <div className="px-1 pb-2 text-[11px] text-bad">{err}</div>}
+    </>
+  );
+}
+
+/**
+ * 051 T026 — panneau Brain Ollama (serveur local) : liste fermée des modèles installés.
+ * Ollama injoignable = refus nommé à l'écran, aucun repli silencieux (FR-009).
+ */
+function OllamaBrainPanel() {
+  const voiceModels = useOS((s) => s.settings.voiceModels);
+  const set = useOS((s) => s.setSettings);
+  const [status, setStatus] = useState<string | null>(null);
+
+  const check = async () => {
+    setStatus("Vérification…");
+    try {
+      const res = await fetch("/api/brain/ollama", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ system: "ping", prompt: "ping", role: "converse" }),
+      });
+      const body = (await res.json().catch(() => null)) as { model?: string; error?: { message?: string } } | null;
+      setStatus(res.ok ? `Ollama joignable — modèle : ${body?.model ?? "?"}.` : `Refus nommé : ${body?.error?.message ?? res.status}.`);
+    } catch {
+      setStatus("Refus nommé : BRAIN_UNREACHABLE — vérifie qu'Ollama tourne (`ollama serve`).");
+    }
+  };
+
+  return (
+    <>
+      <Row title="Modèle de conversation (Ollama)" desc="Serveur local 127.0.0.1:11434 — liste fermée. Ne modifie que la conversation ; les rôles outils/code se règlent dans la section Voix ci-dessous.">
+        <select
+          value={voiceModels.converse}
+          onChange={(e) => set({ voiceModels: { ...voiceModels, converse: e.target.value } })}
+          className="w-52 rounded-lg border border-line bg-black/30 px-2.5 py-1.5 text-[12px] text-text0 outline-none focus:border-accent"
+          data-testid="brain-ollama-model"
+        >
+          {KNOWN_OLLAMA_MODELS.map((m) => (
+            <option key={m} value={m} className="bg-bg2">
+              {m}
+            </option>
+          ))}
+        </select>
+      </Row>
+      <Row title="État" desc="Le navigateur ne parle jamais à Ollama en direct (garde de modèle côté serveur)">
+        <button
+          onClick={check}
+          className="flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 text-[12px] text-text1 hover:bg-white/20"
+          data-testid="brain-ollama-check"
+        >
+          Vérifier Ollama
+        </button>
+      </Row>
+      {status && <div className="px-1 pb-2 text-[11px] text-text2" data-testid="brain-ollama-status">{status}</div>}
     </>
   );
 }
@@ -683,6 +740,17 @@ function Switch({ on, onClick }: { on: boolean; onClick: () => void }) {
   );
 }
 
+/** Six onglets : seules les sections de l'onglet actif sont montées. */
+const SETTINGS_TABS = [
+  { id: "general", label: "Général" },
+  { id: "entreprise", label: "Entreprise" },
+  { id: "tarifaire", label: "Tarifaire" },
+  { id: "connecteurs", label: "Connecteurs" },
+  { id: "messagerie", label: "Messagerie" },
+  { id: "danger", label: "Danger" },
+] as const;
+type SettingsTabId = (typeof SETTINGS_TABS)[number]["id"];
+
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="rounded-2xl border border-line bg-white/[0.03] p-4">
@@ -701,16 +769,41 @@ export default function Settings() {
   const reset = useKelyos((st) => st.reset);
   const missions = useKelyos((st) => st.missions.length);
 
-  const [serverHas, setServerHas] = useState(false);
+  /** `null` = le serveur n'a pas rendu d'inventaire (refus ou indisponibilité) : on ne le DEVINE pas vide. */
+  const [serverHas, setServerHas] = useState<boolean | null>(false);
   const [busy, setBusy] = useState(false);
-  const [serverStatus, setServerStatus] = useState<"" | "stored" | "error">("");
+  const [serverStatus, setServerStatus] = useState<"" | "stored">("");
+  const [serverFailure, setServerFailure] = useState<ApiError | null>(null);
+  const [tab, setTab] = useState<SettingsTabId>(() => {
+    if (typeof window === "undefined") return "general";
+    const section = new URLSearchParams(window.location.search).get("section");
+    return SETTINGS_TABS.some(t => t.id === section) ? section as SettingsTabId : "general";
+  });
+  useEffect(() => {
+    const select = (event: Event) => {
+      const id = (event as CustomEvent<string>).detail;
+      if (SETTINGS_TABS.some(t => t.id === id)) setTab(id as SettingsTabId);
+    };
+    window.addEventListener("kelyos:settings-tab", select);
+    return () => window.removeEventListener("kelyos:settings-tab", select);
+  }, []);
 
   // À l'ouverture / changement de provider : le serveur détient-il déjà une clé chiffrée ?
+  // Feature 046 (D-9, R8) : la réponse est une DÉCISION, plus jamais un `null` lisible comme
+  // « 0 clé ». Un 401/403 est AFFICHÉ comme un refus, avec le message du serveur.
   useEffect(() => {
     if (IS_STATIC) return;
     let alive = true;
-    api.fetchSettingsStatus().then((list) => {
-      if (alive && list) setServerHas(list.some((r) => r.key === apiKeySettingKey(s.apiProvider)));
+    setServerStatus("");
+    api.fetchSettingsStatus().then((res) => {
+      if (!alive) return;
+      if (res.ok) {
+        setServerFailure(null);
+        setServerHas(res.data.some((r) => r.key === apiKeySettingKey(s.apiProvider)));
+      } else {
+        setServerHas(null);
+        setServerFailure(res.error);
+      }
     });
     return () => {
       alive = false;
@@ -720,15 +813,15 @@ export default function Settings() {
   const storeKeyOnServer = async () => {
     const k = s.apiKey.trim();
     if (!k) {
-      setServerStatus("error");
       notify({ title: "Clé manquante", body: "Saisis la clé API avant de la stocker sur le serveur." });
       return;
     }
     setBusy(true);
     const res = await api.saveSecret(apiKeySettingKey(s.apiProvider), k);
     setBusy(false);
-    if (res?.ok) {
+    if (res.ok) {
       setServerStatus("stored");
+      setServerFailure(null);
       setServerHas(true);
       set({ apiKey: "", useServerKey: true }); // jamais conservée en clair dans le navigateur
       notify({
@@ -736,10 +829,17 @@ export default function Settings() {
         body: "Stockée chiffrée (AES-256-GCM) sur ton serveur Neon et retirée du navigateur.",
       });
     } else {
-      setServerStatus("error");
+      // Le refus n'EST PAS une indisponibilité : le texte « DATABASE_URL + ENCRYPTION_KEY »
+      // était le seul affiché auparavant, et il faisait porter à l'opérateur la faute d'une
+      // portée manquante sur son compte.
+      setServerHas(null);
+      setServerFailure(res.error);
       notify({
-        title: "Stockage indisponible",
-        body: "Renseigne DATABASE_URL + ENCRYPTION_KEY puis relance (npm run launch).",
+        title: res.error.kind === "refusal" ? "Écriture refusée" : "Stockage indisponible",
+        body:
+          res.error.kind === "refusal"
+            ? res.error.message
+            : "Renseigne DATABASE_URL + ENCRYPTION_KEY puis relance (npm run launch).",
       });
     }
   };
@@ -759,8 +859,34 @@ export default function Settings() {
         </div>
       </div>
 
-      <div className="space-y-3">
-        <Section title="Appearance">
+      <div
+        role="tablist"
+        aria-label="Sections des réglages"
+        data-testid="settings-tabs"
+        className="mb-3 flex flex-wrap gap-1"
+      >
+        {SETTINGS_TABS.map((o) => (
+          <button
+            key={o.id}
+            role="tab"
+            id={`settings-tab-${o.id}`}
+            aria-controls={`settings-panel-${o.id}`}
+            aria-selected={tab === o.id}
+            data-testid={`settings-tab-${o.id}`}
+            onClick={() => setTab(o.id)}
+            className={`rounded-lg px-2.5 py-1.5 text-[12px] ${
+              tab === o.id ? "bg-accent text-white" : "text-text2 hover:bg-white/5 hover:text-text0"
+            }`}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="space-y-3" role="tabpanel" id={`settings-panel-${tab}`} aria-labelledby={`settings-tab-${tab}`} data-testid={`settings-panel-${tab}`}>
+        {tab === "general" && (
+          <>
+            <Section title="Appearance">
           <Row title="Accent color">
             <div className="flex gap-2">
               {ACCENTS.map((c) => (
@@ -799,6 +925,58 @@ export default function Settings() {
           <Row title="Kelyos speaks replies" desc="Text-to-speech for spoken conversations">
             <Switch on={s.voiceEnabled} onClick={() => set({ voiceEnabled: !s.voiceEnabled })} />
           </Row>
+          <Row title="Orb layout" desc="Docked keeps the desktop visible. Overlay covers the screen.">
+            <div className="flex gap-1 rounded-lg bg-white/5 p-0.5">
+              {(
+                [
+                  ["docked", "Docked"],
+                  ["overlay", "Overlay"],
+                ] as const
+              ).map(([k, label]) => (
+                <button
+                  key={k}
+                  onClick={() => {
+                    // Choisir une mise en page OUVRE l'orbe aussitôt pour la voir :
+                    // sinon Overlay semble ne rien faire (orbe fermé = rien à afficher).
+                    useOS.getState().setVoiceLayout(k);
+                    useOS.getState().setVoiceMode(true);
+                  }}
+                  className={`rounded-md px-2.5 py-1 text-[12px] ${
+                    s.voiceLayout === k ? "bg-accent text-white" : "text-text2 hover:text-text0"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </Row>
+          {(
+            [
+              ["converse", "Conversation"],
+              ["tools", "Tools & plans"],
+              ["code", "Code"],
+            ] as const
+          ).map(([role, label]) => (
+            <Row key={role} title={label} desc={role === "converse" ? "Dialogue naturel, questions/réponses — recommandé : lfm3:1.7b" : role === "tools" ? "Appels d'outils, JSON strict, agents Sage/Ledger — recommandé : lfm2.5:8b" : "Génération et édition de code (Forge) — recommandé : lfm3:1.7b"}>
+              <select
+                value={s.voiceModels[role]}
+                onChange={(e) => set({ voiceModels: { ...s.voiceModels, [role]: e.target.value } })}
+                className="w-44 rounded-lg border border-line bg-black/30 px-2.5 py-1.5 text-[12px] text-text0 outline-none focus:border-accent"
+                aria-label={`Modèle Ollama pour ${label}`}
+              >
+          {KNOWN_OLLAMA_MODELS.filter((m) => m !== ("nomic-embed-text" as (typeof KNOWN_OLLAMA_MODELS)[number])).map((m) => (
+                  <option key={m} value={m} className="bg-bg2">
+                    {m}
+                  </option>
+                ))}
+                {!KNOWN_OLLAMA_MODELS.includes(s.voiceModels[role] as (typeof KNOWN_OLLAMA_MODELS)[number]) && (
+                  <option value={s.voiceModels[role]} className="bg-bg2">
+                    {s.voiceModels[role]}
+                  </option>
+                )}
+              </select>
+            </Row>
+          ))}
         </Section>
 
         <Section title="AI Engine">
@@ -807,7 +985,10 @@ export default function Settings() {
               {(
                 [
                   ["simulated", "Simulated"],
-                  ["local", "Local"],
+                  // 051 T026 — « Local » = WebLLM navigateur (renommé, pas supprimé) ;
+                  // « Ollama » = serveur local 127.0.0.1:11434, liste fermée (FR-009).
+                  ["local", "Local (navigateur)"],
+                  ["ollama", "Ollama (serveur local)"],
                   ["api", "API key"],
                 ] as const
               )
@@ -834,6 +1015,8 @@ export default function Settings() {
             </Row>
           )}
           {s.brain === "local" && <LocalBrainPanel />}
+          {/* 051 T026 — Brain Ollama : liste fermée des modèles installés, refus nommé si injoignable. */}
+          {s.brain === "ollama" && <OllamaBrainPanel />}
           {s.brain === "api" && !IS_STATIC && (
             <>
               <Row title="Provider">
@@ -871,9 +1054,11 @@ export default function Settings() {
               <Row
                 title="Server secret (encrypted)"
                 desc={
-                  serverHas
-                    ? "A key is already stored encrypted on your Neon server."
-                    : "Store the key on your own Neon server (AES-256-GCM); it's then wiped from this browser."
+                  serverHas === null
+                    ? "Inventaire non rendu par le serveur — voir le message ci-dessous."
+                    : serverHas
+                      ? "A key is already stored encrypted on your Neon server."
+                      : "Store the key on your own Neon server (AES-256-GCM); it's then wiped from this browser."
                 }
               >
                 <div className="flex items-center gap-2">
@@ -891,43 +1076,95 @@ export default function Settings() {
               {serverStatus === "stored" && (
                 <div className="px-1 pb-2 text-[11px] text-good">Stored & encrypted — the browser no longer holds the key.</div>
               )}
-              {serverStatus === "error" && (
-                <div className="px-1 pb-2 text-[11px] text-bad">
+            </>
+          )}
+          {/*
+            Le refus est affiché HORS du bloc « brain = api » : un compte sans `settings:read`
+            est refusé dès la lecture d'inventaire, quel que soit le moteur choisi. Le rendre
+            seulement dans le bloc API reviendrait à le masquer — l'autre forme du mensonge.
+          */}
+          {serverFailure && (
+            <div
+              data-testid="settings-server-refus"
+              role="alert"
+              className="mt-2 border-l-2 border-bad/60 bg-bad/10 px-3 py-2 text-[11px] text-bad"
+            >
+              <span className="font-medium">
+                {serverFailure.kind === "refusal"
+                  ? "Le serveur a refusé — rien n'a été lu ni écrit."
+                  : "Stockage serveur indisponible."}
+              </span>
+              {/* Le message est CELUI DU SERVEUR (il nomme la portée ou l'entrée en cause). */}
+              <div className="mt-1 text-text2">{serverFailure.message}</div>
+              {serverFailure.code === "forbidden" && (
+                <div className="mt-1 text-text2">
+                  Portée à délivrer à ce compte par l&apos;opérateur :
+                  <code
+                    data-testid="settings-grant-command"
+                    className="ml-1 rounded bg-black/40 px-1.5 py-0.5 text-[10px] text-text1"
+                  >
+                    scripts/operator-account.ts --grant settings:read,settings:write
+                  </code>
+                </div>
+              )}
+              {serverFailure.kind === "unavailable" && serverFailure.code !== "network" && (
+                <div className="mt-1 text-text3">
                   Server storage unavailable — set DATABASE_URL + ENCRYPTION_KEY in .env.local, then run npm run launch.
                 </div>
               )}
-            </>
+              {serverFailure.correlationId && (
+                <div className="mt-1 text-text3">Corrélation : {serverFailure.correlationId}</div>
+              )}
+            </div>
           )}
-        </Section>
+            </Section>
+          </>
+        )}
 
-        <Section title="Entreprise">
-          <CompanyIdentityPanel />
-        </Section>
+        {tab === "entreprise" && (
+          <Section title="Entreprise">
+            <CompanyIdentityPanel />
+          </Section>
+        )}
 
-        {/* Feature 025 (T018) — la section connecteurs monte ici et nulle part ailleurs : son
-            appel GET au montage n'existe que quand cet écran est ouvert. Rien d'autre n'est ajouté. */}
-        <Section title="Connecteurs">
-          <ConnectorsSection />
-        </Section>
+        {tab === "tarifaire" && (
+          <Section title="Paramétrage tarifaire">
+            <PricingSettingsPanel />
+          </Section>
+        )}
 
-        <Section title="Danger zone">
-          <Row title="Clear missions & files" desc="Wipes this session's agent data">
-            <button
-              onClick={reset}
-              className="flex items-center gap-1.5 rounded-lg border border-bad/40 px-3 py-1.5 text-[12px] text-bad hover:bg-bad/10"
-            >
-              <Icon name="Trash2" size={13} /> Reset
-            </button>
-          </Row>
-          <Row title="Reboot Kelyos">
-            <button
-              onClick={() => useOS.getState().setBooted(false)}
-              className="flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-[12px] text-text1 hover:bg-white/5"
-            >
-              <Icon name="RotateCcw" size={13} /> Reboot
-            </button>
-          </Row>
-        </Section>
+        {tab === "messagerie" && (
+          <Section title="Messagerie">
+            <MailAccountsSection />
+          </Section>
+        )}
+
+        {tab === "connecteurs" && (
+          <Section title="Connecteurs">
+            <ConnectorsSection />
+          </Section>
+        )}
+
+        {tab === "danger" && (
+          <Section title="Danger zone">
+            <Row title="Clear missions & files" desc="Wipes this session's agent data">
+              <button
+                onClick={reset}
+                className="flex items-center gap-1.5 rounded-lg border border-bad/40 px-3 py-1.5 text-[12px] text-bad hover:bg-bad/10"
+              >
+                <Icon name="Trash2" size={13} /> Reset
+              </button>
+            </Row>
+            <Row title="Reboot Kelyos">
+              <button
+                onClick={() => useOS.getState().setBooted(false)}
+                className="flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-[12px] text-text1 hover:bg-white/5"
+              >
+                <Icon name="RotateCcw" size={13} /> Reboot
+              </button>
+            </Row>
+          </Section>
+        )}
 
         <p className="px-1 pb-2 text-center text-[11px] text-text3">
           Kelyos is open source · built with Next.js, React & Tailwind

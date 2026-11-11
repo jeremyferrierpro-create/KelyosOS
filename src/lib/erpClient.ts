@@ -3,7 +3,7 @@
  *
  * Même discipline que `crmClient` : same-origin, cookie de session HttpOnly envoyé
  * automatiquement, AUCUN bearer manipulé, aucun module serveur importé (donc aucun secret
- * dans le bundle). Trois règles s'y ajoutent, parce que le domaine est comptable :
+ * dans le bundle). Quatre règles s'y ajoutent, parce que le domaine est comptable :
  *
  *   1. **Un refus lève une `ErpClientError`** porteuse du code machine, du message serveur et
  *      du `correlationId`. Un `null` silencieux se lirait « aucun document » alors que la
@@ -12,9 +12,15 @@
  *      projection (`invalid_response`) : sur une facture, mieux vaut un écran qui refuse
  *      qu'un total approximatif. Le client n'arrondit jamais, ne convertit jamais, ne somme
  *      jamais à travers les devises.
- *   3. **Les totaux affichés se recalculent localement** par `computeDocumentTotals` — la MÊME
+ *   3. **Les totaux du document se recalculent localement** par `computeDocumentTotals` — la MÊME
  *      fonction pure que le serveur (FR-009/US6.3) — et l'écart éventuel est DIT (`totalsMatch`),
  *      pas masqué : un désaccord entre les deux chemins est un défaut à montrer.
+ *   4. **L'échéancier ne suit pas la loi 3, et c'est écrit.** Une échéance n'est pas un total de
+ *      lignes : sa somme est déjà jugée **dans le chemin de lecture du serveur** (`readSchedule`
+ *      rappelle `buildInstallments`, donc `assertScheduleLines`, et refuse un plan dont la somme n'est
+ *      plus le total). La redire ici serait « un calcul client de plus », ce que le plan § 2.4 de la
+ *      feature 044 refuse expressément — et le jour qui dérive l'état n'existe que côté serveur. Les
+ *      sommes d'échéancier sont donc **lues**, avec le `asOf` qui les date.
  *
  * La pagination obéit à la borne UNIQUE (`PAGINATION_MAX_LIMIT`) : `ERP_FETCH_LIMIT` ne peut
  * pas la dépasser, et un test le compare (`erpClient.pagination.test.ts`) — c'est exactement
@@ -23,7 +29,8 @@
 import { computeDocumentTotals, type DocumentTotals, type MoneyLine } from "@/lib/erp/money";
 import { buildFinanceView, type FinanceDocument, type FinanceView } from "@/lib/erp/finance-view";
 import { isDocKind, type DocKind } from "@/lib/erp/numbering";
-import type { Settlement } from "@/lib/erp/schedule";
+import { SETTLEMENTS, type Settlement } from "@/lib/erp/schedule";
+import { isInstallmentState, type InstallmentState } from "@/lib/erp/reconcile";
 
 export interface DocumentDerivedState {
   settlement: Settlement;
@@ -543,4 +550,174 @@ export function financeViewFromDocuments(documents: readonly GovernedDocument[],
     paidCents: d.paidCents,
   }));
   return buildFinanceView(matter, asOf);
+}
+
+// --- Échéancier (feature 044) ---------------------------------------------------
+
+/**
+ * Le document, **tel que la lecture de l'échéancier le rend** (`installments-store.ts`,
+ * `DocumentSchedule.document`). Ces deux-là sont les sommes du serveur : `totalCents` est celui sur
+ * lequel les parts ont été résolues, `paidCents` celui que les règlements rattachés font. L'écran ne
+ * les recompose pas (plan § 2.4 : « pas un calcul client de plus »).
+ */
+export interface ScheduleDocumentView {
+  id: string;
+  number: string;
+  kind: string;
+  status: string;
+  currency: string;
+  totalCents: number;
+  paidCents: number;
+}
+
+/**
+ * Une ligne de l'échéancier. Deux formes coexistent et la distinction est le sujet de la case :
+ *  - `shareBps` **ou** `promisedAmountCents` : la **promesse** écrite en base, l'une des deux, l'autre
+ *    à `null` (XOR de `0032`) ;
+ *  - `amountCents` : le montant **résolu** par le moteur de `043` sur le total lu ;
+ *  - `state` : l'état **dérivé** par `erp/reconcile.ts`, exigé ici dans la liste fermée du module pur.
+ * Une ligne montante sans état lisible n'est pas « une échéance sans état », c'est une réponse que ce
+ * client ne sait pas rendre (même loi que `toFollowupView`, T030).
+ */
+export interface GovernedInstallmentLine {
+  id: string;
+  label: string;
+  position: number;
+  triggerCode: string;
+  dueAfterDays: number | null;
+  dueOn: string | null;
+  shareBps: number | null;
+  promisedAmountCents: number | null;
+  amountCents: number;
+  paidCents: number;
+  state: InstallmentState;
+  capacityCents: number;
+  daysLate: number;
+}
+
+/** L'agrégat du plan (`ReconciledDocument`), rendu **lu** : rien ici ne se re-somme côté navigateur. */
+export interface GovernedScheduleAggregate {
+  paidCents: number;
+  /** Règlements qui ne pointent aucune échéance : ils restent au document, et ça se dit (FR-008 de 044). */
+  unassignedCents: number;
+  outstandingCents: number;
+  settlement: Settlement;
+  /** Trop-perçu : une **anomalie dite**, ligne par ligne, pas un solde négatif presented comme un crédit. */
+  overPaid: Array<{ id: string; overCents: number }>;
+  overdueCount: number;
+  overdueCents: number;
+}
+
+export interface GovernedSchedule {
+  document: ScheduleDocumentView;
+  lines: GovernedInstallmentLine[];
+  /** `null` quand **aucun** plan n'est posé : le store le rend ainsi, et l'écran le dit ainsi. */
+  aggregate: GovernedScheduleAggregate | null;
+  /** Jour sur lequel tout l'état a été dérivé — un chiffre dérivé se date ou se relit faux. */
+  asOf: string;
+  anchorNote: string;
+}
+
+function toScheduleDocument(value: unknown): ScheduleDocumentView {
+  if (!isRecord(value)) throw new ErpClientError("invalid_response", "Échéancier sans document.", 200);
+  const id = str(value.id);
+  if (!id) throw new ErpClientError("invalid_response", "Échéancier sans identifiant de document.", 200);
+  return {
+    id,
+    number: str(value.number),
+    kind: str(value.kind),
+    status: str(value.status),
+    currency: str(value.currency, "EUR"),
+    totalCents: intOrThrow(value.totalCents, "document.totalCents"),
+    paidCents: intOrThrow(value.paidCents, "document.paidCents"),
+  };
+}
+
+/** Les deux clés nulables d'une ligne : `null` se rend, un flottant se refuse. */
+function nullableInt(value: unknown, field: string): number | null {
+  if (value === null || value === undefined) return null;
+  return intOrThrow(value, field);
+}
+
+function toInstallmentLine(value: unknown): GovernedInstallmentLine {
+  if (!isRecord(value)) throw new ErpClientError("invalid_response", "Échéance illisible.", 200);
+  const id = str(value.id);
+  if (!id) throw new ErpClientError("invalid_response", "Échéance sans identifiant.", 200);
+  if (!isInstallmentState(value.state)) {
+    throw new ErpClientError("invalid_response", `Échéance sans état dérivé lisible : ${String(value.state)}.`, 200);
+  }
+  return {
+    id,
+    label: str(value.label),
+    position: intOrThrow(value.position, "position"),
+    triggerCode: str(value.triggerCode),
+    dueAfterDays: nullableInt(value.dueAfterDays, "dueAfterDays"),
+    dueOn: nullableStr(value.dueOn),
+    shareBps: nullableInt(value.shareBps, "shareBps"),
+    promisedAmountCents: nullableInt(value.promisedAmountCents, "promisedAmountCents"),
+    amountCents: intOrThrow(value.amountCents, "amountCents"),
+    paidCents: intOrThrow(value.paidCents, "paidCents"),
+    state: value.state,
+    capacityCents: intOrThrow(value.capacityCents, "capacityCents"),
+    daysLate: intOrThrow(value.daysLate, "daysLate"),
+  };
+}
+
+/**
+ * Le règlement du document est une valeur de la liste fermée de `erp/schedule.ts` : hors liste, la
+ * réponse n'est pas lue — un libellé inventé sur une facture est un engagement. La recherche se fait
+ * sur `SETTLEMENTS` et **rend la valeur étroite**, pour que l'objet lu porte le type du domaine.
+ */
+function asSettlement(value: unknown): Settlement {
+  const trouve = SETTLEMENTS.find((s) => s === value);
+  if (!trouve) {
+    throw new ErpClientError("invalid_response", `État de règlement illisible : ${String(value)}.`, 200);
+  }
+  return trouve;
+}
+
+function toScheduleAggregate(value: unknown): GovernedScheduleAggregate | null {
+  if (value === null || value === undefined) return null;
+  if (!isRecord(value)) throw new ErpClientError("invalid_response", "Agrégat d'échéancier illisible.", 200);
+  const overPaidRaw = Array.isArray(value.overPaidLines) ? value.overPaidLines : [];
+  return {
+    paidCents: intOrThrow(value.paidCents, "schedule.paidCents"),
+    unassignedCents: intOrThrow(value.unassignedCents, "schedule.unassignedCents"),
+    outstandingCents: intOrThrow(value.outstandingCents, "schedule.outstandingCents"),
+    settlement: asSettlement(value.settlement),
+    overPaid: overPaidRaw.map((l) => {
+      if (!isRecord(l)) throw new ErpClientError("invalid_response", "Trop-perçu illisible.", 200);
+      return { id: str(l.id), overCents: intOrThrow(l.overCents, "overPaid.overCents") };
+    }),
+    overdueCount: intOrThrow(value.overdueCount, "schedule.overdueCount"),
+    overdueCents: intOrThrow(value.overdueCents, "schedule.overdueCents"),
+  };
+}
+
+/**
+ * L'échéancier d'UN document, avec son état dérivé. La demande ne porte **ni** tenant **ni** jour du
+ * jour : `documentId` seulement. L'état se juge sur l'horloge du serveur et le `asOf` rendu le dit —
+ * un écran qui enverrait sa propre date se donnerait une seconde vérité (invariant 3).
+ *
+ * Ligne illisible = **tout** le refus tombe (loi 1 de ce fichier) : une échéance sur trois dans un
+ * plan affiché serait un plan faux presented comme un plan complet.
+ */
+export async function getDocumentSchedule(documentId: string): Promise<GovernedSchedule> {
+  const data = dataOf(
+    await call("GET", `/api/erp/installments?documentId=${encodeURIComponent(documentId)}`),
+    "d'échéancier",
+  );
+  const lines = Array.isArray(data.lines) ? data.lines.map(toInstallmentLine) : null;
+  if (!lines) throw new ErpClientError("invalid_response", "Liste d'échéances absente.", 200);
+  const asOf = str(data.asOf);
+  if (!asOf) {
+    throw new ErpClientError("invalid_response", "Échéancier sans jour de dérivation.", 200);
+  }
+  return {
+    document: toScheduleDocument(data.document),
+    lines,
+    aggregate: toScheduleAggregate(data.schedule),
+    asOf,
+    anchorNote: str(data.anchorNote),
+  };
 }

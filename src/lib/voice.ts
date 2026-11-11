@@ -190,6 +190,7 @@ export type RecognitionErrorCode =
   | "language-not-supported"
   | "aborted"
   | "start-failed"
+  | "timeout"
   | "unknown";
 
 export interface RecognitionFailure {
@@ -201,19 +202,21 @@ export interface RecognitionFailure {
 
 export const RECOGNITION_MESSAGES: Record<RecognitionErrorCode, string> = {
   unsupported:
-    "La reconnaissance vocale n'est pas disponible dans ce navigateur. Tapez la commande à la place.",
+    "La reconnaissance vocale n'est pas disponible dans ce navigateur. Utilisez Chrome ou Edge, ou tapez la commande.",
   "not-allowed":
-    "Le navigateur a refusé le micro. Autorisez-le dans les réglages du site, ou tapez la commande.",
-  "no-speech": "Rien n'a été entendu. Parlez après le signal, ou tapez la commande.",
+    "Le navigateur a refusé le micro. Cliquez sur l'icône 🔒 dans la barre d'adresse, autorisez 'Microphone', puis rechargez la page.",
+  "no-speech": "Rien n'a été entendu. Parlez plus fort ou plus près du micro, ou tapez la commande.",
   "audio-capture":
-    "Aucun microphone n'est disponible. Branchez-en un, ou tapez la commande.",
+    "Aucun microphone n'est détecté. Vérifiez que votre micro est branché et sélectionné dans les réglages système.",
   network:
-    "La reconnaissance du navigateur n'a pas joint son service. La commande écrite reste disponible.",
+    "La reconnaissance du navigateur n'a pas pu joindre son service. Vérifiez votre connexion Internet, ou tapez la commande.",
   "language-not-supported":
-    "Ce navigateur ne reconnaît pas le français (fr-FR). Tapez la commande.",
-  aborted: "Écoute arrêtée.",
-  "start-failed": "Le microphone n'a pas pu démarrer.",
-  unknown: "La reconnaissance s'est arrêtée sans raison connue.",
+    "Ce navigateur ne reconnaît pas le français (fr-FR). Changez la langue du navigateur ou tapez la commande.",
+  aborted: "Écoute arrêtée par l'utilisateur.",
+  "start-failed": "Le microphone n'a pas pu démarrer. Vérifiez qu'aucune autre application n'utilise le micro.",
+  timeout:
+    "Aucun son détecté : le service de reconnaissance du navigateur ne répond pas. Tapez la commande ou réessayez en autorisant le micro.",
+  unknown: "La reconnaissance s'est arrêtée sans raison connue. Réessayez ou tapez la commande.",
 };
 
 const FATAL_CODES: readonly RecognitionErrorCode[] = [
@@ -223,6 +226,7 @@ const FATAL_CODES: readonly RecognitionErrorCode[] = [
   "network",
   "language-not-supported",
   "start-failed",
+  "timeout",
 ];
 
 /** Traduit un code de la Web Speech API en motif français + caractère fatal. Pure. */
@@ -238,6 +242,7 @@ export function recognitionFailure(code?: string | null, detail?: string | null)
     case "network":
     case "language-not-supported":
     case "aborted":
+    case "timeout":
       mapped = code;
       break;
     case "unsupported":
@@ -268,7 +273,16 @@ export interface ListenOptions {
   onResult: (text: string, final: boolean) => void;
   onEnd?: () => void;
   onError?: (failure: RecognitionFailure) => void;
+  /**
+   * Inactivité max sans AUCun résultat (intermédiaire ou final) avant de déclarer
+   * l'écoute morte. Le service de reconnaissance de certains navigateurs reste
+   * muet indéfiniment (ni résultat, ni erreur, ni fin) : sans cette borne, l'orbe
+   * afficherait « Écoute… » pour toujours. Défaut : 12 s.
+   */
+  timeoutMs?: number;
 }
+
+const LISTEN_TIMEOUT_MS = 12_000;
 
 export function listen(opts: ListenOptions): Listener | null {
   if (!recognitionSupported()) {
@@ -283,7 +297,40 @@ export function listen(opts: ListenOptions): Listener | null {
   rec.continuous = false;
   rec.maxAlternatives = 1;
 
+  // Une seule issue MATÉRELINÉE par écoute : fin ou timeout. L'erreur est rapportée
+  // mais ne clôt pas la session — le navigateur émet `end` après `error`, et c'est
+  // `onEnd` qui laisse l'appelant décider (retry si non fatal, arrêt si fatal).
+  let settled = false;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const disarmTimer = () => {
+    if (timer) {
+      clearTimeout(timer);
+      timer = null;
+    }
+  };
+  const armTimer = () => {
+    disarmTimer();
+    timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      try {
+        rec.stop();
+      } catch {
+        // stop() sur une session déjà morte lève : le timeout reste le verdict.
+      }
+      opts.onError?.(recognitionFailure("timeout"));
+    }, opts.timeoutMs ?? LISTEN_TIMEOUT_MS);
+  };
+  const finish = (fn: () => void) => {
+    if (settled) return;
+    settled = true;
+    disarmTimer();
+    fn();
+  };
+
+  armTimer();
   rec.onresult = (event: any) => {
+    armTimer(); // chaque morceau de parole recule l'échéance
     let interim = "";
     let final = "";
     for (let i = event.resultIndex; i < event.results.length; i++) {
@@ -295,15 +342,20 @@ export function listen(opts: ListenOptions): Listener | null {
     else if (interim) opts.onResult(interim.trim(), false);
   };
   // Les deux issues sont DISTINCTES : une erreur ne doit jamais ressembler à une fin normale.
-  rec.onerror = (e: any) => opts.onError?.(recognitionFailure(e?.error));
-  rec.onend = () => opts.onEnd?.();
+  rec.onerror = (e: any) => {
+    disarmTimer(); // la session est morte : le timeout ne doit plus parler
+    opts.onError?.(recognitionFailure(e?.error));
+  };
+  rec.onend = () => finish(() => opts.onEnd?.());
 
   try {
     rec.start();
   } catch (err) {
     // Avant : `catch {}` muet. Une session impossible est un FAIT à rendre, pas un silence.
-    opts.onError?.(
-      recognitionFailure("start-failed", err instanceof Error ? err.message : String(err)),
+    finish(() =>
+      opts.onError?.(
+        recognitionFailure("start-failed", err instanceof Error ? err.message : String(err)),
+      ),
     );
     return null;
   }

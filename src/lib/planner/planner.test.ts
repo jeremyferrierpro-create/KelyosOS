@@ -12,6 +12,7 @@ const CFG: PlannerConfig = {
   planTimeoutMs: 60000,
   stepTimeoutMs: 15000,
   missionTimeoutMs: 40000,
+  roleModels: { converse: "qwen3:1.7b", tools: "qwen3:4b", code: "qwen2.5-coder:3b" },
 };
 
 const TOOLS: AdmissibleTool[] = [
@@ -25,6 +26,9 @@ function fakeProvider(result: unknown): OllamaProvider {
     async generateJson() {
       return result;
     },
+    async generateText() {
+      return { text: "ok", model: "qwen3:1.7b" };
+    },
     async embed() {
       return [];
     },
@@ -34,6 +38,9 @@ function fakeProvider(result: unknown): OllamaProvider {
 function throwingProvider(err: Error): OllamaProvider {
   return {
     async generateJson() {
+      throw err;
+    },
+    async generateText() {
       throw err;
     },
     async embed() {

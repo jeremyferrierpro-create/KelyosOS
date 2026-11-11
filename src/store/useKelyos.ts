@@ -16,6 +16,7 @@ import {
   extractName,
   isMission,
   planMission,
+  planMissionAsync,
   simulateOutput,
   smallTalk,
   synthesize,
@@ -24,7 +25,9 @@ import { callReal } from "@/lib/realEngine";
 import { searchWeb, formatResearch, generateImageUrl } from "@/lib/runtime/tools";
 import { runJs } from "@/lib/runtime/exec";
 import { localComplete, localReady } from "@/lib/runtime/localBrain";
+import { routeBrain, type BrainRequest } from "@/lib/brainRouter";
 import { useOS, type Settings } from "./useOS";
+import { useMail } from "./useMail";
 import { speak, withEngineLabel } from "@/lib/voice";
 import {
   VOICE_HELP,
@@ -234,6 +237,24 @@ export type OrchestratedResumeOutcome =
   | { kind: "resumed"; missionId: string; state: string }
   | { kind: "rejected"; code: string; message: string };
 
+/**
+ * Feature 051 (C-126) T015/T016 — issue du parcours Jarvis : proposition affichée,
+ * jamais exécutée sans décision #09. `proposed` = proposition (+ question éventuelle)
+ * à afficher ; `refused` = refus nommé (routeur injoignable, invalide, hors catalogue,
+ * grammaire prioritaire, clarification épuisée). Aucune mission créée à ce stade.
+ */
+export type JarvisProposalOutcome =
+  | {
+      kind: "proposed";
+      tool: string;
+      args: Record<string, unknown>;
+      state: string;
+      missingFields: string[];
+      expiresAt: string;
+      question?: { field: string; asked: number; left: number };
+    }
+  | { kind: "refused"; code: string; message: string };
+
 /** Maps the governed kernel lifecycle state to the cockpit's Mission status. */
 function governedStatus(state: GovernedMission["state"]): Mission["status"] {
   switch (state) {
@@ -372,12 +393,30 @@ async function think(
   system: string,
   prompt: string,
   history: Turn[] = [],
+  role: "converse" | "tools" | "code" = "converse",
 ): Promise<string | null> {
   if (settings.brain === "local" && localReady(settings.localModel)) {
     try {
       return await localComplete(system, prompt, history);
     } catch {
       return null;
+    }
+  }
+  // 051 T026 — Brain Ollama : serveur local via route gouvernée, refus nommé sinon.
+  // Jamais de `null` silencieux vers la simulation : l'échec est DIT à l'écran.
+  if (settings.brain === "ollama") {
+    try {
+      const brainResponse = await routeBrain({
+        system,
+        prompt,
+        history: history.map((h) => ({ role: h.role as "user" | "assistant", content: h.content })),
+        role,
+      });
+      console.log(`[Brain] Source: ${brainResponse.source}, Model: ${brainResponse.model}, Role: ${role}, Fallback: ${brainResponse.fallbackUsed}`);
+      return brainResponse.text;
+    } catch (e) {
+      console.error(`[Brain] Ollama failed: ${e instanceof Error ? e.message : String(e)}`);
+      return "BRAIN_UNREACHABLE";
     }
   }
   if (settings.brain === "api" && (settings.apiKey || settings.useServerKey)) {
@@ -510,6 +549,14 @@ interface KelyosState {
    * relance après décision humaine (contrat #09 : un nouvel appel humain, pas un automatisme).
    */
   runGovernedTool: (input: GovernedToolRunInput) => Promise<GovernedToolRunResult>;
+  /**
+   * Feature 051 (C-126) T015/T016 — parcours Jarvis : sur `unknown` de la grammaire,
+   * propose via `POST /api/voice/propose` (proposition validée zod, jamais un acte),
+   * puis exécute via `runGovernedTool` existant + décision `decideGovernedApproval`.
+   * Le « oui » vocal n'est accepté que sur demande `pending` affichée ; ambigu = non.
+   */
+  runJarvisProposal: (text: string) => Promise<JarvisProposalOutcome>;
+  /** Liste les demandes d'approbation persistées d'une mission gouvernée (`mission:read`). */
   /** Liste les demandes d'approbation persistées d'une mission gouvernée (`mission:read`). */
   listGovernedApprovals: (missionId: string) => Promise<GovernedApprovalListOutcome>;
   /** Enregistre une décision HUMAINE (approve|deny). Ne relance JAMAIS rien lui-même. */
@@ -802,6 +849,22 @@ export const useKelyos = create<KelyosState>()(
       runVoiceCommand: async (text) => {
         const command = parseVoiceCommand(text);
 
+        if (command.kind === "mail.read" || command.kind === "mail.reply" || command.kind === "mail triage" || command.kind === "mail.agenda") {
+          const action = command.kind === "mail.read" ? "read" : command.kind === "mail.reply" ? "reply" : command.kind === "mail triage" ? "triage" : "agenda";
+          const target = command.appId ?? "mail";
+          useMail.getState().request(action, command.request);
+          // Voix omniprésente : l'app passe au premier plan, l'orbe ne bouge pas.
+          useOS.getState().openApp(target);
+          return {
+            status: "opened", command, appId: target, message:
+              action === "read" ? "Messagerie au premier plan. La lecture sera proposée après chargement de la boîte."
+              : action === "reply" ? "Messagerie au premier plan pour répondre au message sélectionné. Aucun envoi sans validation à l’écran."
+              : action === "triage" ? "Messagerie au premier plan en mode tri. Dites le geste, je le prépare sans l'exécuter seul."
+              : command.request ? `Agenda au premier plan avec votre demande : « ${command.request} ». Précisez le titre, la date et l'heure, je prépare et vous validez.`
+              : "Agenda au premier plan. Dites « crée un rendez-vous demain 10h avec Marie » pour préparer, je validerai avec vous.",
+          };
+        }
+
         if (command.kind === "help") {
           return { status: "help", command, message: VOICE_HELP };
         }
@@ -826,12 +889,18 @@ export const useKelyos = create<KelyosState>()(
               code: "app-unknown",
             };
           }
-          useOS.getState().openApp(appId);
+          // Voix omniprésente : l'orbe reste là où il est, aucune fenêtre ne s'ouvre ni
+          // ne se ferme. L'application cible se contente de passer au premier plan.
+          const os = useOS.getState();
+          os.openApp(appId);
+          // Si la commande porte un filtre (ex. uuid dicté après « ouvre la production »),
+          // il est transmis à l'app via le store mail — l'app décide, jamais la voix.
+          if (command.request) useMail.getState().request("triage", command.request);
           return {
             status: "opened",
             command,
             appId,
-            message: `${command.label} — la fenêtre est ouverte.`,
+            message: `${command.label} — au premier plan, l'orbe reste ouvert.`,
           };
         }
 
@@ -886,7 +955,7 @@ export const useKelyos = create<KelyosState>()(
           : useApi
             ? "real"
             : "sim";
-        const { title, subtasks } = planMission(prompt);
+        const { title, subtasks } = await planMissionAsync(prompt);
         const mission: Mission = {
           id: nanoid(8),
           title,
@@ -960,12 +1029,19 @@ export const useKelyos = create<KelyosState>()(
 
           // One brain-agnostic call; null → fall back to the simulated engine.
           const dw = dwwmContext(prompt, task.title);
+          // Déterminer le rôle selon l'agent
+          const brainRole: "converse" | "tools" | "code" =
+            task.agentId === "forge" ? "code" :
+            task.agentId === "sage" || task.agentId === "ledger" ? "tools" :
+            "converse";
           let full: string;
           if (task.agentId === "sage" && research) {
             const llm = await think(
               os.settings,
               ag.system,
               `Mission: ${prompt}\n\nYou ran a web_search and got these LIVE results:\n\n${research}\n\nDeliver your subtask "${task.title}": synthesize the key findings in tight bullets and cite the sources.${dw}`,
+              [],
+              brainRole,
             );
             full = llm === null || llm === AUTH_LOST ? research : llm;
           } else {
@@ -973,6 +1049,8 @@ export const useKelyos = create<KelyosState>()(
               os.settings,
               ag.system,
               `Mission: ${prompt}\n\nYour subtask: ${task.title}\nRespond as ${ag.name} (${ag.role}).${dw}`,
+              [],
+              brainRole,
             );
             full = llm === null || llm === AUTH_LOST ? simulateOutput(task.agentId, prompt) : llm;
           }
@@ -1376,6 +1454,54 @@ export const useKelyos = create<KelyosState>()(
             code: ae?.code ?? "internal",
             message: ae?.message ?? "Lecture des demandes d'approbation impossible.",
           };
+        }
+      },
+
+      // Feature 051 (C-126) T016 — parcours Jarvis : sur `unknown`, propose via
+      // `POST /api/voice/propose` (jamais un acte) ; l'exécution emprunte
+      // `runGovernedTool` + `decideGovernedApproval` existants (#09 réutilisé).
+      // Ne réécrit pas `runVoiceCommand` : la grammaire reste prioritaire (R-7).
+      // Timeout borne V4 : la proposition ne doit jamais bloquer le refus sec.
+      runJarvisProposal: async (text) => {
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 15000);
+          let res: Response;
+          try {
+            res = await fetch("/api/voice/propose", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ text }),
+              signal: ctrl.signal,
+              credentials: "same-origin",
+            });
+          } finally {
+            clearTimeout(timer);
+          }
+          const data = (await res.json().catch(() => null)) as {
+            kind?: string;
+            proposal?: { tool: string; args: Record<string, unknown>; state: string; missingFields: string[]; expiresAt: string };
+            question?: { field: string; asked: number; left: number };
+            code?: string;
+            message?: string;
+          } | null;
+          if (!res.ok || !data) {
+            return { kind: "refused", code: "proposal-invalid", message: "Proposition illisible — aucune action inventée." };
+          }
+          if (data.kind === "proposal" && data.proposal) {
+            return {
+              kind: "proposed",
+              tool: data.proposal.tool,
+              args: data.proposal.args,
+              state: data.proposal.state,
+              missingFields: data.proposal.missingFields,
+              expiresAt: data.proposal.expiresAt,
+              question: data.question,
+            };
+          }
+          return { kind: "refused", code: data.code ?? "proposal-invalid", message: (data.message ?? "Aucune action connue.").slice(0, 300) };
+        } catch {
+          return { kind: "refused", code: "router-unreachable", message: "Routeur local injoignable — aucune action inventée." };
         }
       },
 

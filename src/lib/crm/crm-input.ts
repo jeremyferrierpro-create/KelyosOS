@@ -27,6 +27,13 @@ export const DEAL_TITLE_MAX = 200;
 export const DEAL_NOTES_MAX = 2000;
 
 /**
+ * Le refus d'une étape inconnue nomme la borne, pas seulement le champ : `specs/044`
+ * (C-123) ajoute trois paliers de veille et une issue, et un visiteur qui propose
+ * `relance_4` doit lire **pourquoi** ce n'est pas une étape.
+ */
+export const STAGE_ENUM_MESSAGE = `Étape de pipeline inconnue : le pipeline est borné à ${DEAL_STAGES.length} étapes (dont la veille « relance_1..3 »).`;
+
+/**
  * Devises acceptées. Liste volontairement bornée : on ne prétend pas suivre une
  * devise qu'on ne saurait pas afficher, et le total du pipeline ne mélange jamais
  * deux devises (`buildPipelineView`).
@@ -134,7 +141,7 @@ export const DealCreateInputSchema = z.object({
     .max(DEAL_TITLE_MAX, "Titre trop long."),
   amountCents: AmountField.optional(),
   currency: z.enum(CURRENCIES).optional(),
-  stage: z.enum(DEAL_STAGES).optional(),
+  stage: z.enum(DEAL_STAGES, { message: STAGE_ENUM_MESSAGE }).optional(),
   expectedCloseDate: IsoDateField,
   notes: z.string().trim().max(DEAL_NOTES_MAX, "Notes trop longues.").nullish(),
   projectId: ProjectIdField,
@@ -156,7 +163,7 @@ export const DealUpdateInputSchema = z
       .optional(),
     amountCents: AmountField.optional(),
     currency: z.enum(CURRENCIES).optional(),
-    stage: z.enum(DEAL_STAGES).optional(),
+    stage: z.enum(DEAL_STAGES, { message: STAGE_ENUM_MESSAGE }).optional(),
     expectedCloseDate: IsoDateField,
     notes: z.string().trim().max(DEAL_NOTES_MAX, "Notes trop longues.").nullable().optional(),
     projectId: ProjectIdField,

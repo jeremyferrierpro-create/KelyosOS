@@ -19,6 +19,7 @@ import {
   collectClientDiagnostics,
   readBrowserEnv,
   probeLatency,
+  probeTtsSidecar,
   CLIENT_CHECK_IDS,
   CLIENT_LATENCY_ID,
 } from "@/lib/boot/capabilities";
@@ -69,6 +70,9 @@ export default function Boot() {
   const [phase, setPhase] = useState<Phase>("scanning");
   const [runId, setRunId] = useState(0);
   const startedRef = useRef(-1);
+  // 051 — ancre temporelle du balayage : le Boot reste lisible au minimum
+  // BOOT_MIN_MS même quand le scan est instantané (cache chaud).
+  const bootT0 = useRef<number>(Date.now());
 
   const clientIds = useMemo(() => [...CLIENT_CHECK_IDS, CLIENT_LATENCY_ID], []);
   const expected = serverIds.length + clientIds.length;
@@ -124,6 +128,10 @@ export default function Boot() {
   }, [runId]);
 
   // ── Sondes de capacités RÉELLES du navigateur + latence réseau mesurée ──
+  // 051 — la tuile `voice` disait « Moteur vocal ok » (capture+synthèse) pendant
+  // que l'orbe disait « LOCAL INDISPONIBLE » : on sonde AUSSI le sidecar TTS
+  // (`GET /health`, bouclage) et l'inventaire Ollama (`/api/tags`), puis on
+  // fusionne dans la même tuile (upsert) — une seule vérité, pas deux.
   useEffect(() => {
     let cancelled = false;
     const t = setTimeout(async () => {
@@ -134,6 +142,34 @@ export default function Boot() {
         /* sondes individuelles tolérantes */
       }
       if (!IS_STATIC && !cancelled) {
+        try {
+          const probe = await probeTtsSidecar();
+          if (!cancelled) {
+            const md = !!navigator.mediaDevices?.enumerateDevices;
+            const ss = !!("speechSynthesis" in window);
+            // Chaîne vocale : Speaches (STT+TTS locaux) prioritaire, sidecar NeuTTS en repli.
+            const localVoice = probe.voiceService || probe.ttsSidecar;
+            const ok = md && ss && localVoice;
+            const engine = probe.voiceService ? "Speaches (STT+TTS)" : probe.ttsSidecar ? "sidecar NeuTTS" : "";
+            const detail = ok
+              ? `Capture + synthèse + ${engine}${probe.ollamaModels.length > 0 ? ` · Ollama ${probe.ollamaModels.length} modèle(s) : ${probe.ollamaModels.join(", ")}` : " · Ollama 0 modèle"}`
+              : localVoice
+                ? `${engine} joignable — navigateur partiel`
+                : "Navigateur seul — services vocaux locaux injoignables (repli assumé)";
+            setResults((prev) =>
+              upsertDiagnostic(prev, {
+                id: "voice",
+                label: "Voix locale",
+                category: "client",
+                status: ok ? "ok" : md && ss ? "warn" : "unavailable",
+                detail,
+                blocking: false,
+              }),
+            );
+          }
+        } catch {
+          /* sonde tolérante : la tuile synchrone reste */
+        }
         const lat = await probeLatency({
           fetchImpl: (u) => fetch(u, { cache: "no-store" }),
           now: () => performance.now(),
@@ -159,11 +195,19 @@ export default function Boot() {
   }, [serverDone, clientDone, results, serverIds, byId]);
 
   // ── Poignée de main vers le bureau (une seule fois) ──
+  // 051 — durée minimale d'affichage du Boot : le balayage peut finir en
+  // < 1 s (cache chaud) et l'opérateur n'a pas le temps de lire les tuiles.
+  // On retient l'écran BOOT_MIN_MS après le DÉBUT du scan, sans jamais
+  // avancer la poignée de main (le bureau n'arrive ni plus tôt ni plus tard
+  // que la somme scan + lecture).
   useEffect(() => {
     if (phase !== "ready") return;
     if (startedRef.current === runId) return;
     startedRef.current = runId;
-    const t = setTimeout(() => setBooted(true), reduce ? 0 : 1100);
+    const BOOT_MIN_MS = 3000;
+    const elapsed = Date.now() - bootT0.current;
+    const wait = reduce ? 0 : Math.max(1100, BOOT_MIN_MS - Math.max(0, elapsed));
+    const t = setTimeout(() => setBooted(true), wait);
     return () => clearTimeout(t);
   }, [phase, reduce, setBooted, runId]);
 
@@ -173,6 +217,7 @@ export default function Boot() {
     setServerIds(IS_STATIC ? [] : SERVER_ORDER);
     setClientDone(false);
     setPhase("scanning");
+    bootT0.current = Date.now();
     setRunId((n) => n + 1);
   }, []);
 
@@ -190,16 +235,26 @@ export default function Boot() {
 
   const renderCell = (id: string, compact: boolean) => {
     const r = byId.get(id);
+    // 051 — le Boot reflète les VRAIES valeurs : la tuile moteur affiche
+    // `maturité · validation` (ex. PROVEN · PROVEN-LIVE, IMPLEMENTED · CONTRACT-PROVEN)
+    // et la tuile voix affiche sidecar + modèles Ollama (voir sonde capabilities).
     const label = SERVER_LABELS[id] ?? CLIENT_LABELS[id] ?? (isEngineId(id) ? id.slice(ENGINE_PREFIX.length) : id);
     const style = r ? STATUS_STYLE[r.status] : null;
     const color = style ? style.color : "var(--accent-2)";
     const glyph = style ? style.glyph : "◌";
+    const sub = r
+      ? isEngineId(id)
+        ? `${r.value ?? "?"} · ${(r.detail || "").split(" · ")[0] || r.status}`
+        : (r.value ? `${r.value} — ${r.detail ?? r.status}` : r.detail || r.status)
+      : "scan…";
     return (
       <div
         key={id}
         className={`flex items-center gap-2 rounded-xl border ${compact ? "px-2 py-1.5" : "px-2.5 py-2"} ${!r && !reduce ? "animate-pulse-soft" : ""} ${r && !reduce ? "fx-node" : ""}`}
         style={{ borderColor: r ? style!.glow : "var(--line)", background: "rgba(255,255,255,0.02)" }}
         role="listitem"
+        title={r ? `${label} — ${r.value ?? ""} ${r.detail ?? ""} (${r.status})`.trim() : `${label} — scan…`}
+        data-testid={`boot-cell-${id}`}
       >
         <span aria-hidden="true" className="grid h-5 w-5 shrink-0 place-items-center rounded-full text-[11px] font-bold" style={{ color, border: `1px solid ${color}` }}>
           {glyph}
@@ -207,7 +262,7 @@ export default function Boot() {
         <span className="min-w-0 flex-1">
           <span className={`block truncate text-text1 ${compact ? "text-[11px]" : "text-[12px]"}`}>{label}</span>
           <span className="block truncate text-[10px] text-text3">
-            {r ? r.value || r.detail || r.status : "scan…"}
+            {sub}
           </span>
         </span>
       </div>

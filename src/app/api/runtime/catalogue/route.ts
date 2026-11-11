@@ -16,24 +16,42 @@
  * assaini via `toSkillView`) ; la branche `skills` morte et non assainie qui
  * traînait ici a été supprimée pour lever l'ambiguïté de routage (LOT 24).
  */
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { ENGINES } from "@/lib/catalogue/engines";
 import { ENGINE_TO_SKILLS, SKILL_TO_ENGINES } from "@/lib/catalogue/crossref";
 import { validateCatalogue } from "@/lib/catalogue/validate";
 import { generateCoverageReport } from "@/lib/catalogue/coverage";
+import { baseContext, runGuarded } from "@/lib/kernel/http";
+import { resolveAuth, requireScope } from "@/lib/kernel/auth";
+import { defaultStore } from "@/lib/kernel/store";
+import { sessionBearer } from "@/lib/kernel/cookies";
+import { SCOPE } from "@/lib/kernel/types";
 
-export async function GET(req: Request) {
-  const url = new URL(req.url);
-  const segment = url.pathname.split("/").pop();
+export const dynamic = "force-dynamic";
 
-  switch (segment) {
-    case "engines":
-      return NextResponse.json({ engines: ENGINES, count: ENGINES.length });
-    case "crossref":
-      return NextResponse.json({ engineToSkills: ENGINE_TO_SKILLS, skillToEngines: SKILL_TO_ENGINES });
-    case "validate":
-      return NextResponse.json({ issues: validateCatalogue() });
-    default:
-      return NextResponse.json(generateCoverageReport());
-  }
+/**
+ * Feature 046 (D-FK-02) : session + portée `runtime:read` (déjà déclarée, arbitrage G6).
+ * Le payload de succès reste top-level (rapport de couverture, vue non impactée) ; les
+ * refus passent par l'enveloppe gouvernée et la trace `[governance]` de `runGuarded`.
+ */
+export async function GET(req: NextRequest) {
+  const ctx = baseContext(req);
+  return runGuarded(ctx, async (c) => {
+    const auth = await resolveAuth(sessionBearer(req), defaultStore());
+    requireScope(auth.principal, SCOPE.runtimeRead);
+    c.auth = auth;
+
+    const segment = req.nextUrl.pathname.split("/").pop();
+
+    switch (segment) {
+      case "engines":
+        return NextResponse.json({ engines: ENGINES, count: ENGINES.length });
+      case "crossref":
+        return NextResponse.json({ engineToSkills: ENGINE_TO_SKILLS, skillToEngines: SKILL_TO_ENGINES });
+      case "validate":
+        return NextResponse.json({ issues: validateCatalogue() });
+      default:
+        return NextResponse.json(generateCoverageReport());
+    }
+  });
 }

@@ -96,9 +96,12 @@ describe("declarations — table fermée (T002/T004)", () => {
     expect(serp?.num).toMatchObject({ type: "number", integer: true, min: 1, max: 10, default: 5 });
     const gemini = CONNECTORS["llm.gemini"].opSpecs.complete.params;
     expect(gemini?.prompt).toMatchObject({ min: 1, max: 4000 });
-    expect(gemini?.model).toMatchObject({ type: "enum", values: ["gemini-2.0-flash", "gemini-1.5-flash"] });
+    // 08/11/2026 — liste figée sur ce que le fournisseur SERT (`/v1beta/models`, 50 modèles) : les deux
+    // anciennes valeurs rendaient 404 « no longer available ».
+    expect(gemini?.model).toMatchObject({ type: "enum", values: ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-flash-lite-latest"] });
     const groq = CONNECTORS["llm.groq"].opSpecs.complete.params;
-    expect(groq?.model).toMatchObject({ type: "enum", values: ["llama-3.1-8b-instant"] });
+    // 08/11/2026 — `llama-3.1-8b-instant` rendait 404 `model_not_found` ; la liste est celle servie.
+    expect(groq?.model).toMatchObject({ type: "enum", values: ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"] });
     const wiki = CONNECTORS["search.wikipedia"].opSpecs.search.params;
     expect(wiki?.lang).toMatchObject({ type: "enum", values: ["fr", "en"] });
   });

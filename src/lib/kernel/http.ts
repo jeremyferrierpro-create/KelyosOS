@@ -21,6 +21,7 @@ export function baseContext(req: NextRequest): RuntimeContext {
   return {
     correlationId: resolveCorrelationId(req.headers.get(CORRELATION_HEADER)),
     receivedAt: new Date().toISOString(),
+    route: req.nextUrl.pathname,
     auth: null,
   };
 }
@@ -71,6 +72,16 @@ export async function runGuarded<T>(
     }
     const body = fail(ctx, err);
     const status = err instanceof KernelError ? err.status : statusOf(err);
+    // Feature 046 (D-FK-02) — chaque tentative refusée laisse une trace serveur CORRÉLÉE à
+    // l'enveloppe rendue. Une ligne, nommant route + code + corrélation, JAMAIS le corps ni
+    // une valeur : c'est la forme que prend le « journal des refus » sous le budget
+    // « aucune migration » de D-FK-02 (décision D-6). Un historique interrogeable en base
+    // reste une capacité distincte, et cette unité ne fait pas croire qu'elle la livre.
+    if (status === 401 || status === 403) {
+      console.warn(
+        `[governance] refus route=${ctx.route ?? "inconnue"} code=${body.error.code} correlationId=${ctx.correlationId}`,
+      );
+    }
     return send(body, status, ctx.correlationId);
   }
 }

@@ -35,6 +35,7 @@ const listMock = vi.mocked(listPayments);
 const TENANT = "tA";
 const INVOICE_ID = "55555555-5555-4555-8555-555555555555";
 const PAYMENT_ID = "66666666-6666-4666-8666-666666666666";
+const ECHEANCE = "77777777-7777-4777-8777-777777777777";
 
 function makeAuth(scopes: string[]): AuthContext {
   const now = new Date().toISOString();
@@ -48,6 +49,7 @@ function makeAuth(scopes: string[]): AuthContext {
 const payment: PaymentRow = {
   id: PAYMENT_ID,
   documentId: INVOICE_ID,
+  installmentId: null,
   amountCents: 13000,
   method: "transfer",
   reference: "VIR-001",
@@ -193,6 +195,83 @@ describe("POST /api/erp/payments", () => {
     resolveAuthMock.mockResolvedValue(makeAuth([SCOPE.erpWrite]));
     addMock.mockResolvedValue({ ok: false, reason: "not_found" });
     expect((await POST(req("POST", "", { documentId: INVOICE_ID, amountCents: 100 }))).status).toBe(404);
+  });
+
+  // --- Feature 044 (FR-007) : `installmentId` est additif, la voie reste unique ------------------
+
+  it("NON-RÉGRESSION : sans cible, `over_capacity` rend le plafond du DOCUMENT comme avant", async () => {
+    resolveAuthMock.mockResolvedValue(makeAuth([SCOPE.erpWrite]));
+    addMock.mockResolvedValue({
+      ok: false,
+      reason: "over_capacity",
+      message: "Ce règlement dépasserait le total de la facture. Il reste 13000 centimes à encaisser.",
+      allowedCents: 13000,
+    });
+
+    const res = await POST(req("POST", "", { documentId: INVOICE_ID, amountCents: 999999 }));
+    expect(res.status).toBe(409);
+    const json = await res.json();
+    expect(json.error.details).toEqual({ reason: "over_capacity", allowedCents: 13000 });
+    // La cible n'a jamais été demandée : le dépôt la reçoit à `null`, pas inventée.
+    expect(addMock.mock.calls[0][1]).not.toHaveProperty("installmentId");
+  });
+
+  it("cible demandée : l'`installmentId` traverse le contrat jusqu'au dépôt", async () => {
+    resolveAuthMock.mockResolvedValue(makeAuth([SCOPE.erpWrite]));
+    addMock.mockResolvedValue({ ok: true, payment: { ...payment, installmentId: ECHEANCE } });
+
+    const res = await POST(req("POST", "", { documentId: INVOICE_ID, installmentId: ECHEANCE, amountCents: 13000 }));
+    expect(res.status).toBe(200);
+    expect(addMock.mock.calls[0][1].installmentId).toBe(ECHEANCE);
+    expect((await res.json()).data.payment.installmentId).toBe(ECHEANCE);
+  });
+
+  it("échéance illisible → 400 (« une cible n'est pas un champ libre »)", async () => {
+    resolveAuthMock.mockResolvedValue(makeAuth([SCOPE.erpWrite]));
+    expect((await POST(req("POST", "", { documentId: INVOICE_ID, installmentId: "pas-un-uuid", amountCents: 100 }))).status).toBe(400);
+    expect(addMock).not.toHaveBeenCalled();
+  });
+
+  it("place PAR échéance épuisée → 409 avec la place de la LIGNE et la cible", async () => {
+    resolveAuthMock.mockResolvedValue(makeAuth([SCOPE.erpWrite]));
+    addMock.mockResolvedValue({
+      ok: false,
+      reason: "installment_over_capacity",
+      message: "Ce règlement dépasse l'échéance visée. Il reste 1200 centimes à encaisser sur cette échéance.",
+      allowedCents: 1200,
+      installmentId: ECHEANCE,
+    });
+
+    const res = await POST(req("POST", "", { documentId: INVOICE_ID, installmentId: ECHEANCE, amountCents: 3000 }));
+    expect(res.status).toBe(409);
+    const json = await res.json();
+    expect(json.error.details.reason).toBe("installment_over_capacity");
+    expect(json.error.details.allowedCents).toBe(1200);
+    expect(json.error.details.installmentId).toBe(ECHEANCE);
+  });
+
+  it("échéance d'un voisin ou d'une autre facture → 404, et le motif ne distingue pas", async () => {
+    resolveAuthMock.mockResolvedValue(makeAuth([SCOPE.erpWrite]));
+    addMock.mockResolvedValue({
+      ok: false,
+      reason: "installment_not_found",
+      message: "Cette échéance n'appartient pas à ce document (ou n'existe pas dans votre espace).",
+    });
+    const res = await POST(req("POST", "", { documentId: INVOICE_ID, installmentId: ECHEANCE, amountCents: 100 }));
+    expect(res.status).toBe(404);
+    expect((await res.json()).error.details.reason).toBe("installment_not_found");
+  });
+
+  it("total bougé sous le verrou → 409 `plan_changed`, rien n'a été encaissé", async () => {
+    resolveAuthMock.mockResolvedValue(makeAuth([SCOPE.erpWrite]));
+    addMock.mockResolvedValue({
+      ok: false,
+      reason: "plan_changed",
+      message: "Le total du document a changé depuis la résolution de l'échéancier (relu : 20000 centimes).",
+    });
+    const res = await POST(req("POST", "", { documentId: INVOICE_ID, installmentId: ECHEANCE, amountCents: 7000 }));
+    expect(res.status).toBe(409);
+    expect((await res.json()).error.details.reason).toBe("plan_changed");
   });
 });
 

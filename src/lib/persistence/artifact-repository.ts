@@ -10,8 +10,10 @@
  */
 import { createHash } from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
+import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { artifacts, missions } from "@/lib/db/schema";
+import { ArtifactSaveSchema } from "@/lib/validators";
 
 type ArtifactRecord = typeof artifacts.$inferSelect;
 
@@ -35,7 +37,11 @@ export interface ArtifactInput {
   id?: string;
   missionId?: string;
   title: string;
-  type: "spec" | "code" | "design" | "test" | "doc" | "dwwm_deliverable";
+  /**
+   * Dérivé de `ArtifactSaveSchema.type`, **pas re-déclaré** : la liste des huit valeurs (030 T016) a déjà
+   * une source vivante. Un dépôt qui re-note l'enum est un dépôt qui la décale au premier ajout.
+   */
+  type: z.infer<typeof ArtifactSaveSchema>["type"];
   filePath?: string;
   content: string;
   version: number;

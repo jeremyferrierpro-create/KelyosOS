@@ -10,6 +10,7 @@ const CFG: PlannerConfig = {
   planTimeoutMs: 60000,
   stepTimeoutMs: 15000,
   missionTimeoutMs: 40000,
+  roleModels: { converse: "qwen3:1.7b", tools: "qwen3:4b", code: "qwen2.5-coder:3b" },
 };
 
 function res(status: number, body: unknown): Response {
@@ -72,5 +73,34 @@ describe("createOllamaProvider — contre fetch injecté (aucun réseau)", () =>
   it("HTTP non-2xx → bad_response", async () => {
     const p = createOllamaProvider({ config: CFG, fetchImpl: async () => res(500, {}) });
     await expect(p.generateJson([{ role: "user", content: "x" }])).rejects.toMatchObject({ code: "bad_response" });
+  });
+
+  it("generateText rend texte + modèle du rôle converse", async () => {
+    const seen: string[] = [];
+    const p = createOllamaProvider({
+      config: CFG,
+      fetchImpl: (async (input: string, init?: RequestInit) => {
+        seen.push(String(JSON.parse(String(init?.body ?? "{}")).model));
+        return res(200, { message: { content: "Bonjour, comment puis-je aider ?" } });
+      }) as typeof fetch,
+    });
+    const out = await p.generateText([{ role: "user", content: "bonjour" }], { role: "converse" });
+    expect(out.text).toContain("Bonjour");
+    expect(out.model).toBe("qwen3:1.7b");
+    expect(seen).toEqual(["qwen3:1.7b"]);
+  });
+
+  it("generateText refuse un modèle hors liste et prend le rôle tools", async () => {
+    const seen: string[] = [];
+    const p = createOllamaProvider({
+      config: CFG,
+      fetchImpl: (async (input: string, init?: RequestInit) => {
+        seen.push(String(JSON.parse(String(init?.body ?? "{}")).model));
+        return res(200, { message: { content: "ok" } });
+      }) as typeof fetch,
+    });
+    const out = await p.generateText([{ role: "user", content: "x" }], { role: "tools", model: "evil:model" });
+    expect(out.model).toBe("qwen3:4b");
+    expect(seen).toEqual(["qwen3:4b"]);
   });
 });

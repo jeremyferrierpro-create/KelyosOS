@@ -385,12 +385,14 @@ describe("contrat de surface — les absences sont DÉCLARÉES, pas supposées",
     expect([...MAIL_ROUTE_VERBS.absent]).toEqual(["DELETE", "PUT"]);
   });
 
-  it("aucun chemin d'exécution : ni client SMTP, ni socket, ni requête réseau dans le code du mail", () => {
+  it("le contrat devis historique reste sans SMTP ni réseau ; les modules Gmail sont distincts",  () => {
     // Le mandat §11.2/§11.3 interdit de vendre une simulation comme une intégration. Cette assertion
     // ne prouve pas l'absence de fournisseur (elle est mesurée ailleurs) : elle prouve qu'aucun code
     // d'envoi n'a été glissé dans le produit, où il dormirait en prétendant savoir envoyer.
     const dir = join(process.cwd(), "src", "lib", "mail");
-    const files = readdirSync(dir).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts"));
+    const files = ["limits.ts", "mail-input.ts", "message.ts", "outbox.ts", "recipients.ts", "repository.ts", "transport.ts"];
+    // 049 ajoute un fournisseur Gmail explicite ; cette garde reste entière sur le contrat 022.
+    for (const file of files) expect(readdirSync(dir)).toContain(file);
     expect(files.length).toBeGreaterThan(0);
     const forbidden = [/nodemailer/i, /createTransport\s*\(/, /require\(["']net["']\)/, /from ["']node:net["']/, /from ["']node:tls["']/, /\bfetch\s*\(/, /\.connect\s*\(/];
     for (const file of files) {

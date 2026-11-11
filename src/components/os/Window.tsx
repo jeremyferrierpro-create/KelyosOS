@@ -148,7 +148,18 @@ export default function Window({ win, active = true }: { win: Win; active?: bool
           <Icon name={meta.icon} size={12} color={active ? meta.color : "#5b6275"} />
           {meta.name}
         </div>
-        <div className="w-14" />
+        {/* 051 — bouton Jarvis par fenêtre : 100% des applications, même geste global */}
+        <div className="flex items-center" data-no-drag data-testid={`jarvis-win-${win.appId}`}>
+          <button
+            onClick={() => useOS.getState().setVoiceMode(true)}
+            className="rounded-md p-1 text-text3 hover:bg-white/10 hover:text-text1"
+            title="Jarvis — demander à Kelyos pour cette application"
+            aria-label={`Ouvrir Jarvis depuis ${meta.name}`}
+            data-testid={`jarvis-trigger-${win.appId}`}
+          >
+            <Icon name="AudioLines" size={13} />
+          </button>
+        </div>
       </div>
 
       {/* content */}

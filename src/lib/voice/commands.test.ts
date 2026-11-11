@@ -7,6 +7,7 @@
  */
 import { describe, it, expect } from "vitest";
 import {
+  VOICE_APP_ALIASES,
   VOICE_COMMAND_KINDS,
   VOICE_REQUEST_MAX,
   governedStateLabel,
@@ -16,6 +17,7 @@ import {
   voiceAppCatalogue,
   voiceIdempotencyKey,
 } from "./commands";
+import { APPS, APP_MAP } from "@/lib/apps";
 
 describe("normalizeVoiceText — la forme canonique", () => {
   it("retire les accents, la casse, la ponctuation finale et les espaces multiples", () => {
@@ -203,10 +205,14 @@ describe("voiceIdempotencyKey — dérivée du contenu (D4)", () => {
 });
 
 describe("contrat de sortie", () => {
-  it("les intentions sont une liste fermée de cinq valeurs", () => {
+  it("les intentions sont une liste fermée de neuf valeurs", () => {
     expect([...VOICE_COMMAND_KINDS]).toEqual([
       "mission.create",
       "app.open",
+      "mail.read",
+      "mail.reply",
+      "mail triage",
+      "mail.agenda",
       "mission.execute",
       "help",
       "unknown",
@@ -225,5 +231,113 @@ describe("contrat de sortie", () => {
       expect(c.text).toBe(normalizeVoiceText(c.text));
       expect(c.label.length).toBeGreaterThan(0);
     }
+  });
+});
+
+/**
+ * specs/030 (C-109 / P073) **T023** — « Ouvrir Diagrammes » est dictable **sans grammaire nouvelle**.
+ *
+ * La preuve n'est pas qu'une phrase passe : elle est qu'**aucune règle n'a été ajoutée** pour qu'elle
+ * passe. Le test « toutes les applications du registre sont adressables » (`:177`, écrit pour `024`)
+ * **rougit de lui-même** dès qu'une application entre au registre sans entrée dans `VOICE_APP_ALIASES` :
+ * c'est cette rouge **attendue et jouée** qui vaut démonstration, pas une phrase de plus dans un `it.each`.
+ * Le libellé, lui, est dérivé de `APPS` (`commands.ts:275`) — il ne peut donc pas être joliment faux.
+ */
+describe("030 T023 — la douzième application est adressable sans toucher la grammaire", () => {
+  it.each([
+    ["ouvre diagrammes", "diagrammes"],
+    ["Ouvre les diagrammes !", "diagrammes"],
+    ["affiche l'atelier", "diagrammes"],
+    ["montre-moi les diagrammes", "diagrammes"],
+  ])("« %s » → %s", (phrase, appId) => {
+    const c = parseVoiceCommand(phrase);
+    expect(c.kind).toBe("app.open");
+    expect(c.appId).toBe(appId);
+  });
+
+  it("le libellé entendu est celui du registre, pas une chaîne écrite pour la voix", () => {
+    const c = parseVoiceCommand("ouvre diagrammes");
+    expect(c.label).toBe(`Ouvrir ${APP_MAP.diagrammes.name}`);
+    expect(c.label).toBe("Ouvrir Diagrammes");
+    expect(voiceAppCatalogue()).toContain("Diagrammes");
+    expect(voiceAppCatalogue().split(", ")).toHaveLength(APPS.length);
+  });
+
+  it("`VOICE_APP_ALIASES` couvre exactement le registre : pas d'app sans alias, pas d'alias orphelin", () => {
+    expect(Object.keys(VOICE_APP_ALIASES).sort()).toEqual(APPS.map((a) => a.id).sort());
+  });
+
+  it("rien n'est deviné : deux mots hors registre restent un refus qui nomme ce qui existe", () => {
+    const c = parseVoiceCommand("ouvre l'atelier diagrammes");
+    expect(c.kind).toBe("unknown");
+    expect(c.appId).toBeUndefined();
+    expect(c.reason).toContain(voiceAppCatalogue());
+  });
+});
+
+/**
+ * `specs/032` **T023** — la **treizième** application est adressable sans toucher la grammaire, et sans voler
+ * l'alias d'une autre (D-9 : `"atelier"` reste à `diagrammes`).
+ *
+ * Le libellé entendu est **dérivé** de `APPS` (`commands.ts` : `Ouvrir ${APP_MAP[appId].name}`) : ce fichier ne
+ * fait qu'ajouter des cas, il n'écrit aucune phrase nouvelle dans la grammaire.
+ */
+describe("032 T023 — la treizième application (maquettes) est adressable, sans collision d'alias", () => {
+  it.each([
+    ["ouvre maquettes", "maquettes"],
+    ["Ouvre les maquettes !", "maquettes"],
+    ["affiche la maquette", "maquettes"],
+    ["montre-moi le maquettage", "maquettes"],
+    ["ouvre wireframes", "maquettes"],
+  ])("« %s » → %s", (phrase, appId) => {
+    const c = parseVoiceCommand(phrase);
+    expect(c.kind).toBe("app.open");
+    expect(c.appId).toBe(appId);
+  });
+
+  it("le libellé entendu est celui du registre, dérivé et non écrit pour la voix", () => {
+    const c = parseVoiceCommand("ouvre maquettes");
+    expect(c.label).toBe(`Ouvrir ${APP_MAP.maquettes.name}`);
+    expect(c.label).toBe("Ouvrir Maquettes");
+    expect(voiceAppCatalogue()).toContain("Maquettes");
+  });
+
+  it("« atelier » reste à `diagrammes` : aucun alias n'est volé par la treizième", () => {
+    expect(resolveVoiceApp("atelier")).toBe("diagrammes");
+    expect(resolveVoiceApp("l'atelier")).toBe("diagrammes");
+    expect(VOICE_APP_ALIASES.maquettes).not.toContain("atelier");
+  });
+
+  it("aucun alias n'est revendiqué deux fois dans la liste fermée", () => {
+    const vus = new Map<string, string>();
+    for (const [appId, alias] of Object.entries(VOICE_APP_ALIASES)) {
+      for (const a of alias) {
+        const precedent = vus.get(a);
+        expect(precedent, `alias « ${a} » revendiqué par ${precedent} ET ${appId}`).toBeUndefined();
+        vus.set(a, appId);
+      }
+    }
+  });
+
+  it("le catalogue vocal porte seize applications, une par AppId", () => {
+    expect(voiceAppCatalogue().split(", ")).toHaveLength(APPS.length);
+    expect(APPS.length).toBe(16);
+  });
+
+  it("l'agenda est pilotable à la voix : voir, créer, annuler → application Agenda", () => {
+    expect(parseVoiceCommand("mes rendez-vous").appId).toBe("calendar");
+    expect(parseVoiceCommand("ouvre l'agenda").appId).toBe("calendar");
+    const creation = parseVoiceCommand("crée un rendez-vous demain 10h avec Marie");
+    expect(creation.kind).toBe("mail.agenda");
+    expect(creation.appId).toBe("calendar");
+    expect(creation.request ?? "").toContain("demain");
+    const annulation = parseVoiceCommand("annule le rendez-vous de demain");
+    expect(annulation.kind).toBe("mail.agenda");
+    expect(annulation.appId).toBe("calendar");
+  });
+
+  it("la production est pilotable à la voix : ouvrir le hub", () => {
+    expect(parseVoiceCommand("ouvre la production").appId).toBe("production");
+    expect(parseVoiceCommand("ouvre le hub").appId).toBe("production");
   });
 });

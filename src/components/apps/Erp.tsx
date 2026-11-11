@@ -7,6 +7,7 @@ import { useNav } from "@/lib/navigation/useNav";
 import Facturation from "@/components/apps/Facturation";
 import Pdp from "@/components/apps/Pdp";
 import Reception from "@/components/apps/Reception";
+import ServicesSection from "@/components/apps/ServicesSection";
 
 /**
  * ERP — l'application « entreprise ». La Facturation n'en est qu'UNE fonction ; s'y ajoute la
@@ -16,13 +17,25 @@ import Reception from "@/components/apps/Reception";
  *
  * Discipline additive : aucune portée nouvelle, aucun nouveau thème. Le module actif ne change rien
  * aux routes gouvernées que chaque fonction appelle déjà sous son propre périmètre.
+ *
+ * specs/043 T023 ajoute l'onglet « Prestations » (catalogue + chiffrage au cas par cas, sous
+ * `erp:read` / `erp:write`). Son prix ne se saisit pas ici : les cartes de taux restent un RÉGLAGE
+ * d'atelier, sous Réglages → Paramétrage tarifaire (`settings:*`).
+ *
+ * specs/044 T031 ajoute l'**Échéancier** d'un document. Il ne s'ouvre pas en onglet : la case et le
+ * plan (§ 2.4) le veulent « sur le détail d'un document », et le détail est tenu par le module
+ * Facturation — c'est donc là qu'il se monte (`ErpEcheancier.tsx`), sur les mêmes portées `erp:read` /
+ * `erp:write`. Aucun nombre n'y est recomposé : les lignes, la promesse (part **ou** montant), le
+ * déclencheur, le jour, l'état dérivé et les sommes viennent relus de `/api/erp/installments`, jugés
+ * sur le jour du serveur.
  */
 
-type Module = "facturation" | "pdp" | "reception";
+type Module = "facturation" | "pdp" | "reception" | "services";
 
 const MODULES: Array<{ id: Module; label: string; icon: string }> = [
   { id: "facturation", label: "Facturation", icon: "Receipt" },
   { id: "reception", label: "Réception", icon: "Inbox" },
+  { id: "services", label: "Prestations", icon: "Package" },
   { id: "pdp", label: "PDP", icon: "CloudUpload" },
 ];
 
@@ -74,6 +87,8 @@ export default function Erp() {
           <Facturation embedded />
         ) : module === "reception" ? (
           <Reception />
+        ) : module === "services" ? (
+          <ServicesSection />
         ) : (
           <Pdp />
         )}

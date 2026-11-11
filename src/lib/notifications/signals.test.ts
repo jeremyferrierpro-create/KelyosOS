@@ -17,10 +17,12 @@ import {
   type DealInput,
   type DeliverableInput,
   type ErpDocInput,
+  type FollowupInput,
+  type InstallmentInput,
   type MissionInput,
   type OrchMissionInput,
 } from "./signals";
-import { MAX_SIGNALS_PER_SCAN } from "./limits";
+import { MAX_BODY_CHARS, MAX_SIGNALS_PER_SCAN, MAX_TITLE_CHARS } from "./limits";
 
 const TODAY = "2026-03-01";
 const NOW = new Date("2026-03-01T12:00:00.000Z");
@@ -494,5 +496,194 @@ describe("signals · US6 — plafond, ordre et pureté", () => {
   it("toutes les sources absentes = relevé vide, pas une erreur", () => {
     const r = deriveSignals({ todayIso: TODAY, now: NOW });
     expect(r).toEqual({ signals: [], undatable: 0, truncated: false, refused: null });
+  });
+});
+
+// --- Feature 044 (P068) T025 — relances et échéances ---------------------------
+
+function relance(partial: Partial<FollowupInput> = {}): FollowupInput {
+  return {
+    id: "77777777-7777-4777-8777-777777777777",
+    dealId: "66666666-6666-4666-8666-666666666666",
+    projectId: "pj-1",
+    title: "Relancer l'atelier après le devis",
+    channel: "mail",
+    dueOn: "2026-02-25",
+    result: null,
+    ...partial,
+  };
+}
+
+function echeance(partial: Partial<InstallmentInput> = {}): InstallmentInput {
+  return {
+    id: "88888888-8888-4888-8888-888888888888",
+    documentId: "11111111-1111-4111-8111-111111111111",
+    documentNumber: "FA-2026-0001",
+    projectId: "pj-1",
+    label: "Acompte 30 %",
+    position: 1,
+    dueOn: "2026-03-05",
+    ...partial,
+  };
+}
+
+describe("signaux 044 — les relances dues (FR-005, FR-015)", () => {
+  it("une relance ouverte dont le jour est passé est EN RETARD ; celle qui arrive est un rappel", () => {
+    const { signals, undatable } = deriveSignals({
+      todayIso: TODAY,
+      now: NOW,
+      followups: [relance(), relance({ id: "99999999-9999-4999-8999-999999999999", dueOn: "2026-03-05" })],
+    });
+    expect(undatable).toBe(0);
+    expect(signals).toHaveLength(2);
+
+    const overdue = signals.find((s) => s.daysOverdue !== null)!;
+    expect(overdue.kind).toBe("followup_due");
+    expect(overdue.severity).toBe("warning");
+    expect(overdue.entityKind).toBe("followup");
+    expect(overdue.source).toBe("crm_followups");
+    expect(overdue.daysOverdue).toBe(4); // 25 février → 1er mars, quatre jours
+    expect(overdue.title).toBe("Relance en retard : Relancer l'atelier après le devis");
+    expect(overdue.constat).toContain("canal E-mail");
+    expect(overdue.suggestedAction).toContain("aucune relance n'est exécutée ici");
+
+    const upcoming = signals.find((s) => s.daysRemaining !== null)!;
+    expect(upcoming.kind).toBe("followup_due");
+    expect(upcoming.daysRemaining).toBe(4);
+    expect(upcoming.title).toBe("Relance dans 4 jours : Relancer l'atelier après le devis");
+    // Une seule clé par relance : le passage de « dans 4 jours » à « en retard » RAFRAÎCHIT la
+    // ligne existante au scan suivant, il n'en crée pas une seconde.
+    expect(upcoming.dedupeKey.startsWith("crm_followups:99999999")).toBe(true);
+  });
+
+  it("clos par un humain = plus rien à signaler — c'est ce vide qui éteindra l'alerte", () => {
+    for (const result of ["answered", "no_answer", "refused", "rescheduled", "unreachable"]) {
+      const r = deriveSignals({ todayIso: TODAY, now: NOW, followups: [relance({ result })] });
+      expect(r.signals).toEqual([]);
+      expect(r.refused).toBeNull();
+    }
+  });
+
+  it("date absente = silence, date illisible = ligne COMPTEE", () => {
+    const sansJour = deriveSignals({ todayIso: TODAY, now: NOW, followups: [relance({ dueOn: null })] });
+    expect(sansJour.signals).toEqual([]);
+    expect(sansJour.undatable).toBe(0); // pas de jour lu n'est pas une date mal écrite
+
+    const dateIllisible = deriveSignals({ todayIso: TODAY, now: NOW, followups: [relance({ dueOn: "bientôt" })] });
+    expect(dateIllisible.signals).toEqual([]);
+    expect(dateIllisible.undatable).toBe(1);
+  });
+
+  it("FR-015 : le bord n'apporte NI montant NI destinataire, et ce que le réveil compose n'en invente pas", () => {
+    // La garde est STRUCTURELLE : `FollowupInput` et `InstallmentInput` sont les seules matières qui
+    // traversent. Une clé `amountCents`, `totalCents` ou `recipientEmail` ici serait déjà la faille,
+    // avant même qu'une phrase la recopie.
+    expect(Object.keys(relance()).sort()).toEqual(["channel", "dealId", "dueOn", "id", "projectId", "result", "title"]);
+    expect(Object.keys(echeance()).sort()).toEqual([
+      "documentId",
+      "documentNumber",
+      "dueOn",
+      "id",
+      "label",
+      "position",
+      "projectId",
+    ]);
+
+    const { signals } = deriveSignals({
+      todayIso: TODAY,
+      now: NOW,
+      followups: [relance()],
+      installments: [echeance()],
+    });
+    expect(signals).toHaveLength(2);
+    for (const s of signals) {
+      // Le `title` peut citer des mots saisis par l'humain — c'est une citation, pas une composition.
+      // Le `constat` et l'action suggérée, eux, sont écrits par le réveil : ils ne chiffrent pas.
+      expect(s.constat).not.toContain("€");
+      expect(s.constat).not.toContain("@");
+      expect(s.suggestedAction).not.toContain("€");
+      expect(s.suggestedAction).not.toContain("@");
+    }
+  });
+
+  it("un titre long reste dans la borne de la colonne, AVEC la marque de coupure", () => {
+    const { signals } = deriveSignals({
+      todayIso: TODAY,
+      now: NOW,
+      followups: [relance({ title: "Relancer ".repeat(40) })],
+    });
+    expect(signals[0].title.length).toBeLessThanOrEqual(MAX_TITLE_CHARS);
+    expect(signals[0].title.endsWith("…")).toBe(true);
+    expect(signals[0].body.length).toBeLessThanOrEqual(MAX_BODY_CHARS);
+  });
+});
+
+describe("signaux 044 — les échéances à rappeler (FR-005, non-duplication avec l'argent)", () => {
+  it("une échéance dans l'horizon réveille un rappel, sans montant et avec le rang du plan", () => {
+    const { signals } = deriveSignals({ todayIso: TODAY, now: NOW, installments: [echeance()] });
+    expect(signals).toHaveLength(1);
+    expect(signals[0].kind).toBe("installment_due");
+    expect(signals[0].severity).toBe("info");
+    expect(signals[0].entityKind).toBe("installment");
+    expect(signals[0].source).toBe("erp_document_installments");
+    expect(signals[0].daysRemaining).toBe(4);
+    expect(signals[0].title).toBe("Échéance 1 de FA-2026-0001 : Acompte 30 %");
+    expect(signals[0].body).not.toContain("€");
+  });
+
+  it("le retard d'argent reste dit par `invoice_overdue` : une échéance passée ne double pas l'alerte", () => {
+    const { signals } = deriveSignals({
+      todayIso: TODAY,
+      now: NOW,
+      erpDocuments: [doc({ dueOn: "2026-02-10" })],
+      installments: [echeance({ dueOn: "2026-02-10" })],
+    });
+    expect(signals.map((s) => s.kind)).toEqual(["invoice_overdue"]);
+    expect(signals.some((s) => s.kind === "installment_due")).toBe(false);
+
+    // Hors horizon aussi : « dans onze mois » est un calendrier, pas une alerte (FR-006).
+    const lointaine = deriveSignals({ todayIso: TODAY, now: NOW, installments: [echeance({ dueOn: "2026-12-20" })] });
+    expect(lointaine.signals).toEqual([]);
+  });
+
+  it("trigger sans jour constaté = silence ; jour illisible = compté ; les kinds acquis ne bougent pas", () => {
+    const enAttenteEvenement = deriveSignals({
+      todayIso: TODAY,
+      now: NOW,
+      installments: [echeance({ dueOn: null, label: "Solde après livraison" })],
+    });
+    expect(enAttenteEvenement.signals).toEqual([]);
+    expect(enAttenteEvenement.undatable).toBe(0);
+
+    const illisible = deriveSignals({ todayIso: TODAY, now: NOW, installments: [echeance({ dueOn: "31/03/2026" })] });
+    expect(illisible.signals).toEqual([]);
+    expect(illisible.undatable).toBe(1);
+
+    // Non-régression : les six sources de la feature 021 rendent EXACTEMENT les mêmes kinds quand
+    // deux sources de plus entrent dans `SignalsInput`.
+    const avant = deriveSignals({
+      todayIso: TODAY,
+      now: NOW,
+      erpDocuments: [doc()],
+      deliverables: [del()],
+      missions: [mission()],
+      approvals: [approval()],
+      orchestrated: [orch()],
+      deals: [deal()],
+    });
+    const apres = deriveSignals({
+      todayIso: TODAY,
+      now: NOW,
+      erpDocuments: [doc()],
+      deliverables: [del()],
+      missions: [mission()],
+      approvals: [approval()],
+      orchestrated: [orch()],
+      deals: [deal()],
+      followups: [relance()],
+      installments: [echeance()],
+    });
+    expect(apres.signals.filter((s) => s.source !== "crm_followups" && s.source !== "erp_document_installments").map((s) => s.dedupeKey))
+      .toEqual(avant.signals.map((s) => s.dedupeKey));
   });
 });

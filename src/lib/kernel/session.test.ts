@@ -178,14 +178,19 @@ describe("session write adapter — fail-closed without prerequisites", () => {
       "notification:write",
       // Feature 022 : LECTURE seule du mail — écrire exige `erp:read`, que la démo n'a pas.
       "mail:read",
+      // Feature 046 : lecture du catalogue runtime, devenue conditionnée à la session.
+      "runtime:read",
     ]);
     expect(DEMO_SCOPES).not.toContain("identity:read");
     expect(DEMO_SCOPES.every((s) => !s.includes("admin"))).toBe(true);
     // L'invariant qui justifie la décision : lire ses alertes ne donne pas accès à la
     // facturation, à la production ou au pipeline du tenant.
-    for (const domain of ["erp:", "production:", "crm:", "project:", "runtime:", "identity:"]) {
+    for (const domain of ["erp:", "production:", "crm:", "project:", "identity:"]) {
       expect(DEMO_SCOPES.some((s) => s.startsWith(domain))).toBe(false);
     }
+    // Feature 046 : `runtime:` n'est plus interdit en lecture, mais `runtime:write` (s'il
+    // voyait le jour) et toute écriture runtime restent hors de la démo.
+    expect(DEMO_SCOPES.filter((s) => s.startsWith("runtime:"))).toEqual(["runtime:read"]);
   });
 });
 

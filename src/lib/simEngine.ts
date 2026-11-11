@@ -1,5 +1,6 @@
 import { nanoid } from "nanoid";
 import type { AgentId, Subtask } from "./types";
+import { routeBrain } from "./brainRouter";
 
 /**
  * The offline "brain". It plans a mission into subtasks and generates
@@ -107,6 +108,82 @@ export function planMission(prompt: string): {
   });
 
   return { title: shortTitle(prompt), subtasks };
+}
+
+/**
+ * Version async de planMission qui utilise Ollama pour générer le plan.
+ * Fallback vers la version sync si Ollama est indisponible.
+ */
+export async function planMissionAsync(prompt: string): Promise<{
+  title: string;
+  subtasks: Subtask[];
+}> {
+  try {
+    const system = "Tu es Atlas, l'orchestrateur de Kelyos. Décompose la mission en sous-tâches pour les agents spécialisés. Réponds en JSON avec: {\"title\": \"...\", \"subtasks\": [{\"agentId\": \"...\", \"title\": \"...\", \"deps\": [...]}]}. Agents disponibles: atlas, sage, forge, quill, iris, ledger, echo.";
+
+    const brainResponse = await routeBrain({
+      system,
+      prompt,
+      role: "converse",
+    });
+
+    console.log(`[Brain] Plan generation source: ${brainResponse.source}, model: ${brainResponse.model}`);
+
+    // Tenter de parser la réponse JSON
+    const jsonMatch = brainResponse.text.match(/\{[\s\S]*\}/);
+    if (jsonMatch) {
+      try {
+        const parsed = JSON.parse(jsonMatch[0]);
+        if (parsed.title && Array.isArray(parsed.subtasks)) {
+          // Convertir en Subtask[]
+          const subtasks: Subtask[] = parsed.subtasks.map((s: any, idx: number) => ({
+            id: nanoid(6),
+            agentId: s.agentId || "sage",
+            title: s.title || `Subtask ${idx + 1}`,
+            status: "queued",
+            output: "",
+            deps: s.deps || [],
+          }));
+
+          // Ajouter Atlas en premier si absent
+          if (!subtasks.some((s) => s.agentId === "atlas")) {
+            subtasks.unshift({
+              id: nanoid(6),
+              agentId: "atlas",
+              title: "Decompose the mission and brief the team",
+              status: "queued",
+              output: "",
+              deps: [],
+            });
+          }
+
+          // Ajouter Echo en dernier si absent
+          if (!subtasks.some((s) => s.agentId === "echo")) {
+            subtasks.push({
+              id: nanoid(6),
+              agentId: "echo",
+              title: "Review the work for gaps and risk",
+              status: "queued",
+              output: "",
+              deps: subtasks.map((s) => s.id),
+            });
+          }
+
+          return {
+            title: parsed.title,
+            subtasks,
+          };
+        }
+      } catch (e) {
+        console.error(`[Brain] Failed to parse plan JSON: ${e instanceof Error ? e.message : String(e)}`);
+      }
+    }
+  } catch (e) {
+    console.error(`[Brain] planMissionAsync failed: ${e instanceof Error ? e.message : String(e)}`);
+  }
+
+  // Fallback vers la version sync
+  return planMission(prompt);
 }
 
 const pick = <T>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];

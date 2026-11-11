@@ -7,8 +7,16 @@
  *  - ce test épingle les mêmes valeurs dans le dépôt (preuve rejouable hors connexion).
  * Sans le second, une modification de `limits.ts` passerait inaperçue jusqu'à la prochaine
  * exécution du script d'application — c'est-à-dire trop tard pour le relecteur du diff.
+ *
+ * DEPUIS T025 (feature 044), LE DUO A DEUX RÉFÉRENCES ET LE TEST LES SÉPARRE : la liste **mesurée**
+ * en base le 29/10/2026 (onze kinds, six natures — `0020` appliqué) et la liste **déclarée** par
+ * `drizzle/0032` § 5 (treize et huit, lues DANS LE FICHIER). La base de l'atelier n'a pas reçu
+ * l'acte D-1, donc les deux listes ne coïncident pas encore ; l'écart est un **état nommé** par son
+ * propre test (invariant 15), pas une différence arrondie par un `expect` plus large.
  */
 import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import {
   APPROVAL_EXPIRING_LIFE_DIVISOR,
   HORIZON_DEFAULT_DAYS,
@@ -36,7 +44,7 @@ import {
   severityOf,
 } from "./limits";
 
-describe("limits — les valeurs MESURÉES en base (0020) sont épinglées", () => {
+describe("limits — la liste MESURÉE en base (0020) et la liste DÉCLARÉE par 0032, épinglées séparément", () => {
   /** Relues dans `pg_get_constraintdef` le 29/10/2026 (`apply-0020.mjs`, sortie `KINDS base=[…]`). */
   const BASE_KINDS = [
     "approval_expiring",
@@ -54,14 +62,57 @@ describe("limits — les valeurs MESURÉES en base (0020) sont épinglées", () 
   const BASE_SEVERITIES = ["info", "urgent", "warning"];
   const BASE_ENTITY_KINDS = ["approval", "deal", "deliverable", "document", "mission", "orchestrated"];
 
-  it("les 11 kinds du code sont exactement ceux du CHECK de la base", () => {
-    expect([...NOTIFICATION_KINDS].sort()).toEqual(BASE_KINDS);
-    expect(NOTIFICATION_KINDS.length).toBe(11);
+  /**
+   * Les valeurs d'un `CHECK … IN (…)` lues DANS LE FICHIER de migration, pas recopiées ici.
+   * Commentaire retiré d'abord : une ligne `--` documente, elle ne déclare rien (patron de
+   * `src/lib/db/migrations/fk-set-null.test.ts`). La dernière occurrence gagne : `0020` pose la
+   * borne de onze, `0032` § 5 la remplace par celle de treize, et l'état NET du jeu de
+   * migrations est ce qui sera joué en base.
+   */
+  function valeursCheck0032(nomContrainte: string, colonne: string): string[] {
+    const texte = readFileSync(join(process.cwd(), "drizzle", "0032_pipeline_followups_schedules.sql"), "utf8")
+      .split("\n")
+      .filter((line) => !line.trimStart().startsWith("--"))
+      .join("\n");
+    const motif = new RegExp(
+      `ADD CONSTRAINT "${nomContrainte}" CHECK \\(\\s*"${colonne}" IN \\(([\\s\\S]*?)\\)\\s*\\)`,
+    );
+    const occurrences = [...texte.matchAll(new RegExp(motif.source, "g"))];
+    const derniere = occurrences[occurrences.length - 1];
+    if (!derniere) return [];
+    return [...derniere[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  }
+
+  it("les 13 kinds du code sont exactement ceux que `0032` § 5 déclare", () => {
+    const declares = valeursCheck0032("kernel_notifications_kind_chk", "kind");
+    expect(declares).toHaveLength(13);
+    expect([...NOTIFICATION_KINDS].sort()).toEqual([...declares].sort());
+    expect(NOTIFICATION_KINDS.length).toBe(13);
   });
 
-  it("les 3 sévérités et les 6 natures d'objet sont exactement ceux du CHECK de la base", () => {
+  it("les 8 natures d'objet du code sont exactement celles que `0032` § 5 déclare", () => {
+    const declares = valeursCheck0032("kernel_notifications_entity_kind_chk", "entity_kind");
+    expect(declares).toHaveLength(8);
+    expect([...NOTIFICATION_ENTITY_KINDS].sort()).toEqual([...declares].sort());
+  });
+
+  it("L'ÉCART AVEC LA BASE EST UN ÉTAT NOMMÉ, PAS UN SILENCE : les 11 mesurés sont un sous-ensemble strict", () => {
+    // La base de l'atelier porte encore la borne de `0020` (re-mesuré le 03/11/2026,
+    // `log/v7-probe-0032.log` : « 5 conformes · 0 écart », `0032` **non appliqué**). Deux kinds et
+    // deux natures sont donc déclarés par le dépôt sans être licites en base tant que l'acte D-1
+    // (casier T010 de `specs/044`) n'est pas signé. Cet test échoue dans les DEUX sens : un écart
+    // qui grandirait au-delà des quatre valeurs de `0032`, et un écart qui disparaîtrait sans que
+    // la mesure `BASE_KINDS` soit réécrite par une relecture réelle.
+    const surjeuKinds = NOTIFICATION_KINDS.filter((k) => !BASE_KINDS.includes(k)).sort();
+    const surjeuEntities = NOTIFICATION_ENTITY_KINDS.filter((e) => !BASE_ENTITY_KINDS.includes(e)).sort();
+    expect(surjeuKinds).toEqual(["followup_due", "installment_due"]);
+    expect(surjeuEntities).toEqual(["followup", "installment"]);
+    for (const kind of BASE_KINDS) expect(isNotificationKind(kind)).toBe(true);
+    for (const entity of BASE_ENTITY_KINDS) expect(isNotificationEntityKind(entity)).toBe(true);
+  });
+
+  it("les 3 sévérités sont exactement ceux du CHECK de la base — aucune migration ne les élargit", () => {
     expect([...NOTIFICATION_SEVERITIES].sort()).toEqual(BASE_SEVERITIES);
-    expect([...NOTIFICATION_ENTITY_KINDS].sort()).toEqual(BASE_ENTITY_KINDS);
   });
 
   it("aucun kind hors liste n'est reconnu, et les recognisseurs ne dérivent pas d'un cast", () => {
@@ -71,6 +122,8 @@ describe("limits — les valeurs MESURÉES en base (0020) sont épinglées", () 
     expect(isNotificationKind(42)).toBe(false);
     expect(isNotificationSeverity("critique")).toBe(false);
     expect(isNotificationEntityKind("ticket")).toBe(false);
+    // Un kind que `0032` ne déclare pas reste refusé, même s'il sonne juste.
+    expect(isNotificationKind("relance_overdue")).toBe(false);
   });
 });
 
@@ -92,9 +145,11 @@ describe("limits — KIND_META couvre la liste fermée sans en dépasser le voca
   });
 
   it("un signal éteint à tort n'existe pas : la demande expirée n'a pas de kind propre", () => {
-    // La liste est fermée à 11. US3.3 se lit donc comme « rien de plus » : une demande expirée
-    // ne signale pas, elle laisse le scan révoquer l'alerte vivante.
+    // La liste est fermée (11 mesurés en base, 13 déclarés par `0032`). US3.3 se lit donc comme
+    // « rien de plus » : une demande expirée ne signale pas, elle laisse le scan révoquer l'alerte
+    // vivante.
     expect(NOTIFICATION_KINDS).not.toContain("approval_expired");
+    expect(NOTIFICATION_KINDS).not.toContain("followup_overdue");
   });
 });
 
@@ -165,10 +220,12 @@ describe("limits — la frontière qui empêche la centrale d'être une porte d�
     }
   });
 
-  it("les six sources attendues sont là, ni plus ni moins", () => {
+  it("les huit sources attendues sont là, ni plus ni moins", () => {
     expect([...NOTIFICATION_SOURCES].sort()).toEqual(
       [
         "crm_deals",
+        "crm_followups",
+        "erp_document_installments",
         "erp_documents",
         "kernel_missions",
         "kernel_mission_approvals",
@@ -179,11 +236,18 @@ describe("limits — la frontière qui empêche la centrale d'être une porte d�
     // Aucun domaine caché derrière la liste : `SOURCE_REQUIRED_SCOPE` couvre exactement les
     // sources déclarées, ni plus (une source non listée serait lue en silence), ni moins.
     expect(Object.keys(SOURCE_REQUIRED_SCOPE).sort()).toEqual([...NOTIFICATION_SOURCES].sort());
+
+    // Feature 044 : les deux sources nouvelles restent dans LEUR domaine. `notification:read`
+    // n'ouvre rien, et une relance ne devient pas lisible parce qu'un opérateur voit des alertes.
+    expect(SOURCE_REQUIRED_SCOPE.crm_followups).toBe("crm:read");
+    expect(SOURCE_REQUIRED_SCOPE.erp_document_installments).toBe("erp:read");
   });
 
-  it("`isNotificationSource` ne reconnaît que ces six-là — pas d'objet signalable parallèle", () => {
+  it("`isNotificationSource` ne reconnaît que ces huit-là — pas d'objet signalable parallèle", () => {
     expect(isNotificationSource("crm_deals")).toBe(true);
+    expect(isNotificationSource("crm_followups")).toBe(true);
     expect(isNotificationSource("kernel_notifications")).toBe(false);
+    expect(isNotificationSource("crm_mails")).toBe(false);
     expect(isNotificationSource(null)).toBe(false);
   });
 });

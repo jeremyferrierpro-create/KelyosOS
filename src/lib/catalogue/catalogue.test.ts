@@ -20,8 +20,10 @@ import { findEngineForTool, findEnginesForTool, validateToolExecution, getEngine
 import type { AuthContext } from "@/lib/kernel/types";
 
 describe("Catalogue — Engine Registry", () => {
-  it("contient 29 moteurs (28 historiques + 1 moteur d'intégrité prouvé)", () => {
-    expect(ENGINES).toHaveLength(29);
+  // specs/043 ajoute un moteur RÉEL numéroté `#29`, specs/044 un second numéroté `#30` :
+  // 28 historiques + integrity-engine (`legacyNumber:null`) + services-pricing + pipeline-suivi-echeances.
+  it("contient 31 moteurs (28 historiques + intégrité + `#29` services-pricing + `#30` pipeline-suivi-echeances)", () => {
+    expect(ENGINES).toHaveLength(31);
   });
 
   it("chaque moteur a un ID unique et stable", () => {
@@ -34,12 +36,20 @@ describe("Catalogue — Engine Registry", () => {
   });
 
   it("chaque moteur HISTORIQUE a un legacyNumber unique (1-28) ; le moteur d'intégrité est null", () => {
-    const numbers = ENGINES.map((e) => e.legacyNumber).filter((n) => n !== null);
-    expect(numbers).toHaveLength(28);
-    expect(new Set(numbers).size).toBe(28);
-    expect(Math.min(...(numbers as number[]))).toBe(1);
-    expect(Math.max(...(numbers as number[]))).toBe(28);
-    // Les entrées hors 1–28 (moteur d'intégrité) portent legacyNumber:null (ADR-0003 réversibilité).
+    // La plage « historique » reste DÉFINIE par l'audit Phase 0 : 1–28. specs/043 ajoute une
+    // entrée numérotée 29 — elle est comptée À PART, sinon ce garde cesserait de détecter un
+    // doublon ou un trou dans les 28 historiques.
+    const historiques = ENGINES
+      .map((e) => e.legacyNumber)
+      .filter((n): n is number => n !== null && n <= 28);
+    expect(historiques).toHaveLength(28);
+    expect(new Set(historiques).size).toBe(28);
+    expect(Math.min(...historiques)).toBe(1);
+    expect(Math.max(...historiques)).toBe(28);
+    // Et les numéros hors plage historique sont `#29` et `#30`, tenus chacun par UNE entrée nommément
+    // identifiée (voir le garde « candidats 30–60 fantasmé » plus bas).
+    expect(ENGINES.filter((e) => e.legacyNumber !== null && e.legacyNumber > 28).map((e) => e.legacyNumber)).toEqual([29, 30]);
+    // Les entrées hors plage (moteur d'intégrité) portent legacyNumber:null (ADR-0003 réversibilité).
     expect(ENGINES.filter((e) => e.legacyNumber === null).map((e) => e.id)).toContain("integrity-engine");
   });
 
@@ -170,16 +180,16 @@ describe("Catalogue — Coverage Report", () => {
   it("le rapport est généré sans erreur", () => {
     const report = generateCoverageReport();
     expect(report.generatedAt).toBeTruthy();
-    expect(report.totals.engines).toBe(29);
+    expect(report.totals.engines).toBe(31);
     expect(report.totals.skills).toBe(37);
   });
 
   it("les breakdowns somme = total", () => {
     const report = generateCoverageReport();
     const statusSum = Object.values(report.engineStatusBreakdown).reduce((a, b) => a + b, 0);
-    expect(statusSum).toBe(29);
+    expect(statusSum).toBe(31);
     const maturitySum = Object.values(report.engineMaturityBreakdown).reduce((a, b) => a + b, 0);
-    expect(maturitySum).toBe(29);
+    expect(maturitySum).toBe(31);
     const categorySum = Object.values(report.skillCategoryBreakdown).reduce((a, b) => a + b, 0);
     expect(categorySum).toBe(37);
   });
@@ -364,9 +374,9 @@ describe("LOT 3 — Catalogue bridge: tool→engine resolution", () => {
     if ("error" in result) expect(result.error.code).toBe("invalid_input");
   });
 
-  it("getEngineSummaries retourne 29 entrées", () => {
+  it("getEngineSummaries retourne 31 entrées", () => {
     const summaries = getEngineSummaries(["tool:execute"]);
-    expect(summaries).toHaveLength(29);
+    expect(summaries).toHaveLength(31);
   });
 
   it("getEngineSummaries: mail-integrations exige ses portées de domaine", () => {
@@ -392,11 +402,12 @@ describe("LOT 3 — Catalogue bridge: tool→engine resolution", () => {
 
   // LOT 22 — évolution ADDITIVE du contrat cockpit : l'écran « Moteurs » affiche la
   // responsabilité/les dépendances/les limitations RÉELLES, sans inventer de candidat
-  // 29–60. Le catalogue = 28 historiques + le moteur d'intégrité RÉEL (ADR-0003,
-  // clause de réversibilité `legacyNumber:null`), soit 29 entrées prouvées.
+  // 30–60. Le catalogue = 28 historiques + le moteur d'intégrité RÉEL (ADR-0003,
+  // clause de réversibilité `legacyNumber:null`) + le moteur `#29` réellement livré par
+  // specs/043, soit 30 entrées prouvées.
   it("getEngineSummaries expose description/responsibilities/dependencies/limitations", () => {
     const summaries = getEngineSummaries(["tool:execute"]);
-    expect(summaries).toHaveLength(29);
+    expect(summaries).toHaveLength(31);
     const op = summaries.find((s) => s.id === "operator-core")!;
     expect(op.description.length).toBeGreaterThan(10);
     expect(Array.isArray(op.responsibilities)).toBe(true);
@@ -404,12 +415,27 @@ describe("LOT 3 — Catalogue bridge: tool→engine resolution", () => {
     expect(Array.isArray(op.limitations)).toBe(true);
   });
 
-  it("aucun résumé ne correspond à un candidat 29–60 fantasmé (legacyNumber null autorisé)", () => {
+  it("aucun résumé ne correspond à un candidat 31–60 fantasmé (legacyNumber null autorisé)", () => {
     const ids = new Set(getEngineSummaries([]).map((s) => s.id));
-    expect(ids.size).toBe(29);
+    expect(ids.size).toBe(31);
     for (const e of ENGINES) {
-      expect(e.legacyNumber === null || (e.legacyNumber >= 1 && e.legacyNumber <= 28)).toBe(true);
+      // specs/043 livre un moteur REEL et le numérote #29 (D-2 : « #29 en numéro, entrée 30
+      // en inventaire ») ; specs/044 en livre un second, numéroté #30 pour la même raison de
+      // MEURE (`log/v7-t035-audit-avant.log` : 30 moteurs, maximal 29 → le numéro libre suivant
+      // est 30, et l'entrée porte le nom du moteur, pas la plage). La garde reste fermée aux
+      // candidats inventés : 29 et 30 ne sont pas des plages, ce sont DES entrées nommément
+      // identifiées — toute autre la ferait rougir.
+      const autorise =
+        e.legacyNumber === null ||
+        (e.legacyNumber >= 1 && e.legacyNumber <= 28) ||
+        (e.legacyNumber === 29 && e.id === "services-pricing") ||
+        (e.legacyNumber === 30 && e.id === "pipeline-suivi-echeances");
+      expect(autorise, `${e.id} porte un numéro hors liste : ${e.legacyNumber}`).toBe(true);
     }
+    // 29 et 30 sont OCCUPÉS par des entrées nominatives, pas par une plage : deux moteurs qui les
+    // revendiquent feraient rougir ce garde plutôt que de passer inaperçus.
+    expect(ENGINES.filter((e) => e.legacyNumber === 29).map((e) => e.id)).toEqual(["services-pricing"]);
+    expect(ENGINES.filter((e) => e.legacyNumber === 30).map((e) => e.id)).toEqual(["pipeline-suivi-echeances"]);
     // La seule entrée `legacyNumber:null` est le moteur d'intégrité réellement prouvé.
     expect(ENGINES.filter((e) => e.legacyNumber === null).every((e) => e.id === "integrity-engine")).toBe(true);
   });

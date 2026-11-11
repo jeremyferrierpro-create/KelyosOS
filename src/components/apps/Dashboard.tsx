@@ -429,7 +429,7 @@ function OrchestratedSection() {
           const cancellable = m.state === "pending" || m.state === "running" || m.state === "cancel_requested";
           const isOpen = expanded === m.id;
           return (
-            <div key={m.id}>
+            <div key={m.id} data-testid={`dashboard-mission-${m.id}`}>
               <div className="flex items-center gap-2 text-[12px]">
                 <span
                   className="h-1.5 w-1.5 shrink-0 rounded-full"
@@ -454,6 +454,7 @@ function OrchestratedSection() {
                   <button
                     onClick={() => handleCancel(m.id)}
                     disabled={cancelling === m.id}
+                    data-testid={`dashboard-mission-cancel-${m.id}`}
                     className="shrink-0 rounded px-1.5 py-0.5 text-[10px] text-bad hover:bg-bad/10 transition-colors disabled:opacity-40"
                     title="Annuler la mission"
                   >

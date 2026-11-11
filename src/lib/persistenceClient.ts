@@ -13,6 +13,9 @@
  * Rien n'est jamais envoyé qui ne soit pas demandé : pas de `tenantId`, pas de slug,
  * pas d'en-tête `authorization`. La session vit dans un cookie HttpOnly same-origin.
  */
+import type { z } from "zod";
+
+import type { ArtifactSaveSchema } from "@/lib/validators";
 import type { FileDoc, Mission, Subtask } from "./types";
 
 export interface RemoteSubtask {
@@ -60,12 +63,20 @@ export interface MissionPayload {
   status?: "pending" | "running" | "completed" | "failed";
 }
 
-/** Payload minimal pour sauvegarder un artefact serveur. */
+/**
+ * Payload minimal pour sauvegarder un artefact serveur.
+ *
+ * 030 T016/T021 — la liste des types n'est **pas** re-déclarée ici : elle est déduite du contrat
+ * `ArtifactSaveSchema`, seule frontière du type (mesuré : la colonne `artifacts.type` est un
+ * `varchar(50)` sans `CHECK`, `log/v8-probe-atelier.log` § 2). Une troisième copie eût permis
+ * d'écrire `type: "diagram"` à l'écran et de voir la valeur **disparaître** au serveur sans bruit.
+ * L'import reste **type-only** : le bundle navigateur ne reçoit pas zod pour autant.
+ */
 export interface ArtifactPayload {
   projectId?: string;
   missionId?: string;
   title: string;
-  type: "spec" | "code" | "design" | "test" | "doc" | "dwwm_deliverable";
+  type: z.infer<typeof ArtifactSaveSchema>["type"];
   filePath?: string;
   content: string;
   version?: number;
@@ -262,6 +273,10 @@ function kindFromType(t: string): FileDoc["kind"] {
       return "data";
     case "design":
       return "note";
+    // 032 T016 — une maquette est une **donnée structurée** (le modèle de blocs), pas une note ni un binaire :
+    // `data` (FR-017). `design` garde `note` : il n'est pas détourné.
+    case "maquette":
+      return "data";
     default:
       return "md"; // spec | doc | dwwm_deliverable
   }

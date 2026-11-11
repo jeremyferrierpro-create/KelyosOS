@@ -11,14 +11,46 @@
  * L'argent est un ENTIER de centimes. Aucun flottant n'entre ici : `formatAmountCents`
  * est déterministe (séparateur de milliers U+202F, virgule décimale) et ne dépend
  * ni de la locale du serveur ni de celle du navigateur.
+ *
+ * Feature 044 (C-123) : la liste est passée de **six** à **dix** étapes — trois paliers de
+ * veille (`relance_1..3`, la « veille de prospection » de D11) et une troisième issue
+ * (`dead`, après trois relances closes sans réponse). La borne est **duo** : ces dix valeurs
+ * **et** `crm_deals_stage_chk` dans `drizzle/0032`, comparés par `pipeline-relances.test.ts`.
  */
 
-export const DEAL_STAGES = ["new", "qualified", "proposal", "negotiation", "won", "lost"] as const;
+export const DEAL_STAGES = [
+  "new",
+  "qualified",
+  "proposal",
+  "negotiation",
+  "relance_1",
+  "relance_2",
+  "relance_3",
+  "won",
+  "lost",
+  "dead",
+] as const;
 export type DealStage = (typeof DEAL_STAGES)[number];
 
-/** Étapes encore « ouvertes » : le pipeline, par opposition aux deux issues. */
-export const OPEN_STAGES = ["new", "qualified", "proposal", "negotiation"] as const;
+/** Étapes encore « ouvertes » : le pipeline, par opposition aux trois issues. */
+export const OPEN_STAGES = [
+  "new",
+  "qualified",
+  "proposal",
+  "negotiation",
+  "relance_1",
+  "relance_2",
+  "relance_3",
+] as const;
 export type OpenDealStage = (typeof OPEN_STAGES)[number];
+
+/**
+ * Les trois paliers de VEILLE (décision D11 du propriétaire) : le devis est parti, la
+ * réponse tarde. Ils sont ordonnés et on n'en saute pas un — un saut effacerait la
+ * trace de ce qui a réellement été demandé au client.
+ */
+export const RELANCE_STAGES = ["relance_1", "relance_2", "relance_3"] as const;
+export type RelanceStage = (typeof RELANCE_STAGES)[number];
 
 export const CONTACT_STATUSES = ["lead", "prospect", "client", "archived"] as const;
 export type ContactStatus = (typeof CONTACT_STATUSES)[number];
@@ -28,8 +60,12 @@ export const DEAL_STAGE_LABELS: Record<DealStage, string> = {
   qualified: "Qualifié",
   proposal: "Proposition",
   negotiation: "Négociation",
+  relance_1: "Relance 1",
+  relance_2: "Relance 2",
+  relance_3: "Relance 3",
   won: "Gagnée",
   lost: "Perdue",
+  dead: "Sans réponse",
 };
 
 export const CONTACT_STATUS_LABELS: Record<ContactStatus, string> = {
@@ -48,12 +84,38 @@ export const DEAL_STAGE_PROBABILITY: Record<DealStage, number> = {
   qualified: 25,
   proposal: 50,
   negotiation: 75,
+  relance_1: 45,
+  relance_2: 35,
+  relance_3: 25,
   won: 100,
   lost: 0,
+  dead: 0,
 };
 
 export function isDealStage(value: unknown): value is DealStage {
   return typeof value === "string" && (DEAL_STAGES as readonly string[]).includes(value);
+}
+
+export function isRelanceStage(value: unknown): value is RelanceStage {
+  return typeof value === "string" && (RELANCE_STAGES as readonly string[]).includes(value);
+}
+
+/** Rang d'un palier de veille (1, 2, 3), `null` pour toute autre étape. */
+export function relanceRank(stage: string): number | null {
+  const index = RELANCE_STAGES.indexOf(stage as RelanceStage);
+  return index === -1 ? null : index + 1;
+}
+
+/**
+ * Le palier de veille qui suit une étape. `proposal` et `negotiation` entrent en
+ * veille (`relance_1`) ; `relance_3` n'a pas de palier suivant — la sortie s'appelle
+ * alors `won`, `lost` ou `dead`, et c'est un humain qui la demande.
+ */
+export function nextRelanceStage(from: DealStage): RelanceStage | null {
+  if (from === "proposal" || from === "negotiation") return "relance_1";
+  const rank = relanceRank(from);
+  if (rank === null || rank >= RELANCE_STAGES.length) return null;
+  return RELANCE_STAGES[rank] ?? null;
 }
 
 export function isOpenStage(value: unknown): value is OpenDealStage {
@@ -81,10 +143,20 @@ export type TransitionCheck = { ok: true } | { ok: false; reason: string };
  *
  *   * même étape              → oui (réenregistrer un formulaire n'est pas un recul) ;
  *   * `won`                   → TERMINAL : plus aucune sortie, pas même vers `lost` ;
+ *   * `dead`                  → TERMINAL aussi : une affaire sans réponse ne se décrète
+ *                               pas vivante, elle repasse par une relance demandée à
+ *                               l'humain (et donc par `lost → negotiation`, pas par un
+ *                               retour libre) ;
  *   * `lost`                  → une seule réouverture, vers `negotiation` ;
- *   * vers `won` ou `lost`    → permis depuis N'IMPORTE quelle étape ouverte ;
- *   * entre étapes ouvertes   → AVANCER seulement (`new`→`qualified`→`proposal`→
- *                              `negotiation`). Un recul demandé est refusé : il
+ *   * vers `dead`             → **seulement** depuis `relance_3` : trois relances closes
+ *                               sans réponse, sinon ce n'est pas un sans-réponse, c'est
+ *                               une abandonnée prétextée ;
+ *   * vers un palier de veille → `relance_1` depuis `proposal` ou `negotiation` **seules**,
+ *                               et `relance_N` depuis `relance_{N-1}` **seul** : on ne
+ *                               saute pas un palier ;
+ *   * vers `won` ou `lost`    → permis depuis N'IMPORTE quelle étape ouverte, veille
+ *                               comprise ;
+ *   * entre étapes ouvertes   → AVANCER seulement. Un recul demandé est refusé : il
  *                              effacerait le sens du suivi commercial.
  *
  * Refuser ici plutôt qu'à l'écran : le serveur est la seule autorité, l'interface
@@ -97,12 +169,45 @@ export function canTransition(from: DealStage, to: DealStage): TransitionCheck {
     return { ok: false, reason: "Une affaire gagnée est close : son étape ne change plus." };
   }
 
+  if (from === "dead") {
+    return {
+      ok: false,
+      reason: `« ${DEAL_STAGE_LABELS.dead} » est terminal : une affaire sans réponse ne se réactive pas d'elle-même.`,
+    };
+  }
+
   if (from === "lost") {
     if (to === "negotiation") return { ok: true };
     return { ok: false, reason: "Une affaire perdue ne se rouvre qu'en négociation." };
   }
 
-  // `from` est ici une étape ouverte.
+  if (to === "dead") {
+    if (from === "relance_3") return { ok: true };
+    return {
+      ok: false,
+      reason:
+        `Un sans-réponse se mérite : on n'y passe que depuis « ${DEAL_STAGE_LABELS.relance_3} » ` +
+        `(étape courante : « ${DEAL_STAGE_LABELS[from]} »).`,
+    };
+  }
+
+  const rangCible = relanceRank(to);
+  if (rangCible !== null) {
+    const admissible =
+      rangCible === 1 ? from === "proposal" || from === "negotiation" : relanceRank(from) === rangCible - 1;
+    if (!admissible) {
+      const parOu = rangCible === 1 ? "« Proposition » ou « Négociation »" : `« ${RELANCE_STAGES[rangCible - 2]} »`;
+      return {
+        ok: false,
+        reason:
+          `On entre en veille par ${DEAL_STAGE_LABELS[to]} (${to}) depuis ${parOu} : ` +
+          `on ne saute pas un palier de relance.`,
+      };
+    }
+    return { ok: true };
+  }
+
+  // `from` est ici une étape ouverte, `to` une issue.
   if (to === "won" || to === "lost") return { ok: true };
 
   const fromIndex = OPEN_STAGES.indexOf(from as OpenDealStage);
@@ -224,7 +329,7 @@ export interface PipelineColumn {
 }
 
 export interface PipelineOutcome {
-  stage: "won" | "lost";
+  stage: "won" | "lost" | "dead";
   label: string;
   deals: PipelineDeal[];
   totalCents: number;
@@ -239,6 +344,8 @@ export interface PipelineView {
   wonCount: number;
   wonTotalCents: number;
   lostCount: number;
+  /** Affaires closes **sans réponse** (trois relances jouées, aucun retour du client). */
+  deadCount: number;
   /** Devise dominante des affaires affichées (`EUR` si aucune). */
   currency: string;
   headline: string;
@@ -281,7 +388,7 @@ export function buildPipelineView(deals: PipelineDeal[]): PipelineView {
     };
   });
 
-  const outcomes: PipelineOutcome[] = (["won", "lost"] as const).map((stage) => {
+  const outcomes: PipelineOutcome[] = (["won", "lost", "dead"] as const).map((stage) => {
     const outcomeDeals = normalized.filter((d) => d.stage === stage);
     return {
       stage,
@@ -296,6 +403,7 @@ export function buildPipelineView(deals: PipelineDeal[]): PipelineView {
   const weightedTotalCents = columns.reduce((sum, c) => sum + c.weightedCents, 0);
   const won = outcomes[0];
   const lost = outcomes[1];
+  const dead = outcomes[2];
 
   const headline =
     openCount === 0
@@ -311,6 +419,7 @@ export function buildPipelineView(deals: PipelineDeal[]): PipelineView {
     wonCount: won.deals.length,
     wonTotalCents: won.totalCents,
     lostCount: lost.deals.length,
+    deadCount: dead.deals.length,
     currency,
     headline,
   };

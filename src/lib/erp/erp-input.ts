@@ -367,6 +367,11 @@ export function draftFromCreate(input: DocumentCreateInput): DocumentDraft {
  */
 export const PaymentCreateInputSchema = z.object({
   documentId: z.string().uuid("Facture invalide."),
+  // Feature 044 (FR-007) — additif et **nullable** : un règlement sans cible d'échéance reste la
+  // normale (facture à échéance unique). La capacité par échéance n'est jugée qu'en présence de
+  // cette cible, et la cible doit être une échéance DU MÊME document et du même tenant (`0032`,
+  // FK composite `erp_payments_installment_fk`, `RESTRICT`).
+  installmentId: z.string().uuid("Échéance invalide.").nullish(),
   amountCents: z
     .number()
     .int("Le montant doit être un entier de centimes.")

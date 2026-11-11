@@ -121,14 +121,37 @@ describe("image.analyze — Fonctionnel (Campagne A)", () => {
     expect(result.sizeBytes).toBeGreaterThan(0);
   });
 
-  it("signale que l'analyse sémantique est BLOCKED", async () => {
+  /**
+   * Geste E du 08/11/2026 — l'ancien test jugeait le `BLOCKED` FIGÉ (`status: "BLOCKED"`, `ocr: "BLOCKED"`), qui
+   * refusait sans jamais dire quel modèle manquait ni comment l'installer. La chaîne vision le remplace par un
+   * refus **nommé** : le test juge désormais ce que l'outil DIT, pas un mot mort.
+   */
+  it("sans modèle de vision, l'analyse sémantique est refusée NOMMÉMENT (code + commande), jamais un BLOCKED muet", async () => {
+    const result = (await imageAnalyze.run(
+      { subpath: "public/logo.png", operations: ["metadata", "describe"] },
+      ctx(),
+    )) as R;
+    const semantic = result.semanticAnalysis as Record<string, unknown>;
+    // `describe` a été DEMANDÉE : le statut reflète la mesure réelle, pas une constante.
+    expect(["available", "unavailable"]).toContain(String(semantic.status));
+    if (semantic.status === "unavailable") {
+      expect(String(semantic.reason)).toContain("ollama pull");
+      expect(String(semantic.installCommand)).toContain("ollama pull");
+    }
+    // Les capacités tenues restent tenues, et le refus est nommé dans la liste.
+    const caps = result.capabilities as Array<Record<string, unknown>>;
+    expect(caps.find((c) => c.capability === "metadata")?.status).toBe("held");
+    const describe = caps.find((c) => c.capability === "describe");
+    if (describe?.status === "unavailable") expect(describe.code).toBe("vision_model_unavailable");
+  });
+
+  it("sans capacité sémantique demandée, `semanticAnalysis` dit `not_requested` (aucune analyse affirmée)", async () => {
     const result = (await imageAnalyze.run(
       { subpath: "public/logo.png", operations: ["metadata"] },
       ctx(),
     )) as R;
-    const semantic = result.semanticAnalysis as Record<string, string>;
-    expect(semantic.status).toBe("BLOCKED");
-    expect(semantic.ocr).toBe("BLOCKED");
+    const semantic = result.semanticAnalysis as Record<string, unknown>;
+    expect(semantic.status).toBe("not_requested");
   });
 
   it("retourne not_found pour une image absente", async () => {

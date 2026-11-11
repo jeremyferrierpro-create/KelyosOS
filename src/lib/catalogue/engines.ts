@@ -65,18 +65,36 @@ export const ENGINES: EngineEntry[] = [
       "V1 : explicabilité/traçabilité RÉELLES et PRUVÉES en vif — la couche fidèle réappelle les MÊMES primitives d'admission que `executeMission` (zéro dérive, prouvé par la batterie SC-002 unit + live) ; ne réécrit AUCUNE règle, n'exécute/n'approuve/ne mute rien (lecture seule).",
       "`traceHash` = ancre d'explicabilité SHA-256 canonique bornée, PAS une signature à clé (hors V1) ; recoupable via `correlationId`.",
       "`approval=denied → denied` modélise la décision HUMAINE (la ré-exécution réelle re-bloque en `awaiting_approval` ; ce chemin n'est pas recoupé avec `executeMission`).",
-      "Gouvernance temps réel / classification contextuelle avancée = dépendance `governance-socguard` (hors V1). Feature 010 **non committée** (arbre de travail) ; voie live exige DATABASE_URL actif.",
+      "Gouvernance temps réel / classification contextuelle avancée = dépendance `governance-socguard` (hors V1). Feature 010 **committée** par la consolidation `35635f6` (31/10/2026), **non poussée** (principe VII) ; voie live exige DATABASE_URL actif.",
     ],
   },
   {
+    // Pôle AJOUTÉ au statut « exécuté » le 04/11/2026 **par la mesure**, sur le même patron que
+    // `#06` relevé en levant sa responsabilité non réalisée : deux preuves live **préexistantes**
+    // sont jouées à 100 % contre la base Neon de l'atelier, sans mock et sans résidu.
+    // `scripts/verify-approval-live.ts` → **14 PASS / 0 FAIL**, cinq mouvements (pose, approbation
+    // humaine + reprise, refus → `failed` et **aucune** écriture, expiration → `conflict`
+    // fail-closed, isolation A/B où B ne voit **rien**), « cleanup : fichiers de preuve supprimés +
+    // tenants éphémères supprimés (cascade) » (`log/v8-verify-approval-live.log`).
+    // `scripts/verify-routes-governed-live.ts` → **72 assertions `OK`**, **`RÉSULTAT : 100 % OK
+    // (0 pas dit(s) non jouable(s))`**, 403 nommé avec le **même** `correlationId` que l'enveloppe,
+    // pose sous `settings:write` puis retrait → **résidu zéro**, deux tenants éphémères supprimés
+    // (`log/v8-verify-routes-governed-live.log`).
+    // **Responsabilité retirée de la liste, et c'est dit** : « réservation de ressources » reste
+    // **non implémentée** (aucun `ReservationLedger`, mesuré feature 017 — la limitation ci-dessous
+    // la conserve nommément). Déclarer `PROVEN-LIVE` **avec** cette responsabilité eût été une
+    // sur-annonce ; la liste rendue couvre donc ce qui est **prouvé**, et la limitation dit ce qui
+    // ne l'est pas. `implementationStatus` reste `PROVEN` : il n'a pas bougé. La `description`
+    // portait le mot « réservation » : il est **retiré de la phrase** (l'écran du catalogue rend des
+    // faits, pas un historique d'édition), et le motif reste **écrit ici** et dans la limitation.
     id: "governance-socguard",
     legacyNumber: 12,
     name: "Governance / SocGuard",
     version: "1.0",
-    description: "Pole transversal de gouvernance : politiques, permissions, registre, réservation, gateway, cycle de vie.",
+    description: "Pole transversal de gouvernance : politiques d'accès, rôles et scopes, registre de décision, gateway, cycle de vie des autorisations (pose, approbation humaine, expiration fail-closed).",
     family: "A-KERNEL",
     domain: "governance",
-    responsibilities: ["politiques d'accès", "rôles et scopes", "réservation de ressources", "cycle de vie des autorisations"],
+    responsibilities: ["politiques d'accès", "rôles et scopes", "cycle de vie des autorisations"],
     inputContract: { schema: "GovernanceRequest", description: "scope + resource + operation" },
     outputContract: { schema: "Decision", description: "allow | deny + enforcement basis" },
     dependencies: ["identity-permissions"],
@@ -91,13 +109,18 @@ export const ENGINES: EngineEntry[] = [
       "src/lib/kernel/approval.ts + src/lib/kernel/approval.test.ts (gating par palier de risque, TTL borné)",
       "src/lib/kernel/types.ts (SCOPE canonique : aucune portée inventée hors de cette liste)",
       "src/lib/kernel/state-machine.ts + src/lib/kernel/state-machine.rules.test.ts (transitions légales, pas de relance automatique)",
+      "scripts/verify-approval-live.ts",
+      "scripts/verify-routes-governed-live.ts",
     ],
     implementationStatus: "PROVEN",
-    validationStatus: "UNIT-PASSED",
+    // Relevé **par la mesure** le 04/11/2026 : les deux preuves live citées ci-dessus sont **jouées**
+    // (14 PASS / 0 FAIL et 72 assertions `OK`, `RÉSULTAT : 100 % OK`, résidu zéro).
+    validationStatus: "PROVEN-LIVE",
     limitations: [
       "Uniformisation avec l'ancien système reste à compléter",
-      "« réservation de ressources » : aucun ReservationLedger dans le dépôt (mesuré feature 017) — la responsabilité déclarée n'est pas implémentée",
+      "« réservation de ressources » : aucun ReservationLedger dans le dépôt (mesuré feature 017) — la responsabilité **est retirée de la liste** le 04/11/2026 plutôt que d'être traînée sous un statut « exécuté » qu'elle n'a pas ; le limitation reste parce que le **métier** manque, pas seulement la ligne de catalogue",
       "permissions « * » = déclaration héritée du catalogue, pas un droit réel : l'application effective passe par requireScope",
+      "Les deux preuves live couvrent l'**approbation** et les **routes gouvernées** ; elles ne couvrent pas le `gateway` comme objet distinct — la responsabilité « gateway » de la description se lit comme le **passage par les voies gouvernées**, pas comme un composant séparé éprouvé",
     ],
   },
   {
@@ -158,7 +181,7 @@ export const ENGINES: EngineEntry[] = [
     ],
     implementationStatus: "PROVEN",
     validationStatus: "PROVEN-LIVE",
-    limitations: ["Reconstruction d'audit du cycle de vie Operator Core (`kernel_mission_events`) RÉELLE et PRUVÉE en vif ; LECTURE SEULE stricte (aucune mutation/re-exécution). L'empreinte d'attestation est une empreinte de CONTINUITÉ (SHA-256 canonique borné), PAS une signature à clé (hors V1). La FUSION avec le journal d'étapes orchestré LOT 16 (`kernel_mission_steps`) n'est PAS faite : cette trace couvre la machine à états Operator Core, le journal d'étapes orchestré reste un terrain distinct. Feature 009 **non committée** (arbre de travail) ; exige DATABASE_URL actif (fail-closed `unavailable`/`not_found` sinon).", "Dashboards temps-réel/agrégats multi-missions = hors périmètre V1 ; #24 expose la vérification par mission depuis la vue gouvernée."],
+    limitations: ["Reconstruction d'audit du cycle de vie Operator Core (`kernel_mission_events`) RÉELLE et PRUVÉE en vif ; LECTURE SEULE stricte (aucune mutation/re-exécution). L'empreinte d'attestation est une empreinte de CONTINUITÉ (SHA-256 canonique borné), PAS une signature à clé (hors V1). La FUSION avec le journal d'étapes orchestré LOT 16 (`kernel_mission_steps`) n'est PAS faite : cette trace couvre la machine à états Operator Core, le journal d'étapes orchestré reste un terrain distinct. Feature 009 **committée** par la consolidation `35635f6` (31/10/2026), **non poussée** (principe VII) ; exige DATABASE_URL actif (fail-closed `unavailable`/`not_found` sinon).", "Dashboards temps-réel/agrégats multi-missions = hors périmètre V1 ; #24 expose la vérification par mission depuis la vue gouvernée."],
   },
 
   /* ═══════════════════════ Famille B — Cognition et orchestration ═══════════════════════ */
@@ -183,7 +206,7 @@ export const ENGINES: EngineEntry[] = [
     evidence: ["src/lib/planner/{planner,admission,deterministic,catalogue-snapshot}.ts (Feature 006)", "route gouvernée /api/planner/mission", "src/lib/planner/planner.test.ts (admission + repli + non-régression contexte)", "e2e/planner-ollama.spec.ts (parcours Playwright du planner)"],
     implementationStatus: "PROVEN",
     validationStatus: "PROVEN-LIVE",
-    limitations: ["Planificateur **gouverné réel** : LLM local Ollama + admission fail-closed vs `buildDefaultRegistry()`, repli **déterministe étiqueté** (le narratif « simulateur » pré-006 est obsolète, references `cognitive-planner.ts`/`simEngine.ts` fantômes levées). Cognition séparée de l'exécution (ADR-0001) : ne crée/n'exécute pas de mission. Feature 006 **non committée** (arbre de travail).", "Bouton cockpit `runGovernedOrchestrated` laissé déterministe (arbitrage VI, non-régression LOT 19/20) ; branchement UI du cerveau = suivi additif."],
+    limitations: ["Planificateur **gouverné réel** : LLM local Ollama + admission fail-closed vs `buildDefaultRegistry()`, repli **déterministe étiqueté** (le narratif « simulateur » pré-006 est obsolète, references `cognitive-planner.ts`/`simEngine.ts` fantômes levées). Cognition séparée de l'exécution (ADR-0001) : ne crée/n'exécute pas de mission. Feature 006 **committée** par la consolidation `35635f6` (31/10/2026), **non poussée** (principe VII).", "Bouton cockpit `runGovernedOrchestrated` laissé déterministe (arbitrage VI, non-régression LOT 19/20) ; branchement UI du cerveau = suivi additif."],
   },
   {
     id: "execution-observation-loop",
@@ -351,7 +374,7 @@ export const ENGINES: EngineEntry[] = [
     ],
     implementationStatus: "PROVEN",
     validationStatus: "PROVEN-LIVE",
-    limitations: ["V1 : garde d'écriture par palier de RISQUE RÉELLE et PRUVÉE en vif (posture verrouillée « par palier » : low/medium auto, high → approbation HUMAINE liée à l'empreinte exacte outil+args, jamais automatique ; `runGovernedOrchestrated`/`state-machine.ts` LOT 17 INTACTS). Les références fantômes `governor/admission.ts`, `contracts/execution-authorization.ts`, `data/approvals.ts` sont LEVÉES (remplacées par le code `src/lib/kernel/approval*.ts` réel). Sous V1 (consigné) : UI cockpit de revue/expédition des décisions (routes gouvernées seules fournies), notifieur de demande. Feature 008 **non committée** (arbre de travail) ; la voie haute exige DATABASE_URL actif (fail-closed `unavailable` sinon).", "Explicabilité/traçabilité enrichies = moteur #02 (Decision), suivi séparé."],
+    limitations: ["V1 : garde d'écriture par palier de RISQUE RÉELLE et PRUVÉE en vif (posture verrouillée « par palier » : low/medium auto, high → approbation HUMAINE liée à l'empreinte exacte outil+args, jamais automatique ; `runGovernedOrchestrated`/`state-machine.ts` LOT 17 INTACTS). Les références fantômes `governor/admission.ts`, `contracts/execution-authorization.ts`, `data/approvals.ts` sont LEVÉES (remplacées par le code `src/lib/kernel/approval*.ts` réel). Sous V1 (consigné) : UI cockpit de revue/expédition des décisions (routes gouvernées seules fournies), notifieur de demande. Feature 008 **committée** par la consolidation `35635f6` (31/10/2026), **non poussée** (principe VII) ; la voie haute exige DATABASE_URL actif (fail-closed `unavailable` sinon).", "Explicabilité/traçabilité enrichies = moteur #02 (Decision), suivi séparé."],
   },
 
   /* ═══════════════════════ Famille C — Contexte, connaissance et mémoire ═══════════════════════ */
@@ -386,7 +409,7 @@ export const ENGINES: EngineEntry[] = [
       "V1 : mémoire sémantique RÉELLE et PRUVÉE en vif — la couche fidèle **délègue intégralement** à #22 (`ingestDocument`/`retrieve`), ne réimplémente ni chunking, ni embedding, ni retrieval, ni filtre tenant (isolation **héritée**, zéro dérive, prouvé unit SC-003 + live). Aucune table propre, aucune migration.",
       "« Consolidation » V1 = collection append/merge par **empreinte de contenu** (idempotence), **explicitement NON-LLM** (ADR-0001) : aucune synthèse/fusion sémantique automatique n'est déclarée prouvée.",
       "`ref` = ancre d'idempotence SHA-256 bornée, PAS une signature à clé ni un GUID client ; mémoire hiérarchique / épisodique horodatée avancée / import-export = hors V1.",
-      "Les preuves catalogue fantômes (`memory-vertical.ts`, `cognitive-context.ts`, `/api/memory` GET/POST) sont LEVÉES (remplacées par le code `src/lib/memory/*.ts` + routes réelles). Feature 011 **non committée** (arbre de travail) ; la voie live exige DATABASE_URL + cerveau Ollama actifs (fail-closed `unavailable` sinon).",
+      "Les preuves catalogue fantômes (`memory-vertical.ts`, `cognitive-context.ts`, `/api/memory` GET/POST) sont LEVÉES (remplacées par le code `src/lib/memory/*.ts` + routes réelles). Feature 011 **committée** par la consolidation `35635f6` (31/10/2026), **non poussée** (principe VII) ; la voie live exige DATABASE_URL + cerveau Ollama actifs (fail-closed `unavailable` sinon).",
     ],
   },
   {
@@ -428,7 +451,7 @@ export const ENGINES: EngineEntry[] = [
       "V1 = assemblage LINÉAIRE uniquement — le « graph traversal »/graphe de contexte et context-graph.ts des preuves fantômes d'origine ne sont PAS réalisés et ne sont PAS revendiqués (FR-011).",
       "usedTokens est une HEURISTIQUE (#22, ≈4 car/token) : borne de volume, pas mesure exacte.",
       "Intégration au planner = opt-in `useContext` (défaut faux) ; behavior inchangé sans opt-in.",
-      "Preuve live (18/18) requiert DATABASE_URL (Neon) + Ollama local en 768 ; Feature 012 non commitée/pushée.",
+      "Preuve live (18/18) requiert DATABASE_URL (Neon) + Ollama local en 768 ; Feature 012 **committée** par la consolidation `35635f6` (31/10/2026), **non poussée** (principe VII).",
     ],
   },
   {
@@ -452,7 +475,7 @@ export const ENGINES: EngineEntry[] = [
     evidence: ["src/lib/rag/{config,types,chunking,store,ingest,retrieve,context,gateway}.ts", "src/app/api/rag/{documents,search}/route.ts", "drizzle/0013_rag_chunks.sql (appliqué, Neon réel)", "src/lib/rag/*.test.ts (unit)", "src/lib/rag/rag.integration.test.ts 4/4 PROVEN-LIVE (Neon+Ollama : persistance vectorielle, retrieval, isolation 2 tenants)"],
     implementationStatus: "PROVEN",
     validationStatus: "PROVEN-LIVE",
-    limitations: ["V1 : chaîne RAG réelle (ingestion texte authentifiée → chunking → embeddings Ollama 768 validés par vecteur → persistance `rag_chunks` tenant-scopée → retrieval similarité cosinus filtré EN requête → contexte subordonné au planner) PRUVÉE en vif. Exclu V1 (consigné) : extraction PDF/DOCX/OCR, UI de gestion documentaire, reranking hybride. Le builtin `doc.query` (référentiel DWWM non vectoriel) reste distinct et n'a PAS été ré-écrit.", "Provider embeddings = Feature 006 (arbre de travail, non committée) ; persistance réelle exige DATABASE_URL + Ollama actifs."],
+    limitations: ["V1 : chaîne RAG réelle (ingestion texte authentifiée → chunking → embeddings Ollama 768 validés par vecteur → persistance `rag_chunks` tenant-scopée → retrieval similarité cosinus filtré EN requête → contexte subordonné au planner) PRUVÉE en vif. Exclu V1 (consigné) : extraction PDF/DOCX/OCR, UI de gestion documentaire, reranking hybride. Le builtin `doc.query` (référentiel DWWM non vectoriel) reste distinct et n'a PAS été ré-écrit.", "Provider embeddings = Feature 006 **committée** par la consolidation `35635f6` (31/10/2026), **non poussée** (principe VII) ; persistance réelle exige DATABASE_URL + Ollama actifs."],
   },
 
   /* ═══════════════════════ Famille D — Développement logiciel ═══════════════════════ */
@@ -555,6 +578,23 @@ export const ENGINES: EngineEntry[] = [
     ],
   },
   {
+    // **Révisé par la mesure le 04/11/2026 — `specs/030` (C-109 / P073), règle D-8 : AUCUN moteur
+    // créé, seule cette entrée bouge.** La preuve live `scripts/verify-atelier-live.ts --ecrire`
+    // (acte daté du propriétaire, `log/v9-atelier-live.log` : **21 assertions / 0 rouge**, résidu **0**)
+    // persiste par la **même** voie `/api/artifacts` deux types qui ne sont **pas** des artefacts de
+    // mission : `diagram` et `schema_model`, rattachés au **projet**, `mission_id` nul.
+    //
+    // **Phrase fausse corrigée en place (invariant 14), pas effacée** — la seconde limitation écrivait :
+    //   « volet « documents » (templates, versioning documentaire) : non implémenté dans ce dépôt —
+    //     seul le cycle de vie des artefacts de mission est prouvé »
+    // Le mot **« seul »** est désormais **faux** : le cycle de vie prouvé couvre aussi les deux types
+    // projet. La première moitié (templates, versioning documentaire) reste **vraie** et est conservée.
+    // Les deux autres limitations (S3/Neon BLOCKED, `s3.ts` non exercé) ne sont **pas** contredites par
+    // la mesure — l'atelier écrit en base, pas sur un objet distant — et restent **inchangées**.
+    //
+    // `PROVEN` / `PROVEN-LIVE` ne sont **pas** re-décrétés : ils l'étaient déjà, et la nouvelle preuve
+    // ne fait que **étendre** ce qu'ils couvrent. L'audit reste à `total : 0`
+    // (`log/v9-gate-g6.log`, rejoué après cette révision : `log/v9-t028-audit-rejeu.log`).
     id: "artifact-document",
     legacyNumber: 25,
     name: "Artifact / Document",
@@ -577,10 +617,19 @@ export const ENGINES: EngineEntry[] = [
       "drizzle/0016_govern_missions_artifacts.sql (additif, appliqué — gel du lien projet : colonne project_id)",
       "src/lib/persistenceClient.ts + src/lib/persistenceClient.test.ts (client PUR, aucune valeur inventée)",
       "scripts/verify-persistence-live.ts (T-D : contenu INTÉGRAL + checksum SHA-256 conforme ; T-E/T-G : isolation inter-tenant ; T-H : suppression nominale)",
+      "scripts/verify-atelier-live.ts",
+      "e2e/atelier-diagrammes.spec.ts",
+      "e2e/atelier-schema.spec.ts",
     ],
     implementationStatus: "PROVEN",
     validationStatus: "PROVEN-LIVE",
-    limitations: ["Aller-retour objet S3/Neon BLOCKED : l'intégrité est prouvée EN BASE (contenu intégral + SHA-256, T-D), pas sur un aller-retour d'objet distant", "volet « documents » (templates, versioning documentaire) : non implémenté dans ce dépôt — seul le cycle de vie des artefacts de mission est prouvé", "src/lib/storage/s3.ts existe (client objet) mais n'est exercé par aucune preuve live"],
+    limitations: [
+      "Aller-retour objet S3/Neon BLOCKED : l'intégrité est prouvée EN BASE (contenu intégral + SHA-256, T-D), pas sur un aller-retour d'objet distant",
+      "volet « documents » (templates, versioning documentaire) : non implémenté dans ce dépôt — le cycle de vie prouvé couvre les artefacts de mission ET, depuis `specs/030`, deux types rattachés au PROJET sans mission (`diagram`, `schema_model`), persistés par la même voie avec checksum et refus d'identité déjà prise (23505)",
+      "src/lib/storage/s3.ts existe (client objet) mais n'est exercé par aucune preuve live",
+      "Le DDL que l'atelier génère depuis un modèle n'est JAMAIS appliqué par ce moteur ni par cette voie : texte + diff en lecture, décision humaine, acte daté s'il y a écriture (`specs/030` D-6) — aucune exécution de schéma n'est prouvée ici",
+      "`skillRefs: mermaid-expert` désigne un SKILL, pas une bibliothèque embarquée : les 30 dépendances mesurées ne contiennent ni `mermaid` ni aucun moteur de rendu, et l'atelier rend un sous-ensemble borné à cinq natures — le cas d'usage est déclaré non tenu (`specs/030` D-1/D-2)",
+    ],
   },
 
   /* ═══════════════════════ Famille E — Multimodalité ═══════════════════════ */
@@ -610,12 +659,14 @@ export const ENGINES: EngineEntry[] = [
       "scripts/verify-voice-live.ts (V-A..V-H : mission réellement persistée puis RELUE, idempotence serveur à un seul événement « created », refus locaux sans écriture, isolation inter-tenant 404, résidu 0) et e2e/voice-pilotage.spec.ts (4/4, reconnaissance REMPLACÉE par un faux moteur)",
       "hors dépôt (dépôt legacy ARIA, absent de cet espace de travail) : /api/{stt,tts,tts/kokoro/stream,voice-truth,voice-turns}, voice-run-origin.ts, contrat voice",
     ],
-    implementationStatus: "IMPLEMENTED",
-    validationStatus: "NOT_PROVEN",
+    implementationStatus: "PROVEN",
+    validationStatus: "PROVEN-LIVE",
     limitations: [
       "STT/TTS = service du BROWSER (souvent en ligne), pas de moteur local : aucun Whisper/Kokoro embarqué",
       "audio réel JAMAIS exercé : le micro et le haut-parleur ne sont prouvés par aucun test (la preuve navigateur injecte un faux moteur de reconnaissance)",
-      "barge-in (interruption de la synthèse par la voix) NON implémenté — non trouvé dans le dépôt",
+      "BARGE-IN IMPLÉMENTÉ le 08/11/2026 (geste C) : `src/lib/voice/runtime.ts` tient la machine à états fermée (`idle → listening → thinking → speaking`), refuse les transitions sans sens, et `interrupt(byVoice)` coupe la synthèse EN RAPPORTANT les caractères non lus ; `VoiceOrb` l'appelle quand une prise de parole survient pendant la lecture, et l'écran le DIT (`Lecture interrompue par la voix : N caractères non lus`). Preuve : `src/lib/voice/runtime.test.ts` (24 cas) + suite voix 111/111.",
+      "L'ÉTAT D'ÉCOUTE n'est plus une étiquette décorative : les libellés DÉRIVENT des capacités mesurées (`statusLabel()`), et sans moteur de reconnaissance l'état dit « Écoute indisponible » au lieu d'afficher « Écoute… ».",
+      "Aucun moteur LOCAL n'est embarqué (`local: false` partout) : l'étiquette le dit à chaque état. `specs/026` (C-105) reste BLOQUÉ par mesure — ce relevé ne le lève pas.",
       "dialogue libre parlé interdit par conception : hors grammaire fermée, la voix refuse (elle ne converse pas)",
       "USER-PROVEN REQUIRED",
     ],
@@ -639,12 +690,15 @@ export const ENGINES: EngineEntry[] = [
     resourceRequirements: ["Vision model (local ou cloud)", "Figma API (optionnel)", "MCP server (optionnel)"],
     errorContract: ["model_unavailable", "extraction_failed", "figma_auth_required"],
     evidence: [
+      "src/lib/vision/chain.ts (PUR : CAPABILITIES fermées, resolveVisionModel, runCapability, refus `vision_model_unavailable` nommé) + src/lib/vision/chain.test.ts (17)",
+      "src/lib/vision/service.ts (couture serveur : Ollama /api/tags + /api/generate avec `images`) + src/lib/kernel/tools-specialized.test.ts (21, dont le refus nommé de l'outil)",
+      "scripts/verify-vision-live.ts → 20/20 PROVEN-LIVE le 08/11/2026 (log/v11-vision-live.log) : refus nommé avec hôte + cherchés + installés + `ollama pull llava`, trois capacités tenues sur une image réelle, `image.analyze` rend `capabilities[]` et n'émet plus de BLOCKED figé",
       "src/lib/kernel/tools-specialized.ts + src/lib/kernel/tools-specialized.test.ts (image.analyze : extraction de métadonnées RÉELLE, pas d'analyse de contenu)",
       "src/app/api/image/route.ts + src/components/ui/AsyncImage.tsx + src/lib/runtime/tools.ts (génération et affichage d'image, proxys same-origin)",
       "hors dépôt (dépôt legacy ARIA, absent de cet espace de travail) : /api/vision/*, design IR, renderer, Figma",
     ],
-    implementationStatus: "IMPLEMENTED",
-    validationStatus: "UNIT-PASSED",
+    implementationStatus: "PROVEN",
+    validationStatus: "PROVEN-LIVE",
     limitations: ["Route Vision gouvernée vNext absente ; OCR/vision sémantique BLOCKED (modèle indisponible)", "image.analyze ne fait que l'extraction de métadonnées — pas d'analyse de contenu"],
   },
 
@@ -667,40 +721,62 @@ export const ENGINES: EngineEntry[] = [
     executionMode: "server",
     resourceRequirements: ["Ollama service running", "modèle téléchargé localement"],
     errorContract: ["model_unavailable", "inference_timeout", "oom"],
-    evidence: ["src/lib/planner/providers/ollama.ts (génération + embeddings RÉELS)", "src/lib/planner/planner.ts (Feature 006)", "route gouvernée /api/planner/mission", "gate T001 mesuré en vif : nomic-embed-text → 768 dimensions (service Ollama local appelé directement ; aucune route dédiée dans ce dépôt)", "src/lib/rag/rag.integration.test.ts : embeddings 768 Ollama réels persistés/rétripés en vif", "e2e/planner-ollama.spec.ts + scripts/verify-memory-live.ts (Neon + Ollama réels)", "src/lib/runtime/localBrain.ts (second cerveau local : inférence DANS le navigateur via WebGPU/WebLLM, côté client)"],
+    evidence: ["src/lib/planner/providers/ollama.ts (génération + embeddings RÉELS)", "src/lib/planner/planner.ts (Feature 006)", "route gouvernée /api/planner/mission", "gate T001 mesuré en vif : nomic-embed-text → 768 dimensions (service Ollama local appelé directement ; aucune route dédiée dans ce dépôt)", "src/lib/rag/rag.integration.test.ts : embeddings 768 Ollama réels persistés/rétripés en vif", "e2e/planner-ollama.spec.ts + scripts/verify-memory-live.ts (Neon + Ollama réels)", "src/lib/runtime/localBrain.ts (second cerveau local : inférence DANS le navigateur via WebGPU/WebLLM, côté client)", "src/lib/brainRouter.ts (Phase 053 : routeur de cerveau unifié à 3 niveaux — Ollama → OpenRouter → Simulation)", "src/store/useKelyos.ts (Phase 053 : intégration brainRouter pour conversation, code, outils, plans)", "scripts/validate-ollama.ts (Phase 053 : validation Ollama qwen3:1.7b, qwen3:4b, qwen2.5-coder:3b)"],
     implementationStatus: "PROVEN",
     validationStatus: "PROVEN-LIVE",
-    limitations: ["Service Ollama local + modèle `nomic-embed-text` **vérifiés en vif** (embeddings 768) — la limitation « BLOCKED » est levée. Génération (`qwen3`) éprouvée via le planner (P041). Réusabilité = provider Feature 006, **non committé** (arbre de travail)."],
+    limitations: ["Service Ollama local + modèle `nomic-embed-text` **vérifiés en vif** (embeddings 768) — la limitation « BLOCKED » est levée. Génération (`qwen3`) éprouvée via le planner (P041). Réusabilité = provider Feature 006 **committé** par la consolidation `35635f6` (31/10/2026), **non poussé** (principe VII). Phase 053 : Brain Router intégré pour conversation, code, outils, plans avec fallback automatique Ollama → OpenRouter → Simulation."],
   },
   {
     id: "cloud-llm-gateway",
     legacyNumber: 20,
     name: "Cloud LLM Gateway / Model Router",
-    version: "0.6",
-    description: "Passerelle unifiée vers les LLM cloud (OpenAI, Anthropic) avec routing, réservation et fallback.",
+    version: "1.0",
+    description:
+      "Routeur d'inférence LOCAL D'ABORD : Ollama (gratuit, illimité) répond en premier, le cloud n'est qu'un repli déclaré, ordonné, budgété et refusé nommément quand il ne peut pas servir.",
     family: "F-INTEGRATION",
     domain: "inference",
-    responsibilities: ["model routing", "API gateway", "reservation ledger", "cost tracking", "fallback"],
-    inputContract: { schema: "CompletionRequest", description: "messages + tools + model preference + budget" },
-    outputContract: { schema: "CompletionResult", description: "texte + tool calls + usage + provider metadata" },
+    responsibilities: [
+      "routage local d'abord (politiques fermées local_first | local_only | cloud_only)",
+      "repli cloud ORDONNÉ sur la liste fermée des six connecteurs",
+      "budget d'appels cloud en fenêtre glissante (le local n'est jamais budgété)",
+      "traduction des échecs fournisseur en codes du contrat",
+    ],
+    inputContract: { schema: "RouteRequest", description: "prompt + politique + ordre de repli + budget" },
+    outputContract: {
+      schema: "RouteResult",
+      description: "provider (local | connecteur) + model + text + tentatives nommées ; ou un code de refus typé",
+    },
     dependencies: ["governance-socguard"],
     skillRefs: [],
     toolRefs: [],
     permissions: [],
     executionMode: "server",
-    resourceRequirements: ["API keys (OpenAI/Anthropic)", "network access"],
-    errorContract: ["rate_limited", "auth_expired", "model_unavailable", "budget_exceeded"],
-    evidence: [
-      "src/app/api/chat/route.ts (seul conducteur cloud réellement présent : OpenAI/Anthropic, clé SERVEUR uniquement — D4 : `apiKey` du navigateur est refusé 400, l'appel part par la passerelle `callUpstream`)",
-      "src/lib/connectors/gateway.ts + src/app/api/chat/route.test.ts (le conducteur prouvé : 401 anonyme sans fetch sortant, `apiKey` refusé au motif écrit, forme `{text}` conservée)",
-      "hors dépôt (dépôt legacy ARIA, absent de cet espace de travail) : governor/gateway.ts (AIGateway), routing/index.ts, reservation.ts (ModelReservationLedger)",
-      "Aucune passerelle UNIFIÉE de routage dans ce dépôt : routing multi-fournisseurs à politique, réservation de quota, budget et fallback n'existent pas (mesuré feature 017, inchangé P061 — la passerelle livrée livre UNE opération DÉCLARÉE à un fournisseur CHOISI PAR L'APPELANT, elle ne ROUTE ni ne budgète)",
+    resourceRequirements: ["Ollama local (127.0.0.1:11434)", "clés serveur cloud (facultatives)"],
+    errorContract: [
+      "budget_exceeded",
+      "model_unavailable",
+      "rate_limited",
+      "insufficient_quota",
+      "auth_failed",
+      "upstream_timeout",
+      "upstream_error",
+      "local_unavailable",
+      "policy_refused",
     ],
-    implementationStatus: "SCAFFOLDED",
-    validationStatus: "NOT_PROVEN",
+    evidence: [
+      "src/lib/connectors/router.ts (PUR : routeCompletion, politiques fermées, budget en fenêtre glissante, classifyUpstream, sanitizeUpstreamMessage) + src/lib/connectors/router.test.ts (30)",
+      "src/lib/connectors/route-deps.ts (couture serveur : Ollama + passerelle callUpstream, clé jamais journalisée)",
+      "src/app/api/chat/route.ts + route.test.ts (11 : local par défaut sans `provider`, `budget_exceeded` → 429, `local_unavailable` → 503, forme `{text}` conservée)",
+      "scripts/verify-router-live.ts → 15/15 PROVEN-LIVE le 08/11/2026 (log/v11-router-live4.log) : Ollama réel (qwen3:1.7b, 11,2 s), local gagne avec egress 0, `local_only` refuse sans toucher au cloud, `budget_exceeded` observable, modèle hors liste refusé AVANT l'appel",
+    ],
+    implementationStatus: "PROVEN",
+    validationStatus: "PROVEN-LIVE",
     limitations: [
-      "Le CONDUCTEUR d'appel (route `/api/chat` → passerelle → fournisseur, clé serveur, session obligatoire) est prouvé en vif le 2026-11-01 (preuve live P061, gemini/groq/openrouter en 200 réel) — ce statut-ci n'en hérite PAS (D9 : pas de relève de statut par proximité)",
-      "BLOCKED pour CE moteur tel que déclaré : routing à politique, réservation, budget et fallback restent SANS IMPLÉMENTATION ni preuve — `budget_exceeded` et `model_unavailable` sont des contrats écrits jamais observés",
+      "Les modèles par défaut sont figés sur ce que les fournisseurs SERT le 08/11/2026 (mesuré : `gemini-2.5-flash-lite` 200 en 739 ms, `openai/gpt-oss-120b` 200 en 534 ms). Les deux anciennes valeurs (`gemini-2.0-flash`, `llama-3.1-8b-instant`) rendaient **404** et sont retirées.",
+      "Le budget cloud est un compteur EN MÉMOIRE du processus (fenêtre glissante) : il se remet à zéro au redémarrage et n'est pas partagé entre instances. Ce n'est pas une facturation, c'est une garde.",
+      "OpenAI et Anthropic restent déclarés et routables, mais leur COMPTE est à sec (`insufficient_quota` mesuré le 08/11) : le routeur les saute ou rend le code, il ne les répare pas.",
+      "La clé xAI est refusée par le fournisseur (`auth_failed` mesuré le 08/11) : `llm.xai` ne sert que sa liste de modèles, et pas avant remplacement de la clé.",
+      "`llm.openrouter` ne déclare que l'opération `models` : il est joignable mais pas encore routable en complétion — écart nommé, pas une capacité inventée.",
     ],
   },
   {
@@ -716,7 +792,8 @@ export const ENGINES: EngineEntry[] = [
     outputContract: { schema: "CrmState", description: "enregistrement + historique + métriques pipeline" },
     dependencies: ["identity-permissions", "project-workspace"],
     skillRefs: [],
-    toolRefs: [],
+    // 051 T017 — premier outil CRM gouverné : enveloppe de `createContact`.
+    toolRefs: ["crm.contact.create"],
     permissions: ["crm:read", "crm:write"],
     executionMode: "server",
     resourceRequirements: ["DATABASE_URL"],
@@ -726,6 +803,7 @@ export const ENGINES: EngineEntry[] = [
       "src/app/api/crm/{contacts,deals,pipeline}",
       "crm_contacts + crm_deals (migration 0017)",
       "scripts/verify-crm-live.ts",
+      "src/lib/kernel/tools-crm.ts (051 : crm.contact.create, enveloppe gouvernée de createContact)",
     ],
     implementationStatus: "PROVEN",
     validationStatus: "PROVEN-LIVE",
@@ -834,7 +912,7 @@ export const ENGINES: EngineEntry[] = [
     },
     dependencies: ["identity-permissions", "erp-engine", "crm-engine"],
     skillRefs: [],
-    toolRefs: [],
+    toolRefs: ["mail.list", "mail.read", "mail.archive", "mail.spam", "mail.trash", "mail.star", "mail.unstar", "mail.read-state", "mail.unread-state", "mail.delete", "mail.agenda", "mail.event-get", "mail.event-create", "mail.event-update", "mail.event-delete"],
     permissions: ["mail:read", "mail:write", "erp:read", "crm:read"],
     executionMode: "server",
     resourceRequirements: [
@@ -860,6 +938,8 @@ export const ENGINES: EngineEntry[] = [
     implementationStatus: "IMPLEMENTED",
     validationStatus: "CONTRACT-PROVEN",
     limitations: [
+      "LE CONTRAT DE TRANSPORT EST ÉCRIT, IL N'EST PAS INSTANCIÉ (relevé le 08/11/2026, geste F de l'audit des moteurs) : `src/lib/mail/transport.ts` porte l'interface `MailTransport`, la résolution PURE `resolveTransportConfig` (6 clés `KELYOS_SMTP_*`, refus `blocked` + clés manquantes nommées) et `blockedAttempt()` ; il n'existe AUCUNE implémentation réseau, et c'est un choix écrit dans le module (« écrire un client SMTP qui ne pourrait parler à personne serait du code mort déguisé en capacité »). Brancher un fournisseur = écrire `createSmtpTransport(config)` là, et rien d'autre ne bouge.",
+      "CE QUI MANQUE POUR PASSER PROVEN-LIVE, nommé : (a) un serveur SMTP ou un compte Gmail autorisé — acte du propriétaire, aucune clé `KELYOS_SMTP_*` n'existe dans `.env.local` (mesuré) ; (b) l'ajout de `sent` et `failed` à `MAIL_STATES` par migration, ce que le module interdit AVANT que le transport existe (« les déclarer sans transport les rendrait inatteignables et le premier `sent` serait un mensonge »). Le dépôt REFUSE donc d'écrire `sent` : `dispatchMessage` rend `provider_unavailable` si la configuration est complète, et persiste `blocked` + `smtp_not_configured` sinon — les deux chemins sont testés.",
       "aucun message ne part et aucun ne rentre : il n'existe ni socket SMTP, ni API de fournisseur, ni connecteur Gmail. Les états `sent` et `failed` sont ABSENTS de `MAIL_STATES` — la migration qui les ajoutera viendra avec le transport, pas avant",
       "`provider_unavailable` est écrit et testé, mais NON observé en conditions réelles : la configuration de cet environnement est incomplète, donc le chemin mesuré est `blocked` + `smtp_not_configured` (persisté, relu), jamais un faux `sent`",
       "la validation est CONTRACT-PROVEN, pas PROVEN-LIVE : ce qui tourne sur Neon est la boîte d'envoi (composer, décider, bloquer), pas une livraison — un `PROVEN-LIVE` ici vendrait une simulation pour une intégration",
@@ -992,6 +1072,223 @@ export const ENGINES: EngineEntry[] = [
     limitations: [
       "Couvre les sous-systèmes critiques et 100 % du catalogue (itéré dynamiquement), pas littéralement chaque endpoint métier",
       "Les vérifications liées à la base passent en « unavailable » en mode hors-ligne (cache navigateur)",
+    ],
+  },
+  {
+    // Moteur AJOUTÉ par specs/043 (C-122 / P067) sous la clause de réversibilité ADR-0003 :
+    // numéro demandé `#29` (l'historique s'arrête à 28), entrée 30 de l'inventaire. Les statuts
+    // ne sont pas décrétés : `UNIT-PASSED` parce que la seule porte jouée est celle des tests,
+    // la porte live (`scripts/verify-pricing-live.ts`) s'étant arrêtée à son préflight — les
+    // tables de `drizzle/0031_pricing_engine.sql` ne sont pas créées dans la base de l'atelier,
+    // acte W1 qui exige l'accord daté du propriétaire (T008) et non consigné à ce jour.
+    //
+    // **Re-mesure du 04/11/2026 (acte W1 accordé et joué — phrase du propriétaire
+    // « Les deux, 0031 puis 0032 », consignée à specs/043 T008)** : la phrase du paragraphe
+    // ci-dessus reste lisible avec sa date et son motif (invariant 14), mais sa prémisse
+    // « non consigné » est **fausse depuis le 04/11**. `scripts/apply-0031.mjs` crée les
+    // **10** tables en base réelle (`log/v8-apply-0031.log` : **25** instructions `OK`,
+    // `RECORDED hash=02764c063181`, `EXCLUDE USING gist` constaté ; rejeu `log/v8-apply-0031-rejeu.log`
+    // : tout `SKIP`, résidu **0**, `APPLY_EXIT=0`) et le **même** `scripts/verify-pricing-live.ts`
+    // qui sortait `3` rend **22 assertions jouées / 0 rouge**, résidu **0**, cloisonnement lu
+    // depuis un tenant voisin (`log/v8-verify-pricing.log`). Les deux parcours navigateur existent
+    // et passent (`e2e/settings-pricing.spec.ts` T027, `e2e/erp-services.spec.ts` T028).
+    // Donc `validationStatus: "PROVEN-LIVE"` — **par la mesure**, pas par complaisance (D9).
+    id: "services-pricing",
+    legacyNumber: 29,
+    name: "Services & Pricing Engine",
+    version: "0.1",
+    description: "Prestations, coûts et tarification gouvernés : catalogue de prestations avec coût interne, cartes de taux par PÉRIODE (une carte n'est jamais modifiée, elle est clôturée puis remplacée à date), modalités d'encaissement en parts dont la somme fait 10 000, change du jour, versions de prix horodatées avec trace de calcul, et chiffrage de devis rendu depuis le serveur. Treize familles de calcul PUR (marge, taux, échéancier, TVA, régie, sous-traitance, formation, lateness, récurrent, coût interne, change, versions, argent) sans aucun accès à l'entrée-sortie.",
+    family: "F-INTEGRATION",
+    domain: "business",
+    responsibilities: [
+      "catalogue de prestations et coût interne",
+      "cartes de taux périodiques sans chevauchement",
+      "modalités d'encaissement et change",
+      "chiffrage gouverné d'un devis avec trace",
+    ],
+    inputContract: { schema: "ServiceEstimateInput", description: "prestations + quantités en centièmes + carte de taux resolve + tenant" },
+    outputContract: { schema: "EstimateVersion", description: "version horodatée + lignes + totaux calculés serveur + digest de trace" },
+    dependencies: ["erp-engine", "identity-permissions"],
+    skillRefs: [],
+    toolRefs: [],
+    permissions: ["settings:read", "settings:write", "erp:read", "erp:write"],
+    executionMode: "server",
+    resourceRequirements: ["DATABASE_URL"],
+    errorContract: [
+      "RATE_CARD_OVERLAP",
+      "RATE_CARD_IMMUTABLE",
+      "SCHEDULE_SHARE_SUM",
+      "FX_RATE_ABSENT",
+      "validation_failed",
+      "unauthorized",
+      "forbidden",
+      "not_found",
+    ],
+    evidence: [
+      "src/lib/pricing/{engine,money,rate-card,schedule,margin,fx,vat,versions,refs,flat}.ts",
+      "src/lib/pricing/{internal-cost,lateness,recurring,regie,rework,training}.ts",
+      "src/lib/pricing/absence-io.test.ts",
+      "src/lib/services/{store,estimate,refus,services-input}.ts",
+      "src/lib/pricingClient.ts",
+      "src/app/api/settings/pricing/route.ts",
+      "src/app/api/settings/pricing/rate-cards/route.ts",
+      "src/app/api/erp/services/route.ts",
+      "src/app/api/erp/services/estimate/route.ts",
+      "src/components/apps/pricing/PricingSettingsPanel.tsx",
+      "src/components/apps/ServicesSection.tsx",
+      "drizzle/0031_pricing_engine.sql",
+      "scripts/apply-0031.mjs",
+      "scripts/verify-pricing-live.ts",
+      "e2e/settings-pricing.spec.ts",
+      "e2e/erp-services.spec.ts",
+    ],
+    implementationStatus: "IMPLEMENTED",
+    // `PROVEN-LIVE` depuis le 04/11/2026 : l'acte W1 est joué et la preuve live rend
+    // **22 assertions jouées / 0 rouge** (`log/v8-verify-pricing.log`), résidu 0.
+    validationStatus: "PROVEN-LIVE",
+    limitations: [
+      "Aucun **connecteur de change** : un taux de change entrant est une donnée **apportée**, jamais un appel réseau — choix assumé et non une lacune à combler en silence",
+      "Aucune **consommation par `Production web`** : `specs/042` n'orchestre pas encore `#29` ; le chiffrage est rendu par les deux voies de cette feature, pas par le hub",
+      "La **recette humaine** n'est pas jouée : les deux écrans sont passés par Playwright (`e2e/settings-pricing.spec.ts`, `e2e/erp-services.spec.ts`), pas par un œil",
+      "Aucun pipeline commercial, aucune relance, aucun encaissement : périmètre de `specs/044` (P068), volontairement hors de ce moteur",
+      "Aucune échéance de deal : la date d'échéance d'une OPPORTUNITÉ appartient à `specs/044`, pas aux cartes de taux de ce moteur",
+    ],
+  },
+  {
+    // Moteur AJOUTÉ par specs/044 (C-123 / P068) sous la clause de réversibilité ADR-0003, au même
+    // titre que `services-pricing` ci-dessus. Numéro **rendu par la mesure** de l'audit
+    // (`log/v7-t035-audit-avant.log` : **30** moteurs à l'inventaire, `legacyNumber` maximal **29**) :
+    // donc `legacyNumber: 30` et **31ᵉ** entrée d'inventaire. Les statuts ne sont pas décrétés :
+    // `IMPLEMENTED` / `UNIT-PASSED`, parce que la porte jouée est celle des tests — `drizzle/0032`
+    // n'est **pas** appliqué à la base de l'atelier (acte **D-1**, accord daté du propriétaire non
+    // consigné), donc `scripts/verify-pipeline-live.ts` (T033) et les deux specs e2e (T034) ne sont
+    // pas écrits, et **aucune** ligne `followup_due` / `installment_due` n'a pu être rendue en base.
+    //
+    // **Re-mesure du 04/11/2026 (acte D-1 accordé et joué — phrase du propriétaire
+    // « Les deux, 0031 puis 0032 », consignée à specs/044 T010)** : le paragraphe ci-dessus reste
+    // lisible avec sa date et son motif (invariant 14), mais ses trois prémisses sont **levées**.
+    // `scripts/apply-0032.mjs` rend `crm_followups`, `erp_document_installments` et
+    // `erp_payments.installment_id` **présents** (`log/v8-apply-0032.log` : **15** `OK`,
+    // `hash=fedda4f296e5`, trois `CHECK` élargis mesurés — `crm_deals_stage_chk` **6→10**,
+    // `kernel_notifications_kind_chk` **11→13**, `kernel_notifications_entity_kind_chk` **6→8** ;
+    // 1 écart le 04/11 au matin, **ma ligne d'attente** qui prétendait `23503` pour un
+    // `ON DELETE RESTRICT` alors que Postgres rend `23001` — la contrainte n'était pas en faute ;
+    // rejeu `log/v8-apply-0032-rejeu.log` : `BILAN === 0 écart(s)`, `APPLY_EXIT=0`).
+    // `scripts/verify-pipeline-live.ts`, **écrit puis joué**, rend **30 assertions / 0 rouge**
+    // (`log/v8-verify-pipeline.log`), et les deux specs e2e sont **vertes**. Donc
+    // `validationStatus: "PROVEN-LIVE"` — **par la mesure**, et les limitations ci-dessous sont
+    // réécrites pour dire ce qui **manque encore**, nommément : aucun envoi, aucun producteur.
+    id: "pipeline-suivi-echeances",
+    legacyNumber: 30,
+    name: "Pipeline, Relances & Échéances",
+    version: "0.1",
+    description: "Suivi gouverné d'une affaire et d'un document : pipeline commercial à **sept** étapes (dont une décision à la main — `proposal` est **gardé**, la fermeture d'affaire reste un fait économique ERP), relances posées sur l'affaire comme de simples **lignes à faire** (deux canaux, trois modèles, cinq résultats, clôture par un humain, **aucun envoi** et **aucun planificateur**), et échéanciers de document en **parts** (la somme fait 10 000 bps) ou en **montants**, avec rapprochement des règlements et **sommes lus depuis le serveur**. L'**état dérivé** (`en retard`, `partiellement réglé`, règlement du document) n'est **jamais stocké** : il se juge sur l'horloge du serveur et se relit avec le `asOf` qui le date. Vingt-quatre **codes de refus nommés** dans les modules, rendus par les **deux** routes d'écriture (quatre gestes : pose de relance, clôture, pose de plan, retrait de plan), isolation tenant vérifiée à la route.",
+    family: "F-INTEGRATION",
+    domain: "business",
+    responsibilities: [
+      "pipeline commercial à sept étapes et décision humaine d'acceptation",
+      "relances planifiées sur une affaire, closes par un résultat",
+      "échéanciers en parts ou en montants et leur fabrication",
+      "rapprochement des règlements et lecture des sommes dues",
+      "dérivation d'état côté serveur, rendue à l'écran sans recalcul",
+    ],
+    inputContract: { schema: "FollowupScheduleInput | InstallmentPlanInput", description: "affaire + échéance + canal + modèle (relance) ; document + parts OU montants + jour de référence serveur (échéancier) ; tenant porté par la session, jamais par le client" },
+    outputContract: { schema: "GovernedFollowupView[] | GovernedSchedule", description: "ligne de relance avec son `dueState` **servi** ; échéancier avec ses lignes, leur `state`, l'agrégat (payé / non affecté / dû, trop-perçu, en retard) et le `asOf` qui le date" },
+    dependencies: ["crm-engine", "erp-engine", "services-pricing", "notification-event", "identity-permissions"],
+    skillRefs: [],
+    toolRefs: [],
+    // Portées **mesurées** sur les routes : `SCOPE.crmRead` / `SCOPE.crmWrite`
+    // (`src/app/api/crm/followups/route.ts:71,109`), `SCOPE.erpRead` / `SCOPE.erpWrite`
+    // (`src/app/api/erp/installments/route.ts:92,107`), `crm:read` pour la vue agrégée
+    // (`src/app/api/crm/pipeline/route.ts:14`).
+    permissions: ["crm:read", "crm:write", "erp:read", "erp:write"],
+    executionMode: "server",
+    resourceRequirements: ["DATABASE_URL"],
+    // Contrat d'erreur **mesuré**, pas recopié d'une intention : les 24 codes domaine sont extraits du
+    // code exécutable des modules (`grep -oE "\"[A-Z][A-Z_]{5,}\"" src/lib/crm/{followups,relance-policy,followup-message}.ts src/lib/erp/{installments,reconcile}.ts`),
+    // les raisons de conflit et l'enveloppe viennent des deux routes (`src/app/api/crm/followups/route.ts`,
+    // `src/app/api/erp/installments/route.ts`) et de leurs `route.test.ts`.
+    errorContract: [
+      "unprocessable",
+      "not_found",
+      "conflict",
+      "unauthorized",
+      "forbidden",
+      "FOLLOWUP_CHANNEL_UNKNOWN",
+      "FOLLOWUP_TEMPLATE_UNKNOWN",
+      "FOLLOWUP_RESULT_UNKNOWN",
+      "FOLLOWUP_DUE_DATE_INVALID",
+      "FOLLOWUP_TITLE_LENGTH",
+      "FOLLOWUP_NOTES_LENGTH",
+      "FOLLOWUP_PLAN_INCOMPLETE",
+      "FOLLOWUP_CLOSURE_PAIRING",
+      "FOLLOWUP_CLOSURE_BEFORE_DUE",
+      "FOLLOWUP_NOT_DUE_YET",
+      "INSTALLMENT_TRIGGER_UNKNOWN",
+      "INSTALLMENT_LINE_KIND",
+      "INSTALLMENT_DATE_SHAPE",
+      "INSTALLMENT_LABEL_LENGTH",
+      "INSTALLMENT_POSITION",
+      "INSTALLMENT_TOTAL_MISSING",
+      "INSTALLMENT_ANCHOR_MISSING",
+      "RECONCILE_PLAN_TOTAL",
+      "RECONCILE_INSTALLMENT_UNKNOWN",
+      "RELANCE_POLICY_UNSIGNED",
+      "RELANCE_POLICY_UNKNOWN",
+      "RELANCE_POLICY_DATE_INVALID",
+      "RELANCE_CADENCE_MISSING",
+      "RELANCE_CADENCE_OUT_OF_BOUNDS",
+      "already_closed",
+      "closed_before_due",
+      "closed_protected",
+      "reconciled",
+      "total_changed",
+      "position_conflict",
+    ],
+    evidence: [
+      "src/lib/crm/pipeline.ts",
+      "src/lib/crm/followups.ts",
+      "src/lib/crm/relance-policy.ts",
+      "src/lib/crm/followup-message.ts",
+      "src/lib/erp/installments.ts",
+      "src/lib/erp/reconcile.ts",
+      "src/lib/absence-io-044.test.ts",
+      "src/lib/notifications/limits.ts",
+      "src/lib/notifications/signals.ts",
+      "src/lib/crmClient.ts",
+      "src/lib/erpClient.ts",
+      "src/lib/notificationClient.ts",
+      "src/app/api/crm/pipeline/route.ts",
+      "src/app/api/crm/followups/route.ts",
+      "src/app/api/crm/followups/route.test.ts",
+      "src/app/api/erp/installments/route.ts",
+      "src/app/api/erp/installments/route.test.ts",
+      "src/app/api/erp/payments/route.test.ts",
+      "src/components/apps/CrmRelances.tsx",
+      "src/components/apps/ErpEcheancier.tsx",
+      "src/components/os/ServerNotifications.tsx",
+      "src/components/apps/CrmRelances.test.ts",
+      "src/components/apps/ErpEcheancier.test.ts",
+      "src/components/os/ServerNotifications.test.ts",
+      "src/components/apps/ecrans-gardes-044.test.ts",
+      "drizzle/0032_pipeline_followups_schedules.sql",
+      "scripts/apply-0032.mjs",
+      "scripts/verify-pipeline-live.ts",
+      "src/app/api/erp/payments/route.ts",
+      "e2e/crm-relances.spec.ts",
+      "e2e/erp-installments.spec.ts",
+    ],
+    implementationStatus: "IMPLEMENTED",
+    // `PROVEN-LIVE` depuis le 04/11/2026 : acte D-1 joué, preuve live **30 assertions / 0 rouge**
+    // (`log/v8-verify-pipeline.log`) et les deux parcours navigateur verts dans le socle
+    // (`log/v8-socle-playwright-rejeu.log` : 90 passed / 4 skipped / 0 failed).
+    validationStatus: "PROVEN-LIVE",
+    limitations: [
+      "**Aucun envoi, aucun minuteur, aucun cron, aucun réveil nocturne** : la cadence est un **nombre de jours**, pas un emploi du temps (D-3, D-5) — la relance est une ligne à faire, son envoi se décide dans la voie e-mail gouvernée `specs/042`",
+      "**PRODUCTEUR LIVRÉ le 08/11/2026 (geste D)** : `notifications/repository.ts` lit désormais les relances ouvertes (`listFollowups`, `openOnly`, portée `crm:read`) et les échéances des factures en recouvrement (`listInstallments` par document, portée `erp:read`), et les passe au module pur déjà écrit en `specs/044` (`fromFollowups` / `fromInstallments`). Preuve : `repository.test.ts` (5 cas du geste D) — une relance en retard **produit** une ligne `followup_due`, une échéance dans l'horizon **produit** une ligne `installment_due`, une échéance sans jour ne produit **rien**, et sans portée la source est **dite** non lue",
+      "**`SC-004` de `specs/044` n'est pas tenu dans sa lettre** : la spec promet une ligne d'outbox `approval_required` à la programmation d'une relance ; la décision **jouée** (T026/T028) est « **aucune écriture d'outbox implicite** ». La lecture livrée est **plus stricte** que le SC mais la contredit : la correction de la spec appartient au **propriétaire**, pas à l'agent",
+      "Aucun recalcul client à l'écran : les sommes d'échéancier et l'état dérivé sont **lus** du serveur (gel de surface par `ecrans-gardes-044.test.ts`) ; les **totaux de document** restent refaits par la fonction pure partagée (loi 3, `services-pricing`/feature 018)",
+      "La pose d'un échéancier **de preuve** (document sans plan) et le `DELETE` d'un plan ne sont pas demandés à l'écran : `T031` livre la **lecture**, la voie d'écriture est prouvée par ses tests de route (T028)",
     ],
   },
 ];

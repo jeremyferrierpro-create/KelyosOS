@@ -18,6 +18,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, it, expect } from "vitest";
+import { dueStateOf } from "@/lib/crm/followups";
 import { daysBetween, isOverdue, overdueDays } from "@/lib/erp/schedule";
 import { isDeliverableOverdue } from "@/lib/production/progress";
 import { deriveSignals, type ErpDocInput } from "./signals";
@@ -115,8 +116,11 @@ describe("invariant FR-003 — aucune arithmétique de jours n'est réécrite da
   it("le module importe bien les fonctions du domaine (le rappel existe, il n'est pas décoratif)", () => {
     expect(source).toMatch(/from "@\/lib\/erp\/schedule"/);
     expect(source).toMatch(/from "@\/lib\/production\/progress"/);
+    expect(source).toMatch(/from "@\/lib\/crm\/followups"/);
     expect(source).toMatch(/overdueDays\s*\(/);
     expect(source).toMatch(/isDeliverableOverdue\(/);
+    // Feature 044 : l'état d'une relance se relit chez son propriétaire, pas dans le réveil.
+    expect(source).toMatch(/dueStateOf\(/);
   });
 
   it("aucune primitive de calcul temporel n'apparaît dans le module", () => {
@@ -133,5 +137,83 @@ describe("invariant FR-003 — aucune arithmétique de jours n'est réécrite da
     expect(source).not.toMatch(/new Date\(/);
     expect(source).not.toMatch(/Date\.now\(/);
     expect(source).not.toMatch(/todayIsoUtc\(/);
+  });
+});
+
+// --- Feature 044 (P068) T025 — le rappel vaut aussi pour les relances ----------
+
+/**
+ * La relance a DEUX propriétaires du jugement, et le réveil n'en est pas un :
+ * `crm/followups.ts :: dueStateOf` rend `overdue` / `today` / `scheduled` pour l'écran, et
+ * `erp/schedule.ts :: daysBetween` rend le nombre de jours. Si le signal écrivait sa propre
+ * comparaison, l'écran pourrait dire « En retard » pendant que la notification dit « dans 1 jour »
+ * — deux phrases du même fait, et plus personne ne sait laquelle est fausse.
+ */
+const PairesRelance: { todayIso: string; dueOn: string }[] = [
+  { todayIso: "2026-03-01", dueOn: "2026-02-20" },
+  { todayIso: "2026-03-01", dueOn: "2026-02-28" },
+  { todayIso: "2026-03-01", dueOn: "2026-03-01" },
+  { todayIso: "2026-03-01", dueOn: "2026-03-05" },
+  { todayIso: "2028-03-01", dueOn: "2028-02-27" }, // année bissextile
+  { todayIso: "2026-01-01", dueOn: "2025-12-30" }, // changement d'année
+];
+
+describe("invariant FR-003 (044) — l'état d'une relance vient de `crm/followups.ts`", () => {
+  it.each(PairesRelance)("`dueStateOf` et le signal rendent la même lecture sur $dueOn → $todayIso", ({ todayIso, dueOn }) => {
+    const ligne = { result: null, dueOn, todayIso };
+    const etat = dueStateOf(ligne);
+    const { signals } = deriveSignals({
+      todayIso,
+      now: NOW,
+      horizonDays: 30,
+      followups: [
+        {
+          id: "bbbbbbbb-0000-4000-8000-000000000002",
+          dealId: "bbbbbbbb-0000-4000-8000-000000000001",
+          projectId: null,
+          title: "Relancer l'atelier",
+          channel: "tel",
+          dueOn,
+          result: null,
+        },
+      ],
+    });
+
+    // `done` n'arrive pas ici (résultat `null` forcé) ; les trois autres états doivent se retrouver
+    // dans le signal, et un `invalid` doit rester vide.
+    if (etat === "invalid") {
+      expect(signals).toEqual([]);
+      return;
+    }
+    expect(signals).toHaveLength(1);
+    expect(signals[0].kind).toBe("followup_due");
+    if (etat === "overdue") {
+      expect(signals[0].daysOverdue).toBe(daysBetween(dueOn, todayIso));
+      expect(signals[0].daysRemaining).toBeNull();
+    } else {
+      expect(signals[0].daysRemaining).toBe(daysBetween(todayIso, dueOn));
+      expect(signals[0].daysOverdue).toBeNull();
+    }
+  });
+
+  it("une relance CLOSE ne signale rien : le réveil ne contredit pas `dueStateOf` = `done`", () => {
+    const dueOn = "2026-02-20";
+    expect(dueStateOf({ result: "answered", dueOn, todayIso: "2026-03-01" })).toBe("done");
+    const { signals } = deriveSignals({
+      todayIso: "2026-03-01",
+      now: NOW,
+      followups: [
+        {
+          id: "bbbbbbbb-0000-4000-8000-000000000002",
+          dealId: "bbbbbbbb-0000-4000-8000-000000000001",
+          projectId: null,
+          title: "Relancer l'atelier",
+          channel: "mail",
+          dueOn,
+          result: "answered",
+        },
+      ],
+    });
+    expect(signals).toEqual([]);
   });
 });

@@ -1,15 +1,20 @@
-/**
- * KelyOS — Sondes de capacités RÉELLES du client (navigateur). LOT UX-STARTUP.
+/** KelyOS — Sondes de capacités RÉELLES du client (navigateur). LOT UX-STARTUP.
  *
  * Complète le balayage serveur en vérifiant ce qui n'existe QUE dans le
  * navigateur : WebGPU (LLM local), motorisation vocale, stockage local,
  * connectivité, contexte sécurisé, WebGL. Chaque sonde teste une capacité
  * réellement présente/absente — aucune supposition.
  *
+ * 051 (10/11/2026) — la sonde `voice` disait « Capture + synthèse présentes »
+ * sans jamais interroger le sidecar TTS : le Boot affichait « Moteur vocal ok »
+ * pendant que l'orbe disait « LOCAL INDISPONIBLE ». Désormais la sonde vocale
+ * interroge AUSSI le sidecar (`GET /health`, bouclage uniquement) et le dit :
+ * `ok` = capture + synthèse + sidecar joignable ; `warn` = navigateur seul ;
+ * `unavailable` = rien. Aucune valeur sensible ne transite (booléens + libellé).
+ *
  * La fonction `collectClientDiagnostics` est PURE (elle reçoit un environnement
  * injectable) pour rester testable sous Vitest `node`. `readBrowserEnv` fabrique
- * cet environnement depuis le vrai `window` (exécuté uniquement dans le navigateur).
- */
+ * cet environnement depuis le vrai navigateur (exécuté uniquement dans le navigateur). */
 import type { Diagnostic } from "./diagnostic";
 
 export interface ClientEnv {
@@ -22,6 +27,12 @@ export interface ClientEnv {
   isSecureContext?: boolean;
   hasWebGL?: boolean;
   storage?: { setItem: (k: string, v: string) => void; removeItem: (k: string) => void };
+  /** Disponibilité RÉELLE du sidecar TTS local (sonde `GET /health`, bouclage uniquement).
+   * Injecté pour rester testable sous node : `true` = WAV local joignable,
+   * `false` = sidecar KO (repli navigateur assumé), `undefined` = non sondé. */
+  ttsSidecar?: boolean;
+  /** Modèles Ollama réellement installés (noms issus de `/api/tags`). */
+  ollamaModels?: string[];
 }
 
 const CLIENT_IDS = ["webgpu", "voice", "storage", "network", "secure", "webgl"] as const;
@@ -37,8 +48,21 @@ function probeWebgpu(env: ClientEnv): Diagnostic {
 function probeVoice(env: ClientEnv): Diagnostic {
   const md = !!env.navigator.mediaDevices?.enumerateDevices;
   const ss = !!env.navigator.speechSynthesis;
-  const status = md && ss ? "ok" : md || ss ? "warn" : "unavailable";
-  return { id: "voice", label: "Moteur vocal", category: "client", status, detail: status === "ok" ? "Capture + synthèse présentes" : status === "warn" ? "Partiel" : "Non disponible", blocking: false };
+  const sidecar = env.ttsSidecar;
+  // 051 — le Boot disait « Moteur vocal ok » pendant que l'orbe disait
+  // « LOCAL INDISPONIBLE » : désormais la voix LOCALE (sidecar) est sondée.
+  if (md && ss && sidecar === true) {
+    const n = env.ollamaModels?.length ?? 0;
+    return { id: "voice", label: "Voix locale", category: "client", status: "ok", detail: `Capture + synthèse + sidecar TTS${n > 0 ? ` · Ollama ${n} modèle(s)` : ""}`, blocking: false };
+  }
+  if (md && ss && sidecar === false) {
+    return { id: "voice", label: "Voix locale", category: "client", status: "warn", detail: "Navigateur seul — sidecar TTS injoignable (repli assumé)", blocking: false };
+  }
+  if (md && ss) {
+    return { id: "voice", label: "Voix locale", category: "client", status: "warn", detail: "Capture + synthèse présentes — sidecar non sondé", blocking: false };
+  }
+  if (md || ss) return { id: "voice", label: "Voix locale", category: "client", status: "warn", detail: "Partiel", blocking: false };
+  return { id: "voice", label: "Voix locale", category: "client", status: "unavailable", detail: "Non disponible", blocking: false };
 }
 
 function probeStorage(env: ClientEnv): Diagnostic {
@@ -94,7 +118,58 @@ export function readBrowserEnv(): ClientEnv {
     isSecureContext: typeof window !== "undefined" ? window.isSecureContext : false,
     hasWebGL,
     storage: typeof localStorage !== "undefined" ? localStorage : undefined,
+    // Sonde synchrone : le sidecar est interrogé en ASYNC par `probeTtsSidecar`
+    // (Boot) — ici on ne prétend pas le connaître (undefined = non sondé).
+    ttsSidecar: undefined,
+    ollamaModels: undefined,
   };
+}
+
+/**
+ * 051 — sonde ASYNC du sidecar TTS + inventaire Ollama (vraies valeurs, bouclage
+ * uniquement). Le Boot l'appelle après les sondes synchrones et fusionne le
+ * résultat dans la tuile `voice` (upsert). Aucun secret ne transite : booléens
+ * + compteurs + noms de modèles (déjà publics via `/api/tags`).
+ */
+export interface TtsOllamaProbe {
+  ttsSidecar: boolean;
+  /** Speaches (STT faster-whisper + TTS Kokoro) joignable sur :8000. */
+  voiceService: boolean;
+  ollamaModels: string[];
+}
+
+export async function probeTtsSidecar(
+  fetchImpl: (url: string, init?: RequestInit) => Promise<{ ok: boolean } & { json?: () => Promise<unknown> }> = (u, i) => fetch(u, i) as Promise<{ ok: boolean } & { json?: () => Promise<unknown> }>,
+  ttsBase = "http://127.0.0.1:8765",
+  ollamaBase = "http://127.0.0.1:11434",
+  voiceBase = "http://127.0.0.1:8000",
+): Promise<TtsOllamaProbe> {
+  let ttsSidecar = false;
+  try {
+    const res = await fetchImpl(`${ttsBase}/health`, { method: "GET" });
+    ttsSidecar = res.ok;
+  } catch {
+    ttsSidecar = false;
+  }
+  let voiceService = false;
+  try {
+    const res = await fetchImpl(`${voiceBase}/health`, { method: "GET" });
+    voiceService = res.ok;
+  } catch {
+    voiceService = false;
+  }
+  let ollamaModels: string[] = [];
+  try {
+    const res = await fetchImpl(`${ollamaBase}/api/tags`, { method: "GET" });
+    if (res.ok && res.json) {
+      const body = (await res.json().catch(() => null)) as { models?: Array<{ name?: string }> } | null;
+      const names = (body?.models ?? []).map((m) => m?.name).filter((n): n is string => typeof n === "string" && n.length > 0);
+      ollamaModels = names;
+    }
+  } catch {
+    ollamaModels = [];
+  }
+  return { ttsSidecar, voiceService, ollamaModels };
 }
 
 /** Dépendances injectables de la sonde de latence (testable sous node, sans réseau). */

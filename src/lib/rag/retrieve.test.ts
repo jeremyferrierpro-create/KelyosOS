@@ -17,6 +17,7 @@ const CFG: RagConfig = {
 
 const embedOk = (over?: Partial<OllamaProvider>): OllamaProvider => ({
   generateJson: async () => ({}),
+  generateText: async () => ({ text: "ok", model: "qwen3:1.7b" }),
   embed: async () => [[0.1, 0.2, 0.3, 0.4]],
   ...over,
 });

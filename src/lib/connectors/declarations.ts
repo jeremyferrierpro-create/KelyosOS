@@ -129,7 +129,18 @@ export const CONNECTORS: Record<ConnectorId, ConnectorDeclaration> = {
         request: { style: "geminiGenerate", fields: ["prompt", "system"] },
         params: {
           prompt: { type: "text", required: true, min: 1, max: 4000 },
-          model: { type: "enum", default: "gemini-2.0-flash", values: ["gemini-2.0-flash", "gemini-1.5-flash"] },
+          // 08/11/2026 — la liste précédente était PÉRIMÉE : `gemini-2.0-flash` et `gemini-1.5-flash` rendent
+          // **404 « no longer available »** chez le fournisseur. Les valeurs ci-dessous sont lues de
+          // `/v1beta/models` le 08/11 (50 modèles servis) et figées : un modèle hors liste est un refus
+          // **avant l'appel**, pas un 404 découvert en production.
+          // Mesure du 08/11/2026 (appels réels) : `gemini-flash-latest` est **servi mais ne répond pas**
+          // (délai dépassé à 60 s, deux fois) ; `gemini-2.5-flash-lite` répond en **739 ms** et
+          // `gemini-2.5-flash` en **2012 ms**. Le défaut est donc le plus rapide qui RÉPOND.
+          model: {
+            type: "enum",
+            default: "gemini-2.5-flash-lite",
+            values: ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-flash-lite-latest"],
+          },
           system: { type: "text", default: "", max: 4000 },
         },
       },
@@ -158,7 +169,13 @@ export const CONNECTORS: Record<ConnectorId, ConnectorDeclaration> = {
         request: { style: "jsonPost", fields: ["model", "system", "prompt"] },
         params: {
           prompt: { type: "text", required: true, min: 1, max: 4000 },
-          model: { type: "enum", default: "llama-3.1-8b-instant", values: ["llama-3.1-8b-instant"] },
+          // 08/11/2026 — `llama-3.1-8b-instant` rend **404 `model_not_found`** chez Groq. Les valeurs
+          // ci-dessous sont lues de `/openai/v1/models` le 08/11 (11 modèles servis) et figées.
+          model: {
+            type: "enum",
+            default: "openai/gpt-oss-120b",
+            values: ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"],
+          },
           system: { type: "text", default: "", max: 4000 },
         },
       },

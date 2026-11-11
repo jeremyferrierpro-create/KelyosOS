@@ -24,6 +24,7 @@ import {
   type PipelineDeal,
   type PipelineView,
 } from "@/lib/crm/pipeline";
+import { isFollowupDueState, type FollowupDueState } from "@/lib/crm/followups";
 
 export interface GovernedContact {
   id: string;
@@ -486,4 +487,115 @@ export async function getCrmPipeline(limit = CRM_FETCH_LIMIT): Promise<PipelineV
     }
   }
   return { ...buildPipelineView(collected), truncated: typeof data.truncated === "boolean" ? data.truncated : collected.length >= bounded };
+}
+
+// --- Relances (feature 044) ---------------------------------------------------
+
+/**
+ * Les **faits** d'une relance, tels que les rendent la programmation et la clôture (`POST`, `PATCH`).
+ * La distinction des deux formes ci-dessous n'est pas décorative : `due_on` et `result` sont des
+ * colonnes, `dueState` ne l'est pas — il est DÉRIVÉ à la lecture (`crm/followups.ts`, loi 1 de la
+ * feature). Une écriture rend donc la ligne SANS état, et l'écran qui afficherait un état qu'il a
+ * lui-même calculé afficherait un fait que le serveur n'a pas produit.
+ */
+export interface GovernedFollowup {
+  id: string;
+  dealId: string;
+  channel: string;
+  dueOn: string;
+  templateCode: string;
+  title: string;
+  notes: string | null;
+  completedOn: string | null;
+  result: string | null;
+  decidedBy: string | null;
+  /** Trace vers la voie gouvernée : lue, jamais écrite par un écran (invariant 4). */
+  mailOutboxId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** La ligne relue par `GET` : les faits **plus** l'état dérivé par le serveur. */
+export interface GovernedFollowupView extends GovernedFollowup {
+  dueState: FollowupDueState;
+}
+
+function toFollowup(value: unknown): GovernedFollowup {
+  if (!isRecord(value)) throw new CrmClientError("invalid_response", "Relance illisible.", 200);
+  const id = str(value.id);
+  if (!id) throw new CrmClientError("invalid_response", "Relance sans identifiant.", 200);
+  return {
+    id,
+    dealId: str(value.dealId),
+    channel: str(value.channel),
+    dueOn: str(value.dueOn),
+    templateCode: str(value.templateCode),
+    title: str(value.title),
+    notes: nullableStr(value.notes),
+    completedOn: nullableStr(value.completedOn),
+    result: nullableStr(value.result),
+    decidedBy: nullableStr(value.decidedBy),
+    mailOutboxId: nullableStr(value.mailOutboxId),
+    createdAt: str(value.createdAt),
+    updatedAt: str(value.updatedAt),
+  };
+}
+
+/**
+ * La forme lue : l'état dérivé est **exigé** et jugé dans la liste fermée. Un `dueState` absent ou
+ * hors liste n'est pas une relance « sans état » — c'est une réponse que ce client ne sait pas
+ * rendre, et le dire vaut mieux qu'afficher une case vide.
+ */
+function toFollowupView(value: unknown): GovernedFollowupView {
+  const base = toFollowup(value);
+  if (!isRecord(value) || !isFollowupDueState(value.dueState)) {
+    throw new CrmClientError("invalid_response", "Relance sans état dérivé lisible.", 200);
+  }
+  return { ...base, dueState: value.dueState };
+}
+
+/**
+ * La file des relances d'UNE affaire, relue telle que le serveur la dérive.
+ * `openOnly=false` demande l'historique clos ; le jour de comparaison n'est **jamais** un paramètre :
+ * il appartient au serveur, et un écran qui l'enverrait déciderait seul de ce qui est « en retard ».
+ */
+export async function listCrmFollowups(
+  dealId: string,
+  options: { openOnly?: boolean; limit?: number } = {},
+): Promise<CrmList<GovernedFollowupView>> {
+  const bounded = clampLimit(options.limit ?? CRM_FETCH_LIMIT);
+  const params = new URLSearchParams({ dealId, limit: String(bounded) });
+  if (options.openOnly === true) params.set("openOnly", "true");
+  return readList(
+    await call("GET", `/api/crm/followups?${params.toString()}`),
+    "followups",
+    "de relances",
+    toFollowupView,
+    bounded,
+  );
+}
+
+/**
+ * Programme une relance : le corps ne porte NI tenant NI auteur. Le `decided_by`/`created_by` est le
+ * principal authentifié, lu côté serveur — un écran qui en enverrait un inventerait un fait.
+ */
+export async function createCrmFollowup(input: {
+  dealId: string;
+  channel: string;
+  dueOn: string;
+  templateCode: string;
+  title: string;
+  notes?: string | null;
+}): Promise<GovernedFollowup> {
+  return toFollowup(dataOf(await call("POST", "/api/crm/followups", input), "de programmation").followup);
+}
+
+/**
+ * Clôt une relance par un résultat humain. **Un seul champ part** : le jour de clôture et l'auteur
+ * viennent du serveur (précédent `addPayment`, qui ancre `paidOn` lui aussi). Un `already_closed`
+ * arrive en `409` avec les faits réellement en base — le second geste ne remplace pas le premier.
+ */
+export async function closeCrmFollowup(id: string, result: string): Promise<GovernedFollowup> {
+  const payload = await call("PATCH", `/api/crm/followups?id=${encodeURIComponent(id)}`, { result });
+  return toFollowup(dataOf(payload, "de clôture").followup);
 }

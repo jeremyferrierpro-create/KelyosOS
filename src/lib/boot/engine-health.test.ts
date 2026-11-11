@@ -75,6 +75,20 @@ describe("assessEngine", () => {
     );
     expect(h.status).toBe("ok");
   });
+
+  it("051 — outil déclaré absent du registre → fail (référence cassée réelle)", () => {
+    const h = assessEngine(
+      engine({ toolRefs: ["crm.contact.create", "outil-fantome"] }),
+      ctx({ toolIds: new Set(["crm.contact.create"]) }),
+    );
+    expect(h.status).toBe("fail");
+    expect(h.missingTools).toEqual(["outil-fantome"]);
+  });
+
+  it("051 — sans toolIds (contexte incomplet), pas de faux fail", () => {
+    const h = assessEngine(engine({ toolRefs: ["crm.contact.create"] }), ctx());
+    expect(h.missingTools).toEqual([]);
+  });
 });
 
 describe("sweepEngines + summarizeSweep", () => {

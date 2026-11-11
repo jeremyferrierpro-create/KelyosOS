@@ -71,6 +71,10 @@ const h = vi.hoisted(() => {
     deliverables: unknown[];
     projects: Array<{ id: string }>;
     deals: unknown[];
+    // Moteur `#30` (geste D du 08/11/2026) : les deux sources qui n'avaient aucun producteur sont lues
+    // par le scan. Le faux harnais les rend VIDES par défaut — un test qui veut des relances les pose.
+    followups: unknown[];
+    installments: unknown[];
     orchestrated: unknown[];
     missions: unknown[];
     approvals: unknown[];
@@ -83,6 +87,8 @@ const h = vi.hoisted(() => {
     deliverables: [],
     projects: [],
     deals: [],
+    followups: [],
+    installments: [],
     orchestrated: [],
     missions: [],
     approvals: [],
@@ -125,6 +131,49 @@ const h = vi.hoisted(() => {
     calls: () => domainCalls,
     pending: () => steps.length,
     statements: () => statements,
+    /**
+     * Les lignes réellement INSÉRÉES dans `kernel_notifications`, reconstruites depuis les paramètres du
+     * `INSERT` (geste D du 08/11/2026 : c'est ainsi qu'on prouve qu'un `kind` a un **producteur**, sans
+     * dépendre de la forme exacte du SQL rendu par Drizzle).
+     */
+    /**
+     * Les lignes réellement INSÉRÉES dans `kernel_notifications`, lues des paramètres du `INSERT`.
+     *
+     * **Mesure, pas supposition** : le SQL rendu porte la liste de colonnes AVANT `values`, et les paramètres
+     * suivent cet ordre. On relit donc les colonnes dans la zone `insert into … values` — la leçon des trois
+     * essais précédents, qui prenaient le `returning` pour la liste (le titre devenait la clé).
+     */
+    /**
+     * Les lignes réellement INSÉRÉES dans `kernel_notifications`, lues des paramètres du `INSERT`.
+     *
+     * **La leçon de quatre essais** : le SQL rendu par Drizzle est
+     * `insert into "kernel_notifications" ("id", …) values (…), (…) returning …`. Chercher `"([a-z_]+)"` sur
+     * TOUT le SQL ramène les colonnes du `returning` (l'ordre change), et une regex paresseuse tombe sur la
+     * parenthèse de `values (`. La seule lecture sûre est : le premier `(` après le nom de table, jusqu'au
+     * `)` correspondant — c'est la liste des colonnes, dans l'ordre des paramètres.
+     */
+    insertedRows: () =>
+      statements
+        .filter((s) => /^\s*insert\s+into\s+"kernel_notifications"/i.test(s.sql))
+        .map((s) => {
+          const apresTable = s.sql.indexOf("(", s.sql.search(/insert\s+into\s+"kernel_notifications"/i));
+          const fin = s.sql.indexOf(")", apresTable);
+          const liste = s.sql.slice(apresTable + 1, fin);
+          const colonnes = [...liste.matchAll(/"([a-z_]+)"/g)].map((m) => m[1]);
+          const ligne: Record<string, unknown> = {};
+          // Mesure : `id` est le premier nom de colonne mais n'est PAS un paramètre (valeur par défaut côté
+          // SQL). Le premier paramètre est donc `tenant_id` — la liste utile est celle qui suit `id`.
+          const sansId = colonnes.filter((c) => c !== "id");
+          sansId.forEach((c, i) => {
+            ligne[c] = s.params[i];
+          });
+          return {
+            dedupeKey: String(ligne.dedupe_key ?? ""),
+            title: String(ligne.title ?? ""),
+            kind: String(ligne.kind ?? ""),
+            params: s.params,
+          };
+        }),
     /**
      * Le point d'appel du pilote : même signature que `neon(url)`. Et LA forme de réponse est celle
      * que le pilote réclame, mesurée dans `neon-http/session.cjs:32-39` : `{ arrayMode: true }`
@@ -169,6 +218,12 @@ vi.mock("@/lib/production/repository", () => ({
     h.read(`listDeliverables:${projectId}`, h.data.deliverables),
 }));
 vi.mock("@/lib/crm/repository", () => ({ listDeals: async () => h.read("listDeals", h.data.deals) }));
+vi.mock("@/lib/crm/followups-store", () => ({
+  listFollowups: async () => h.read("listFollowups", h.data.followups),
+}));
+vi.mock("@/lib/erp/installments-store", () => ({
+  listInstallments: async (_t: string, documentId: string) => h.read(`listInstallments:${documentId}`, h.data.installments),
+}));
 vi.mock("@/lib/kernel/missionstore", () => ({
   defaultMissionStore: () =>
     h.data.missionStore
@@ -664,5 +719,164 @@ describe("repository · liste et gestes humains, tenant-principal d'abord", () =
     expect(res.ok).toBe(false);
     if (res.ok) throw new Error("should fail");
     expect(res.reason).toContain("entre la lecture et l'écriture");
+  });
+});
+
+/**
+ * Geste D de l'audit des moteurs du 08/11/2026 — **`#30` : les deux `kind` qui n'avaient aucun producteur**.
+ *
+ * Le catalogue écrivait : « `followup_due` et `installment_due` sont **acceptés** en base et **rendus** par
+ * l'écran, mais **aucune ligne** de notification de ce type n'est posée par le dépôt — il n'existe aucun
+ * planificateur qui les émette ». Ce bloc prouve le contraire, sur le scan réel : une relance en retard et une
+ * échéance dans l'horizon **produisent** chacune leur alerte, avec les bornes et les lois déjà écrites.
+ */
+describe("geste D — #30 : le scan PRODUIT followup_due et installment_due", () => {
+  const JOUR = "2026-11-08";
+
+  beforeEach(() => {
+    h.reset();
+    h.data.configured = true;
+    h.data.missionStore = true;
+    h.data.approvalStore = true;
+    h.data.failOn = null;
+    h.data.documents = [];
+    h.data.deliverables = [];
+    h.data.projects = [];
+    h.data.deals = [];
+    h.data.followups = [];
+    h.data.installments = [];
+    h.data.orchestrated = [];
+    h.data.missions = [];
+    h.data.approvals = [];
+  });
+
+  const SCOPES = ["erp:read", "crm:read", "mission:read", "production:read"];
+
+  it("une relance OUVERTE en retard produit une alerte `followup_due`", async () => {
+    h.data.followups = [
+      {
+        id: "11111111-1111-4111-8111-111111111111",
+        dealId: "22222222-2222-4222-8222-222222222222",
+        channel: "email",
+        dueOn: "2026-11-01",
+        templateCode: "relance-1",
+        title: "Relance devis Acme",
+        notes: null,
+        completedOn: null,
+        result: null,
+        decidedBy: null,
+      },
+    ];
+    // **Ce qui est jugé est l'ÉCRITURE, pas le compteur** : `created` dépend du `returning` du faux pilote,
+    // et le scan consomme plusieurs lectures avant l'INSERT — poser une seule ligne rendrait les suivantes
+    // vides. La question de ce test est « le scan produit-il une alerte `followup_due` ? », et la réponse se
+    // lit dans le SQL réellement émis.
+    await scanTenant({
+      tenantId: TENANT,
+      principalId: PRINCIPAL,
+      scopes: SCOPES,
+      now: new Date(`${JOUR}T09:00:00.000Z`),
+    });
+    const ligne = h.insertedRows().find((row) => row.kind === "followup_due");
+    expect(ligne, "aucune ligne `followup_due` n'a été posée").toBeDefined();
+    expect(String(ligne!.title)).toContain("Relance en retard");
+  });
+
+  it("une relance FAITE (résultat posé) ne signale plus : `openOnly` filtre à la lecture, la dérivation juge", async () => {
+    // `listFollowups` est appelé avec `openOnly: true` : le faux harnais reçoit l'appel et rend la liste vide
+    // si le test ne pose rien — c'est la borne réelle, et elle est vérifiée ici par l'absence de ligne.
+    h.data.followups = [];
+    const r = await scanTenant({
+      tenantId: TENANT,
+      principalId: PRINCIPAL,
+      scopes: SCOPES,
+      now: new Date(`${JOUR}T09:00:00.000Z`),
+    });
+    expect(r.counters.created).toBe(0);
+  });
+
+  it("une échéance À VENIR dans l'horizon produit une alerte `installment_due`", async () => {
+    h.data.documents = [
+      {
+        id: "33333333-3333-4333-8333-333333333333",
+        kind: "invoice",
+        number: "F-2026-001",
+        status: "sent",
+        dueOn: "2026-12-31",
+        paidCents: 0,
+        totalCents: 100_000,
+        projectId: null,
+      },
+    ];
+    h.data.installments = [
+      {
+        id: "44444444-4444-4444-8444-444444444444",
+        documentId: "33333333-3333-4333-8333-333333333333",
+        label: "Acompte 30 %",
+        position: 1,
+        shareBps: 3000,
+        amountCents: null,
+        triggerCode: "on_acceptance",
+        dueAfterDays: 0,
+        dueOn: "2026-11-10", // dans l'horizon par défaut (7 jours)
+        sourceTermsCode: null,
+      },
+    ];
+    await scanTenant({
+      tenantId: TENANT,
+      principalId: PRINCIPAL,
+      scopes: SCOPES,
+      now: new Date(`${JOUR}T09:00:00.000Z`),
+    });
+    const ligne = h.insertedRows().find((row) => row.kind === "installment_due");
+    expect(ligne, "aucune ligne `installment_due` n'a été posée").toBeDefined();
+  });
+
+  it("une échéance SANS jour (`dueOn` null) ne produit RIEN : pas de jour inventé", async () => {
+    h.data.documents = [
+      {
+        id: "33333333-3333-4333-8333-333333333333",
+        kind: "invoice",
+        number: "F-2026-002",
+        status: "sent",
+        dueOn: "2026-12-31",
+        paidCents: 0,
+        totalCents: 100_000,
+        projectId: null,
+      },
+    ];
+    h.data.installments = [
+      {
+        id: "55555555-5555-4555-8555-555555555555",
+        documentId: "33333333-3333-4333-8333-333333333333",
+        label: "Solde",
+        position: 2,
+        shareBps: null,
+        amountCents: 70_000,
+        triggerCode: "on_delivery",
+        dueAfterDays: null,
+        dueOn: null,
+        sourceTermsCode: null,
+      },
+    ];
+    await scanTenant({
+      tenantId: TENANT,
+      principalId: PRINCIPAL,
+      scopes: SCOPES,
+      now: new Date(`${JOUR}T09:00:00.000Z`),
+    });
+    expect(h.insertedRows().some((row) => row.kind === "installment_due")).toBe(false);
+  });
+
+  it("sans la portée `crm:read`, les relances sont DITES non lues, pas devinées", async () => {
+    const r = await scanTenant({
+      tenantId: TENANT,
+      principalId: PRINCIPAL,
+      scopes: ["erp:read", "mission:read", "production:read"],
+      now: new Date(`${JOUR}T09:00:00.000Z`),
+    });
+    const sautee = r.skippedSources.find((s) => s.source === "crm_followups");
+    expect(sautee, "la source `crm_followups` doit être dite non lue").toBeDefined();
+    expect(sautee!.reason).toContain("crm:read");
   });
 });

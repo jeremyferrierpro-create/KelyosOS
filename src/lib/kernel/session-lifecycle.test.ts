@@ -179,6 +179,8 @@ describe("real ↔ demo separation — bounded lifecycle boundaries", () => {
       "notification:write",
       // Feature 022 : LECTURE seule de la boîte d'envoi. `mail:write` exige `erp:read`.
       "mail:read",
+      // Feature 046 : le catalogue runtime exige désormais une session ; la démo lit, n'écrit pas.
+      "runtime:read",
     ]);
     expect(DEFAULT_REAL_USER_SCOPES).toEqual([
       "identity:read",
@@ -197,7 +199,8 @@ describe("real ↔ demo separation — bounded lifecycle boundaries", () => {
       expect(s.startsWith("production:")).toBe(false);
       expect(s.startsWith("crm:")).toBe(false);
       expect(s.startsWith("project:")).toBe(false);
-      expect(s.startsWith("runtime:")).toBe(false);
+      // Feature 046 : `runtime:read` entre en LECTURE seule (le catalogue était anonyme avant).
+      // La promesse tenue est l'absence de toute ÉCRITURE runtime et de tout domaine métier.
       expect(s.startsWith("identity:")).toBe(false);
     }
     // Toute autre portée nouvelle est une LECTURE : c'est la règle que 021 puis 022 ont suivie.
@@ -219,7 +222,10 @@ describe("real ↔ demo separation — bounded lifecycle boundaries", () => {
     // l'ajoute à DEFAULT_REAL_USER_SCOPES — c'est ce qui distingue 025 des ouvertures 021/022.
     // Écart consigné : T001 écrivait « 18 → 19 » ; la mesure fraîche donne 20 clés avant, 21 après.
     expect(SCOPE.connectorRead).toBe("connector:read");
-    expect(Object.keys(SCOPE)).toHaveLength(21);
+    // Feature 046 : quatre portées de plus (`settings:read|write`, `storage:read|write`) → 21 → 25.
+    // Mise à jour dans la MÊME décision que l'ajout, comme la règle ci-dessus l'exige ; le cardinal
+    // est vérifié aussi par `scopes-governance.test.ts` et la liste par défaut reste de quatre.
+    expect(Object.keys(SCOPE)).toHaveLength(25);
     expect(DEFAULT_REAL_USER_SCOPES).not.toContain("connector:read");
     // Épingler la liste réelle telle qu'elle reste après 025 : quatre portées, pas cinq.
     expect(DEFAULT_REAL_USER_SCOPES).toEqual([

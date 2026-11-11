@@ -20,28 +20,11 @@ import { resolveAuth } from "@/lib/kernel/auth";
 import { defaultStore } from "@/lib/kernel/store";
 import { assertTrustedOrigin, sessionBearer } from "@/lib/kernel/cookies";
 import { KernelError } from "@/lib/kernel/errors";
-import { connectorById } from "@/lib/connectors/declarations";
-import { readCredential } from "@/lib/connectors/credentials";
-import { callUpstream } from "@/lib/connectors/gateway";
+import { routeCompletion, type CloudProviderId, type RoutePolicy } from "@/lib/connectors/router";
+import { realRouteDepsResolved } from "@/lib/connectors/route-deps";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-/** Erreurs dans l'ancienne forme `{error}` de la route : la chaîne appelante est préservée. */
-function legacyError(message: string, status: number): NextResponse {
-  return NextResponse.json({ error: message }, { status });
-}
-
-/** Extrait le texte assistant de la réponse assainie du fournisseur, par provider. */
-function extractText(provider: "openai" | "anthropic", data: unknown): string {
-  const d = data as Record<string, unknown>;
-  if (provider === "anthropic") {
-    const content = Array.isArray(d.content) ? d.content : [];
-    return content.map((c) => ((c as { text?: string }).text ?? "")).join("");
-  }
-  const choices = Array.isArray(d.choices) ? d.choices : [];
-  return ((choices[0] as { message?: { content?: string } })?.message?.content ?? "");
-}
 
 export async function POST(req: NextRequest) {
   const ctx = baseContext(req);
@@ -68,48 +51,71 @@ export async function POST(req: NextRequest) {
     const provider: "openai" | "anthropic" = body.provider === "anthropic" ? "anthropic" : "openai";
     const system = typeof body.system === "string" ? body.system : "";
     const prompt = typeof body.prompt === "string" ? body.prompt : "";
-    const history = Array.isArray(body.history) ? body.history.slice(-10) : [];
-    const model = typeof body.model === "string" ? body.model.slice(0, 80) : undefined;
+    // `history` et `model` restent LUS (le corps ne change pas) : le routeur local-d'abord ne les consomme pas
+    // encore — l'historique multi-tours du modèle local est une extension nommée, pas une régression déguisée.
+    void (Array.isArray(body.history) ? body.history.slice(-10) : []);
+    void (typeof body.model === "string" ? body.model.slice(0, 80) : undefined);
     if (!prompt.trim()) {
       throw KernelError.invalidInput("Prompt requis.", { code: "invalid_request" });
     }
 
-    // 3. Clé serveur only (déplacée depuis ici — même priorité env → settings chiffrés).
-    const keyName = provider === "openai" ? "OPENAI_API_KEY" : "ANTHROPIC_API_KEY";
-    const cred = await readCredential(keyName);
-    if (!cred.ok) {
-      return legacyError(
-        "Clé API absente — stocke-la sur le serveur (Réglages → clé chiffrée).",
-        400,
+    // 2bis. ROUTAGE LOCAL D'ABORD (moteur #20, gestes A/B de l'audit du 08/11/2026).
+    //
+    // Le LLM doit être **local, gratuit et illimité** : Ollama est interrogé en premier, et si `provider` est
+    // ABSENT du corps, le cloud n'est **pas** une option (politique `local_only`). Le corps peut nommer une
+    // politique (`policy`) ; toute valeur hors liste est refusée, jamais interprétée.
+    const politiqueBrute = body.policy;
+    const policy: RoutePolicy =
+      politiqueBrute === undefined
+        ? body.provider === undefined
+          ? "local_only"
+          : "local_first"
+        : typeof politiqueBrute === "string" && (["local_first", "local_only", "cloud_only"] as const).includes(politiqueBrute as RoutePolicy)
+          ? (politiqueBrute as RoutePolicy)
+          : "local_only";
+    const ordre: CloudProviderId[] =
+      provider === "anthropic" ? ["llm.anthropic"] : provider === "openai" ? ["llm.openai"] : ["llm.openai", "llm.anthropic"];
+    const deps = await realRouteDepsResolved(ordre);
+    const routage = await routeCompletion(
+      [system, prompt].filter((s) => s.trim().length > 0).join("\n\n"),
+      deps,
+      { policy, cloudOrder: ordre },
+    );
+    if (routage.ok) {
+      // Forme de succès CONSERVÉE (`{text}`) : `provider`/`model` sont ADDITIFS — la chaîne appelante
+      // ne les lit pas, et l'écran peut dire qui a répondu.
+      return NextResponse.json({
+        text: routage.text,
+        provider: routage.provider,
+        model: routage.model,
+        attempts: routage.attempts.map((a) => ({ provider: a.provider, outcome: a.outcome })),
+      });
+    }
+    // Échec : le code du contrat est rendu TEL QUEL (`budget_exceeded`, `model_unavailable`,
+    // `local_unavailable`…), avec les tentatives nommées. Aucun repli silencieux vers l'ancienne voie.
+    if (routage.code === "budget_exceeded") {
+      return NextResponse.json({ error: routage.message, code: routage.code, attempts: routage.attempts }, { status: 429 });
+    }
+    if (routage.code === "policy_refused") {
+      return NextResponse.json({ error: routage.message, code: routage.code, attempts: routage.attempts }, { status: 400 });
+    }
+    if (routage.code === "local_unavailable" || routage.code === "auth_failed") {
+      return NextResponse.json(
+        {
+          error:
+            routage.code === "local_unavailable"
+              ? "Le modèle local n'a pas répondu. Démarre Ollama (`ollama serve`) ou autorise un repli cloud."
+              : "Aucune clé serveur pour un fournisseur cloud — stocke-la (Réglages → clé chiffrée) ou reste en local.",
+          code: routage.code,
+          attempts: routage.attempts,
+        },
+        { status: routage.code === "auth_failed" ? 400 : 503 },
       );
     }
+    return NextResponse.json(
+      { error: routage.message, code: routage.code, attempts: routage.attempts },
+      { status: 502 },
+    );
 
-    // 4. Appel par la PASSERELLE : déclaration fermée, délai réel, borne, assainissement.
-    const decl = connectorById(provider === "openai" ? "llm.openai" : "llm.anthropic");
-    if (!decl) throw new KernelError("unavailable", "Connecteur non déclaré.");
-    const params: Record<string, unknown> = { system, prompt, history, ...(model ? { model } : {}) };
-    const outcome = await callUpstream(decl, "complete", params, cred.value, {
-      fetchImpl: fetch,
-      correlationId: ctx.correlationId,
-    });
-
-    if (!outcome.ok) {
-      if (outcome.reason === "blocked") {
-        return legacyError("Clé API absente — stocke-la sur le serveur (Réglages → clé chiffrée).", 400);
-      }
-      if (outcome.reason === "upstream_timeout") {
-        return legacyError("Le fournisseur a dépassé son délai déclaré.", 504);
-      }
-      if (outcome.reason === "upstream_too_large") {
-        return legacyError("La réponse du fournisseur dépasse la borne déclarée.", 413);
-      }
-      if (outcome.reason === "upstream_error") {
-        return legacyError(outcome.message || "Erreur du fournisseur.", 502);
-      }
-      return legacyError(outcome.reason === "upstream_unreachable" ? outcome.message : "Passerelle : appel impossible.", 502);
-    }
-
-    // 5. Succès : ANCIENNE forme préservée — NextResponse passe through `runGuarded`.
-    return NextResponse.json({ text: extractText(provider, outcome.data) });
   });
 }

@@ -29,7 +29,37 @@ export interface Notif {
   ts: number;
 }
 
-export type BrainKind = "simulated" | "api" | "local";
+export type BrainKind = "simulated" | "api" | "local" | "ollama";
+
+/** Modèle Ollama par usage : la voix et chaque moteur choisissent le plus adapté. */
+export type VoiceModelRole = "converse" | "tools" | "code";
+
+export const VOICE_MODEL_ROLES: Record<VoiceModelRole, { label: string; description: string }> = {
+  converse: { label: "Conversation", description: "Dialogue naturel, questions/réponses (rapide, français)" },
+  tools: { label: "Outils & planification", description: "Appels d'outils, JSON strict, missions" },
+  code: { label: "Code", description: "Génération et édition de code" },
+};
+
+/** Modèles Ollama détectés sur `ollama list` (10/11/2026) — modifiables par surcharge. */
+export const KNOWN_OLLAMA_MODELS = [
+  "lfm3:1.7b",
+  "lfm2.5:8b",
+  "lfm2.5:24b",
+  "hf.co/LiquidAI/LFM3-VL-2B-GGUF",
+  "hf.co/LiquidAI/LFM3-Audio-2B-GGUF",
+  "hf.co/LiquidAI/LFM3-Omni-2B-GGUF",
+  "gemma4:e2b",
+  "qwen3:4b",
+  "qwen2.5-coder:3b",
+  "qwen3:1.7b",
+] as const;
+
+/** Affectation par défaut : conversation rapide, outils costauds, code spécialisé. */
+export const DEFAULT_VOICE_MODELS: Record<VoiceModelRole, string> = {
+  converse: "lfm3:1.7b",
+  tools: "lfm2.5:8b",
+  code: "lfm3:1.7b",
+};
 
 export interface Settings {
   accent: string;
@@ -47,6 +77,10 @@ export interface Settings {
   useServerKey: boolean;
   /** selected in-browser model id */
   localModel: string;
+  /** modèle Ollama par usage (conversation, outils, code) — surchargeable */
+  voiceModels: Record<VoiceModelRole, string>;
+  /** mode d'affichage de l'orbe vocal : docké (non-bloquant) ou plein écran */
+  voiceLayout: "docked" | "overlay";
 }
 
 interface OSState {
@@ -58,6 +92,8 @@ interface OSState {
   kelyosMenuOpen: boolean;
   notifCenterOpen: boolean;
   voiceMode: boolean;
+  voiceDocked: boolean;
+  voiceLayout: "docked" | "overlay";
   notifs: Notif[];
   settings: Settings;
   /**
@@ -86,6 +122,8 @@ interface OSState {
   setKelyosMenu: (b: boolean) => void;
   setNotifCenter: (b: boolean) => void;
   setVoiceMode: (b: boolean) => void;
+  setVoiceDocked: (b: boolean) => void;
+  setVoiceLayout: (l: "docked" | "overlay") => void;
 
   notify: (n: Omit<Notif, "id" | "ts">) => void;
   dismissNotif: (id: string) => void;
@@ -106,6 +144,8 @@ const DEFAULT_SETTINGS: Settings = {
   apiModel: "",
   useServerKey: false,
   localModel: "Llama-3.2-1B-Instruct-q4f16_1-MLC",
+  voiceModels: { ...DEFAULT_VOICE_MODELS },
+  voiceLayout: "docked",
 };
 
 const MENU_BAR_H = 30;
@@ -130,6 +170,8 @@ export const useOS = create<OSState>()(
       kelyosMenuOpen: false,
       notifCenterOpen: false,
       voiceMode: false,
+  voiceDocked: false,
+  voiceLayout: "docked",
       notifs: [],
       settings: DEFAULT_SETTINGS,
       navTarget: null,
@@ -260,7 +302,18 @@ export const useOS = create<OSState>()(
       setKelyosMenu: (b) => set({ kelyosMenuOpen: b }),
       setNotifCenter: (b) =>
         set({ notifCenterOpen: b, controlCenterOpen: false }),
-      setVoiceMode: (b) => set({ voiceMode: b }),
+      setVoiceMode: (b) => set({ voiceMode: b, voiceDocked: b ? get().voiceLayout === "docked" : false }),
+    setVoiceDocked: (b) => {
+      // Le toggle de l'orbe suit le choix : réduire → docked, plein écran → overlay.
+      // Le réglage persiste pour la prochaine ouverture.
+      set({ voiceDocked: b, voiceLayout: b ? "docked" : "overlay" });
+    },
+    setVoiceLayout: (l) => {
+      // Changer la mise en page pendant que l'orbe est ouvert l'applique aussitôt :
+      // sinon le bouton Overlay semble ne rien faire.
+      const open = get().voiceMode;
+      set({ voiceLayout: l, ...(open ? { voiceDocked: l === "docked" } : {}) });
+    },
 
       notify: (n) =>
         set((s) => ({
@@ -284,13 +337,22 @@ export const useOS = create<OSState>()(
           ...s.settings,
           apiKey: "", // Sécurité P1 : Ne jamais persister la clé API en clair dans localStorage
         },
+        voiceLayout: s.voiceLayout,
       }),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<OSState>;
+        // Garde : un ancien localStorage sans voiceLayout ne doit pas écraser le défaut.
+        const layout = (p as { voiceLayout?: unknown }).voiceLayout;
+        const voiceLayout = layout === "overlay" || layout === "docked" ? layout : current.voiceLayout;
         return {
           ...current,
           ...p,
+          voiceLayout,
           settings: { ...current.settings, ...(p.settings ?? {}) },
+          // L'orbe ne reste jamais ouvert au rechargement : une voix qui écoute
+          // sans geste visible est un mensonge d'état.
+          voiceMode: false,
+          voiceDocked: false,
         };
       },
     },

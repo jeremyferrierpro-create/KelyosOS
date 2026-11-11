@@ -21,8 +21,18 @@
  * LES CONTENUS SONT BORNÉS ET NON SENSIBLES (FR-015) : un numéro de document, un titre,
  * un état, une date, un nombre de jours. Jamais un montant, jamais une adresse, jamais le
  * corps d'un document, jamais la requête d'une mission.
+ *
+ * FEATURE 044 (P068), DEUX SOURCES DE PLUS, MÊMES LOIS. `fromFollowups` et `fromInstallments`
+ * ne calculent pas leur propre arithmétique : la relance RAPPELLE `crm/followups.ts :: dueStateOf`
+ * (qui dit `overdue` / `today` / `scheduled` depuis `due_on`, le résultat et le jour injecté) et
+ * l'échéance RAPPELLE `daysBetween` de `erp/schedule.ts`. Un `retard` stocké serait faux dès le
+ * lendemain — c'est la loi de `erp/schedule.ts`, rappelée ici aussi. Un retard d'**argent** reste
+ * dit par `invoice_overdue` au niveau du document : `installment_due` ne réveille qu'une échéance
+ * **à venir** dans l'horizon, parce que deux alertes sur le même fait divisent l'attention au lieu
+ * de la donner (même raison que le livrable bloqué, plus bas).
  */
 import { DEAL_STAGE_LABELS, isIsoDate, isOpenStage } from "@/lib/crm/pipeline";
+import { dueStateOf, followupChannelLabel } from "@/lib/crm/followups";
 import { daysBetween, isCollectable, isOverdue, overdueDays, settlementLabel, settlementOf } from "@/lib/erp/schedule";
 import type { DocKind } from "@/lib/erp/numbering";
 import { isDeliverableOverdue } from "@/lib/production/progress";
@@ -102,6 +112,44 @@ export interface DealInput {
   expectedCloseDate: string | null;
 }
 
+/**
+ * Une relance **ouverte** (`crm_followups`, feature 044). La projection volontairement minimale
+ * de `0032:55-105` : `id`, l'affaire, le jour attendu, le canal et la clôture humaine.
+ * NI le contenu du message, NI l'adresse du destinataire, NI un montant — FR-015, et la table
+ * n'en porte pas non plus (`template_code` est un code, le texte vit dans `crm/followup-message.ts`).
+ */
+export interface FollowupInput {
+  id: string;
+  dealId: string;
+  projectId: string | null;
+  title: string;
+  channel: string;
+  /** `due_on NOT NULL` en base ; `null` ici rend la projection honnête sur ce qui n'a pas été lu. */
+  dueOn: string | null;
+  /** Le résultat posé par un humain. Non `null` = la relance est faite, donc ne signale plus. */
+  result: string | null;
+}
+
+/**
+ * Une échéance d'un document (`erp_document_installments`, feature 044). Le **rang** et le
+ * **numéro du document** sont cités ; le **montant ne traverse pas le bord** — un rappel qui
+ * chiffre une échéance serait une facture bis dans le réveil, et la somme se relit sur l'écran
+ * de l'échéancier.
+ */
+export interface InstallmentInput {
+  id: string;
+  documentId: string;
+  documentNumber: string;
+  projectId: string | null;
+  label: string;
+  position: number;
+  /**
+   * `NULL` tant que l'événement déclencheur (`on_acceptance`, `on_delivery`) n'est pas constaté
+   * par un humain : pas de jour, donc rien à rappeler — et surtout pas un jour inventé.
+   */
+  dueOn: string | null;
+}
+
 export interface SignalsInput {
   /** `AAAA-MM-JJ` en UTC — la passerelle du jour, injectée (jamais `new Date()` ici). */
   todayIso: string;
@@ -115,6 +163,8 @@ export interface SignalsInput {
   approvals?: readonly ApprovalInput[];
   orchestrated?: readonly OrchMissionInput[];
   deals?: readonly DealInput[];
+  followups?: readonly FollowupInput[];
+  installments?: readonly InstallmentInput[];
 }
 
 /** Le contrat de sortie de `#8` : action suggérée + urgence, plus tout ce qu'il faut pour persister. */
@@ -140,7 +190,7 @@ export interface ProactiveAction {
 }
 
 // Type dérivé de la table `KIND_META` de `limits.ts` : une seule source du vocabulaire des
-// natures d'objet, ce module ne peut pas en inventer une sixième.
+// natures d'objet, ce module ne peut pas en inventer une hors de cette table.
 type NotificationEntityKindOf = (typeof KIND_META)[NotificationKind]["entityKind"];
 
 export interface SignalsResult {
@@ -533,6 +583,101 @@ function fromDeals(rows: readonly DealInput[], todayIso: string, horizon: number
   }
 }
 
+/**
+ * CRM — feature 044 : une relance **ouverte** dont le jour est venu ou passé.
+ *
+ * L'état n'est PAS calculé ici : `dueStateOf` de `crm/followups.ts` le rend déjà pour l'écran, et
+ * deux formules du même retard finiraient par se contredire entre la liste et le réveil. Une
+ * relance **clos** par un humain (`result` non `null`) ne signale rien — c'est ce qui éteindra son
+ * alerte au scan suivant, sans qu'aucune reprise ni aucun cron ne soit requis.
+ *
+ * Aucun montant, aucune adresse, aucun contenu de message : `title` est celui que l'humain a saisi,
+ * ramené dans la borne, et le canal se nomme par son libellé (`followupChannelLabel`).
+ */
+function fromFollowups(rows: readonly FollowupInput[], todayIso: string, horizon: number, out: SignalSink): void {
+  for (const row of rows) {
+    if (row.result !== null) continue;
+    if (row.dueOn !== null && !isIsoDate(row.dueOn)) {
+      out.undatable += 1;
+      continue;
+    }
+    if (row.dueOn === null) continue; // pas de jour lu = pas de jour à rappeler : rien est un rendu, pas un 0.
+
+    const state = dueStateOf({ result: row.result, dueOn: row.dueOn, todayIso });
+    const label = clipLabel(row.title, 90);
+    const channel = followupChannelLabel(row.channel);
+
+    if (state === "overdue") {
+      const days = daysBetween(row.dueOn, todayIso);
+      out.push(
+        action({
+          source: "crm_followups",
+          kind: "followup_due",
+          entityId: row.id,
+          projectId: row.projectId,
+          asOf: todayIso,
+          title: `Relance en retard : ${label}`,
+          constat: `Jour attendu du ${row.dueOn} dépassé de ${pluralDays(days)} au relevé du ${todayIso} (canal ${channel}, affaire ${row.dealId.slice(0, 8)}).`,
+          suggestedAction: "Ouvrir l'affaire pour faire la relance ou la replanifier — aucune relance n'est exécutée ici.",
+          daysOverdue: days,
+        }),
+      );
+      continue;
+    }
+
+    const remaining = daysBetween(todayIso, row.dueOn);
+    if (remaining > horizon) continue;
+    out.push(
+      action({
+        source: "crm_followups",
+        kind: "followup_due",
+        entityId: row.id,
+        projectId: row.projectId,
+        asOf: todayIso,
+        title: remaining === 0 ? `Relance du jour : ${label}` : `Relance ${remainingLabel(remaining)} : ${label}`,
+        constat: `Relance prévue le ${row.dueOn}, ${remainingLabel(remaining)} du relevé du ${todayIso} (canal ${channel}, affaire ${row.dealId.slice(0, 8)}).`,
+        suggestedAction: "Préparer le geste de relance — la décision et l'exécution restent humaines.",
+        daysRemaining: remaining,
+      }),
+    );
+  }
+}
+
+/**
+ * ERP — feature 044 : une échéance **à venir** dans l'horizon.
+ *
+ * Le retard d'argent n'est PAS ce signal : `invoice_overdue` le dit déjà au niveau du document, et
+ * une seconde alerte plus urgente sur le même fait partagerait l'attention au lieu de la donner.
+ * Une échéance sans `due_on` est une échéance dont l'événement déclencheur n'a pas été constaté :
+ * le réveil ne devine pas le jour, il se tait sur cette ligne (loi de `0032:131-136`).
+ * Aucun montant ne traverse le bord — le rang et le numéro du document suffisent à retrouver la
+ * ligne sur l'écran de l'échéancier.
+ */
+function fromInstallments(rows: readonly InstallmentInput[], todayIso: string, horizon: number, out: SignalSink): void {
+  for (const row of rows) {
+    if (row.dueOn !== null && !isIsoDate(row.dueOn)) {
+      out.undatable += 1;
+      continue;
+    }
+    if (row.dueOn === null) continue;
+    const remaining = daysBetween(todayIso, row.dueOn);
+    if (remaining < 0 || remaining > horizon) continue;
+    out.push(
+      action({
+        source: "erp_document_installments",
+        kind: "installment_due",
+        entityId: row.id,
+        projectId: row.projectId,
+        asOf: todayIso,
+        title: `Échéance ${row.position} de ${row.documentNumber} : ${clipLabel(row.label, 60)}`,
+        constat: `Rang ${row.position} de l'échéancier de ${row.documentNumber}, attendu le ${row.dueOn}, ${remainingLabel(remaining)} du relevé du ${todayIso}.`,
+        suggestedAction: "Ouvrir l'échéancier pour préparer le rappel avant le jour.",
+        daysRemaining: remaining,
+      }),
+    );
+  }
+}
+
 /** Accumulateur interne : les signaux et le compteur de lignes non dérivables. */
 interface SignalSink {
   signals: ProactiveAction[];
@@ -574,6 +719,8 @@ export function deriveSignals(input: SignalsInput): SignalsResult {
   fromApprovals(input.approvals ?? [], input.todayIso, input.now, out);
   fromOrchestrated(input.orchestrated ?? [], input.todayIso, out);
   fromDeals(input.deals ?? [], input.todayIso, horizon, out);
+  fromFollowups(input.followups ?? [], input.todayIso, horizon, out);
+  fromInstallments(input.installments ?? [], input.todayIso, horizon, out);
 
   const ordered = [...out.signals].sort(compareSignals);
   const truncated = ordered.length > MAX_SIGNALS_PER_SCAN;

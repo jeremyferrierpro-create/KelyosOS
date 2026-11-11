@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Icon from "@/components/ui/Icon";
+import CrmRelances from "@/components/apps/CrmRelances";
 import {
   createCrmContact,
   createCrmDeal,
@@ -70,7 +71,14 @@ interface Focus {
  *   - il ne propose que les étapes que `allowedStagesFrom` autorise : un recul d'étape
  *     ou la réouverture d'une affaire gagnée n'apparaissent pas comme des choix ;
  *   - il affiche le refus du serveur TEL QUEL (contact occupé par des affaires,
- *     e-mail déjà pris) au lieu de le présenter comme un succès silencieux.
+ *     e-mail déjà pris) au lieu de le présenter comme un succès silencieux ;
+ *   - depuis la feature 044 : il ne **dériverait** pas l'état d'une relance (le bloc
+ *     `CrmRelances` n'affiche que le `dueState` rendu par `GET`) et ne présente **aucun
+ *     bouton d'envoi** — programmer une relance n'envoie rien (invariant 4).
+ *
+ * Le pipeline présente **sept** colonnes ouvertes (trois paliers de veille de plus) et
+ * **trois** issues (`won`, `lost`, `dead`) — la liste est LUE de `pipeline.ts`, ce fichier
+ * n'en tient aucune en dur.
  */
 export default function Crm() {
   const [tab, setTab] = useState<Tab>("contacts");
@@ -109,6 +117,10 @@ export default function Crm() {
   const [dealCloseDate, setDealCloseDate] = useState("");
 
   const [confirmKey, setConfirmKey] = useState<string | null>(null);
+
+  // Feature 044 — bloc « Relances » ouvert sur UNE affaire à la fois (même discipline que le
+  // panneau d'identité). Le contenu est chargé par `CrmRelances`, qui ne fait que relire la route.
+  const [relancesOuvertId, setRelancesOuvertId] = useState<string | null>(null);
 
   // Identité acheteuse (feature 027) — panneau dépliable par contact, rechargé paresseusement.
   // Ces champs ne sont PAS une copie du contact : ce sont les lignes `crm_party_addresses` /
@@ -212,6 +224,9 @@ export default function Crm() {
     setConfirmKey(null);
     setFocus(null);
     setNavNotice(null);
+    // Une relance ouverte sur l'identité précédente se ferme, et son contenu part avec elle :
+    // le bloc est remonté sur une nouvelle epoch (clé ci-dessous), jamais recyclé.
+    setRelancesOuvertId(null);
   }, [load, epoch]);
 
   useEffect(() => {
@@ -1225,9 +1240,17 @@ export default function Crm() {
               </div>
             )}
 
-            <div className="grid gap-3 px-4 py-3 md:grid-cols-2 xl:grid-cols-4">
+            <div
+              data-testid="crm-pipeline-board"
+              className="grid gap-3 px-4 py-3 md:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-7"
+            >
               {pipeline.columns.map((col) => (
-                <section key={col.stage} aria-label={col.label} className="rounded-xl border border-line bg-bg0/40">
+                <section
+                  key={col.stage}
+                  data-testid={`crm-column-${col.stage}`}
+                  aria-label={col.label}
+                  className="rounded-xl border border-line bg-bg0/40"
+                >
                   <header className="flex items-center justify-between border-b border-line px-2.5 py-1.5">
                     <span className="text-[11.5px] font-medium text-text1">{col.label}</span>
                     <span className="text-[10px] text-text3">{col.probability}%</span>
@@ -1299,7 +1322,32 @@ export default function Crm() {
                                   <Icon name="Trash2" size={12} />
                                 </button>
                               )}
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setRelancesOuvertId((actuel) => (actuel === deal.id ? null : deal.id))
+                                }
+                                aria-label={`Relances de ${deal.title}`}
+                                title="Voir et programmer les relances de cette affaire"
+                                data-testid={`crm-relances-toggle-${deal.id}`}
+                                className={`rounded px-1.5 py-0.5 text-[10px] hover:bg-white/10 ${
+                                  relancesOuvertId === deal.id ? "text-accent" : "text-text3"
+                                }`}
+                              >
+                                Relances
+                              </button>
                             </div>
+                          )}
+
+                          {/* Feature 044 — la fiche d'affaire ouvre sa file de relances. La clé porte
+                              l'`epoch` : un bloc monté sous une identité précédente ne se recycle pas. */}
+                          {full && relancesOuvertId === deal.id && (
+                            <CrmRelances
+                              key={`${deal.id}:${epoch}`}
+                              dealId={deal.id}
+                              dealTitle={full.title}
+                              stage={full.stage}
+                            />
                           )}
                         </li>
                       );
@@ -1311,7 +1359,7 @@ export default function Crm() {
 
             <div className="flex flex-wrap gap-3 border-t border-line px-4 py-2.5">
               {pipeline.outcomes.map((o) => (
-                <div key={o.stage} className="text-[11px] text-text2">
+                <div key={o.stage} data-testid={`crm-outcome-${o.stage}`} className="text-[11px] text-text2">
                   <span className={o.stage === "won" ? "text-good" : "text-bad"}>{o.label}</span>
                   <span className="ml-1.5 text-text3">
                     {o.deals.length} · {formatDealAmount(o.totalCents, pipeline.currency)}

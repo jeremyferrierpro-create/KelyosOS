@@ -210,6 +210,89 @@ describe("POST /api/artifacts", () => {
   });
 });
 
+/**
+ * Feature 030 (C-109 / P073) **T017** — additifs pour l'atelier : les deux nouveaux types d'artefact
+ * (`diagram`, `schema_model`) traversent la **même** voie, avec les **mêmes** gardes. Rien n'est dédié,
+ * rien n'est affaibli — c'est ce que « additif » veut dire (`specs/030`, FR-008/FR-009).
+ *
+ * Ce que la voie **ne fait pas**, écrit parce que la case du plan dit « version incrémentée » : `saveArtifact`
+ * insère, il n'upsert pas (`src/lib/persistence/artifact-repository.ts:103`), et une identité déjà prise
+ * répond **409** (`route.ts:119`). L'incrément est donc un **choix de l'appelant** porté par le corps, que la
+ * route transmet sans le recalculer ; le test ci-dessous fige ce comportement mesuré au lieu d'en inventer un.
+ */
+describe("POST /api/artifacts — atelier (030 T017)", () => {
+  const SOURCE_DIAGRAMME = 'flowchart TD\n  devis([devis]) -->|"signé"| chantier\n  note -- "cahier des charges, accents ✓" --> annexes';
+
+  it("sauvetage d'un `diagram` : 200, et le contenu arrive intact au dépôt", async () => {
+    resolveAuthMock.mockResolvedValue(makeAuth([SCOPE.missionWrite]));
+    saveMock.mockResolvedValue({ ...ARTIFACT, type: "diagram", content: SOURCE_DIAGRAMME });
+    const res = await POST(req("POST", "", { title: "Flux devis", type: "diagram", content: SOURCE_DIAGRAMME }));
+    expect(res.status).toBe(200);
+    const input = saveMock.mock.calls[0]![1] as unknown as { type: string; content: string };
+    expect(input.type).toBe("diagram");
+    expect(input.content).toBe(SOURCE_DIAGRAMME);
+    expect((await res.json()).data.artifact.type).toBe("diagram");
+  });
+
+  it("sauvetage d'un `schema_model` : le contenu est libre, la voie ne juge pas la grammaire", async () => {
+    resolveAuthMock.mockResolvedValue(makeAuth([SCOPE.missionWrite]));
+    saveMock.mockResolvedValue({ ...ARTIFACT, type: "schema_model" });
+    const json = { nom: "devis", entites: [], relations: [] };
+    const res = await POST(req("POST", "", { title: "Modèle devis", type: "schema_model", content: JSON.stringify(json) }));
+    expect(res.status).toBe(200);
+    expect((saveMock.mock.calls[0]![1] as unknown as { content: string }).content).toBe(JSON.stringify(json));
+  });
+
+  it("le tenant reste celui de la session, y compris pour un diagramme qui s'en prétend un autre", async () => {
+    resolveAuthMock.mockResolvedValue(makeAuth([SCOPE.missionWrite]));
+    saveMock.mockResolvedValue(ARTIFACT);
+    await POST(req("POST", "", { title: "Flux", type: "diagram", content: "flowchart TD\n  a --> b", tenantId: "t-etranger" }));
+    expect(saveMock.mock.calls[0]![0]).toBe(TENANT);
+    expect((saveMock.mock.calls[0]![1] as unknown as Record<string, unknown>).tenantId).toBeUndefined();
+  });
+
+  it("contenu vide refusé pour un diagramme : le bug P0 des artefacts tronqués ne revient pas par la nouvelle valeur", async () => {
+    resolveAuthMock.mockResolvedValue(makeAuth([SCOPE.missionWrite]));
+    const res = await POST(req("POST", "", { title: "Flux", type: "diagram", content: "" }));
+    expect(res.status).toBe(400);
+    expect(saveMock).not.toHaveBeenCalled();
+  });
+
+  it("la version est transmise telle quelle : absente elle vaut 1, et un 2 rendu par le dépôt ressort tel quel", async () => {
+    resolveAuthMock.mockResolvedValue(makeAuth([SCOPE.missionWrite]));
+    saveMock.mockResolvedValue({ ...ARTIFACT, version: 2, type: "diagram" });
+    const res = await POST(req("POST", "", { title: "Flux", type: "diagram", content: "flowchart TD\n  a --> b" }));
+    expect((saveMock.mock.calls[0]![1] as unknown as { version: number }).version).toBe(1);
+    const json = await res.json();
+    expect(json.data.artifact.version).toBe(2);
+  });
+
+  it("une identité déjà prise dans le tenant répond 409, diagramme ou non", async () => {
+    resolveAuthMock.mockResolvedValue(makeAuth([SCOPE.missionWrite]));
+    artifactMock.mockResolvedValue(true);
+    const res = await POST(req("POST", "", { id: ARTIFACT_ID, title: "Flux", type: "diagram", content: "flowchart TD\n  a --> b" }));
+    expect(res.status).toBe(409);
+    expect(saveMock).not.toHaveBeenCalled();
+  });
+
+  it("sans portée mission:write, un diagramme n'est pas enregistré davantage qu'un document", async () => {
+    resolveAuthMock.mockResolvedValue(makeAuth([SCOPE.missionRead]));
+    const res = await POST(req("POST", "", { title: "Flux", type: "diagram", content: "flowchart TD\n  a --> b" }));
+    expect(res.status).toBe(403);
+    expect(saveMock).not.toHaveBeenCalled();
+  });
+
+  it("GET borné au tenant rend les artefacts d'atelier avec ceux du reste", async () => {
+    resolveAuthMock.mockResolvedValue(makeAuth([SCOPE.missionRead]));
+    listMock.mockResolvedValue([{ ...ARTIFACT, type: "diagram" }, { ...ARTIFACT, id: "77777777-7777-4777-8777-777777777777", type: "schema_model" }]);
+    const res = await GET(req("GET"));
+    const json = await res.json();
+    expect(json.data.count).toBe(2);
+    expect(json.data.artifacts.map((a: { type: string }) => a.type)).toEqual(["diagram", "schema_model"]);
+    expect(listMock.mock.calls[0]![0]).toBe(TENANT);
+  });
+});
+
 describe("DELETE /api/artifacts", () => {
   it("identifiant absent ou non-UUID → 400", async () => {
     resolveAuthMock.mockResolvedValue(makeAuth([SCOPE.missionWrite]));
@@ -242,5 +325,91 @@ describe("DELETE /api/artifacts", () => {
     const res = await DELETE(req("DELETE", `?id=${ARTIFACT_ID}`));
     expect(res.status).toBe(403);
     expect(deleteMock).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * `specs/032` **T017** — l'ouverture `maquette` (8 → 9 valeurs) est **additive** : les huit anciennes valeurs
+ * passent toujours, `maquette` est sauvée et relue avec sa `version`, et l'isolation tenant ne bouge pas.
+ * Aucun test existant n'est retiré : ce bloc n'ajoute que des cas.
+ */
+describe("POST /api/artifacts — maquettes (032 T017)", () => {
+  const CONTENU_MAQUETTE = JSON.stringify({
+    id: "p1",
+    name: "Maquette de test",
+    definitions: [{ id: "d1", kind: "hero", label: "Accroche", text: "Bonjour.", columns: 1, spacing: 6 }],
+    instances: [{ id: "i1", definitionId: "d1", overrides: {} }],
+    overrides: {},
+  });
+
+  it.each(["spec", "code", "design", "test", "doc", "dwwm_deliverable", "diagram", "schema_model"] as const)(
+    "régression : l'ancienne valeur « %s » est toujours acceptée par la voie",
+    async (type) => {
+      resolveAuthMock.mockResolvedValue(makeAuth([SCOPE.missionWrite]));
+      saveMock.mockResolvedValue({ ...ARTIFACT, type });
+      const res = await POST(req("POST", "", { title: "Ancien", type, content: "contenu" }));
+      expect(res.status).toBe(200);
+      expect((saveMock.mock.calls[0]![1] as unknown as { type: string }).type).toBe(type);
+    },
+  );
+
+  it("`maquette` est sauvée : 200, le contenu structuré arrive intact au dépôt", async () => {
+    resolveAuthMock.mockResolvedValue(makeAuth([SCOPE.missionWrite]));
+    saveMock.mockResolvedValue({ ...ARTIFACT, type: "maquette", content: CONTENU_MAQUETTE });
+    const res = await POST(req("POST", "", { title: "Maquette", type: "maquette", content: CONTENU_MAQUETTE }));
+    expect(res.status).toBe(200);
+    const input = saveMock.mock.calls[0]![1] as unknown as { type: string; content: string };
+    expect(input.type).toBe("maquette");
+    expect(input.content).toBe(CONTENU_MAQUETTE);
+    expect((await res.json()).data.artifact.type).toBe("maquette");
+  });
+
+  it("`maquette` est relue avec sa version rendue par le dépôt (versionnement intact)", async () => {
+    resolveAuthMock.mockResolvedValue(makeAuth([SCOPE.missionWrite]));
+    saveMock.mockResolvedValue({ ...ARTIFACT, type: "maquette", version: 3 });
+    const res = await POST(req("POST", "", { title: "Maquette", type: "maquette", content: CONTENU_MAQUETTE }));
+    expect((saveMock.mock.calls[0]![1] as unknown as { version: number }).version).toBe(1);
+    expect((await res.json()).data.artifact.version).toBe(3);
+  });
+
+  it("le tenant reste celui de la session : un `tenantId` glissé dans le corps est ignoré", async () => {
+    resolveAuthMock.mockResolvedValue(makeAuth([SCOPE.missionWrite]));
+    saveMock.mockResolvedValue(ARTIFACT);
+    await POST(req("POST", "", { title: "Maquette", type: "maquette", content: CONTENU_MAQUETTE, tenantId: "t-etranger" }));
+    expect(saveMock.mock.calls[0]![0]).toBe(TENANT);
+    expect((saveMock.mock.calls[0]![1] as unknown as Record<string, unknown>).tenantId).toBeUndefined();
+  });
+
+  it("un contenu vide reste refusé pour une maquette : le bug P0 ne revient pas par la 9ᵉ valeur", async () => {
+    resolveAuthMock.mockResolvedValue(makeAuth([SCOPE.missionWrite]));
+    const res = await POST(req("POST", "", { title: "Maquette", type: "maquette", content: "" }));
+    expect(res.status).toBe(400);
+    expect(saveMock).not.toHaveBeenCalled();
+  });
+
+  it("sans portée mission:write, une maquette n'est pas enregistrée davantage qu'un document", async () => {
+    resolveAuthMock.mockResolvedValue(makeAuth([SCOPE.missionRead]));
+    const res = await POST(req("POST", "", { title: "Maquette", type: "maquette", content: CONTENU_MAQUETTE }));
+    expect(res.status).toBe(403);
+    expect(saveMock).not.toHaveBeenCalled();
+  });
+
+  it("GET borné au tenant rend les maquettes avec les autres artefacts", async () => {
+    resolveAuthMock.mockResolvedValue(makeAuth([SCOPE.missionRead]));
+    listMock.mockResolvedValue([
+      { ...ARTIFACT, type: "maquette" },
+      { ...ARTIFACT, id: "88888888-8888-4888-8888-888888888888", type: "diagram" },
+    ]);
+    const res = await GET(req("GET"));
+    const json = await res.json();
+    expect(json.data.artifacts.map((a: { type: string }) => a.type)).toEqual(["maquette", "diagram"]);
+    expect(listMock.mock.calls[0]![0]).toBe(TENANT);
+  });
+
+  it("une valeur hors liste reste refusée : l'ouverture n'a pas ouvert n'importe quoi", async () => {
+    resolveAuthMock.mockResolvedValue(makeAuth([SCOPE.missionWrite]));
+    const res = await POST(req("POST", "", { title: "X", type: "mockup", content: "c" }));
+    expect(res.status).toBe(400);
+    expect(saveMock).not.toHaveBeenCalled();
   });
 });

@@ -361,9 +361,9 @@ async function executeStep(
   }
 
   // 5) Exécution via le registry, bornée dans le temps et SENSIBLE à l'annulation.
-  // LOT 17 : `withTimeoutTracked` distingue échec/annulation DÉMONTRÉS d'une ISSUE
-  // INCONNUE (§2). Un `lateResult` (outil non coopératif) n'est JAMAIS revendiqué
-  // comme succès ; l'étape part en `UNCERTAIN` et bloque ses dépendances (SM7).
+  // Les outils Mail/Crm lisent le tenant dans le contexte : on l'y injecte depuis
+  // l'authentification vérifiée (jamais depuis les arguments de l'étape, 051 R-1).
+  // Sans outil Mail/Crm dans la mission, le contexte reste { signal, root } comme avant.
   // FR-010/SM7 : le `timeoutMs` DÉCLARÉ d'un outil borne RÉELLEMENT son dispatch
   // (min avec les budgets étape/mission déjà passés en `timeoutMs`).
   const engineId = "engineId" in catalogueCheck ? (catalogueCheck as { engineId: string }).engineId : undefined;
@@ -371,7 +371,12 @@ async function executeStep(
   let outcome: DispatchOutcome;
   try {
     outcome = await withTimeoutTracked(
-      (sig) => tool.run(parsed.data, { signal: sig, root }),
+      (sig) => tool.run(
+        step.tool.startsWith("mail.") || step.tool.startsWith("crm.")
+          ? { ...(typeof parsed.data === "object" && parsed.data !== null ? parsed.data : {}), tenantId: auth.tenant.id }
+          : parsed.data,
+        { signal: sig, root, ...(step.tool.startsWith("mail.") || step.tool.startsWith("crm.") ? { tenantId: auth.tenant.id } : {}) },
+      ),
       { ms: dispatchMs, signal },
     );
   } catch (err) {

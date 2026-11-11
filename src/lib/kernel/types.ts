@@ -50,6 +50,8 @@ export interface RuntimeContext {
   correlationId: string;
   receivedAt: string;
   auth: AuthContext | null;
+  /** Chemin servi, renseigné par `baseContext` — sert à la trace `[governance]` (046). */
+  route?: string;
 }
 
 /** Common scopes used across the roadmap (documented, not exhaustive). */
@@ -112,6 +114,16 @@ export const SCOPE = {
   // elle est délivrée explicitement, au compte-gouttes. Elle ne gouverne que les connecteurs
   // `kind: "operator"` ; les connecteurs `kind: "product"` relèvent de la session seule.
   connectorRead: "connector:read",
+  // Feature 046 (D-FK-02) — les réglages serveur et le stockage objet cessaient d'obéir à
+  // quiconque. Lire n'est PAS écrire : `settings:write` donne le droit de poser une clé de la
+  // fenêtre, pas celle d'en inventorier le contenu — c'est la séparation qui empêche un profil
+  // de consultation de déplacer la clé API consommée par /api/chat. Aucune de ces quatre portées
+  // n'entre dans DEFAULT_REAL_USER_SCOPES (règle A3) : elles se délivrent au compte-gouttes par
+  // `scripts/operator-account.ts --grant`, donc aucune migration et aucun blanc-seing implicite.
+  settingsRead: "settings:read",
+  settingsWrite: "settings:write",
+  storageRead: "storage:read",
+  storageWrite: "storage:write",
 } as const;
 
 export function hasScope(p: Principal, scope: string): boolean {

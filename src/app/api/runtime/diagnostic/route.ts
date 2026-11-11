@@ -25,6 +25,7 @@ import { ENGINES } from "@/lib/catalogue/engines";
 import { SKILLS } from "@/lib/catalogue/skills";
 import { validateCatalogue } from "@/lib/catalogue/validate";
 import { sweepEngines, summarizeSweep } from "@/lib/boot/engine-health";
+import { buildDefaultRegistry } from "@/lib/kernel/tools";
 import type { Diagnostic, DiagnosticFrame } from "@/lib/boot/diagnostic";
 
 export const dynamic = "force-dynamic";
@@ -139,11 +140,15 @@ async function* scan(): AsyncGenerator<Diagnostic> {
   }
 
   // 8. engines — BALAYAGE RÉEL de 100 % du catalogue (existant + futur, itéré dynamiquement).
+  // 051 — chaque moteur déclare ses `toolRefs` : on les résout contre le REGISTRE
+  // RÉEL (`buildDefaultRegistry`), jamais supposés présents. Un outil fantôme = fail.
   const engineIds = new Set(ENGINES.map((e) => e.id));
   const skillIdSet = new Set(SKILLS.map((s) => s.id));
+  const toolIdSet = new Set(buildDefaultRegistry().keys());
   const healths = sweepEngines(ENGINES, {
     engineIds,
     skillIds: skillIdSet,
+    toolIds: toolIdSet,
     resources: { database: dbAlive, authSecret: authOk },
   });
   const sweep = summarizeSweep(healths);
@@ -157,8 +162,11 @@ async function* scan(): AsyncGenerator<Diagnostic> {
     blocking: false,
   };
   // 8b. UN POINT DE CONTRÔLE PAR MOTEUR — chaque entrée du catalogue, sans exception.
+  // 051 — la `value` porte la MATURITÉ réelle et le `detail` la VALIDATION réelle
+  // (`maturité · validation · raison`), jamais un libellé décoratif : le Boot
+  // affiche exactement ce que le catalogue déclare (PROVEN · PROVEN-LIVE…).
   for (const h of healths) {
-    yield { id: `engine:${h.id}`, label: h.name, category: "engine", status: h.status, value: h.maturity, detail: h.reason, blocking: false };
+    yield { id: `engine:${h.id}`, label: h.name, category: "engine", status: h.status, value: h.maturity, detail: `${h.validation} · ${h.reason}`, blocking: false };
   }
 
   // 9. skills — inventaire + intégrité croisée RÉELLE (moteur ⇄ skill).

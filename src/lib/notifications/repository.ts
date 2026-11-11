@@ -57,6 +57,11 @@ import { todayIsoUtc } from "@/lib/erp/schedule";
 import { listProjects } from "@/lib/projects/repository";
 import { listDeliverables, type DeliverableRow } from "@/lib/production/repository";
 import { listDeals, type DealRow } from "@/lib/crm/repository";
+// Moteur `#30` — geste D du 08/11/2026 : les deux sources qui n'avaient AUCUN producteur. La relance et
+// l'échéance sont LUES ici, bornées comme les autres, et passées au module pur qui les dérive déjà
+// (`signals.ts` → `fromFollowups` / `fromInstallments`, écrits en `specs/044` et jamais alimentés).
+import { listFollowups, type FollowupRow } from "@/lib/crm/followups-store";
+import { listInstallments, type InstallmentRow } from "@/lib/erp/installments-store";
 import type { MissionRecord } from "@/lib/kernel/mission";
 import type { OrchestratedMission } from "@/lib/db/schema";
 import { deriveSignals, type ProactiveAction } from "./signals";
@@ -165,6 +170,10 @@ interface DomainRead {
   approvals: ApprovalRecord[];
   orchestrated: OrchestratedMission[];
   deals: DealRow[];
+  /** Relances ouvertes (moteur #30) — `result === null`, triées par jour attendu. */
+  followups: FollowupRow[];
+  /** Échéances des documents en recouvrement (moteur #30) — mêmes documents que `erpDocuments`. */
+  installments: Array<InstallmentRow & { projectId: string | null; documentNumber: string }>;
   skipped: SkippedSource[];
   truncated: NotificationSource[];
   /** Sources dont la population lue est COMPLÈTE — seules jugeables pour une révocation. */
@@ -180,7 +189,7 @@ function hasScope(scopes: readonly string[], required: string): boolean {
  * Les six lectures de domaine, chacune gardée par SA portée. Le magasin du noyau est requis pour
  * les trois sources noyau : absent, la source est dite non lue plutôt que devinée.
  */
-async function readDomains(tenantId: string, scopes: readonly string[]): Promise<DomainRead> {
+async function readDomains(tenantId: string, scopes: readonly string[], todayIso: string): Promise<DomainRead> {
   const skipped: SkippedSource[] = [];
   const truncated: NotificationSource[] = [];
   const judged = new Set<NotificationSource>();
@@ -192,6 +201,8 @@ async function readDomains(tenantId: string, scopes: readonly string[]): Promise
     approvals: [],
     orchestrated: [],
     deals: [],
+    followups: [],
+    installments: [],
     skipped,
     truncated,
     judged,
@@ -297,11 +308,52 @@ async function readDomains(tenantId: string, scopes: readonly string[]): Promise
   // --- CRM -------------------------------------------------------------------
   if (!hasScope(scopes, SOURCE_REQUIRED_SCOPE.crm_deals)) {
     skipped.push({ source: "crm_deals", reason: `portée ${SOURCE_REQUIRED_SCOPE.crm_deals} absente` });
+    skipped.push({ source: "crm_followups", reason: `portée ${SOURCE_REQUIRED_SCOPE.crm_followups} absente` });
   } else {
     out.deals = await listDeals(tenantId, MAX_ROWS_PER_SOURCE);
     out.rowsRead += out.deals.length;
     if (out.deals.length >= MAX_ROWS_PER_SOURCE) truncated.push("crm_deals");
     else judged.add("crm_deals");
+
+    // Moteur `#30` — RELANCES OUVERTES (geste D). `openOnly` filtre à la lecture ; la dérivation juge
+    // encore le jour, et une relance faite (`result` posé) ne signale plus.
+    if (!hasScope(scopes, SOURCE_REQUIRED_SCOPE.crm_followups)) {
+      skipped.push({ source: "crm_followups", reason: `portée ${SOURCE_REQUIRED_SCOPE.crm_followups} absente` });
+    } else {
+      out.followups = await listFollowups(tenantId, { limit: MAX_ROWS_PER_SOURCE, openOnly: true, todayIso });
+      out.rowsRead += out.followups.length;
+      if (out.followups.length >= MAX_ROWS_PER_SOURCE) truncated.push("crm_followups");
+      else judged.add("crm_followups");
+    }
+  }
+
+  // --- Moteur `#30` : ÉCHÉANCES des documents en recouvrement (geste D) ------
+  //
+  // `listInstallments` se lit PAR DOCUMENT (`installments-store.ts:92`). La population s'obtient donc en
+  // parcourant les factures déjà lues pour `#8` — pas de seconde lecture des documents, et le budget reste
+  // borné par `MAX_ROWS_PER_SOURCE`. Un document sans plan ne rend rien : ce n'est pas une erreur.
+  if (!hasScope(scopes, SOURCE_REQUIRED_SCOPE.erp_document_installments)) {
+    skipped.push({
+      source: "erp_document_installments",
+      reason: `portée ${SOURCE_REQUIRED_SCOPE.erp_document_installments} absente`,
+    });
+  } else if (!judged.has("erp_documents")) {
+    // Les documents ont été coupés ou non lus : des échéances ont pu échapper au scan, la source n'est pas
+    // jugée complète — aucune de ses alertes ne sera révoquée sur ce relevé.
+    truncated.push("erp_document_installments");
+  } else {
+    let complet = true;
+    for (const doc of out.erpDocuments) {
+      const lignes = await listInstallments(tenantId, doc.id);
+      out.rowsRead += lignes.length;
+      if (out.installments.length + lignes.length > MAX_ROWS_PER_SOURCE) {
+        complet = false;
+        break;
+      }
+      out.installments.push(...lignes.map((l) => ({ ...l, projectId: doc.projectId, documentNumber: doc.number })));
+    }
+    if (complet) judged.add("erp_document_installments");
+    else truncated.push("erp_document_installments");
   }
 
   return out;
@@ -349,6 +401,25 @@ function toSignalsInput(read: DomainRead, todayIso: string, now: Date, horizonDa
       stage: d.stage,
       expectedCloseDate: d.expectedCloseDate,
     })),
+    // Moteur `#30` — geste D : les deux sources qui n'avaient aucun producteur sont désormais alimentées.
+    followups: read.followups.map((f) => ({
+      id: f.id,
+      dealId: f.dealId,
+      projectId: null,
+      title: f.title,
+      channel: f.channel,
+      dueOn: f.dueOn,
+      result: f.result,
+    })),
+    installments: read.installments.map((i) => ({
+      id: i.id,
+      documentId: i.documentId,
+      documentNumber: i.documentNumber,
+      projectId: i.projectId,
+      label: i.label,
+      position: i.position,
+      dueOn: i.dueOn,
+    })),
   };
 }
 
@@ -375,7 +446,7 @@ export async function scanTenant(args: {
   const todayIso = todayIsoUtc(now);
 
   // 1. TOUTES les lectures d'abord. Une qui échoue fait échouer le scan avant la première écriture.
-  const read = await readDomains(args.tenantId, args.scopes);
+  const read = await readDomains(args.tenantId, args.scopes, todayIso);
 
   // 2. La dérivation est un module PUR : le même relevé se rejoue à l'identique.
   const derived = deriveSignals(toSignalsInput(read, todayIso, now, resolved.days));

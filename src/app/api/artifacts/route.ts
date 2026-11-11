@@ -41,6 +41,11 @@ function categoryForType(type: string): BucketCategory {
     case "doc":
     case "design":
     case "dwwm_deliverable":
+    // 030 T016 — une source d'atelier est du texte relisible par l'humain, pas un binaire :
+    // `documents`, et pas le `default`. 032 T016 — même raison pour `maquette` (FR-017).
+    case "diagram":
+    case "schema_model":
+    case "maquette":
       return "documents";
     default:
       return "assets";

@@ -24,11 +24,11 @@
  * Un total stocké qui aurait pris du retard ne peut donc jamais être montré — et le `CHECK`
  * de la base interdit qu'il contredise ses propres composantes.
  */
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { executeRows } from "@/lib/db/execute-rows";
 import { pgErrorConstraint, pgErrorCode } from "@/lib/db/pg-error";
-import { erpDocumentLines, erpDocuments, erpPayments, crmContacts, kernelTenants, refTaxRates, erpDocumentReferences, erpDocumentAllowances, erpLineAllowances, erpDocumentAttachments, crmPartyAddresses, crmPartyTaxIds } from "@/lib/db/schema";
+import { erpDocumentLines, erpDocuments, erpPayments, crmContacts, kernelTenants, refTaxRates, erpDocumentReferences, erpDocumentAllowances, erpLineAllowances, erpDocumentAttachments, crmPartyAddresses, crmPartyTaxIds, erpDocumentInstallments } from "@/lib/db/schema";
 import { KernelError } from "@/lib/kernel/errors";
 import { projectInTenant } from "@/lib/projects/repository";
 import { contactInTenant } from "@/lib/crm/repository";
@@ -43,6 +43,12 @@ import {
   todayIsoUtc,
 } from "./schedule";
 import { MAX_SEQUENCE_VALUE, NUMBER_PREFIX, documentYear, isDocKind, type DocKind } from "./numbering";
+// Feature 044 : la **loi** d'un échéancier n'est pas redite ici. `buildInstallments` (qui rappelle
+// `pricing/schedule.ts`, feature 043) résout les parts sur le total du document, et
+// `installmentCapacityCents` soustrait — les deux sont rappelés, jamais réécrits, pour qu'il n'existe
+// jamais « un second moteur, invisible, qui aurait tort pendant que l'autre a raison ».
+import { buildInstallments } from "./installments";
+import { installmentCapacityCents } from "./reconcile";
 import {
   canConvertToInvoice,
   canReceivePayment,
@@ -105,6 +111,8 @@ export interface DocumentRow {
 export interface PaymentRow {
   id: string;
   documentId: string;
+  /** Cible d'échéance (feature 044, FR-007) ; `null` = règlement au document, la normale d'avant. */
+  installmentId: string | null;
   amountCents: number;
   method: string;
   reference: string | null;
@@ -1168,7 +1176,55 @@ export type PaymentResult =
   | { ok: true; payment: PaymentRow }
   | { ok: false; reason: "not_found" }
   | { ok: false; reason: "not_encaissable"; message: string }
-  | { ok: false; reason: "over_capacity"; message: string; allowedCents: number };
+  | { ok: false; reason: "over_capacity"; message: string; allowedCents: number }
+  /** Règlement ciblé sur une échéance : la place **par échéance** est épuisée (feature 044, FR-007). */
+  | { ok: false; reason: "installment_over_capacity"; message: string; allowedCents: number; installmentId: string }
+  | { ok: false; reason: "installment_not_found"; message: string }
+  /** Le total ou le plan a bougé entre la résolution du montant et le verrou : rien n'est écrit. */
+  | { ok: false; reason: "plan_changed"; message: string };
+
+/**
+ * Les promesses d'échéance d'un document, lues dans son tenant, **résolues** par le moteur de 043 sur
+ * le total passé en paramètre. Rend `null` si le document n'a aucun plan : un règlement sans cible
+ * n'en a que faire, et un règlement ciblé sur un document sans échéancier tombe sur
+ * `installment_not_found` — même refus qu'une échéance de voisin, parce que l'existence d'un voisin ne
+ * se sonde pas.
+ *
+ * Ce n'est **pas** une garde : c'est une résolution. La décision d'écrire reste dans le `WHERE`.
+ */
+async function resolvedInstallments(
+  tenantId: string,
+  documentId: string,
+  totalCents: number,
+): Promise<Map<string, number> | null> {
+  const promises = await getDb()
+    .select({
+      id: erpDocumentInstallments.id,
+      position: erpDocumentInstallments.position,
+      label: erpDocumentInstallments.label,
+      shareBps: erpDocumentInstallments.shareBps,
+      amountCents: erpDocumentInstallments.amountCents,
+      triggerCode: erpDocumentInstallments.triggerCode,
+      dueAfterDays: erpDocumentInstallments.dueAfterDays,
+      dueOn: erpDocumentInstallments.dueOn,
+      sourceTermsCode: erpDocumentInstallments.sourceTermsCode,
+    })
+    .from(erpDocumentInstallments)
+    .where(and(eq(erpDocumentInstallments.tenantId, tenantId), eq(erpDocumentInstallments.documentId, documentId)))
+    .orderBy(asc(erpDocumentInstallments.position));
+  if (promises.length === 0) return null;
+
+  const montants = buildInstallments({ totalCents, lines: promises });
+  const parId = new Map<string, number>();
+  promises.forEach((p, i) => parId.set(p.id, montants[i]!.amountCents));
+  return parId;
+}
+
+/** Somme déjà rattachée à UNE échéance (la capacité se juge dessus, en base, sous le verrou). */
+const installmentPaidSql = (tenantId: string, installmentId: string) => sql`COALESCE((
+  SELECT SUM(p."amount_cents")::int FROM "erp_payments" p
+   WHERE p."tenant_id" = ${tenantId}::uuid AND p."installment_id" = ${installmentId}::uuid
+), 0)`;
 
 /**
  * Enregistre un règlement. DEUX instructions, et c'est la première qui décide :
@@ -1180,6 +1236,14 @@ export type PaymentResult =
  *
  * La somme des règlements n'est JAMAIS un total stocké qu'on incrémenterait : elle se relit
  * depuis les écritures, ce qui rend l'état de règlement réparables sans écriture de correction.
+ *
+ * FEATURE 044, **ADDITIF** : quand le règlement nomme une `installmentId`, la même instruction porte
+ * en plus (a) la cible rattachée au **même** document (`EXISTS` sur `erp_document_installments`, FK
+ * composite `erp_payments_installment_fk` en base), (b) la **capacité par échéance** — le montant
+ * résolu de la ligne, lui-même verrouillé par `d."total_cents" = ${total}` puisque c'est ce total qui
+ * le calcule — et (c) le plafond du document, qui reste : une échéance n'ouvre pas le droit de dépasser
+ * le total. Aucun `installmentId` = **exactement** le comportement et les refus d'avant (non-régression
+ * testée). Il n'existe pas de seconde voie d'encaissement.
  */
 export async function addPayment(
   tenantId: string,
@@ -1193,6 +1257,22 @@ export async function addPayment(
   if (!allowed.ok) return { ok: false, reason: "not_encaissable", message: allowed.reason };
 
   const paidOn = input.paidOn?.trim() || todayIsoUtc();
+  const installmentId = input.installmentId ?? null;
+
+  let cibleCents: number | null = null;
+  if (installmentId !== null) {
+    const plan = await resolvedInstallments(tenantId, input.documentId, document.totalCents);
+    const amount = plan?.get(installmentId);
+    if (amount === undefined) {
+      return {
+        ok: false,
+        reason: "installment_not_found",
+        message: "Cette échéance n'appartient pas à ce document (ou n'existe pas dans votre espace).",
+      };
+    }
+    cibleCents = amount;
+  }
+
   const room = await executeRows<{ id: string | null }>(sql`
     UPDATE "erp_documents" AS d
        SET "updated_at" = now()
@@ -1204,12 +1284,47 @@ export async function addPayment(
              SELECT SUM(p."amount_cents")::int FROM "erp_payments" p
               WHERE p."tenant_id" = d."tenant_id" AND p."document_id" = d."id"
            ), 0) + ${input.amountCents}
+       ${
+         cibleCents === null || installmentId === null
+           ? sql``
+           : sql`AND d."total_cents" = ${document.totalCents}
+                 AND EXISTS (
+                   SELECT 1 FROM "erp_document_installments" i
+                    WHERE i."tenant_id" = d."tenant_id"
+                      AND i."id" = ${installmentId}::uuid
+                      AND i."document_id" = d."id"
+                 )
+                 AND ${cibleCents} >= ${installmentPaidSql(tenantId, installmentId)} + ${input.amountCents}`
+       }
      RETURNING d."id"
   `);
 
   if (!room[0]?.id) {
     const fresh = await getDocument(tenantId, input.documentId);
     const capacity = fresh ? outstandingCents(fresh.totalCents, fresh.paidCents) : 0;
+    if (installmentId !== null && cibleCents !== null) {
+      // Nommer **le** garde-fou qui a manqué, avec des faits relus — jamais ce que le client envoyait.
+      if (fresh && fresh.totalCents !== document.totalCents) {
+        return {
+          ok: false,
+          reason: "plan_changed",
+          message: `Le total du document a changé depuis la résolution de l'échéancier (relu : ${fresh.totalCents} centimes). Le règlement n'a pas été écrit.`,
+        };
+      }
+      const [deja] = await executeRows<{ deja: number }>(sql`
+        SELECT ${installmentPaidSql(tenantId, installmentId)} AS "deja"
+      `);
+      const place = installmentCapacityCents(cibleCents, deja?.deja ?? 0);
+      if (input.amountCents > place) {
+        return {
+          ok: false,
+          reason: "installment_over_capacity",
+          message: `Ce règlement dépasse l'échéance visée. Il reste ${place} centimes à encaisser sur cette échéance.`,
+          allowedCents: place,
+          installmentId,
+        };
+      }
+    }
     return {
       ok: false,
       reason: "over_capacity",
@@ -1224,6 +1339,7 @@ export async function addPayment(
       .values({
         tenantId,
         documentId: input.documentId,
+        installmentId,
         amountCents: input.amountCents,
         method: input.method ?? "transfer",
         reference: normalizeOptionalText(input.reference),
@@ -1245,6 +1361,7 @@ function toPaymentRow(r: PaymentRecord): PaymentRow {
   return {
     id: r.id,
     documentId: r.documentId,
+    installmentId: r.installmentId,
     amountCents: r.amountCents,
     method: r.method,
     reference: r.reference,

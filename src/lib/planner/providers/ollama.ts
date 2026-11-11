@@ -9,7 +9,7 @@
  * Résout la référence de preuve historiquement fantôme de `local-llm` (#19)
  * (`.../providers/ollama.ts`) par une implémentation réellement présente.
  */
-import { plannerConfig } from "../config";
+import { plannerConfig, modelForRole, type OllamaModelRole } from "../config";
 
 export interface ChatMessage {
   role: "system" | "user" | "assistant";
@@ -20,7 +20,9 @@ type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
 export interface OllamaProvider {
   /** Génère une sortie **JSON** (format=json) ; renvoie l'objet parsé ou lève. */
-  generateJson(messages: ChatMessage[], opts?: { timeoutMs?: number }): Promise<unknown>;
+  generateJson(messages: ChatMessage[], opts?: { timeoutMs?: number; role?: OllamaModelRole; model?: string }): Promise<unknown>;
+  /** Génère du **texte libre** (conversation Q/R) ; renvoie le texte brut. */
+  generateText(messages: ChatMessage[], opts?: { timeoutMs?: number; role?: OllamaModelRole; model?: string }): Promise<{ text: string; model: string }>;
   /** Renvoie les vecteurs d'embedding pour chaque texte (dimension du modèle). */
   embed(texts: string[], opts?: { timeoutMs?: number }): Promise<number[][]>;
 }
@@ -116,16 +118,36 @@ export function createOllamaProvider(deps?: { fetchImpl?: FetchLike; config?: Re
     });
   }
 
+  /** Modèle effectif : surcharge explicite (validée) > rôle > genModel. */
+  function effectiveModel(opts?: { role?: OllamaModelRole; model?: string }): string {
+    const explicit = opts?.model?.trim();
+    if (explicit && (["lfm3:1.7b", "lfm2.5:8b", "lfm2.5:24b", "hf.co/LiquidAI/LFM3-VL-2B-GGUF", "hf.co/LiquidAI/LFM3-Audio-2B-GGUF", "hf.co/LiquidAI/LFM3-Omni-2B-GGUF", "gemma4:e2b", "qwen3:4b", "qwen2.5-coder:3b", "qwen3:1.7b"] as readonly string[]).includes(explicit)) return explicit;
+    return modelForRole(opts?.role ?? "tools", cfg);
+  }
+
   return {
     async generateJson(messages, opts) {
+      const model = effectiveModel(opts);
       const data = (await postJson(
         "/api/chat",
-        { model: cfg.genModel, stream: false, think: false, format: "json", messages },
+        { model, stream: false, think: false, format: "json", messages },
         opts?.timeoutMs ?? cfg.planTimeoutMs,
       )) as { message?: { content?: string }; content?: string };
       const content = data?.message?.content ?? data?.content;
       if (typeof content !== "string") throw new OllamaError("bad_response", "Contenu de chat absent.");
       return extractJson(content);
+    },
+
+    async generateText(messages, opts) {
+      const model = effectiveModel(opts);
+      const data = (await postJson(
+        "/api/chat",
+        { model, stream: false, think: false, messages, options: { num_predict: 150 } },
+        opts?.timeoutMs ?? cfg.planTimeoutMs,
+      )) as { message?: { content?: string }; content?: string };
+      const content = (data?.message?.content ?? data?.content ?? "").trim();
+      if (!content) throw new OllamaError("bad_response", "Contenu de chat absent.");
+      return { text: content.slice(0, 2000), model };
     },
 
     async embed(texts, opts) {

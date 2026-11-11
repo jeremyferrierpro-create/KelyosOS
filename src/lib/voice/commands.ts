@@ -18,6 +18,10 @@ import { APP_MAP, APPS, type AppId } from "@/lib/apps";
 export const VOICE_COMMAND_KINDS = [
   "mission.create",
   "app.open",
+  "mail.read",
+  "mail.reply",
+  "mail triage",
+  "mail.agenda",
   "mission.execute",
   "help",
   "unknown",
@@ -116,7 +120,18 @@ export const VOICE_APP_ALIASES: Record<AppId, readonly string[]> = {
   terminal: ["terminal", "console", "shell"],
   files: ["fichiers", "files"],
   notes: ["notes", "note"],
+  calendar: ["agenda", "calendrier", "calendars", "rendez-vous", "rendez vous", "planning", "evenements", "événements", "event"],
+  mail: ["mail", "mails", "messagerie", "courrier", "courriels", "gmail"],
   settings: ["reglages", "parametres", "settings", "preferences"],
+  // 030 T023 — la douzième entrée d'une liste FERMÉE : aucune règle nouvelle, le test « toutes les
+  // applications du registre sont adressables » (`commands.test.ts:177`) rougit tout seul si l'entrée
+  // manque, et le libellé entendu reste dérivé de `APP_MAP` (`:275`).
+  diagrammes: ["diagrammes", "diagramme", "les diagrammes", "atelier"],
+  // 032 T018/T023 — la treizième entrée d'une liste FERMÉE. `"atelier"` **n'est pas revendiqué** (D-9) :
+  // `diagrammes` le possède déjà et l'index est une `Map` remplie dans l'ordre de `APPS` — un alias revendiqué
+  // deux fois est volé au dernier inscrit (`commands.test.ts:246` garde la collision).
+  maquettes: ["maquettes", "maquette", "maquettage", "wireframes", "wireframe"],
+  production: ["production", "production web", "hub", "chantier", "affaire", "deal"],
 };
 
 /** Articles et qualificatifs retirés avant de comparer une cible d'application. */
@@ -124,7 +139,7 @@ const FILLER_PREFIX =
   /^(?:l'|d'|le\s+|la\s+|les\s+|un\s+|une\s+|des\s+|de\s+la\s+|de\s+|du\s+|application\s+|app\s+|fenetre\s+|page\s+)/;
 
 export const VOICE_HELP =
-  "Je peux créer une mission ou ouvrir une application. Dites par exemple « crée une mission pour relancer les factures » ou « ouvre la facturation ». Je n'exécute jamais une mission : l'exécution reste un geste explicite.";
+  "Je peux créer une mission, ouvrir une application, lire le courrier, trier, voir l'agenda, créer un rendez-vous ou préparer une réponse : « lis mes mails non lus », « trie mes mails », « mes rendez-vous », « crée un rendez-vous demain 10h avec Marie », « réponds ». Aucun envoi vocal. Je n'exécute jamais une mission : l'exécution reste un geste explicite.";
 
 export const VOICE_EXECUTE_REFUSAL =
   "La voix n'exécute rien. Elle peut créer une mission ; l'exécution reste un geste explicite, depuis le tableau de bord.";
@@ -228,6 +243,27 @@ export function parseVoiceCommand(input: string): VoiceCommand {
       label: "Commande vide",
       reason: "Aucune commande n'a été reçue. Dites « aide » pour connaître les formes comprises.",
     };
+  }
+
+  if (/^(?:lis|lire|lis-moi) (?:mes|les) (?:mails|emails|courriels|messages)(?: (?:non lus|importants|suivis))?$/.test(text)) {
+    return { kind: "mail.read", text, appId: "mail", label: "Lire mes mails" };
+  }
+  if (/^reponds(?: (?:a ce mail|au mail|a ce message))?$/.test(text)) {
+    return { kind: "mail.reply", text, appId: "mail", label: "Préparer une réponse" };
+  }
+  if (/^(?:trie|classe|archive|corbeille|supprime|etoile|marque) (?:mes |les |ce |cet |cette )?(?:mails|courriels|messages|mail)(?: (?:lus|non lus|suivis|importants|en spam|a la corbeille))?$/.test(text)) {
+    return { kind: "mail triage", text, appId: "mail", label: "Trier le courrier" };
+  }
+  const agendaCreate = /^(?:cree|creez|creer|ajoute|ajoutez|ajouter|planifie|planifiez|planifier)\s+(?:un\s+|une\s+)?(?:rendez-vous|rendez vous|reunion|evenement|event)\b(.*)$/.exec(text);
+  if (agendaCreate) {
+    return { kind: "mail.agenda", text, appId: "calendar", label: "Créer un rendez-vous", matched: agendaCreate[1]?.trim() || agendaCreate[0], request: (agendaCreate[1] ?? "").trim() || undefined };
+  }
+  const agendaCancel = /^(?:supprime|supprimez|supprimer|annule|annulez|annuler|deplace|deplacez|deplacer|reporte|reportez|reporter)\s+(?:le\s+|la\s+|l'|mon\s+|ma\s+)?(?:rendez-vous|rendez vous|reunion|evenement|event)\b(.*)$/.exec(text);
+  if (agendaCancel) {
+    return { kind: "mail.agenda", text, appId: "calendar", label: "Gérer un rendez-vous", matched: agendaCancel[1]?.trim() || agendaCancel[0], request: (agendaCancel[1] ?? "").trim() || undefined };
+  }
+  if (/^(?:agenda|calendrier|prochains rendez-vous|mes rendez-vous|mon planning|ouvre l'agenda|ouvre le calendrier|affiche l'agenda|montre l'agenda|voir l'agenda)(?: (?:de |du |de la )?(?:demain|cette semaine|semaine prochaine))?$/.test(text)) {
+    return { kind: "mail.agenda", text, appId: "calendar", label: "Voir l'agenda" };
   }
 
   // 1. Aide — avant tout, pour qu'« aide » ne soit jamais interprété comme une cible.
