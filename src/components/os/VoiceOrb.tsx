@@ -30,6 +30,7 @@ import {
   stopSpeaking,
 } from "@/lib/voice";
 import type { VoiceOutcome } from "@/lib/voice/commands";
+import { isStopCommand } from "@/lib/voice/stopwords";
 // 08/11/2026 — moteur #10 (geste C) : l'état d'écoute et le barge-in sont tenus par `src/lib/voice/runtime.ts`,
 // pas par une table d'étiquettes locale. Les libellés DÉRIVENT des capacités réellement mesurées : un état
 // « écoute » sans moteur de reconnaissance ne peut plus s'afficher comme une écoute.
@@ -108,6 +109,8 @@ export default function VoiceOrb() {
   const retryRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** Historique de conversation Q/R (10 tours max, éphémère, jamais persisté). */
   const convoRef = useRef<Array<{ role: "user" | "assistant"; content: string }>>([]);
+  /** Interruption de la lecture streamée par une stop-word vocale (specs/057 FR-004). */
+  const speechAbortRef = useRef(false);
   /** Barge-in : une prise de parole pendant la lecture coupe le sidecar + navigateur. */
   const bargeIn = useCallback(async () => {
     const { stopLocalAudio } = await import("@/lib/voice/tts-local");
@@ -162,6 +165,87 @@ export default function VoiceOrb() {
       setMode("idle");
     }
   }, []);
+
+  /**
+   * Q/R STREAMÉE (specs/057 FR-003) : le cerveau répond en SSE, chaque phrase
+   * complète part en synthèse dès sa formation — première phrase audible en
+   * ~3 s au lieu de ~10 s. Renvoie le texte complet pour l'outcome affiché.
+   */
+  const streamAnswer = useCallback(
+    async (
+      question: string,
+      history: Array<{ role: "user" | "assistant"; content: string }>,
+      project?: { dealId?: string },
+    ): Promise<{ text: string; model: string } | null> => {
+      const { speakLocal, stopLocalAudio } = await import("@/lib/voice/tts-local");
+      const res = await fetch("/api/voice/ask", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ question, history, role: "converse", project, stream: true }),
+        credentials: "same-origin",
+      });
+      if (!res.ok || !res.body) return null;
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = "";
+      let pending = "";
+      let full = "";
+      let model = "";
+      speechAbortRef.current = false;
+      setMode("speaking");
+      const nextSentence = (): string | null => {
+        const m = pending.match(/^[\s\S]*?[.!?…]+(?=\s|$)/);
+        if (!m) return null;
+        pending = pending.slice(m[0].length);
+        return m[0].replace(/\s+/g, " ").trim() || null;
+      };
+      try {
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buf += decoder.decode(value, { stream: true });
+          let idx: number;
+          while ((idx = buf.indexOf("\n\n")) >= 0) {
+            const evt = buf.slice(0, idx);
+            buf = buf.slice(idx + 2);
+            if (!evt.startsWith("data:")) continue;
+            let delta = "";
+            try {
+              const j = JSON.parse(evt.slice(5).trim()) as { delta?: string; model?: string; error?: string };
+              if (j.error) throw new Error(j.error);
+              delta = j.delta ?? "";
+              if (j.model) model = j.model;
+            } catch (e) {
+              if (e instanceof SyntaxError) continue;
+              throw e;
+            }
+            pending += delta;
+            full += delta;
+            for (;;) {
+              const s = nextSentence();
+              if (!s || speechAbortRef.current) break;
+              try {
+                await speakLocal(s);
+              } catch {
+                /* synthèse : on continue le flux même si une phrase échoue */
+              }
+            }
+          }
+        }
+        if (!speechAbortRef.current && pending.trim()) {
+          try {
+            await speakLocal(pending.trim());
+          } catch { /* idem */ }
+        }
+      } finally {
+        speechAbortRef.current = false;
+        reader.cancel().catch(() => undefined);
+        stopLocalAudio();
+      }
+      return full.trim() ? { text: full.trim(), model } : null;
+    },
+    [],
+  );
 
   const clearRetry = () => {
     if (retryRef.current) {
@@ -245,6 +329,25 @@ export default function VoiceOrb() {
           const history = convoRef.current.slice(-10).map((t) => ({ role: t.role as "user" | "assistant", content: t.content }));
           const dealId = (document.querySelector('[data-testid="production-app"] input[aria-label="Identifiant d\'affaire"]') as HTMLInputElement | null)?.value?.trim() ?? "";
           const uuid = dealId.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i)?.[0];
+          // STREAM D'ABORD (specs/057) : la première phrase part en synthèse dès
+          // sa formation (~3 s) ; le texte complet arrive en SSE. Repli JSON sinon.
+          const streamed = await streamAnswer(trimmed, history, uuid ? { dealId: uuid } : undefined).catch(() => null);
+          if (streamed) {
+            const tour: Array<{ role: "user" | "assistant"; content: string }> = [
+              { role: "user", content: trimmed },
+              { role: "assistant", content: streamed.text },
+            ];
+            convoRef.current = [...convoRef.current, ...tour].slice(-10);
+            const conversed: VoiceOutcome = {
+              status: "refused",
+              command: result.command,
+              code: "unknown",
+              message: `Je n'ai pas compris comme commande — voici la réponse du modèle local :\n\n${streamed.text}\n\n(Modèle local : ${streamed.model || "ollama"} — dis « aide » pour les commandes d'action.)`,
+            };
+            setOutcome(conversed);
+            settled = true;
+            return;
+          }
           const ctrl = new AbortController();
           const timer = setTimeout(() => ctrl.abort(), 30000);
           let res: Response;
@@ -312,7 +415,7 @@ export default function VoiceOrb() {
       }
       await speakThrough(result.message);
     },
-    [speakThrough],
+    [speakThrough, streamAnswer],
   );
 
   const startListening = useCallback(() => {
@@ -333,7 +436,17 @@ export default function VoiceOrb() {
     const handlers = {
       onResult: (text: string, final: boolean) => {
         setTranscript(text);
-        if (final && text.trim()) void run(text);
+        if (!final || !text.trim()) return;
+        // STOP VOCAL (specs/057 FR-004) : « stop », « tais-toi »… est une
+        // interruption, jamais une commande — matching local, zéro LLM.
+        if (isStopCommand(text)) {
+          speechAbortRef.current = true;
+          void bargeIn();
+          setNotice("Interrompu par la voix.");
+          if (modeRef.current === "speaking") setMode("listening");
+          return;
+        }
+        void run(text);
       },
       onEnd: () => {
         // Rejouer l'écoute n'a de sens que si RIEN n'a échoué : une erreur fatale rejouée

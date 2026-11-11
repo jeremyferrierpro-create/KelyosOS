@@ -207,7 +207,11 @@ export default function Boot() {
     const BOOT_MIN_MS = 3000;
     const elapsed = Date.now() - bootT0.current;
     const wait = reduce ? 0 : Math.max(1100, BOOT_MIN_MS - Math.max(0, elapsed));
-    const t = setTimeout(() => setBooted(true), wait);
+    const t = setTimeout(() => {
+      setBooted(true);
+      // Lancement automatique de la voix apres le boot (scan systeme termine).
+      useOS.getState().setVoiceMode(true);
+    }, wait);
     return () => clearTimeout(t);
   }, [phase, reduce, setBooted, runId]);
 

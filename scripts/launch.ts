@@ -1031,6 +1031,90 @@ function setupGracefulShutdown(childProcess: ChildProcess | undefined) {
 
 // ─── Point d'entrée ───────────────────────────────────────────────────────────
 
+/**
+ * Demarre le sidecar TTS local (NeuTTS) s'il n'est pas deja actif.
+ * Non fatal : si le venv ou le sidecar manque, on continue (repli navigateur).
+ */
+async function startVoiceSidecar(): Promise<boolean> {
+  // Verifier si deja actif
+  try {
+    const res = await fetch("http://127.0.0.1:8765/health", { signal: AbortSignal.timeout(2000) });
+    if (res.ok) return true;
+  } catch { /* pas actif, on tente de le lancer */ }
+
+  const venvPython = path.join(ROOT_DIR, ".venv-tts", "Scripts", "python.exe");
+  const sidecarScript = path.join(ROOT_DIR, "scripts", "kelyos-tts-sidecar.py");
+  if (!fs.existsSync(venvPython) || !fs.existsSync(sidecarScript)) {
+    return false;
+  }
+
+  return new Promise<boolean>((resolve) => {
+    const child = spawn(venvPython, [sidecarScript], {
+      cwd: ROOT_DIR,
+      stdio: "ignore",
+      detached: true,
+      env: { ...process.env },
+    });
+    child.unref();
+
+    // Attendre que le sidecar reponde (max 15s)
+    const start = Date.now();
+    const check = async () => {
+      if (Date.now() - start > 15000) { resolve(false); return; }
+      try {
+        const res = await fetch("http://127.0.0.1:8765/health", { signal: AbortSignal.timeout(2000) });
+        if (res.ok) { resolve(true); return; }
+      } catch { /* pas encore pret */ }
+      setTimeout(check, 1000);
+    };
+    setTimeout(check, 2000);
+  });
+}
+
+/**
+ * Speaches (STT faster-whisper + TTS Kokoro) — autostart non fatal.
+ * Le serveur vit hors du dépôt (`KELYOS_SPEACHES_DIR`, défaut `../speaches`)
+ * avec son venv uv ; s'il est déjà sain on ne relance rien.
+ */
+async function startSpeaches(): Promise<boolean> {
+  try {
+    const res = await fetch("http://127.0.0.1:8000/health", { signal: AbortSignal.timeout(2000) });
+    if (res.ok) return true;
+  } catch { /* pas actif, on tente de le lancer */ }
+
+  const speachesDir = process.env.KELYOS_SPEACHES_DIR ?? path.join(ROOT_DIR, "..", "speaches");
+  const uvicorn = path.join(speachesDir, ".venv", "Scripts", "uvicorn.exe");
+  if (!fs.existsSync(uvicorn)) return false;
+
+  return new Promise<boolean>((resolve) => {
+    const child = spawn(uvicorn, [
+      "--factory", "--host", "127.0.0.1", "--port", "8000",
+      "speaches.main:create_app",
+    ], {
+      cwd: speachesDir,
+      stdio: "ignore",
+      detached: true,
+      env: {
+        ...process.env,
+        HF_HUB_DISABLE_SYMLINKS: "1",
+        WHISPER__INFERENCE_DEVICE: process.env.WHISPER__INFERENCE_DEVICE ?? "cpu",
+      },
+    });
+    child.unref();
+
+    const start = Date.now();
+    const check = async () => {
+      if (Date.now() - start > 25000) { resolve(false); return; }
+      try {
+        const res = await fetch("http://127.0.0.1:8000/health", { signal: AbortSignal.timeout(2000) });
+        if (res.ok) { resolve(true); return; }
+      } catch { /* pas encore pret */ }
+      setTimeout(check, 1000);
+    };
+    setTimeout(check, 1500);
+  });
+}
+
 async function main() {
   const totalStart = performance.now();
 
@@ -1068,6 +1152,23 @@ async function main() {
   await checkDwwm(dbStatus);
 
   // Étape 5 : Serveur
+  // Sidecar TTS local (NeuTTS) - non fatal si absent
+  const sidecarOk = await startVoiceSidecar();
+  if (sidecarOk) {
+    logOk("Sidecar TTS local (NeuTTS) demarre sur 127.0.0.1:8765");
+  } else {
+    logWarn("Sidecar TTS local non disponible - repli navigateur (Web Speech).");
+  }
+
+  // Speaches (STT + Kokoro TTS) — autostart non fatal ; le scanner Boot
+  // lira l'état réel pour le cerveau.
+  const speachesOk = await startSpeaches();
+  if (speachesOk) {
+    logOk("Speaches (STT + Kokoro TTS) actif sur 127.0.0.1:8000");
+  } else {
+    logWarn("Speaches absent sur 127.0.0.1:8000 - STT/TTS navigateur utilises.");
+  }
+
   const serverResult = await launchServer(config.port, config.host);
   if (serverResult.action === "error") {
     printFailureSummary("Serveur Next.js", serverResult.message, `Libérez le port ${config.port} ou utilisez PORT=<autre>`);

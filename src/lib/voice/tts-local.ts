@@ -21,6 +21,8 @@ export const TTS_VOICE = "ff_siwis";
 export interface TtsSpeakOptions {
   /** Voix nommée côté moteur (défaut : voix française Kokoro). */
   voice?: string;
+  /** Débit de lecture (Kokoro `speed`, défaut 0,95 — moins agressif). */
+  speed?: number;
   /** Lecture seule du statut : ne joue rien, rend la disponibilité. */
   probeOnly?: boolean;
 }
@@ -110,7 +112,6 @@ export async function speakLocal(text: string, opts: TtsSpeakOptions = {}): Prom
   const plain = String(text ?? "").replace(/\s+/g, " ").trim();
   if (!plain) return { ok: true, engine: "speaches", message: "Rien à lire." };
   // Le bouclage est verifie cote serveur par le proxy same-origin.
-  // Le bouclage est verifie cote serveur par le proxy same-origin.
   if (opts.probeOnly) {
     try {
       const res = await fetch("/api/voice/local/health", { method: "GET" });
@@ -125,13 +126,13 @@ export async function speakLocal(text: string, opts: TtsSpeakOptions = {}): Prom
     }
     return { ok: false, engine: "browser", message: "Services TTS locaux injoignables." };
   }
-  // 1. Speaches / Kokoro-82M — voix française, licence Apache-2.0.
-  if (true) {
+  // 1. Speaches / Kokoro-82M via proxy same-origin — voix française, Apache-2.0.
+  {
     try {
       const res = await fetch("/api/voice/local/speak", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ text: plain, voice: opts.voice ?? TTS_VOICE }),
+        body: JSON.stringify({ text: plain, voice: opts.voice ?? TTS_VOICE, speed: opts.speed }),
       });
       if (res.ok) {
         const engine = (res.headers.get("x-tts-engine") === "speaches" ? "speaches" : "sidecar") as "speaches" | "sidecar";

@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { baseContext, runGuarded } from "@/lib/kernel/http";
 import { resolveAuth, requireScope } from "@/lib/kernel/auth";
@@ -41,6 +41,8 @@ const AskSchema = z.object({
     contactId: z.string().uuid().optional(),
     label: z.string().max(200).optional(),
   }).optional(),
+  /** `true` → réponse en SSE (delta par delta) pour la lecture phrase par phrase. */
+  stream: z.boolean().optional().default(false),
 });
 
 export async function POST(req: NextRequest) {
@@ -83,7 +85,7 @@ export async function POST(req: NextRequest) {
         { fields: parsed.error.issues.map((i) => i.path.join(".")) },
       );
     }
-    const { question, history, role, model, project } = parsed.data;
+    const { question, history, role, model, project, stream } = parsed.data;
 
     const config = plannerConfig();
     const url = new URL(config.ollamaUrl);
@@ -165,17 +167,45 @@ export async function POST(req: NextRequest) {
         ? `\nAffaire ouverte dans le hub 042 (lue en base, jamais inventée) :\n${dealBlock}`
         : "";
 
+    const messages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [
+      { role: "system", content: system },
+      ...history.map((t) => ({ role: t.role as "user" | "assistant", content: t.content })),
+      { role: "user" as const, content: `${question}${projectLine}${contextBlock ? `\n\nMémoire (lecture seule, à citer sans inventer) :\n${contextBlock}` : ""}` },
+    ];
+
     try {
       const provider = createOllamaProvider({ config });
-      const userContent = `${question}${projectLine}${contextBlock ? `\n\nMémoire (lecture seule, à citer sans inventer) :\n${contextBlock}` : ""}`;
-      const out = await provider.generateText(
-        [
-          { role: "system", content: system },
-          ...history.map((t) => ({ role: t.role as "user" | "assistant", content: t.content })),
-          { role: "user" as const, content: userContent },
-        ],
-        { role: effectiveRole, model: wanted || undefined, timeoutMs: 60000 },
-      );
+      if (stream && provider.streamText) {
+        // SSE : chaque delta part dès qu'Ollama l'émet — le client découpe en
+        // phrases et lance la synthèse au fil de l'eau (specs/057 FR-003).
+        const encoder = new TextEncoder();
+        const gen = provider.streamText(messages, { role: effectiveRole, model: wanted || undefined, timeoutMs: 60000 });
+        const body = new ReadableStream<Uint8Array>({
+          async start(controller) {
+            try {
+              let result: { text: string; model: string } | undefined;
+              for (;;) {
+                const step = await gen.next();
+                if (step.done) { result = step.value; break; }
+                controller.enqueue(encoder.encode(`data: ${JSON.stringify({ delta: step.value })}\n\n`));
+              }
+              controller.enqueue(encoder.encode(`data: ${JSON.stringify({ done: true, model: result?.model ?? effectiveModel })}\n\n`));
+            } catch (err) {
+              controller.enqueue(encoder.encode(`data: ${JSON.stringify({ error: err instanceof Error ? err.message : "stream_error" })}\n\n`));
+            } finally {
+              controller.close();
+            }
+          },
+        });
+        return new NextResponse(body, {
+          headers: {
+            "content-type": "text/event-stream; charset=utf-8",
+            "cache-control": "no-cache, no-transform",
+            "x-accel-buffering": "no",
+          },
+        });
+      }
+      const out = await provider.generateText(messages, { role: effectiveRole, model: wanted || undefined, timeoutMs: 60000 });
       return { text: out.text, model: out.model || effectiveModel, provider: "ollama", role: effectiveRole, grounded: contextBlock.length > 0 };
     } catch {
       throw KernelError.unavailable(

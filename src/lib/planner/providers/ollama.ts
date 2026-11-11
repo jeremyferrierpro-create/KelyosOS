@@ -23,6 +23,8 @@ export interface OllamaProvider {
   generateJson(messages: ChatMessage[], opts?: { timeoutMs?: number; role?: OllamaModelRole; model?: string }): Promise<unknown>;
   /** Génère du **texte libre** (conversation Q/R) ; renvoie le texte brut. */
   generateText(messages: ChatMessage[], opts?: { timeoutMs?: number; role?: OllamaModelRole; model?: string }): Promise<{ text: string; model: string }>;
+  /** Diffusion token par token (stream Ollama) — chaque fragment de contenu est rendu tel quel. Optionnel : les mocks/tests peuvent l'omettre. */
+  streamText?(messages: ChatMessage[], opts?: { timeoutMs?: number; role?: OllamaModelRole; model?: string }): AsyncGenerator<string, { text: string; model: string }, void>;
   /** Renvoie les vecteurs d'embedding pour chaque texte (dimension du modèle). */
   embed(texts: string[], opts?: { timeoutMs?: number }): Promise<number[][]>;
 }
@@ -148,6 +150,60 @@ export function createOllamaProvider(deps?: { fetchImpl?: FetchLike; config?: Re
       const content = (data?.message?.content ?? data?.content ?? "").trim();
       if (!content) throw new OllamaError("bad_response", "Contenu de chat absent.");
       return { text: content.slice(0, 2000), model };
+    },
+
+    async *streamText(messages, opts) {
+      const model = effectiveModel(opts);
+      const { signal, cleanup } = timeoutSignal(opts?.timeoutMs ?? cfg.planTimeoutMs);
+      let res: Response;
+      try {
+        res = await doFetch(`${cfg.ollamaUrl}/api/chat`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ model, stream: true, think: false, messages, options: { num_predict: 150 } }),
+          signal,
+        });
+      } catch {
+        cleanup();
+        throw new OllamaError(signal.aborted ? "timeout" : "unreachable", "Service local injoignable.");
+      }
+      if (!res.ok || !res.body) {
+        cleanup();
+        throw new OllamaError("bad_response", `Réponse HTTP ${res.status}.`);
+      }
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let full = "";
+      try {
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          let nl: number;
+          while ((nl = buffer.indexOf("\n")) >= 0) {
+            const line = buffer.slice(0, nl).trim();
+            buffer = buffer.slice(nl + 1);
+            if (!line) continue;
+            try {
+              const chunk = JSON.parse(line) as { message?: { content?: string }; done?: boolean };
+              const delta = chunk.message?.content ?? "";
+              if (delta) {
+                full += delta;
+                yield delta;
+              }
+              if (chunk.done) break;
+            } catch {
+              /* ligne partielle ou non-JSON : ignorée, le flux continue */
+            }
+          }
+        }
+      } finally {
+        cleanup();
+        reader.cancel().catch(() => undefined);
+      }
+      if (!full.trim()) throw new OllamaError("bad_response", "Contenu de chat absent.");
+      return { text: full.slice(0, 2000), model };
     },
 
     async embed(texts, opts) {
