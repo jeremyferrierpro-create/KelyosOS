@@ -27,7 +27,7 @@ l'argent, ensuite le hub.**
 |---|---|---|---|---|---|---|---|
 | 1 | **Brief client** | demande + infos client | fiche client enrichie | relecture | CRM (`crm_contacts`, identité légale 0022) | **EXISTE** (SIREN, adresses, TVA en lignes) | `specs/038` (CRM complet) |
 | 2 | **Détermination des besoins** | brief | cahier des charges (document) | **validation du CDC** | LLM #19 + artefacts #25 | **PARTIEL** : #19 `CONTRACT-PROVEN`, aucun CDC typé | `specs/036` (cerveau local) |
-| 3 | **Modélisation** | CDC validé | MCD/MLD, diagrammes UML (cas d'utilisation, séquence, activité, classes) | validation | atelier diagrammes | **ABSENT** : `specs/030` est un **emplacement réservé**, aucun fichier | `specs/030` (C-109) |
+| 3 | **Modélisation** | CDC validé | MCD/MLD, diagrammes UML (cas d'utilisation, séquence, activité, classes) | validation | atelier diagrammes (**application**, pas un moteur `#31` — D-8 ; la persistance est `#25`, révisé par la mesure) | **PARTIEL — `specs/030` LIVRÉ‑PROUVÉ le 08/11/2026, mais le segment reste OUVERT.** Ligne d'avant, conservée avec sa date (invariant 14) : « **ABSENT** : `specs/030` est un **emplacement réservé**, aucun fichier » — vrai à l'admission du 04/11 au matin, faux depuis. **Mesuré** : **12ᵉ** application **Diagrammes** au dock, moteur de rendu **local** (les **30** dépendances ne contiennent **ni mermaid ni svg ni png**), **cinq** natures tenues — **flux** (= activité), **classes**, **séquence**, **ERD**, **C4** — et **cas d'utilisation `NOT_HELD`, grisé à l'écran avec son motif** (D-1 : aucune syntaxe Mermaid native, aucun second moteur improvisé). **MCD et MLD** = deux projections d'**un seul** modèle, validation **bloquante**, DDL **texte** + Drizzle et **diff relu**. **237** tests attribuables (**222** dans **13** fichiers nouveaux + **15** additifs), **2** specs E2E / **6** parcours, preuve live **21** assertions / résidu **0**, **78** voies `/api`, huit portes vertes (`log/v9-gate-*.log`, `log/v9-t029-lot-propre.log`). **Ce qui manque pour fermer le segment, nommé** : (a) le **cas d'utilisation** promis par la colonne « sortie » et **déclaré non tenu** ; (b) l'**entrée « CDC validé » n'est pas consommée** — l'atelier rend et valide des textes que le **hub `specs/042` dictera**, et `042` n'est pas livré ; (c) le **DDL n'est jamais appliqué** (D-6 : texte + diff, décision humaine, acte daté) ; (d) le **reverse est une photographie datée** d'`information_schema` de la base de **l'atelier** sur un **schéma partagé** — **pas** le schéma du client (**248** relations lues → **224** violations nommées, relecture ciblée → **70** lignes) ; (e) **recette humaine** non jouée, et `SC-007` garde un **écart de lettre** (clavier couvert hors navigateur, aucune assertion `keyboard`/`focus` dans les deux specs) | `specs/030` (C-109) **livré** → `specs/042` (C-121) **pour la consommation** |
 | 4 | **Maquettage** | CDC + diagrammes | zoning, wireframes, mockups | validation | atelier maquettage | **ABSENT** : `specs/032` réservé, aucun fichier | `specs/032` (C-111) |
 | 5 | **Chiffrage** | maquette + plan de charge | coût interne, marge, **prix par version** | **validation du prix** | **moteur #29 nouveau** | **ABSENT** : aucune table de service, de taux, de coût | `specs/043` |
 | 6 | **Devis** | chiffrage validé | `erp_documents` `kind='quote'` + PDF/EN 16931 | envoi | ERP (#23, 0022→0025) | **EXISTE** : quote `draft/sent/accepted/refused/cancelled` | `specs/027` |
@@ -38,10 +38,41 @@ l'argent, ensuite le hub.**
 | 11 | **Production** | échéancier + atelier ouvert | site livré, testé, sécurisé | validation de recette | atelier codage + moteur #17 + sandbox | **EN COURS** : #17 `PROVEN-LIVE` **mais écrit dans le dépôt Kelyos** (`root: process.cwd()`) | `specs/039` → `specs/033`, `specs/035` |
 | 12 | **Suites** | livrables | factures d'acompte/solde, maintenance annuelle, docs | validation | ERP + moteur #29 | **PARTIEL** : facturation unitaire existe, pas de récurrence | `specs/043`, `specs/044` |
 
-**Ce que la table dit d'utile** : neuf segments sur douze **s'appuient sur du déjà livré**. Trois sont
-absents et ce sont exactement les trois qui portent l'argent et le temps (3/4/5 → modélisation et
-chiffrage, 8 → relances, 10 → échéancier). Et le segment 11 est **bloqué par un défaut**, pas par un
-manque de fonctionnalité.
+**Ce que la table dit d'utile — paragraphe corrigé en place le 08/11/2026 (invariant 14).** Il écrivait,
+au 31/10 : « neuf segments sur douze **s'appuient sur du déjà livré**. Trois sont absents et ce sont
+exactement les trois qui portent l'argent et le temps (3/4/5 → modélisation et chiffrage, 8 → relances,
+10 → échéancier). Et le segment 11 est **bloqué par un défaut**, pas par un manque de fonctionnalité. »
+**Cette phrase est fausse aujourd'hui, et elle l'était déjà en partie à sa propre date** (elle annonçait
+« trois » puis en listait **cinq** : 3, 4, 5, 8, 10). État **relu des registres** le 08/11 :
+
+- **3 Modélisation** → **PARTIEL**, `specs/030` **LIVRÉ‑PROUVÉ** le 08/11 (ligne ci-dessus, avec ses cinq
+  manques nommés). Le segment n'est **pas** fermé : le hub `specs/042` doit encore le consommer.
+- **4 Maquettage** → **ABSENT**, `specs/032` réservé. **Prochaine unité** de l'ordre ratifié.
+- **5 Chiffrage** → la ligne porte encore **ABSENT** (« aucune table de service, de taux, de coût ») alors
+  que **`specs/043` (C-122 / P067, moteur `#29`) est LIVRÉ‑PROUVÉ le 04/11** et que
+  `drizzle/0031_pricing_engine.sql` est **appliqué** sur Neon (`log/v8-apply-0031.log`).
+- **8 Veille & relances** → la ligne porte encore **ABSENT** (« `crm_deals.stage` est un `varchar(30)`
+  **sans borne** ») alors que **`specs/044` (C-123 / P068, moteur `#30`) est LIVRÉ‑PROUVÉ le 04/11** :
+  `drizzle/0032_pipeline_followups_schedules.sql` **remplace** la borne (`crm_deals_stage_chk`, **dix**
+  valeurs — sept étapes ouvertes + trois issues), et `crm_followups` **existe** (`log/v8-apply-0032.log`).
+  La phrase « sans borne » était **déjà fausse à l'admission** : la probe du 04/11 a relu
+  `crm_deals_stage_chk` **vivante à six valeurs**, et la correction est inscrite au REGISTRE.
+- **10 Échéancier** → la ligne porte encore **ABSENT** alors que `erp_document_installments` **existe**
+  depuis `0032` (avec `erp_payments.installment_id`), en parts **ou** montants, somme exactement
+  **10 000 bps**, état **jamais stocké** (`specs/044/rapport-unite.md` § 1, préflight
+  « tables absentes : **0 / 2** », `log/v8-verify-pipeline.log:4`). **Précision mesurée, pas de confort** :
+  `erp_document_schedules` et `crm_activities` restent **absentes** et c'est la **conception** — la relance
+  est une ligne `crm_followups`, l'échéance une ligne `erp_document_installments`
+  (`specs/044/rapport-unite.md:86`). `0032` crée **2** tables, pas 4.
+- **11 Production** → le défaut cité (`root: process.cwd()`) est **radié** : `specs/039` (C-118) est
+  **LIVRÉ‑PROUVÉ le 31/10**, confinement effectif aux **4** sites mesurés, `D-FK-12` **fermé**.
+
+**Décision de tenue, pas de confort** : les lignes **5, 8, 10 et 11** appartiennent à **leurs** unités
+(`043`, `044`, `039`), closes avant celle-ci. Elles sont **signalées ici avec leur état mesuré** pour que ce
+document ne mente pas par omission, mais elles **ne sont pas réécrites en douce** par `specs/030` : la
+correction de chaque ligne se fait à l'unité qui la porte, avec son log. Ce paragraphe est la **dette de
+consigne** repérée le 08/11 par le contrôle de chaîne T030 ; elle est **dite**, pas soldée par un chiffre
+inventé. **Le segment 12** (« facturer après service rendu ») reste à ouvrir par le hub `specs/042`.
 
 ---
 
@@ -81,6 +112,55 @@ un écran, nommé au §9** — personne n'attend que je recopie un tarif dans un
 | `erp_payment_schedule_lines` | une échéance : libellé, **pourcentage OU montant** (exclusifs), date, rang, rattaché à un `erp_payments` encaissé | somme des pourcentages = **exactement 10 000 bps** ; `percent` et `amount_cents` non tous deux nuls ; rang unique ; une échéance payée ne se réécrit pas |
 | `crm_pipeline_stages` | **le pipeline borné** : `new`, `qualified`, `quoted`, `relance_1..3`, `won`, `lost`, `dead` | `CHECK` sur la liste ; une transition **hors liste** est refusée ; `lost`/`won` terminaux |
 | `crm_followups` | une relance : canal (`mail`/`tel`), échéance, modèle, résultat | FK vers le deal ; un `mail` **passe par l'outbox** (jamais de `fetch` direct) ; une relance à date future n'est pas exécutable |
+
+**Re-mesure du 04/11/2026 (specs/044 T037) — les lignes `crm_pipeline_stages` et `crm_followups` du
+tableau ci-dessus sont corrigées en place, pas effacées (invariant 14).** Cinq faits rendent la prose
+fausse, et chacun se relit dans le dépôt :
+
+1. **Dix étapes, pas huit, et elles ne sont pas dans une table.** § 3 écrivait
+   `new, qualified, quoted, relance_1..3, won, lost, dead` en proposed `crm_pipeline_stages`. **Mesuré** :
+   la liste est `new`, `qualified`, **`proposal`**, `negotiation`, `relance_1`, `relance_2`, `relance_3`,
+   `won`, `lost`, `dead` — **dix** valeurs (`src/lib/crm/pipeline.ts:21-32`), et **aucune** table
+   `crm_pipeline_stages` n'existe ni n'est nécessaire : la borne est un `CHECK` **sur la colonne**
+   `crm_deals.stage`. Le **nom même** de la proposition était donc une fausse phrase, pas une nuance.
+2. **`proposal` est GARDÉ.** Le `quoted` de § 3 n'existe pas : `043`/`017` avaient déjà `proposal` et
+   `negotiation`, et C-123 **n'a pas** le droit de renommer une étape qui porte des lignes existantes.
+   Ce que la feature a fait est **plus étroit et plus honnête** : `drizzle/0032_pipeline_followups_schedules.sql:187-189`
+   **`DROP CONSTRAINT IF EXISTS "crm_deals_stage_chk"` puis `ADD CONSTRAINT`** — la borne de six valeurs
+   (mesurée en base le 03/11, `log/v6-probe-stage-check.log`) est **remplacée**, pas créée. Deux `CHECK`
+   se cumulent en ET : poser la dix-liste **à côté** de l'ancienne aurait refusé chaque étape neuve.
+   La borne est **duo** (décision D-7) : les dix valeurs vivent dans le `CHECK` **et** dans
+   `DEAL_STAGES`, comparées par `src/lib/crm/pipeline-relances.test.ts`.
+3. **UNE table d'échéances, pas deux.** § 3 annonçait `erp_payment_schedules` + `erp_payment_schedule_lines`.
+   **Mesuré** : `0032:116` crée **une** table, `erp_document_installments`, et `0032:169` ajoute la colonne
+   additif `erp_payments.installment_id`. Il n'y a pas d'en-tête d'échéancier parce que **l'en-tête est le
+   document** : son total vient du serveur (invariant 3) et une table parallèle aurait offert un second
+   total à mettre à jour — donc à désaccorder. (Même leçon de nommage que `0031` : § 3 écrivait `ref_*`,
+   le dépôt a livré `erp_services`, `erp_rate_cards`.)
+4. **L'état d'une échéance est DÉRIVÉ, jamais stocké.** § 3 parlait d'« une échéance payée ne se réécrit
+   pas » sans dire **où** lit l'écran. **Mesuré** : `erp_document_installments` ne porte **aucune** colonne
+   `state`, `status`, `settled` ni `paid_cents` (`src/lib/db/schema.ts:1307-1356`) ; l'état
+   (`unpaid`/`partial`/`paid`, `src/lib/erp/reconcile.ts:32`) est calculé à la lecture par
+   `reconcileDocument`/`installmentStateOf` sur les règlements **réellement rattachés**, et la vue
+   `readSchedule` date ce calcul (`asOf`). La preuve live T033 le joue en `information_schema`
+   (`scripts/verify-pipeline-live.ts`, assertion `T-F` : « l'état n'est PAS une colonne »).
+5. **Une relance est une LIGNE `crm_followups` — ni un mail programmé, ni une étape de cadence.** § 3
+   écrivait « un `mail` **passe par l'outbox** (jamais de `fetch` direct) ; une relance à date future
+   n'est pas exécutable ». **Mesuré contre le module joué** : `scheduleFollowup` n'écrit **qu'une** ligne
+   `crm_followups` et **aucune** ligne d'outbox (`src/lib/crm/followups-store.ts:158` — « Programmer n'envoie
+   rien »), donc le mouvement `M4` de la preuve live vérifie **0** ligne `kernel_mail_outbox`. La seconde
+   demi-phrase est **tenue** et rendue par un nom : clôturer avant le jour attendu est refusé
+   `closed_before_due` (`followups-store.ts:216`, la garde vit dans le `WHERE` de la mise à jour). Et
+   programmer **ne déplace pas** l'affaire : les trois paliers `relance_1..3` s'ouvrent **par un geste
+   humain** sur le pipeline (`canTransition`, `pipeline.ts:165`), pas par une file — la cadence est un
+   **nombre de jours**, pas un emploi du temps (décisions D-3/D-5).
+
+**Ce que cette correction ne fait pas** : elle ne déclare **rien** de ces objets **en base**. `0032` est
+**écrite, typée, jouable** — et **non appliquée** : la sonde du 04/11 rend `crm_followups` et
+`erp_document_installments` **absentes** et `erp_payments.installment_id` **absente**
+(`log/v7-gate-7-sonde.log`), et la preuve live s'arrête à son préflight avec **0 assertion jouée**
+(`log/v7-verify-pipeline.log`, sortie **3**). L'acte s'appelle **D-1** (case T010) et exige l'accord
+**daté** du propriétaire.
 
 **Le point qui rend la chaîne fiable** : `estimate_lines` porte à la fois `cost_cents` (ce que ça coûte
 à Kelyos : temps relevé × taux du rôle) et `price_cents` (ce qui est vendu). Sans cette séparation,
@@ -137,7 +217,7 @@ absent, une prestation d'un autre tenant. Chaque refus est **nommé**, aucun n'e
 | le LLM (#19 + C-115 + artefacts #25) | le moteur #29 |
 |---|---|
 | rédige le cahier des charges, les Spécifications Techniques, les docs d'exploitation, le corps du mail client, la notice de recette | calcule coûts, prix, versions, TVA, échéances |
-| propose une structure de diagramme (le **texte** Mermaid), que l'atelier #30 rend et valide | ne produit **aucun** texte |
+| propose une structure de diagramme (le **texte** Mermaid), que l'atelier `specs/030` rend et valide — **corrigé en place le 04/11/2026** : la ligne écrivait « l'atelier **#30** », or `#30` **est** le moteur `pipeline-suivi-echeances` et le catalogue ne nomme **aucun** moteur d'atelier (31 entrées, legacies 1–30) ; le nombre désignait l'**unité**, pas un moteur | ne produit **aucun** texte |
 | peut suggérer un plan de charge (**en jours**, comme hypothèse à valider) | ne devine jamais une durée : une durée non saisie est un refus |
 
 La frontière est une règle, pas une préférence : **un nombre qui sort d'un LLM n'est pas une preuve**.
@@ -174,7 +254,7 @@ signée une fois reste plus gouvernée qu'une file d'attentes que personne ne re
 | 1 | **`specs/039`** (C-118, sandbox) | **Bloquant, et vous l'avez tranché D1.** Livrer le site d'un client aujourd'hui signifierait écrire les fichiers du client **dans le dépôt de Kelyos** (`root: process.cwd()`). Toute la chaîne produit des fichiers : on ferme la porte avant d'ouvrir l'atelier |
 | 2 | **`specs/043`** (C-122, moteur #29 + modèle d'argent) | Sans services, taux, coûts et échéances, le hub n'a rien à calculer ni à envoyer. **C'est le maillon le plus demandé et le plus absent** |
 | 3 | **`specs/044`** (C-123, pipeline, relances, échéancier) | Le segment 8/10/12 : la vente continue sans l'humain. Dépend de 043 (les montants) et de l'outbox (existante) |
-| 4 | **`specs/030`** puis **`specs/032`** (diagrammes, maquettes) | Segments 3 et 4. Slots réservés **vides** : ni spec ni code. Ils alimentent le chiffrage (nombre de maquettes, pages, composants) donc ils viennent **avant** le hub, pas après |
+| 4 | **`specs/030`** puis **`specs/032`** (diagrammes, maquettes) | Segments 3 et 4. **`030` est LIVRÉ‑PROUVÉ le 08/11/2026** (C-109 / P073) ; **`032` reste un slot réservé vide** — ni spec ni code. La phrase d'origine, conservée avec sa date (invariant 14), disait « Slots réservés **vides** : ni spec ni code » pour **les deux** : elle est vraie pour `032`, fausse pour `030` depuis le 04/11. Ils alimentent le chiffrage (nombre de maquettes, pages, composants) donc ils viennent **avant** le hub, pas après |
 | 5 | **`specs/042`** (C-121, Production web = **hub**) | Le hub **orchestre** des capacités qui doivent exister. Construit en premier, il serait une interface sur du vide |
 | 6 | `specs/033`, `specs/035` (codage, déploiement) | Segments 11 et livraison réelle, dans l'atelier fermé par 039 |
 
@@ -182,6 +262,20 @@ signée une fois reste plus gouvernée qu'une file d'attentes que personne ne re
 premier livrable visible de la chaîne complète sera « un devis chiffré et validé pour un client du
 CRM », pas « un site livré » — et c'est délibéré : le devis est le nœud où tout le monde se rencontre
 (client, prix, TVA, échéances, mail).
+
+**Relu du 08/11/2026 par le contrôle de chaîne T030 (`specs/030`) — trois phrases de ce document sont
+périmées, et elles sont signalées avec leur mesure au lieu d'être réécrites par une unité qui ne les
+porte pas** : (1) § 7 ligne 1 justifie `specs/039` par le défaut `root: process.cwd()` — ce défaut est
+**radié**, `D-FK-12` **fermé** le 31/10 sur les **4** sites mesurés (`specs/039`, C-118) ; la place de `039`
+dans l'ordre reste justifiée par l'acquis, plus par le défaut. (2) § 8 écrit « feature `specs/025` =
+passerelle à liste fermée, admise, **non implémentée** » — **C-104 est LIVRÉ‑PROUVÉ le 01/11/2026**
+(`specs/025`, T001–T023 joués, `SCOPE` 18→19) ; l'argument « pas de Figma » tient toujours, mais plus pour
+ce motif-là. (3) § 8 écrit « une relance est une `crm_followups` **et** un mail dans l'outbox » — or
+`specs/044` livre **plus strict** et **contredit la lettre** de son propre `SC-004` : programmer une relance
+n'écrit **aucune** ligne d'outbox (`src/lib/crm/followup-message.ts` ne rend qu'un **contrat**, seul
+`src/lib/mail/repository.ts:202` insère dans l'outbox, feature 022). La décision — convenir du SC **ou**
+demander l'enfilement gouverné — appartient au **propriétaire** et est déjà écrite au REGISTRE ; ce
+document ne la tranche pas. **Aucune** de ces trois lignes n'est corrigée ici : elles portent leurs unités.
 
 ---
 

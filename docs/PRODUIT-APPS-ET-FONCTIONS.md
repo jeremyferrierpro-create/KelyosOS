@@ -421,7 +421,7 @@ aucun Gantt/Kanban, aucun déploiement. Le dénominateur est donc **6 applicatio
 |---|---|---|
 | Éditer des entités et attributs | **A** | canevas d'entités, types, cardinalités |
 | Générer le MCD et le MLD | **A** | deux vues du même modèle, jamais deux sources |
-| Générer le DDL SQL + le schéma Drizzle | **A** (Drizzle existe, 18 fichiers de migration) | génération + **diff** relu avant écriture |
+| Générer le DDL SQL + le schéma Drizzle | **A** (Drizzle existe, **29** fichiers de migration — mesuré le 04/11/2026 par `ls drizzle/*.sql \| wc -l` ; **la ligne en écrivait 18 : corrigée en place, pas effacée**, invariant 14) | génération + **diff** relu avant écriture |
 | Relire une base existante (reverse) | **A** | lecture `information_schema` du tenant |
 | Refuser un modèle incohérent | **A** | validation bloquante avec motif (pas de correction silencieuse) |
 

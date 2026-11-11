@@ -68,3 +68,7 @@ kelyos-hidden.vbs
 #   Les deux se référencent par manifeste (empreinte SHA-256), jamais par copie.
 /docs/MODULES/
 /docs/vibecoding/resources/
+
+# venv local TTS (NeuTTS) — jamais commité
+.venv-tts/
+/build.log

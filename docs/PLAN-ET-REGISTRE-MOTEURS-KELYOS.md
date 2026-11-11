@@ -165,6 +165,26 @@ réels) · `UNIT-PASSED` · `CONTRACT-PROVEN` · `NOT_PROVEN` · `MISSING`.
 - **0 moteur réellement absent** : Mail (#18) est **sorti de cette liste** en unité 022, comme
   Proactive (#8) et Notification (#27) en unité 021. Voice/Vision restent **non gouvernés** côté vNext.
 
+**Re-mesure du 04/11/2026 (après les deux actes de base) — la synthèse de 29/10 reste lisible avec sa date, elle
+est corrigée en place et non effacée (invariant 14).** Audit rejoué (`log/v8-audit-apres-12.log`) : **31** moteurs
+(dont `#29` services-pricing et `#30` pipeline-suivi-echeances, entrés en vague 2) · **223** preuves déclarées ·
+**209** chemins exacts · **0** imprécise · **0** introuvable · `total : 0` violation d'invariant. Statuts de
+validation mesurés : **`PROVEN-LIVE` 27**, **`CONTRACT-PROVEN` 1** (`#18` mail — aucun transport), **`UNIT-PASSED` 1**
+(`#11` vision — modèle non choisi), **`SCAFFOLDED`/`NOT_PROVEN`** pour `#10` voix et `#20` cloud (décision **D6**
+de fournisseur, non prise par le propriétaire). Trois lignes bougent depuis le 29/10, chacune **par une preuve
+jouée, pas par une décision de l'agent** : `#28` `CONTRACT-PROVEN` → **`PROVEN-LIVE`** (C-104/C-106 — passerelle
+livrée-prouvée, tranche 0) ; `#29` et `#30` `UNIT-PASSED` → **`PROVEN-LIVE`** (actes **W1** et **D-1** du
+propriétaire, 04/11, preuves live **22** et **30** assertions à **0 rouge**) ; `#12` `UNIT-PASSED` →
+**`PROVEN-LIVE`** sur les deux preuves **préexistantes** jouées ce jour : `scripts/verify-approval-live.ts`
+**14 PASS / 0 FAIL** (`log/v8-verify-approval-live.log`) et `scripts/verify-routes-governed-live.ts`
+**72 assertions `OK`, `RÉSULTAT : 100 % OK (0 pas dit non jouable)`, résidu zéro**
+(`log/v8-verify-routes-governed-live.log`) — et, comme pour `#06` en son temps, **la responsabilité que la preuve
+ne couvre pas est retirée de la liste plutôt que traînée sous un statut « exécuté »** : « réservation de
+ressources » reste **non implémentée** (aucun `ReservationLedger`, mesure feature 017) et la limitation le dit.
+**Ce que la verte n'achète pas** : `#10`, `#11`, `#18`, `#20` **ne sont pas** relevés — ils butent sur un
+fournisseur, un modèle ou un transport que **le propriétaire n'a pas nommés**, et un statut ne se décrète pas
+pour remplir une colonne.
+
 Ce n'est **pas** « 28 moteurs terminés ». Les deux plus forts déblocages par moteur déjà prouvé
 ont été exécutés : l'**intégration cockpit↔noyau (#1, LOT 19)** a converti la limitation
 `NOT_PROVEN` du cockpit en preuve `PROVEN-LIVE`, et la **reprise persistée (#7, LOT 20)**
