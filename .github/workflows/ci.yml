@@ -21,3 +21,75 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+
+  # P072 / C-125 — T024. La porte joue **le même script** que la reconstruction locale (D-5),
+  # sur une base **vierge** fournie comme service, pas sur une base de quelqu'un.
+  reconstruct:
+    name: Reconstruction de la base (P072 / C-125)
+    runs-on: ubuntu-latest
+    services:
+      pgvector:
+        image: pgvector/pgvector:pg18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -h 127.0.0.1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      # URL de service locale : `apply-all` n'exige `--confirm-live` que pour une cible non locale,
+      # et ce job n'en écrit aucune autre.
+      CI_TARGET_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Ce que ce job ne prouve PAS (écrit ici, pas laissé à lire entre les lignes)
+        run: |
+          cat <<'EOF'
+          1. Ce job ne compare RIEN à la base Neon. Aucune donnée de locataire n'a sa place dans une
+             CI publique (FR-014) ; l'empreinte de la live est jouée LOCALEMENT (T019) et son log est
+             la preuve. La parité live ↔ reconstruite n'est donc PAS une conclusion de ce run.
+          2. Ce job ne déplore rien. Il construit une base vierge, l'abandonne avec le runner.
+          3. Ce job ne valide aucun `drizzle-kit generate` : le dépôt n'a que 4 snapshots pour 27
+             fichiers et la décision D-2 refuse d'en fabriquer. Un vert ici ne veut pas dire que
+             `generate` est en état de marche — il ne l'est pas.
+          EOF
+
+      - name: Journal dérivé des fichiers (lecture seule)
+        run: node scripts/build-journal.mjs --check --offline
+
+      - name: "Premier passage : la base vierge du service est reconstruite par le MEME script"
+        run: node scripts/apply-all.mjs --psql --target-url "$CI_TARGET_URL"
+
+      - name: Second passage — attendu intégralement en SKIP (idempotence)
+        run: |
+          N=$(node -e "console.log(JSON.parse(require('fs').readFileSync('drizzle/meta/_journal.json','utf8')).entries.length)")
+          node scripts/apply-all.mjs --psql --target-url "$CI_TARGET_URL" | tee /tmp/second-passage.log
+          grep -q "apply-all : APPLY 0 · SKIP ${N} · ÉCHEC 0" /tmp/second-passage.log \
+            || { echo "ATTENDU « APPLY 0 · SKIP ${N} · ÉCHEC 0 » — ligne absente du second passage"; exit 1; }
+
+      - name: Empreinte de la base reconstruite (structure seule, jamais les données)
+        run: node scripts/schema-fingerprint.mjs --psql --target-url "$CI_TARGET_URL" --out /tmp/empreinte-ci.json
+
+      - name: Garde-fou live — une cible non locale est refusée sans `--confirm-live`
+        run: |
+          set +e
+          node scripts/apply-all.mjs --target-url "postgres://u:p@example.neon.tech/db" 2>&1 | tee /tmp/refus.log
+          CODE=${PIPESTATUS[0]}
+          set -e
+          test "$CODE" = "3" || { echo "ATTENDU code 3, obtenu $CODE"; exit 1; }
+          grep -q "REFUSÉ avant toute connexion" /tmp/refus.log || { echo "refus non nommé dans la sortie"; exit 1; }
+          echo "GARDE OK : code $CODE, refus nommé, aucune connexion tentée"
+
