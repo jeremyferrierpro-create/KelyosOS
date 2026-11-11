@@ -102,7 +102,8 @@ async function openSettings(page: Page, context: BrowserContext, who: Actor): Pr
   await page.goto(BASE);
   await page.waitForSelector("[data-dock-item='dashboard']", { timeout: 30_000 });
   await page.locator("[data-dock-item='settings']").click();
-  await expect(page.getByText("Entreprise", { exact: true })).toBeVisible({ timeout: 20_000 });
+  await page.getByTestId("settings-tab-entreprise").click();
+  await expect(page.getByTestId("settings-panel-entreprise")).toBeVisible({ timeout: 20_000 });
 }
 
 /**

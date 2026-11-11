@@ -199,11 +199,37 @@ test.describe("LOT 19 — Operator Core piloté depuis le cockpit (preuve réell
     // Invariant d'honnêteté : le statut affiché correspond à l'état PERSISTÉ réel.
     const label = STATE_LABEL[mission.state] ?? mission.state;
     expect(body, `UI doit refléter l'état persisté "${mission.state}"`).toContain(label);
+    // 2) Le compte affiché est CELUI DU JOURNAL PERSISTÉ, lu par la même API que l'écran.
+    //    L'assertion d'origine codait en dur `not.toContain("Étapes réussies : 2/2")` dès
+    //    que l'état n'était pas `succeeded`. Elle supposait donc que « annulée » implique
+    //    « au moins un pas raté » — faux : le kernel accepte l'annulation à la frontière
+    //    d'un pas, et quand les deux `system.info` ont déjà réussi avant l'arrivée de la
+    //    demande, l'état final est `cancelled` ET le journal dit honnêtement 2/2. Ce n'est
+    //    pas un succès maquillé, c'est un fait. Sous 4 workers la course est gagnée par le
+    //    terminal, en isolation par l'annulation : le rouge était une course du test, pas
+    //    un défaut de l'écran. La preuve remplace le chiffre deviné par le chiffre lu.
+    const stepsRes = await context.request.get(
+      `${BASE}/api/cockpit/missions/orchestrated/${id}/steps`,
+      { headers: { Cookie: `kelyos_session=${token}`, Origin: BASE } },
+    );
+    expect(stepsRes.status()).toBe(200);
+    const steps = (await stepsRes.json()).data.steps;
+    const okLu = steps.filter((s: { state: string }) => s.state === "succeeded").length;
+    expect(body).toContain(`Journal d'étapes (${steps.length})`);
+    expect(body).toContain(`Étapes réussies : ${okLu}/${steps.length}`);
+    // L'écran ne GONFLE jamais : un journal partiellement réussi ne s'affiche pas complet.
+    if (okLu < steps.length) {
+      expect(body).not.toContain(`Étapes réussies : ${steps.length}/${steps.length}`);
+    }
     if (mission.state !== "succeeded") {
-      // Un résultat non successful (cancelled/timed_out/uncertain/partial…) n'est
-      // JAMAIS rendu comme un succès complet.
-      expect(body).not.toContain("Étapes réussies : 2/2");
+      // « Mission complete » est la phrase d'UN succès. L'exiger en absence inconditionnelle
+      // (ma première correction, jouée et raturée le 03/11) faisait rougir le test quand
+      // l'annulation n'était pas tentée — une mission `succeeded` dit honnêtement « complete ».
+      // La garde reprend donc son périmètre d'origine : l'état persisté, pas le chiffre.
       expect(body).not.toContain("Mission complete");
+      // Un résultat non successful (cancelled/timed_out/uncertain/partial…) porte sa
+      // mention d'honnêteté : le rapport ne substitue aucune sortie à l'issue réelle.
+      expect(body).toContain("Aucune sortie simulée n'est substituée à l'issue réelle");
     }
     if (accepted) {
       // Le kernel a acquiescé la demande : l'état final ne peut pas être un succès

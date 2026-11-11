@@ -188,6 +188,12 @@ test.describe("LOT 10 E2E: Cockpit API + Orchestrated Missions", () => {
   });
 
   test("E9: Dashboard section renders (session required)", async ({ page, context }) => {
+    // ROUGE JOUÉE en suite à deux workers (`log/v9-gate-g7-rouge2.log`) : budget de 30 000 ms dépassé,
+    // navigateur fermé pendant `waitForTimeout`. Le même parcours rejoué SEUL rend **12,5 s**
+    // (`log/v9-g7-e9-seul.log`). `waitForLoadState("networkidle")` attend une fenêtre calme sur une
+    // application qui **polle** : elle se raréfie quand le serveur de dev compile pour deux workers.
+    // **Aucun budget n'est relevé ici** — `specs/030/plan.md` § 5.8 l'interdit pour une rouge de
+    // contention : l'attribution se joue par `--workers=1`, consignée à T027.
     // Set auth cookie before page load
     const token = await loginAsDemo(context.request);
     await context.addCookies([{
@@ -218,7 +224,7 @@ test.describe("LOT 10 E2E: Cockpit API + Orchestrated Missions", () => {
     await context.addCookies([{ name: "kelyos_session", value: token, domain: "localhost", path: "/" }]);
 
     // Create a mission via API so it shows in the Dashboard
-    await context.request.post(`${BASE}/api/cockpit/missions/orchestrated?sync=1`, {
+    const createRes = await context.request.post(`${BASE}/api/cockpit/missions/orchestrated?sync=1`, {
       headers: { Cookie: `kelyos_session=${token}`, Origin: BASE },
       data: {
         goal: "E10 dashboard test mission",
@@ -227,6 +233,8 @@ test.describe("LOT 10 E2E: Cockpit API + Orchestrated Missions", () => {
         idempotencyKey: `e10-${Date.now()}`,
       },
     });
+    expect(createRes.ok()).toBeTruthy();
+    const { mission: e10 } = (await createRes.json()).data;
 
     // Navigate to the app
     await page.goto(BASE);
@@ -242,10 +250,9 @@ test.describe("LOT 10 E2E: Cockpit API + Orchestrated Missions", () => {
     const section = page.locator("text=Orchestrated Missions");
     await expect(section).toBeVisible({ timeout: 10_000 });
 
-    // Verify the test mission appears (or at least the section has content)
-    const missionRow = page.locator("text=E10 dashboard test mission");
-    // Mission may or may not be visible depending on API response timing
-    // At minimum, the section renders without error
+    // La mission créée PAR ce test est rendue, annexée à son identifiant serveur :
+    // « la section affiche du contenu » ne prouverait pas que le panel sert la bonne mission.
+    await expect(page.getByTestId(`dashboard-mission-${e10.id}`)).toBeVisible({ timeout: 15_000 });
     const errorText = page.locator("text=Erreur API");
     await expect(errorText).not.toBeVisible();
   });
@@ -265,6 +272,7 @@ test.describe("LOT 10 E2E: Cockpit API + Orchestrated Missions", () => {
       },
     });
     expect(createRes.ok()).toBeTruthy();
+    const { mission: e11 } = (await createRes.json()).data;
 
     // Navigate and open Dashboard
     await page.goto(BASE);
@@ -274,16 +282,16 @@ test.describe("LOT 10 E2E: Cockpit API + Orchestrated Missions", () => {
 
     // Since execution is synchronous, all missions are terminal (succeeded).
     // The Cancel button should NOT appear for terminal missions.
-    // Verify: find the E11 mission row and check no Cancel button is shown
-    const cancelBtn = page.locator("button").filter({ hasText: "Cancel" });
-    const btnCount = await cancelBtn.count();
-    // For a fully succeeded mission, no Cancel should be visible
-    // (the button only shows for pending/running/cancel_requested states)
-    // This confirms the state-awareness of the UI
-    expect(btnCount).toBe(0);
+    // Vérifié SUR LA LIGNE DE CETTE MISSION : compter les « Cancel » de tout le panneau
+    // dépendrait des missions encore actives des autres workers du même atelier de démo.
+    const e11Row = page.getByTestId(`dashboard-mission-${e11.id}`);
+    await expect(e11Row).toBeVisible({ timeout: 15_000 });
+    await expect(e11Row.getByTestId(`dashboard-mission-cancel-${e11.id}`)).toHaveCount(0);
+    // L'état rendu est terminal : c'est ce qui rend le bouton absent, et il est lu à l'écran.
+    await expect(e11Row).toContainText(/succeeded|failed|cancelled/);
   });
 
-  test("E12: Terminal mission conflict via direct API (verified through UI state)", async ({ page, context }) => {
+  test("E12: Terminal mission conflict via direct API (verified through UI state)", async ({ context }) => {
     const token = await loginAsDemo(context.request);
     await context.addCookies([{ name: "kelyos_session", value: token, domain: "localhost", path: "/" }]);
 
@@ -463,9 +471,14 @@ test.describe("LOT 10 E2E: Cockpit API + Orchestrated Missions", () => {
     await page.locator("[data-dock-item='dashboard']").click();
     await page.locator("text=Orchestrated Missions").waitFor({ timeout: 10_000 });
 
-    // Wait for the mission to appear and be cancellable (running state → Cancel button visible)
-    // The dashboard polls every 3s, so the mission should appear shortly
-    const cancelBtn = page.locator('button[title="Annuler la mission"]').first();
+    // Wait for the mission to appear and be cancellable (running state → Cancel button visible).
+    // LA ligne de CETTE mission : le cockpit rend les dix missions les plus récentes du
+    // porteur et les autres suites E2E (même atelier de démo) roulent en parallèle ; un
+    // `.first()` non annexé cliquerait sur la mission d'un autre worker et la preuve
+    // mentirait sur celle qu'elle prétend annuler.
+    const missionRow = page.getByTestId(`dashboard-mission-${created.id}`);
+    await expect(missionRow).toBeVisible({ timeout: 15_000 });
+    const cancelBtn = missionRow.getByTestId(`dashboard-mission-cancel-${created.id}`);
     await expect(cancelBtn).toBeVisible({ timeout: 15_000 });
 
     // Handle the confirm dialog
@@ -477,16 +490,23 @@ test.describe("LOT 10 E2E: Cockpit API + Orchestrated Missions", () => {
     // Click Cancel
     await cancelBtn.click();
 
-    // Wait for state change — should transition to cancel_requested or cancelled
-    // The polling refreshes every 3s
-    await page.waitForTimeout(5000);
-
-    // Verify via API that the mission was actually cancelled
-    const getRes = await context.request.get(
-      `${BASE}/api/cockpit/missions/orchestrated/${created.id}`,
-      { headers: { Cookie: `kelyos_session=${token}`, Origin: BASE } },
-    );
-    const { mission: final } = (await getRes.json()).data;
-    expect(["cancelled", "cancel_requested"]).toContain(final.state);
+    // Verify via API that the mission was actually cancelled. Le poll borne l'attente au
+    // lieu de figer un délai : l'état demandé est lu tel que le kernel le rend, jamais supposé.
+    await expect
+      .poll(
+        async () => {
+          const res = await context.request.get(
+            `${BASE}/api/cockpit/missions/orchestrated/${created.id}`,
+            { headers: { Cookie: `kelyos_session=${token}`, Origin: BASE } },
+          );
+          const body = await res.json();
+          return (body?.data?.mission?.state as string | undefined) ?? `(lecture impossible : ${res.status()})`;
+        },
+        {
+          timeout: 20_000,
+          message: "annulation déclenchée depuis le cockpit : le kernel ne l'a pas appliquée à la mission ciblée",
+        },
+      )
+      .toMatch(/^(cancelled|cancel_requested)$/);
   });
 });

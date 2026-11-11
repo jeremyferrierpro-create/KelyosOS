@@ -48,6 +48,12 @@ async function launchAndAwaitPause(page: Page, goal: string): Promise<void> {
   // Le polling du cockpit s'arrête sur `awaiting_approval` relu du kernel ; le panneau
   // additif C9 apparaît alors — jamais avant (la pause est au POINT d'effet, C1).
   await expect(page.getByTestId("orchestrated-approvals-panel")).toBeVisible({ timeout: 40_000 });
+  // ROUGE JOUÉE en suite à deux workers (`log/v9-gate-g7-rouge.log`) : le panneau était visible, la
+  // ligne absente à 5 000 ms. Le même spec rejoué SEUL passe (`log/v9-g7-approval-seul.log`, A 22,9 s).
+  // Le panneau se monte sur l'ÉTAT de la mission, ses lignes viennent d'une **autre** lecture
+  // (`approvals`, `src/components/apps/Agents.tsx:528`) : la seconde source est plus lente sous charge.
+  // **Aucun budget n'est relevé ici** — `specs/030/plan.md` § 5.8 l'interdit pour une rouge de
+  // contention : l'attribution se joue par `--workers=1`, et elle est consignée à T027.
   await expect(page.getByTestId("orchestrated-approval-item").first()).toBeVisible();
 }
 

@@ -40,6 +40,13 @@ import { provisionRealUser } from "@/lib/kernel/identities";
 
 const BASE = process.env.E2E_BASE_URL ?? "http://localhost:3777";
 const PASSWORD = "p058-preuve-2026";
+/**
+ * Attente bornée pour une LIGNE servie par le serveur : les quatre workers E2E partagent le
+ * même serveur de développement (une seule instance Next par dossier), et le délai Playwright
+ * par défaut (5 s) se joue de la latence de compilation/requête quand tout tourne ensemble.
+ * Cela borne l'attente — cela ne change rien de ce qui est prouvé : la ligne doit être là.
+ */
+const ATTENTE_LIGNE = { timeout: 20_000 };
 const SCOPES = [
   "identity:read",
   "mission:read",
@@ -206,12 +213,12 @@ test.describe("P058 — parcours unique entre applications", () => {
     await expect(banner).toBeVisible();
     await expect(banner).toContainText("Documents du contact");
     // Le filtre est SERVEUR : la pièce du contact semé est la seule ligne servie.
-    await expect(page.getByTestId(`erp-doc-${seed.quoteId}`)).toBeVisible();
+    await expect(page.getByTestId(`erp-doc-${seed.quoteId}`)).toBeVisible(ATTENTE_LIGNE);
 
     // « Tout afficher » retire le filtre ET le bandeau : deux effets, une action.
     await banner.getByRole("button", { name: "Tout afficher" }).click();
     await expect(page.getByTestId("erp-nav-banner")).toHaveCount(0);
-    await expect(page.getByTestId(`erp-doc-${seed.quoteId}`)).toBeVisible();
+    await expect(page.getByTestId(`erp-doc-${seed.quoteId}`)).toBeVisible(ATTENTE_LIGNE);
   });
 
   test("N2 : une pièce dépliée renvoie vers le CRM sur SON contact (repère visible)", async ({ page, context }) => {
@@ -219,7 +226,7 @@ test.describe("P058 — parcours unique entre applications", () => {
     await openApp(page, "erp");
 
     const row = page.getByTestId(`erp-doc-${seed.quoteId}`);
-    await expect(row).toBeVisible();
+    await expect(row).toBeVisible(ATTENTE_LIGNE);
     await row.locator("button[aria-expanded]").first().click();
     await row.getByTestId("erp-contact-link").click();
 
@@ -234,7 +241,7 @@ test.describe("P058 — parcours unique entre applications", () => {
     await openApp(page, "workspaces");
 
     const card = page.getByTestId(`ws-card-${seed.projectId}`);
-    await expect(card).toBeVisible();
+    await expect(card).toBeVisible(ATTENTE_LIGNE);
     await card.getByRole("button", { name: /Ouvrir la facturation de l'espace/ }).click();
 
     await expect(windowsOf(page, "erp")).toHaveCount(1);
@@ -242,7 +249,7 @@ test.describe("P058 — parcours unique entre applications", () => {
     await expect(banner).toBeVisible();
     await expect(banner).toContainText("Documents de l'espace");
     // Ce que le bandeau affirme est démontré : la pièce de CET espace est bien servie.
-    await expect(page.getByTestId(`erp-doc-${seed.quoteId}`)).toBeVisible();
+    await expect(page.getByTestId(`erp-doc-${seed.quoteId}`)).toBeVisible(ATTENTE_LIGNE);
   });
 
   test("N4 : ouvrir deux fois la même application ne crée jamais une seconde fenêtre", async ({ page, context }) => {

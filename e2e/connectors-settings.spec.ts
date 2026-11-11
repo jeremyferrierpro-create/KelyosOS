@@ -67,7 +67,8 @@ async function openSettings(page: Page, context: BrowserContext, who: Actor): Pr
   await page.goto(BASE);
   await page.waitForSelector("[data-dock-item='dashboard']", { timeout: 30_000 });
   await page.locator("[data-dock-item='settings']").click();
-  await expect(page.getByText("Entreprise", { exact: true })).toBeVisible({ timeout: 20_000 });
+  await page.getByTestId("settings-tab-connecteurs").click();
+  await expect(page.getByTestId("settings-panel-connecteurs")).toBeVisible({ timeout: 20_000 });
 }
 
 async function deleteTenant(id: string): Promise<void> {

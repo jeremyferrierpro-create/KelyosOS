@@ -28,12 +28,15 @@ async function loginAsDemo(request: APIRequestContext): Promise<string> {
 }
 
 /**
- * Ouvre le cockpit et attend le Dock. Les parcours CATALOGUE ne nécessitent PAS de
- * session : /api/runtime/engines et /api/runtime/catalogue/skills sont en lecture
- * seule non authentifiée (la vue reste consultable — cf. route engines `authenticated:false`).
- * Les parcours GOUVERNÉS (code) exigent quant à eux une session démo (voir openCockpitAuth).
+ * Ouvre le cockpit et attend le Dock. DEPUIS LA FEATURE 046 (D-FK-02), les parcours
+ * CATALOGUE NÉCESSITENT une session : `/api/runtime/engines` et
+ * `/api/runtime/catalogue/skills` exigent session + portée `runtime:read` (arbitrage G6,
+ * FR-008) et ne répondent plus 200 à un anonyme — le fail-open `authenticated:false` de
+ * `engines` est mort. Ces sept parcours utilisent donc `openCockpitAuth`.
+ * `openCockpit` reste utilisé par le parcours C8, dont l'objet est précisément la gestion
+ * d'ERREUR du front (une refus ou un 500 doivent rendre un état d'erreur, pas un faux succès).
  */
-async function openCockpit(page: Page, _context: BrowserContext): Promise<void> {
+async function openCockpit(page: Page): Promise<void> {
   await page.goto(BASE);
   await page.waitForSelector("[data-dock-item='dashboard']", { timeout: 30_000 });
 }
@@ -57,7 +60,7 @@ async function openApp(page: Page, dockItem: "dashboard" | "code"): Promise<void
 
 test.describe("LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE)", () => {
   test("C1 : la section Catalogue est intégrée au Dashboard et charge les moteurs RÉELS", async ({ page, context }) => {
-    await openCockpit(page, context);
+    await openCockpitAuth(page, context);
     await openApp(page, "dashboard");
 
     // La section est présente à l'emplacement prévu (avant : aucun consommateur UI).
@@ -85,7 +88,7 @@ test.describe("LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE)", () => 
   });
 
   test("C2 : NON-RÉGRESSION — navigation et applications existantes conservées", async ({ page, context }) => {
-    await openCockpit(page, context);
+    await openCockpitAuth(page, context);
     await openApp(page, "dashboard");
     await expect(page.getByText("Catalogue runtime", { exact: true })).toBeVisible({ timeout: 15_000 });
 
@@ -99,7 +102,7 @@ test.describe("LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE)", () => 
   });
 
   test("C3 : recherche Moteurs filtre réellement le catalogue", async ({ page, context }) => {
-    await openCockpit(page, context);
+    await openCockpitAuth(page, context);
     await openApp(page, "dashboard");
     await expect(page.getByTestId("engine-card").first()).toBeVisible({ timeout: 20_000 });
 
@@ -115,7 +118,7 @@ test.describe("LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE)", () => 
   });
 
   test("C4 : filtre par statut Moteurs (liste déroulante alimentée par l'API)", async ({ page, context }) => {
-    await openCockpit(page, context);
+    await openCockpitAuth(page, context);
     await openApp(page, "dashboard");
     await expect(page.getByTestId("engine-card").first()).toBeVisible({ timeout: 20_000 });
 
@@ -131,7 +134,7 @@ test.describe("LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE)", () => 
   });
 
   test("C5 : onglet Skills charge l'INVENTAIRE RÉEL via /api/runtime/catalogue/skills", async ({ page, context }) => {
-    await openCockpit(page, context);
+    await openCockpitAuth(page, context);
     await openApp(page, "dashboard");
 
     // PREUVE BACKEND : le endpoint corrigé en LOT 23 répond 200 avec la liste.
@@ -151,7 +154,7 @@ test.describe("LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE)", () => 
   });
 
   test("C6 : SÉCURITÉ — aucun chemin interne / script / provenance exposé dans le DOM", async ({ page, context }) => {
-    await openCockpit(page, context);
+    await openCockpitAuth(page, context);
     await openApp(page, "dashboard");
     await page.getByRole("tab", { name: "Skills" }).click();
     await expect(page.getByTestId("skill-card").first()).toBeVisible({ timeout: 20_000 });
@@ -175,7 +178,7 @@ test.describe("LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE)", () => 
   });
 
   test("C7 : aucun élément ne permet de lancer un skill arbitraire (informatif strict)", async ({ page, context }) => {
-    await openCockpit(page, context);
+    await openCockpitAuth(page, context);
     await openApp(page, "dashboard");
     await page.getByRole("tab", { name: "Skills" }).click();
     await expect(page.getByTestId("skill-card").first()).toBeVisible({ timeout: 20_000 });
@@ -186,8 +189,8 @@ test.describe("LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE)", () => 
     expect(await runButtons.count()).toBe(0);
   });
 
-  test("C8 : GARDE-FOUS (interception) — erreur API → état d'erreur, JAMAIS de faux succès", async ({ page, context }) => {
-    await openCockpit(page, context);
+  test("C8 : GARDE-FOUS (interception) — erreur API → état d'erreur, JAMAIS de faux succès", async ({ page }) => {
+    await openCockpit(page);
     // Interception VOLONTAIRE : ne prouve pas le backend, teste la robustesse du front.
     await page.route("**/api/runtime/engines", (route) =>
       route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ error: "boom" }) }),
@@ -255,8 +258,8 @@ test.describe("LOT 23 E2E — Exécution JavaScript GOUVERNÉE (backend RÉEL, n
     await expect(consoleOut).toContainText(boom, { timeout: 25_000 });
   });
 
-  test("J3 : Python gouverné BLOCKED — bouton désactivé, aucun succès simulé", async ({ page, context }) => {
-    await openCockpit(page, context);
+  test("J3 : Python gouverné BLOCKED — bouton désactivé, aucun succès simulé", async ({ page }) => {
+    await openCockpit(page);
     await openApp(page, "code");
 
     // App par défaut en Python ; la voie gouvernée doit être indisponible.

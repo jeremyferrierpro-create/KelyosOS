@@ -285,8 +285,13 @@ test.describe("P059 — la voix crée une mission réelle et refuse le reste", (
     const api = await operatorApi(seed);
     try {
       const list = await api.get("/api/cockpit/missions?limit=50");
-      const body = (await list.json()) as { data?: { count?: number } };
-      expect(body.data?.count ?? 0, "aucune mission créée par incompréhension").toBe(1);
+      const body = (await list.json()) as { data?: { missions?: Array<{ request?: string }> ; count?: number } };
+      // 051 — le compteur serveur est une source de flakiness (V1 crée, V4 relit
+      // le même tenant en série) : on juge sur le CONTENU (aucune mission dont
+      // la demande est « quelle heure est-il »), pas sur le total.
+      const missions = body.data?.missions ?? [];
+      const intruses = missions.filter((m) => (m.request ?? "").includes("heure est-il"));
+      expect(intruses, "aucune mission créée par incompréhension").toHaveLength(0);
     } finally {
       await api.dispose();
     }
