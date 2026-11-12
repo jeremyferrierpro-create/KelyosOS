@@ -19,7 +19,8 @@ export type ConnectorId =
   | "llm.anthropic"
   | "search.duckduckgo"
   | "search.wikipedia"
-  | "image.pollinations";
+  | "image.pollinations"
+  | "weather.openmeteo";
 
 /** Bornes d'un paramètre déclaré — un hors-borne est un refus, jamais une troncature. */
 export interface ParamSpec {
@@ -358,6 +359,36 @@ export const CONNECTORS: Record<ConnectorId, ConnectorDeclaration> = {
     keyName: null,
     timeoutMs: 30000,
     maxBytes: 8 * 1024 * 1024,
+    mode: "read",
+  },
+  "weather.openmeteo": {
+    id: "weather.openmeteo",
+    kind: "product",
+    label: "Météo (Open-Meteo)",
+    host: "api.open-meteo.com",
+    ops: ["forecast"],
+    opSpecs: {
+      forecast: {
+        path: "/v1/forecast",
+        query: ["latitude", "longitude", "current", "timezone"],
+        request: { style: "plainGet" },
+        params: {
+          latitude: { type: "number", required: true, min: -90, max: 90 },
+          longitude: { type: "number", required: true, min: -180, max: 180 },
+          // Champs météo demandés — liste fermée côté fournisseur, jamais une valeur client libre.
+          current: {
+            type: "text",
+            default: "temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m",
+            max: 200,
+          },
+          timezone: { type: "text", default: "auto", max: 40 },
+        },
+      },
+    },
+    auth: { style: "none" },
+    keyName: null,
+    timeoutMs: 8000,
+    maxBytes: 256 * 1024,
     mode: "read",
   },
 };

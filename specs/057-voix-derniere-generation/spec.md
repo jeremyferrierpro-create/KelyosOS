@@ -40,9 +40,13 @@
 - **FR-007** — **Actions gouvernées** : la voix propose via le routeur d'intentions
   (P077) ; exécution uniquement après accord #09 ; « fais X » → proposition structurée
   affichée → « oui » vocal = décision explicite — jamais d'exécution silencieuse.
-- **FR-008** — **Tool-calling** : le rôle `tools` du brainRouter tente `lfm2.5:8b`
-  en premier (capability `tools` mesurée), repli `qwen3:4b` ; le modèle choisi est
-  celui qui produit le JSON d'intention valide le plus souvent (mesuré, pas décrété).
+- **FR-008** — **Tool-calling** : le modèle du rôle `tools` est celui qui produit le
+  JSON d'intention valide le plus souvent **à latence égale ou meilleure** (mesuré,
+  pas décrété). Mesure du 12/11 (`scripts/bench-voice-router.ts`, 10 cas FR) :
+  lfm2.5:8b / qwen3:4b / lfm3:1.7b / qwen3:1.7b → 5/10 corrects chacun (les 5 échecs
+  sont des propositions `crm.contact.create` sur des non-intentions, absorbées par
+  la grammaire et le catalogue fermé) ; `lfm3:1.7b` est ~2,7× plus rapide que
+  `lfm2.5:8b` → rôle `tools` = `lfm3:1.7b` (`OLLAMA_MODEL_TOOLS` en réglage).
 - **FR-009** — **Agents visibles** : les 7 agents + rôles de l'équipe apparaissent dans
   l'interface (dock ou fenêtre Agents) avec leur état (actif/occupe/inactif) — aujourd'hui
   « inexistants » à l'écran ; lecture seule de leur activité réelle.
@@ -62,10 +66,16 @@
 
 ## 3. Hors périmètre (dit)
 
-- Mémoire d'humeur persistante, météo → `specs/058`.
-- Renommage complet de l'équipe (décision D-2 de specs/054) — inchangé ici.
+- ~~Mémoire d'humeur persistante, météo~~ — **livrés en avance le 12/11** dans cette
+  même spec (demande propriétaire « exécute ce qui reste ») : `src/lib/voice/mood.ts`
+  + `GET /api/voice/mood` + injection prompt ; connecteur `weather.openmeteo`
+  (produit, sans clé) + `POST /api/weather` + adaptateur `weather-adapters.ts`.
+- Renommage complet de l'équipe (décision D-2 de specs/054) — chantier séparé ;
+  ici : roster visible + cartes agents (FR-009), pas de renommage.
 - Wake word (« hey Kelyos ») — push-to-talk + mains libres opt-in (P060) seulement.
 - Sortie audio native LFM3 — impossible via Ollama (mesuré P080).
+- Écart consigné : le choix de voix vit dans l'orbe vocal (`voice-picker`), pas
+  dans Settings — même fonction, endroit plus proche du geste.
 
 ## 4. Décisions
 

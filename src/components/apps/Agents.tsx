@@ -318,16 +318,21 @@ export default function Agents() {
 
   return (
     <div className="flex h-full bg-bg1/40">
-      {/* roster */}
-      <div className="hidden w-44 shrink-0 flex-col border-r border-line p-3 sm:flex">
-        <div className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-text3">
+      {/* roster — visible sur tous les écrans (specs/057) : les agents font
+          partie intégrante de Kelyos, pas un panneau secondaire. */}
+      <div className="flex w-44 shrink-0 flex-col border-r border-line p-3 max-md:w-full max-md:flex-row max-md:overflow-x-auto max-md:border-r-0 max-md:border-b">
+        <div className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-text3 max-md:mb-0 max-md:mr-2 max-md:self-center max-md:whitespace-nowrap">
           The Team
         </div>
-        <div className="space-y-1.5">
+        <div className="space-y-1.5 max-md:flex max-md:gap-1.5 max-md:space-y-0">
           {AGENT_LIST.map((a) => (
-            <div key={a.id} className="flex items-center gap-2.5 rounded-xl p-1.5">
+            <div
+              key={a.id}
+              className="flex items-center gap-2.5 rounded-xl p-1.5 max-md:flex-col max-md:items-center max-md:gap-1 max-md:p-1"
+              title={`${a.name} · ${a.role} — ${a.specialties.join(", ")}`}
+            >
               <AgentAvatar id={a.id} size={30} status={status[a.id]} />
-              <div className="min-w-0">
+              <div className="min-w-0 max-md:hidden">
                 <div className="text-[12px] font-medium text-text0">{a.name}</div>
                 <div className="truncate text-[10px] text-text3">{a.role}</div>
               </div>
@@ -702,10 +707,10 @@ export default function Agents() {
               )}
             </>
           ) : (
-            <div className="grid h-full place-items-center">
-              <div className="max-w-sm text-center">
+            <div className="grid h-full place-items-center overflow-y-auto p-4">
+              <div className="w-full max-w-2xl text-center">
                 <div className="mx-auto mb-4 flex w-fit gap-1.5">
-                  {AGENT_LIST.slice(0, 7).map((a) => (
+                  {AGENT_LIST.map((a) => (
                     <AgentAvatar key={a.id} id={a.id} size={28} />
                   ))}
                 </div>
@@ -713,6 +718,36 @@ export default function Agents() {
                 <p className="mt-1 text-[12px] text-text2">
                   Hand them a goal and watch Atlas plan it, the specialists build
                   it, and Echo review it — live.
+                </p>
+                {/* Roster visible (specs/057) : chaque agent existe — nom, rôle,
+                    spécialités et moteur réel (cerveau local Ollama, noyau gouverné).
+                    Aucun agent n'est une décoration : son `system` pilote sa mission. */}
+                <div className="mt-4 grid grid-cols-2 gap-2 text-left sm:grid-cols-3">
+                  {AGENT_LIST.map((a) => (
+                    <div
+                      key={a.id}
+                      className="rounded-xl border border-line bg-white/[0.03] p-2.5"
+                      data-testid={`agent-card-${a.id}`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <AgentAvatar id={a.id} size={26} />
+                        <div className="min-w-0">
+                          <div className="truncate text-[12px] font-medium text-text0">{a.name}</div>
+                          <div className="truncate text-[10px] text-text3">{a.role}</div>
+                        </div>
+                      </div>
+                      <div className="mt-1.5 flex flex-wrap gap-1">
+                        {a.specialties.slice(0, 3).map((s) => (
+                          <span key={s} className="rounded-full bg-white/[0.06] px-1.5 py-0.5 text-[9px] text-text2">
+                            {s}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <p className="mt-3 text-[10px] text-text3">
+                  Cerveau : Ollama local (modèles par rôle) · exécution : noyau gouverné, jamais d&apos;action sans approbation.
                 </p>
                 <div className="mt-4 space-y-2">
                   {EXAMPLES.map((e) => (

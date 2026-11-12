@@ -38,10 +38,16 @@ export type KnownOllamaModel = (typeof KNOWN_OLLAMA_MODELS)[number];
 /** Rôles d'usage : la conversation, les outils et le code n'ont pas le même besoin. */
 export type OllamaModelRole = "converse" | "tools" | "code";
 
-/** Affectation par défaut, mesurée sur les tailles : rapide / costaud / spécialisé. */
+/**
+ * Affectation par défaut, mesurée sur les tailles : rapide / costaud / spécialisé.
+ * 12/11/2026 — benchmark routeur vocal (`scripts/bench-voice-router.ts`, 10 cas FR) :
+ * lfm2.5:8b, qwen3:4b, lfm3:1.7b et qwen3:1.7b extraient LES MÊMES 5 intentions
+ * valides ; lfm3:1.7b répond en ~1,5 s contre ~4,1 s pour lfm2.5:8b. Le rôle `tools`
+ * bascule sur lfm3:1.7b — `OLLAMA_MODEL_TOOLS` reste le réglage de repli.
+ */
 export const DEFAULT_ROLE_MODELS: Record<OllamaModelRole, string> = {
   converse: "lfm3:1.7b",
-  tools: "lfm2.5:8b",
+  tools: "lfm3:1.7b",
   code: "lfm3:1.7b",
 };
 

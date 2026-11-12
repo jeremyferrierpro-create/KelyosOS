@@ -186,7 +186,7 @@ describe("runConnector — blocked AVANT tout fetch (contrat § 4.3)", () => {
 describe("listConnectors — état serveur, contrats d'affichage", () => {
   it("les produits sont `reserved`, les opérateurs sans clé sont `blocked` avec le NOM", async () => {
     const { connectors, generatedAt } = await listConnectors(readerWith({}));
-    expect(connectors).toHaveLength(11);
+    expect(connectors).toHaveLength(12);
     expect(generatedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     const gemini = connectors.find((c) => c.id === "llm.gemini");
     expect(gemini?.state).toBe("blocked");

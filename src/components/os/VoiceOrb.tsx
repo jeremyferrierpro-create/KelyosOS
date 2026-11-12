@@ -31,6 +31,7 @@ import {
 } from "@/lib/voice";
 import type { VoiceOutcome } from "@/lib/voice/commands";
 import { isStopCommand } from "@/lib/voice/stopwords";
+import { TTS_VOICE_PRESETS } from "@/lib/voice/tts-local";
 // 08/11/2026 — moteur #10 (geste C) : l'état d'écoute et le barge-in sont tenus par `src/lib/voice/runtime.ts`,
 // pas par une table d'étiquettes locale. Les libellés DÉRIVENT des capacités réellement mesurées : un état
 // « écoute » sans moteur de reconnaissance ne peut plus s'afficher comme une écoute.
@@ -126,19 +127,23 @@ export default function VoiceOrb() {
   // une fois à l'ouverture de l'orbe : la boucle locale d'abord, le navigateur en repli.
   const [sttLocal, setSttLocal] = useState(false);
   const [ttsLocal, setTtsLocal] = useState(false);
+  // Refs miroir : streamAnswer (useCallback []) lit l'état courant des services.
+  const sttLocalRef = useRef(false);
+  const ttsLocalRef = useRef(false);
   useEffect(() => {
     if (!open) return;
     let alive = true;
     void import("@/lib/voice/stt-local")
       .then((m) => m.localSttSupported())
       .then((ok) => {
-        if (alive) setSttLocal(ok);
+        if (alive) { setSttLocal(ok); sttLocalRef.current = ok; }
       })
       .catch(() => undefined);
     void import("@/lib/voice/tts-local")
       .then((m) => m.speakLocal("sonde", { probeOnly: true }))
       .then((st) => {
-        if (alive) setTtsLocal(st.ok && st.engine !== "browser");
+        const ok = st.ok && st.engine !== "browser";
+        if (alive) { setTtsLocal(ok); ttsLocalRef.current = ok; }
       })
       .catch(() => undefined);
     return () => {
@@ -151,6 +156,13 @@ export default function VoiceOrb() {
   // Ce que la synthèse utilise RÉELLEMENT : une voix non française est déclarée (FR-012).
   const voiceReport = speechSupported() ? describeSpeechVoice() : null;
   const [ttsEngine, setTtsEngine] = useState<string | null>(null);
+  /** Voix TTS FR choisie (specs/057) — Kokoro ou Piper, persistée en localStorage. */
+  const [voicePresetId, setVoicePresetId] = useState("kokoro");
+  useEffect(() => {
+    void import("@/lib/voice/tts-local").then((m) => {
+      setVoicePresetId(m.currentTtsVoicePreset().id);
+    }).catch(() => undefined);
+  }, [open]);
 
   /** Lit via le sidecar TTS local (NeuTTS FR), avec repli navigateur assumé. */
   const speakThrough = useCallback(async (text: string): Promise<void> => {
@@ -181,7 +193,15 @@ export default function VoiceOrb() {
       const res = await fetch("/api/voice/ask", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ question, history, role: "converse", project, stream: true }),
+        body: JSON.stringify({
+          question,
+          history,
+          role: "converse",
+          project,
+          stream: true,
+          // FR-001 : le cerveau LIT l'état des services vocaux mesuré par l'orbe.
+          services: { stt: sttLocalRef.current, tts: ttsLocalRef.current },
+        }),
         credentials: "same-origin",
       });
       if (!res.ok || !res.body) return null;
@@ -226,6 +246,8 @@ export default function VoiceOrb() {
               if (!s || speechAbortRef.current) break;
               try {
                 await speakLocal(s);
+                // FR-005 anti-robot : micro-pause entre phrases, respiration naturelle.
+                await new Promise((r) => setTimeout(r, 120));
               } catch {
                 /* synthèse : on continue le flux même si une phrase échoue */
               }
@@ -355,7 +377,13 @@ export default function VoiceOrb() {
             res = await fetch("/api/voice/ask", {
               method: "POST",
               headers: { "content-type": "application/json" },
-              body: JSON.stringify({ question: trimmed, history, role: "converse", project: uuid ? { dealId: uuid } : undefined }),
+              body: JSON.stringify({
+                question: trimmed,
+                history,
+                role: "converse",
+                project: uuid ? { dealId: uuid } : undefined,
+                services: { stt: sttLocalRef.current, tts: ttsLocalRef.current },
+              }),
               signal: ctrl.signal,
               credentials: "same-origin",
             });
@@ -752,6 +780,29 @@ export default function VoiceOrb() {
                 {notice}
               </p>
             )}
+
+            {/* Choix de voix FR (specs/057) — Kokoro ou Piper, persisté localement. */}
+            <label className="flex w-full items-center gap-2 text-[11px] text-text3">
+              <Icon name="AudioLines" size={12} />
+              <span className="shrink-0">Voix :</span>
+              <select
+                value={voicePresetId}
+                onChange={(e) => {
+                  const id = e.target.value;
+                  setVoicePresetId(id);
+                  void import("@/lib/voice/tts-local").then((m) => m.setTtsVoice(id)).catch(() => undefined);
+                }}
+                className="min-w-0 flex-1 rounded-lg border border-line bg-white/[0.04] px-2 py-1 text-[12px] text-text0 focus:border-accent focus:outline-none"
+                data-testid="voice-picker"
+                aria-label="Choix de la voix de Kelyos"
+              >
+                {TTS_VOICE_PRESETS.map((p) => (
+                  <option key={p.id} value={p.id} className="bg-[#0b0e1a]">
+                    {p.label}
+                  </option>
+                ))}
+              </select>
+            </label>
 
             <form
               className="flex w-full gap-2"

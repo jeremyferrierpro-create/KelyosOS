@@ -16,8 +16,8 @@ import {
 } from "./declarations";
 
 describe("declarations — table fermée (T002/T004)", () => {
-  it("la table compte exactement les 11 connecteurs du plan § 3", () => {
-    expect(Object.keys(CONNECTORS)).toHaveLength(11);
+  it("la table compte exactement les 12 connecteurs déclarés", () => {
+    expect(Object.keys(CONNECTORS)).toHaveLength(12);
     const ids = Object.keys(CONNECTORS).sort();
     expect(ids).toEqual(
       [
@@ -32,6 +32,7 @@ describe("declarations — table fermée (T002/T004)", () => {
         "search.duckduckgo",
         "search.serpapi",
         "search.wikipedia",
+        "weather.openmeteo",
       ].sort(),
     );
   });
@@ -79,11 +80,11 @@ describe("declarations — table fermée (T002/T004)", () => {
     expect(consumed).toEqual([...paid.consumed].sort());
   });
 
-  it("kind : 6 opérateurs, 5 produits ; produits sans clé obligatoire", () => {
+  it("kind : 6 opérateurs, 6 produits ; produits sans clé obligatoire", () => {
     const operators = Object.values(CONNECTORS).filter((c) => c.kind === "operator");
     const products = Object.values(CONNECTORS).filter((c) => c.kind === "product");
     expect(operators).toHaveLength(6);
-    expect(products).toHaveLength(5);
+    expect(products).toHaveLength(6);
     for (const p of products) {
       if (p.id === "llm.openai" || p.id === "llm.anthropic") continue; // clés serveur, état « reserved »
       expect(p.keyName).toBeNull();

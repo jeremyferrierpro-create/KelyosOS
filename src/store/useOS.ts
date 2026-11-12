@@ -54,10 +54,13 @@ export const KNOWN_OLLAMA_MODELS = [
   "qwen3:1.7b",
 ] as const;
 
-/** Affectation par défaut : conversation rapide, outils costauds, code spécialisé. */
+/**
+ * Affectation par défaut : benchmark `scripts/bench-voice-router.ts` (12/11/2026)
+ * — précision identique mesurée, lfm3:1.7b ~2,7× plus rapide que lfm2.5:8b.
+ */
 export const DEFAULT_VOICE_MODELS: Record<VoiceModelRole, string> = {
   converse: "lfm3:1.7b",
-  tools: "lfm2.5:8b",
+  tools: "lfm3:1.7b",
   code: "lfm3:1.7b",
 };
 

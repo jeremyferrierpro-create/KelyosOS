@@ -18,6 +18,63 @@ export function ttsUrl(): string {
 export const TTS_MODEL = "speaches-ai/Kokoro-82M-v1.0-ONNX";
 export const TTS_VOICE = "ff_siwis";
 
+/**
+ * Préréglages de voix FR fermés (specs/057) — le proxy `/api/voice/local/speak`
+ * connaît exactement ces formes `piper:<nom>` ; toute autre valeur retombe sur
+ * Kokoro `ff_siwis`. La sélection vit dans `localStorage` (préférence locale,
+ * jamais envoyée à un serveur).
+ */
+export interface TtsVoicePreset {
+  id: string;
+  label: string;
+  /** Valeur envoyée au proxy : `ff_siwis` (Kokoro) ou `piper:<nom>` (Piper FR). */
+  voice: string;
+}
+
+export const TTS_VOICE_PRESETS: readonly TtsVoicePreset[] = [
+  { id: "kokoro", label: "Kokoro — ff_siwis (défaut)", voice: "ff_siwis" },
+  { id: "piper-siwis", label: "Piper — siwis (féminin)", voice: "piper:siwis" },
+  { id: "piper-tom", label: "Piper — tom (masculin)", voice: "piper:tom" },
+  { id: "piper-mls", label: "Piper — mls (masculin)", voice: "piper:mls" },
+  { id: "piper-upmc", label: "Piper — upmc (masculin)", voice: "piper:upmc" },
+  { id: "piper-gilles", label: "Piper — gilles (masculin, léger)", voice: "piper:gilles" },
+];
+
+const VOICE_STORAGE_KEY = "kelyos.tts.voice";
+
+/** Réglage courant — preset inconnu ou absent → Kokoro par défaut. */
+export function currentTtsVoice(): string {
+  if (typeof window === "undefined") return TTS_VOICE;
+  try {
+    const id = window.localStorage.getItem(VOICE_STORAGE_KEY) ?? "";
+    return TTS_VOICE_PRESETS.find((p) => p.id === id)?.voice ?? TTS_VOICE;
+  } catch {
+    return TTS_VOICE;
+  }
+}
+
+/** Réglage courant sous forme de preset (pour l'UI). */
+export function currentTtsVoicePreset(): TtsVoicePreset {
+  if (typeof window === "undefined") return TTS_VOICE_PRESETS[0];
+  try {
+    const id = window.localStorage.getItem(VOICE_STORAGE_KEY) ?? "";
+    return TTS_VOICE_PRESETS.find((p) => p.id === id) ?? TTS_VOICE_PRESETS[0];
+  } catch {
+    return TTS_VOICE_PRESETS[0];
+  }
+}
+
+/** Persiste le preset choisi — id inconnu ignoré, jamais de valeur libre. */
+export function setTtsVoice(presetId: string): void {
+  if (typeof window === "undefined") return;
+  if (!TTS_VOICE_PRESETS.some((p) => p.id === presetId)) return;
+  try {
+    window.localStorage.setItem(VOICE_STORAGE_KEY, presetId);
+  } catch {
+    /* stockage indisponible : le choix vaut pour la session via opts.voice */
+  }
+}
+
 export interface TtsSpeakOptions {
   /** Voix nommée côté moteur (défaut : voix française Kokoro). */
   voice?: string;
@@ -132,7 +189,7 @@ export async function speakLocal(text: string, opts: TtsSpeakOptions = {}): Prom
       const res = await fetch("/api/voice/local/speak", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ text: plain, voice: opts.voice ?? TTS_VOICE, speed: opts.speed }),
+        body: JSON.stringify({ text: plain, voice: opts.voice ?? currentTtsVoice(), speed: opts.speed }),
       });
       if (res.ok) {
         const engine = (res.headers.get("x-tts-engine") === "speaches" ? "speaches" : "sidecar") as "speaches" | "sidecar";

@@ -43,6 +43,11 @@ const AskSchema = z.object({
   }).optional(),
   /** `true` → réponse en SSE (delta par delta) pour la lecture phrase par phrase. */
   stream: z.boolean().optional().default(false),
+  /** État des services vocaux MESURÉ par l'orbe (specs/057 FR-001) — le cerveau le lit. */
+  services: z.object({
+    stt: z.boolean().optional(),
+    tts: z.boolean().optional(),
+  }).optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -85,7 +90,7 @@ export async function POST(req: NextRequest) {
         { fields: parsed.error.issues.map((i) => i.path.join(".")) },
       );
     }
-    const { question, history, role, model, project, stream } = parsed.data;
+    const { question, history, role, model, project, stream, services } = parsed.data;
 
     const config = plannerConfig();
     const url = new URL(config.ollamaUrl);
@@ -106,6 +111,23 @@ export async function POST(req: NextRequest) {
     const effectiveModel = wanted || modelForRole(effectiveRole, config);
 
     const userName = (auth.principal.label || "ami").trim();
+
+    // Mémoire d'humeur persistante (specs/057) : l'énoncé courant est classé
+    // localement, persisté si l'état a changé, puis injecté au prompt — Kelyos
+    // retrouve son humeur entre sessions. Aucun LLM, aucune invention.
+    let moodLine = "";
+    try {
+      const { classifyMood, readMood, writeMood, moodPromptLine } = await import("@/lib/voice/mood");
+      const signal = classifyMood(question);
+      const previous = await readMood(auth.tenant.id);
+      if (!previous || previous.mood !== signal.mood) {
+        await writeMood(auth.tenant.id, signal);
+      }
+      moodLine = moodPromptLine({ ...signal, updatedAt: new Date().toISOString() });
+    } catch {
+      moodLine = "";
+    }
+
     const system =
       "Tu es Kelyos, assistante vocale francophone, humaine et chaleureuse. " +
       "Tu t'adresses a " + userName + " par son prenom. " +
@@ -114,6 +136,11 @@ export async function POST(req: NextRequest) {
       "Reponds en francais, 1 a 4 phrases courtes, sans markdown. " +
       "Tu peux poser UNE question de clarification si ambigue. " +
       "Tu ne declenches aucune action sans validation. Tu n'inventes rien. " +
+      (moodLine ? moodLine + " " : "") +
+      // FR-001 : le cerveau connaît l'état réel des services vocaux (mesuré côté orbe).
+      (services
+        ? `Services vocaux locaux : STT ${services.stt ? "actif" : "indisponible"}, TTS ${services.tts ? "actif" : "indisponible"}. `
+        : "") +
       "Si debut de conversation, accueille " + userName + " chaleureusement.";
 
     // Mémoire de travail : contexte documentaire + souvenirs (lecture seule, tenant serveur).
