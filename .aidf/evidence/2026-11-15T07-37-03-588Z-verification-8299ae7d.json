@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-15T07-37-03-587Z-9043b6",
+  "type": "verification",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "T056 verification globale it3: tsc EXIT 0; vitest 3791 pass/1 fail environnemental preexistant (image.analyze timeout Ollama); egress garde repare (ollamaModelCatalogue deplace src/lib); E2E voice-loop 2/2. Reste: capture avant/apres validee proprietaire + T045 acte licence LFM.",
+  "note": "T056 verification globale it3: tsc EXIT 0; vitest 3791 pass/1 fail environnemental preexistant (image.analyze timeout Ollama); egress garde repare (ollamaModelCatalogue deplace src/lib); E2E voice-loop 2/2. Reste: capture avant/apres validee proprietaire + T045 acte licence LFM.",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-15T07:37:03.587Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "aad6a4e9088032b855391f66a6959363f8488440046f4962d1116f5b9131f39c",
+  "hash": "8299ae7db63dfdb0ed1cb27fdd97ef96da4112c470c007e3416020fbad455f13"
+}

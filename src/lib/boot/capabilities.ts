@@ -35,34 +35,16 @@ export interface ClientEnv {
   ollamaModels?: string[];
 }
 
-const CLIENT_IDS = ["webgpu", "voice", "storage", "network", "secure", "webgl"] as const;
+const CLIENT_IDS = ["webgpu", "storage", "network", "secure", "webgl"] as const;
 export const CLIENT_CHECK_IDS: string[] = [...CLIENT_IDS];
 /** Identifiant de la sonde asynchrone de latence (mesure réseau réelle, voir `probeLatency`). */
 export const CLIENT_LATENCY_ID = "latency";
+/** Identifiant de la sonde micro (énumération réelle des périphériques audio). */
+export const CLIENT_MIC_ID = "micro";
 
 function probeWebgpu(env: ClientEnv): Diagnostic {
   const ok = !!env.navigator.gpu;
   return { id: "webgpu", label: "GPU / LLM local", category: "client", status: ok ? "ok" : "unavailable", detail: ok ? "WebGPU disponible" : "WebGPU absent (LLM distant)", blocking: false };
-}
-
-function probeVoice(env: ClientEnv): Diagnostic {
-  const md = !!env.navigator.mediaDevices?.enumerateDevices;
-  const ss = !!env.navigator.speechSynthesis;
-  const sidecar = env.ttsSidecar;
-  // 051 — le Boot disait « Moteur vocal ok » pendant que l'orbe disait
-  // « LOCAL INDISPONIBLE » : désormais la voix LOCALE (sidecar) est sondée.
-  if (md && ss && sidecar === true) {
-    const n = env.ollamaModels?.length ?? 0;
-    return { id: "voice", label: "Voix locale", category: "client", status: "ok", detail: `Capture + synthèse + sidecar TTS${n > 0 ? ` · Ollama ${n} modèle(s)` : ""}`, blocking: false };
-  }
-  if (md && ss && sidecar === false) {
-    return { id: "voice", label: "Voix locale", category: "client", status: "warn", detail: "Navigateur seul — sidecar TTS injoignable (repli assumé)", blocking: false };
-  }
-  if (md && ss) {
-    return { id: "voice", label: "Voix locale", category: "client", status: "warn", detail: "Capture + synthèse présentes — sidecar non sondé", blocking: false };
-  }
-  if (md || ss) return { id: "voice", label: "Voix locale", category: "client", status: "warn", detail: "Partiel", blocking: false };
-  return { id: "voice", label: "Voix locale", category: "client", status: "unavailable", detail: "Non disponible", blocking: false };
 }
 
 function probeStorage(env: ClientEnv): Diagnostic {
@@ -96,7 +78,6 @@ function probeWebgl(env: ClientEnv): Diagnostic {
 export function collectClientDiagnostics(env: ClientEnv): Diagnostic[] {
   return [
     probeWebgpu(env),
-    probeVoice(env),
     probeStorage(env),
     probeNetwork(env),
     probeSecure(env),
@@ -125,53 +106,6 @@ export function readBrowserEnv(): ClientEnv {
   };
 }
 
-/**
- * 051 — sonde ASYNC du sidecar TTS + inventaire Ollama (vraies valeurs, bouclage
- * uniquement). Le Boot l'appelle après les sondes synchrones et fusionne le
- * résultat dans la tuile `voice` (upsert). Aucun secret ne transite : booléens
- * + compteurs + noms de modèles (déjà publics via `/api/tags`).
- */
-export interface TtsOllamaProbe {
-  ttsSidecar: boolean;
-  /** Speaches (STT faster-whisper + TTS Kokoro) joignable sur :8000. */
-  voiceService: boolean;
-  ollamaModels: string[];
-}
-
-export async function probeTtsSidecar(
-  fetchImpl: (url: string, init?: RequestInit) => Promise<{ ok: boolean } & { json?: () => Promise<unknown> }> = (u, i) => fetch(u, i) as Promise<{ ok: boolean } & { json?: () => Promise<unknown> }>,
-  ttsBase = "http://127.0.0.1:8765",
-  ollamaBase = "http://127.0.0.1:11434",
-  voiceBase = "http://127.0.0.1:8000",
-): Promise<TtsOllamaProbe> {
-  let ttsSidecar = false;
-  try {
-    const res = await fetchImpl(`${ttsBase}/health`, { method: "GET" });
-    ttsSidecar = res.ok;
-  } catch {
-    ttsSidecar = false;
-  }
-  let voiceService = false;
-  try {
-    const res = await fetchImpl(`${voiceBase}/health`, { method: "GET" });
-    voiceService = res.ok;
-  } catch {
-    voiceService = false;
-  }
-  let ollamaModels: string[] = [];
-  try {
-    const res = await fetchImpl(`${ollamaBase}/api/tags`, { method: "GET" });
-    if (res.ok && res.json) {
-      const body = (await res.json().catch(() => null)) as { models?: Array<{ name?: string }> } | null;
-      const names = (body?.models ?? []).map((m) => m?.name).filter((n): n is string => typeof n === "string" && n.length > 0);
-      ollamaModels = names;
-    }
-  } catch {
-    ollamaModels = [];
-  }
-  return { ttsSidecar, voiceService, ollamaModels };
-}
-
 /** Dépendances injectables de la sonde de latence (testable sous node, sans réseau). */
 export interface LatencyDeps {
   fetchImpl: (url: string) => Promise<{ ok: boolean }>;
@@ -197,5 +131,40 @@ export async function probeLatency(deps: LatencyDeps, url = "/api/runtime/health
     };
   } catch {
     return { id: CLIENT_LATENCY_ID, label: "Latence réseau", category: "client", status: "fail", detail: "Serveur injoignable", blocking: false };
+  }
+}
+
+/** Dépendances injectables de la sonde micro (testable sous node). */
+export interface MicDeps {
+  enumerateDevices?: () => Promise<Array<{ kind?: string }>>;
+}
+
+/**
+ * Énumère RÉELLEMENT les périphériques audio d'entrée (`mediaDevices`).
+ * `ok` = au moins un micro détecté ; `unavailable` = API absente ou aucun
+ * périphérique ; `warn` = énumération refusée (permission) — le comptage
+ * seul est affiché, jamais le nom du périphérique (donnée personnelle).
+ */
+export async function probeMicrophone(deps: MicDeps = {}): Promise<Diagnostic> {
+  const enumerate =
+    deps.enumerateDevices ??
+    (typeof navigator !== "undefined" && navigator.mediaDevices?.enumerateDevices
+      ? () => navigator.mediaDevices.enumerateDevices()
+      : undefined);
+  if (!enumerate) {
+    return { id: CLIENT_MIC_ID, label: "Microphone", category: "client", status: "unavailable", detail: "API mediaDevices absente", blocking: false };
+  }
+  try {
+    const devices = await enumerate();
+    const inputs = devices.filter((d) => d.kind === "audioinput");
+    if (inputs.length === 0) {
+      return { id: CLIENT_MIC_ID, label: "Microphone", category: "client", status: "unavailable", detail: "Aucun périphérique audio détecté", blocking: false };
+    }
+    return {
+      id: CLIENT_MIC_ID, label: "Microphone", category: "client", status: "ok",
+      value: String(inputs.length), detail: `${inputs.length} entrée(s) audio`, blocking: false,
+    };
+  } catch {
+    return { id: CLIENT_MIC_ID, label: "Microphone", category: "client", status: "warn", detail: "Énumération refusée (permission)", blocking: false };
   }
 }

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-18T10-08-58-695Z-57cc07",
+  "type": "implementation-change",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "specs/068 P2 (T008-T010) rappel vectoriel : voice_memory_embeddings (migration 0048 appliquee, HNSW cosinus, isolation tenant+principal en SQL) ; memory-embeddings.ts index/sync/search provider Ollama #22 ; recallFacts hybride 0.6 cosinus + 0.4 lexical, fallback lexical strict, untrusted exclus ; resync paresseux 60s + purge revocation. tsc 0 ; vitest src/lib/voice 261/261 ; preuve live check-memory-vector.ts 16/16 PASS (Neon+Ollama reels, SC-003/004). Journal drizzle 0039-0048 repare.",
+  "note": "specs/068 P2 (T008-T010) rappel vectoriel : voice_memory_embeddings (migration 0048 appliquee, HNSW cosinus, isolation tenant+principal en SQL) ; memory-embeddings.ts index/sync/search provider Ollama #22 ; recallFacts hybride 0.6 cosinus + 0.4 lexical, fallback lexical strict, untrusted exclus ; resync paresseux 60s + purge revocation. tsc 0 ; vitest src/lib/voice 261/261 ; preuve live check-memory-vector.ts 16/16 PASS (Neon+Ollama reels, SC-003/004). Journal drizzle 0039-0048 repare.",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-18T10:08:58.695Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "26e848a67a59a0e7f36f674687e24854d28e067d534012191fc98111826f73d6",
+  "hash": "359e82dc558bd71d94ca52400e1aaba5145fa5ca53ad6f3625a035f11fa2f5c8"
+}

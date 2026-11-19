@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-16T18-21-47-117Z-1ec7f2",
+  "type": "planning",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "planning recorded manually.",
+  "note": "",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-16T18:21:47.117Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "371d743b7be049482316ed8ad13c8a6caac4ada6c5be7d102cff60bd4c4df57e",
+  "hash": "2f13e7e9c8524cfdc8b67c2a1ff56c2caf831efdd25075bdbe3ec9af20b965f4"
+}

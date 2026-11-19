@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-18T18-45-01-441Z-d7d977",
+  "type": "test-result",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "check-memory-p3.ts 10/10 PASS le 18/11 : SC-006 chaine #09 proposal->approve->apply->fait source=action ; autoExtracted>=1 persiste ; provenance par fait ; consolidation live (variante fusionnee, mort>TTL revoque, expires_at repousse, consolidated=3). vitest voice+memory+routines 303/303, tsc 0. SC-001..006/008 toutes couvertes P1+P2+P3.",
+  "note": "check-memory-p3.ts 10/10 PASS le 18/11 : SC-006 chaine #09 proposal->approve->apply->fait source=action ; autoExtracted>=1 persiste ; provenance par fait ; consolidation live (variante fusionnee, mort>TTL revoque, expires_at repousse, consolidated=3). vitest voice+memory+routines 303/303, tsc 0. SC-001..006/008 toutes couvertes P1+P2+P3.",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-18T18:45:01.441Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "20be936feb2a91179b9830b2ec0bf15c606626018e33261519ca0ecc8f3f6c0f",
+  "hash": "f7c23fb1cacbfcfac69d5b13774e1c9b7aebc06fe5338814fe7b9d360fbdd1e3"
+}

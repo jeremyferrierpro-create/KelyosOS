@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-17T12-37-37-234Z-88f31c",
+  "type": "verification",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "specs/067 T010 UI VoiceStudio + specs/065 révision Poste→Outils : VoiceStudioPanel dans Paramètres→Voix (inventaire profils, consentement réel, register Ma voix/Autorisée, revoke, formulaires clone/design via /stage, chaîne #09 client voicestudio-client.ts) ; OsLaunchers refactoré en OsLauncherItems rendu dans le menu espace Outils, espace Poste supprimé ; smoke live : library 200 (vs-state connected, 4 piper), status connected omnivoice, profiles 200 kelyos 1 consentBasis own_voice registered:null pour autre principal (isolation OK) ; tsc EXIT 0, eslint 0 erreur, vitest voice/os 254 pass (1 échec préexistant DockSpaces 14vs15 apps)",
+  "note": "specs/067 T010 UI VoiceStudio + specs/065 révision Poste→Outils : VoiceStudioPanel dans Paramètres→Voix (inventaire profils, consentement réel, register Ma voix/Autorisée, revoke, formulaires clone/design via /stage, chaîne #09 client voicestudio-client.ts) ; OsLaunchers refactoré en OsLauncherItems rendu dans le menu espace Outils, espace Poste supprimé ; smoke live : library 200 (vs-state connected, 4 piper), status connected omnivoice, profiles 200 kelyos 1 consentBasis own_voice registered:null pour autre principal (isolation OK) ; tsc EXIT 0, eslint 0 erreur, vitest voice/os 254 pass (1 échec préexistant DockSpaces 14vs15 apps)",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-17T12:37:37.234Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "5304fc0e3bd179447fd5277340ce5246f66fde44db4e54f58d82add79d97aa0e",
+  "hash": "ed20cea5082a3a2b6fa644e69c00650e2afb01826ca62d6f02f354f4a836a7be"
+}

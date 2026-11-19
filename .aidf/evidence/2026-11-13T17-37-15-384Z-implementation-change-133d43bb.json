@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-13T17-37-15-384Z-8ee575",
+  "type": "implementation-change",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "Orbe vocale 3D JARVIS au centre du bureau (spec 060 T019b): vendor public/orb (three r128 + orb.js + orb_models.js), DesktopOrb.tsx canvas WebGL plein ecran + fallback 2D, store zustand useVoice partage console/orbe, logo Kelyos deplace en filigrane bas-gauche, VoicePanel redevenue console pure, requestStart() arme la session depuis l'orbe. Verif: tsc EXIT 0, vitest voice+components 70/70, assets /orb/* et /ort/* servis 200.",
+  "note": "Orbe vocale 3D JARVIS au centre du bureau (spec 060 T019b): vendor public/orb (three r128 + orb.js + orb_models.js), DesktopOrb.tsx canvas WebGL plein ecran + fallback 2D, store zustand useVoice partage console/orbe, logo Kelyos deplace en filigrane bas-gauche, VoicePanel redevenue console pure, requestStart() arme la session depuis l'orbe. Verif: tsc EXIT 0, vitest voice+components 70/70, assets /orb/* et /ort/* servis 200.",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-13T17:37:15.384Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "d58a758ebf3a1d2cf75f0f3b8c4564f6c84024bd801142cfbc6683658edde1c3",
+  "hash": "133d43bb78c8399beaa73def5e13d3db1b9a9c386b9177e3d6193a0dc7c1dca7"
+}

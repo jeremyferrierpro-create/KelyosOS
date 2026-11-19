@@ -2,7 +2,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { KNOWN_OLLAMA_MODELS, useOS } from "@/store/useOS";
+import { BRAIN_MODEL_ROLES, KNOWN_OLLAMA_MODELS, useOS, type BrainModelRole } from "@/store/useOS";
 import { useKelyos } from "@/store/useKelyos";
 import { api, apiKeySettingKey, type ApiError } from "@/lib/api";
 import { WALLPAPERS } from "@/lib/apps";
@@ -19,9 +19,13 @@ import {
 import { centsToEuroInput, parseEuroAmount } from "@/lib/company/capital";
 import { reseedOnReload } from "@/lib/company/form-reload";
 import ConnectorsSection from "@/components/apps/ConnectorsSection";
+import AppConnectorsSection from "@/components/apps/AppConnectorsSection";
 // 08/11/2026 — moteur `#18` (geste F) : la section « Messagerie » monte ici et nulle part ailleurs.
 import MailAccountsSection from "@/components/apps/MailAccountsSection";
+import MemorySection from "@/components/apps/MemorySection";
 import PricingSettingsPanel from "@/components/apps/pricing/PricingSettingsPanel";
+import OrbsSection from "@/components/apps/OrbsSection";
+import VoiceSettings from "@/components/apps/VoiceSettings";
 import {
   LOCAL_MODELS,
   loadLocalModel,
@@ -125,53 +129,125 @@ function LocalBrainPanel() {
 /**
  * 051 T026 — panneau Brain Ollama (serveur local) : liste fermée des modèles installés.
  * Ollama injoignable = refus nommé à l'écran, aucun repli silencieux (FR-009).
+ * La vérification est unifiée dans <BrainVerify/> — elle prouve le modèle
+ * réellement sélectionné, pas un défaut de rôle.
  */
 function OllamaBrainPanel() {
-  const voiceModels = useOS((s) => s.settings.voiceModels);
+  const brainModels = useOS((s) => s.settings.brainModels);
   const set = useOS((s) => s.setSettings);
-  const [status, setStatus] = useState<string | null>(null);
-
-  const check = async () => {
-    setStatus("Vérification…");
-    try {
-      const res = await fetch("/api/brain/ollama", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ system: "ping", prompt: "ping", role: "converse" }),
-      });
-      const body = (await res.json().catch(() => null)) as { model?: string; error?: { message?: string } } | null;
-      setStatus(res.ok ? `Ollama joignable — modèle : ${body?.model ?? "?"}.` : `Refus nommé : ${body?.error?.message ?? res.status}.`);
-    } catch {
-      setStatus("Refus nommé : BRAIN_UNREACHABLE — vérifie qu'Ollama tourne (`ollama serve`).");
-    }
-  };
 
   return (
     <>
-      <Row title="Modèle de conversation (Ollama)" desc="Serveur local 127.0.0.1:11434 — liste fermée. Ne modifie que la conversation ; les rôles outils/code se règlent dans la section Voix ci-dessous.">
-        <select
-          value={voiceModels.converse}
-          onChange={(e) => set({ voiceModels: { ...voiceModels, converse: e.target.value } })}
-          className="w-52 rounded-lg border border-line bg-black/30 px-2.5 py-1.5 text-[12px] text-text0 outline-none focus:border-accent"
-          data-testid="brain-ollama-model"
-        >
-          {KNOWN_OLLAMA_MODELS.map((m) => (
-            <option key={m} value={m} className="bg-bg2">
-              {m}
-            </option>
-          ))}
-        </select>
-      </Row>
-      <Row title="État" desc="Le navigateur ne parle jamais à Ollama en direct (garde de modèle côté serveur)">
+      {(Object.keys(BRAIN_MODEL_ROLES) as BrainModelRole[]).map((role) => (
+        <Row key={role} title={`Modèle ${BRAIN_MODEL_ROLES[role].label} (Ollama)`} desc={`${BRAIN_MODEL_ROLES[role].description} — serveur local 127.0.0.1:11434, liste fermée. Embeddings (nomic-embed-text) exclus.`}>
+          <select
+            value={brainModels[role]}
+            onChange={(e) => set({ brainModels: { ...brainModels, [role]: e.target.value } })}
+            className="w-52 rounded-lg border border-line bg-black/30 px-2.5 py-1.5 text-[12px] text-text0 outline-none focus:border-accent"
+            data-testid={`brain-ollama-model-${role}`}
+          >
+            {KNOWN_OLLAMA_MODELS.map((m) => (
+              <option key={m} value={m} className="bg-bg2">
+                {m}
+              </option>
+            ))}
+          </select>
+        </Row>
+      ))}
+    </>
+  );
+}
+
+/**
+ * Vérification du cerveau selon le mode RÉELLEMENT sélectionné — chaque
+ * toggle a sa propre preuve, jamais un « opérationnel » générique :
+ *  - ollama    → appel réel /api/brain/ollama avec le modèle choisi (résolu nommé) ;
+ *  - local     → WebGPU + modèle navigateur chargé (sondes réelles) ;
+ *  - api       → présence de la clé côté serveur (valeur JAMAIS affichée) ;
+ *  - simulated → moteur déterministe, toujours disponible par construction.
+ */
+function BrainVerify() {
+  const s = useOS((st) => st.settings);
+  const [status, setStatus] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const verify = async () => {
+    setBusy(true);
+    setStatus("Vérification…");
+    try {
+      if (s.brain === "ollama") {
+        const res = await fetch("/api/brain/ollama", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            system: "ping",
+            prompt: "ping",
+            role: "converse",
+            model: s.brainModels?.converse || undefined,
+          }),
+        });
+        const body = (await res.json().catch(() => null)) as
+          | { model?: string; text?: string; error?: { message?: string } }
+          | null;
+        const demanded = s.brainModels?.converse || "(défaut rôle)";
+        setStatus(
+          res.ok
+            ? `Ollama OK — demandé : ${demanded} · résolu : ${body?.model ?? "?"} · « ${(body?.text ?? "").slice(0, 60)} »`
+            : `Refus nommé : ${body?.error?.message ?? res.status}.`,
+        );
+      } else if (s.brain === "local") {
+        const gpu = webgpuAvailable();
+        const ready = localReady(s.localModel);
+        setStatus(
+          gpu
+            ? ready
+              ? `WebGPU OK — modèle « ${s.localModel} » chargé et prêt.`
+              : `WebGPU OK — modèle « ${s.localModel} » pas encore chargé (bouton Charger ci-dessous).`
+            : "WebGPU indisponible — le cerveau navigateur exige un GPU compatible (Chrome/Edge récent).",
+        );
+      } else if (s.brain === "api") {
+        const hasKey = Boolean(s.apiKey) || Boolean(s.useServerKey);
+        setStatus(
+          hasKey
+            ? "Clé API configurée côté serveur — valeur jamais affichée. Le prochain appel la valide réellement."
+            : "Aucune clé API configurée — renseignez-la ci-dessous avant le premier appel.",
+        );
+      } else {
+        setStatus(
+          "Moteur simulé actif : agents déterministes + vrais outils locaux — disponible par construction, aucun service externe.",
+        );
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const labels: Record<string, string> = {
+    simulated: "Simulé",
+    local: "Navigateur (WebLLM)",
+    ollama: "Ollama (serveur local)",
+    api: "API externe",
+  };
+  return (
+    <>
+      <Row
+        title="État du cerveau"
+        desc={`Mode actif : ${labels[s.brain] ?? s.brain} — la vérification prouve ce mode, pas un autre.`}
+      >
         <button
-          onClick={check}
-          className="flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 text-[12px] text-text1 hover:bg-white/20"
+          onClick={() => void verify()}
+          disabled={busy}
+          className="flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 text-[12px] text-text1 hover:bg-white/20 disabled:opacity-50"
           data-testid="brain-ollama-check"
         >
-          Vérifier Ollama
+          {busy ? "Vérification…" : "Vérifier"}
         </button>
       </Row>
-      {status && <div className="px-1 pb-2 text-[11px] text-text2" data-testid="brain-ollama-status">{status}</div>}
+      {status && (
+        <div className="px-1 pb-2 text-[11px] text-text2" data-testid="brain-ollama-status">
+          {status}
+        </div>
+      )}
     </>
   );
 }
@@ -740,9 +816,12 @@ function Switch({ on, onClick }: { on: boolean; onClick: () => void }) {
   );
 }
 
-/** Six onglets : seules les sections de l'onglet actif sont montées. */
+/** Huit onglets : seules les sections de l'onglet actif sont montées. */
 const SETTINGS_TABS = [
   { id: "general", label: "Général" },
+  { id: "voix", label: "Voix" },
+  { id: "memoire", label: "Mémoire" },
+  { id: "orbe", label: "Orbe" },
   { id: "entreprise", label: "Entreprise" },
   { id: "tarifaire", label: "Tarifaire" },
   { id: "connecteurs", label: "Connecteurs" },
@@ -921,64 +1000,6 @@ export default function Settings() {
           </Row>
         </Section>
 
-        <Section title="Voice">
-          <Row title="Kelyos speaks replies" desc="Text-to-speech for spoken conversations">
-            <Switch on={s.voiceEnabled} onClick={() => set({ voiceEnabled: !s.voiceEnabled })} />
-          </Row>
-          <Row title="Orb layout" desc="Docked keeps the desktop visible. Overlay covers the screen.">
-            <div className="flex gap-1 rounded-lg bg-white/5 p-0.5">
-              {(
-                [
-                  ["docked", "Docked"],
-                  ["overlay", "Overlay"],
-                ] as const
-              ).map(([k, label]) => (
-                <button
-                  key={k}
-                  onClick={() => {
-                    // Choisir une mise en page OUVRE l'orbe aussitôt pour la voir :
-                    // sinon Overlay semble ne rien faire (orbe fermé = rien à afficher).
-                    useOS.getState().setVoiceLayout(k);
-                    useOS.getState().setVoiceMode(true);
-                  }}
-                  className={`rounded-md px-2.5 py-1 text-[12px] ${
-                    s.voiceLayout === k ? "bg-accent text-white" : "text-text2 hover:text-text0"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </Row>
-          {(
-            [
-              ["converse", "Conversation"],
-              ["tools", "Tools & plans"],
-              ["code", "Code"],
-            ] as const
-          ).map(([role, label]) => (
-            <Row key={role} title={label} desc={role === "converse" ? "Dialogue naturel, questions/réponses — recommandé : lfm3:1.7b" : role === "tools" ? "Appels d'outils, JSON strict, agents Sage/Ledger — recommandé : lfm2.5:8b" : "Génération et édition de code (Forge) — recommandé : lfm3:1.7b"}>
-              <select
-                value={s.voiceModels[role]}
-                onChange={(e) => set({ voiceModels: { ...s.voiceModels, [role]: e.target.value } })}
-                className="w-44 rounded-lg border border-line bg-black/30 px-2.5 py-1.5 text-[12px] text-text0 outline-none focus:border-accent"
-                aria-label={`Modèle Ollama pour ${label}`}
-              >
-          {KNOWN_OLLAMA_MODELS.filter((m) => m !== ("nomic-embed-text" as (typeof KNOWN_OLLAMA_MODELS)[number])).map((m) => (
-                  <option key={m} value={m} className="bg-bg2">
-                    {m}
-                  </option>
-                ))}
-                {!KNOWN_OLLAMA_MODELS.includes(s.voiceModels[role] as (typeof KNOWN_OLLAMA_MODELS)[number]) && (
-                  <option value={s.voiceModels[role]} className="bg-bg2">
-                    {s.voiceModels[role]}
-                  </option>
-                )}
-              </select>
-            </Row>
-          ))}
-        </Section>
-
         <Section title="AI Engine">
           <Row title="Brain" desc="Where your agents' intelligence comes from">
             <div className="flex gap-1 rounded-lg bg-white/5 p-0.5">
@@ -1006,6 +1027,8 @@ export default function Settings() {
               ))}
             </div>
           </Row>
+          {/* Vérification par mode réel — visible quel que soit le toggle. */}
+          <BrainVerify />
           {s.brain === "simulated" && (
             <Row
               title="Offline engine"
@@ -1127,6 +1150,24 @@ export default function Settings() {
           </Section>
         )}
 
+        {tab === "voix" && (
+          <Section title="Voix — configuration">
+            <VoiceSettings />
+          </Section>
+        )}
+
+        {tab === "memoire" && (
+          <Section title="Mémoire — coffre persistant">
+            <MemorySection />
+          </Section>
+        )}
+
+        {tab === "orbe" && (
+          /* Moteur d'orbes : catalogue, sélection, suppression logique.
+             Les contrôles vocaux vivent sur la console permanente, pas ici. */
+          <OrbsSection />
+        )}
+
         {tab === "tarifaire" && (
           <Section title="Paramétrage tarifaire">
             <PricingSettingsPanel />
@@ -1140,9 +1181,15 @@ export default function Settings() {
         )}
 
         {tab === "connecteurs" && (
-          <Section title="Connecteurs">
-            <ConnectorsSection />
-          </Section>
+          <>
+            <Section title="Connecteurs">
+              <ConnectorsSection />
+            </Section>
+
+            <Section title="Applications (catalogue MCP)">
+              <AppConnectorsSection />
+            </Section>
+          </>
         )}
 
         {tab === "danger" && (

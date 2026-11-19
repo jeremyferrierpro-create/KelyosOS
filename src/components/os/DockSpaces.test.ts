@@ -12,12 +12,12 @@ describe("051 Dock — espaces d'abord, apps au survol", () => {
     expect((DOCK_GROUPS.find((g) => g.id === "gestion") as { color?: string }).color).toBe("#38bdf8");
   });
 
-  it("16/16 apps classées, aucune inventée, aucune perdue", () => {
-    expect(APPS).toHaveLength(16);
+  it("14/14 apps classées, aucune inventée, aucune perdue", () => {
+    expect(APPS).toHaveLength(14);
     for (const app of APPS) expect(DOCK_GROUPS.some((g) => g.id === DOCK_APP_GROUP[app.id])).toBe(true);
   });
 
-  it("classement demandé : CRM+ERP+mail+agenda=Gestion, espaces+production+files=Projet, assistant+agents=IA, dashboard seul=Pilotage, code/terminal/diagrammes/maquettes=Outils, notes+settings=Système", () => {
+  it("classement 051 : CRM+ERP+mail+agenda=Gestion, assistant/agents retirés", () => {
     expect(DOCK_APP_GROUP.crm).toBe("gestion");
     expect(DOCK_APP_GROUP.erp).toBe("gestion");
     expect(DOCK_APP_GROUP.mail).toBe("gestion");
@@ -25,8 +25,6 @@ describe("051 Dock — espaces d'abord, apps au survol", () => {
     expect(DOCK_APP_GROUP.workspaces).toBe("projet");
     expect(DOCK_APP_GROUP.production).toBe("projet");
     expect(DOCK_APP_GROUP.files).toBe("projet");
-    expect(DOCK_APP_GROUP.assistant).toBe("ia");
-    expect(DOCK_APP_GROUP.agents).toBe("ia");
     expect(DOCK_APP_GROUP.dashboard).toBe("pilotage");
     expect(DOCK_APP_GROUP.code).toBe("outils");
     expect(DOCK_APP_GROUP.terminal).toBe("outils");
@@ -39,12 +37,12 @@ describe("051 Dock — espaces d'abord, apps au survol", () => {
     expect(src).toContain("data-dock-space");
     expect(src).toContain("dock-space-menu-");
     expect(src).toContain("onMouseEnter");
-    // Compat E2E : les 16 data-dock-item en sr-only (navigation-parcours intacte)
+    // Compat E2E : les 14 data-dock-item en sr-only (navigation-parcours intacte)
     expect(src).toContain("dock-e2e-apps");
     expect(src).toContain("data-dock-item={app.id}");
   });
 
-  it("compat : APP_MAP couvre les 16 apps (aucun libellé perdu)", () => {
+  it("compat : APP_MAP couvre les 14 apps (aucun libellé perdu)", () => {
     for (const app of APPS) expect(APP_MAP[app.id].name).toBe(app.name);
   });
 });

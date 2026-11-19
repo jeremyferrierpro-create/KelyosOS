@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-15T07-15-11-649Z-99d687",
+  "type": "implementation-change",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "T040 vram-budget: vram-budget.ts PUR (roles voice/brain/memory/code, budget 3584Mio, assessVram ok/warn/evict/blocked, eviction on-demand first, residents exclus); vram-runtime.ts (/api/ps, keep_alive, evictOnDemandModels, applyResidentPolicy, nvidia-smi reel); GET /api/voice/vram voice:read assaini; 10 tests + 159 voice verts; tsc EXIT 0.",
+  "note": "T040 vram-budget: vram-budget.ts PUR (roles voice/brain/memory/code, budget 3584Mio, assessVram ok/warn/evict/blocked, eviction on-demand first, residents exclus); vram-runtime.ts (/api/ps, keep_alive, evictOnDemandModels, applyResidentPolicy, nvidia-smi reel); GET /api/voice/vram voice:read assaini; 10 tests + 159 voice verts; tsc EXIT 0.",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-15T07:15:11.649Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "c53fdb814896d680d8711eee77e6bb17e2adc20c0f1c0aedc4f8cdd5245ac87f",
+  "hash": "a11642e6412aa1d0b14b2b24d3bf647111ac775f9ecaae386f374220eb1fc22c"
+}

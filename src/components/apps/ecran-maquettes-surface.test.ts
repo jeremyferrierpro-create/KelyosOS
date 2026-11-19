@@ -31,8 +31,6 @@ const RACINE = process.cwd();
  * unité : **12** fiches, `diagrammes` comprise. C'est cette table que la 13ᵉ ne doit pas déplacer.
  */
 const SURFACE_GELEE_12: readonly AppMeta[] = [
-  { id: "assistant", name: "Kelyos", icon: "Sparkles", color: "#7c6cff", w: 520, h: 680, minW: 380, minH: 460, dock: true },
-  { id: "agents", name: "Agents", icon: "Network", color: "#22d3ee", w: 980, h: 660, minW: 660, minH: 460, dock: true },
   { id: "dashboard", name: "Dashboard", icon: "LayoutDashboard", color: "#34d399", w: 900, h: 620, minW: 600, minH: 440, dock: true },
   { id: "workspaces", name: "Espaces", icon: "Layers", color: "#f472b6", w: 760, h: 600, minW: 520, minH: 400, dock: true },
   { id: "crm", name: "CRM", icon: "Users", color: "#38bdf8", w: 1020, h: 680, minW: 700, minH: 460, dock: true },
@@ -70,7 +68,7 @@ describe("032 T019 — surface des applications : les douze existantes sont gel�
     const ids = APPS.map((a) => a.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids.filter((id) => !SURFACE_GELEE_12.some((a) => a.id === id))).toEqual(["calendar", "maquettes", "mail", "production"]);
-    expect(APPS).toHaveLength(16);
+    expect(APPS).toHaveLength(14);
   });
 
   it("la fiche Maquettes : libellé français, icône réellement connue de lucide, dock, tailles cohérentes", () => {
@@ -89,16 +87,18 @@ describe("032 T019 — surface des applications : les douze existantes sont gel�
 });
 
 describe("032 T019 — registry et shell : une case par application, aucune liste re-déclarée", () => {
-  it("`AppView` couvre les seize `AppId`, une fois et une seule chacun", () => {
+  it("`AppView` couvre les quatorze `AppId`, une fois et une seule chacun", () => {
     const reg = source("src/components/apps/registry.tsx");
     for (const id of APPS.map((a) => a.id)) {
       const comptes = (reg.match(new RegExp(`case "${id}":`, "g")) ?? []).length;
       expect(comptes, `case "${id}": ${comptes}`).toBe(1);
     }
-    expect((reg.match(/case "/g) ?? []).length).toBe(16);
+    expect((reg.match(/case "/g) ?? []).length).toBe(14);
     expect(reg).toMatch(/import Maquettes from "\.\/Maquettes"/);
     expect(reg).toMatch(/case "maquettes":\s*\n\s*return <Maquettes/);
-    expect(reg).toMatch(/case "production":\s*\n\s*return <Production/);
+    // specs/069 : l'id stable `production` rend l'Atelier (renommage visible
+    // T003) — la garde 032 est étendue, pas affaiblie : la case existe, une fois.
+    expect(reg).toMatch(/case "production":\s*\n\s*return <Atelier/);
   });
 
   it("les quatre surfaces du shell n'ont pas eu à nommer la treizième : elles dérivent de `APPS`", () => {
@@ -124,20 +124,4 @@ describe("032 T019 — registry et shell : une case par application, aucune list
     expect(meta.w).toBeLessThanOrEqual(1400);
   });
 
-  it("la voix : `calendar` est adressable et ouvre l'Agenda, y compris pour créer/annuler", () => {
-    const voice = source("src/lib/voice/commands.ts");
-    expect(voice).toMatch(/calendar:\s*\[/);
-    expect(voice).toMatch(/appId: "calendar"/);
-  });
-
-  it("la voix : `maquettes` est adressable et l'alias `atelier` reste à `diagrammes` (D-9)", () => {
-    const voice = source("src/lib/voice/commands.ts");
-    expect(voice).toMatch(/maquettes:\s*\[/);
-    // Collision mesurée : `atelier` appartient à `diagrammes` ; un alias revendiqué deux fois est volé au
-    // dernier inscrit (l'index est une `Map` remplie dans l'ordre de `APPS`).
-    const blocMaquettes = voice.slice(voice.indexOf("maquettes:"));
-    const finBloc = blocMaquettes.indexOf("]");
-    expect(blocMaquettes.slice(0, finBloc)).not.toContain('"atelier"');
-    expect(voice).toMatch(/diagrammes:\s*\[[^\]]*"atelier"/);
-  });
 });

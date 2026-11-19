@@ -1,0 +1,24 @@
+import { test } from "@playwright/test";
+import path from "node:path";
+import dotenv from "dotenv";
+import { provisionRealUser } from "@/lib/kernel/identities";
+import { getDb, kernelTenants } from "@/lib/db";
+import { eq } from "drizzle-orm";
+const BASE = "http://localhost:3777";
+test.setTimeout(90_000);
+test("dock dom", async ({ page, context }) => {
+  dotenv.config({ path: path.resolve(process.cwd(), ".env.local") });
+  const stamp = Date.now().toString(36);
+  const email = `dk2-${stamp}@e2e.test`;
+  const user = await provisionRealUser({ email, password: "x", tenantSlug: `dk2-${stamp}`, label: "dk", scopes: ["identity:read"] });
+  const lr = await context.request.post(`${BASE}/api/auth/login`, { data: { email, password: "x" } });
+  const cookie = (lr.headers()["set-cookie"] ?? "").match(/kelyos_session=([^;]+)/)?.[1];
+  await context.addCookies([{ name: "kelyos_session", value: cookie!, domain: "localhost", path: "/" }]);
+  await page.goto(BASE);
+  await page.waitForSelector("[data-dock-space]", { timeout: 60_000 });
+  await page.waitForTimeout(1500);
+  const html = await page.locator("[role='toolbar']").first().evaluate((e) => e.outerHTML.slice(0, 3000)).catch((e) => `ERR ${e}`);
+  console.log(html);
+  await context.close();
+  await getDb().delete(kernelTenants).where(eq(kernelTenants.id, user.tenantId)).catch(() => null);
+});

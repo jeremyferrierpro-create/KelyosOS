@@ -53,6 +53,33 @@ export async function POST(req: NextRequest) {
     }
     const { system, prompt, history, model, role } = parsed.data;
 
+    // specs/064 FR-013 : les souvenirs du coffre sont injectés dans le
+    // contexte du rôle `converse` — Kelyos « utilise » sa mémoire au lieu
+    // de la subir. Borné (~6 faits, 700 car.) ; un échec mémoire ne bloque
+    // jamais le cerveau.
+    // T008 : le rôle `code` reçoit en plus les skills AIDF pertinents
+    // (savoir-faire gouverné) — jamais les BLOCKED/OUTDATED (FR-010).
+    let systemWithMemory = system;
+    try {
+      if (role === "converse") {
+        const { recallFacts } = await import("@/lib/voice/memory-store");
+        // B2 (audit) : plus de « récents » injectés d'office — seuls les
+        // faits réellement pertinents à la demande entrent au contexte.
+        const recalled = await recallFacts(auth.tenant.id, auth.principal.id, prompt, 4);
+        if (recalled.length) {
+          const block = recalled.map((f) => `- [${f.category}] ${f.fact}`).join("\n");
+          systemWithMemory = `${system}\n\nSouvenirs connus de l'utilisateur — ne les mentionne QUE s'ils répondent directement à la demande, ne les récite jamais pour faire « vivant » :\n${block}`.slice(0, 4800);
+        }
+      } else if (role === "code") {
+        const { searchSkills } = await import("@/lib/aidf/skills-index");
+        const skills = await searchSkills(prompt, 3);
+        if (skills.length) {
+          const block = skills.map((s) => `- ${s.name} : ${s.description.slice(0, 120)}`).join("\n");
+          systemWithMemory = `${system}\n\nSkills AIDF pertinents (gouvernance obligatoire) :\n${block}`.slice(0, 4800);
+        }
+      }
+    } catch { /* mémoire/skills indisponible → cerveau nu, jamais de blocage */ }
+
     const config = plannerConfig();
     const url = new URL(config.ollamaUrl);
     if (
@@ -73,7 +100,7 @@ export async function POST(req: NextRequest) {
     const provider = createOllamaProvider({ config });
     try {
       const out = await provider.generateText(
-        [{ role: "system", content: system }, ...history, { role: "user", content: prompt }],
+        [{ role: "system", content: systemWithMemory }, ...history, { role: "user", content: prompt }],
         { role: role as OllamaModelRole, model: effectiveModel },
       );
       return { text: out.text, model: effectiveModel, source: "ollama" as const };

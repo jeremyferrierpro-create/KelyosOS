@@ -33,7 +33,6 @@ export default function Terminal() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const runMission = useKelyos((s) => s.runMission);
-  const sendChat = useKelyos((s) => s.sendChat);
   /**
    * Feature 020 (P055) — mémoire de la session de shell : la dernière mission gouvernée
    * lue et la demande d'approbation en attente. Uniquement des identifiants RELUS du
@@ -161,15 +160,8 @@ export default function Terminal() {
       case "run":
       case "dispatch":
         if (!arg) return print("usage: run <goal>", "sys");
-        print(`Dispatching team on: "${arg}"… open Agents to watch.`, "sys");
-        os.openApp("agents");
+        print(`Dispatching team on: "${arg}"…`, "sys");
         runMission(arg);
-        break;
-      case "ask":
-        if (!arg) return print("usage: ask <message>", "sys");
-        os.openApp("assistant");
-        sendChat(arg);
-        print("Sent to Kelyos — see the Assistant window.", "sys");
         break;
       case "missions":
         if (!kelyos.missions.length)
@@ -200,12 +192,6 @@ export default function Terminal() {
         print(`opening ${app.name}…`, "sys");
         break;
       }
-      case "voice":
-        if (arg === "on" || arg === "off") {
-          os.setSettings({ voiceEnabled: arg === "on" });
-          print(`voice ${arg}`, "sys");
-        } else print("usage: voice on|off", "sys");
-        break;
       case "clear":
         setLines([]);
         break;

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-13T12-31-35-571Z-ba6b19",
+  "type": "spec-validation",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "specs/060 relue et clarifiee par le proprietaire le 13/11 : FR-014 LFM3-Audio runtime dedie (voix native), FR-015 agent Windows navigation+lecture+saisie UI bornee, FR-016 LFM3 ecartes d'Ollama. SpecKit canonique, P084/C-133 inscrits.",
+  "note": "specs/060 relue et clarifiee par le proprietaire le 13/11 : FR-014 LFM3-Audio runtime dedie (voix native), FR-015 agent Windows navigation+lecture+saisie UI bornee, FR-016 LFM3 ecartes d'Ollama. SpecKit canonique, P084/C-133 inscrits.",
+  "createdBy": "human",
+  "humanApproval": true,
+  "approvedBy": "jerem",
+  "createdAt": "2026-11-13T12:31:35.571Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "PASS",
+      "reason": "Approved by jerem"
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [],
+  "previous": "193b5685cf5856ca33783053be036347d67e995bfc102d2f853f88c6e5f0015d",
+  "hash": "7813c53fe4b14b097700299edd971b491493501df25fa08830dbcc00d307c419"
+}

@@ -1,0 +1,56 @@
+{
+  "version": "1.0.0",
+  "startedAt": "2026-11-14T19:30:43.435Z",
+  "durationMs": 2774,
+  "url": "http://localhost:3000",
+  "action": "existing",
+  "dbStatus": "ok",
+  "steps": [
+    {
+      "name": "Node.js",
+      "status": "ok",
+      "message": "v24.21.0 — dépendances OK",
+      "durationMs": 0
+    },
+    {
+      "name": "Configuration",
+      "status": "ok",
+      "message": ".env.local chargé",
+      "durationMs": 0
+    },
+    {
+      "name": "Base de données",
+      "status": "ok",
+      "message": "Connecté et migré",
+      "durationMs": 1524
+    },
+    {
+      "name": "DWWM",
+      "status": "ok",
+      "message": "Synchronisé",
+      "durationMs": 990
+    },
+    {
+      "name": "Serveur Next.js",
+      "status": "ok",
+      "message": "Réutilisé http://localhost:3000 (PID 11028)",
+      "durationMs": 55
+    },
+    {
+      "name": "Disponibilité",
+      "status": "ok",
+      "message": "Serveur déjà disponible",
+      "durationMs": 0
+    }
+  ],
+  "voice": {
+    "bridge": {
+      "state": "declared",
+      "detail": "lancé"
+    },
+    "llamaServer": {
+      "state": "declared",
+      "detail": "lancé — chargement à froid ≈ 40 s"
+    }
+  }
+}

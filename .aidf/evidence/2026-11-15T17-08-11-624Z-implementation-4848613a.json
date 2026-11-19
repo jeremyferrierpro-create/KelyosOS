@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-15T17-08-11-624Z-0c610d",
+  "type": "implementation",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "Ré-implémentation vocale : voix FR dédiées (Piper, sidecar tts-agent :3781), catalogue /api/voice/library, synthèse /api/voice/speak, VoicePanel output_modalities=text + file TTS par phrases, VoiceSettings bibliothèque+preview+kelyos auto-test, launch.ts ensureTtsSidecar. Preuves : verify-voice-tts.ts PASS (4 voix WAV <1s), e2e voice-tts.spec PASS (speakCalls=1 voix=kelyos), 221 tests voice+launch verts, tsc 0.",
+  "note": "Ré-implémentation vocale : voix FR dédiées (Piper, sidecar tts-agent :3781), catalogue /api/voice/library, synthèse /api/voice/speak, VoicePanel output_modalities=text + file TTS par phrases, VoiceSettings bibliothèque+preview+kelyos auto-test, launch.ts ensureTtsSidecar. Preuves : verify-voice-tts.ts PASS (4 voix WAV <1s), e2e voice-tts.spec PASS (speakCalls=1 voix=kelyos), 221 tests voice+launch verts, tsc 0.",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-15T17:08:11.624Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "755cd31aeb36587126d2c5bf10cd4ee7e04433ffb79742eae6fa898f4a2d80fa",
+  "hash": "4848613a7319aed865e44d8d4b5d5cfe961aca75bc4bb328c77e1c23bcd5ccd2"
+}

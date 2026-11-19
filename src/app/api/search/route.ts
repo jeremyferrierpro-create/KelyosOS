@@ -24,7 +24,8 @@ import { defaultStore } from "@/lib/kernel/store";
 import { sessionBearer } from "@/lib/kernel/cookies";
 import { connectorById } from "@/lib/connectors/declarations";
 import { callUpstream } from "@/lib/connectors/gateway";
-import { fromDuckDuckGo, fromWikipedia, mergeSearchResults } from "@/lib/connectors/search-adapters";
+import { readCredential } from "@/lib/connectors/credentials";
+import { fromDuckDuckGo, fromSerpApi, fromWikipedia, mergeSearchResults } from "@/lib/connectors/search-adapters";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -53,20 +54,36 @@ export async function POST(req: NextRequest) {
   // 2. Les deux connecteurs déclarés, par la passerelle seulement.
   const ddgDecl = connectorById("search.duckduckgo");
   const wikiDecl = connectorById("search.wikipedia");
-  if (!ddgDecl || !wikiDecl) return NextResponse.json({ error: "Connecteurs non déclarés." }, { status: 503 });
+  const serpDecl = connectorById("search.serpapi");
+  if (!ddgDecl || !wikiDecl || !serpDecl) return NextResponse.json({ error: "Connecteurs non déclarés." }, { status: 503 });
 
-  const [ddgRes, wikiRes] = await Promise.all([
+  // SERPAPI : seulement si la clé est configurée côté serveur — sinon absent
+  // (dégradation honnête, jamais de fausse « recherche »).
+  const serpCred = await readCredential(serpDecl.keyName ?? "SERPAPI_API_KEY").catch(() => null);
+  const serpCredential = serpCred?.ok ? serpCred.value : null;
+
+  const [ddgRes, wikiRes, serpRes] = await Promise.all([
     callUpstream(ddgDecl, "search", { q }, null, { fetchImpl: fetch }),
     callUpstream(wikiDecl, "search", { q, lang: "fr" }, null, { fetchImpl: fetch }),
+    serpCredential
+      ? callUpstream(serpDecl, "search", { q, num: 5 }, serpCredential, { fetchImpl: fetch })
+      : Promise.resolve(null),
   ]);
 
   const ddg = ddgRes.ok ? fromDuckDuckGo(ddgRes.data) : [];
   const wiki = wikiRes.ok ? fromWikipedia(wikiRes.data) : [];
+  const serp = serpRes?.ok ? fromSerpApi(serpRes.data) : [];
 
-  // 3. Deux échecs réseau = panne dite, jamais une liste vide maquillée en « aucun résultat ».
-  if (!ddgRes.ok && !wikiRes.ok) {
+  // 3. Tous les canaux en échec = panne dite, jamais une liste vide maquillée.
+  if (!ddgRes.ok && !wikiRes.ok && !serpRes?.ok) {
     return NextResponse.json({ results: [], source: "none", error: "recherche indisponible" });
   }
 
-  return NextResponse.json(mergeSearchResults(ddg, wiki));
+  // SERPAPI en tête quand disponible (résultats Google FR les plus riches),
+  // fusion dédupliquée sur l'URL — la forme {results, source} est conservée.
+  const merged = mergeSearchResults([...serp, ...ddg], wiki);
+  return NextResponse.json({
+    results: merged.results,
+    source: serp.length > 0 ? "serpapi+ddg+wikipedia" : merged.source,
+  });
 }

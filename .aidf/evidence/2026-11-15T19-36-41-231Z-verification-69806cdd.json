@@ -1,0 +1,17 @@
+{
+  "id": "69806cdd",
+  "ts": "2026-11-15T19:36:41.230Z",
+  "kind": "verification",
+  "task": "benchmark exhaustif 13 modeles x 3 roles + dashboard donnees reelles + BrainVerify par mode",
+  "proof": {
+    "bench": "bench-all-models.json — 13/13 mesures",
+    "tsc": "EXIT 0",
+    "tests": "planner+brain 43/43, components+store 147/147"
+  },
+  "files": [
+    "scripts/bench-all-models.ts",
+    "src/components/apps/Dashboard.tsx",
+    "src/components/apps/Settings.tsx",
+    "src/lib/planner/config.ts"
+  ]
+}

@@ -1,0 +1,16 @@
+[INFO] AIDF doctor — D:\ALL_JARVIS\aria
+Check               Status  Detail                                                         
+------------------  ------  ---------------------------------------------------------------
+node-version        PASS    Node 24.21.0                                                   
+config              PASS    .aidf/config.json (adapter=qoder)                              
+manifest            PASS    145 managed files present                                      
+documents           PASS    VALIDATED=11                                                   
+document-files      PASS    all document files present                                     
+adapter-qoder       PASS    CONTRACT-PROVEN: 5/8 checks PASS                               
+skills              PASS    35 available, 0 blocked, 15 incompatible                       
+spec-kit            WARN    .specify present; integration skills=0; constitution=EXTERNAL  
+evidence-integrity  PASS    0 evidence record(s) verified                                  
+workflow            PASS    phase=intake                                                   
+security-policy     PASS    commandExecution=false network=false approvals=security,release
+[WARN] runtime-skill-discovery: Open a Qoder session and run /skills; confirm aidf-project-context is listed.
+[WARN] runtime-rule-activation: Qoder Settings → Rules: set aidf-00-core and aidf-10-security to Always Apply.

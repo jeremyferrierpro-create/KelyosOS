@@ -8,7 +8,7 @@
  * ou `{ error }` comme /api/search.
  */
 import { NextRequest, NextResponse } from "next/server";
-import { resolveAuth } from "@/lib/kernel/auth";
+import { requireScope, resolveAuth } from "@/lib/kernel/auth";
 import { defaultStore } from "@/lib/kernel/store";
 import { sessionBearer } from "@/lib/kernel/cookies";
 import { connectorById } from "@/lib/connectors/declarations";
@@ -25,7 +25,11 @@ export async function POST(req: NextRequest) {
   } catch {
     return NextResponse.json({ error: "Session requise." }, { status: 401 });
   }
-  void auth;
+  try {
+    requireScope(auth.principal, "mission:read");
+  } catch {
+    return NextResponse.json({ error: "Permission requise : mission:read." }, { status: 403 });
+  }
 
   let body: { latitude?: unknown; longitude?: unknown };
   try {

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-15T07-45-20-674Z-dcad5f",
+  "type": "bugfix",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "BUG REEL proprietaire 15/11: voix morte en session demo. Cause: ensureDemoIdentity reset scopes a DEMO_SCOPES sans voice:* a chaque connexion -> 0035 annulee -> /api/voice/status 403 -> enginesReady faux -> micro desactive. Fix: voice:read+voice:write dans DEMO_SCOPES (os:execute exclu); session.test+session-lifecycle.test alignes 50/50; tsc EXIT 0.",
+  "note": "BUG REEL proprietaire 15/11: voix morte en session demo. Cause: ensureDemoIdentity reset scopes a DEMO_SCOPES sans voice:* a chaque connexion -> 0035 annulee -> /api/voice/status 403 -> enginesReady faux -> micro desactive. Fix: voice:read+voice:write dans DEMO_SCOPES (os:execute exclu); session.test+session-lifecycle.test alignes 50/50; tsc EXIT 0.",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-15T07:45:20.674Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "8299ae7db63dfdb0ed1cb27fdd97ef96da4112c470c007e3416020fbad455f13",
+  "hash": "2af5dd95f56788ecca5eee4ca7395546758777048aebd77eeddcf79d69c7c7ec"
+}

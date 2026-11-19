@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-18T08-21-42-129Z-32a75e",
+  "type": "implementation",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "specs/068 P1 mémoire automatique livrée+prouvée : migration 0047 trust appliquée (Neon), extract-queue bornée 256, extract-worker (drain route fire-and-forget + sweeper instrumentation, cooldown 5s, Ollama converse), injection-guard (13 motifs), route POST/GET /api/voice/memory/extract (voice:write/read), hooks VoicePanel (response.done, answerViaBrain x3, flag external→untrusted sur web.search), recallFacts exclut untrusted, rememberFact trust/source exposés. Preuve scripts/check-memory-auto.ts 10/10 PASS : SC-001 fait auto-extract/trusted en base, SC-002 injection rejetée zéro fait, SC-005 session intacte. vitest memory 23/23, tsc EXIT 0, eslint 0 err. Correctif notable : drain côté route car instances module distinctes routes↔instrumentation sous Turbopack.",
+  "note": "specs/068 P1 mémoire automatique livrée+prouvée : migration 0047 trust appliquée (Neon), extract-queue bornée 256, extract-worker (drain route fire-and-forget + sweeper instrumentation, cooldown 5s, Ollama converse), injection-guard (13 motifs), route POST/GET /api/voice/memory/extract (voice:write/read), hooks VoicePanel (response.done, answerViaBrain x3, flag external→untrusted sur web.search), recallFacts exclut untrusted, rememberFact trust/source exposés. Preuve scripts/check-memory-auto.ts 10/10 PASS : SC-001 fait auto-extract/trusted en base, SC-002 injection rejetée zéro fait, SC-005 session intacte. vitest memory 23/23, tsc EXIT 0, eslint 0 err. Correctif notable : drain côté route car instances module distinctes routes↔instrumentation sous Turbopack.",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-18T08:21:42.129Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "9bd513628d3282ecb1c47e64413ce3c050efd282acb1ab0965a89f63d8696d1e",
+  "hash": "26e848a67a59a0e7f36f674687e24854d28e067d534012191fc98111826f73d6"
+}

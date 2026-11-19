@@ -1,0 +1,16 @@
+{
+  "id": "0f4aa98c",
+  "ts": "2026-11-16T11:14:32.040Z",
+  "kind": "documentation",
+  "task": "spec 060 revisee FR-026..031 + CHANTIERS + REGISTRE P084",
+  "proof": {
+    "spec": "spec.md section Revision 16/11",
+    "chantiers": "journal 16/11 ajoute",
+    "registre": "P084 EN COURS"
+  },
+  "files": [
+    "specs/060-moteur-vocal-agentique/spec.md",
+    "specs/CHANTIERS.md",
+    "specs/REGISTRE.md"
+  ]
+}

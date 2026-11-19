@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-15T07-33-33-831Z-a39c36",
+  "type": "verification",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "T044 E2E voice-loop.spec.ts: 2/2 verts navigateur reel (status sonde reelle+degraded nommes+POST /api/voice/session OK scopes voice:*; micro UI Chromium fake-device juliette.wav -> surface vocale honnete). Incident: fichier 'nul' a la racine cassait Turbopack (curl -o nul sous bash) - supprime + .next purge. tsc EXIT 0.",
+  "note": "T044 E2E voice-loop.spec.ts: 2/2 verts navigateur reel (status sonde reelle+degraded nommes+POST /api/voice/session OK scopes voice:*; micro UI Chromium fake-device juliette.wav -> surface vocale honnete). Incident: fichier 'nul' a la racine cassait Turbopack (curl -o nul sous bash) - supprime + .next purge. tsc EXIT 0.",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-15T07:33:33.831Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "22cb056132b8efbdf097b17d90426435d04de4fc9a60f34e3d33d04b79e9722f",
+  "hash": "4cb431d0c90a8e17878ae223076b1ae23ca30df33be669055cdb6cdb99bdda41"
+}

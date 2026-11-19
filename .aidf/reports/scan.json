@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-13T12:21:43.474Z",
+  "root": "D:\\ALL_JARVIS\\aria",
+  "environment": {
+    "os": {
+      "platform": "win32",
+      "release": "10.0.26200",
+      "arch": "x64",
+      "version": "Windows 11 Pro for Workstations"
+    },
+    "shell": "C:\\WINDOWS\\system32\\cmd.exe",
+    "home": "C:\\Users\\jerem",
+    "tools": {
+      "node": "C:\\Program Files\\nodejs\\node.exe",
+      "npm": "C:\\Program Files\\nodejs\\npm",
+      "pnpm": null,
+      "yarn": null,
+      "bun": null,
+      "python": "C:\\Python314\\python.exe",
+      "uv": "C:\\Users\\jerem\\.local\\bin\\uv.exe",
+      "git": "C:\\Program Files\\Git\\ucrt64\\bin\\git.exe",
+      "gh": null,
+      "specify": "C:\\Python314\\Scripts\\specify.exe",
+      "qodercli": null,
+      "docker": "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker"
+    },
+    "node": {
+      "version": "24.21.0",
+      "execPath": "C:\\Program Files\\nodejs\\node.exe"
+    },
+    "ide": {
+      "qoder": {
+        "installed": true,
+        "home": "C:\\Users\\jerem\\.qoder",
+        "app": "C:\\Users\\jerem\\AppData\\Local\\Programs\\Qoder IDE",
+        "projectRules": ".qoder/rules",
+        "projectSkills": ".qoder/skills",
+        "projectAgents": ".qoder/agents",
+        "projectSettings": ".qoder/settings.json",
+        "agentsMd": true
+      }
+    },
+    "specKit": {
+      "cliPath": "C:\\Python314\\Scripts\\specify.exe",
+      "cliVersion": "specify 1.2.3"
+    }
+  },
+  "project": {
+    "root": "D:\\ALL_JARVIS\\aria",
+    "languages": [
+      {
+        "language": "JavaScript/TypeScript",
+        "ecosystem": "node",
+        "marker": "package.json"
+      },
+      {
+        "language": "TypeScript",
+        "ecosystem": "node",
+        "marker": "tsconfig.json"
+      }
+    ],
+    "frameworks": [
+      "React",
+      "Next.js",
+      "Tailwind CSS",
+      "Drizzle ORM",
+      "Vitest",
+      "Playwright",
+      "TypeScript",
+      "Zod"
+    ],
+    "packageJson": {
+      "name": "kelyos",
+      "version": "1.0.0",
+      "type": null,
+      "scripts": {
+        "dev": "next dev -H 127.0.0.1",
+        "launch": "tsx scripts/launch.ts",
+        "build": "next build",
+        "build:static": "bash scripts/build-static.sh",
+        "start": "next start",
+        "lint": "eslint",
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "setup": "tsx scripts/launch.ts --setup",
+        "db:generate": "drizzle-kit generate",
+        "migrate": "drizzle-kit migrate",
+        "seed:kernel": "tsx scripts/seed-kernel.ts",
+        "s3:selftest": "tsx scripts/test-s3.ts",
+        "e2e": "node scripts/e2e.mjs",
+        "clean:e2e": "tsx scripts/clean-e2e.ts",
+        "verify:pgvector": "tsx scripts/verify-pgvector.ts"
+      }
+    },
+    "tests": {
+      "packageManager": "npm",
+      "scripts": {
+        "dev": "next dev -H 127.0.0.1",
+        "launch": "tsx scripts/launch.ts",
+        "build": "next build",
+        "build:static": "bash scripts/build-static.sh",
+        "start": "next start",
+        "lint": "eslint",
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "setup": "tsx scripts/launch.ts --setup",
+        "db:generate": "drizzle-kit generate",
+        "migrate": "drizzle-kit migrate",
+        "seed:kernel": "tsx scripts/seed-kernel.ts",
+        "s3:selftest": "tsx scripts/test-s3.ts",
+        "e2e": "node scripts/e2e.mjs",
+        "clean:e2e": "tsx scripts/clean-e2e.ts",
+        "verify:pgvector": "tsx scripts/verify-pgvector.ts"
+      },
+      "directories": [
+        "e2e"
+      ],
+      "files": [],
+      "runners": [
+        "vitest",
+        "playwright",
+        "npm:test"
+      ]
+    },
+    "git": {
+      "repository": true,
+      "branch": "main",
+      "head": "b9d899a",
+      "dirty": 115
+    },
+    "aiConfig": {
+      "agentsMd": true,
+      "claudeMd": false,
+      "qoderRules": true,
+      "qoderSkills": true,
+      "qoderSettings": false,
+      "cursorRules": false,
+      "copilotInstructions": false,
+      "agentDir": true,
+      "specifyDir": true
+    },
+    "docs": {
+      "readme": true,
+      "docsDir": true,
+      "aidfDir": true
+    },
+    "ci": [
+      ".github/workflows"
+    ]
+  },
+  "secretFiles": [
+    ".env.local"
+  ]
+}

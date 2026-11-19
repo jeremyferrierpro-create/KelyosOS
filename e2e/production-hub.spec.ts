@@ -60,6 +60,9 @@ test.describe("042 — hub Production en lecture seule", () => {
     await page.goto("/");
     await page.waitForSelector("[data-dock-item='dashboard']", { timeout: 30_000 });
     await page.locator("[data-dock-item='production']").click({ timeout: 15_000 });
+    // specs/069 : l'app `production` est désormais l'Atelier ; le hub 042
+    // vit dans l'onglet « Activité » — la surface testée est inchangée.
+    await page.getByRole("tab", { name: "Activité" }).click();
     await expect(page.getByTestId("production-app")).toBeVisible();
     await expect(page.getByText("Aucune affaire chargée")).toBeVisible();
     await page.getByLabel("Identifiant d'affaire").fill("pas-un-uuid");
@@ -113,8 +116,10 @@ test.describe("042 — hub Production en lecture seule", () => {
     await page.getByTestId("voice-submit").click();
     const outcome = page.getByTestId("voice-outcome");
     await expect(outcome).toHaveAttribute("data-status", "opened");
-    await expect(outcome).toContainText("Production");
+    // specs/069 : le libellé visible de l'app `production` est « Atelier ».
+    await expect(outcome).toContainText("Atelier");
     await page.getByTestId("voice-close").click();
+    await page.getByRole("tab", { name: "Activité" }).click();
     await expect(page.getByTestId("production-app")).toBeVisible();
   });
 });

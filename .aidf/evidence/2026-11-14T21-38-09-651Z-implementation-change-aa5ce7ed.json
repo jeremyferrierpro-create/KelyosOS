@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-14T21-38-09-650Z-c3bcb5",
+  "type": "implementation-change",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "T031 os-agent sidecar: scripts/os-agent/server.py (stdlib, 127.0.0.1:3780, allowlist app.open/file.read/ui.type, jeton logs/os-agent.token fail-closed, file.read<=256Kio, ui.type ctypes<=500car); os-agent-client.ts + POST /api/os/execute (voice:write+os:execute+deny-list rejoues+audit kernel_voice_turns); launch.ts daemon detache opt-out KELYOS_OS_AGENT_AUTOSTART=0; VoicePanel execute os.* apres approbation #09. Prouve live: health 200, 401 sans jeton, file.read package.json OK, shell.exec refuse. tsc EXIT 0.",
+  "note": "T031 os-agent sidecar: scripts/os-agent/server.py (stdlib, 127.0.0.1:3780, allowlist app.open/file.read/ui.type, jeton logs/os-agent.token fail-closed, file.read<=256Kio, ui.type ctypes<=500car); os-agent-client.ts + POST /api/os/execute (voice:write+os:execute+deny-list rejoues+audit kernel_voice_turns); launch.ts daemon detache opt-out KELYOS_OS_AGENT_AUTOSTART=0; VoicePanel execute os.* apres approbation #09. Prouve live: health 200, 401 sans jeton, file.read package.json OK, shell.exec refuse. tsc EXIT 0.",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-14T21:38:09.650Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "ad424919e117b6e40e98d996ea7abd25ff598901af214921ed4670e437dfc8f7",
+  "hash": "aa5ce7ed767d09552c94affcce0fccb081cb3dca22895ab551b19fbfd2fbd2a7"
+}

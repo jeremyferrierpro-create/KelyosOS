@@ -48,7 +48,11 @@ export type OllamaModelRole = "converse" | "tools" | "code";
 export const DEFAULT_ROLE_MODELS: Record<OllamaModelRole, string> = {
   converse: "lfm3:1.7b",
   tools: "lfm3:1.7b",
-  code: "lfm3:1.7b",
+  // 15/11/2026 — bench-all-models.ts (13 modèles × 3 rôles, JSON bench-all-models.json) :
+  // qwen2.5-coder:3b = code propre + exemple d'usage, 3 s ; lfm3:1.7b correct mais
+  // sans la spécialisation. qwen3:4b/lfm2.5 fuient leur raisonnement même avec
+  // think:false — écartés du rôle code comme du rôle converse.
+  code: "qwen2.5-coder:3b",
 };
 
 /** Défauts de bornées de planification (plafonds explicites, SC-004). */

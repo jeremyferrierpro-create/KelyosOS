@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-16T15-15-42-955Z-f11aa9",
+  "type": "documentation",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "Decisions : 065 FR-001 hybride (os.* phase 1, natif cas par cas phase 2) ; 063 fusionnee dans 062 (P087 fermee).",
+  "note": "Decisions : 065 FR-001 hybride (os.* phase 1, natif cas par cas phase 2) ; 063 fusionnee dans 062 (P087 fermee).",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-16T15:15:42.955Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "3278618a8faa10b369ac78739b32ae0dbf28536162055ce2496a425c32a6a53e",
+  "hash": "6440074dd1c0b448ec6d87bb54c26f4e20841001bd07251fe1e76fc1bed54bea"
+}

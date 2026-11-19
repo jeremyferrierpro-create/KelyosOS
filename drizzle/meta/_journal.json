@@ -218,6 +218,118 @@
       "when": 1794254288387,
       "tag": "0034_calendar_events",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 0,
+      "tag": "0035_voice_scopes",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 0,
+      "tag": "0036_voice_turns",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 0,
+      "tag": "0037_os_execute_scope",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 0,
+      "tag": "0038_approval_executed",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1794843950865,
+      "tag": "0039_dwwm_module_catalog",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1794848378727,
+      "tag": "0040_voice_memory",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1794851636877,
+      "tag": "0041_aidf_skills_index",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1794855080855,
+      "tag": "0042_voice_routines",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1794855111706,
+      "tag": "0043_routine_notification_kinds",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1794898636798,
+      "tag": "0044_capability_failures",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1794904721543,
+      "tag": "0045_aidf_scopes",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1794911180202,
+      "tag": "0046_voice_external_voices",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1794988474444,
+      "tag": "0047_memory_trust",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1794995438603,
+      "tag": "0048_memory_embeddings",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1795027183134,
+      "tag": "0049_voice_memory_stats",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1795090000000,
+      "tag": "0050_atelier_projects",
+      "breakpoints": true
     }
   ]
 }

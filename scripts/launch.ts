@@ -22,7 +22,7 @@
  * - Gère SIGINT/SIGTERM proprement sur Windows
  */
 
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn, execFileSync, type ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import net from "node:net";
@@ -655,7 +655,7 @@ async function hmrSocketHealthy(port: number, host: string): Promise<boolean> {
 async function reclaimOwnInstance(lock: DevLock, host: string): Promise<boolean> {
   if (isPidAlive(lock.pid)) {
     try {
-      const killer = spawn("taskkill", ["/PID", String(lock.pid), "/T", "/F"], { stdio: "ignore" });
+      const killer = spawn("taskkill", ["/PID", String(lock.pid), "/T", "/F"], { stdio: "ignore", windowsHide: true });
       await new Promise<void>((res) => {
         killer.on("exit", () => res());
         killer.on("error", () => res());
@@ -891,7 +891,7 @@ function openBrowser(url: string): void {
   try {
     // Windows : utiliser start avec arguments séparés pour éviter le shell parsing
     if (process.platform === "win32") {
-      spawn("cmd.exe", ["/c", "start", "", url], { stdio: "ignore", detached: true }).unref();
+      spawn("cmd.exe", ["/c", "start", "", url], { stdio: "ignore", detached: true, windowsHide: true }).unref();
     } else if (process.platform === "darwin") {
       spawn("open", [url], { stdio: "ignore", detached: true }).unref();
     } else {
@@ -1004,6 +1004,7 @@ function setupGracefulShutdown(childProcess: ChildProcess | undefined) {
         try {
           spawn("taskkill", ["/PID", String(childProcess.pid), "/T", "/F"], {
             stdio: "ignore",
+          windowsHide: true,
           });
         } catch {
           // Processus peut-être déjà terminé
@@ -1029,91 +1030,290 @@ function setupGracefulShutdown(childProcess: ChildProcess | undefined) {
   }
 }
 
-// ─── Point d'entrée ───────────────────────────────────────────────────────────
+// ─── Sidecars vocaux (spec 060) ───────────────────────────────────────────────
+//
+// Le moteur vocal est un service persistant : llama-server (:8080) et le
+// bridge WS (:3778) sont des DAEMONS détachés — ils survivent au lanceur
+// et sont repris tels quels au lancement suivant. Le bridge reçoit
+// KELYOS_APP_URL = l'URL RÉELLE du serveur Next : un bridge pointant une
+// autre URL (ex. :3777 alors que Next tourne sur :3000) voit toutes ses
+// validations de session échouer → WS refusé côté navigateur. C'est le
+// bug constaté le 13/11 ; launch.ts le rend impossible.
+
+const VOICE_BRIDGE_PORT = 3778;
+const VOICE_LLAMA_PORT = 8080;
+const TSX_CLI = path.join(ROOT_DIR, "node_modules", "tsx", "dist", "cli.mjs");
+const VOICE_LOG_DIR = path.join(ROOT_DIR, "logs");
+
+/** localhost/127.0.0.1/::1 ramenés à une forme canonique pour comparer les URLs. */
+function canonicalAppUrl(raw: string): string {
+  try {
+    const u = new URL(raw);
+    const host = ["localhost", "::1", "[::1]"].includes(u.hostname) ? "127.0.0.1" : u.hostname;
+    return `${u.protocol}//${host}:${u.port}`;
+  } catch {
+    return raw.replace(/\/$/, "");
+  }
+}
+
+async function fetchJson(url: string, timeoutMs = 3000): Promise<Record<string, unknown> | null> {
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
+    if (!res.ok) return null;
+    return (await res.json()) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
+/** PID à l'écoute sur un port TCP via netstat — null si introuvable. */
+function pidOnPort(port: number): number | null {
+  try {
+    const out = execFileSync("netstat", ["-ano"], { encoding: "utf8" });
+    for (const line of out.split(/\r?\n/)) {
+      if (!line.includes(`:${port}`) || !line.includes("LISTENING")) continue;
+      const pid = parseInt(line.trim().split(/\s+/).pop() ?? "", 10);
+      if (Number.isFinite(pid) && pid > 0) return pid;
+    }
+  } catch { /* netstat indisponible */ }
+  return null;
+}
+
+/** Daemon détaché : survit au lanceur, journal + PID dans logs/. */
+function spawnVoiceDaemon(script: string, extraEnv: Record<string, string>): void {
+  fs.mkdirSync(VOICE_LOG_DIR, { recursive: true });
+  const base = script.includes("llama") ? "voice-llama" : "voice-bridge";
+  const fd = fs.openSync(path.join(VOICE_LOG_DIR, `${base}.log`), "a");
+  try {
+    const child = spawn(process.execPath, [TSX_CLI, script], {
+      cwd: ROOT_DIR,
+      detached: true,
+      stdio: ["ignore", fd, fd],
+      env: { ...process.env, ...extraEnv },
+      windowsHide: true,
+    });
+    child.unref();
+    // PID consigné : seul ce processus — que NOUS avons lancé — pourra être
+    // recyclé au prochain lancement (garde « jamais de PID étranger »).
+    if (child.pid) fs.writeFileSync(path.join(VOICE_LOG_DIR, `${base}.pid`), String(child.pid));
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+/** PID du sidecar que CE projet a lancé (fichier pid), null si absent/mort. */
+function ownDaemonPid(base: string): number | null {
+  try {
+    const pid = parseInt(fs.readFileSync(path.join(VOICE_LOG_DIR, `${base}.pid`), "utf8").trim(), 10);
+    return Number.isFinite(pid) && pid > 0 ? pid : null;
+  } catch {
+    return null;
+  }
+}
 
 /**
- * Demarre le sidecar TTS local (NeuTTS) s'il n'est pas deja actif.
- * Non fatal : si le venv ou le sidecar manque, on continue (repli navigateur).
+ * Garantit la présence des deux sidecars vocaux pour `appUrl`.
+ * Jamais bloquant pour le démarrage de Kelyos : llama-server charge à
+ * froid en ~40 s — la voix devient disponible en arrière-plan.
+ * Opt-out : KELYOS_VOICE_AUTOSTART=0.
  */
-async function startVoiceSidecar(): Promise<boolean> {
-  // Verifier si deja actif
-  try {
-    const res = await fetch("http://127.0.0.1:8765/health", { signal: AbortSignal.timeout(2000) });
-    if (res.ok) return true;
-  } catch { /* pas actif, on tente de le lancer */ }
-
-  const venvPython = path.join(ROOT_DIR, ".venv-tts", "Scripts", "python.exe");
-  const sidecarScript = path.join(ROOT_DIR, "scripts", "kelyos-tts-sidecar.py");
-  if (!fs.existsSync(venvPython) || !fs.existsSync(sidecarScript)) {
-    return false;
+async function ensureVoiceSidecars(appUrl: string): Promise<void> {
+  if (process.env.KELYOS_VOICE_AUTOSTART === "0") return;
+  if (!fs.existsSync(TSX_CLI)) {
+    logWarn("tsx introuvable — sidecars vocaux non lancés.");
+    return;
   }
 
-  return new Promise<boolean>((resolve) => {
-    const child = spawn(venvPython, [sidecarScript], {
-      cwd: ROOT_DIR,
-      stdio: "ignore",
-      detached: true,
-      env: { ...process.env },
-    });
-    child.unref();
+  // 1) Moteur audio llama-server (:8080) — service persistant, jamais tué
+  //    par le lanceur (garde le modèle chaud entre deux sessions Kelyos).
+  const llamaPid = pidOnPort(VOICE_LLAMA_PORT);
+  const llamaHealth = llamaPid === null ? await fetchJson(`http://127.0.0.1:${VOICE_LLAMA_PORT}/health`) : null;
+  if (llamaPid !== null || llamaHealth !== null) {
+    logOk(`Moteur vocal llama-server déjà actif (:8080${llamaPid ? `, PID ${llamaPid}` : ""})`);
+  } else if (fs.existsSync(path.join(ROOT_DIR, "tools", "llama", "llama-server.exe"))) {
+    logInfo("Lancement du moteur vocal llama-server (:8080 — chargement à froid ≈ 40 s)…");
+    spawnVoiceDaemon("scripts/llama-serve.ts", {});
+  } else {
+    logWarn("tools/llama/llama-server.exe absent — moteur vocal non lancé (spec 060).");
+  }
 
-    // Attendre que le sidecar reponde (max 15s)
-    const start = Date.now();
-    const check = async () => {
-      if (Date.now() - start > 15000) { resolve(false); return; }
+  // 2) Bridge WS (:3778) — la config KELYOS_APP_URL doit correspondre à
+  //    l'URL réelle ; sinon on recycle le sidecar périmé.
+  const want = canonicalAppUrl(appUrl);
+  const bridgePid = pidOnPort(VOICE_BRIDGE_PORT);
+  const bridgeHealth = await fetchJson(`http://127.0.0.1:${VOICE_BRIDGE_PORT}/health`);
+  if (bridgeHealth?.ok === true) {
+    const have = canonicalAppUrl(String(bridgeHealth.kelyosUrl ?? ""));
+    if (have === want) {
+      logOk(`Bridge vocal déjà actif (:3778 → ${want})`);
+      return;
+    }
+    // On ne recycle QUE le bridge que ce projet a lui-même lancé (PID
+    // consigné dans logs/voice-bridge.pid ET à l'écoute sur le port) —
+    // jamais un processus étranger squattant le port.
+    const ownPid = ownDaemonPid("voice-bridge");
+    if (ownPid !== null && bridgePid === ownPid) {
+      logWarn(`Bridge vocal périmé (${have} ≠ ${want}) — redémarrage de NOTRE sidecar (PID ${ownPid})…`);
       try {
-        const res = await fetch("http://127.0.0.1:8765/health", { signal: AbortSignal.timeout(2000) });
-        if (res.ok) { resolve(true); return; }
-      } catch { /* pas encore pret */ }
-      setTimeout(check, 1000);
-    };
-    setTimeout(check, 2000);
-  });
+        spawn("taskkill", ["/PID", String(ownPid), "/T", "/F"], { stdio: "ignore", windowsHide: true });
+      } catch { /* déjà mort */ }
+      await new Promise((r) => setTimeout(r, 800));
+    } else {
+      logWarn(`Bridge vocal sur une autre URL (${have}) — processus étranger ou non identifié, non récupérable.`);
+      return;
+    }
+  } else if (bridgePid !== null) {
+    logWarn(`Port ${VOICE_BRIDGE_PORT} occupé sans healthcheck — bridge vocal non relancé.`);
+    return;
+  }
+  logInfo(`Lancement du bridge vocal (:3778 → ${appUrl})…`);
+  spawnVoiceDaemon("scripts/voice-bridge.ts", { KELYOS_APP_URL: appUrl });
+  logOk(`Bridge vocal lancé (:3778 → ${appUrl}) — journal logs/voice-bridge.log`);
+}
+
+const OS_AGENT_PORT = 3780;
+const OS_AGENT_SCRIPT = path.join(ROOT_DIR, "scripts", "os-agent", "server.py");
+const TTS_AGENT_PORT = 3781;
+const TTS_AGENT_SCRIPT = path.join(ROOT_DIR, "scripts", "tts-agent", "server.py");
+
+/** `python` sur PATH et ≥ 3.9 — sinon null (le sidecar reste indisponible, honnêtement). */
+function pythonExe(): string | null {
+  try {
+    const v = execFileSync("python", ["--version"], { encoding: "utf8", windowsHide: true, timeout: 5000 });
+    return /Python 3\.(\d+)/.test(v) && parseInt(RegExp.$1, 10) >= 9 ? "python" : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
- * Speaches (STT faster-whisper + TTS Kokoro) — autostart non fatal.
- * Le serveur vit hors du dépôt (`KELYOS_SPEACHES_DIR`, défaut `../speaches`)
- * avec son venv uv ; s'il est déjà sain on ne relance rien.
+ * T031 — sidecar agent OS (:3780, Python stdlib). Daemon détaché comme les
+ * sidecars vocaux ; opt-out KELYOS_OS_AGENT_AUTOSTART=0. Jamais bloquant.
  */
-async function startSpeaches(): Promise<boolean> {
+async function ensureOsAgentSidecar(): Promise<void> {
+  if (process.env.KELYOS_OS_AGENT_AUTOSTART === "0") return;
+  const health = await fetchJson(`http://127.0.0.1:${OS_AGENT_PORT}/health`);
+  if (health?.ok === true) {
+    logOk(`Agent OS déjà actif (:${OS_AGENT_PORT})`);
+    return;
+  }
+  const py = pythonExe();
+  if (!py || !fs.existsSync(OS_AGENT_SCRIPT)) {
+    logWarn("Agent OS non lancé — python ou scripts/os-agent/server.py absent.");
+    return;
+  }
+  fs.mkdirSync(VOICE_LOG_DIR, { recursive: true });
+  const fd = fs.openSync(path.join(VOICE_LOG_DIR, "os-agent.log"), "a");
   try {
-    const res = await fetch("http://127.0.0.1:8000/health", { signal: AbortSignal.timeout(2000) });
-    if (res.ok) return true;
-  } catch { /* pas actif, on tente de le lancer */ }
-
-  const speachesDir = process.env.KELYOS_SPEACHES_DIR ?? path.join(ROOT_DIR, "..", "speaches");
-  const uvicorn = path.join(speachesDir, ".venv", "Scripts", "uvicorn.exe");
-  if (!fs.existsSync(uvicorn)) return false;
-
-  return new Promise<boolean>((resolve) => {
-    const child = spawn(uvicorn, [
-      "--factory", "--host", "127.0.0.1", "--port", "8000",
-      "speaches.main:create_app",
-    ], {
-      cwd: speachesDir,
-      stdio: "ignore",
+    const child = spawn(py, [OS_AGENT_SCRIPT], {
+      cwd: ROOT_DIR,
       detached: true,
-      env: {
-        ...process.env,
-        HF_HUB_DISABLE_SYMLINKS: "1",
-        WHISPER__INFERENCE_DEVICE: process.env.WHISPER__INFERENCE_DEVICE ?? "cpu",
-      },
+      stdio: ["ignore", fd, fd],
+      env: { ...process.env, KELYOS_OS_AGENT_PORT: String(OS_AGENT_PORT) },
+      windowsHide: true,
     });
     child.unref();
-
-    const start = Date.now();
-    const check = async () => {
-      if (Date.now() - start > 25000) { resolve(false); return; }
-      try {
-        const res = await fetch("http://127.0.0.1:8000/health", { signal: AbortSignal.timeout(2000) });
-        if (res.ok) { resolve(true); return; }
-      } catch { /* pas encore pret */ }
-      setTimeout(check, 1000);
-    };
-    setTimeout(check, 1500);
-  });
+    if (child.pid) fs.writeFileSync(path.join(VOICE_LOG_DIR, "os-agent.pid"), String(child.pid));
+    logInfo(`Agent OS lancé (:${OS_AGENT_PORT}) — journal logs/os-agent.log`);
+  } finally {
+    fs.closeSync(fd);
+  }
 }
+
+/**
+ * Sidecar TTS (:3781, Python + Piper FR) — bibliothèque de voix du
+ * moteur vocal. Même discipline que l'agent OS : daemon détaché, opt-out
+ * KELYOS_TTS_AUTOSTART=0, jamais bloquant. /api/voice/status sonde sa
+ * /health via KELYOS_TTS_URL (défaut :3781).
+ */
+async function ensureTtsSidecar(): Promise<void> {
+  if (process.env.KELYOS_TTS_AUTOSTART === "0") return;
+  const health = await fetchJson(`http://127.0.0.1:${TTS_AGENT_PORT}/health`);
+  if (health?.ok === true) {
+    logOk(`Agent TTS déjà actif (:${TTS_AGENT_PORT})`);
+    return;
+  }
+  const py = pythonExe();
+  if (!py || !fs.existsSync(TTS_AGENT_SCRIPT)) {
+    logWarn("Agent TTS non lancé — python ou scripts/tts-agent/server.py absent.");
+    return;
+  }
+  fs.mkdirSync(VOICE_LOG_DIR, { recursive: true });
+  const fd = fs.openSync(path.join(VOICE_LOG_DIR, "tts-agent.log"), "a");
+  try {
+    const child = spawn(py, [TTS_AGENT_SCRIPT], {
+      cwd: ROOT_DIR,
+      detached: true,
+      stdio: ["ignore", fd, fd],
+      env: { ...process.env, KELYOS_TTS_PORT: String(TTS_AGENT_PORT) },
+      windowsHide: true,
+    });
+    child.unref();
+    if (child.pid) fs.writeFileSync(path.join(VOICE_LOG_DIR, "tts-agent.pid"), String(child.pid));
+    logInfo(`Agent TTS lancé (:${TTS_AGENT_PORT}) — journal logs/tts-agent.log`);
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+// ─── VoiceStudio (specs/067) ──────────────────────────────────────────────────
+//
+// VoiceStudio est un service EXTERNE (application Electron AGPL-3.0) : KelyOS
+// ne lance jamais son UI, seulement son backend Python loopback (:3900) via
+// le venv runtime installé par l'app. Même discipline que les sidecars :
+// sonde /health, daemon détaché, opt-out KELYOS_VOICESTUDIO_AUTOSTART=0,
+// jamais bloquant. Si VoiceStudio n'est pas installé, on le dit honnêtement.
+
+const VOICESTUDIO_PORT = 3900;
+const VOICESTUDIO_HOME =
+  process.env.KELYOS_VOICESTUDIO_HOME ??
+  path.join(process.env.ProgramFiles ?? "C:\\Program Files", "VoiceStudio");
+const VOICESTUDIO_BACKEND_DIR = path.join(VOICESTUDIO_HOME, "resources", "backend");
+const VOICESTUDIO_MAIN = path.join(VOICESTUDIO_BACKEND_DIR, "main.py");
+// Le venv runtime est installé par VoiceStudio dans %APPDATA% — les deps
+// (fastapi, torch, omnivoice…) n'existent QUE là, pas dans le python système.
+const VOICESTUDIO_PYTHON =
+  process.env.KELYOS_VOICESTUDIO_PYTHON ??
+  path.join(
+    process.env.APPDATA ?? "",
+    "VoiceStudio", "runtime", "project", ".venv", "Scripts", "python.exe",
+  );
+
+/**
+ * Garantit le backend VoiceStudio (:3900) pour les voix clonées `vs-*`.
+ * La sonde est /health — `engine: null` est NORMAL à froid (chargement
+ * paresseux des moteurs), seul `status: ok` compte.
+ */
+async function ensureVoiceStudioBackend(): Promise<void> {
+  if (process.env.KELYOS_VOICESTUDIO_AUTOSTART === "0") return;
+  const health = await fetchJson(`http://127.0.0.1:${VOICESTUDIO_PORT}/health`);
+  if (health?.status === "ok" || health?.ok === true) {
+    logOk(`VoiceStudio déjà actif (:${VOICESTUDIO_PORT})`);
+    return;
+  }
+  if (!fs.existsSync(VOICESTUDIO_MAIN) || !fs.existsSync(VOICESTUDIO_PYTHON)) {
+    logWarn("VoiceStudio non lancé — application absente (resources/backend ou venv runtime introuvable).");
+    return;
+  }
+  fs.mkdirSync(VOICE_LOG_DIR, { recursive: true });
+  const fd = fs.openSync(path.join(VOICE_LOG_DIR, "voicestudio-backend.log"), "a");
+  try {
+    const child = spawn(VOICESTUDIO_PYTHON, [VOICESTUDIO_MAIN], {
+      cwd: VOICESTUDIO_BACKEND_DIR, // imports `backend.*` relatifs à ce dossier
+      detached: true,
+      stdio: ["ignore", fd, fd],
+      env: { ...process.env },
+      windowsHide: true,
+    });
+    child.unref();
+    if (child.pid) fs.writeFileSync(path.join(VOICE_LOG_DIR, "voicestudio-backend.pid"), String(child.pid));
+    logInfo(`Backend VoiceStudio lancé (:${VOICESTUDIO_PORT}) — chargement à froid, journal logs/voicestudio-backend.log`);
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+// ─── Point d'entrée ───────────────────────────────────────────────────────────
 
 async function main() {
   const totalStart = performance.now();
@@ -1152,22 +1352,6 @@ async function main() {
   await checkDwwm(dbStatus);
 
   // Étape 5 : Serveur
-  // Sidecar TTS local (NeuTTS) - non fatal si absent
-  const sidecarOk = await startVoiceSidecar();
-  if (sidecarOk) {
-    logOk("Sidecar TTS local (NeuTTS) demarre sur 127.0.0.1:8765");
-  } else {
-    logWarn("Sidecar TTS local non disponible - repli navigateur (Web Speech).");
-  }
-
-  // Speaches (STT + Kokoro TTS) — autostart non fatal ; le scanner Boot
-  // lira l'état réel pour le cerveau.
-  const speachesOk = await startSpeaches();
-  if (speachesOk) {
-    logOk("Speaches (STT + Kokoro TTS) actif sur 127.0.0.1:8000");
-  } else {
-    logWarn("Speaches absent sur 127.0.0.1:8000 - STT/TTS navigateur utilises.");
-  }
 
   const serverResult = await launchServer(config.port, config.host);
   if (serverResult.action === "error") {
@@ -1177,6 +1361,17 @@ async function main() {
 
   // Configurer la gestion des signaux
   setupGracefulShutdown(serverResult.childProcess);
+
+  // Sidecars (voix/spec 060, agent OS, TTS) — daemons détachés, jamais
+  // bloquants. ON LES GARANTIT AVANT toute attente de santé : un retour
+  // anticipé (compile longue, healthcheck timeout) ne doit PAS laisser
+  // Kelyos sans moteur vocal — bug constaté le 15/11 : instance existante
+  // encore en compilation → return précoce → llama-server jamais relancé
+  // → « moteur vocal indisponible » alors que kelyos.bat venait de tourner.
+  await ensureVoiceSidecars(serverResult.url);
+  await ensureOsAgentSidecar();
+  await ensureTtsSidecar();
+  await ensureVoiceStudioBackend();
 
   // Étape 6 : Vérification de disponibilité
   if (serverResult.action === "launched") {
@@ -1192,6 +1387,8 @@ async function main() {
     if (!config.noOpen) {
       openBrowser(serverResult.url);
     }
+
+    // Sidecars déjà garantis avant l'attente de santé (voir plus haut).
   } else if (serverResult.action === "existing") {
     // L'instance reprise était peut-être encore en compilation : on attend sa santé,
     // sinon l'annonce « opérationnel » serait un mensonge.
@@ -1207,6 +1404,8 @@ async function main() {
     if (!config.noOpen) {
       openBrowser(serverResult.url);
     }
+    // L'instance existe déjà — le lanceur va sortir : les sidecars ont
+    // été garantis (daemons détachés) avant cette vérification de santé.
   }
 
   // Panneau récapitulatif

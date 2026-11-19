@@ -245,12 +245,16 @@ describe("apply-all — le journal du dépôt est bien ce que le planneur lit", 
   // La garde reste **serrée** : un fichier ajouté sans réécriture du journal, ou une entrée de trop,
   // la font rougir — c'est exactement ce qu'elle a fait avant `--write`, et ce qu'elle a refait à
   // l'écriture de `0032` (1 échec mesuré, `28` ≠ `29`, corrigé **en place avec son motif**).
-  it("les 31 entrées déclarées depuis 0033 se lisent dans l'ordre croissant des idx", () => {
+  it("les 35 entrées déclarées depuis 0033 se lisent dans l'ordre croissant des idx", () => {
     const chemin = join(process.cwd(), "drizzle", "meta", "_journal.json");
     const entries = lisLeJournal(readFileSync(chemin, "utf8"));
     // 049 : 0033_mail_accounts existait déjà ; son hash réel est désormais inscrit au journal.
     // 0034_calendar_events ajouté depuis → 31 entrées.
-    expect(entries).toHaveLength(31);
+    // 060 : 0035_voice_scopes ajouté (grants voice:read/write, P084/C-133) → 32 entrées.
+    // 060 : 0036_voice_turns ajouté (audit des tours vocaux, T024/FR-012) → 33 entrées.
+    // 060 : 0037_os_execute_scope ajouté (portée os:execute, T030/FR-009) → 34 entrées.
+    // 060 : 0038_approval_executed ajouté (consommation unique CAS, T032) → 35 entrées.
+    expect(entries).toHaveLength(35);
     const idx = entries.map((e: { idx: number }) => e.idx);
     expect([...idx].sort((a, b) => a - b)).toEqual(idx);
   });

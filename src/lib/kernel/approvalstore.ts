@@ -7,7 +7,7 @@
  * Décision humaine = CAS sur `status='pending'` (première décision fait foi) ;
  * une approbation expirée est refusée fail-closed. Aucun automatisme ici.
  */
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, gt, isNull } from "drizzle-orm";
 import { getDb, isDatabaseConfigured, kernelMissionApprovals } from "@/lib/db";
 import { KernelError } from "./errors";
 import type { ApprovalDecision, ApprovalStatus, RiskTier } from "./approval";
@@ -30,6 +30,8 @@ export interface ApprovalRecord {
   requestedAt: string; // ISO
   decidedAt: string | null; // ISO
   expiresAt: string; // ISO
+  /** T032 : horodatage de consommation unique — une approbation n'exécute qu'une fois. */
+  executedAt: string | null; // ISO
 }
 
 export interface EnsurePendingArgs {
@@ -66,6 +68,13 @@ export interface ApprovalStore {
   getForTenant(id: string, tenantId: string): Promise<ApprovalRecord | null>;
   /** Décision humaine (CAS `pending` → approved|denied) ; première fait foi ; expirée refusée. */
   decide(a: DecideArgs): Promise<ApprovalRecord>;
+  /**
+   * T032 — consomme une approbation `approved` pour UNE exécution :
+   * CAS atomique `status='approved' AND executed_at IS NULL AND expires_at > now`
+   * → `executed_at = now`. Retourne null si déjà consommée, expirée ou absente
+   * — l'appelant DOIT traiter null comme un refus (jamais de rejeu).
+   */
+  consumeForExecution(id: string, tenantId: string, now: Date): Promise<ApprovalRecord | null>;
   /** Liste assainie pour une mission (tenant-isolée, anti-chronologique). */
   listForMission(tenantId: string, missionId: string): Promise<ApprovalRecord[]>;
 }
@@ -84,6 +93,7 @@ interface RawApproval {
   requestedAt: Date;
   decidedAt: Date | null;
   expiresAt: Date;
+  executedAt: Date | null;
 }
 
 function toApproval(r: RawApproval): ApprovalRecord {
@@ -101,6 +111,7 @@ function toApproval(r: RawApproval): ApprovalRecord {
     requestedAt: r.requestedAt.toISOString(),
     decidedAt: r.decidedAt ? r.decidedAt.toISOString() : null,
     expiresAt: r.expiresAt.toISOString(),
+    executedAt: r.executedAt ? r.executedAt.toISOString() : null,
   };
 }
 
@@ -122,7 +133,17 @@ export function postgresApprovalStore(): ApprovalStore {
           ),
         )
         .limit(1);
-      if (existing.length) return toApproval(existing[0] as unknown as RawApproval);
+      if (existing.length) {
+        const rec = existing[0] as unknown as RawApproval;
+        // Une `pending` périmée (TTL dépassé, jamais tranchée) ne doit PAS
+        // être resservie : on l'expire pour libérer l'index partiel, puis le
+        // flux crée une demande fraîche — jamais de rejeu sur une péremption.
+        if (new Date(rec.expiresAt).getTime() > Date.now()) return toApproval(rec);
+        await getDb()
+          .update(t)
+          .set({ status: "expired" })
+          .where(and(eq(t.id, rec.id), eq(t.tenantId, a.tenantId), eq(t.status, "pending")));
+      }
 
       // ON CONFLICT DO NOTHING (target-less) rattrape aussi l'index unique PARTIEL
       // `pending` en cas de concurrence ; on relit alors la demande existante.
@@ -211,6 +232,22 @@ export function postgresApprovalStore(): ApprovalStore {
       if (!updated.length) throw KernelError.conflict("La décision a changé pendant l'opération.");
       return toApproval(updated[0] as unknown as RawApproval);
     },
+    async consumeForExecution(id, tenantId, now) {
+      const updated = await getDb()
+        .update(t)
+        .set({ executedAt: now })
+        .where(
+          and(
+            eq(t.id, id),
+            eq(t.tenantId, tenantId),
+            eq(t.status, "approved"),
+            isNull(t.executedAt),
+            gt(t.expiresAt, now),
+          ),
+        )
+        .returning();
+      return updated.length ? toApproval(updated[0] as unknown as RawApproval) : null;
+    },
     async listForMission(tenantId, missionId) {
       const rows = await getDb()
         .select()
@@ -241,7 +278,8 @@ export class InMemoryApprovalStore implements ApprovalStore {
         r.argsHash === a.argsHash &&
         r.status === "pending",
     );
-    if (existing) return toApproval(existing);
+    if (existing && existing.expiresAt.getTime() > Date.now()) return toApproval(existing);
+    if (existing) existing.status = "expired"; // pending périmée → libère le slot
     const raw: RawApproval = {
       id: this.nextId(),
       tenantId: a.tenantId,
@@ -256,6 +294,7 @@ export class InMemoryApprovalStore implements ApprovalStore {
       requestedAt: new Date(),
       decidedAt: null,
       expiresAt: a.expiresAt,
+      executedAt: null,
     };
     this.rows.push(raw);
     return toApproval(raw);
@@ -298,6 +337,20 @@ export class InMemoryApprovalStore implements ApprovalStore {
     r.status = a.decision === "approve" ? "approved" : "denied";
     r.decidedBy = a.decidedBy;
     r.decidedAt = a.now;
+    return toApproval(r);
+  }
+
+  async consumeForExecution(id: string, tenantId: string, now: Date): Promise<ApprovalRecord | null> {
+    const r = this.rows.find(
+      (x) =>
+        x.id === id &&
+        x.tenantId === tenantId &&
+        x.status === "approved" &&
+        x.executedAt === null &&
+        x.expiresAt.getTime() > now.getTime(),
+    );
+    if (!r) return null;
+    r.executedAt = now;
     return toApproval(r);
   }
 

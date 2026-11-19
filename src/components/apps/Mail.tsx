@@ -207,12 +207,6 @@ export default function Mail() {
       .map((m, i) => `${i + 1}. De ${m.from}. Objet : ${m.subject}.`)
       .join(" ");
     setNotice(summary);
-    if (useOS.getState().settings.voiceEnabled && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(summary);
-      utterance.lang = "fr-FR";
-      window.speechSynthesis.speak(utterance);
-    }
   }, [voicePending, busy, ready, accountId, messages, accountsKnown]);
 
   async function act(mode: "generate" | "draft" | "review" | "send" | "read" | "unread" | "archive" | "spam" | "trash" | "star" | "unstar" | "delete") {

@@ -1,0 +1,307 @@
+{
+  "at": "2026-11-15T19:33:49.799Z",
+  "results": {
+    "lfm3:1.7b": {
+      "converse": {
+        "ok": true,
+        "ms": 1957,
+        "tokPerSec": 45.38354993663985,
+        "evalCount": 77,
+        "text": "Bien sûr, je vais vérifier votre agenda pour les rendez-vous de demain et préparer un point d'actualité sur le projet Atlas. Pourriez-vous me préciser la date ou l'heure exacte des rendez-vous afin que je puisse les récupérer rapidement ? Je vous prépare déjà le résumé du projet Atlas à votre disposition dès que j'aurai ces détails."
+      },
+      "tools": {
+        "ok": true,
+        "ms": 659,
+        "tokPerSec": 50.378029076605664,
+        "evalCount": 26,
+        "text": "{\n  \"intent\": \"crm.search\",\n  \"params\": {\n    \"query\": \"Martin\"\n  }\n}"
+      },
+      "code": {
+        "ok": true,
+        "ms": 1493,
+        "tokPerSec": 49.80899333858854,
+        "evalCount": 69,
+        "text": "```python\nimport csv\n\ndef count_csv_lines(file_path):\n    with open(file_path, newline='') as csvfile:\n        reader = csv.reader(csvfile)\n        next(reader, None)  # skip header if present? but we just need total rows\n        return sum(1 for _ in reader)\n```"
+      }
+    },
+    "lfm3:latest": {
+      "converse": {
+        "ok": true,
+        "ms": 13038,
+        "tokPerSec": 50.957794206948094,
+        "evalCount": 48,
+        "text": "Kelyos, je vérifie votre agenda pour demain et récupère les rendez-vous. Je prépare un point d’avancement du projet Atlas avec le chef de projet et vous m’appelle à 10h00."
+      },
+      "tools": {
+        "ok": true,
+        "ms": 1384,
+        "tokPerSec": 50.16404451654402,
+        "evalCount": 62,
+        "text": "{\n  \"intent\": \"app.open\",\n  \"params\": {\n    \"action\": \"open\",\n    \"application\": \"CRM\",\n    \"query\": \"Martin\"\n  }\n}\n{\"intent\": \"crm.search\", \"params\": {\n    \"query\": \"Martin\"\n  }\n}"
+      },
+      "code": {
+        "ok": true,
+        "ms": 1046,
+        "tokPerSec": 52.34802247332655,
+        "evalCount": 49,
+        "text": "```python\nimport csv\n\ndef count_csv_rows(file_path):\n    with open(file_path, newline='') as csvfile:\n        reader = csv.reader(csvfile)\n        return sum(1 for _ in reader)\n```"
+      }
+    },
+    "lfm3-omni:latest": {
+      "converse": {
+        "ok": true,
+        "ms": 9289,
+        "tokPerSec": 52.917662830362254,
+        "evalCount": 39,
+        "text": "Je me rappellerai mes rendez-vous de demain et préparerai un point sur l'avancement du projet Atlas. Je te transmettrai les coordonnées nécessaires pour le suivi."
+      },
+      "tools": {
+        "ok": true,
+        "ms": 15639,
+        "tokPerSec": 54.466754454259146,
+        "evalCount": 17,
+        "text": "{\"intent\":\"calendar.list\",\"params\":{\"action\":\"search\",\"query\":\"Martin\"}}"
+      },
+      "code": {
+        "ok": true,
+        "ms": 438,
+        "tokPerSec": 54.092714913361505,
+        "evalCount": 18,
+        "text": "def count_csv_lines(csv_string):\n    return len(csv_string.splitlines())"
+      }
+    },
+    "hf.co/LiquidAI/LFM3-Omni-2B-GGUF:latest": {
+      "converse": {
+        "ok": true,
+        "ms": 5789,
+        "tokPerSec": 52.84918063443409,
+        "evalCount": 39,
+        "text": "Je me rappellerai mes rendez-vous de demain et préparerai un point sur l'avancement du projet Atlas. Je te transmettrai les coordonnées nécessaires pour le suivi."
+      },
+      "tools": {
+        "ok": true,
+        "ms": 10722,
+        "tokPerSec": 54.47617948939798,
+        "evalCount": 17,
+        "text": "{\"intent\":\"calendar.list\",\"params\":{\"action\":\"search\",\"query\":\"Martin\"}}"
+      },
+      "code": {
+        "ok": true,
+        "ms": 460,
+        "tokPerSec": 54.0316625542568,
+        "evalCount": 18,
+        "text": "def count_csv_lines(csv_string):\n    return len(csv_string.splitlines())"
+      }
+    },
+    "hf.co/LiquidAI/LFM3-VL-2B-GGUF:latest": {
+      "converse": {
+        "ok": true,
+        "ms": 7034,
+        "tokPerSec": 51.07399025125211,
+        "evalCount": 48,
+        "text": "Bien sûr, Kelyos. Je vérifie les agendas pour demain : le réunion d'équipe et le rapport projet Atlas sont sur la liste. Je vous envoie un résumé des points clés avant 10h."
+      },
+      "tools": {
+        "ok": true,
+        "ms": 717,
+        "tokPerSec": 51.62291772730995,
+        "evalCount": 29,
+        "text": "{\"intent\":\"app.open\",\"params\":{\"application\":\"CRM\"},\"details\":\"Ouvrir l'application CRM pour accéder aux contacts.\"}"
+      },
+      "code": {
+        "ok": true,
+        "ms": 2211,
+        "tokPerSec": 49.96190407216512,
+        "evalCount": 104,
+        "text": "import csv\n\ndef count_lines(path):\n    with open(path, newline='') as f:\n        return sum(1 for _ in csv.reader(f)) - 1 if path.strip().endswith('.csv') else 0\n\nBut la question est ambiguë : le nombre de lignes inclut ou non l'en-tête ? La version ci-dessus compte uniquement les données. Si tu veux inclure l'en-tête, remplace par sum(1 for _ in csv.reader(f))."
+      }
+    },
+    "hf.co/LiquidAI/LFM3-Audio-2B-GGUF:latest": {
+      "converse": {
+        "ok": true,
+        "ms": 15250,
+        "tokPerSec": 50.4022096328703,
+        "evalCount": 45,
+        "text": "Bien sûr, je peux vous aider avec cela. Je vais vérifier mes rendez-vous de demain et préparer le point sur l'avancement du projet Atlas. Je vous contacterai rapidement pour confirmer les détails."
+      },
+      "tools": {
+        "ok": true,
+        "ms": 502,
+        "tokPerSec": 53.31800934250008,
+        "evalCount": 18,
+        "text": "{\"intent\": \"crm.search\", \"params\": {\"query\": \"Martin\"}}"
+      },
+      "code": {
+        "ok": true,
+        "ms": 1310,
+        "tokPerSec": 52.613400972669034,
+        "evalCount": 62,
+        "text": "```python\nimport csv\n\ndef count_lines(csv_file):\n    count = 0\n    with open(csv_file, 'r', newline='') as file:\n        reader = csv.reader(file)\n        for row in reader:\n            count += 1\n    return count\n```"
+      }
+    },
+    "lfm2.5:8b": {
+      "converse": {
+        "ok": true,
+        "ms": 28468,
+        "tokPerSec": 19.133762892688196,
+        "evalCount": 200,
+        "text": "<think>\nThe user asks: \"You are Kelyos, director's secretary. Respond in French, 3 sentences max, propose an actionable step.\" So we need to comply: as Kelyos, secretary of direction, give a reminder of tomorrow's appointments and prepare a point on the progress of project Atlas. Must be max 3 sentences. So maybe: \"Bonjour, vous avez un rendez-vous avec le client chez Tech Solutions à 10h demain, suivi d'une réunion interne sur le budget à 14h. Je vous enverrai un point détaillé sur l'avancement du projet Atlas avant la fin de journée. Veuillez confirmer si ces créneaux sont encore valides.\" T"
+      },
+      "tools": {
+        "ok": true,
+        "ms": 2868,
+        "tokPerSec": 32.44167392549121,
+        "evalCount": 80,
+        "text": "<think>\nThe user writes in French: \"Ouvre l'application CRM et cherche le contact Martin\". That means \"Open the CRM application and search for the contact Martin\". The system says we are a \"routeur d'intentions\" (intent router). We must respond UNIQUEMENT en JSON : {\"intent\":\"<id>\",\"params\":{}}. Intentions listed: calendar.list"
+      },
+      "code": {
+        "ok": true,
+        "ms": 11303,
+        "tokPerSec": 18.245198684740117,
+        "evalCount": 200,
+        "text": "<think>\nThe user asks: \"Écrit une fonction qui lit un CSV et retourne le nombre de lignes.\" That's French: \"Write a function that reads a CSV and returns the number of lines.\" They want Python code only, no explanation. So we need to output just Python code defining a function that reads a CSV file and returns the number of lines.\n\nWe should consider typical usage: maybe accept file path or file object. Provide simple function using csv module or pandas? Simpler: use csv.reader. Count rows including header? Usually number of lines includes all lines. We'll implement:\n\nimport csv\n\ndef count_lin"
+      }
+    },
+    "lfm2.5:24b": {
+      "converse": {
+        "ok": true,
+        "ms": 63222,
+        "tokPerSec": 17.72409922063636,
+        "evalCount": 157,
+        "text": "Je peux tout préparer pour vous : je vous enverrai un récapitulatif de vos rendez-vous de demain et un premier point sur l'avancement du projet Atlas. Voulez-vous que je le prépare dès maintenant ?"
+      },
+      "tools": {
+        "ok": true,
+        "ms": 6439,
+        "tokPerSec": 15.82909954386471,
+        "evalCount": 80,
+        "text": ""
+      },
+      "code": {
+        "ok": true,
+        "ms": 9483,
+        "tokPerSec": 16.830812526063262,
+        "evalCount": 142,
+        "text": "import csv\n\ndef count_csv_rows(filepath):\n with open(filepath, newline='') as f:\n reader = csv.reader(f)\n return sum(1 for _ in reader)\n\n# Exemple d'utilisation\n# print(count_csv_rows('data.csv'))"
+      }
+    },
+    "gemma4:e2b": {
+      "converse": {
+        "ok": true,
+        "ms": 24706,
+        "tokPerSec": 14.993024298168642,
+        "evalCount": 38,
+        "text": "Je vais immédiatement vérifier votre agenda pour demain et compiler un résumé de l'avancement du projet Atlas. Je vous enverrai les deux éléments par email d'ici une heure."
+      },
+      "tools": {
+        "ok": true,
+        "ms": 396,
+        "tokPerSec": 48.881828180373944,
+        "evalCount": 14,
+        "text": "{\"intent\":\"crm.search\",\"params\":{\"contact\":\"Martin\"}}"
+      },
+      "code": {
+        "ok": true,
+        "ms": 2921,
+        "tokPerSec": 58.07879592740151,
+        "evalCount": 164,
+        "text": "```python\nimport csv\n\ndef count_csv_lines(file_path):\n    \"\"\"\n    Lit un fichier CSV et retourne le nombre de lignes.\n\n    Args:\n        file_path (str): Le chemin du fichier CSV.\n\n    Returns:\n        int: Le nombre de lignes dans le fichier CSV.\n    \"\"\"\n    try:\n        with open(file_path, mode='r', newline='', encoding='utf-8') as file:\n            reader = csv.reader(file)\n            line_count = 0\n            for row in reader:\n                line_count += 1\n            return line_count\n    except FileNotFoundError:\n        return -1\n    except Exception as e:\n        return -2\n```"
+      }
+    },
+    "qwen3:4b": {
+      "converse": {
+        "ok": true,
+        "ms": 20317,
+        "tokPerSec": 16.144559678929912,
+        "evalCount": 200,
+        "text": "Okay, let's see. The user is asking me to remember their appointments for tomorrow and prepare a progress update on the Atlas project.\n\nFirst, I need to respond as Kelyos, the director's secretary. The response should be in French, max 3 sentences, and include a concrete action.\n\nSo, I should start by confirming the appointments. Maybe check the calendar for tomorrow's meetings. Then, for the project Atlas, I need to prepare a quick update. The user wants a concrete action, so I should phrase it as \"Je vais vérifier vos rendez-vous de demain et rédiger un point d'avancement pour le projet Atla"
+      },
+      "tools": {
+        "ok": true,
+        "ms": 3583,
+        "tokPerSec": 24.081624666808146,
+        "evalCount": 80,
+        "text": "Okay, let's tackle this query. The user says, \"Ouvre l'application CRM et cherche le contact Martin\". Translating that to English, it's \"Open the CRM application and search for the contact Martin\".\n\nFirst, I need to figure out which intent this corresponds to. The available intents are: calendar.list, crm.search, file.read, app.open, web.search,"
+      },
+      "code": {
+        "ok": true,
+        "ms": 12768,
+        "tokPerSec": 17.82293396326711,
+        "evalCount": 200,
+        "text": "Okay, let's see. I need to write a Python function that reads a CSV file and returns the number of lines. Hmm, first, I should remember how to handle CSV files in Python. I think the csv module is the way to go here.\n\nSo, the function should take a filename as input. Wait, the problem says \"lit un CSV\", so the function will read a CSV file and return the line count. Let me think about the steps.\n\nFirst, open the CSV file. But wait, in Python, when using csv, we usually use the csv.reader or csv.writer. For reading, it's reader. But to get the number of lines, maybe I can just count the lines a"
+      }
+    },
+    "qwen3:1.7b": {
+      "converse": {
+        "ok": true,
+        "ms": 7554,
+        "tokPerSec": 53.96444754740018,
+        "evalCount": 64,
+        "text": "Je rappellerai vos rendez-vous de demain et préparerai un point sur l'avancement du projet Atlas.  \nJe vais vérifier les dates et les contacts pour vous en faire la liste.  \nPour le point sur le projet, je structurerai les étapes et les réalisations réalisées."
+      },
+      "tools": {
+        "ok": true,
+        "ms": 346,
+        "tokPerSec": 57.51677941430221,
+        "evalCount": 13,
+        "text": "{\"intent\":\"crm.search\",\"params\":{\"contact\":\"Martin\"}}"
+      },
+      "code": {
+        "ok": true,
+        "ms": 961,
+        "tokPerSec": 53.988423503572996,
+        "evalCount": 47,
+        "text": "```python\nimport csv\n\ndef count_lines(csv_file_path):\n    with open(csv_file_path, 'r') as file:\n        csv_reader = csv.reader(file)\n        return sum(1 for _ in csv_reader)\n```"
+      }
+    },
+    "qwen2.5-coder:3b": {
+      "converse": {
+        "ok": true,
+        "ms": 8959,
+        "tokPerSec": 33.66980309442611,
+        "evalCount": 59,
+        "text": "Oui, je peux vous rappeler vos rendez-vous de demain. Pour l'avancement du projet Atlas, je vous suggère de vérifier les documents de travail en cours et de réunir les équipes concernées pour une réunion prévue prochainement."
+      },
+      "tools": {
+        "ok": true,
+        "ms": 534,
+        "tokPerSec": 36.07243344636029,
+        "evalCount": 13,
+        "text": "{\"intent\":\"crm.search\",\"params\":{\"contact\":\"Martin\"}}"
+      },
+      "code": {
+        "ok": true,
+        "ms": 2695,
+        "tokPerSec": 33.76693440870022,
+        "evalCount": 87,
+        "text": "```python\nimport csv\n\ndef count_lines_in_csv(file_path):\n    with open(file_path, mode='r') as file:\n        reader = csv.reader(file)\n        return sum(1 for row in reader)\n\n# Exemple d'utilisation\nfile_path = 'example.csv'\nline_count = count_lines_in_csv(file_path)\nprint(f\"Le fichier {file_path} contient {line_count} lignes.\")\n```"
+      }
+    },
+    "nomic-embed-text:latest": {
+      "converse": {
+        "ok": false,
+        "ms": 8,
+        "tokPerSec": 0,
+        "evalCount": 0,
+        "text": "",
+        "error": "\"nomic-embed-text:latest\" does not support chat"
+      },
+      "tools": {
+        "ok": false,
+        "ms": 11,
+        "tokPerSec": 0,
+        "evalCount": 0,
+        "text": "",
+        "error": "\"nomic-embed-text:latest\" does not support chat"
+      },
+      "code": {
+        "ok": false,
+        "ms": 9,
+        "tokPerSec": 0,
+        "evalCount": 0,
+        "text": "",
+        "error": "\"nomic-embed-text:latest\" does not support chat"
+      }
+    }
+  }
+}

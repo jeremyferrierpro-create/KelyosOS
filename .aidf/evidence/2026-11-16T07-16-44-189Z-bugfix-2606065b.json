@@ -1,0 +1,15 @@
+{
+  "id": "2606065b",
+  "ts": "2026-11-16T07:16:44.188Z",
+  "kind": "bugfix",
+  "task": "os.app.open 403 os:execute corrige : app.open local interne + remap + erreur #09 honnete",
+  "proof": {
+    "tsc": "EXIT 0",
+    "vitest": "204 passed",
+    "live_probe": "POST /api/voice/proposals os.app.open -> 403 os:execute ; web.search -> proposition pending creee"
+  },
+  "files": [
+    "src/lib/voice/catalog-voice.ts",
+    "src/components/os/VoicePanel.tsx"
+  ]
+}

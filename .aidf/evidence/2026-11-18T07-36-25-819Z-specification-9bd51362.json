@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-18T07-36-25-819Z-adf5fb",
+  "type": "specification",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "Specs formalisées : specs/068-memoire-automatique (P092, ADMISE — extracteur post-tour asynchrone, trust/untrusted, injection-guard, rappel vectoriel RAG#22, mémoire actions, consolidation ; 8 FR/6 SC, migration 0047 trust) + specs/PLAN-AGI-METIER.md (roadmap 068→072 : traces/évals gate 065P4, AgentManager, compression session, MCP) ; REGISTRE.md : P092 admise + P093-P096 projetées. Pattern de référence openjarvis/memory|learning|agents|sessions|mcp.",
+  "note": "Specs formalisées : specs/068-memoire-automatique (P092, ADMISE — extracteur post-tour asynchrone, trust/untrusted, injection-guard, rappel vectoriel RAG#22, mémoire actions, consolidation ; 8 FR/6 SC, migration 0047 trust) + specs/PLAN-AGI-METIER.md (roadmap 068→072 : traces/évals gate 065P4, AgentManager, compression session, MCP) ; REGISTRE.md : P092 admise + P093-P096 projetées. Pattern de référence openjarvis/memory|learning|agents|sessions|mcp.",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-18T07:36:25.819Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "4d91fa516a182fac02f1caa417462b9893cfed5c7c09e9539ecce99efbefda0f",
+  "hash": "9bd513628d3282ecb1c47e64413ce3c050efd282acb1ab0965a89f63d8696d1e"
+}

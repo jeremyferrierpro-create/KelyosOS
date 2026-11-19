@@ -29,9 +29,26 @@ describe("SCOPE — les portées de la feature 046", () => {
     expect(NEW_SCOPES).toEqual(["settings:read", "settings:write", "storage:read", "storage:write"]);
   });
 
-  it("`SCOPE` compte 25 entrées (21 mesurées + 4), et les nouvelles sont accordables", () => {
-    expect(Object.values(SCOPE)).toHaveLength(25);
+  it("`SCOPE` compte 32 entrées (21 mesurées + 4 de 046 + 2 vocales + os:execute + 2 aidf de 065 + 2 atelier de 069), et les nouvelles sont accordables", () => {
+    // 060 (P084/C-133) : voice:read/voice:write ajoutées — même règle A3, hors défaut.
+    // 060 (T030/FR-009) : os:execute ajoutée — parler n'est pas piloter le poste.
+    // 065 (P089/phase 3, FR-009) : aidf:read/aidf:write — harnais de gouvernance,
+    // délivrées par la migration 0045 aux porteurs d'os:execute, jamais par défaut.
+    // 069 (P097, T001) : atelier:read/atelier:write — usine à projet web,
+    // délivrées par la migration 0050 aux porteurs de project:write, jamais par défaut.
+    expect(Object.values(SCOPE)).toHaveLength(32);
     for (const s of NEW_SCOPES) expect(GRANTABLE_SCOPES).toContain(s);
+    expect(GRANTABLE_SCOPES).toContain(SCOPE.voiceRead);
+    expect(GRANTABLE_SCOPES).toContain(SCOPE.voiceWrite);
+    expect(GRANTABLE_SCOPES).toContain(SCOPE.osExecute);
+    expect(GRANTABLE_SCOPES).toContain(SCOPE.aidfRead);
+    expect(GRANTABLE_SCOPES).toContain(SCOPE.aidfWrite);
+    expect(GRANTABLE_SCOPES).toContain(SCOPE.atelierRead);
+    expect(GRANTABLE_SCOPES).toContain(SCOPE.atelierWrite);
+    expect(DEFAULT_REAL_USER_SCOPES).not.toContain(SCOPE.aidfRead);
+    expect(DEFAULT_REAL_USER_SCOPES).not.toContain(SCOPE.aidfWrite);
+    expect(DEFAULT_REAL_USER_SCOPES).not.toContain(SCOPE.atelierRead);
+    expect(DEFAULT_REAL_USER_SCOPES).not.toContain(SCOPE.atelierWrite);
   });
 
   it("aucune portée jumelle de catalogue : `runtime:read` est l'unique portée des trois voies (G6)", () => {

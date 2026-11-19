@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-14T21-56-16-249Z-ffef91",
+  "type": "implementation-change",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "T032: migration 0038_approval_executed appliquee (executed_at); consumeForExecution CAS atomique approved+non expiree+non consommee; /api/os/execute exige approvalId (intent+argsHash+tenant+demandeur verifies avant conso); confirmation renforcee os.ui.type = double consentement vocal; tests consommation unique+isolation verts (14 approvalstore, 221 voice/kernel/db); tsc EXIT 0.",
+  "note": "T032: migration 0038_approval_executed appliquee (executed_at); consumeForExecution CAS atomique approved+non expiree+non consommee; /api/os/execute exige approvalId (intent+argsHash+tenant+demandeur verifies avant conso); confirmation renforcee os.ui.type = double consentement vocal; tests consommation unique+isolation verts (14 approvalstore, 221 voice/kernel/db); tsc EXIT 0.",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-14T21:56:16.249Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "aa5ce7ed767d09552c94affcce0fccb081cb3dca22895ab551b19fbfd2fbd2a7",
+  "hash": "c53fdb814896d680d8711eee77e6bb17e2adc20c0f1c0aedc4f8cdd5245ac87f"
+}

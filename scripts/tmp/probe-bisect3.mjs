@@ -1,0 +1,20 @@
+import { chromium } from "playwright";
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+let gl = 0;
+page.on("console", (m) => { if (/INVALID_OPERATION|uniform/i.test(m.text())) gl++; });
+await page.goto("http://127.0.0.1:3000/", { waitUntil: "domcontentloaded" });
+await page.waitForTimeout(2500);
+console.log("à 2.5s:", gl);
+let mark = gl;
+await page.evaluate(() => {
+  const r = window.__orbDebug?.renderer;
+  if (r) r.render = () => {};
+});
+await page.waitForTimeout(1200);
+console.log("render() neutralisé → +", gl - mark, "erreurs");
+mark = gl;
+await page.evaluate(() => { window.dispatchEvent(new Event("resize")); });
+await page.waitForTimeout(1200);
+console.log("après resize → +", gl - mark, "erreurs");
+await browser.close();

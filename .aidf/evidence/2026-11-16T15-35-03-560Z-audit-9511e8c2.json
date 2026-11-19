@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-16T15-35-03-559Z-ff0fb3",
+  "type": "audit",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "Spec 062 planifiee : audit DWWM 21 modules/45279 fichiers cartographie ; DB verifiee : dwwm_modules 11/11 OK, dwwm_chunks 0, catalogue modules absent -> migration requise.",
+  "note": "Spec 062 planifiee : audit DWWM 21 modules/45279 fichiers cartographie ; DB verifiee : dwwm_modules 11/11 OK, dwwm_chunks 0, catalogue modules absent -> migration requise.",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-16T15:35:03.559Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "977e8fcbc1dd8fba9faf9adc60561182a18aeaf4a1fcc1f58f5d8dd9b4c47164",
+  "hash": "9511e8c220f31e91a493fdfff2d4b07e9338944d6ca7a914a34e826e2873bc20"
+}

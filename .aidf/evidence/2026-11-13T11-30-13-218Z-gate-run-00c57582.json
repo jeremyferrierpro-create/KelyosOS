@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-13T11-30-13-217Z-893456",
+  "type": "gate-run",
+  "status": "PASS",
+  "gate": "intake-exit",
+  "phase": "intake",
+  "summary": "intake-exit (exit) -> PASS",
+  "note": "",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-13T11:30:13.217Z",
+  "checks": [
+    {
+      "id": "context-selected",
+      "type": "file-exists",
+      "status": "PASS",
+      "reason": ".aidf/state/context/latest.md exists.",
+      "evidence": null
+    },
+    {
+      "id": "task-classification",
+      "type": "evidence",
+      "status": "PASS",
+      "reason": "Found 1 matching evidence record(s).",
+      "evidence": [
+        ".aidf/evidence/2026-11-13T11-30-13-046Z-task-classification-c7471c32.json"
+      ]
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [],
+  "previous": "c7471c32f3ca22b09474655af96952732c66c2329ebf9db462ffcf15aff2947c",
+  "hash": "00c5758226450aad909e370d24406165a8b3658d3355335d950868c3c88f7203"
+}

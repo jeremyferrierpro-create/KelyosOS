@@ -6,18 +6,16 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useOS } from "@/store/useOS";
 import { useKelyos } from "@/store/useKelyos";
 import Wallpaper from "./Wallpaper";
+import KelyosOrb from "./KelyosOrb";
+import VoiceStage from "./VoiceStage";
 import Boot from "./Boot";
-import DesktopWidgets from "./DesktopWidgets";
 import MenuBar from "./MenuBar";
 import Dock from "./Dock";
 import WindowManager from "./WindowManager";
 import Spotlight from "./Spotlight";
 import ControlCenter from "./ControlCenter";
 import Notifications from "./Notifications";
-import VoiceOrb from "./VoiceOrb";
-import JarvisButton from "./JarvisButton";
 import { useSession } from "@/lib/session/useSession";
-import { asset } from "@/lib/env";
 
 export default function Desktop() {
   const [mounted, setMounted] = useState(false);
@@ -26,9 +24,7 @@ export default function Desktop() {
   const settingsReduce = useOS((s) => s.settings.reduceMotion);
   const systemReduce = useReducedMotion();
   const reduce = systemReduce === true || settingsReduce;
-  const spotlightOpen = useOS((s) => s.spotlightOpen);
   const setSpotlight = useOS((s) => s.setSpotlight);
-  const wins = useOS((s) => s.wins);
 
   useEffect(() => setMounted(true), []);
 
@@ -107,14 +103,9 @@ export default function Desktop() {
   return (
     <div className="fixed inset-0 overflow-hidden">
       <Wallpaper />
-      {/* KelyOS crest — filigrane « Superman » en fond du bureau */}
-      <img
-        src={asset("/logo.png")}
-        alt=""
-        aria-hidden="true"
-        draggable={false}
-        className="pointer-events-none fixed left-1/2 top-1/2 z-0 h-[54vmin] w-[54vmin] -translate-x-1/2 -translate-y-1/2 select-none opacity-[0.06] mix-blend-screen"
-      />
+      {/* KelyOS crest — l'orbe vocale 3D réactive (spec 060) en fond du
+          bureau, à la place de l'ancien filigrane logo.png */}
+      <KelyosOrb />
       <AnimatePresence>{!booted && <Boot key="boot" />}</AnimatePresence>
       {booted && (
         <motion.div
@@ -122,28 +113,17 @@ export default function Desktop() {
           animate={{ opacity: 1 }}
           transition={{ duration: reduce ? 0 : 0.5, ease: "easeOut" }}
         >
-          <DesktopWidgets />
           <MenuBar />
           <WindowManager />
           <Dock />
+          {/* Scène vocale ultra-épurée (spec 060 US6) : orbe + heure/date +
+              tour Q/R sous l'orbe + 3 icônes. RIEN à côté du dock — retour
+              propriétaire du 15/11 : la zone de résultat latérale est retirée,
+              tout vit sous l'orbe (VoiceStage). */}
+          <VoiceStage />
           <Spotlight />
           <ControlCenter />
           <Notifications />
-          <VoiceOrb />
-          {/* 051 — bouton Jarvis global : omniprésent, hors fenêtre, même geste que le micro */}
-          <div className="pointer-events-auto fixed bottom-2 right-2 z-[115]">
-            <JarvisButton />
-          </div>
-          {/* spotlight hint, bottom-left */}
-          {wins.length === 0 && !spotlightOpen && (
-            <div className="pointer-events-none fixed bottom-24 left-6 z-0">
-              <div className="flex items-center gap-2 text-[12px] text-text2">
-                Press{" "}
-                <kbd className="rounded bg-white/10 px-1.5 py-0.5 text-[11px]">⌘K</kbd>{" "}
-                for Spotlight
-              </div>
-            </div>
-          )}
         </motion.div>
       )}
     </div>

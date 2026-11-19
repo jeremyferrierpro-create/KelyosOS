@@ -59,6 +59,44 @@ export function fromWikipedia(data: unknown): SearchRow[] {
     .slice(0, 4);
 }
 
+/**
+ * Charge brute `search.serpapi` (SerpAPI google, `hl=fr&gl=fr` figés côté
+ * passerelle) → lignes SearchRow, au plus 5. Actualités prioritaires comme
+ * chez Jarvis ; sinon organiques. Pur : testable sur charge factice.
+ */
+export function fromSerpApi(data: unknown): SearchRow[] {
+  const d = (data ?? {}) as Record<string, unknown>;
+  const out: SearchRow[] = [];
+
+  const push = (items: unknown, titleKey: string, snippetKey: string, urlKey: string, source?: string) => {
+    if (!Array.isArray(items)) return;
+    for (const raw of items) {
+      const it = (raw ?? {}) as Record<string, unknown>;
+      const title = typeof it[titleKey] === "string" ? (it[titleKey] as string) : "";
+      const snippet = typeof it[snippetKey] === "string" ? (it[snippetKey] as string) : "";
+      const url = typeof it[urlKey] === "string" ? (it[urlKey] as string) : "";
+      if (!title || !url) continue;
+      out.push({ title, snippet: snippet || source || "", url });
+      if (out.length >= 5) return;
+    }
+  };
+
+  // Actualités d'abord (comme Jarvis), puis résultats organiques.
+  push(d.news_results, "title", "snippet", "link", typeof d.source === "string" ? d.source : "news");
+  if (out.length === 0) {
+    push(d.organic_results, "title", "snippet", "link");
+  }
+  if (out.length === 0) {
+    // knowledge_graph / answer_box en dernier recours
+    const kg = (d.knowledge_graph ?? {}) as Record<string, unknown>;
+    const kgSource = (kg.source ?? {}) as Record<string, unknown>;
+    const title = typeof kg.title === "string" ? kg.title : "";
+    const desc = typeof kg.description === "string" ? kg.description : "";
+    if (title && desc) out.push({ title, snippet: desc, url: typeof kgSource.link === "string" ? kgSource.link : "" });
+  }
+  return out.slice(0, 5);
+}
+
 /** Fusion dédupliquée sur l'URL, comme l'ancienne route (borne 6) — forme {results, source}. */
 export function mergeSearchResults(ddg: SearchRow[], wiki: SearchRow[]): { results: SearchRow[]; source: string } {
   const seen = new Set<string>();

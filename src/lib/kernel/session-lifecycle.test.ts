@@ -181,6 +181,9 @@ describe("real ↔ demo separation — bounded lifecycle boundaries", () => {
       "mail:read",
       // Feature 046 : le catalogue runtime exige désormais une session ; la démo lit, n'écrit pas.
       "runtime:read",
+      // Spec 060 : voix démontrable (voice:read/write) — os:execute exclu.
+      "voice:read",
+      "voice:write",
     ]);
     expect(DEFAULT_REAL_USER_SCOPES).toEqual([
       "identity:read",
@@ -223,9 +226,12 @@ describe("real ↔ demo separation — bounded lifecycle boundaries", () => {
     // Écart consigné : T001 écrivait « 18 → 19 » ; la mesure fraîche donne 20 clés avant, 21 après.
     expect(SCOPE.connectorRead).toBe("connector:read");
     // Feature 046 : quatre portées de plus (`settings:read|write`, `storage:read|write`) → 21 → 25.
-    // Mise à jour dans la MÊME décision que l'ajout, comme la règle ci-dessus l'exige ; le cardinal
-    // est vérifié aussi par `scopes-governance.test.ts` et la liste par défaut reste de quatre.
-    expect(Object.keys(SCOPE)).toHaveLength(25);
+    // Spec 060 : deux portées vocales (`voice:read|write`) → 25 → 27, dans la
+    // MÊME décision que la migration 0035_voice_scopes, comme la règle ci-dessus l'exige.
+    // 060 (T030) : `os:execute` → 27 → 28, migration 0037_os_execute_scope.
+    // 065 (phase 3, FR-009) : `aidf:read|write` → 28 → 30, migration 0045_aidf_scopes.
+    // 069 (P097, T001) : `atelier:read|write` → 30 → 32, migration 0050_atelier_projects.
+    expect(Object.keys(SCOPE)).toHaveLength(32);
     expect(DEFAULT_REAL_USER_SCOPES).not.toContain("connector:read");
     // Épingler la liste réelle telle qu'elle reste après 025 : quatre portées, pas cinq.
     expect(DEFAULT_REAL_USER_SCOPES).toEqual([

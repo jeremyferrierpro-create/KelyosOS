@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useOS } from "@/store/useOS";
-import { useKelyos } from "@/store/useKelyos";
 import { APPS, type AppId } from "@/lib/apps";
 import Icon from "@/components/ui/Icon";
 
@@ -20,9 +19,6 @@ export default function Spotlight() {
   const open = useOS((s) => s.spotlightOpen);
   const setOpen = useOS((s) => s.setSpotlight);
   const openApp = useOS((s) => s.openApp);
-  const setSettings = useOS((s) => s.setSettings);
-  const settings = useOS((s) => s.settings);
-  const sendChat = useKelyos((s) => s.sendChat);
 
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
@@ -40,20 +36,6 @@ export default function Spotlight() {
     const ql = q.trim().toLowerCase();
     const out: Result[] = [];
 
-    if (ql.length > 2) {
-      out.push({
-        id: "ask",
-        label: `Ask Kelyos: “${q.trim()}”`,
-        sub: "Dispatch the agent team",
-        icon: "Sparkles",
-        color: "#7c6cff",
-        run: () => {
-          openApp("assistant");
-          sendChat(q.trim());
-        },
-      });
-    }
-
     const appHits = APPS.filter(
       (a) => !ql || a.name.toLowerCase().includes(ql) || a.id.includes(ql),
     ).map<Result>((a) => ({
@@ -68,22 +50,6 @@ export default function Spotlight() {
 
     const cmds: Result[] = [
       {
-        id: "cmd-voicemode",
-        label: "Voice Mode",
-        sub: "Talk to Kelyos hands-free",
-        icon: "AudioLines",
-        color: "#7c6cff",
-        run: () => useOS.getState().setVoiceMode(true),
-      },
-      {
-        id: "cmd-voice",
-        label: settings.voiceEnabled ? "Mute Kelyos's voice" : "Enable Kelyos's voice",
-        sub: "System",
-        icon: settings.voiceEnabled ? "VolumeX" : "Volume2",
-        color: "#22d3ee",
-        run: () => setSettings({ voiceEnabled: !settings.voiceEnabled }),
-      },
-      {
         id: "cmd-reboot",
         label: "Reboot Kelyos",
         sub: "System",
@@ -95,7 +61,7 @@ export default function Spotlight() {
     out.push(...cmds);
 
     return out;
-  }, [q, openApp, sendChat, setSettings, settings.voiceEnabled]);
+  }, [q, openApp]);
 
   useEffect(() => {
     if (active >= results.length) setActive(0);

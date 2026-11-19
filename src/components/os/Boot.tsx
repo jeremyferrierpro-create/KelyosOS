@@ -8,7 +8,6 @@ import { asset, IS_STATIC } from "@/lib/env";
 import {
   upsertDiagnostic,
   progressOf,
-  blockingFailures,
   overallStatus,
   summarize,
   type Diagnostic,
@@ -19,9 +18,10 @@ import {
   collectClientDiagnostics,
   readBrowserEnv,
   probeLatency,
-  probeTtsSidecar,
+  probeMicrophone,
   CLIENT_CHECK_IDS,
   CLIENT_LATENCY_ID,
+  CLIENT_MIC_ID,
 } from "@/lib/boot/capabilities";
 
 /** Préfixe des identifiants de point de contrôle par moteur dans le flux serveur. */
@@ -30,7 +30,9 @@ const isEngineId = (id: string) => id.startsWith(ENGINE_PREFIX);
 
 /** Ordre attendu des vérifications serveur « systèmes » (miroir de la route). */
 const SERVER_ORDER = [
-  "runtime", "auth", "demo", "database", "schema", "migrations", "dwwm",
+  "runtime", "sys:os", "sys:cpu", "sys:ram", "sys:vram",
+  "auth", "demo", "database", "schema", "migrations", "dwwm",
+  "svc:llama", "svc:bridge", "svc:ollama",
   "engines", "skills", "catalogue", "version",
 ];
 const SERVER_LABELS: Record<string, string> = {
@@ -38,11 +40,15 @@ const SERVER_LABELS: Record<string, string> = {
   database: "Base de données", schema: "Schéma", migrations: "Migrations",
   dwwm: "Référentiel DWWM", engines: "Moteurs (catalogue)", skills: "Skills (inventaire)",
   catalogue: "Intégrité catalogue", version: "Version",
+  "sys:os": "Système d'exploitation", "sys:cpu": "Processeur",
+  "sys:ram": "Mémoire vive", "sys:vram": "VRAM GPU",
+  "svc:llama": "Moteur vocal LFM3", "svc:bridge": "Bridge vocal WebSocket",
+  "svc:ollama": "Cerveau texte Ollama",
 };
 const CLIENT_LABELS: Record<string, string> = {
-  webgpu: "GPU / LLM local", voice: "Moteur vocal", storage: "Stockage local",
+  webgpu: "GPU / LLM local", storage: "Stockage local",
   network: "Réseau", secure: "Contexte sécurisé", webgl: "Rendu WebGL",
-  latency: "Latence réseau",
+  latency: "Latence réseau", micro: "Microphone",
 };
 
 const STATUS_STYLE: Record<DiagStatus, { color: string; glow: string; glyph: string }> = {
@@ -52,13 +58,40 @@ const STATUS_STYLE: Record<DiagStatus, { color: string; glow: string; glyph: str
   unavailable: { color: "var(--text-3)", glow: "rgba(139,147,167,0.35)", glyph: "–" },
 };
 
-type Phase = "scanning" | "ready" | "failed";
+type Phase = "scanning" | "ready";
+
+/** Sections du POST — ordre d'affichage, cartes par famille. */
+interface BootSection {
+  key: string;
+  title: string;
+  hint: string;
+  match: (id: string, r: Diagnostic | undefined) => boolean;
+}
+const SECTIONS: BootSection[] = [
+  { key: "materiel", title: "Matériel", hint: "OS · CPU · RAM · VRAM", match: (id) => id.startsWith("sys:") },
+  {
+    key: "systemes", title: "Systèmes KelyOS", hint: "noyau · données · intégrité",
+    match: (id, r) =>
+      !id.startsWith("sys:") && !id.startsWith("svc:") && !isEngineId(id) &&
+      r?.category !== "client" && !CLIENT_CHECK_IDS.includes(id) &&
+      id !== CLIENT_LATENCY_ID && id !== CLIENT_MIC_ID,
+  },
+  { key: "services", title: "Services runtime", hint: "llama · bridge · ollama", match: (id) => id.startsWith("svc:") },
+  { key: "moteurs", title: "Moteurs", hint: "catalogue complet + futurs", match: (id, r) => isEngineId(id) || id === "engines" || r?.category === "engine" },
+  {
+    key: "poste", title: "Poste de travail", hint: "navigateur · micro · réseau",
+    match: (id, r) =>
+      r?.category === "client" || CLIENT_CHECK_IDS.includes(id) ||
+      id === CLIENT_LATENCY_ID || id === CLIENT_MIC_ID,
+  },
+];
 
 const R = 54;
 const CIRC = 2 * Math.PI * R;
 
 export default function Boot() {
   const setBooted = useOS((s) => s.setBooted);
+  const notify = useOS((s) => s.notify);
   const settingsReduce = useOS((s) => s.settings.reduceMotion);
   const systemReduce = useReducedMotion();
   const reduce = systemReduce === true || settingsReduce;
@@ -69,24 +102,33 @@ export default function Boot() {
   const [clientDone, setClientDone] = useState(false);
   const [phase, setPhase] = useState<Phase>("scanning");
   const [runId, setRunId] = useState(0);
-  const startedRef = useRef(-1);
+  const enteredRef = useRef(-1);
+  const autoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // 051 — ancre temporelle du balayage : le Boot reste lisible au minimum
   // BOOT_MIN_MS même quand le scan est instantané (cache chaud).
   const bootT0 = useRef<number>(Date.now());
 
-  const clientIds = useMemo(() => [...CLIENT_CHECK_IDS, CLIENT_LATENCY_ID], []);
+  const clientIds = useMemo(() => [...CLIENT_CHECK_IDS, CLIENT_LATENCY_ID, CLIENT_MIC_ID], []);
   const expected = serverIds.length + clientIds.length;
   const progress = progressOf(results, expected);
   const byId = useMemo(() => new Map(results.map((r) => [r.id, r])), [results]);
   const summary = summarize(results);
   const overall = overallStatus(results);
+  const anomalies = useMemo(() => results.filter((r) => r.status === "fail"), [results]);
 
-  // Partition : points de contrôle « systèmes » vs « moteurs du catalogue ».
-  const systemServerIds = useMemo(() => serverIds.filter((id) => !isEngineId(id)), [serverIds]);
-  const engineServerIds = useMemo(() => serverIds.filter(isEngineId), [serverIds]);
-  const engineResults = useMemo(() => results.filter((r) => r.category === "engine"), [results]);
-  const engineOk = engineResults.filter((r) => r.status === "ok").length;
-  const systemSlots = [...systemServerIds, ...clientIds];
+  // Répartit les points de contrôle attendus dans les sections du POST.
+  const sections = useMemo(() => {
+    return SECTIONS.map((s) => {
+      const ids = [...serverIds, ...clientIds].filter((id) => {
+        const r = byId.get(id);
+        const pseudo: Diagnostic | undefined = r ?? {
+          id, label: "", category: "infra", status: "unavailable", blocking: false,
+        };
+        return s.match(id, r ?? pseudo);
+      });
+      return { ...s, ids };
+    }).filter((s) => s.ids.length > 0);
+  }, [serverIds, clientIds, byId]);
 
   // ── Sonde le flux NDJSON du moteur serveur (vérifications réelles) ──
   useEffect(() => {
@@ -127,11 +169,7 @@ export default function Boot() {
     return () => ac.abort();
   }, [runId]);
 
-  // ── Sondes de capacités RÉELLES du navigateur + latence réseau mesurée ──
-  // 051 — la tuile `voice` disait « Moteur vocal ok » (capture+synthèse) pendant
-  // que l'orbe disait « LOCAL INDISPONIBLE » : on sonde AUSSI le sidecar TTS
-  // (`GET /health`, bouclage) et l'inventaire Ollama (`/api/tags`), puis on
-  // fusionne dans la même tuile (upsert) — une seule vérité, pas deux.
+  // ── Sondes de capacités RÉELLES du navigateur + latence + micro ──
   useEffect(() => {
     let cancelled = false;
     const t = setTimeout(async () => {
@@ -142,39 +180,13 @@ export default function Boot() {
         /* sondes individuelles tolérantes */
       }
       if (!IS_STATIC && !cancelled) {
-        try {
-          const probe = await probeTtsSidecar();
-          if (!cancelled) {
-            const md = !!navigator.mediaDevices?.enumerateDevices;
-            const ss = !!("speechSynthesis" in window);
-            // Chaîne vocale : Speaches (STT+TTS locaux) prioritaire, sidecar NeuTTS en repli.
-            const localVoice = probe.voiceService || probe.ttsSidecar;
-            const ok = md && ss && localVoice;
-            const engine = probe.voiceService ? "Speaches (STT+TTS)" : probe.ttsSidecar ? "sidecar NeuTTS" : "";
-            const detail = ok
-              ? `Capture + synthèse + ${engine}${probe.ollamaModels.length > 0 ? ` · Ollama ${probe.ollamaModels.length} modèle(s) : ${probe.ollamaModels.join(", ")}` : " · Ollama 0 modèle"}`
-              : localVoice
-                ? `${engine} joignable — navigateur partiel`
-                : "Navigateur seul — services vocaux locaux injoignables (repli assumé)";
-            setResults((prev) =>
-              upsertDiagnostic(prev, {
-                id: "voice",
-                label: "Voix locale",
-                category: "client",
-                status: ok ? "ok" : md && ss ? "warn" : "unavailable",
-                detail,
-                blocking: false,
-              }),
-            );
-          }
-        } catch {
-          /* sonde tolérante : la tuile synchrone reste */
-        }
         const lat = await probeLatency({
           fetchImpl: (u) => fetch(u, { cache: "no-store" }),
           now: () => performance.now(),
         });
         if (!cancelled) setResults((prev) => upsertDiagnostic(prev, lat));
+        const mic = await probeMicrophone();
+        if (!cancelled) setResults((prev) => upsertDiagnostic(prev, mic));
       }
       if (!cancelled) setClientDone(true);
     }, IS_STATIC ? 0 : 350);
@@ -184,36 +196,52 @@ export default function Boot() {
     };
   }, [runId]);
 
-  // ── Décision de phase, fondée UNIQUEMENT sur l'achèvement réel + états réels ──
+  // ── Décision de phase : JAMAIS de blocage. Le POST mesure tout, puis le
+  // bureau s'ouvre — au clic sur « Entrer » ou automatiquement à la fin du
+  // temps de lecture ; les anomalies sont NOTIFIÉES à l'écran.
   useEffect(() => {
     if (!serverDone || !clientDone) return;
-    if (blockingFailures(results).length > 0 || (serverIds.length > 0 && !byId.has("runtime"))) {
-      setPhase("failed");
-    } else {
-      setPhase("ready");
-    }
-  }, [serverDone, clientDone, results, serverIds, byId]);
+    setPhase("ready");
+  }, [serverDone, clientDone]);
 
-  // ── Poignée de main vers le bureau (une seule fois) ──
-  // 051 — durée minimale d'affichage du Boot : le balayage peut finir en
-  // < 1 s (cache chaud) et l'opérateur n'a pas le temps de lire les tuiles.
-  // On retient l'écran BOOT_MIN_MS après le DÉBUT du scan, sans jamais
-  // avancer la poignée de main (le bureau n'arrive ni plus tôt ni plus tard
-  // que la somme scan + lecture).
+  /** Entrée au bureau : notification des anomalies mesurées, une seule fois. */
+  const enter = useCallback(() => {
+    if (enteredRef.current === runId) return;
+    enteredRef.current = runId;
+    if (autoTimer.current) {
+      clearTimeout(autoTimer.current);
+      autoTimer.current = null;
+    }
+    const fails = results.filter((r) => r.status === "fail");
+    if (fails.length > 0) {
+      const names = [...new Map(fails.map((d) => [d.id, d])).values()]
+        .slice(0, 4)
+        .map((d) => d.label || d.id)
+        .join(", ");
+      notify({
+        title: "POST : anomalie(s) détectée(s)",
+        body: `${fails.length} point(s) en échec — ${names}${fails.length > 4 ? "…" : ""}. Le bureau reste utilisable.`,
+        icon: "AlertTriangle",
+        color: "#f87171",
+      });
+    }
+    setBooted(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [runId, results, notify, setBooted]);
+
+  // Repli automatique : si l'opérateur ne clique pas, le bureau s'ouvre
+  // après le temps de lecture (15 s — les 57 mesures restent lisibles ;
+  // jamais de blocage, jamais d'attente infinie).
   useEffect(() => {
     if (phase !== "ready") return;
-    if (startedRef.current === runId) return;
-    startedRef.current = runId;
-    const BOOT_MIN_MS = 3000;
+    const BOOT_MIN_MS = 15000;
     const elapsed = Date.now() - bootT0.current;
-    const wait = reduce ? 0 : Math.max(1100, BOOT_MIN_MS - Math.max(0, elapsed));
-    const t = setTimeout(() => {
-      setBooted(true);
-      // Lancement automatique de la voix apres le boot (scan systeme termine).
-      useOS.getState().setVoiceMode(true);
-    }, wait);
-    return () => clearTimeout(t);
-  }, [phase, reduce, setBooted, runId]);
+    const wait = reduce ? 800 : Math.max(1200, BOOT_MIN_MS - Math.max(0, elapsed));
+    autoTimer.current = setTimeout(enter, wait);
+    return () => {
+      if (autoTimer.current) clearTimeout(autoTimer.current);
+    };
+  }, [phase, reduce, enter]);
 
   const retry = useCallback(() => {
     setResults([]);
@@ -222,42 +250,48 @@ export default function Boot() {
     setClientDone(false);
     setPhase("scanning");
     bootT0.current = Date.now();
+    enteredRef.current = -1;
     setRunId((n) => n + 1);
   }, []);
 
   const headline =
-    phase === "failed"
-      ? "DÉMARRAGE BLOQUÉ"
-      : phase === "ready"
-        ? overall === "ok"
-          ? "TOUS LES SYSTÈMES SONT OPÉRATIONNELS"
+    phase === "ready"
+      ? anomalies.length > 0
+        ? "PRÊT — ANOMALIES SIGNALÉES"
+        : overall === "ok"
+          ? "SYSTÈME 100 % OPÉRATIONNEL"
           : "PRÊT — AVEC VÉRIFICATIONS RÉELLES"
-        : "MOTEUR D'INTÉGRITÉ — BALAYAGE EN COURS";
+      : "KELYOS BIOS — POST EN COURS";
 
   const headlineColor =
-    phase === "failed" ? "var(--bad)" : phase === "ready" ? (overall === "ok" ? "var(--good)" : "var(--warn)") : "var(--accent-2)";
+    phase === "ready"
+      ? anomalies.length > 0
+        ? "var(--warn)"
+        : overall === "ok"
+          ? "var(--good)"
+          : "var(--warn)"
+      : "var(--accent-2)";
 
+  const labelOf = (id: string, r?: Diagnostic) =>
+    r?.label || SERVER_LABELS[id] || CLIENT_LABELS[id] || (isEngineId(id) ? id.slice(ENGINE_PREFIX.length) : id);
+
+  /** Carte de mesure : glyphe statut + libellé + valeur + détail + latence. */
   const renderCell = (id: string, compact: boolean) => {
     const r = byId.get(id);
-    // 051 — le Boot reflète les VRAIES valeurs : la tuile moteur affiche
-    // `maturité · validation` (ex. PROVEN · PROVEN-LIVE, IMPLEMENTED · CONTRACT-PROVEN)
-    // et la tuile voix affiche sidecar + modèles Ollama (voir sonde capabilities).
-    const label = SERVER_LABELS[id] ?? CLIENT_LABELS[id] ?? (isEngineId(id) ? id.slice(ENGINE_PREFIX.length) : id);
+    const label = labelOf(id, r);
     const style = r ? STATUS_STYLE[r.status] : null;
     const color = style ? style.color : "var(--accent-2)";
     const glyph = style ? style.glyph : "◌";
     const sub = r
-      ? isEngineId(id)
-        ? `${r.value ?? "?"} · ${(r.detail || "").split(" · ")[0] || r.status}`
-        : (r.value ? `${r.value} — ${r.detail ?? r.status}` : r.detail || r.status)
-      : "scan…";
+      ? [r.value, r.detail].filter(Boolean).join(" — ") || r.status
+      : "mesure…";
     return (
       <div
         key={id}
         className={`flex items-center gap-2 rounded-xl border ${compact ? "px-2 py-1.5" : "px-2.5 py-2"} ${!r && !reduce ? "animate-pulse-soft" : ""} ${r && !reduce ? "fx-node" : ""}`}
         style={{ borderColor: r ? style!.glow : "var(--line)", background: "rgba(255,255,255,0.02)" }}
         role="listitem"
-        title={r ? `${label} — ${r.value ?? ""} ${r.detail ?? ""} (${r.status})`.trim() : `${label} — scan…`}
+        title={r ? `${label} — ${sub} (${r.status})`.trim() : `${label} — mesure…`}
         data-testid={`boot-cell-${id}`}
       >
         <span aria-hidden="true" className="grid h-5 w-5 shrink-0 place-items-center rounded-full text-[11px] font-bold" style={{ color, border: `1px solid ${color}` }}>
@@ -267,11 +301,14 @@ export default function Boot() {
           <span className={`block truncate text-text1 ${compact ? "text-[11px]" : "text-[12px]"}`}>{label}</span>
           <span className="block truncate text-[10px] text-text3">
             {sub}
+            {r?.ms != null && <span className="text-text3/60"> · {r.ms} ms</span>}
           </span>
         </span>
       </div>
     );
   };
+
+  const engineCount = sections.find((s) => s.key === "moteurs")?.ids.length ?? 0;
 
   return (
     <motion.div
@@ -288,29 +325,38 @@ export default function Boot() {
         </div>
       )}
       {phase === "ready" && !reduce && (
-        <div className="fx-shock pointer-events-none fixed left-1/2 top-1/2 h-[28rem] w-[28rem] rounded-full border-2" style={{ borderColor: "var(--good)" }} />
+        <div className="fx-shock pointer-events-none fixed left-1/2 top-1/2 h-[28rem] w-[28rem] rounded-full border-2" style={{ borderColor: anomalies.length > 0 ? "var(--warn)" : "var(--good)" }} />
       )}
 
-      <div className="relative mx-auto flex min-h-full w-full max-w-4xl flex-col items-center justify-center gap-6 px-6 py-10">
-        {/* Logo + orbite */}
-        <div className="relative grid h-28 w-28 place-items-center">
-          {!reduce && (
-            <div className="fx-orbit absolute inset-0">
-              <span className="absolute left-1/2 top-0 h-2 w-2 -translate-x-1/2 rounded-full" style={{ background: "var(--accent-2)", boxShadow: "0 0 12px var(--accent-2)" }} />
+      <div className="relative mx-auto flex min-h-full w-full max-w-5xl flex-col items-center gap-5 px-6 py-8">
+        {/* Logo + orbe conique animé + titre POST */}
+        <div className="flex items-center gap-4">
+          <div className="relative grid h-16 w-16 place-items-center">
+            {/* Orbe conique — signature visuelle du lanceur (conic + rotation). */}
+            {!reduce && (
+              <div
+                className="fx-orbit absolute -inset-2 rounded-full opacity-80"
+                style={{
+                  background:
+                    "conic-gradient(from 0deg, #7c6cff, #22d3ee, #f472b6, #7c6cff)",
+                  WebkitMask: "radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px))",
+                  mask: "radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px))",
+                  filter: "drop-shadow(0 0 8px rgba(124,108,255,0.6))",
+                }}
+              />
+            )}
+            <div className={`relative grid h-16 w-16 place-items-center overflow-hidden rounded-2xl ${reduce ? "" : "fx-glow"}`} style={{ boxShadow: "0 0 50px #7c6cff66" }}>
+              <img src={asset("/logo.png")} alt="Kelyos" className="h-12 w-12 object-contain" draggable={false} />
             </div>
-          )}
-          <div className={`relative grid h-24 w-24 place-items-center overflow-hidden rounded-[26px] ${reduce ? "" : "fx-glow"}`} style={{ boxShadow: "0 0 60px #7c6cff66" }}>
-            <img src={asset("/logo.png")} alt="Kelyos" className="h-full w-full object-contain" draggable={false} />
+          </div>
+          <div className="text-left">
+            <h1 className="accent-text text-3xl font-bold tracking-[0.3em]">KELYOS</h1>
+            <p className="text-[10px] uppercase tracking-[0.35em] text-text3">BIOS · System Integrity POST — mesure temps réel</p>
           </div>
         </div>
 
-        <div className="text-center">
-          <h1 className="accent-text text-4xl font-bold tracking-[0.3em]">KELYOS</h1>
-          <p className="mt-1 text-xs uppercase tracking-[0.35em] text-text3">Integrity Engine</p>
-        </div>
-
         {/* Anneau de progression RÉELLE */}
-        <div className="relative h-36 w-36">
+        <div className="relative h-28 w-28">
           <svg viewBox="0 0 128 128" className="h-full w-full -rotate-90">
             <circle cx="64" cy="64" r={R} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="6" />
             <circle
@@ -328,61 +374,89 @@ export default function Boot() {
           </svg>
           <div className="absolute inset-0 grid place-items-center">
             <div className="text-center">
-              <div className="text-2xl font-semibold tabular-nums">{summary.total}/{expected}</div>
+              <div className="text-xl font-semibold tabular-nums">{summary.total}/{expected}</div>
               <div className="text-[10px] uppercase tracking-widest text-text3">{progress}%</div>
             </div>
           </div>
         </div>
 
-        {/* Section 1 — Systèmes (infra / données / intelligence / client) */}
-        <div className="w-full">
-          <p className="mb-2 text-[10px] uppercase tracking-[0.3em] text-text3">Systèmes</p>
-          <div className="grid w-full grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
-            {systemSlots.map((id) => renderCell(id, false))}
-          </div>
+        {/* Sections de cartes — chaque mesure apparaît dès qu'elle est réelle */}
+        <div className="flex w-full flex-col gap-4">
+          {sections.map((s, si) => {
+            const done = s.ids.filter((id) => byId.has(id)).length;
+            const compact = s.key === "moteurs";
+            return (
+              <motion.div
+                key={s.key}
+                initial={reduce ? false : { opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: reduce ? 0 : si * 0.18, duration: 0.45, ease: "easeOut" }}
+              >
+                <div className="mb-2 flex items-baseline justify-between px-1">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-text2">
+                    {s.title}
+                    <span className="ml-2 font-normal normal-case tracking-normal text-text3">{s.hint}</span>
+                  </p>
+                  <p className="font-mono text-[10px] tabular-nums text-text3">
+                    {done}/{s.ids.length}
+                  </p>
+                </div>
+                <div
+                  className={`grid w-full gap-1.5 ${compact ? "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5" : "grid-cols-2 sm:grid-cols-3 md:grid-cols-4"}`}
+                  role="list"
+                  aria-label={s.title}
+                >
+                  {s.ids.map((id) => renderCell(id, compact))}
+                </div>
+              </motion.div>
+            );
+          })}
+          {sections.length === 0 && (
+            <p className="text-center font-mono text-xs text-text3">initialisation du plan de mesure…</p>
+          )}
         </div>
 
-        {/* Section 2 — Balayage 100 % du catalogue des moteurs */}
-        {engineServerIds.length > 0 && (
-          <div className="w-full">
-            <div className="mb-2 flex items-center justify-between">
-              <p className="text-[10px] uppercase tracking-[0.3em] text-text3">Moteurs du catalogue</p>
-              <p className="text-[10px] tabular-nums text-text2">
-                {engineResults.length}/{engineServerIds.length} balayés · {engineOk} opérationnels
-              </p>
-            </div>
-            <div className="grid w-full grid-cols-2 gap-1.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-              {engineServerIds.map((id) => renderCell(id, true))}
-            </div>
-          </div>
-        )}
-
-        {/* Bandeau de statut (accessible, live) */}
-        <div className="text-center" role="status" aria-live="polite">
-          <p className="text-sm font-semibold tracking-wide" style={{ color: headlineColor }}>
+        {/* Statut + entrée */}
+        <div className="pb-4 text-center" role="status" aria-live="polite">
+          <p className="font-mono text-sm font-semibold tracking-wide" style={{ color: headlineColor }}>
             {headline}
           </p>
           {phase === "ready" && (
-            <p className="mt-1 text-xs text-text3">
-              {summary.ok} opérationnel(s)
+            <p className="mt-1 font-mono text-[11px] text-text3">
+              {summary.ok} ok
               {summary.warn > 0 && ` · ${summary.warn} avertissement(s)`}
               {summary.unavailable > 0 && ` · ${summary.unavailable} non disponible(s)`}
-              {summary.fail > 0 && ` · ${summary.fail} échec(s)`}
+              {summary.fail > 0 && ` · ${summary.fail} ÉCHEC(S) — signalé(s) au bureau`}
             </p>
           )}
-          {phase === "failed" && (
-            <div className="mt-3">
-              <p className="text-xs text-text3">
-                Le noyau KelyOS n&apos;a pas répondu. Relancez le lanceur ou vérifiez le serveur.
-              </p>
+          <div className="mt-4 flex items-center justify-center gap-3">
+            {phase === "ready" && (
+              <motion.button
+                type="button"
+                onClick={enter}
+                initial={reduce ? false : { scale: 0.94, opacity: 0 }}
+                animate={reduce ? {} : { scale: 1, opacity: 1 }}
+                transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                className="rounded-xl border border-accent/50 bg-accent-soft px-8 py-2.5 text-sm font-semibold text-text0 shadow-[0_0_30px_rgba(124,108,255,0.35)] transition hover:brightness-125 focus:outline-none focus:ring-2 focus:ring-accent"
+                data-testid="boot-enter"
+              >
+                Entrer dans Kelyos
+              </motion.button>
+            )}
+            {phase === "ready" && anomalies.length > 0 && (
               <button
                 type="button"
                 onClick={retry}
-                className="mt-3 rounded-lg border border-white/15 px-4 py-1.5 text-sm text-text1 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-accent"
+                className="rounded-lg border border-white/15 px-4 py-2 font-mono text-xs text-text1 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-accent"
               >
-                Réessayer
+                Relancer le POST
               </button>
-            </div>
+            )}
+          </div>
+          {phase === "scanning" && (
+            <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.3em] text-text3">
+              {engineCount} moteur(s) au catalogue — mesure en cours
+            </p>
           )}
         </div>
       </div>

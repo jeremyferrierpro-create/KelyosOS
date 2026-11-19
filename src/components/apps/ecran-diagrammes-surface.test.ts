@@ -36,8 +36,6 @@ const RACINE = process.cwd();
 
 /** Ce que `src/lib/apps.ts` portait **avant** T020, mesuré et non supposé. */
 const SURFACE_GELEE: readonly AppMeta[] = [
-  { id: "assistant", name: "Kelyos", icon: "Sparkles", color: "#7c6cff", w: 520, h: 680, minW: 380, minH: 460, dock: true },
-  { id: "agents", name: "Agents", icon: "Network", color: "#22d3ee", w: 980, h: 660, minW: 660, minH: 460, dock: true },
   { id: "dashboard", name: "Dashboard", icon: "LayoutDashboard", color: "#34d399", w: 900, h: 620, minW: 600, minH: 440, dock: true },
   { id: "workspaces", name: "Espaces", icon: "Layers", color: "#f472b6", w: 760, h: 600, minW: 520, minH: 400, dock: true },
   { id: "crm", name: "CRM", icon: "Users", color: "#38bdf8", w: 1020, h: 680, minW: 700, minH: 460, dock: true },
@@ -83,8 +81,8 @@ describe("030 T020 — surface des applications : les onze existantes sont gelé
       "mail",
       "production",
     ]);
-    // 12 au moment de 030 ; **16** désormais (032 + mail + agenda + production 042), vérifié par la garde de 032.
-    expect(APPS).toHaveLength(16);
+    // 12 au moment de 030 ; **14** désormais (assistant/agents retirés), vérifié par la garde de 032.
+    expect(APPS).toHaveLength(14);
   });
 
   it("la fiche Diagrammes : libellé français, icône réellement connue de lucide, dock, tailles cohérentes", () => {
@@ -99,18 +97,17 @@ describe("030 T020 — surface des applications : les onze existantes sont gelé
     expect(meta.minW).toBeLessThanOrEqual(meta.w);
     expect(meta.minH).toBeLessThanOrEqual(meta.h);
     expect(meta.w).toBeLessThanOrEqual(1400);
-    expect(APP_MAP.assistant.name).toBe("Kelyos");
   });
 });
 
 describe("030 T020 — registry et shell : une case par application, aucune liste re-déclarée", () => {
-  it("`AppView` couvre chaque `AppId`, une fois et une seule chacun (16 avec agenda + production)", () => {
+  it("`AppView` couvre chaque `AppId`, une fois et une seule chacun (14 après retrait assistant/agents)", () => {
     const reg = source("src/components/apps/registry.tsx");
     for (const id of APPS.map((a) => a.id)) {
       const comptes = (reg.match(new RegExp(`case "${id}":`, "g")) ?? []).length;
       expect(comptes, `case "${id}": ${comptes}`).toBe(1);
     }
-    expect((reg.match(/case "/g) ?? []).length).toBe(16);
+    expect((reg.match(/case "/g) ?? []).length).toBe(14);
     expect(reg).toMatch(/import Diagrammes from "\.\/Diagrammes"/);
     expect(reg).toMatch(/case "diagrammes":\s*\n\s*return <Diagrammes/);
   });

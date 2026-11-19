@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-18T18-45-01-300Z-3d8835",
+  "type": "implementation-change",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "specs/068 P3 (T011-T014) memoire automatique complete : rememberActionFact source=action sur os.execute/aidf apply/voicestudio apply/runRoutine ok ; memory-consolidation.ts (variantes, morts>TTL, reconduction expires_at) + scheduler 24h ; voice_memory_stats migration 0049 appliquee (compteurs persistes tenant+principal) ; GET /api/voice/memory expose stats ; MemorySection UI Parametres>Mémoire. check-memory-p3 10/10 PASS live.",
+  "note": "specs/068 P3 (T011-T014) memoire automatique complete : rememberActionFact source=action sur os.execute/aidf apply/voicestudio apply/runRoutine ok ; memory-consolidation.ts (variantes, morts>TTL, reconduction expires_at) + scheduler 24h ; voice_memory_stats migration 0049 appliquee (compteurs persistes tenant+principal) ; GET /api/voice/memory expose stats ; MemorySection UI Parametres>Mémoire. check-memory-p3 10/10 PASS live.",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-18T18:45:01.300Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "0e5939062ba93d44d83030ff7bec849eb756c66f22daa6f009b444588cb298f4",
+  "hash": "20be936feb2a91179b9830b2ec0bf15c606626018e33261519ca0ecc8f3f6c0f"
+}

@@ -1,0 +1,11 @@
+import { provisionRealUser } from "@/lib/kernel/identities";
+const stamp = Date.now().toString(36);
+const email = `audit-brief-${stamp}@e2e.test`;
+const pw = "x".repeat(12);
+const u = await provisionRealUser({ email, password: pw, tenantSlug: `audit-brief-${stamp}`, label: "audit", scopes: ["voice:read","voice:write","mission:read","mission:write","notification:read"] });
+const login = await fetch("http://127.0.0.1:3777/api/auth/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email,password:pw})});
+const cookie=(login.headers.get("set-cookie")||"").match(/kelyos_session=[^;]+/)?.[0] ?? "";
+console.log("login",login.status,!!cookie);
+const r = await fetch("http://127.0.0.1:3777/api/voice/brief",{method:"POST",headers:{cookie}});
+console.log("brief",r.status,(await r.text()).slice(0,500));
+console.log("TENANT",u.tenantId,"EMAIL",email);

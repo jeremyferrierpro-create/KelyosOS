@@ -64,6 +64,15 @@ export const DEMO_SCOPES: string[] = [
   // Les deux tests qui épinglent cette liste (`session.test.ts`, `session-lifecycle.test.ts`)
   // sont mis à jour dans la MÊME décision, comme la règle 021 l'exige.
   SCOPE.runtimeRead,
+  // Spec 060 — la voix est une surface démontrée du cockpit : sans ces deux
+  // portées, `/api/voice/status` répond 403 → `enginesReady` reste faux → le
+  // micro est mort pour tout visiteur démo (mesuré 15/11). `ensureDemoIdentity`
+  // réécrit les scopes à DEMO_SCOPES à chaque session : sans elles ici, la
+  // migration 0035 est annulée à la connexion suivante.
+  // `os:execute` reste HORS démo : parler n'est pas piloter le poste — le
+  // contrôle Windows exige un compte réel (T030/FR-009).
+  SCOPE.voiceRead,
+  SCOPE.voiceWrite,
 ];
 
 function needDb() {

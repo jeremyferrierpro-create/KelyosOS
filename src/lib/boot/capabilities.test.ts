@@ -30,34 +30,7 @@ describe("collectClientDiagnostics", () => {
     expect(byId(collectClientDiagnostics(env({ navigator: { gpu: {} } })), "webgpu").status).toBe("ok");
   });
 
-  it("voice : ok seulement si capture+synthèse+sidecar (051 : fini le double discours)", () => {
-    // Avant 051 : capture+synthèse seules → "ok" pendant que l'orbe disait LOCAL INDISPONIBLE.
-    // Désormais la voix LOCALE exige le sidecar sondé joignable.
-    expect(byId(collectClientDiagnostics(env({ navigator: { mediaDevices: { enumerateDevices: () => {} }, speechSynthesis: {} }, ttsSidecar: true })), "voice").status).toBe("ok");
-    expect(byId(collectClientDiagnostics(env({ navigator: { mediaDevices: { enumerateDevices: () => {} }, speechSynthesis: {} }, ttsSidecar: false })), "voice").status).toBe("warn");
-    expect(byId(collectClientDiagnostics(env({ navigator: { mediaDevices: { enumerateDevices: () => {} }, speechSynthesis: {} } })), "voice").status).toBe("warn");
-    expect(byId(collectClientDiagnostics(env({ navigator: { mediaDevices: { enumerateDevices: () => {} } } })), "voice").status).toBe("warn");
-    expect(byId(collectClientDiagnostics(env()), "voice").status).toBe("unavailable");
-  });
 
-  it("051 — probeTtsSidecar : sidecar + inventaire Ollama (vraies valeurs, bouclage)", async () => {
-    const { probeTtsSidecar } = await import("./capabilities");
-    const ok = await probeTtsSidecar(
-      (async (url: string) => {
-        if (url.includes(":8765/health")) return { ok: true };
-        if (url.includes(":8000/health")) return { ok: true };
-        if (url.includes(":11434/api/tags")) return { ok: true, json: async () => ({ models: [{ name: "qwen3:1.7b" }, { name: "qwen3:4b" }] }) };
-        return { ok: false };
-      }) as never,
-    );
-    expect(ok.ttsSidecar).toBe(true);
-    expect(ok.voiceService).toBe(true);
-    expect(ok.ollamaModels).toEqual(["qwen3:1.7b", "qwen3:4b"]);
-    const ko = await probeTtsSidecar((async () => { throw new Error("down"); }) as never);
-    expect(ko.ttsSidecar).toBe(false);
-    expect(ko.voiceService).toBe(false);
-    expect(ko.ollamaModels).toEqual([]);
-  });
 
   it("storage : ok si écriture réussit, fail si absente ou qui lance", () => {
     expect(byId(collectClientDiagnostics(env({ storage: workingStorage() })), "storage").status).toBe("ok");

@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "name": "kelyos",
+    "slug": "kelyos",
+    "description": ""
+  },
+  "framework": {
+    "name": "aidf",
+    "version": "0.1.0",
+    "channel": "local"
+  },
+  "adapter": "qoder",
+  "commands": {
+    "test": "vitest run",
+    "build": "next build",
+    "lint": "eslint",
+    "securityAudit": null
+  },
+  "documents": {
+    "PRD": {
+      "status": "VALIDATED",
+      "validatedBy": "jerem",
+      "validatedAt": "2026-11-13T10:54:02.169Z",
+      "note": "Contenu vérifié repo (package.json, kernel, specs). Validé sur instruction du propriétaire."
+    },
+    "TRD": {
+      "status": "VALIDATED",
+      "validatedBy": "jerem",
+      "validatedAt": "2026-11-13T10:54:02.329Z",
+      "note": "Architecture réelle documentée. Validé sur instruction du propriétaire."
+    },
+    "APPFLOW": {
+      "status": "VALIDATED",
+      "validatedBy": "jerem",
+      "validatedAt": "2026-11-13T11:08:39.465Z",
+      "note": "Contenu vérifié dépôt. Validé sur instruction du propriétaire."
+    },
+    "UI-UX": {
+      "status": "VALIDATED",
+      "validatedBy": "jerem",
+      "validatedAt": "2026-11-13T11:08:39.976Z",
+      "note": "Contenu vérifié dépôt. Validé sur instruction du propriétaire."
+    },
+    "BACKEND": {
+      "status": "VALIDATED",
+      "validatedBy": "jerem",
+      "validatedAt": "2026-11-13T11:08:39.631Z",
+      "note": "Contenu vérifié dépôt. Validé sur instruction du propriétaire."
+    },
+    "PLAN": {
+      "status": "VALIDATED",
+      "validatedBy": "jerem",
+      "validatedAt": "2026-11-13T11:08:40.137Z",
+      "note": "Contenu vérifié dépôt. Validé sur instruction du propriétaire."
+    },
+    "SECURITY": {
+      "status": "VALIDATED",
+      "validatedBy": "jerem",
+      "validatedAt": "2026-11-13T10:54:02.469Z",
+      "note": "Baseline honnête NOT_PROVEN/PARTIAL explicites. Validé sur instruction du propriétaire."
+    },
+    "CONVENTIONS": {
+      "status": "VALIDATED",
+      "validatedBy": "jerem",
+      "validatedAt": "2026-11-13T11:08:39.799Z",
+      "note": "Contenu vérifié dépôt. Validé sur instruction du propriétaire."
+    },
+    "constitution": {
+      "status": "VALIDATED",
+      "validatedBy": "jerem",
+      "validatedAt": "2026-11-13T11:08:40.318Z",
+      "note": "Contenu vérifié dépôt. Validé sur instruction du propriétaire."
+    },
+    "DECISIONS": {
+      "status": "VALIDATED",
+      "validatedBy": "jerem",
+      "validatedAt": "2026-11-13T11:08:40.488Z",
+      "note": "Contenu vérifié dépôt. Validé sur instruction du propriétaire."
+    },
+    "CHANGELOG": {
+      "status": "VALIDATED",
+      "validatedBy": "jerem",
+      "validatedAt": "2026-11-13T11:08:40.647Z",
+      "note": "Contenu vérifié dépôt. Validé sur instruction du propriétaire."
+    }
+  },
+  "workflow": {
+    "currentPhase": "intake",
+    "history": []
+  },
+  "skills": {
+    "roots": [],
+    "maxActive": 5
+  },
+  "context": {
+    "maxDocuments": 8,
+    "maxSkills": 12,
+    "alwaysInclude": [
+      "constitution",
+      "CONVENTIONS"
+    ]
+  },
+  "security": {
+    "allowCommandExecution": false,
+    "allowedCommands": [],
+    "allowNetwork": false,
+    "allowedHosts": [],
+    "protectSecrets": true,
+    "requireHumanApprovalFor": [
+      "security",
+      "release"
+    ]
+  },
+  "specKit": {
+    "enabled": "auto",
+    "integration": "qodercli",
+    "constitutionSync": "copy-with-hash"
+  },
+  "evidence": {
+    "directory": ".aidf/evidence",
+    "retentionDays": 365
+  },
+  "createdAt": "2026-11-13T10:38:39.130Z",
+  "updatedAt": "2026-11-13T11:23:00.065Z"
+}

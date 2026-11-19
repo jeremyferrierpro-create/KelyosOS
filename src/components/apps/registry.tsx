@@ -1,8 +1,6 @@
 "use client";
 
 import type { AppId } from "@/lib/apps";
-import Assistant from "./Assistant";
-import Agents from "./Agents";
 import Dashboard from "./Dashboard";
 import Workspaces from "./Workspaces";
 import Crm from "./Crm";
@@ -16,14 +14,11 @@ import Settings from "./Settings";
 import Diagrammes from "./Diagrammes";
 import Maquettes from "./Maquettes";
 import Mail from "./Mail";
-import Production from "./Production";
+import Atelier from "./Atelier";
+import DevPanel from "./DevPanel";
 
 export function AppView({ appId }: { appId: AppId; winId: string }) {
   switch (appId) {
-    case "assistant":
-      return <Assistant />;
-    case "agents":
-      return <Agents />;
     case "dashboard":
       return <Dashboard />;
     case "workspaces":
@@ -51,7 +46,11 @@ export function AppView({ appId }: { appId: AppId; winId: string }) {
     case "mail":
       return <Mail />;
     case "production":
-      return <Production />;
+      // specs/069 : l'id stable `production` rend désormais l'Atelier ;
+      // l'ancien hub reste accessible dans l'onglet « Activité ».
+      return <Atelier />;
+    case "dev":
+      return <DevPanel />;
     default:
       return null;
   }

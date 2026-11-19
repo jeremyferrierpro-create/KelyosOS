@@ -143,6 +143,7 @@ describe("enrichissement additif #09 + terminal (FR-009/FR-010)", () => {
       requestedAt: "2026-10-28T10:00:00.000Z",
       decidedAt: "2026-10-28T10:00:00.500Z",
       expiresAt: "2026-10-28T10:15:00.000Z",
+      executedAt: null,
     } satisfies ApprovalRecord;
     const trail: AuditTrail = reconstructAudit({ mission: mission(), events: CHAIN_OK, approvals: [approval] });
     expect(trail.approvals).toHaveLength(1);

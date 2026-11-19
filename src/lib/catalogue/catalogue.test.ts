@@ -22,7 +22,7 @@ import type { AuthContext } from "@/lib/kernel/types";
 describe("Catalogue — Engine Registry", () => {
   // specs/043 ajoute un moteur RÉEL numéroté `#29`, specs/044 un second numéroté `#30` :
   // 28 historiques + integrity-engine (`legacyNumber:null`) + services-pricing + pipeline-suivi-echeances.
-  it("contient 31 moteurs (28 historiques + intégrité + `#29` services-pricing + `#30` pipeline-suivi-echeances)", () => {
+  it("contient 31 moteurs (27 historiques + intégrité + `#29` services-pricing + `#30` pipeline-suivi-echeances)", () => {
     expect(ENGINES).toHaveLength(31);
   });
 
@@ -38,7 +38,7 @@ describe("Catalogue — Engine Registry", () => {
   it("chaque moteur HISTORIQUE a un legacyNumber unique (1-28) ; le moteur d'intégrité est null", () => {
     // La plage « historique » reste DÉFINIE par l'audit Phase 0 : 1–28. specs/043 ajoute une
     // entrée numérotée 29 — elle est comptée À PART, sinon ce garde cesserait de détecter un
-    // doublon ou un trou dans les 28 historiques.
+    // doublon ou un trou dans les 27 historiques.
     const historiques = ENGINES
       .map((e) => e.legacyNumber)
       .filter((n): n is number => n !== null && n <= 28);
@@ -402,7 +402,7 @@ describe("LOT 3 — Catalogue bridge: tool→engine resolution", () => {
 
   // LOT 22 — évolution ADDITIVE du contrat cockpit : l'écran « Moteurs » affiche la
   // responsabilité/les dépendances/les limitations RÉELLES, sans inventer de candidat
-  // 30–60. Le catalogue = 28 historiques + le moteur d'intégrité RÉEL (ADR-0003,
+  // 30–60. Le catalogue = 27 historiques + le moteur d'intégrité RÉEL (ADR-0003,
   // clause de réversibilité `legacyNumber:null`) + le moteur `#29` réellement livré par
   // specs/043, soit 30 entrées prouvées.
   it("getEngineSummaries expose description/responsibilities/dependencies/limitations", () => {

@@ -1,36 +1,54 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useOS } from "@/store/useOS";
 import { useKelyos } from "@/store/useKelyos";
-import { APP_MAP } from "@/lib/apps";
 import Icon from "@/components/ui/Icon";
 import SessionMenu from "@/components/os/SessionMenu";
+import VoicePanel from "@/components/os/VoicePanel";
+import { useVoiceControl } from "@/store/useVoiceControl";
+import { APPS } from "@/lib/apps";
 import { asset } from "@/lib/env";
 
-function useClock() {
-  const [now, setNow] = useState<Date | null>(null);
-  useEffect(() => {
-    setNow(new Date());
-    const t = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(t);
-  }, []);
-  return now;
+/** États moteurs vocaux honnêtes — à côté du logo (spec 060 US6). */
+function VoiceEngineStatus() {
+  const snap = useVoiceControl((s) => s.snap);
+  const dot = (state: string) =>
+    state === "connected"
+      ? "bg-emerald-400"
+      : state === "unavailable"
+        ? "bg-rose-400"
+        : state === "auth-required"
+          ? "bg-amber-300"
+          : "bg-white/30";
+  const sessionState = snap.sessionActive ? "connected" : snap.connecting ? "declared" : "unavailable";
+  return (
+    <div className="ml-2 hidden items-center gap-2.5 text-[10px] uppercase tracking-[0.12em] text-text3 sm:flex">
+      <span className="flex items-center gap-1" title={`llama-server : ${snap.llamaState}`}>
+        <span className={`h-1.5 w-1.5 rounded-full ${dot(snap.llamaState)}`} />
+        llama
+      </span>
+      <span className="flex items-center gap-1" title={`ollama : ${snap.ollamaState}`}>
+        <span className={`h-1.5 w-1.5 rounded-full ${dot(snap.ollamaState)}`} />
+        ollama
+      </span>
+      <span className="flex items-center gap-1" title={`session vocale : ${sessionState}`}>
+        <span className={`h-1.5 w-1.5 rounded-full ${dot(sessionState)}`} />
+        session
+      </span>
+    </div>
+  );
 }
 
 export default function MenuBar() {
-  const now = useClock();
-  const wins = useOS((s) => s.wins);
   const kelyosMenuOpen = useOS((s) => s.kelyosMenuOpen);
   const setKelyosMenu = useOS((s) => s.setKelyosMenu);
   const setSpotlight = useOS((s) => s.setSpotlight);
   const setControlCenter = useOS((s) => s.setControlCenter);
   const setNotifCenter = useOS((s) => s.setNotifCenter);
   const openApp = useOS((s) => s.openApp);
-  const settings = useOS((s) => s.settings);
-  const setSettings = useOS((s) => s.setSettings);
   const notifs = useOS((s) => s.notifs);
 
   const status = useKelyos((s) => s.agentStatus);
@@ -47,11 +65,6 @@ export default function MenuBar() {
     return () => window.removeEventListener("mousedown", h);
   }, [setKelyosMenu]);
 
-  const top = [...wins]
-    .filter((w) => !w.minimized)
-    .sort((a, b) => b.z - a.z)[0];
-  const activeName = top ? APP_MAP[top.appId].name : "Finder";
-
   return (
     <div className="fixed inset-x-0 top-0 z-[120] flex h-[30px] items-center justify-between px-3 text-[13px] glass-strong border-b border-line">
       {/* left */}
@@ -63,16 +76,10 @@ export default function MenuBar() {
         >
           <img src={asset("/logo.png")} alt="" aria-hidden="true" className="h-[16px] w-[16px] object-contain" draggable={false} />
         </button>
-        <span className="px-2 font-semibold">{activeName}</span>
-        <span className="hidden px-2 text-text2 hover:text-text0 sm:inline cursor-default">
-          File
-        </span>
-        <span className="hidden px-2 text-text2 hover:text-text0 sm:inline cursor-default">
-          View
-        </span>
-        <span className="hidden px-2 text-text2 hover:text-text0 sm:inline cursor-default">
-          Agents
-        </span>
+        {/* Spec 060 US6 (T055) — les boutons File/View/Agents factices et
+            l'horloge sont retirés : les états moteurs honnêtes prennent leur
+            place à côté du logo (retour propriétaire 14/11). */}
+        <VoiceEngineStatus />
 
         <AnimatePresence>
           {kelyosMenuOpen && (
@@ -100,23 +107,7 @@ export default function MenuBar() {
                   setKelyosMenu(false);
                 }}
               />
-              <MenuItem
-                label="Voice Mode"
-                icon="AudioLines"
-                onClick={() => {
-                  useOS.getState().setVoiceMode(true);
-                  setKelyosMenu(false);
-                }}
-              />
               <div className="my-1 h-px bg-line" />
-              <MenuItem
-                label={settings.voiceEnabled ? "Mute Kelyos's voice" : "Enable voice"}
-                icon={settings.voiceEnabled ? "Volume2" : "VolumeX"}
-                onClick={() => {
-                  setSettings({ voiceEnabled: !settings.voiceEnabled });
-                  setKelyosMenu(false);
-                }}
-              />
               <MenuItem
                 label="System Settings"
                 icon="Settings"
@@ -125,6 +116,22 @@ export default function MenuBar() {
                   setKelyosMenu(false);
                 }}
               />
+              <div className="my-1 h-px bg-line" />
+              {/* Applications : liste dérivée d'APPS (garde anti-liste
+                  re-déclarée — le shell ne nomme jamais une app). */}
+              <div className="max-h-44 overflow-y-auto">
+                {APPS.map((app) => (
+                  <MenuItem
+                    key={app.id}
+                    label={app.name}
+                    icon={app.icon}
+                    onClick={() => {
+                      openApp(app.id);
+                      setKelyosMenu(false);
+                    }}
+                  />
+                ))}
+              </div>
               <div className="my-1 h-px bg-line" />
               <MenuItem
                 label="Reboot Kelyos"
@@ -148,22 +155,6 @@ export default function MenuBar() {
           </div>
         )}
         <button
-          onClick={() => useOS.getState().setVoiceMode(true)}
-          className="rounded-md p-1 text-accent2 hover:bg-white/10"
-          title="Mode voix"
-          aria-label="Ouvrir le mode voix"
-          data-testid="voice-trigger"
-        >
-          <Icon name="AudioLines" size={15} />
-        </button>
-        <button
-          onClick={() => openApp("assistant")}
-          className="rounded-md p-1 hover:bg-white/10"
-          title="Talk to Kelyos"
-        >
-          <Icon name="Sparkles" size={15} />
-        </button>
-        <button
           onClick={() =>
             setNotifCenter(!useOS.getState().notifCenterOpen)
           }
@@ -184,19 +175,14 @@ export default function MenuBar() {
         >
           <Icon name="SlidersHorizontal" size={15} />
         </button>
+        {/* Spec 060 US6 (T055) — plus de micro ni d'horloge ici : les 3
+            icônes de contrôle et l'heure/date vivent dans la VoiceStage. */}
         {/* Feature 013 (P048) — état de session lisible sans essuyer un 401 métier. */}
         <SessionMenu />
-        <span className="ml-1 tabular-nums text-text0">
-          {now
-            ? now.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })
-            : ""}
-        </span>
-        <span className="tabular-nums font-medium text-text0">
-          {now
-            ? now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
-            : ""}
-        </span>
       </div>
+      {/* Moteur vocal headless : session persistante, piloté depuis
+          Paramètres → Voix / Orbe (useVoiceControl) et la scène. */}
+      <VoicePanel />
     </div>
   );
 }

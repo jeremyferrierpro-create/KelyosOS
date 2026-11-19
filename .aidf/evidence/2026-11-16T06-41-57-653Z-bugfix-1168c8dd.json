@@ -1,0 +1,13 @@
+{
+  "id": "1168c8dd",
+  "ts": "2026-11-16T06:41:57.652Z",
+  "kind": "bugfix",
+  "task": "fix parsing enveloppe runGuarded {ok,data} dans answerViaBrain — cerveau injoignable HTTP 200 resolu",
+  "proof": {
+    "tsc": "EXIT 0",
+    "cause": "runGuarded enveloppe reponse dans {ok:true,data:{text,model,source}}; code lisait body.text au niveau racine"
+  },
+  "files": [
+    "src/components/os/VoicePanel.tsx"
+  ]
+}

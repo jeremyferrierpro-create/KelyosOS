@@ -60,6 +60,9 @@ const EXCEPTIONS_GELÉES: ReadonlyArray<{ voie: string; raison: string }> = [
   { voie: "image", raison: "Sous session par P061 (feature 025) — resolveAuth direct, sans portée." },
   { voie: "runtime/diagnostic", raison: "Public par acquis (LOT UX-STARTUP), assaini et surveillé anti-fuite." },
   { voie: "search", raison: "Sous session par P061 (feature 025) — resolveAuth direct, sans portée." },
+  // Spec 058 (voice/turn, voice/speak, voice/actions/confirm) a été retirée :
+  // le moteur vocal dédié spec 060 expose voice/session + voice/status, deux
+  // voies NOUVELLES qui passent par runGuarded — aucune exception requise.
 ];
 
 const toutes = routeFiles(RACINE_API);

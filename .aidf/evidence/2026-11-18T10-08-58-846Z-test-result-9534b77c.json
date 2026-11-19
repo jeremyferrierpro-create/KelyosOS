@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-18T10-08-58-845Z-bc78e7",
+  "type": "test-result",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "check-memory-vector.ts 16/16 PASS le 18/11/2026 : index 768 nomic-embed-text ecrit, hit purement semantique retrouve, isolation principal+tenant, untrusted jamais rappele, dedoublonnage conserve, revocation purge index, resync rattrape insertion directe. Residu cleanup = 0.",
+  "note": "check-memory-vector.ts 16/16 PASS le 18/11/2026 : index 768 nomic-embed-text ecrit, hit purement semantique retrouve, isolation principal+tenant, untrusted jamais rappele, dedoublonnage conserve, revocation purge index, resync rattrape insertion directe. Residu cleanup = 0.",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-18T10:08:58.845Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "359e82dc558bd71d94ca52400e1aaba5145fa5ca53ad6f3625a035f11fa2f5c8",
+  "hash": "9534b77c3ef84961f883e63db99b4e35521ac8d3850d7d9d9cc140d7587b1fb6"
+}

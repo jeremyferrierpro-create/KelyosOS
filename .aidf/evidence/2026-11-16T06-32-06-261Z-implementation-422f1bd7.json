@@ -1,0 +1,18 @@
+{
+  "id": "422f1bd7",
+  "ts": "2026-11-16T06:32:06.260Z",
+  "kind": "implementation",
+  "task": "tour Q/R vocal + reset accumulation + chat.local/system.info via brain + saisie texte + VAD bruit",
+  "proof": {
+    "tsc": "EXIT 0 (apres purge .next/dev/types corrompu)",
+    "console_log_user": "[kelyos-vocal] Q/R par tour"
+  },
+  "files": [
+    "src/components/os/VoicePanel.tsx",
+    "src/components/os/VoiceStage.tsx",
+    "src/components/os/VoiceControls.tsx",
+    "src/components/os/Desktop.tsx",
+    "src/store/useVoiceControl.ts",
+    "src/lib/voice/catalog-voice.ts"
+  ]
+}

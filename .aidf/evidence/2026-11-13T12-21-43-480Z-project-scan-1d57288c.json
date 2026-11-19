@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-13T12-21-43-479Z-5f8071",
+  "type": "project-scan",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "Project scan: JavaScript/TypeScript, TypeScript; vitest, playwright, npm:test.",
+  "note": "",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-13T12:21:43.479Z",
+  "checks": [
+    {
+      "id": "languages",
+      "status": "PASS",
+      "reason": "package.json, tsconfig.json"
+    },
+    {
+      "id": "tests",
+      "status": "PASS",
+      "reason": "vitest, playwright, npm:test"
+    },
+    {
+      "id": "secrets",
+      "status": "BLOCKED",
+      "reason": "1 secret file(s) present; content not read."
+    }
+  ],
+  "commands": [],
+  "files": [
+    "package.json",
+    "tsconfig.json"
+  ],
+  "limitations": [
+    "Detection is based on known marker files and manifests; absence is not proof that a technology is unused.",
+    "Secret detection reports file names only and is not exhaustive."
+  ],
+  "previous": "242fbaebcab07cf65fc75f87fedc8651df4a8354a505370b40b33927e96f38d4",
+  "hash": "1d57288c1aa59b9080cf84b58c00ff821c8ed089d59d93677b4d1a7a8239ed6c"
+}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-16T13-27-41-458Z-43aa45",
+  "type": "documentation",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "T065 prompt capabilities derivees du catalogue ; T066 verify-app-actions.ts 9/9 lectures enveloppe gouvernee live ; spec 064 coffre-memoire-aidf admise P088 ; anomalie P085-087 absents signalee.",
+  "note": "T065 prompt capabilities derivees du catalogue ; T066 verify-app-actions.ts 9/9 lectures enveloppe gouvernee live ; spec 064 coffre-memoire-aidf admise P088 ; anomalie P085-087 absents signalee.",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-16T13:27:41.458Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "a61d5e1b65983ea4cef5ce7ef693b9bc68697e6c8fc008faf973b446e3475ec5",
+  "hash": "865ad3369f894c07bfef418aa731cd58bc9c2a41f536b69bd5029e9a4cdbc847"
+}

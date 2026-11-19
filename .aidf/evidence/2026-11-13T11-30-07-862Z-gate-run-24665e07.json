@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-13T11-30-07-861Z-157e92",
+  "type": "gate-run",
+  "status": "NOT_PROVEN",
+  "gate": "discovery-entry",
+  "phase": "discovery",
+  "summary": "discovery-entry (entry) -> NOT_PROVEN",
+  "note": "",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-13T11:30:07.861Z",
+  "checks": [
+    {
+      "id": "previous-intake",
+      "type": "previous-gate",
+      "status": "NOT_PROVEN",
+      "reason": "Prior gates not PASS: intake-exit=UNKNOWN.",
+      "evidence": null
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [],
+  "previous": "c73f86290f2782eade6b505bf31d7d0b209c2f97be1c1e8e2001df3ef4df8387",
+  "hash": "24665e07ea7fbaf28c9ddd29a4a759587592495ae765564599f6f784a838be3b"
+}

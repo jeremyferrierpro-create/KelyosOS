@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-16T13-12-32-375Z-947b88",
+  "type": "test",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "Phase 6 FR-026/027 : registre src/lib/apps/actions.ts (12 intents metier), catalogue derive + garde anti-derive, executeur app-actions, routage pipeline metier, fix egress transcribe->stt-client. tsc 0, vitest cible vert.",
+  "note": "Phase 6 FR-026/027 : registre src/lib/apps/actions.ts (12 intents metier), catalogue derive + garde anti-derive, executeur app-actions, routage pipeline metier, fix egress transcribe->stt-client. tsc 0, vitest cible vert.",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-16T13:12:32.375Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "4848613a7319aed865e44d8d4b5d5cfe961aca75bc4bb328c77e1c23bcd5ccd2",
+  "hash": "a61d5e1b65983ea4cef5ce7ef693b9bc68697e6c8fc008faf973b446e3475ec5"
+}

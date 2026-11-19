@@ -1,0 +1,18 @@
+{
+  "id": "7704ec18",
+  "ts": "2026-11-16T07:33:27.719Z",
+  "kind": "implementation",
+  "task": "STT-first : route /api/voice/transcribe (Speaches :8001) + pipeline transcription->cascade->cerveau, fin de l improvisation audio",
+  "proof": {
+    "tsc": "EXIT 0",
+    "vitest": "192 passed",
+    "live": "POST transcribe juliette.wav -> texte FR exact via session gouvernee",
+    "root_cause": "llama-server /v1/realtime n emet jamais input_audio_transcription (tasks.md T043)"
+  },
+  "files": [
+    "src/app/api/voice/transcribe/route.ts",
+    "src/components/os/VoicePanel.tsx",
+    "src/lib/voice/system-prompt.ts",
+    "src/lib/voice/catalog-voice.ts"
+  ]
+}

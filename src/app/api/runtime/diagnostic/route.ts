@@ -25,6 +25,7 @@ import { ENGINES } from "@/lib/catalogue/engines";
 import { SKILLS } from "@/lib/catalogue/skills";
 import { validateCatalogue } from "@/lib/catalogue/validate";
 import { sweepEngines, summarizeSweep } from "@/lib/boot/engine-health";
+import { collectSystemDiagnostics, collectServiceDiagnostics } from "@/lib/boot/system-probe";
 import { buildDefaultRegistry } from "@/lib/kernel/tools";
 import type { Diagnostic, DiagnosticFrame } from "@/lib/boot/diagnostic";
 
@@ -66,6 +67,9 @@ function dbUrl(): string | null {
 async function* scan(): AsyncGenerator<Diagnostic> {
   // 1. runtime — le noyau répond (le fait même d'être ici en est la preuve).
   yield { id: "runtime", label: "Noyau KelyOS", category: "infra", status: "ok", value: "kelyos-kernel", detail: "Noyau vif", blocking: true, ms: 0 };
+
+  // 1b. POST MATÉRIEL — OS, CPU, RAM, VRAM mesurés sur la machine réelle.
+  for (const d of await collectSystemDiagnostics()) yield d;
 
   // 2. auth — configuration du secret de session (booléen, jamais la valeur).
   const authOk = isAuthConfigured();
@@ -139,6 +143,10 @@ async function* scan(): AsyncGenerator<Diagnostic> {
     yield { id: "dwwm", label: "Référentiel DWWM", category: "data", status: "unavailable", detail: "Base hors-ligne", blocking: false };
   }
 
+  // 7b. SERVICES RUNTIME — llama-server, bridge WS, Ollama : sondes réelles
+  // loopback, états jamais inventés (spec 060 — le Boot affiche le vrai).
+  for (const d of await collectServiceDiagnostics()) yield d;
+
   // 8. engines — BALAYAGE RÉEL de 100 % du catalogue (existant + futur, itéré dynamiquement).
   // 051 — chaque moteur déclare ses `toolRefs` : on les résout contre le REGISTRE
   // RÉEL (`buildDefaultRegistry`), jamais supposés présents. Un outil fantôme = fail.
@@ -207,7 +215,9 @@ async function* scan(): AsyncGenerator<Diagnostic> {
 export async function GET() {
   const encoder = new TextEncoder();
   const ids = [
-    "runtime", "auth", "demo", "database", "schema", "migrations", "dwwm",
+    "runtime", "sys:os", "sys:cpu", "sys:ram", "sys:vram",
+    "auth", "demo", "database", "schema", "migrations", "dwwm",
+    "svc:llama", "svc:bridge", "svc:ollama",
     "engines", ...ENGINES.map((e) => `engine:${e.id}`), "skills", "catalogue", "version",
   ];
 

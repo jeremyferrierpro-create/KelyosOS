@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-18T17-59-58-494Z-8f721f",
+  "type": "implementation-change",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "specs/068 P2 revue ingenierie : bug corrige (embedder:null perdu par ?? undefined -> provider reel appele malgre desactivation) ; timeout embed 10s MEMORY_EMBED_TIMEOUT_MS ; coupe-circuit 60s apres panne Ollama (rappel vocal ne paie plus le timeout) ; planEmbeddingSync + rankRecallFacts extraits en fonctions pures testables ; ordre deterministe du sync. vitest src/lib/voice 269/269, tsc 0.",
+  "note": "specs/068 P2 revue ingenierie : bug corrige (embedder:null perdu par ?? undefined -> provider reel appele malgre desactivation) ; timeout embed 10s MEMORY_EMBED_TIMEOUT_MS ; coupe-circuit 60s apres panne Ollama (rappel vocal ne paie plus le timeout) ; planEmbeddingSync + rankRecallFacts extraits en fonctions pures testables ; ordre deterministe du sync. vitest src/lib/voice 269/269, tsc 0.",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-18T17:59:58.494Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "9534b77c3ef84961f883e63db99b4e35521ac8d3850d7d9d9cc140d7587b1fb6",
+  "hash": "26774fd6dc901ba86ad0d4599c048deeca489f389c6cb84b25471ed5150bfe87"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "47c7e658",
+  "ts": "2026-11-16T08:07:17.133Z",
+  "kind": "bugfix",
+  "task": "alias vocaux FR app.open + route web.search gouvernee + lis mes mails",
+  "proof": {
+    "tsc": "EXIT 0",
+    "vitest": "186 passed",
+    "console_user": "Q reels STT; ouvre agenda OK; messagerie/meteo echouaient -> corrige"
+  },
+  "files": [
+    "src/components/os/VoicePanel.tsx"
+  ]
+}

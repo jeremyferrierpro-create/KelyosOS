@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-17T09-34-38-856Z-7e275c",
+  "type": "verification",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "specs/065 phase 3 T201/T202/T203 PASS — harnais AIDF embarque. Portées aidf:read/write dans SCOPE (30 entrees), migration 0045 appliquee hash 8186b27ae110 (grant os:execute holders, jamais defaut). Routes : GET /api/aidf/docs(+:doc) aidf:read borne 256Kio registre config.json ; POST proposals+apply chaine #09 aidf.doc.update argsHash doc+corps+statut, approval consomme une fois nominatif, front-matter preserve serveur, statut miroir aidf docs status (VALIDATED exige validatedBy), audit .aidf/logs/aidf-doc-writes.jsonl. Gates : GET /api/aidf/gates?project= project:read+aidf:read, reportAidfGates execFile aidf validate --kind exit reel, not_applicable honnete sans .aidf. Live check-aidf-docs.ts 22/22 : cycle CHANGELOG reversible restaure octet-pour-octet, deny->refus, rejeu->409, gardes 403, validate phase implementation->pass. vitest aidf+kernel 32/32, tsc EXIT 0, eslint 0 erreur (1 warning preexistant skills-index). Effet reel : aucune ecriture gouvernance permanente (sonde restauree).",
+  "note": "specs/065 phase 3 T201/T202/T203 PASS — harnais AIDF embarque. Portées aidf:read/write dans SCOPE (30 entrees), migration 0045 appliquee hash 8186b27ae110 (grant os:execute holders, jamais defaut). Routes : GET /api/aidf/docs(+:doc) aidf:read borne 256Kio registre config.json ; POST proposals+apply chaine #09 aidf.doc.update argsHash doc+corps+statut, approval consomme une fois nominatif, front-matter preserve serveur, statut miroir aidf docs status (VALIDATED exige validatedBy), audit .aidf/logs/aidf-doc-writes.jsonl. Gates : GET /api/aidf/gates?project= project:read+aidf:read, reportAidfGates execFile aidf validate --kind exit reel, not_applicable honnete sans .aidf. Live check-aidf-docs.ts 22/22 : cycle CHANGELOG reversible restaure octet-pour-octet, deny->refus, rejeu->409, gardes 403, validate phase implementation->pass. vitest aidf+kernel 32/32, tsc EXIT 0, eslint 0 erreur (1 warning preexistant skills-index). Effet reel : aucune ecriture gouvernance permanente (sonde restauree).",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-17T09:34:38.856Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "8b754378441c54150ba1e904be1ceaf3fd1bfee733e585ad716f03ae77fdc1c0",
+  "hash": "43d2c7c1e7f07d528b5e8d43520e963e25c6bb2dfffe22faa12085d2b7438132"
+}

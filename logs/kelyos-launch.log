@@ -1,0 +1,457 @@
+[2026-11-14T19:38:06.669Z] Tableau de bord sur http://127.0.0.1:3790
+[2026-11-14T19:38:06.686Z] launch.ts démarré (PID 11028) — journal D:\ALL_JARVIS\aria\logs\kelyos-launch.log
+[2026-11-14T19:38:07.369Z] KelyOS prêt — ouverture de http://localhost:3777
+◇ injected env (35) from .env.local
+
+  +--------------------------------------------------------------+
+  |                                                              |
+  |                            KELYOS                            |
+  |                                                              |
+  |            Copilote d'agence web & IA personnelle            |
+  |                                                              |
+  |   Next.js 16 * TypeScript * Neon PostgreSQL * Drizzle ORM    |
+  |      v1.0.0 * 14/11/2026 20:38:07 * Développement local      |
+  |                                                              |
+  +--------------------------------------------------------------+
+
+
+[1/6] Environnement Node.js et dépendances
+  [OK] Node.js v24.21.0
+  [OK] Dépendances critiques présentes (next, drizzle-orm, @neondatabase/serverless)
+  [OK] Binaire Next.js local résolu
+
+[2/6] Configuration et variables requises
+  [OK] Fichier .env.local présent
+  [OK] DATABASE_URL configurée
+◇ injected env (0) from .env.local
+
+[3/6] Connexion Neon et migrations Drizzle
+  [OK] Chaîne de connexion Neon détectée
+  [OK] Connexion Neon vérifiée (SELECT 1)
+  -> Application des migrations Drizzle…
+No config path provided, using default 'drizzle.config.ts'
+Reading config file 'D:\ALL_JARVIS\aria\drizzle.config.ts'
+◇ injected env (0) from .env.local
+Using '@neondatabase/serverless' driver for database querying
+ Warning  '@neondatabase/serverless' can only connect to remote Neon/Vercel Postgres/Supabase instances through a websocket
+[⣷] applying migrations...[2K[1G[⣯] applying migrations...[2K[1G[⣟] applying migrations...[2K[1G[✓] migrations applied successfully!  [OK] Migrations Drizzle appliquées
+
+[4/6] Référentiel et corpus DWWM
+  [OK] Corpus DWWM accessible : D:\\FORMATION\\
+  [OK] 4573 fichier(s) trouvé(s) — 11 compétence(s) référencées
+  [OK] Référentiel DWWM à jour dans Neon (aucune insertion nécessaire)
+
+[5/6] Démarrage du serveur Next.js
+  [!] Serveur de développement KelyOS déjà actif pour ce projet (PID 25648).
+  -> URL : http://localhost:3777
+  [OK] Instance KelyOS confirmée saine (HTTP + HMR) sur http://localhost:3777
+  [OK] Moteur vocal llama-server déjà actif (:8080, PID 16208)
+  [OK] Bridge vocal déjà actif (:3778 → http://127.0.0.1:3777)
+
+  +----------------------------------------------------------+
+  |  ** KelyOS est opérationnel                              |
+  |                                                          |
+  |  [L] URL          : http://localhost:3777                    |
+  |  * Statut       : Instance existante                       |
+  |  * Persistance  :                                          |
+  |    Neon PostgreSQL (persistance active)                  |
+  |  [T] Démarrage    : 3.2s                                     |
+  |                                                          |
+  |  Raccourcis :                                            |
+  |    Ctrl+C            Arrêter le serveur                  |
+  |    http://localhost:3777   Ouvrir dans le navigateur     |
+  |                                                          |
+  +----------------------------------------------------------+
+
+[2026-11-14T19:38:10.948Z] launch.ts terminé (code 0)
+[2026-11-14T19:45:38.374Z] kelyos-launch démarré (PID 26004)
+[2026-11-14T19:45:38.389Z] Tableau de bord sur http://127.0.0.1:3790
+[2026-11-14T19:45:38.397Z] launch.ts démarré (PID 21452) — journal D:\ALL_JARVIS\aria\logs\kelyos-launch.log
+◇ injected env (35) from .env.local
+
+  +--------------------------------------------------------------+
+  |                                                              |
+  |                            KELYOS                            |
+  |                                                              |
+  |            Copilote d'agence web & IA personnelle            |
+  |                                                              |
+  |   Next.js 16 * TypeScript * Neon PostgreSQL * Drizzle ORM    |
+  |      v1.0.0 * 14/11/2026 20:45:39 * Développement local      |
+  |                                                              |
+  +--------------------------------------------------------------+
+
+
+[1/6] Environnement Node.js et dépendances
+  [OK] Node.js v24.21.0
+  [OK] Dépendances critiques présentes (next, drizzle-orm, @neondatabase/serverless)
+  [OK] Binaire Next.js local résolu
+
+[2/6] Configuration et variables requises
+  [OK] Fichier .env.local présent
+  [OK] DATABASE_URL configurée
+◇ injected env (0) from .env.local
+
+[3/6] Connexion Neon et migrations Drizzle
+  [OK] Chaîne de connexion Neon détectée
+  [OK] Connexion Neon vérifiée (SELECT 1)
+  -> Application des migrations Drizzle…
+No config path provided, using default 'drizzle.config.ts'
+Reading config file 'D:\ALL_JARVIS\aria\drizzle.config.ts'
+◇ injected env (0) from .env.local
+Using '@neondatabase/serverless' driver for database querying
+ Warning  '@neondatabase/serverless' can only connect to remote Neon/Vercel Postgres/Supabase instances through a websocket
+[⣷] applying migrations...[2K[1G[⣯] applying migrations...[2K[1G[⣟] applying migrations...[2K[1G[✓] migrations applied successfully!  [OK] Migrations Drizzle appliquées
+
+[4/6] Référentiel et corpus DWWM
+  [OK] Corpus DWWM accessible : D:\\FORMATION\\
+  [OK] 4573 fichier(s) trouvé(s) — 11 compétence(s) référencées
+  [OK] Référentiel DWWM à jour dans Neon (aucune insertion nécessaire)
+
+[5/6] Démarrage du serveur Next.js
+  [!] Verrou projet illisible (ENOENT) — nouvelle tentative…
+  [!] Verrou projet illisible (ENOENT) — nouvelle tentative…
+  [!] Verrou projet illisible (ENOENT) — nouvelle tentative…
+  [!] Verrou projet illisible (ENOENT) — nouvelle tentative…
+  [!] Verrou projet illisible (ENOENT) — nouvelle tentative…
+  [!] Verrou projet définitivement illisible — détection par port utilisée en repli.
+  [OK] Port 3777 disponible sur 127.0.0.1
+  -> Lancement de Next.js via le binaire local…
+
+[6/6] Vérification de la disponibilité
+▲ Next.js 16.2.6 (Turbopack)
+- Local:         http://127.0.0.1:3777
+- Network:       http://127.0.0.1:3777
+- Environments: .env.local
+✓ Ready in 765ms
+
+[2026-11-14T19:45:56.051Z] KelyOS prêt — ouverture de http://localhost:3777
+ GET /api/runtime/health 200 in 293ms (next.js: 266ms, application-code: 26ms)
+ GET /api/runtime/health 200 in 314ms (next.js: 301ms, application-code: 13ms)
+  [OK] Serveur KelyOS opérationnel (10.8s)
+ GET /api/runtime/health 200 in 26ms (next.js: 10ms, application-code: 15ms)
+  -> Lancement du moteur vocal llama-server (:8080 — chargement à froid ≈ 40 s)…
+  -> Lancement du bridge vocal (:3778 → http://127.0.0.1:3777)…
+  [OK] Bridge vocal lancé (:3778 → http://127.0.0.1:3777) — journal logs/voice-bridge.log
+
+  +----------------------------------------------------------+
+  |  ** KelyOS est opérationnel                              |
+  |                                                          |
+  |  [L] URL          : http://127.0.0.1:3777                    |
+  |  * Statut       : Nouveau démarrage                        |
+  |  * Persistance  :                                          |
+  |    Neon PostgreSQL (persistance active)                  |
+  |  [T] Démarrage    : 16.8s                                    |
+  |                                                          |
+  |  Raccourcis :                                            |
+  |    Ctrl+C            Arrêter le serveur                  |
+  |    http://127.0.0.1:3777   Ouvrir dans le navigateur     |
+  |                                                          |
+  +----------------------------------------------------------+
+
+ GET /api/runtime/health 200 in 22ms (next.js: 6ms, application-code: 16ms)
+ GET /api/runtime/health 200 in 16ms (next.js: 7ms, application-code: 9ms)
+ GET / 200 in 1413ms (next.js: 794ms, application-code: 619ms)
+ GET /api/runtime/health 200 in 17ms (next.js: 8ms, application-code: 8ms)
+ GET /api/runtime/diagnostic 200 in 298ms (next.js: 141ms, application-code: 157ms)
+ GET /api/runtime/health 200 in 15ms (next.js: 5ms, application-code: 10ms)
+ GET /api/runtime/health 200 in 22ms (next.js: 11ms, application-code: 11ms)
+ GET /api/runtime/health 200 in 15ms (next.js: 7ms, application-code: 8ms)
+ GET /api/artifacts?limit=100 200 in 462ms (next.js: 117ms, application-code: 345ms)
+ GET /api/missions?limit=50 200 in 514ms (next.js: 63ms, application-code: 451ms)
+ GET /api/voice/status 200 in 629ms (next.js: 56ms, application-code: 572ms)
+ GET /api/session 200 in 560ms (next.js: 174ms, application-code: 385ms)
+ GET /api/voice/status 200 in 266ms (next.js: 6ms, application-code: 260ms)
+ GET /api/runtime/health 200 in 26ms (next.js: 11ms, application-code: 15ms)
+ POST /api/voice/session 200 in 168ms (next.js: 51ms, application-code: 117ms)
+ GET /api/voice/session?id=43999a0b-afba-4997-ad3a-239ead27ec21 200 in 115ms (next.js: 4ms, application-code: 111ms)
+ GET /api/runtime/health 200 in 17ms (next.js: 7ms, application-code: 11ms)
+ GET /api/runtime/health 200 in 12ms (next.js: 4ms, application-code: 8ms)
+ GET /api/runtime/health 200 in 20ms (next.js: 8ms, application-code: 12ms)
+ GET /api/runtime/health 200 in 20ms (next.js: 8ms, application-code: 12ms)
+ GET /api/runtime/health 200 in 27ms (next.js: 11ms, application-code: 16ms)
+ GET /api/runtime/health 200 in 29ms (next.js: 12ms, application-code: 17ms)
+ GET /api/runtime/health 200 in 16ms (next.js: 4ms, application-code: 12ms)
+ GET /api/runtime/health 200 in 27ms (next.js: 10ms, application-code: 17ms)
+ GET /api/runtime/health 200 in 28ms (next.js: 14ms, application-code: 14ms)
+ GET /api/runtime/health 200 in 26ms (next.js: 11ms, application-code: 15ms)
+ GET /api/runtime/health 200 in 20ms (next.js: 6ms, application-code: 14ms)
+ GET /api/runtime/health 200 in 25ms (next.js: 13ms, application-code: 12ms)
+ GET /api/runtime/health 200 in 10ms (next.js: 3ms, application-code: 7ms)
+ GET /api/runtime/health 200 in 30ms (next.js: 15ms, application-code: 16ms)
+ GET /api/runtime/health 200 in 24ms (next.js: 8ms, application-code: 16ms)
+ GET /api/runtime/health 200 in 27ms (next.js: 11ms, application-code: 17ms)
+ GET /api/runtime/health 200 in 10ms (next.js: 4ms, application-code: 7ms)
+ GET /api/runtime/health 200 in 25ms (next.js: 10ms, application-code: 15ms)
+ GET /api/runtime/health 200 in 28ms (next.js: 10ms, application-code: 18ms)
+ GET /api/runtime/health 200 in 19ms (next.js: 4ms, application-code: 14ms)
+ GET /api/runtime/health 200 in 24ms (next.js: 13ms, application-code: 11ms)
+ GET /api/runtime/health 200 in 27ms (next.js: 12ms, application-code: 15ms)
+ GET /api/runtime/health 200 in 21ms (next.js: 8ms, application-code: 13ms)
+ GET /api/runtime/health 200 in 22ms (next.js: 9ms, application-code: 13ms)
+ GET /api/runtime/health 200 in 15ms (next.js: 6ms, application-code: 10ms)
+ GET /api/runtime/health 200 in 27ms (next.js: 11ms, application-code: 17ms)
+ GET /api/runtime/health 200 in 19ms (next.js: 7ms, application-code: 13ms)
+ GET /api/runtime/health 200 in 30ms (next.js: 10ms, application-code: 19ms)
+ GET /api/runtime/health 200 in 26ms (next.js: 10ms, application-code: 16ms)
+ GET /api/runtime/health 200 in 26ms (next.js: 8ms, application-code: 18ms)
+ GET /api/runtime/health 200 in 26ms (next.js: 9ms, application-code: 17ms)
+ GET /api/runtime/health 200 in 27ms (next.js: 8ms, application-code: 19ms)
+ GET /api/runtime/health 200 in 27ms (next.js: 10ms, application-code: 17ms)
+ GET /api/runtime/health 200 in 26ms (next.js: 8ms, application-code: 18ms)
+ GET /api/runtime/health 200 in 27ms (next.js: 10ms, application-code: 17ms)
+ GET /api/runtime/health 200 in 24ms (next.js: 9ms, application-code: 14ms)
+ GET /api/session 200 in 282ms (next.js: 9ms, application-code: 273ms)
+ GET /api/runtime/health 200 in 26ms (next.js: 11ms, application-code: 15ms)
+ GET /api/runtime/health 200 in 22ms (next.js: 8ms, application-code: 14ms)
+ GET /api/runtime/health 200 in 22ms (next.js: 8ms, application-code: 14ms)
+
+[S] Serveur KelyOS arrêté (code: 3221225786).
+[2026-11-14T19:47:40.116Z] launch.ts terminé (code 3221225786)
+[2026-11-14T19:47:45.128Z] kelyos-launch démarré (PID 26340)
+[2026-11-14T19:47:45.142Z] Port 3790 déjà occupé — tableau de bord existant, ouverture du navigateur.
+[2026-11-14T19:50:29.887Z] kelyos-launch démarré (PID 9704)
+[2026-11-14T19:50:29.902Z] Port 3790 déjà occupé — tableau de bord existant, ouverture du navigateur.
+[2026-11-14T19:56:40.636Z] kelyos-launch démarré (PID 7012)
+[2026-11-14T19:56:40.654Z] Tableau de bord sur http://127.0.0.1:3790
+[2026-11-14T19:56:40.662Z] launch.ts démarré (PID 23348) — journal D:\ALL_JARVIS\aria\logs\kelyos-launch.log
+◇ injected env (35) from .env.local
+
+  +--------------------------------------------------------------+
+  |                                                              |
+  |                            KELYOS                            |
+  |                                                              |
+  |            Copilote d'agence web & IA personnelle            |
+  |                                                              |
+  |   Next.js 16 * TypeScript * Neon PostgreSQL * Drizzle ORM    |
+  |      v1.0.0 * 14/11/2026 20:56:41 * Développement local      |
+  |                                                              |
+  +--------------------------------------------------------------+
+
+
+[1/6] Environnement Node.js et dépendances
+  [OK] Node.js v24.21.0
+  [OK] Dépendances critiques présentes (next, drizzle-orm, @neondatabase/serverless)
+  [OK] Binaire Next.js local résolu
+
+[2/6] Configuration et variables requises
+  [OK] Fichier .env.local présent
+  [OK] DATABASE_URL configurée
+◇ injected env (0) from .env.local
+
+[3/6] Connexion Neon et migrations Drizzle
+  [OK] Chaîne de connexion Neon détectée
+  [OK] Connexion Neon vérifiée (SELECT 1)
+  -> Application des migrations Drizzle…
+No config path provided, using default 'drizzle.config.ts'
+Reading config file 'D:\ALL_JARVIS\aria\drizzle.config.ts'
+◇ injected env (0) from .env.local
+Using '@neondatabase/serverless' driver for database querying
+ Warning  '@neondatabase/serverless' can only connect to remote Neon/Vercel Postgres/Supabase instances through a websocket
+[⣷] applying migrations...[2K[1G[⣯] applying migrations...[2K[1G[⣟] applying migrations...[2K[1G[✓] migrations applied successfully!  [OK] Migrations Drizzle appliquées
+
+[4/6] Référentiel et corpus DWWM
+  [OK] Corpus DWWM accessible : D:\\FORMATION\\
+  [OK] 4573 fichier(s) trouvé(s) — 11 compétence(s) référencées
+  [OK] Référentiel DWWM à jour dans Neon (aucune insertion nécessaire)
+
+[5/6] Démarrage du serveur Next.js
+  [!] Verrou projet illisible (ENOENT) — nouvelle tentative…
+  [!] Verrou projet illisible (ENOENT) — nouvelle tentative…
+  [!] Verrou projet illisible (ENOENT) — nouvelle tentative…
+  [!] Verrou projet illisible (ENOENT) — nouvelle tentative…
+  [!] Verrou projet illisible (ENOENT) — nouvelle tentative…
+  [!] Verrou projet définitivement illisible — détection par port utilisée en repli.
+  [OK] Port 3777 disponible sur 127.0.0.1
+  -> Lancement de Next.js via le binaire local…
+
+[6/6] Vérification de la disponibilité
+▲ Next.js 16.2.6 (Turbopack)
+- Local:         http://127.0.0.1:3777
+- Network:       http://127.0.0.1:3777
+- Environments: .env.local
+✓ Ready in 739ms
+
+  [OK] Serveur KelyOS opérationnel (10.7s)
+ GET /api/runtime/health 200 in 314ms (next.js: 284ms, application-code: 31ms)
+ GET /api/runtime/health 200 in 330ms (next.js: 316ms, application-code: 13ms)
+[2026-11-14T19:56:59.400Z] KelyOS prêt — ouverture de http://localhost:3777
+  -> Lancement du moteur vocal llama-server (:8080 — chargement à froid ≈ 40 s)…
+ GET /api/runtime/health 200 in 29ms (next.js: 8ms, application-code: 21ms)
+  -> Lancement du bridge vocal (:3778 → http://127.0.0.1:3777)…
+  [OK] Bridge vocal lancé (:3778 → http://127.0.0.1:3777) — journal logs/voice-bridge.log
+
+  +----------------------------------------------------------+
+  |  ** KelyOS est opérationnel                              |
+  |                                                          |
+  |  [L] URL          : http://127.0.0.1:3777                    |
+  |  * Statut       : Nouveau démarrage                        |
+  |  * Persistance  :                                          |
+  |    Neon PostgreSQL (persistance active)                  |
+  |  [T] Démarrage    : 17.9s                                    |
+  |                                                          |
+  |  Raccourcis :                                            |
+  |    Ctrl+C            Arrêter le serveur                  |
+  |    http://127.0.0.1:3777   Ouvrir dans le navigateur     |
+  |                                                          |
+  +----------------------------------------------------------+
+
+ GET /api/runtime/health 200 in 82ms (next.js: 7ms, application-code: 75ms)
+ GET / 200 in 1309ms (next.js: 706ms, application-code: 603ms)
+ GET /api/runtime/health 200 in 17ms (next.js: 7ms, application-code: 10ms)
+ GET /api/runtime/diagnostic 200 in 165ms (next.js: 150ms, application-code: 14ms)
+ GET /api/runtime/diagnostic 200 in 142ms (next.js: 5ms, application-code: 136ms)
+ GET /api/runtime/health 200 in 17ms (next.js: 6ms, application-code: 11ms)
+ GET /api/runtime/health 200 in 12ms (next.js: 5ms, application-code: 8ms)
+ GET /api/runtime/health 200 in 24ms (next.js: 7ms, application-code: 18ms)
+ GET /api/session 200 in 382ms (next.js: 182ms, application-code: 200ms)
+ GET /api/voice/status 200 in 521ms (next.js: 84ms, application-code: 437ms)
+ GET /api/missions?limit=50 200 in 409ms (next.js: 74ms, application-code: 335ms)
+ GET /api/artifacts?limit=100 200 in 427ms (next.js: 128ms, application-code: 299ms)
+ GET /api/runtime/health 200 in 15ms (next.js: 7ms, application-code: 9ms)
+ GET /api/voice/status 200 in 282ms (next.js: 7ms, application-code: 275ms)
+ GET /api/runtime/health 200 in 22ms (next.js: 6ms, application-code: 15ms)
+ GET /api/runtime/health 200 in 20ms (next.js: 7ms, application-code: 13ms)
+ GET /api/runtime/health 200 in 25ms (next.js: 11ms, application-code: 14ms)
+ GET /api/runtime/health 200 in 21ms (next.js: 6ms, application-code: 15ms)
+ GET /api/runtime/health 200 in 26ms (next.js: 10ms, application-code: 16ms)
+ GET /api/runtime/health 200 in 23ms (next.js: 9ms, application-code: 14ms)
+ GET /api/runtime/health 200 in 23ms (next.js: 12ms, application-code: 11ms)
+ GET /api/runtime/health 200 in 21ms (next.js: 9ms, application-code: 12ms)
+ POST /api/voice/session 200 in 280ms (next.js: 50ms, application-code: 230ms)
+ GET /api/voice/session?id=18e82064-aab3-48a9-8030-cb4e9489448f 200 in 112ms (next.js: 6ms, application-code: 106ms)
+ GET /api/runtime/health 200 in 10ms (next.js: 4ms, application-code: 6ms)
+ GET /api/runtime/health 200 in 19ms (next.js: 5ms, application-code: 15ms)
+ GET /api/runtime/health 200 in 44ms (next.js: 34ms, application-code: 10ms)
+ GET /api/runtime/health 200 in 11ms (next.js: 4ms, application-code: 7ms)
+ GET /api/runtime/health 200 in 19ms (next.js: 6ms, application-code: 13ms)
+ GET /api/runtime/health 200 in 26ms (next.js: 11ms, application-code: 15ms)
+ GET /api/runtime/health 200 in 17ms (next.js: 5ms, application-code: 12ms)
+ GET /api/runtime/health 200 in 34ms (next.js: 23ms, application-code: 10ms)
+ GET /api/runtime/health 200 in 20ms (next.js: 8ms, application-code: 13ms)
+ GET /api/runtime/health 200 in 18ms (next.js: 6ms, application-code: 12ms)
+ GET /api/runtime/health 200 in 20ms (next.js: 4ms, application-code: 16ms)
+ GET /api/runtime/health 200 in 20ms (next.js: 8ms, application-code: 13ms)
+ GET /api/runtime/health 200 in 21ms (next.js: 7ms, application-code: 14ms)
+ GET /api/runtime/health 200 in 12ms (next.js: 4ms, application-code: 8ms)
+ GET /api/runtime/health 200 in 25ms (next.js: 10ms, application-code: 15ms)
+ GET /api/runtime/health 200 in 21ms (next.js: 9ms, application-code: 12ms)
+ GET /api/runtime/health 200 in 20ms (next.js: 8ms, application-code: 12ms)
+ GET /api/runtime/health 200 in 17ms (next.js: 6ms, application-code: 11ms)
+ GET /api/runtime/health 200 in 16ms (next.js: 7ms, application-code: 10ms)
+ GET /api/runtime/health 200 in 22ms (next.js: 10ms, application-code: 12ms)
+ GET /api/runtime/health 200 in 21ms (next.js: 7ms, application-code: 15ms)
+ GET /api/runtime/health 200 in 17ms (next.js: 4ms, application-code: 13ms)
+ GET /api/runtime/health 200 in 17ms (next.js: 6ms, application-code: 11ms)
+ GET /api/runtime/health 200 in 18ms (next.js: 8ms, application-code: 10ms)
+ GET /api/runtime/health 200 in 21ms (next.js: 8ms, application-code: 12ms)
+ GET /api/runtime/health 200 in 11ms (next.js: 4ms, application-code: 7ms)
+[governance] refus route=/api/voice/status code=unauthorized correlationId=XuaYA8wB3BppqSUABJ1V3
+ GET /api/voice/status 401 in 11ms (next.js: 3ms, application-code: 8ms)
+ GET /api/runtime/health 200 in 21ms (next.js: 10ms, application-code: 12ms)
+ GET /api/runtime/health 200 in 16ms (next.js: 4ms, application-code: 12ms)
+ GET /api/runtime/health 200 in 24ms (next.js: 10ms, application-code: 14ms)
+ GET /api/runtime/health 200 in 32ms (next.js: 14ms, application-code: 18ms)
+ GET /api/runtime/health 200 in 12ms (next.js: 4ms, application-code: 9ms)
+ GET /api/runtime/health 200 in 17ms (next.js: 6ms, application-code: 11ms)
+ GET /api/runtime/health 200 in 22ms (next.js: 8ms, application-code: 14ms)
+ GET /api/session 200 in 232ms (next.js: 4ms, application-code: 228ms)
+ GET /api/runtime/health 200 in 27ms (next.js: 10ms, application-code: 17ms)
+ GET /api/runtime/health 200 in 23ms (next.js: 7ms, application-code: 16ms)
+ GET /api/runtime/health 200 in 20ms (next.js: 9ms, application-code: 11ms)
+ GET /api/runtime/health 200 in 23ms (next.js: 9ms, application-code: 15ms)
+ GET /api/runtime/health 200 in 9ms (next.js: 3ms, application-code: 6ms)
+ GET /api/runtime/health 200 in 18ms (next.js: 9ms, application-code: 8ms)
+ GET /api/runtime/health 200 in 22ms (next.js: 7ms, application-code: 15ms)
+ GET /api/runtime/health 200 in 13ms (next.js: 4ms, application-code: 9ms)
+ GET /api/runtime/health 200 in 14ms (next.js: 5ms, application-code: 8ms)
+ GET /api/runtime/health 200 in 20ms (next.js: 6ms, application-code: 14ms)
+ GET /api/runtime/health 200 in 14ms (next.js: 5ms, application-code: 9ms)
+ GET /api/runtime/health 200 in 17ms (next.js: 6ms, application-code: 11ms)
+ GET /api/runtime/health 200 in 23ms (next.js: 8ms, application-code: 15ms)
+ GET /api/runtime/health 200 in 26ms (next.js: 11ms, application-code: 16ms)
+ GET /api/runtime/health 200 in 24ms (next.js: 9ms, application-code: 14ms)
+ GET /api/runtime/health 200 in 18ms (next.js: 5ms, application-code: 13ms)
+ GET /api/runtime/health 200 in 21ms (next.js: 9ms, application-code: 13ms)
+ GET /api/runtime/health 200 in 21ms (next.js: 7ms, application-code: 14ms)
+ GET /api/runtime/health 200 in 13ms (next.js: 4ms, application-code: 10ms)
+ GET /api/runtime/health 200 in 24ms (next.js: 8ms, application-code: 16ms)
+ GET /api/runtime/health 200 in 24ms (next.js: 10ms, application-code: 14ms)
+ GET /api/runtime/health 200 in 24ms (next.js: 7ms, application-code: 17ms)
+ GET /api/runtime/health 200 in 19ms (next.js: 6ms, application-code: 13ms)
+ GET /api/runtime/health 200 in 24ms (next.js: 9ms, application-code: 14ms)
+ GET /api/runtime/health 200 in 26ms (next.js: 11ms, application-code: 15ms)
+ GET /api/runtime/health 200 in 29ms (next.js: 19ms, application-code: 10ms)
+ GET /api/runtime/health 200 in 21ms (next.js: 7ms, application-code: 14ms)
+ GET /api/runtime/health 200 in 23ms (next.js: 10ms, application-code: 13ms)
+ GET /api/runtime/health 200 in 21ms (next.js: 7ms, application-code: 14ms)
+ GET /api/runtime/health 200 in 26ms (next.js: 9ms, application-code: 17ms)
+ GET /api/runtime/health 200 in 15ms (next.js: 7ms, application-code: 8ms)
+ GET /api/runtime/health 200 in 28ms (next.js: 11ms, application-code: 17ms)
+ GET /api/runtime/health 200 in 23ms (next.js: 11ms, application-code: 12ms)
+ GET /api/runtime/health 200 in 22ms (next.js: 9ms, application-code: 13ms)
+ GET /api/runtime/health 200 in 23ms (next.js: 8ms, application-code: 15ms)
+ GET /api/runtime/health 200 in 25ms (next.js: 10ms, application-code: 15ms)
+ GET /api/runtime/health 200 in 26ms (next.js: 11ms, application-code: 15ms)
+ GET /api/runtime/health 200 in 10ms (next.js: 4ms, application-code: 6ms)
+ GET /api/runtime/health 200 in 26ms (next.js: 10ms, application-code: 17ms)
+ GET /api/runtime/health 200 in 26ms (next.js: 19ms, application-code: 7ms)
+ GET /api/session 200 in 260ms (next.js: 8ms, application-code: 252ms)
+ GET /api/runtime/health 200 in 25ms (next.js: 8ms, application-code: 16ms)
+ GET /api/runtime/health 200 in 24ms (next.js: 10ms, application-code: 14ms)
+ GET /api/runtime/health 200 in 19ms (next.js: 6ms, application-code: 14ms)
+ GET /api/runtime/health 200 in 12ms (next.js: 4ms, application-code: 8ms)
+ GET /api/runtime/health 200 in 21ms (next.js: 7ms, application-code: 14ms)
+ GET /api/runtime/health 200 in 19ms (next.js: 7ms, application-code: 12ms)
+ GET /api/runtime/health 200 in 15ms (next.js: 5ms, application-code: 10ms)
+ GET /api/runtime/health 200 in 23ms (next.js: 11ms, application-code: 12ms)
+ GET /api/runtime/health 200 in 28ms (next.js: 9ms, application-code: 19ms)
+ GET /api/runtime/health 200 in 25ms (next.js: 8ms, application-code: 17ms)
+ GET /api/runtime/health 200 in 23ms (next.js: 7ms, application-code: 16ms)
+ GET /api/runtime/health 200 in 27ms (next.js: 10ms, application-code: 17ms)
+ GET /api/runtime/health 200 in 23ms (next.js: 12ms, application-code: 11ms)
+ GET /api/session 200 in 252ms (next.js: 5ms, application-code: 248ms)
+✓ Compiled in 499ms
+ GET / 200 in 261ms (next.js: 66ms, application-code: 195ms)
+ DELETE /api/voice/session?id=18e82064-aab3-48a9-8030-cb4e9489448f 404 in 331ms (next.js: 56ms, application-code: 275ms)
+ GET /api/voice/status 200 in 369ms (next.js: 88ms, application-code: 281ms)
+ GET /api/voice/status 200 in 397ms (next.js: 12ms, application-code: 385ms)
+✓ Compiled in 672ms
+ GET / 200 in 89ms (next.js: 52ms, application-code: 36ms)
+ GET /api/voice/status 200 in 449ms (next.js: 82ms, application-code: 367ms)
+ GET /api/voice/status 200 in 384ms (next.js: 6ms, application-code: 378ms)
+✓ Compiled in 511ms
+ GET / 200 in 84ms (next.js: 55ms, application-code: 29ms)
+ GET /api/voice/status 200 in 279ms (next.js: 61ms, application-code: 218ms)
+✓ Compiled in 287ms
+ GET / 200 in 93ms (next.js: 58ms, application-code: 34ms)
+ POST /api/voice/session 200 in 378ms (next.js: 50ms, application-code: 328ms)
+ GET /api/voice/session?id=7151d488-b280-4c56-80a3-446a95c3c4fb 200 in 242ms (next.js: 7ms, application-code: 234ms)
+ GET /api/voice/status 200 in 260ms (next.js: 21ms, application-code: 239ms)
+ GET /api/voice/status 200 in 367ms (next.js: 8ms, application-code: 360ms)
+✓ Compiled in 328ms
+ GET / 200 in 98ms (next.js: 68ms, application-code: 30ms)
+ GET /api/cockpit/missions?limit=10 200 in 550ms (next.js: 309ms, application-code: 241ms)
+ GET /api/runtime/engines 200 in 579ms (next.js: 87ms, application-code: 491ms)
+ GET /api/cockpit/missions/orchestrated?limit=10 200 in 648ms (next.js: 257ms, application-code: 391ms)
+ GET /api/cockpit/missions?limit=10 200 in 188ms (next.js: 7ms, application-code: 181ms)
+ GET /api/cockpit/missions/orchestrated?limit=10 200 in 156ms (next.js: 3ms, application-code: 152ms)
+ GET /api/runtime/engines 200 in 215ms (next.js: 13ms, application-code: 201ms)
+ GET /api/voice/status 200 in 273ms (next.js: 22ms, application-code: 251ms)
+ GET /api/voice/status 200 in 375ms (next.js: 7ms, application-code: 368ms)
+ GET /api/runtime/health 200 in 56ms (next.js: 47ms, application-code: 9ms)
+ GET /api/voice/status 200 in 396ms (next.js: 8ms, application-code: 389ms)
+ GET /api/voice/status 200 in 388ms (next.js: 7ms, application-code: 380ms)
+ GET /api/session 200 in 184ms (next.js: 71ms, application-code: 113ms)
+ GET /api/voice/status 200 in 240ms (next.js: 8ms, application-code: 232ms)
+ GET /api/voice/status 200 in 399ms (next.js: 6ms, application-code: 393ms)
+ GET /api/voice/status 200 in 326ms (next.js: 10ms, application-code: 316ms)
+ GET /api/voice/status 200 in 312ms (next.js: 4ms, application-code: 308ms)
+ GET /api/voice/status 200 in 333ms (next.js: 5ms, application-code: 328ms)
+ GET /api/runtime/health 200 in 12ms (next.js: 4ms, application-code: 9ms)
+ GET /api/runtime/health 200 in 11ms (next.js: 3ms, application-code: 8ms)
+ GET / 200 in 479ms (next.js: 10ms, application-code: 469ms)
+ GET /api/runtime/diagnostic 200 in 103ms (next.js: 64ms, application-code: 40ms)
+ GET /api/runtime/diagnostic 200 in 284ms (next.js: 87ms, application-code: 197ms)
+ GET /api/runtime/health 200 in 11ms (next.js: 4ms, application-code: 7ms)
+
+[S] Serveur KelyOS arrêté (code: 3221225786).

@@ -180,6 +180,10 @@ describe("session write adapter — fail-closed without prerequisites", () => {
       "mail:read",
       // Feature 046 : lecture du catalogue runtime, devenue conditionnée à la session.
       "runtime:read",
+      // Spec 060 : voix démontrable — lecture/écriture session vocale.
+      // `os:execute` reste exclu : parler n'est pas piloter le poste.
+      "voice:read",
+      "voice:write",
     ]);
     expect(DEMO_SCOPES).not.toContain("identity:read");
     expect(DEMO_SCOPES.every((s) => !s.includes("admin"))).toBe(true);

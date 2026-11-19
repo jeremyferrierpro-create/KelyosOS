@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-13T14-01-11-790Z-b44553",
+  "type": "plan-approval",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "plan-approval recorded manually.",
+  "note": "",
+  "createdBy": "human",
+  "humanApproval": true,
+  "approvedBy": "jerem",
+  "createdAt": "2026-11-13T14:01:11.790Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "PASS",
+      "reason": "Approved by jerem"
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [],
+  "previous": "768a68a3a2eb3fb61c3cbf75ee6bda58602548a084bb99c7a927d5b6de528949",
+  "hash": "12caf012f59be302cf7c02a2e960aaf333a997365b2225dfa1c79832eb6c5433"
+}

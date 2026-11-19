@@ -6,6 +6,7 @@ import { AGENTS, AGENT_LIST } from "@/lib/agents";
 import { AreaChart, Bars, Ring, Sparkline } from "@/components/ui/Charts";
 import Icon from "@/components/ui/Icon";
 import CatalogueSection from "@/components/apps/CatalogueSection";
+import RoutinesSection from "@/components/apps/RoutinesSection";
 import { useSession } from "@/lib/session/useSession";
 import {
   panelCopy,
@@ -66,23 +67,30 @@ export default function Dashboard() {
   const status = useKelyos((s) => s.agentStatus);
   const working = Object.values(status).filter((v) => v === "working").length;
 
-  const [series, setSeries] = useState<number[]>(() =>
-    Array.from({ length: 28 }, (_, i) => 30 + Math.sin(i / 2) * 14 + i * 0.6),
-  );
+  // Honnêteté : les graphiques échantillonnent les VRAIES métriques du store
+  // (missions, tokens, artefacts, agents au travail) — aucun Math.random,
+  // aucune sinusoïde de décor. Historique borné à 28 points.
+  const [history, setHistory] = useState<
+    { missions: number; tokens: number; files: number; agents: number }[]
+  >([]);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
-    const t = setInterval(() => {
-      setSeries((s) => {
-        const base = s[s.length - 1];
-        const drift = (Math.random() - 0.45) * 10 + working * 6;
-        const next = Math.max(8, Math.min(100, base + drift));
-        return [...s.slice(1), next];
-      });
-    }, 1500);
+    const sample = () =>
+      setHistory((h) => [
+        ...h.slice(-27),
+        {
+          missions: missions.length,
+          tokens,
+          files: files.length,
+          agents: working,
+        },
+      ]);
+    sample();
+    const t = setInterval(sample, 1500);
     return () => clearInterval(t);
-  }, [working]);
+  }, [missions.length, tokens, files.length, working]);
 
   const agentLoad = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -99,9 +107,10 @@ export default function Dashboard() {
   }, [missions]);
 
   const done = missions.filter((m) => m.status === "done").length;
-  const successRate = missions.length ? done / missions.length : 1;
-  const spark = (seed: number) =>
-    Array.from({ length: 12 }, (_, i) => seed + Math.sin(i + seed) * 4 + i);
+  // 0 mission = aucun succès à revendiquer — 100 % sur vide serait un chiffre faux.
+  const successRate = missions.length ? done / missions.length : 0;
+  const hist = (key: "missions" | "tokens" | "files" | "agents") =>
+    history.map((h) => h[key]);
 
   return (
     <div className="h-full overflow-y-auto bg-bg1/40 p-4 scroll-thin">
@@ -117,19 +126,19 @@ export default function Dashboard() {
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Kpi icon="Target" label="Missions" value={String(missions.length)} color="#7c6cff" spark={spark(3)} />
-        <Kpi icon="Zap" label="Tokens used" value={tokens > 999 ? `${(tokens / 1000).toFixed(1)}k` : String(tokens)} color="#22d3ee" spark={spark(6)} />
-        <Kpi icon="FileText" label="Artifacts" value={String(files.length)} color="#34d399" spark={spark(2)} />
-        <Kpi icon="Users" label="Agents" value="7" color="#f59e0b" spark={spark(5)} />
+        <Kpi icon="Target" label="Missions" value={String(missions.length)} color="#7c6cff" spark={hist("missions")} />
+        <Kpi icon="Zap" label="Tokens used" value={tokens > 999 ? `${(tokens / 1000).toFixed(1)}k` : String(tokens)} color="#22d3ee" spark={hist("tokens")} />
+        <Kpi icon="FileText" label="Artifacts" value={String(files.length)} color="#34d399" spark={hist("files")} />
+        <Kpi icon="Users" label="Agents" value={String(AGENT_LIST.length)} color="#f59e0b" spark={hist("agents")} />
       </div>
 
       <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-3">
         <div className="rounded-2xl border border-line bg-white/[0.03] p-4 lg:col-span-2">
           <div className="mb-1 flex items-center justify-between">
-            <span className="text-[13px] font-medium text-text1">Agent throughput</span>
-            <span className="text-[11px] text-text3">last {series.length} ticks</span>
+            <span className="text-[13px] font-medium text-text1">Agents actifs</span>
+            <span className="text-[11px] text-text3">échantillonné toutes les 1,5 s — données réelles</span>
           </div>
-          {mounted && <AreaChart data={series} color="#7c6cff" height={150} />}
+          {mounted && <AreaChart data={hist("agents")} color="#7c6cff" height={150} />}
         </div>
 
         <div className="flex flex-col items-center justify-center rounded-2xl border border-line bg-white/[0.03] p-4">
@@ -213,6 +222,9 @@ export default function Dashboard() {
 
       {/* LOT 22 — Catalogue runtime (moteurs & skills), consultation gouvernée */}
       <CatalogueSection />
+
+      {/* specs/066 T011 — routines & automatisations du principal (voix:read/write) */}
+      <RoutinesSection />
     </div>
   );
 }

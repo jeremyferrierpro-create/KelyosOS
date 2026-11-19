@@ -136,3 +136,35 @@ describe("ApprovalStore (InMemory) · isolation tenant stricte", () => {
     expect(b.every((x) => x.tenantId === "tB")).toBe(true);
   });
 });
+
+describe("ApprovalStore (InMemory) · consommation unique T032", () => {
+  it("consumeForExecution : approved → consommé UNE fois, second appel → null", async () => {
+    const s = new InMemoryApprovalStore();
+    const r = await s.ensurePendingRequest(req());
+    await s.decide({ id: r.id, tenantId: "tA", decision: "approve", decidedBy: "pA", now: new Date() });
+    const c1 = await s.consumeForExecution(r.id, "tA", new Date());
+    expect(c1?.executedAt).not.toBeNull();
+    const c2 = await s.consumeForExecution(r.id, "tA", new Date());
+    expect(c2).toBeNull(); // une approbation n'exécute jamais deux fois
+  });
+
+  it("consumeForExecution : pending / denied / expirée → null (fail-closed)", async () => {
+    const s = new InMemoryApprovalStore();
+    const pending = await s.ensurePendingRequest(req({ missionId: "mP" }));
+    expect(await s.consumeForExecution(pending.id, "tA", new Date())).toBeNull();
+    const denied = await s.ensurePendingRequest(req({ missionId: "mD", argsHash: "h2" }));
+    await s.decide({ id: denied.id, tenantId: "tA", decision: "deny", decidedBy: "pA", now: new Date() });
+    expect(await s.consumeForExecution(denied.id, "tA", new Date())).toBeNull();
+    const expired = await s.ensurePendingRequest(req({ missionId: "mE", argsHash: "h3", expiresAt: PAST() }));
+    await s.decide({ id: expired.id, tenantId: "tA", decision: "approve", decidedBy: "pA", now: new Date(Date.now() - 2000) }).catch(() => null);
+    expect(await s.consumeForExecution(expired.id, "tA", new Date())).toBeNull();
+  });
+
+  it("consumeForExecution : isolation tenant — l'approbation d'un autre tenant est invisible", async () => {
+    const s = new InMemoryApprovalStore();
+    const r = await s.ensurePendingRequest(req({ tenantId: "tA" }));
+    await s.decide({ id: r.id, tenantId: "tA", decision: "approve", decidedBy: "pA", now: new Date() });
+    expect(await s.consumeForExecution(r.id, "tB", new Date())).toBeNull();
+    expect((await s.getForTenant(r.id, "tA"))?.executedAt).toBeNull();
+  });
+});

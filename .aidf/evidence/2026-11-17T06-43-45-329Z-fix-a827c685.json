@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-17T06-43-45-329Z-eba9a5",
+  "type": "fix",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "fix recorded manually.",
+  "note": "",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-17T06:43:45.329Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "7a83ce677f3dea628b89ad2952192ed6ccb910f13063e90b3ec6f47cd42fcd6e",
+  "hash": "a827c685b725a78982837130c949379f2cbef8e0aebbe2715c3b467002b0cfdc"
+}

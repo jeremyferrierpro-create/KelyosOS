@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-13T12-31-35-780Z-889b18",
+  "type": "gate-run",
+  "status": "PASS",
+  "gate": "specification-exit",
+  "phase": "specification",
+  "summary": "specification-exit (exit) -> PASS",
+  "note": "",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-13T12:31:35.780Z",
+  "checks": [
+    {
+      "id": "prd-validated",
+      "type": "doc-status",
+      "status": "PASS",
+      "reason": "PRD: PRD is VALIDATED. APPFLOW: APPFLOW is VALIDATED.",
+      "evidence": null
+    },
+    {
+      "id": "security-not-contradictory",
+      "type": "doc-status",
+      "status": "PASS",
+      "reason": "SECURITY: SECURITY is VALIDATED.",
+      "evidence": null
+    },
+    {
+      "id": "spec-human-validation",
+      "type": "evidence",
+      "status": "PASS",
+      "reason": "Found 1 matching evidence record(s).",
+      "evidence": [
+        ".aidf/evidence/2026-11-13T12-31-35-572Z-spec-validation-7813c53f.json"
+      ]
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [],
+  "previous": "7813c53fe4b14b097700299edd971b491493501df25fa08830dbcc00d307c419",
+  "hash": "7796634ae4be0e318a88b89d98b2e30455da24e8c514b6e88caf4f6a1b32ec85"
+}

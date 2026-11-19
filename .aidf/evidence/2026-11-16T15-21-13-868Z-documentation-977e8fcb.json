@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-16T15-21-13-868Z-982cd8",
+  "type": "documentation",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "speckit.plan 062 : audit DWWM 19 modules mesure, 5 apps candidates, plan.md T1-T8, socle sandbox 039 + Production 042.",
+  "note": "speckit.plan 062 : audit DWWM 19 modules mesure, 5 apps candidates, plan.md T1-T8, socle sandbox 039 + Production 042.",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-16T15:21:13.868Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "6440074dd1c0b448ec6d87bb54c26f4e20841001bd07251fe1e76fc1bed54bea",
+  "hash": "977e8fcbc1dd8fba9faf9adc60561182a18aeaf4a1fcc1f58f5d8dd9b4c47164"
+}

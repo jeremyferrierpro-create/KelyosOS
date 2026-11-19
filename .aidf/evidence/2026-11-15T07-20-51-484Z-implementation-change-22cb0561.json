@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-15T07-20-51-483Z-af4619",
+  "type": "implementation-change",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "T042 etats degrdes: /api/voice/status +6 sondes (llama,ollama,bridge TCP3778,STT/TTS env optionnels,osAgent) + degraded[] nomme; probeTcp+probeOptionalService (env absente=declared); VoiceSnapshot.degraded -> VoiceResultZone+VoiceSettings; ready inchange llama+ollama; 253 tests voice/components verts; tsc EXIT 0.",
+  "note": "T042 etats degrdes: /api/voice/status +6 sondes (llama,ollama,bridge TCP3778,STT/TTS env optionnels,osAgent) + degraded[] nomme; probeTcp+probeOptionalService (env absente=declared); VoiceSnapshot.degraded -> VoiceResultZone+VoiceSettings; ready inchange llama+ollama; 253 tests voice/components verts; tsc EXIT 0.",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-15T07:20:51.483Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "e5dc95d7c9a0b2f3d6fecb384b784e24e5802f85476a7e0af02b48d8e57d8d25",
+  "hash": "22cb056132b8efbdf097b17d90426435d04de4fc9a60f34e3d33d04b79e9722f"
+}

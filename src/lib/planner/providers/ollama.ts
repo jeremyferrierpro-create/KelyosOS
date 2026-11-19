@@ -21,10 +21,12 @@ type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 export interface OllamaProvider {
   /** Génère une sortie **JSON** (format=json) ; renvoie l'objet parsé ou lève. */
   generateJson(messages: ChatMessage[], opts?: { timeoutMs?: number; role?: OllamaModelRole; model?: string }): Promise<unknown>;
-  /** Génère du **texte libre** (conversation Q/R) ; renvoie le texte brut. */
-  generateText(messages: ChatMessage[], opts?: { timeoutMs?: number; role?: OllamaModelRole; model?: string }): Promise<{ text: string; model: string }>;
+  /** Génère du **texte libre** (conversation Q/R) ; renvoie le texte brut.
+   *  `maxChars`/`numPredict` (specs/069) bornent une génération longue —
+   *  défauts historiques : 2000 caractères, 150 tokens. */
+  generateText(messages: ChatMessage[], opts?: { timeoutMs?: number; role?: OllamaModelRole; model?: string; maxChars?: number; numPredict?: number }): Promise<{ text: string; model: string }>;
   /** Diffusion token par token (stream Ollama) — chaque fragment de contenu est rendu tel quel. Optionnel : les mocks/tests peuvent l'omettre. */
-  streamText?(messages: ChatMessage[], opts?: { timeoutMs?: number; role?: OllamaModelRole; model?: string }): AsyncGenerator<string, { text: string; model: string }, void>;
+  streamText?(messages: ChatMessage[], opts?: { timeoutMs?: number; role?: OllamaModelRole; model?: string; signal?: AbortSignal }): AsyncGenerator<string, { text: string; model: string }, void>;
   /** Renvoie les vecteurs d'embedding pour chaque texte (dimension du modèle). */
   embed(texts: string[], opts?: { timeoutMs?: number }): Promise<number[][]>;
 }
@@ -84,7 +86,8 @@ function timeoutSignal(ms: number, outer?: AbortSignal): { signal: AbortSignal; 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ms);
   const onOuter = () => controller.abort();
-  if (outer) outer.addEventListener("abort", onOuter, { once: true });
+  if (outer?.aborted) controller.abort();
+  else if (outer) outer.addEventListener("abort", onOuter, { once: true });
   return {
     signal: controller.signal,
     cleanup: () => {
@@ -142,19 +145,21 @@ export function createOllamaProvider(deps?: { fetchImpl?: FetchLike; config?: Re
 
     async generateText(messages, opts) {
       const model = effectiveModel(opts);
+      const maxChars = opts?.maxChars ?? 2000;
+      const numPredict = opts?.numPredict ?? 150;
       const data = (await postJson(
         "/api/chat",
-        { model, stream: false, think: false, messages, options: { num_predict: 150 } },
+        { model, stream: false, think: false, messages, options: { num_predict: numPredict } },
         opts?.timeoutMs ?? cfg.planTimeoutMs,
       )) as { message?: { content?: string }; content?: string };
       const content = (data?.message?.content ?? data?.content ?? "").trim();
       if (!content) throw new OllamaError("bad_response", "Contenu de chat absent.");
-      return { text: content.slice(0, 2000), model };
+      return { text: content.slice(0, maxChars), model };
     },
 
     async *streamText(messages, opts) {
       const model = effectiveModel(opts);
-      const { signal, cleanup } = timeoutSignal(opts?.timeoutMs ?? cfg.planTimeoutMs);
+      const { signal, cleanup } = timeoutSignal(opts?.timeoutMs ?? cfg.planTimeoutMs, opts?.signal);
       let res: Response;
       try {
         res = await doFetch(`${cfg.ollamaUrl}/api/chat`, {
@@ -176,31 +181,39 @@ export function createOllamaProvider(deps?: { fetchImpl?: FetchLike; config?: Re
       let buffer = "";
       let full = "";
       try {
-        for (;;) {
+        reading: for (;;) {
+          signal.throwIfAborted();
           const { done, value } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
+          buffer += done ? decoder.decode() : decoder.decode(value, { stream: true });
+          if (done && buffer.trim()) buffer += "\n";
+          if (buffer.length > 64_000) throw new OllamaError("bad_response", "Fragment de réponse trop long.");
           let nl: number;
           while ((nl = buffer.indexOf("\n")) >= 0) {
             const line = buffer.slice(0, nl).trim();
             buffer = buffer.slice(nl + 1);
             if (!line) continue;
+            let chunk: { message?: { content?: unknown }; done?: boolean; error?: unknown };
             try {
-              const chunk = JSON.parse(line) as { message?: { content?: string }; done?: boolean };
-              const delta = chunk.message?.content ?? "";
-              if (delta) {
-                full += delta;
-                yield delta;
-              }
-              if (chunk.done) break;
+              chunk = JSON.parse(line);
             } catch {
-              /* ligne partielle ou non-JSON : ignorée, le flux continue */
+              throw new OllamaError("bad_response", "Flux de réponse illisible.");
             }
+            if (!chunk || typeof chunk !== "object" || chunk.error) {
+              throw new OllamaError("bad_response", "Le modèle a interrompu la réponse.");
+            }
+            const delta = typeof chunk.message?.content === "string" ? chunk.message.content.slice(0, 2000 - full.length) : "";
+            if (delta) {
+              full += delta;
+              yield delta;
+            }
+            if (chunk.done || full.length >= 2000) break reading;
           }
+          if (done) break;
         }
       } finally {
         cleanup();
-        reader.cancel().catch(() => undefined);
+        await reader.cancel().catch(() => undefined);
+        reader.releaseLock();
       }
       if (!full.trim()) throw new OllamaError("bad_response", "Contenu de chat absent.");
       return { text: full.slice(0, 2000), model };

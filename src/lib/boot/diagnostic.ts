@@ -16,7 +16,7 @@
 
 export type DiagStatus = "ok" | "warn" | "fail" | "unavailable";
 
-export type DiagCategory = "infra" | "data" | "intelligence" | "client" | "engine";
+export type DiagCategory = "infra" | "data" | "intelligence" | "client" | "engine" | "system" | "service";
 
 export interface Diagnostic {
   id: string;
@@ -45,6 +45,8 @@ export const CATEGORY_LABEL: Record<DiagCategory, string> = {
   intelligence: "Intelligence",
   client: "Client",
   engine: "Moteurs",
+  system: "Matériel",
+  service: "Services",
 };
 
 /** Un contrôle est « nominal » s'il est opérationnel ou volontairement absent (non bloquant). */

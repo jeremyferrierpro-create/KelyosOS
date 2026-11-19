@@ -1,0 +1,15 @@
+{
+  "id": "28cb46d1",
+  "ts": "2026-11-15T19:24:53.347Z",
+  "kind": "verification",
+  "task": "benchmark converse Ollama + preuve sélection modèle réelle",
+  "proof": {
+    "bench": "lfm3:1.7b 9.6s/48tok/s FR correct · qwen3:1.7b 8.2s/55 · qwen3:4b 16.5s/27 + reasoning fuit · gemma4:e2b 9.6s/34 think:false OK",
+    "tsc": "EXIT 0",
+    "tests": "brain+planner 43/43, components 93/93"
+  },
+  "files": [
+    "scripts/bench-brain-models.ts",
+    "src/components/apps/Settings.tsx"
+  ]
+}

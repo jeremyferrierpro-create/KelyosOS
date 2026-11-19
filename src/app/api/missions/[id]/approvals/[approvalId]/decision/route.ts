@@ -8,7 +8,8 @@ import { mustParse, ApprovalDecisionSchema } from "@/lib/kernel/contracts";
 import { KernelError } from "@/lib/kernel/errors";
 import { defaultApprovalStore } from "@/lib/kernel/approvalstore";
 import { defaultMissionStore } from "@/lib/kernel/missionstore";
-import { recordTerminal } from "@/lib/kernel/operator";
+import { recordTerminal, getMission, cancelMission } from "@/lib/kernel/operator";
+import { isTerminal } from "@/lib/kernel/mission";
 
 export const dynamic = "force-dynamic";
 
@@ -72,12 +73,22 @@ export async function POST(
 
     // REFUS → clôture humaine de la mission (jamais d'exécution). APPROBATION → ne
     // rien exécuter ici : la reprise est un nouvel appel `/execute` du demandeur.
+    // La clôture respecte la machine à états : une mission de proposition
+    // vocale/dock jamais dispatchée reste `queued` — `queued → failed` est
+    // interdit, la seule sortie légale est `cancelled` (jamais exécutée).
     if (decision === "deny") {
       const store = defaultMissionStore();
-      await recordTerminal(store, auth, ctx.correlationId, missionId, {
-        state: "failed",
-        error: { code: "denied", message: "Écriture à risque refusée par décision humaine." },
-      });
+      const m = await getMission(store, auth, missionId);
+      if (!isTerminal(m.state)) {
+        if (m.state === "queued") {
+          await cancelMission(store, auth, ctx.correlationId, missionId);
+        } else {
+          await recordTerminal(store, auth, ctx.correlationId, missionId, {
+            state: "failed",
+            error: { code: "denied", message: "Écriture à risque refusée par décision humaine." },
+          });
+        }
+      }
     }
 
     return { approval: toView(rec), resumed: false };

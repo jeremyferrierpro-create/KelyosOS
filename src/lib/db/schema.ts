@@ -190,6 +190,32 @@ export const dwwmModules = pgTable(
   ]
 );
 
+// --- 6bis. CATALOGUE MODULES DWWM (specs/062 / migration 0039) ---
+// Référentiel des 21 modules de formation (D:\FORMATION\MODULES) reliés
+// aux compétences canoniques et aux apps candidates de la suite dev web.
+// tenant_id NULL = référentiel global ; une ligne par tenant possible.
+export const dwwmModuleCatalog = pgTable(
+  "dwwm_module_catalog",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id").references(() => kernelTenants.id, { onDelete: "cascade" }),
+    moduleSlug: varchar("module_slug", { length: 60 }).notNull(),
+    title: varchar("title", { length: 150 }).notNull(),
+    domain: varchar("domain", { length: 40 }).notNull(),
+    fileCount: integer("file_count").default(0).notNull(),
+    competencyCodes: text("competency_codes").array().notNull().default([]),
+    appCandidate: varchar("app_candidate", { length: 40 }),
+    priority: integer("priority").default(3).notNull(),
+    ingestedAt: timestamp("ingested_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("idx_dwwm_module_catalog_domain").on(table.domain),
+    index("idx_dwwm_module_catalog_priority").on(table.priority),
+  ]
+);
+
 // --- 7. CHUNKS + EMBEDDINGS DWWM (RAG, Track C) ---
 // Les extensions Postgres (`vector`) et les index HNSW sont créés dans la
 // migration SQL (non modélisables directement par Drizzle).
@@ -653,6 +679,7 @@ export const kernelMissionApprovals = pgTable(
     requestedAt: timestamp("requested_at", { withTimezone: true }).defaultNow().notNull(),
     decidedAt: timestamp("decided_at", { withTimezone: true }),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    executedAt: timestamp("executed_at", { withTimezone: true }), // T032 : consommation unique
   },
   (table) => [
     check(
@@ -2024,6 +2051,53 @@ export const kernelNotifications = pgTable(
 export type KernelNotification = typeof kernelNotifications.$inferSelect;
 export type NewKernelNotification = typeof kernelNotifications.$inferInsert;
 
+// --- AUDIT DES TOURS VOCAUX (feature 060 / T024, FR-012, migration 0036) ---
+//
+// Journal append-only des tours vocaux : MÉTADONNÉES du tour (kind, intent,
+// décision, champ, latence) + `excerpt` = transcription CLIPPÉE à 160 car.
+// L'audio n'est JAMAIS persisté (pas de blob). `session_ref` est une
+// corrélation vers la session vocale éphémère — volontairement SANS clé
+// étrangère : les sessions vivent en mémoire et meurent avec le processus.
+// Isolation (tenant_id, principal_id) : même FK composite que
+// `kernel_notifications` — « le tour appartient à un principal DE CE tenant »
+// est une contrainte de base, pas une convention du code.
+export const kernelVoiceTurns = pgTable(
+  "kernel_voice_turns",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id").notNull(),
+    principalId: uuid("principal_id").notNull(),
+    sessionRef: varchar("session_ref", { length: 64 }),
+    seq: integer("seq"),
+    kind: varchar("kind", { length: 24 }).notNull(), // utterance|tool_call|clarification|consent|error|brief
+    intent: varchar("intent", { length: 80 }),
+    decision: varchar("decision", { length: 24 }),
+    field: varchar("field", { length: 64 }),
+    excerpt: varchar("excerpt", { length: 160 }),
+    latencyMs: integer("latency_ms"),
+    at: timestamp("at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    foreignKey({
+      name: "kernel_voice_turns_principal_fk",
+      columns: [table.tenantId, table.principalId],
+      foreignColumns: [kernelPrincipals.tenantId, kernelPrincipals.id],
+    }).onDelete("cascade"),
+    index("idx_kernel_voice_turns_tenant_at").on(table.tenantId, sql`${table.at} DESC`),
+    index("idx_kernel_voice_turns_tenant_principal").on(table.tenantId, table.principalId, sql`${table.at} DESC`),
+    index("idx_kernel_voice_turns_session").on(table.tenantId, table.sessionRef),
+    check(
+      "kernel_voice_turns_kind_chk",
+      sql`${table.kind} IN ('utterance', 'tool_call', 'clarification', 'consent', 'error', 'brief')`,
+    ),
+    check("kernel_voice_turns_excerpt_chk", sql`${table.excerpt} IS NULL OR char_length(${table.excerpt}) BETWEEN 1 AND 160`),
+    check("kernel_voice_turns_latency_chk", sql`${table.latencyMs} IS NULL OR ${table.latencyMs} >= 0`),
+  ],
+);
+
+export type KernelVoiceTurn = typeof kernelVoiceTurns.$inferSelect;
+export type NewKernelVoiceTurn = typeof kernelVoiceTurns.$inferInsert;
+
 // --- MAIL GOUVERNÉ (feature 022 / P057, migration 0021) ---
 //
 // La boîte d'envoi : une demande de message, la décision humaine qui l'autorise, et le refus
@@ -2687,3 +2761,377 @@ export type NewCalendarEvent = typeof calendarEvents.$inferInsert;
 
 export type KernelMailAccountRow = typeof kernelMailAccounts.$inferSelect;
 export type NewKernelMailAccount = typeof kernelMailAccounts.$inferInsert;
+
+/* ── specs/064 : coffre mémoire vocal persistant ─────────────────────── */
+
+export const voiceMemoryFacts = pgTable(
+  "voice_memory_facts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: uuid("tenant_id").notNull(),
+    principalId: uuid("principal_id").notNull(),
+    category: varchar("category", { length: 20 }).notNull(),
+    fact: varchar("fact", { length: 500 }).notNull(),
+    sensitive: boolean("sensitive").notNull().default(false),
+    approvalId: uuid("approval_id"),
+    source: varchar("source", { length: 40 }).notNull().default("voice"),
+    // specs/068 FR-002 : trusted = échange direct/saisi ; untrusted =
+    // dérivé d'une source externe (web.search, doc) — exclu du rappel.
+    trust: varchar("trust", { length: 20 }).notNull().default("trusted"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  },
+  (table) => [
+    index("voice_memory_facts_owner").on(table.tenantId, table.principalId),
+    check("voice_memory_facts_category_chk", sql`${table.category} in ('fait','preference','projet','contact','contrainte')`),
+    check("voice_memory_facts_fact_chk", sql`char_length(${table.fact}) between 1 and 500`),
+    check("voice_memory_facts_trust_chk", sql`${table.trust} in ('trusted','untrusted')`),
+  ],
+);
+
+export type VoiceMemoryFactRow = typeof voiceMemoryFacts.$inferSelect;
+export type NewVoiceMemoryFact = typeof voiceMemoryFacts.$inferInsert;
+
+/* ── specs/068 P2 : index vectoriel des faits (isolation par principal) ── */
+
+export const voiceMemoryEmbeddings = pgTable(
+  "voice_memory_embeddings",
+  {
+    factId: uuid("fact_id")
+      .primaryKey()
+      .references(() => voiceMemoryFacts.id, { onDelete: "cascade" }),
+    tenantId: uuid("tenant_id").notNull(),
+    principalId: uuid("principal_id").notNull(),
+    text: varchar("text", { length: 500 }).notNull(),
+    embedding: vector("embedding", { dimensions: 768 }),
+    embeddingModel: varchar("embedding_model", { length: 100 }).notNull(),
+    embeddingDimension: integer("embedding_dimension").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("idx_vme_owner").on(table.tenantId, table.principalId),
+    index("idx_vme_fact_owner").on(table.tenantId, table.principalId, table.factId),
+  ],
+);
+
+export type VoiceMemoryEmbeddingRow = typeof voiceMemoryEmbeddings.$inferSelect;
+export type NewVoiceMemoryEmbedding = typeof voiceMemoryEmbeddings.$inferInsert;
+
+/* ── specs/068 P3 (FR-008) : compteurs de mémoire par (tenant, principal) ── */
+
+export const voiceMemoryStats = pgTable(
+  "voice_memory_stats",
+  {
+    tenantId: uuid("tenant_id").notNull(),
+    principalId: uuid("principal_id").notNull(),
+    autoExtracted: integer("auto_extracted").notNull().default(0),
+    dropped: integer("dropped").notNull().default(0),
+    consolidated: integer("consolidated").notNull().default(0),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.tenantId, table.principalId] }),
+  ],
+);
+
+export type VoiceMemoryStatsRow = typeof voiceMemoryStats.$inferSelect;
+
+/* ── specs/064 : index des skills AIDF (global, jamais tenant) ──────── */
+
+export const aidfSkillsIndex = pgTable(
+  "aidf_skills_index",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    description: text("description").notNull().default(""),
+    status: text("status").notNull().default("AVAILABLE"),
+    source: text("source").notNull().default("registry"),
+    sourcePath: text("source_path").notNull().default(""),
+    content: text("content").notNull().default(""),
+    phases: text("phases").array().notNull().default([]),
+    indexedAt: timestamp("indexed_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+);
+
+export type AidfSkillRow = typeof aidfSkillsIndex.$inferSelect;
+
+/* ── specs/064 FR-015 : journal d'échecs → priorisation capacités ────── */
+
+export const capabilityFailures = pgTable(
+  "capability_failures",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: uuid("tenant_id").notNull(),
+    principalId: uuid("principal_id"),
+    kind: varchar("kind", { length: 24 }).notNull(),
+    ref: varchar("ref", { length: 120 }).notNull(),
+    detail: varchar("detail", { length: 300 }).notNull().default(""),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("capability_failures_owner").on(table.tenantId, table.kind, table.ref),
+    check("capability_failures_kind_chk", sql`${table.kind} in ('approval_denied','declared_intent','rejected_intent','proposal_failed','route_error','execute_failed')`),
+  ],
+);
+
+export type CapabilityFailureRow = typeof capabilityFailures.$inferSelect;
+export type NewCapabilityFailure = typeof capabilityFailures.$inferInsert;
+
+/* ── specs/067 : voix externes (VoiceStudio) par tenant+principal ────── */
+
+export const voiceExternalVoices = pgTable(
+  "voice_external_voices",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: uuid("tenant_id").notNull(),
+    principalId: uuid("principal_id").notNull(),
+    provider: varchar("provider", { length: 24 }).notNull().default("voicestudio"),
+    voiceKey: varchar("voice_key", { length: 80 }).notNull(),
+    profileId: varchar("profile_id", { length: 64 }).notNull(),
+    name: varchar("name", { length: 120 }).notNull(),
+    kind: varchar("kind", { length: 16 }).notNull(),
+    language: varchar("language", { length: 16 }).notNull().default("Auto"),
+    consentBasis: varchar("consent_basis", { length: 24 }),
+    consentText: varchar("consent_text", { length: 500 }),
+    status: varchar("status", { length: 16 }).notNull().default("active"),
+    approvalId: uuid("approval_id"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex("voice_external_voices_profile").on(table.tenantId, table.provider, table.profileId),
+    index("voice_external_voices_owner").on(table.tenantId, table.principalId, table.status),
+    check("voice_external_voices_provider_chk", sql`${table.provider} = 'voicestudio'`),
+    check("voice_external_voices_key_chk", sql`${table.voiceKey} ~ '^vs-[A-Za-z0-9_-]{4,64}$'`),
+    check("voice_external_voices_kind_chk", sql`${table.kind} in ('clone','design')`),
+    check("voice_external_voices_status_chk", sql`${table.status} in ('active','revoked')`),
+    check("voice_external_voices_basis_chk", sql`${table.consentBasis} in ('own_voice','speaker_permission') or ${table.consentBasis} is null`),
+  ],
+);
+
+export type VoiceExternalVoiceRow = typeof voiceExternalVoices.$inferSelect;
+export type NewVoiceExternalVoice = typeof voiceExternalVoices.$inferInsert;
+
+/* ── specs/066 : routines planifiées + journal d'exécution ──────────── */
+
+export const voiceRoutines = pgTable(
+  "voice_routines",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: uuid("tenant_id").notNull(),
+    principalId: uuid("principal_id").notNull(),
+    label: varchar("label", { length: 120 }).notNull(),
+    actionId: varchar("action_id", { length: 60 }).notNull(),
+    params: jsonb("params").$type<Record<string, string>>().notNull().default({}),
+    triggerKind: varchar("trigger_kind", { length: 20 }).notNull(),
+    triggerTime: varchar("trigger_time", { length: 5 }),
+    enabled: boolean("enabled").notNull().default(true),
+    lastRunAt: timestamp("last_run_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("voice_routines_due").on(table.enabled, table.triggerKind, table.triggerTime),
+    index("voice_routines_owner").on(table.tenantId, table.principalId),
+  ],
+);
+
+export const voiceRoutineRuns = pgTable(
+  "voice_routine_runs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    routineId: uuid("routine_id").notNull().references(() => voiceRoutines.id, { onDelete: "cascade" }),
+    tenantId: uuid("tenant_id").notNull(),
+    principalId: uuid("principal_id").notNull(),
+    runDate: date("run_date").notNull(),
+    triggerKind: varchar("trigger_kind", { length: 20 }).notNull(),
+    status: varchar("status", { length: 20 }).notNull(),
+    detail: varchar("detail", { length: 500 }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("voice_routine_runs_owner").on(table.tenantId, table.principalId, table.createdAt),
+  ],
+);
+
+export type VoiceRoutineRow = typeof voiceRoutines.$inferSelect;
+export type NewVoiceRoutine = typeof voiceRoutines.$inferInsert;
+export type VoiceRoutineRunRow = typeof voiceRoutineRuns.$inferSelect;
+
+/* ── specs/069 : Atelier — usine à projet web (T002) ──────────────────
+ * Quatre tables `prd_project_*`, alignées sur specs/069/data-model.md.
+ * Distinctes du socle `kernel_projects` (014) et des livrables
+ * `prd_deliverables` (019). Le projet Atelier est possédé par
+ * (tenant_id, principal_id) — FK composites vers kernel_principals et
+ * prd_projects(tenant_id, id), même patron que les domaines crm et erp. Le brief est le
+ * SEUL intrant de création ; les 6 étapes forment une machine à états
+ * pending|running|done|blocked|failed dont `running` est unique par projet
+ * (index partiel, la base refuse le double-départ). */
+
+export const prdProjects = pgTable(
+  "prd_projects",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => kernelTenants.id, { onDelete: "cascade" }),
+    principalId: uuid("principal_id").notNull(),
+    name: varchar("name", { length: 120 }).notNull(),
+    slug: varchar("slug", { length: 140 }).notNull(),
+    brief: jsonb("brief").$type<Record<string, unknown>>().notNull(),
+    stack: varchar("stack", { length: 60 }).default("nextjs-ts-tailwind").notNull(),
+    stage: varchar("stage", { length: 30 }).default("brief").notNull(),
+    deliveredAt: timestamp("delivered_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    unique("prd_projects_tenant_id_unique").on(table.tenantId, table.id),
+    foreignKey({
+      name: "prd_projects_principal_fk",
+      columns: [table.tenantId, table.principalId],
+      foreignColumns: [kernelPrincipals.tenantId, kernelPrincipals.id],
+    }).onDelete("cascade"),
+    uniqueIndex("prd_projects_slug_uq").on(table.tenantId, table.principalId, table.slug),
+    index("prd_projects_owner_idx").on(table.tenantId, table.principalId, table.createdAt),
+  ],
+);
+
+export const prdProjectSteps = pgTable(
+  "prd_project_steps",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    projectId: uuid("project_id").notNull(),
+    tenantId: uuid("tenant_id").notNull(),
+    principalId: uuid("principal_id").notNull(),
+    key: varchar("key", { length: 30 }).notNull(),
+    state: varchar("state", { length: 20 }).default("pending").notNull(),
+    artifactRef: varchar("artifact_ref", { length: 200 }),
+    attempts: integer("attempts").default(0).notNull(),
+    blockedReason: varchar("blocked_reason", { length: 300 }),
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    unique("prd_project_steps_tenant_id_unique").on(table.tenantId, table.id),
+    foreignKey({
+      name: "prd_project_steps_project_fk",
+      columns: [table.tenantId, table.projectId],
+      foreignColumns: [prdProjects.tenantId, prdProjects.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "prd_project_steps_principal_fk",
+      columns: [table.tenantId, table.principalId],
+      foreignColumns: [kernelPrincipals.tenantId, kernelPrincipals.id],
+    }).onDelete("cascade"),
+    uniqueIndex("prd_project_steps_project_key_uq").on(table.projectId, table.key),
+    // UN SEUL `running` par projet : la base refuse le double-départ.
+    uniqueIndex("prd_project_steps_running_uq")
+      .on(table.projectId)
+      .where(sql`${table.state} = 'running'`),
+    index("prd_project_steps_owner_idx").on(table.tenantId, table.principalId, table.projectId),
+    check(
+      "prd_project_steps_key_chk",
+      sql`${table.key} IN ('specify','plan','tasks','generate','verify','deliver')`,
+    ),
+    check(
+      "prd_project_steps_state_chk",
+      sql`${table.state} IN ('pending','running','done','blocked','failed')`,
+    ),
+    check("prd_project_steps_attempts_chk", sql`${table.attempts} >= 0`),
+  ],
+);
+
+export const prdProjectDocs = pgTable(
+  "prd_project_docs",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    projectId: uuid("project_id").notNull(),
+    tenantId: uuid("tenant_id").notNull(),
+    principalId: uuid("principal_id").notNull(),
+    path: varchar("path", { length: 200 }).notNull(),
+    title: varchar("title", { length: 160 }).notNull(),
+    body: text("body").notNull(),
+    generatedBy: varchar("generated_by", { length: 40 }).notNull(),
+    provenance: jsonb("provenance").$type<Record<string, unknown>>().notNull().default({}),
+    version: integer("version").default(1).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    unique("prd_project_docs_tenant_project_unique").on(table.tenantId, table.projectId, table.id),
+    foreignKey({
+      name: "prd_project_docs_project_fk",
+      columns: [table.tenantId, table.projectId],
+      foreignColumns: [prdProjects.tenantId, prdProjects.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "prd_project_docs_principal_fk",
+      columns: [table.tenantId, table.principalId],
+      foreignColumns: [kernelPrincipals.tenantId, kernelPrincipals.id],
+    }).onDelete("cascade"),
+    uniqueIndex("prd_project_docs_path_uq").on(table.projectId, table.path),
+    index("prd_project_docs_owner_idx").on(table.tenantId, table.principalId, table.projectId),
+    check(
+      "prd_project_docs_generated_by_chk",
+      sql`${table.generatedBy} IN ('llm:converse','template','user')`,
+    ),
+    check("prd_project_docs_version_chk", sql`${table.version} >= 1`),
+    check(
+      "prd_project_docs_path_chk",
+      sql`${table.path} ~ '^[A-Za-z0-9_./-]+\.md$' AND ${table.path} NOT LIKE '%..%'`,
+    ),
+  ],
+);
+
+export const prdProjectFiles = pgTable(
+  "prd_project_files",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    projectId: uuid("project_id").notNull(),
+    tenantId: uuid("tenant_id").notNull(),
+    principalId: uuid("principal_id").notNull(),
+    path: varchar("path", { length: 300 }).notNull(),
+    lang: varchar("lang", { length: 20 }),
+    content: text("content").notNull(),
+    generatedBy: varchar("generated_by", { length: 40 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    unique("prd_project_files_tenant_project_unique").on(table.tenantId, table.projectId, table.id),
+    foreignKey({
+      name: "prd_project_files_project_fk",
+      columns: [table.tenantId, table.projectId],
+      foreignColumns: [prdProjects.tenantId, prdProjects.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "prd_project_files_principal_fk",
+      columns: [table.tenantId, table.principalId],
+      foreignColumns: [kernelPrincipals.tenantId, kernelPrincipals.id],
+    }).onDelete("cascade"),
+    uniqueIndex("prd_project_files_path_uq").on(table.projectId, table.path),
+    index("prd_project_files_owner_idx").on(table.tenantId, table.principalId, table.projectId),
+    check(
+      "prd_project_files_generated_by_chk",
+      sql`${table.generatedBy} IN ('scaffold','llm:converse','template','user')`,
+    ),
+    check(
+      "prd_project_files_path_chk",
+      sql`${table.path} !~ '(^|/)\.\.(/|$)' AND ${table.path} ~ '^[A-Za-z0-9_./-]+$'`,
+    ),
+  ],
+);
+
+export type PrdProject = typeof prdProjects.$inferSelect;
+export type NewPrdProject = typeof prdProjects.$inferInsert;
+export type PrdProjectStep = typeof prdProjectSteps.$inferSelect;
+export type NewPrdProjectStep = typeof prdProjectSteps.$inferInsert;
+export type PrdProjectDoc = typeof prdProjectDocs.$inferSelect;
+export type NewPrdProjectDoc = typeof prdProjectDocs.$inferInsert;
+export type PrdProjectFile = typeof prdProjectFiles.$inferSelect;
+export type NewPrdProjectFile = typeof prdProjectFiles.$inferInsert;

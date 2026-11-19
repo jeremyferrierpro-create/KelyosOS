@@ -103,4 +103,27 @@ describe("createOllamaProvider — contre fetch injecté (aucun réseau)", () =>
     expect(out.model).toBe("qwen3:4b");
     expect(seen).toEqual(["qwen3:4b"]);
   });
+
+  it("streamText lit aussi la dernière ligne sans saut et s'arrête au done", async () => {
+    const provider = createOllamaProvider({ config: CFG, fetchImpl: async () => new Response(
+      '{"message":{"content":"Bonjour "}}\n{"message":{"content":"vous"},"done":true}',
+    ) });
+    const chunks: string[] = [];
+    for await (const chunk of provider.streamText!([])) chunks.push(chunk);
+    expect(chunks.join("")).toBe("Bonjour vous");
+  });
+
+  it("streamText propage l'annulation du tour au transport", async () => {
+    const outer = new AbortController();
+    let received: AbortSignal | undefined;
+    const provider = createOllamaProvider({ config: CFG, fetchImpl: async (_input, init) => {
+      received = init?.signal as AbortSignal;
+      return new Response('{"message":{"content":"Bonjour"}}\n');
+    } });
+    const stream = provider.streamText!([], { signal: outer.signal });
+    expect((await stream.next()).value).toBe("Bonjour");
+    outer.abort();
+    expect(received?.aborted).toBe(true);
+    await stream.return({ text: "", model: "" });
+  });
 });

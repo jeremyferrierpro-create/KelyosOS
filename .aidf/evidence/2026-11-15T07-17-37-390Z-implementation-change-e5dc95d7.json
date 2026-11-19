@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-15T07-17-37-389Z-198207",
+  "type": "implementation-change",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "T041 model-roles: roles brain/memory/code (voice exclu FR-014), cles voice.model.* dans settings, validateModelChoice catalogue Ollama mesure /api/tags, resolveRoleModels repli defaut, applyModelOverrides vers politique VRAM; routes GET/PUT /api/voice/models; loadEffectivePolicies; 15 tests verts; tsc EXIT 0.",
+  "note": "T041 model-roles: roles brain/memory/code (voice exclu FR-014), cles voice.model.* dans settings, validateModelChoice catalogue Ollama mesure /api/tags, resolveRoleModels repli defaut, applyModelOverrides vers politique VRAM; routes GET/PUT /api/voice/models; loadEffectivePolicies; 15 tests verts; tsc EXIT 0.",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-15T07:17:37.389Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "a11642e6412aa1d0b14b2b24d3bf647111ac775f9ecaae386f374220eb1fc22c",
+  "hash": "e5dc95d7c9a0b2f3d6fecb384b784e24e5802f85476a7e0af02b48d8e57d8d25"
+}

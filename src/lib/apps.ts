@@ -1,8 +1,6 @@
 /** App registry metadata — kept free of React imports so stores can use it. */
 
 export type AppId =
-  | "assistant"
-  | "agents"
   | "dashboard"
   | "workspaces"
   | "crm"
@@ -18,8 +16,11 @@ export type AppId =
   /** 032 T019 — la 13ᵉ application, ajoutée **sans toucher aux douze autres** (garde `ecran-maquettes-surface.test.ts`). */
   | "maquettes"
   | "mail"
-  /** 042 — le hub production web : lecture agrégée deal, jamais d'écriture directe. */
-  | "production";
+  /** 069 — l'Atelier : usine à projet web (brief → CDC → plan → …). L'id stable
+   *  reste `production` (routes, sélecteurs, e2e) ; seul le libellé visible change. */
+  | "production"
+  /** 062 — suite dev web : git + schéma SQL du workspace projet (lecture seule). */
+  | "dev";
 
 export interface AppMeta {
   id: AppId;
@@ -37,28 +38,6 @@ export interface AppMeta {
 }
 
 export const APPS: AppMeta[] = [
-  {
-    id: "assistant",
-    name: "Kelyos",
-    icon: "Sparkles",
-    color: "#7c6cff",
-    w: 520,
-    h: 680,
-    minW: 380,
-    minH: 460,
-    dock: true,
-  },
-  {
-    id: "agents",
-    name: "Agents",
-    icon: "Network",
-    color: "#22d3ee",
-    w: 980,
-    h: 660,
-    minW: 660,
-    minH: 460,
-    dock: true,
-  },
   {
     id: "dashboard",
     name: "Dashboard",
@@ -202,7 +181,8 @@ export const APPS: AppMeta[] = [
     dock: true,
   },
   { id: "mail", name: "Mail", icon: "Mail", color: "#38bdf8", w: 1080, h: 720, minW: 680, minH: 480, dock: true },
-  { id: "production", name: "Production", icon: "Factory", color: "#fb923c", w: 1120, h: 720, minW: 720, minH: 480, dock: true },
+  { id: "production", name: "Atelier", icon: "Workflow", color: "#fb923c", w: 1120, h: 720, minW: 720, minH: 480, dock: true },
+  { id: "dev", name: "Dev", icon: "Code2", color: "#34d399", w: 980, h: 640, minW: 640, minH: 420, dock: true },
 ];
 
 export const DOCK_GROUPS = [
@@ -226,8 +206,7 @@ export type DockGroupId = (typeof DOCK_GROUPS)[number]["id"];
  * (supervision, lancement direct au clic) ; notes + réglages en Système. */
 export const DOCK_APP_GROUP: Record<AppId, DockGroupId> = {
   crm: "gestion", erp: "gestion", mail: "gestion", calendar: "gestion",
-  workspaces: "projet", production: "projet", files: "projet",
-  assistant: "ia", agents: "ia",
+  workspaces: "projet", production: "projet", files: "projet", dev: "projet",
   code: "outils", terminal: "outils", diagrammes: "outils", maquettes: "outils",
   dashboard: "pilotage",
   notes: "systeme", settings: "systeme",

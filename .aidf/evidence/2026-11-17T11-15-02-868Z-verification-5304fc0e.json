@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-17T11-15-02-868Z-15e8a1",
+  "type": "verification",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "specs/067 voix VoiceStudio : check-voicestudio.ts live 24/24 PASS (attestation own_voice kelyos 1, register→speak WAV 335Ko, isolation tenant 403, deny/rejeu 409, clone.create complet stage→#09→profil→clone→speak→revoke→delete distant) ; vitest voice 40/40 + suite voice/kernel 852 pass (1 échec préexistant tools-specialized vision timeout, sans rapport) ; tsc EXIT 0 ; eslint 0 erreur ; migration 0046 appliquée hash 294a7a14f6c8",
+  "note": "specs/067 voix VoiceStudio : check-voicestudio.ts live 24/24 PASS (attestation own_voice kelyos 1, register→speak WAV 335Ko, isolation tenant 403, deny/rejeu 409, clone.create complet stage→#09→profil→clone→speak→revoke→delete distant) ; vitest voice 40/40 + suite voice/kernel 852 pass (1 échec préexistant tools-specialized vision timeout, sans rapport) ; tsc EXIT 0 ; eslint 0 erreur ; migration 0046 appliquée hash 294a7a14f6c8",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-17T11:15:02.868Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "43d2c7c1e7f07d528b5e8d43520e963e25c6bb2dfffe22faa12085d2b7438132",
+  "hash": "5304fc0e3bd179447fd5277340ce5246f66fde44db4e54f58d82add79d97aa0e"
+}

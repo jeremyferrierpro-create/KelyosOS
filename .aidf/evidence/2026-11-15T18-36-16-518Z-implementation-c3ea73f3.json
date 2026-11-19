@@ -1,0 +1,15 @@
+{
+  "id": "c3ea73f3",
+  "ts": "2026-11-15T18:36:16.516Z",
+  "kind": "implementation",
+  "task": "launch.ts sidecars avant attente santé — fix moteur vocal non relancé",
+  "proof": {
+    "tsc": "EXIT 0",
+    "launch_tests": "48/48",
+    "llama_health": "200 after respawn PID 10008",
+    "root_cause": "early return (waitForReady/healthAt) sautait ensureVoiceSidecars → llama-server jamais respawné depuis le 14/11 22:58"
+  },
+  "files": [
+    "scripts/launch.ts"
+  ]
+}

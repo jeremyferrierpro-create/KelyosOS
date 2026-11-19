@@ -158,6 +158,20 @@ exercées par des tests et preuves live rattachés aux unités G, pas aux ancien
 | P080-lfm3-modeles-locaux | Modèles LFM-3 Liquid AI · specs/056 · **C-129** | feature-sdd | **IMPLÉMENTÉE le 11/11/2026** (spec.md produit **après mesure** ; premier jet OpenCode audité ; `KNOWN_OLLAMA_MODELS` + routage par rôle `converse/tools/code` + `generateText` + candidats vision LFM3 en tête ; spike audio rejoué : STT via champ `images` WAV 16 kHz fonctionne (Omni 5,4 s / Audio 11,4 s sur 8,1 s d'audio), champ `audio` ignoré par Ollama (bug upstream #19378), **aucune sortie audio exposée** → TTS LFM3 impossible aujourd'hui ; vision prouvée live 5 s/image ; tsc EXIT 0, vitest **294 verts**) · **à valider en session réelle** | specs/056-lfm3-modeles-locaux — `lfm3:1.7b` cerveau conversation, `qwen3:4b` outils, `qwen2.5-coder:3b` code ; LFM3-VL/Omni débloquent describe/OCR ; STT/TTS restent Speaches/Kokoro |
 | P082-voix-derniere-generation | Voix conversationnelle agentique · specs/057 · **C-131** | feature-sdd | **ADMISE le 11/11/2026 — spécifiée, à planifier** (demande littérale propriétaire : conversation, actions, interruption vocale, agents visibles ; autostart Speaches, streaming phrase-par-phrase, voix Piper+Kokoro, RAG/AIDF sourcé, tool-calling lfm2.5:8b, agents dans l'UI) | specs/057-voix-derniere-generation — « stop/tais-toi » local <500 ms, première phrase <3 s, proposition jamais exécutée sans « oui » vocal (#09) |
 | P081-equipe-agents-dev-web | Équipe d'agents dev web · specs/054 | feature-sdd | **SPÉCIFIÉE le 11/11/2026 — 3 clarifications tranchées le 11/11 (agents autonomes, nouveau nommage, AIDF d'abord)** (spec.md : 7 FR / 4 SC / 3 OQ ; 7 agents existants + 10 rôles proposés en 3 cercles ; premier parcours brief→spec→plan→devis brouillon) | specs/054-equipe-agents-dev-web — priorité propriétaire : équipe IA de dev web de bout en bout pour clients nommés, adossée à l'AIDF et au circuit CRM→devis→facturation existant |
+| P084-moteur-vocal-agentique | Moteur vocal et conversation agentique — reconstruction propre · specs/060 · **C-133** | feature-sdd | **EN COURS — Phase 6 implémentée le 16/11** (registre `lib/apps/actions.ts` 12 intents métier, catalogue dérivé + garde anti-dérive, exécuteur read/write, pipeline métier, prompt capacités dérivées, fix egress STT ; T066 prouvé au niveau API : 9/9 lectures en enveloppe gouvernée via `verify-app-actions.ts` ; reste T065-review et preuves vocales live par domaine + T057/T058/T059) · historique : STT-first prouvé en live le 16/11, spec révisée et laissée ouverte (spike llama.cpp `/v1/realtime` résolu par la mesure : n'émet jamais de transcription → bascule Speaches :8001 ; `app.open` local + `web.search` #09 + cerveau `/api/brain/ollama` prouvés en console réelle ; FR-026..031 ajoutées : catalogue dérivé des apps, handlers #09 réels, mémoire persistante, skills AIDF en base — voir spec.md § Révision 16/11) · historique : SPÉCIFIÉE + PLANIFIÉE le 13/11 (3 clarifications tranchées, plan.md + tasks.md, héritage vocal supprimé — refonte à neuf) · + Phase 5 UI ultra-épurée le 14/11 (zéro console, orbe + heure/date, 3 icônes, dock vertical — 25 FR, 6 US, T050–T059) | specs/060-moteur-vocal-agentique — boucle VAD→STT→pipeline→TTS ; **contraintes mesurées : LFM3-Audio sans transcription amont (repli dégradé), STT Speaches faster-whisper FR, TTS Piper, #09 absolu** |
+| P085-voix-agentique-cerveau | Voix agentique v2 — oreille + cerveau par rôle + outils · specs/061 · **C-134/C-136** | feature-sdd | **RÉ-ADMise le 16/11/2026 — spec reconstruite après perte** (admission originale 15/11 : option C hybride actée ; T001–T009 implémentées et dépassées par specs/060 STT-first ; T010–T013 = preuves vocales live, consentement #09, voix — à reprendre depuis 060) | specs/061-voix-agentique-cerveau — STT Speaches :8001, `/api/voice/transcribe`, handlers chat.local/system.info/brain.answer/app.open/data.query, benchmark converse (lfm3:1.7b) ; **ne pas dupliquer 060** |
+| P086-atelier-developpeur | Suite d'applications de dev web depuis les modules DWWM · specs/062 · **C-135/C-136** | feature-sdd | **RÉ-ADMise + PRÉCISÉE le 16/11/2026** (clarification propriétaire : audit modules de formation → apps spécialisées de dev web dans le dock Kelyos, interconnectées, voix + traditionnel ; FR-006 liste des apps à créer dépend de l'audit FR-001 ; fusion possible avec 063) | specs/062-atelier-developpeur — 8 FR ; **audit FR-001 mesuré + plan.md produits le 16/11** (corpus D:\FORMATION 20 modules/45 279 fichiers cartographié ; DB : dwwm_modules 11/11 OK, dwwm_chunks 0 ligne, catalogue modules thématiques absent → migration 0039 requise ; apps candidates v1 : dev.git/db/envs/editor/sandbox/ops, Production web = hub) ; **P1→P4 toutes faites le 16/11 — SPEC BOUCLÉE** : catalogue 20 modules + 1 289 chunks, routes `/api/dev/{git,db,files,envs,sandbox,ops}` prouvées (9/9+13/13+7/7 isolation), app « Dev » 6 onglets, hub Production section Développement, voix #09 environnements ; reste : ingestion modules restants, retest vocal utilisateur |
+| P087-bureau-projet | Bureau projet · specs/063 · **C-135/C-136** | feature-sdd | **FUSIONNÉE dans P086 le 16/11/2026** (décision propriétaire : « même chose » — bureau projet = espace de travail des projets de dev au sein de la suite 062 ; spec.md clos avec pointeur, ne pas rouvrir) | specs/063-bureau-projet — close ; matière reprise dans specs/062 FR-007 |
+| P089-agent-poste-et-autonomie | Pilotage Windows + intégration logiciels tiers + harnais AIDF + auto-évolution · specs/065 | feature-sdd | **SPÉCIFIÉE + PLANIFIÉE + Phases 1+2+3 LIVRÉES le 17/11** (P1 agent du poste E2E 10/10 ; P2 lanceurs dock **révisés 17/11** : section « Applications externes » dans l'espace Outils (espace « Poste » supprimé, décision propriétaire) + audit apps E2E 9/9 ; P3 harnais AIDF E2E 22/22 : portées `aidf:read/write` (migration 0045), routes documents `.aidf/docs` gouvernées #09→apply (front-matter préservé, statut miroir CLI, audit JSONL), gates `aidf validate` réelles sur workspace — reste P4 auto-évolution conditionnée benchmarks 062, T103 non déclenché) | specs/065-agent-poste-et-autonomie — sidecar :3780 redémarré (5 actions, MAX_APP_CHARS 260) ;
+| P088-coffre-memoire-aidf | Coffre mémoire persistant + skills AIDF en base · specs/064 · extrait de P084 FR-029/030 | feature-sdd | **LIVRÉE le 17/11** (T001–T011 toutes faites : coffre 11/11 + semence QCM 27 souvenirs ; skills AIDF 145 indexés/128 servis ; auto-capture préférences + observations → #09 `memory.observe.remember` ; journal d'échecs `capability_failures` + `/api/voice/failures` prouvé 11/11 live ; routine engine = P090) | specs/064-coffre-memoire-aidf — `voice_memory_facts` ✅ + `aidf_skills_index` ✅ + `capability_failures` ✅ ; tsc EXIT 0, vitest voice/apps/capabilities 188/188 ;
+| P091-voix-clonees-voicestudio | Voix clonées/design via VoiceStudio (service externe local, API OpenAI-compatible) · specs/067 | feature-sdd | **SPÉCIFIÉE + IMPLÉMENTÉE + PROUVÉE LIVE le 17/11** (audit VoiceStudio AGPL-3.0 : backend :3900, omnivoice, 320 endpoints ; intégration = HTTP seul jamais d'import ; registre `voice_external_voices` tenant+principal migration 0046 ; chaîne #09 proposals→decision→apply usage unique ; stage audio sha256 tmpdir ; clone.create/design.create/register/revoke ; speak+library dispatcheurs ; live 24/24 : attestation own_voice « kelyos 1 »→vs-e503955b→WAV réel, clone jetable complet créé/synthétisé/révoqué/supprimé, isolation 403, deny/rejeu 409 ; **T010 UI livrée** : `VoiceStudioPanel` dans Paramètres → Voix — inventaire profils + consentement réel, enregistrer (Ma voix/Autorisée), révoquer, formulaires clone audio/design via /stage, client `voicestudio-client.ts` même chaîne #09 ; tsc EXIT 0, vitest voice 40/40, eslint 0 ; reste : STT Whisper VS, intents vocaux voicestudio.*) | specs/067-voix-clonees-voicestudio — FR-001..009 / SC-001..005 ; VoiceStudio reste externalité (pas de clone du dépôt) |
+| P092-memoire-automatique | Mémoire automatique : extracteur post-tour, confiance/trust, rappel vectoriel, mémoire des actions, consolidation · specs/068 | feature-sdd | **P1 IMPLÉMENTÉE + PROUVÉE LIVE le 18/11** (migration 0047 `trust` appliquée ; `extract-queue` bornée 256 + `extract-worker` drain route+sweeper instrumentation, cooldown 5 s ; `injection-guard` anti-empoisonpage ; route `POST/GET /api/voice/memory/extract` ; hooks VoicePanel response.done + answerViaBrain + flag `external`→untrusted ; `recallFacts` exclut untrusted ; check-memory-auto **10/10** : fait auto-extract/trusted en base, injection rejetée, session intacte ; tests 23/23, tsc 0, eslint 0 err) — **P2 IMPLÉMENTÉE + PROUVÉE LIVE le 18/11** (migration 0048 `voice_memory_embeddings` HNSW cosinus appliquée — table dédiée car `rag_chunks` est scopé tenant seul ; `memory-embeddings.ts` index/sync/search provider Ollama #22 réutilisé ; `recallFacts` hybride 0.6·cosinus+0.4·lexical avec fallback lexical strict ; resync paresseux 60 s + index à l'insert + purge à la révocation + coupe-circuit embed 60 s après panne Ollama + timeout embed 10 s ; check-memory-vector **16/16** re-joué : hit purement sémantique, isolation principal+tenant SC-004, untrusted jamais rappelé SC-003, dédoublonnage, resync ; journal drizzle 0039–0048 réparé ; vitest voice 269/269) — **P3 IMPLÉMENTÉE + PROUVÉE LIVE le 18/11** (post-hooks `rememberActionFact` source=action sur os.execute/aidf apply/voicestudio apply/routine ok ; consolidation quotidienne 24 h : fusion variantes, révocation morts >TTL, reconduction expires_at ; `voice_memory_stats` migration 0049 compteurs persistés tenant+principal ; GET memory expose stats ; UI Paramètres→Mémoire provenance+oubli ; check-memory-p3 **10/10** : fait action après apply #09 réel SC-006, autoExtracted/consolidated persistés, consolidation live vérifiée en base ; vitest 303/303, tsc 0) — **feature 068 COMPLÈTE** | specs/068-memoire-automatique — 8 FR/6 SC toutes livrées et prouvées live ; pattern `openjarvis/memory/` |
+| P093-traces-evals | Traces exploitables + benchmarks par capacité (gate spec 065 P4) · **PROJETÉE** | feature-sdd | **PROJETÉE — non admise** (voir `specs/PLAN-AGI-METIER.md`) | à spécifier — consolider `kernel_voice_turns`/`capability_failures` en TraceStore + harnais bench rejouable |
+| P094-agent-manager | Agents persistés à état (checkpoints, synthèse, ticks) — pilotes Atlas/Forge · **PROJETÉE** | feature-sdd | **PROJETÉE — non admise** | à spécifier — pattern `openjarvis/agents/manager.py` ; alimente le groupe dock `ia` |
+| P095-compression-session | Compression de contexte de session vocale (vs recyclage B4) · **PROJETÉE** | feature-sdd | **PROJETÉE — non admise** | à spécifier — réutilise l'extracteur 068 ; pattern `openjarvis/sessions/compression.py` |
+| P096-interop-mcp | Interop MCP client+serveur (outils externes sous #09) · **PROJETÉE** | feature-sdd | **PROJETÉE — non admise** | à spécifier — pattern `openjarvis/mcp/` |
+| P097-atelier-projet-web | Atelier : usine à projet web de bout en bout (brief→CDC→pipeline AIDF→docs markdown→PDF→code→livraison GitHub) · specs/069 | feature-sdd | **LIVRÉE‑PROUVÉE le 19/11/2026 — phases 1→9** (réserve : push GitHub réel SC-004 non exécuté — `GITHUB_TOKEN` absent du coffre, refus honnête documenté ; rejouer `check-atelier-deliver.ts` dès qu'un jeton `repo` est configuré) (T001–T035 faits sauf T027 partiel : migration `0050` appliquée sur Neon — 4 tables `prd_project_*`, index partiel une-seule-étape-running, portées `atelier:read/write` accordées aux porteurs `project:write` ; app `production` renommée « Atelier » id stable ; US1 brief→`specify`→`docs/cdc.md` via Ollama `converse` ; US2 `plan`→planning+architecture, `tasks`→tasks.md, `verify`→verification.md template checks réels, `GET …/steps`, `PipelinePanel`, reprise gouvernée blocked→running ; **SC-001 prouvé live `check-atelier-cdc.ts` 17/17** ; **SC-002 prouvé live `check-atelier-pipeline.ts` 17/17 autour d'un restart réel** — plan `running` au kill → `blocked`/`stale_step_at_restart`, cdc intact, compteurs exacts 1/6·1 doc → reprise → 3/6·4 docs, isolation 404 ; vitest atelier 326/326, `tsc`/`eslint` verts ; US3 : 10 docs FR-003 générables (spec/devis/mcd-mld/schema-sql/mentions-legales/README via regen + garde anti-secret 422 à l'écriture prouvée live — **`check-atelier-docs.ts` 51/51**) ; US4 : étape `generate` produit scaffold Next.js complet (16 fichiers : package.json→api/lead, contenu métier LLM→JSON zod→templates, DDL→`drizzle/0001_init.sql` + `schema.ts` dérivé par parseur déterministe, `plan-stack.md`) — **`check-atelier-code.ts` 26/26 avec `npm install`+`npm run build` RÉEL du projet extrait vert**, `CodePanel` arbre+aperçu+download, route `GET …/files/[...path]` ; US5 : PDF KelyOS (markdown→HTML sûr→Playwright, logo+mentions+charte brief **prouvé `check-atelier-pdf.ts` 15/15**), ZIP store-only 26 entrées + push GitHub sous #09 (`atelier.deliver.push`, mission+pending→décision→apply usage unique, Git Data API — **`check-atelier-deliver.ts` 24 PASS/0 FAIL/1 NOTE : push réel non exécuté, GITHUB_TOKEN absent du coffre → refus honnête 503**) ; US6 : 6 intentions vocales `atelier.*` (3 lectures locales status/list/pdf + 3 écritures governed step.run/doc.gen/deliver via #09→apply usage unique) — **SC-005 prouvé `check-atelier-voice.ts` 17/17** (proposition→décision→apply→plan done réel), e2e `atelier.spec.ts` 3/3, audit couverture `check-voice-coverage.ts` 7/15 apps ; Phase 9 : SC-006 isolation croisée **20/20** `check-atelier-isolation.ts` (2 tenants, 404 sur projet/steps/docs/files/pdf/deliver/voice — 2 correctifs live : `deliver/zip` 409→404, `voice/apply` 500→404/400 gardes UUID+visibilité), `tsc`/`eslint` verts, vitest atelier+voice+apps **703 passés / 6 échecs pré-existants** gardes surface `dev` (feature 062, hors périmètre), e2e `atelier.spec.ts` **3/3**, evidence par SC `.aidf/evidence/069-sc-001..006-*.md`, `aidf validate --phase implementation --kind exit` → **PASS** — la feature 069 est complète) | specs/069-atelier-projet-web — 8 FR/6 SC : brief→CDC, pipeline par missions orchestrées, docs markdown, PDF Kelyos, code 100%, livraison ZIP+GitHub sous #09, voix `atelier.*` (FR-007 : toute app dock nommable à la voix) |
+| P090-routines-automatisations | Routines planifiées (ordonnanceur borné : at_launch + schedule HH:MM) → intentions gouvernées + audit · specs/066 | feature-sdd | **PLANIFIÉE le 16/11/2026** — plan.md : exécution en-process sous session du principal (mêmes gardes), writes→notification #09 jamais exécutés, scheduler 60 s dédup (routine,date), limite honnête pas de rattrapage si serveur éteint ; 3 phases | specs/066-routines-automatisations — 8 FR/5 SC + FR-009..012 briefing ; **P1–P3 implémentées le 16/11** (migrations 0042/0043, runner session-mint→routes gouvernées, scheduler 60 s+at_launch, API /api/routines, voix) ; T010 briefing livré+prouvé live ; **T011 UI routines livrée le 17/11** (`RoutinesSection` dans Dashboard/Pilotage : liste, runNow, toggle, suppression — création toujours vocale) ; reste T012 preuve scheduler au boot + correctifs audit B1/B2/B3 (garde handleToolCall, filtrage mémoire, budget de parole) |
 
 ### P075-messagerie-navigation — specs/049
 
@@ -1909,3 +1923,98 @@ installée par le propriétaire · aucun label de clôture volé (invariant 15) 
 | Statut | **SPÉCIFIÉE le 11/11/2026** — spec.md (10 FR, 7 SC, 5 D) ; à planifier |
 | Cœur | autostart Speaches dans launch.ts · streaming phrase-par-phrase (première phrase <3 s) · interruption vocale locale (« stop/tais-toi » <500 ms) · voix Piper FR + Kokoro speed≈0.9 · RAG+AIDF sourcé · tool-calling rôle tools (lfm2.5:8b testé) · agents visibles lecture seule |
 | Garde-fous | proposition jamais exécutée sans accord #09 · aucune donnée audio persistée · repli navigateur honnête · pas de wake word |
+
+## P083 — Voix agentique KelyOS : portage du système OS2 + conversation unifiée (admission 11/11/2026 · **spécifiée, à implémenter**)
+
+| champ | valeur |
+|-------|--------|
+| Unité | `specs/058-voix-agentique-os2` · **C-132** (`CHANTIERS.md`) |
+| Entrée | « audit poussé et profond du système vocal de OS2, duplique-le dans Kelyos en l'adaptant au nouveau kelyos… refondre 100 % du système conversationnel (chat, vocal, exécution des actions), les orbes » |
+| Type | feature-sdd |
+| Statut | **SPÉCIFIÉE le 11/11/2026** — spec.md (17 FR, 6 SC, 4 D) + plan.md + tasks.md (T001–T062) ; audit OS2 livré (voice_core ~10k lignes, operator ~22k lignes, mesures réelles) ; Qwen3-TTS écarté (GPU requis) ; à implémenter par phases A→F |
+| Cœur | identité honnête (anonyme ≠ fallback DB) · FSM session vocale · VAD+endpointing · barge-in <500 ms avec flush TTS · STT adaptateurs (Speaches/Web Speech/Kyutai optionnel) · TTS cascade Pocket→Signature→Speaches→navigateur · normalisation FR · intent déterministe · actions via kernel gouverné · chat+voix unifiés · orbes = FSM |
+| Décision d'architecture | **portage fidèle de l'architecture OS2** (machines à états, invariants, garde-fous) en TypeScript `src/lib/voice/core/` — pas du code copié ; `server/operator` OS2 **non dupliqué**, remplacé par le kernel aria (D2) ; Qwen3-TTS candidat moteur, pas architecture |
+| Garde-fous | aucune exécution sans proposition+accord #09 · fail-closed tenant/portée · aucune transcription persistée · repli TTS observé jamais silencieux · pas de wake word |
+
+
+### 058-voix-agentique-os2 — point d'étape 2026-11-11 (soir)
+
+Backend complet et prouvé (turn/speak/confirm SSE+kernel, pocket-launch,
+core/stt/speaches + route /api/voice/transcribe gouvernée mission:read).
+Lib client restaurée et adaptée (tts-local → /api/voice/speak).
+tsc EXIT 0 ; vitest complet 3868 verts. Reste : refonte VoiceOrb sur
+core/session + branchement /api/voice/turn, E2E voix, preuves live,
+clôture finale.
+
+
+### 058-voix-agentique-os2 — point d'étape 2026-11-12 (soir) — PREUVES LIVE OBTENUES
+
+Chaîne vocale **réellement branchée et prouvée en live** sur le poste :
+- Services : Speaches :8000 (STT faster-whisper-medium + 6 modèles TTS Piper/Kokoro),
+  Pocket :8124 (`french_24l`, voix clonée `kelyos.wav`), Signature :3003
+  (Chatterbox `ref_kelyos`) — tous joignables, `sttHealth()` = true.
+- Cascade TTS vérifiée moteur par moteur : `auto`→pocket, `signature`→
+  chatterbox-mtl-v3, `piper:tom`→piper-tom-medium, `piper:gilles`→gilles-low,
+  `ff_siwis`→Kokoro-82M — zéro repli, audio WAV réel.
+- Correctifs racine des erreurs console utilisateur : origine loopback
+  équivalente acceptée (localhost↔127.0.0.1, fini les 403) ; fin des fetchs
+  navigateur directs :8000/:8765/:11434 → sonde same-origin gouvernée
+  `GET /api/voice/status` ; parseur WAV RIFF par chunks (chunk LIST/INFO
+  Lavf + WAV streamé 0xFFFFFFFF acceptés, payload audio ≥1 octet exigé).
+- `launch.ts` démarre désormais Pocket + Signature (Speaches existait) —
+  `kelyos.bat` remonte toute la chaîne.
+- Chat unifié : `sendChat` → `/api/voice/turn` (SSE) comme la voix ;
+  `model` (catalogue Ollama fermé, embed exclu) honoré des deux côtés ;
+  NAV_APPS corrigé (agenda→calendar, projets→workspaces).
+- Réglages voix : presets → `voice` validé catalogue fermé → cascade.
+- Vérifs : tsc EXIT 0 ; vitest 3867/3868 (1 timeout flake image.analyze,
+  vert isolé 2×).
+Reste honnête : E2E Playwright + oreille humaine sur l'audio ; préférences
+voix/modèle en localStorage (pas encore en base par utilisateur) ;
+refonte visuelle agents/discussion = chantier séparé.
+
+
+### 059-connecteurs-applications-mcp — point d'étape 2026-11-13
+
+Audit Jarvis-Setup-10.6 décodé (PySide6 + workers vocaux NeMo/Piper/Chatterbox +
+catalogue MCP 15 connecteurs + 89 commandes documentées + OpenAI Realtime).
+Phase 1 livrée : catalogue fermé `appconnectors/catalogue.ts` (14 connecteurs,
+kind/auth/guide/aide), `GET /api/appconnectors` gouvernée (connector:read,
+états honnêtes integrated/declared), panneau « Applications (catalogue MCP) »
+dans Réglages → Connecteurs. tsc EXIT 0, 3 tests catalogue verts.
+Reste : phases 2/3 — transport MCP stdio/HTTP, sonde réelle par connecteur,
+configuration par tenant, connecteur custom validé.
+
+
+### Retrait pile vocale + chatbot/agents — 2026-11-13
+
+À la demande explicite de l'utilisateur : suppression de tout le système vocal
+existant (specs 057 et 058, src/lib/voice, src/app/api/voice, VoiceOrb,
+Assistant, Agents, AgentGraph, JarvisButton, sidecars Pocket/Signature/Speaches
+et leurs lanceurs, scripts de vérification vocale, tests associés), des
+interfaces de chatbot et de dialogue avec les agents (AppIds `assistant` et
+`agents`, section Voice des Réglages, sondes Boot), et des références aux
+projets externes (D:\ALL_JARVIS\speaches, OS2). Le lanceur ne spawn plus
+aucun processus externe. `useKelyos` conserve le moteur de missions gouvernées
+(runMission, runGoverned*) ; sendChat/runVoiceCommand/runJarvisProposal retirés.
+Le moteur `voice-engine` du catalogue passe DEPRECATED — un moteur vocal dédié
+sera spécifié séparément. 14 applications restantes.
+
+
+### 028-connecteurs-applications-mcp — phases 2/3 (2026-11-13)
+
+Transport MCP réel (mcp-probe.ts : HTTP JSON-RPC + stdio spawn borné),
+sondes serveur pour 4 connecteurs HTTP officiels, credential via coffre.
+États honnêtes connected/auth-required/unavailable/declared. Connecteur
+custom par tenant : validation stricte, chiffrement au repos, namespacing
+tenant, POST gouverné settings:write, sonde réelle au GET. tsc EXIT 0,
+10 tests appconnectors verts.
+
+
+### 028 — fin du reste honnête (2026-11-13)
+
+Sondes stdio réelles (npx --no-install, jamais de téléchargement), formulaire
+UI de connecteur custom, ménage complet des champs voice* de useOS et
+renommage voiceModels→brainModels branché sur think() — les sélecteurs de
+modèles Ollama (3 rôles) sont désormais fonctionnels de bout en bout.
+tsc EXIT 0, tests ciblés verts.

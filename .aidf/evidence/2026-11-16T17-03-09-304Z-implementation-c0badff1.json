@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-16T17-03-09-304Z-65ae39",
+  "type": "implementation",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "implementation recorded manually.",
+  "note": "",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-16T17:03:09.304Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "ed230512a1a65f9df93d08d3f810e396f1ae4ad7119ccdec95a9406bb715e5dd",
+  "hash": "c0badff1ea82a1bedb49776ffbdccf09032291bb7acf2b4a1435d0c5d5ad1fc3"
+}

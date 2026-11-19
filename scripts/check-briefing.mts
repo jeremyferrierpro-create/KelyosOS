@@ -1,0 +1,14 @@
+import { config } from "dotenv"; config({ path: ".env.local" });
+import { provisionRealUser, DEFAULT_REAL_USER_SCOPES } from "../src/lib/kernel/identities";
+const BASE = "http://127.0.0.1:3777";
+const stamp = Date.now().toString(36);
+const email = `br-${stamp}@kelyos.test`, pw = `pw-${stamp}-B!`;
+await provisionRealUser({ email, password: pw, tenantSlug: `br-${stamp}`, label: "br", scopes: [...DEFAULT_REAL_USER_SCOPES, "voice:read", "voice:write", "notification:read"] });
+const lr = await fetch(`${BASE}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, password: pw }) });
+const cookie = lr.headers.get("set-cookie")?.match(/kelyos_session=([^;]+)/)?.[1];
+console.log("login", !!cookie);
+const t0 = Date.now();
+const res = await fetch(`${BASE}/api/voice/briefing`, { headers: { cookie: `kelyos_session=${cookie}` } });
+const body = await res.json().catch(() => null);
+console.log("STATUS", res.status, "en", Date.now() - t0, "ms");
+console.log(JSON.stringify(body?.data ?? body?.error ?? body).slice(0, 1500));

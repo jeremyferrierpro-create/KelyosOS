@@ -342,14 +342,17 @@ describe("KelyOS Launcher", () => {
       );
       // Gouvernance : le lanceur ne tue JAMAIS un processus arbitraire/étranger. Chaque appel
       // RÉEL à `spawn("taskkill", …)` ne peut cibler que (a) l'enfant qu'il a lui-même lancé
-      // (`childProcess.pid`) ou (b) NOTRE propre verrou de développement (`.next/dev/lock`,
-      // donc `lock.pid`) — la réclamation d'une instance dégradée du même projet.
+      // (`childProcess.pid`), (b) NOTRE propre verrou de développement (`.next/dev/lock`,
+      // donc `lock.pid`) — la réclamation d'une instance dégradée du même projet — ou
+      // (c) `ownPid` : le sidecar vocal que CE projet a lancé et consigné dans
+      // `logs/voice-bridge.pid` (recyclage d'un bridge périmé, spec 060).
       const killCalls = [...source.matchAll(/spawn\(\s*"taskkill"[\s\S]*?\[([^\]]*)\]/g)].map(
         (m) => m[1],
       );
       expect(killCalls.length).toBeGreaterThanOrEqual(1);
       for (const args of killCalls) {
-        const targetsOwn = args.includes("childProcess.pid") || args.includes("lock.pid");
+        const targetsOwn =
+          args.includes("childProcess.pid") || args.includes("lock.pid") || args.includes("ownPid");
         expect(targetsOwn).toBe(true);
       }
       // L'arrêt propre de l'enfant lancé doit rester prévu.
@@ -584,9 +587,14 @@ describe("KelyOS Launcher", () => {
     });
 
     it("kelyos.bat reste l'entrée canonique vers le lanceur launch.ts", () => {
-      expect(bat).toContain("launch.ts");
-      // tsx local direct, pas de npx fragile.
-      expect(bat).toMatch(/tsx\.cmd/);
+      // Chaîne : kelyos.bat → scripts/kelyos-launch.vbs → tsx scripts/launch.ts.
+      // Le .bat délègue au .vbs (masquage console) ; le .vbs invoque le tsx
+      // local — jamais de npx fragile.
+      expect(bat).toContain("kelyos-launch.vbs");
+      const launchVbs = fs.readFileSync(path.join(root, "scripts", "kelyos-launch.vbs"), "utf8");
+      expect(launchVbs).toContain("launch.ts");
+      expect(launchVbs).toContain("tsx");
+      expect(launchVbs).not.toMatch(/npx/i);
     });
   });
 });

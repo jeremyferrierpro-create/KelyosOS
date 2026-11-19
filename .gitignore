@@ -72,3 +72,6 @@ kelyos-hidden.vbs
 # venv local TTS (NeuTTS) — jamais commité
 .venv-tts/
 /build.log
+
+# runtimes locaux de modèles (llama.cpp b12360 Vulkan, ~139 Mo) — jamais versionnés
+tools/llama/

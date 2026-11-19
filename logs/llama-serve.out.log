@@ -1,0 +1,16 @@
+[llama-serve] D:\ALL_JARVIS\aria\tools\llama\llama-server.exe
+[llama-serve] modèle : LFM3-Audio-2B-Q4_K_M.gguf
+[llama-serve] mmproj : mmproj-LFM3-Audio-2B-Q4_0.gguf
+[llama-serve] écoute 127.0.0.1:8080 (loopback uniquement)
+[llama:err] 0.00.004.432 I srv  llama_server: initializing ...
+[llama:err] 0.00.536.753 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[llama:err] 0.00.537.523 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[llama:err] 0.00.557.633 I srv    load_model: loading model 'C:\Users\jerem\.cache\huggingface\hub\models--LiquidAI--LFM3-Audio-2B-GGUF\snapshots\39670cb5c42e9c4bfe046519ba7ffbe47f9552ad\LFM3-Audio-2B-Q4_K_M.gguf'
+[llama:err] 0.02.683.998 I cmn          init: llama threadpool init, n_threads = 4
+[llama:err] 0.03.668.464 W init_audio: audio input is in experimental stage and may have reduced quality:
+    https://github.com/ggml-org/llama.cpp/discussions/13759
+[llama:err] 0.03.670.132 I srv    load_model: loaded multimodal model, 'C:\Users\jerem\.cache\huggingface\hub\models--LiquidAI--LFM3-Audio-2B-GGUF\snapshots\39670cb5c42e9c4bfe046519ba7ffbe47f9552ad\mmproj-LFM3-Audio-2B-Q4_0.gguf'
+[llama:err] 0.03.787.381 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 16384, kv_unified = 'true'
+[llama:err] 0.03.807.006 I srv  server_run_i: model loaded
+0.03.807.059 [llama:err] I srv  server_on_li: listening on http://127.0.0.1:8080
+[llama-serve] PRÊT — http://127.0.0.1:8080 (/health, /v1/models, /v1/realtime)

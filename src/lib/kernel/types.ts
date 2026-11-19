@@ -124,6 +124,38 @@ export const SCOPE = {
   settingsWrite: "settings:write",
   storageRead: "storage:read",
   storageWrite: "storage:write",
+  // Feature 060 (P084/C-133) — la voix est une capacité de COMMUNICATION à part :
+  // `voice:read` sonde les moteurs et lit l'état des sessions vocales ;
+  // `voice:write` ouvre/coupe une session vocale (donc une connexion audio vers
+  // le modèle local). Aucune des deux n'entre dans DEFAULT_REAL_USER_SCOPES :
+  // délivrance au compte-gouttes par `operator-account.ts --grant`, grantée en
+  // base par la migration 0035 (additive, aux porteurs de mission:read/write).
+  voiceRead: "voice:read",
+  voiceWrite: "voice:write",
+  // Feature 060 (T030, FR-009/FR-015) — l'agent OS Windows est une capacité
+  // À PART : `os:execute` autorise les intents `os.*` (ouvrir une app, lire
+  // un fichier, saisir du texte borné). Distincte de `voice:write` : parler
+  // n'est pas piloter le poste. Délivrée par la migration 0037 aux porteurs
+  // de `voice:write` — jamais dans DEFAULT_REAL_USER_SCOPES.
+  osExecute: "os:execute",
+  // Feature 065 (P089, phase 3, FR-009) — le harnais AIDF est un domaine à
+  // part : `aidf:read` consulte les documents de gouvernance `.aidf/docs/`
+  // et l'état des gates ; `aidf:write` propose/écrit leur contenu via la
+  // chaîne #09 (mission + approbation `aidf.doc.update` consommée une fois).
+  // Délivrées par la migration 0045 aux porteurs d'`os:execute` — jamais
+  // dans DEFAULT_REAL_USER_SCOPES ; extension au compte-gouttes par
+  // `operator-account.ts --grant`.
+  aidfRead: "aidf:read",
+  aidfWrite: "aidf:write",
+  // Feature 069 — l'Atelier (usine à projet web) est un domaine à part :
+  // `atelier:read` lit projets, docs et fichiers ; `atelier:write` crée un
+  // projet, lance une étape du pipeline et édite un document. Distinctes de
+  // `project:*` (le socle Espace de travail) : on peut piloter un espace sans
+  // produire de projet web, et inversement. Accordées en base par la
+  // migration 0050 aux porteurs de `project:write` — jamais dans
+  // DEFAULT_REAL_USER_SCOPES.
+  atelierRead: "atelier:read",
+  atelierWrite: "atelier:write",
 } as const;
 
 export function hasScope(p: Principal, scope: string): boolean {

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-13T14-01-14-519Z-8e001f",
+  "type": "gate-run",
+  "status": "PASS",
+  "gate": "implementation-entry",
+  "phase": "implementation",
+  "summary": "implementation-entry (entry) -> PASS",
+  "note": "",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-13T14:01:14.519Z",
+  "checks": [
+    {
+      "id": "previous-planning",
+      "type": "previous-gate",
+      "status": "PASS",
+      "reason": "Prior gates PASS: planning-exit.",
+      "evidence": null
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [],
+  "previous": "45a37f11b57316bf86f0ab00a9996280b65df26891c11c2f7467fd69e1ddb4c0",
+  "hash": "006aabc1d96a9b0c63925fe3ddf864ce7b7d9b7171850d37bf8c2fd9df565536"
+}

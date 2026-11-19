@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-17T08-08-00-867Z-4be2ae",
+  "type": "verification",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "specs/065 phase 2 T101/T102 PASS — lanceurs dock OsLaunchers (espace Poste, OS_DOCK_TARGETS installed===true) + audit apps reel (28 cibles, chemins absolus verifies, scripts/audit-app-paths.ps1). Live check-os-launchers.ts 9/9 : alias open code -> chemin absolu 67c -> sidecar -> lancement reel ; deny-list basename powershell.exe par chemin -> 400 ; deny #09 -> queued->cancelled (bug transition corrige dans route decision) ; approvalId rejoue -> 409. Borne app passee a 260 (catalogue + sidecar MAX_APP_CHARS). vitest os-* 51/51, kernel approvals 34/34, tsc EXIT 0, eslint 0 erreur. Effets reels : OpenCode + VS Code ouverts une fois chacun.",
+  "note": "specs/065 phase 2 T101/T102 PASS — lanceurs dock OsLaunchers (espace Poste, OS_DOCK_TARGETS installed===true) + audit apps reel (28 cibles, chemins absolus verifies, scripts/audit-app-paths.ps1). Live check-os-launchers.ts 9/9 : alias open code -> chemin absolu 67c -> sidecar -> lancement reel ; deny-list basename powershell.exe par chemin -> 400 ; deny #09 -> queued->cancelled (bug transition corrige dans route decision) ; approvalId rejoue -> 409. Borne app passee a 260 (catalogue + sidecar MAX_APP_CHARS). vitest os-* 51/51, kernel approvals 34/34, tsc EXIT 0, eslint 0 erreur. Effets reels : OpenCode + VS Code ouverts une fois chacun.",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-17T08:08:00.867Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "024eeaa41111fe45c506b4bee6f8d94b7495e61bebd51cb922cae4ed4a667482",
+  "hash": "2e75f847d1d007b70849397fc9134aecf0693f79a7558604eecc0d683d2ab55e"
+}

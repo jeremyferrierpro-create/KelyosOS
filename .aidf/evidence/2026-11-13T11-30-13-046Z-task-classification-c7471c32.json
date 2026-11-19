@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-13T11-30-13-045Z-7dd902",
+  "type": "task-classification",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "Chantier: moteur vocal et conversation dedie Kelyos — classification intake: nouvelle feature agentique, local-first, spec Spec Kit requise avant implementation. Phase workflow: intake.",
+  "note": "Chantier: moteur vocal et conversation dedie Kelyos — classification intake: nouvelle feature agentique, local-first, spec Spec Kit requise avant implementation. Phase workflow: intake.",
+  "createdBy": "human",
+  "humanApproval": true,
+  "approvedBy": "jerem",
+  "createdAt": "2026-11-13T11:30:13.045Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "PASS",
+      "reason": "Approved by jerem"
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [],
+  "previous": "651c2276a3766adef62d10f5fc804e1ab7a3d7e08cd57cab342ab6f1876e54f6",
+  "hash": "c7471c32f3ca22b09474655af96952732c66c2329ebf9db462ffcf15aff2947c"
+}

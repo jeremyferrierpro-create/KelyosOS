@@ -75,25 +75,6 @@ export default function ControlCenter() {
               <Tile
                 onClick={() => {
                   setOpen(false);
-                  useOS.getState().setVoiceMode(true);
-                }}
-                icon="AudioLines"
-                label="Voice Mode"
-                sub="Hands-free"
-                color="#7c6cff"
-                wide
-              />
-              <Tile
-                active={settings.voiceEnabled}
-                onClick={() => setSettings({ voiceEnabled: !settings.voiceEnabled })}
-                icon={settings.voiceEnabled ? "Volume2" : "VolumeX"}
-                label="Kelyos Voice"
-                sub={settings.voiceEnabled ? "On" : "Muted"}
-                color="#22d3ee"
-              />
-              <Tile
-                onClick={() => {
-                  setOpen(false);
                   useOS.getState().openApp("settings");
                 }}
                 icon="BrainCircuit"

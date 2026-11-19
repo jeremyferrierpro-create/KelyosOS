@@ -7,7 +7,7 @@
 - **Document de référence** : `docs/AUDIT-COMPLET-JARVIS-2026-11-10.md` et la base de
   connaissances AIDF sous `docs/vibecoding/`.
 
-## 1. Existant mesuré (ne pas réinventer)
+## 1. Existant mesuré (ne pas réinventer, modifier les prénoms des agents et concerver une parité homme / femme)
 
 - **7 agents** déjà câblés : Atlas, Sage, Forge, Quill, Iris, Ledger, Echo — chacun avec un
   rôle dans `useKelyos`/`useOS`, routés par `brainRouter` (Ollama par rôle → OpenRouter → simulation).

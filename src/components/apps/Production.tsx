@@ -107,7 +107,24 @@ export default function Production() {
     }
   }, [voiceRequest, load]);
 
-  const deal = (hub?.deal.data ?? null) as { title?: string; stage?: string; amountCents?: number } | null;
+  const deal = (hub?.deal.data ?? null) as { title?: string; stage?: string; amountCents?: number; projectId?: string | null } | null;
+
+  // specs/062 Phase 4 (T014) : artefacts dev de l'espace projet lié au deal —
+  // lecture seule via /api/dev/* (git, environnements, diagnostic).
+  const [devInfo, setDevInfo] = useState<{ git?: { ok?: boolean; branch?: string; clean?: boolean; error?: string }; envs?: { dockerAvailable?: boolean; compose?: string[] }; ops?: { files?: number } } | null>(null);
+  useEffect(() => {
+    const pid = deal?.projectId;
+    setDevInfo(null);
+    if (!pid) return;
+    const q = `project=${encodeURIComponent(pid)}`;
+    void Promise.all([
+      fetch(`/api/dev/git/status?${q}`).then((r) => r.json()),
+      fetch(`/api/dev/envs?${q}`).then((r) => r.json()),
+      fetch(`/api/dev/ops?${q}`).then((r) => r.json()),
+    ]).then(([g, e, o]) => setDevInfo({
+      git: g?.data?.git, envs: e?.data?.envs, ops: o?.data?.ops,
+    })).catch(() => setDevInfo(null));
+  }, [deal?.projectId]);
 
   return (
     <div data-testid="production-app" className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto bg-[#05060a] p-5 text-text0">
@@ -171,6 +188,24 @@ export default function Production() {
           </Section>
           <Section title="File d'envoi (outbox gouvernée)" block={hub.outbox} action={{ label: "Ouvrir Mail", onClick: () => openApp("mail") }}>
             <p className="text-[13px]">{JSON.stringify(hub.outbox.data)?.slice(0, 200)}</p>
+          </Section>
+          {/* T014 : artefacts dev de l'espace projet lié — lecture seule, même kernel_project_id que la production. */}
+          <Section
+            title="Développement (espace projet)"
+            block={deal?.projectId ? { ok: true, data: null } : { ok: false, code: "no_project", message: "Aucun espace projet lié à cette affaire." }}
+            action={{ label: "Ouvrir Dev", onClick: () => openApp("dev") }}
+          >
+            {deal?.projectId ? (
+              devInfo ? (
+                <p className="text-[13px]">
+                  Git : {devInfo.git?.ok ? `${devInfo.git.branch}${devInfo.git.clean ? " (propre)" : " (modifié)"}` : devInfo.git?.error ?? "?"}
+                  {" · "}Environnements : {devInfo.envs?.dockerAvailable ? `docker ok, ${(devInfo.envs.compose ?? []).length} compose` : "docker absent"}
+                  {" · "}{devInfo.ops?.files ?? 0} fichiers workspace
+                </p>
+              ) : <p className="text-[13px] text-text2">Chargement des artefacts dev…</p>
+            ) : (
+              <p className="text-[13px] text-text2">Liez un espace projet à l'affaire dans le CRM pour voir git, environnements et fichiers.</p>
+            )}
           </Section>
         </div>
       )}

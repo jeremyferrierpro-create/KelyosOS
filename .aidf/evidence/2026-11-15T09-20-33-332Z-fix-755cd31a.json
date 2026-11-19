@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-15T09-20-33-332Z-a42288",
+  "type": "fix",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "060 voix: cause racine silence = teardown() remettait FSM a 'ended' (terminal) -> 'start' rejete -> response.create jamais envoye (commits acceptes, audio bufferise, zero reponse). Fix: teardown->idle + reset idle dans startSession. Prouve navigateur reel (Playwright+WAV speech/silence): 3 tours response.created->output_audio.delta->response.done. Brief 500: cle claim 102->94 car (UUID sans tirets).",
+  "note": "060 voix: cause racine silence = teardown() remettait FSM a 'ended' (terminal) -> 'start' rejete -> response.create jamais envoye (commits acceptes, audio bufferise, zero reponse). Fix: teardown->idle + reset idle dans startSession. Prouve navigateur reel (Playwright+WAV speech/silence): 3 tours response.created->output_audio.delta->response.done. Brief 500: cle claim 102->94 car (UUID sans tirets).",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-15T09:20:33.332Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "2af5dd95f56788ecca5eee4ca7395546758777048aebd77eeddcf79d69c7c7ec",
+  "hash": "755cd31aeb36587126d2c5bf10cd4ee7e04433ffb79742eae6fa898f4a2d80fa"
+}

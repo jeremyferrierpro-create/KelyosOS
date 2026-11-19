@@ -43,10 +43,10 @@ describe("skill.load — Fonctionnel (Campagne A)", () => {
 
   it("refuse un skill non référencé par le moteur (moindre privilège)", async () => {
     const result = (await skillLoad.run(
-      { skillId: "postgresql", engineId: "voice-engine" },
+      { skillId: "postgresql", engineId: "vision-engine" },
       ctx(),
     )) as R;
-    // voice-engine does not reference "postgresql"
+    // vision-engine does not reference "postgresql"
     expect(result.ok).toBe(false);
     expect(result.error).toContain("moindre privilège");
   });

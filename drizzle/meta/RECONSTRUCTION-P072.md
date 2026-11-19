@@ -64,3 +64,18 @@ Les préfixes `0005`, `0006`, `0007`, `0008` n'ont **aucun** fichier corresponda
 - `0032_pipeline_followups_schedules` — idx 32 — when `1793780799390` (2026-11-04) — base live · `drizzle.__drizzle_migrations.created_at` de l'enregistrement au hash `fedda4f296e5…`
 - `0033_mail_accounts` — idx 33 — when `1794225945328` (2026-11-09) — base live · `drizzle.__drizzle_migrations.created_at` de l'enregistrement au hash `04c553f5acfc…`
 - `0034_calendar_events` — idx 34 — when `0` (AUCUNE source : fichier non committé au 10/11/2026) — ajouté localement mais pas encore enregistré dans le dépôt
+- `0035_voice_scopes` — idx 35 — when `0` (AUCUNE source : fichier non committé au 13/11/2026) — ajouté localement mais pas encore enregistré dans le dépôt (grants additifs `voice:read`/`voice:write`, spec 060 / P084 / C-133) — **enregistré en base le 14/11/2026** par `apply-all`
+- `0036_voice_turns` — idx 36 — when `0` (AUCUNE source : fichier non committé au 14/11/2026) — ajouté localement mais pas encore enregistré dans le dépôt (table `kernel_voice_turns`, audit des tours vocaux, spec 060 / T024 / FR-012) — **enregistré en base le 14/11/2026** par `apply-all`
+- `0037_os_execute_scope` — idx 37 — when `0` (AUCUNE source : fichier non committé au 14/11/2026) — ajouté localement mais pas encore enregistré dans le dépôt (portée `os:execute` aux porteurs de `voice:write`, spec 060 / T030 / FR-009) — **enregistré en base le 14/11/2026** par `apply-all`
+- `0038_approval_executed` — idx 38 — when `0` (AUCUNE source : fichier non committé au 14/11/2026) — ajouté localement mais pas encore enregistré dans le dépôt (colonne `executed_at` + consommation unique CAS des approbations, spec 060 / T032)
+- `0039_dwwm_module_catalog` — idx 39 — when `1794843950865` (2026-11-16) — base live · `drizzle.__drizzle_migrations.created_at` de l'enregistrement
+- `0040_voice_memory` — idx 40 — when `1794848378727` (2026-11-16) — base live · `drizzle.__drizzle_migrations.created_at` de l'enregistrement
+- `0041_aidf_skills_index` — idx 41 — when `1794851636877` (2026-11-16) — base live · `drizzle.__drizzle_migrations.created_at` de l'enregistrement
+- `0042_voice_routines` — idx 42 — when `1794855080855` (2026-11-16) — base live · `drizzle.__drizzle_migrations.created_at` de l'enregistrement
+- `0043_routine_notification_kinds` — idx 43 — when `1794855111706` (2026-11-16) — base live · `drizzle.__drizzle_migrations.created_at` de l'enregistrement
+- `0044_capability_failures` — idx 44 — when `1794898636798` (2026-11-17) — base live · `drizzle.__drizzle_migrations.created_at` de l'enregistrement
+- `0045_aidf_scopes` — idx 45 — when `1794904721543` (2026-11-17) — base live · `drizzle.__drizzle_migrations.created_at` de l'enregistrement
+- `0046_voice_external_voices` — idx 46 — when `1794911180202` (2026-11-17) — base live · `drizzle.__drizzle_migrations.created_at` de l'enregistrement
+- `0047_memory_trust` — idx 47 — when `1794988474444` (2026-11-18) — base live · `drizzle.__drizzle_migrations.created_at` de l'enregistrement
+- `0048_memory_embeddings` — idx 48 — when `1794995438603` (2026-11-18) — base live · `drizzle.__drizzle_migrations.created_at` de l'enregistrement
+- `0049_voice_memory_stats` — idx 49 — when `1795027183134` (2026-11-18) — base live · `drizzle.__drizzle_migrations.created_at` de l'enregistrement

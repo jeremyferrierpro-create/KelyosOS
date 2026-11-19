@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-17T19-22-58-226Z-974a49",
+  "type": "repair",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "Audit 060-067 + réparations B1/B2/B3/B4/C2 : B1 try/catch global handleToolCall + function_call_output de secours (session muette) ; B2 rappel mémoire filtré (stopwords + score>=2, suppression récents inconditionnels dans /api/brain/ollama) ; B3 SpeechBudget budget de parole (4 phrases/560 car. conversation, 8/1100 système) + prompt 1-3 phrases ; B4 recyclage auto session sur erreur contexte amont (cooldown 90s) + log payload erreurs bridge ; C2 RoutinesSection Dashboard (spec 066 T011). tsc EXIT 0, vitest speech-budget 5/5, eslint 0 erreur. E2E voice-tts en cours (latence CPU ~2-3min, timeouts ajustés 240s).",
+  "note": "Audit 060-067 + réparations B1/B2/B3/B4/C2 : B1 try/catch global handleToolCall + function_call_output de secours (session muette) ; B2 rappel mémoire filtré (stopwords + score>=2, suppression récents inconditionnels dans /api/brain/ollama) ; B3 SpeechBudget budget de parole (4 phrases/560 car. conversation, 8/1100 système) + prompt 1-3 phrases ; B4 recyclage auto session sur erreur contexte amont (cooldown 90s) + log payload erreurs bridge ; C2 RoutinesSection Dashboard (spec 066 T011). tsc EXIT 0, vitest speech-budget 5/5, eslint 0 erreur. E2E voice-tts en cours (latence CPU ~2-3min, timeouts ajustés 240s).",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-17T19:22:58.226Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "ed20cea5082a3a2b6fa644e69c00650e2afb01826ca62d6f02f354f4a836a7be",
+  "hash": "4d91fa516a182fac02f1caa417462b9893cfed5c7c09e9539ecce99efbefda0f"
+}

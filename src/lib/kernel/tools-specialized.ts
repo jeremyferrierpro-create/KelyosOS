@@ -78,15 +78,21 @@ const skillLoad: ToolDefinition<SkillLoadInputT> = {
       };
     }
 
-    // 3) Charger le contenu SKILL.md depuis le filesystem
-    const skillDir = path.resolve(ctx.root, ".agent", "skills", input.skillId);
-    const skillMdPath = path.join(skillDir, "SKILL.md");
+    // 3) Charger le contenu SKILL.md depuis le filesystem.
+    // `.agent/skills` est la voie historique ; `.qoder/skills` est le
+    // répertoire materialisé par l'adaptateur AIDF/Qoder (le lien
+    // `.agent/skills` → `.qoder/skills` a été retiré car il dupliquait
+    // chaque skill dans la découverte AIDF et bloquait tout le registre).
+    const skillMdPath = [
+      path.resolve(ctx.root, ".agent", "skills", input.skillId, "SKILL.md"),
+      path.resolve(ctx.root, ".qoder", "skills", input.skillId, "SKILL.md"),
+    ].find((p) => fs.existsSync(p));
 
-    if (!fs.existsSync(skillMdPath)) {
+    if (!skillMdPath) {
       return {
         tool: "skill.load",
         ok: false,
-        error: `Fichier SKILL.md introuvable pour "${input.skillId}" (chemin attendu: .agent/skills/${input.skillId}/SKILL.md).`,
+        error: `Fichier SKILL.md introuvable pour "${input.skillId}" (cherché dans .agent/skills/ et .qoder/skills/).`,
         skillId: input.skillId,
       };
     }
