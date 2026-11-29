@@ -450,3 +450,46 @@ C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\project\.venv\Lib\site-packag
 2026-11-27 13:25:47,885 INFO [omnivoice.model] Idle timeout reached. Unloading VoiceStudio model to free VRAM.
 2026-11-27 13:25:48,438 INFO [omnivoice.asr] Idle timeout reached. Unloading capture ASR (SherpaDictationBackend) to free memory.
 2026-11-27 13:25:48,681 INFO [omnivoice.watermark] Idle timeout reached. Released the AudioSeal watermark models.
+INFO:     Started server process [16204]
+INFO:     Waiting for application startup.
+2026-11-29 14:52:47,663 INFO [omnivoice.api] Startup watchdog armed: thread dump if startup exceeds 300s (#632).
+2026-11-29 14:52:47,721 WARNING [omnivoice.run_sentinel] Previous backend run (pid 1704, version 0.5.8) ended uncleanly — crash record written to last_run_crash.json (last activity: none recorded).
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:3900 (Press CTRL+C to quit)
+2026-11-29 14:52:49,307 INFO [omnivoice.api] Published 2 media-tool directories on PATH so dependencies can find ffmpeg/ffprobe (#1256)
+2026-11-29 14:52:58,908 INFO [omnivoice.hf_progress] hf_progress: installed tqdm patch on huggingface_hub.utils.tqdm
+2026-11-29 14:53:00,691 INFO [omnivoice.setup.models] Loaded 45 models from C:\Program Files\VoiceStudio\resources\backend\config\models.yaml
+2026-11-29 14:53:02,317 INFO [omnivoice.gpu_self_test] GPU self-test: failed AcceleratorError: CUDA error: no kernel image is available for execution on the device
+2026-11-29 14:53:02,956 INFO [omnivoice.model] downloads: Xet disabled → legacy LFS (hf_xet 1.6.0 installed=True), high_perf=False
+2026-11-29 14:53:04,494 INFO [omnivoice.mcp] MCP app mounted at /mcp
+2026-11-29 14:53:05,705 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.schemas
+2026-11-29 14:53:05,706 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.tables
+2026-11-29 14:53:05,706 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.types
+2026-11-29 14:53:05,706 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.constraints
+2026-11-29 14:53:05,706 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.defaults
+2026-11-29 14:53:05,708 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.comments
+2026-11-29 14:53:05,708 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.checkconstraint_byname
+2026-11-29 14:53:05,803 INFO [mcp.server.streamable_http_manager] StreamableHTTP session manager started
+2026-11-29 14:53:05,805 INFO [omnivoice.api] MCP server mounted at /mcp
+2026-11-29 14:53:05,830 INFO [omnivoice.api] Deferred startup complete — all routes live.
+C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\project\.venv\Lib\site-packages\torch\nn\utils\weight_norm.py:144: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+2026-11-29 14:53:42,082 INFO [omnivoice.watermark] AudioSeal generator loaded (16-bit message mode)
+2026-11-29 14:53:42,085 INFO [omnivoice.watermark] AudioSeal generator prefetched in the background
+2026-11-29 14:54:32,203 INFO [omnivoice.api] Startup performance selections reconciled: {'tts': {'engine': 'omnivoice', 'model': 'k2-fsa/OmniVoice', 'label': 'OmniVoice'}, 'asr': {'engine': 'faster-whisper', 'model': 'deepdml/faster-whisper-large-v3-turbo-ct2', 'label': None}, 'translation': {'engine': 'argos', 'model': 'argos', 'label': None}, 'dictation': {'engine': 'offline-whisper', 'model': 'sherpa-whisper-tiny', 'label': 'Whisper Tiny'}}
+2026-11-29 14:54:32,275 INFO [omnivoice.model] Preloading TTS model in background…
+2026-11-29 14:54:32,276 INFO [omnivoice.model] GPU pool sized to 1 worker(s) — 4.1 GB free / 5.0 GB per job (cap 4)
+2026-11-29 14:54:32,278 INFO [omnivoice.model] Importing PyTorch & VoiceStudio runtime…
+2026-11-29 14:54:38,831 WARNING [omnivoice.model] Quadro P2000 (sm_61) is an older NVIDIA GPU: this PyTorch build no longer supports this GPU generation, so PyTorch engines run on the CPU. Installing another CUDA build will not help. The Vulkan engines (e.g. audio.cpp, CosyVoice GGUF, OmniVoice GGUF) can use this GPU.
+2026-11-29 14:54:38,833 WARNING [omnivoice.model] Falling back to CPU: this GPU is unsupported by the installed PyTorch build (set OMNIVOICE_FORCE_CUDA=1 to force CUDA anyway).
+2026-11-29 14:54:38,835 INFO [omnivoice.model] Loading VoiceStudio model on device: cpu
+2026-11-29 14:54:38,837 INFO [omnivoice.model] PyTorch Whisper preload skipped; ASR will load on demand.
+Loading weights:   0%|          | 0/313 [00:00<?, ?it/s]Loading weights:  51%|█████     | 159/313 [00:00<00:00, 1582.72it/s]Loading weights: 100%|██████████| 313/313 [00:00<00:00, 1671.03it/s]
+Loading weights:   0%|          | 0/527 [00:00<?, ?it/s]Loading weights:  50%|████▉     | 262/527 [00:00<00:00, 2606.41it/s]Loading weights:  99%|█████████▉| 523/527 [00:00<00:00, 2496.20it/s]Loading weights: 100%|██████████| 527/527 [00:00<00:00, 2510.82it/s]
+2026-11-29 14:54:43,075 INFO [omnivoice.model] VoiceStudio model loaded successfully.
+2026-11-29 14:54:43,077 INFO [omnivoice.model] Preload complete — model ready.
+2026-11-29 14:54:43,109 WARNING [omnivoice.api] Capture ASR preload skipped: Licence not accepted for csukuangfj/sherpa-onnx-whisper-tiny. Review and accept it in Model Catalogue.
+2026-11-29 15:08:43,189 INFO [omnivoice.watermark] Idle watermark models are prefetch-warmed but unused; granting one more idle window before releasing.
+2026-11-29 15:09:13,189 INFO [omnivoice.watermark] Idle timeout reached. Released the AudioSeal watermark models.
+2026-11-29 15:09:43,187 INFO [omnivoice.model] Idle timeout reached. Unloading VoiceStudio model to free VRAM.
+2026-11-29 15:09:43,747 INFO [omnivoice.asr] Idle timeout reached. Unloading capture ASR (SherpaDictationBackend) to free memory.

@@ -1,0 +1,58 @@
+{
+  "runId": "ops-2026-11-29T16-07-13-770Z",
+  "startedAt": "2026-11-29T16:07:13.770Z",
+  "finishedAt": "2026-11-29T16:09:51.041Z",
+  "verdict": "PASS",
+  "stoppedAt": null,
+  "steps": [
+    {
+      "id": "security-audit",
+      "kind": "verify",
+      "name": "npm audit (high+)",
+      "status": "PASS",
+      "command": "cmd.exe /c npm audit --audit-level=high",
+      "exitCode": 0,
+      "durationMs": 1889,
+      "reason": "Exit code 0.",
+      "stdoutTail": "# npm audit report\n\nesbuild  <=0.24.2\nSeverity: moderate\nesbuild enables any website to send any requests to the development server and read the response - https://github.com/advisories/GHSA-67mh-4wv8-2f99\nfix available via `npm audit fix --force`\nWill install drizzle-kit@0.18.1, which is a breaking change\nnode_modules/@esbuild-kit/core-utils/node_modules/esbuild\n  @esbuild-kit/core-utils  *\n  Depends on vulnerable versions of esbuild\n  node_modules/@esbuild-kit/core-utils\n    @esbuild-kit/esm-loader  *\n    Depends on vulnerable versions of @esbuild-kit/core-utils\n    node_modules/@esbuild-kit/esm-loader\n      drizzle-kit  0.19.0 - 1.0.0-beta.1-fd8bfcc\n      Depends on vulnerable versions of @esbuild-kit/esm-loader\n      node_modules/drizzle-kit\n\n4 moderate severity vulnerabilities\n\nTo address all issues (including breaking changes), run:\n  npm audit fix --force\n",
+      "stderrTail": ""
+    },
+    {
+      "id": "lint",
+      "kind": "verify",
+      "name": "ESLint",
+      "status": "PASS",
+      "command": "node node_modules/eslint/bin/eslint.js .",
+      "exitCode": 0,
+      "durationMs": 26917,
+      "reason": "Exit code 0.",
+      "stdoutTail": "g  '_url' is defined but never used   @typescript-eslint/no-unused-vars\n  33:41  warning  '_init' is defined but never used  @typescript-eslint/no-unused-vars\n\nD:\\ALL_JARVIS\\aria\\src\\lib\\routines\\store.ts\n  9:19  warning  'isNull' is defined but never used  @typescript-eslint/no-unused-vars\n  9:27  warning  'sql' is defined but never used     @typescript-eslint/no-unused-vars\n\nD:\\ALL_JARVIS\\aria\\src\\lib\\session\\sessionClient.test.ts\n  101:27  warning  '_drop' is assigned a value but never used  @typescript-eslint/no-unused-vars\n\nD:\\ALL_JARVIS\\aria\\src\\lib\\validators\\index.test.ts\n  2:31  warning  'MissionCreateSchema' is defined but never used  @typescript-eslint/no-unused-vars\n\nD:\\ALL_JARVIS\\aria\\src\\lib\\voice\\bridge.test.ts\n  9:7  warning  'append' is assigned a value but never used  @typescript-eslint/no-unused-vars\n\nD:\\ALL_JARVIS\\aria\\src\\lib\\voice\\resolvers.ts\n  313:19  warning  'dict' is assigned a value but never used  @typescript-eslint/no-unused-vars\n\nD:\\ALL_JARVIS\\aria\\src\\lib\\voice\\voicestudio-actions.test.ts\n   6:3   warning  'VS_TOOLS' is defined but never used        @typescript-eslint/no-unused-vars\n  34:27  warning  '_omit' is assigned a value but never used  @typescript-eslint/no-unused-vars\n\nD:\\ALL_JARVIS\\aria\\src\\lib\\voice\\vram-budget.ts\n  105:9  warning  'estFor' is assigned a value but never used  @typescript-eslint/no-unused-vars\n\nD:\\ALL_JARVIS\\aria\\src\\store\\useKelyos.ts\n  16:3   warning  'extractName' is defined but never used   @typescript-eslint/no-unused-vars\n  17:3   warning  'isMission' is defined but never used     @typescript-eslint/no-unused-vars\n  18:3   warning  'planMission' is defined but never used   @typescript-eslint/no-unused-vars\n  27:27  warning  'BrainRequest' is defined but never used  @typescript-eslint/no-unused-vars\n  29:10  warning  'useMail' is defined but never used       @typescript-eslint/no-unused-vars\n\n✖ 234 problems (0 errors, 234 warnings)\n  0 errors and 4 warnings potentially fixable with the `--fix` option.\n\n",
+      "stderrTail": ""
+    },
+    {
+      "id": "test",
+      "kind": "test",
+      "name": "Vitest complet",
+      "status": "PASS",
+      "command": "node node_modules/vitest/vitest.mjs run",
+      "exitCode": 0,
+      "durationMs": 56175,
+      "reason": "Exit code 0.",
+      "stdoutTail": "\n RUN  v4.1.12 D:/ALL_JARVIS/aria\n\n\n Test Files  342 passed | 4 skipped (346)\n      Tests  4056 passed | 22 skipped (4078)\n   Start at  17:07:43\n   Duration  55.38s (transform 12.83s, setup 0ms, import 199.51s, tests 42.76s, environment 92ms)\n\n",
+      "stderrTail": "\u001b[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:\n  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `\"type\": \"module\"` in the closest package.json\nSet `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.\u001b[39m\n"
+    },
+    {
+      "id": "build",
+      "kind": "build",
+      "name": "Next.js build (webpack)",
+      "status": "PASS",
+      "command": "node node_modules/next/dist/bin/next build --webpack",
+      "exitCode": 0,
+      "durationMs": 72287,
+      "reason": "Exit code 0.",
+      "stdoutTail": "├ ƒ /api/mail/accounts\n├ ƒ /api/mail/accounts/oauth/callback\n├ ƒ /api/mail/events\n├ ƒ /api/mail/messages\n├ ƒ /api/mail/reply\n├ ƒ /api/mail/reply/suggest\n├ ƒ /api/memory\n├ ƒ /api/memory/recall\n├ ƒ /api/missions\n├ ƒ /api/missions/[id]/approvals\n├ ƒ /api/missions/[id]/approvals/[approvalId]/decision\n├ ƒ /api/notifications\n├ ƒ /api/notifications/[id]\n├ ƒ /api/os/execute\n├ ƒ /api/planner/mission\n├ ƒ /api/production/deal\n├ ƒ /api/production/projects/[id]/deliverables\n├ ƒ /api/production/projects/[id]/summary\n├ ƒ /api/production/projects/[id]/time-entries\n├ ƒ /api/projects\n├ ƒ /api/projects/[id]/workspace\n├ ƒ /api/rag/documents\n├ ƒ /api/rag/search\n├ ƒ /api/routines\n├ ƒ /api/routines/[id]\n├ ƒ /api/runtime/catalogue\n├ ƒ /api/runtime/catalogue/skills\n├ ƒ /api/runtime/decision/explain\n├ ƒ /api/runtime/demo\n├ ƒ /api/runtime/diagnostic\n├ ƒ /api/runtime/engines\n├ ƒ /api/runtime/health\n├ ƒ /api/runtime/identity\n├ ƒ /api/runtime/missions\n├ ƒ /api/runtime/missions/[id]\n├ ƒ /api/runtime/missions/[id]/audit\n├ ƒ /api/runtime/missions/[id]/cancel\n├ ƒ /api/runtime/missions/[id]/execute\n├ ƒ /api/runtime/missions/[id]/start\n├ ƒ /api/search\n├ ƒ /api/session\n├ ƒ /api/settings\n├ ƒ /api/settings/pricing\n├ ƒ /api/settings/pricing/rate-cards\n├ ƒ /api/skills\n├ ƒ /api/storage\n├ ƒ /api/voice/audit\n├ ƒ /api/voice/brief\n├ ƒ /api/voice/briefing\n├ ƒ /api/voice/briefings\n├ ƒ /api/voice/briefings/[id]\n├ ƒ /api/voice/briefings/[id]/pdf\n├ ƒ /api/voice/briefings/today\n├ ƒ /api/voice/failures\n├ ƒ /api/voice/library\n├ ƒ /api/voice/memory\n├ ƒ /api/voice/memory/extract\n├ ƒ /api/voice/models\n├ ƒ /api/voice/proposals\n├ ƒ /api/voice/session\n├ ƒ /api/voice/speak\n├ ƒ /api/voice/status\n├ ƒ /api/voice/transcribe\n├ ƒ /api/voice/voicestudio/apply\n├ ƒ /api/voice/voicestudio/profiles\n├ ƒ /api/voice/voicestudio/proposals\n├ ƒ /api/voice/voicestudio/stage\n├ ƒ /api/voice/voicestudio/status\n├ ƒ /api/voice/vram\n├ ƒ /api/weather\n└ ○ /icon.svg\n\n\n○  (Static)   prerendered as static content\nƒ  (Dynamic)  server-rendered on demand\n\n",
+      "stderrTail": ""
+    }
+  ],
+  "deployStep": null
+}

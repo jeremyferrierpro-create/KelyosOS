@@ -30696,3 +30696,19 @@ Traceback (most recent call last):
            ~~~~~~~~~~~~~~~~~~~~^^^
 ConnectionResetError: [WinError 10054] Une connexion existante a dû être fermée par l’hôte distant
 ----------------------------------------
+[os-agent] démarré sur http://127.0.0.1:3780 — allowlist ['app.open', 'file.read', 'ui.key', 'ui.type', 'window.list'] — jeton dans logs/os-agent.token
+[os-agent] dÃ©marrÃ© sur http://127.0.0.1:3780 â€” allowlist ['app.open', 'file.read', 'ui.key', 'ui.type', 'window.list'] â€” jeton dans logs/os-agent.token
+[os-agent] "GET /health HTTP/1.1" 200 -
+[os-agent] "GET /health HTTP/1.1" 200 -
+[os-agent] "GET /health HTTP/1.1" 200 -
+[os-agent] "GET /health HTTP/1.1" 200 -
+[os-agent] "GET /health HTTP/1.1" 200 -
+[os-agent] "GET /health HTTP/1.1" 200 -
+[os-agent] "GET /health HTTP/1.1" 200 -
+[os-agent] "GET /health HTTP/1.1" 200 -
+[os-agent] "GET /health HTTP/1.1" 200 -
+[os-agent] "GET /health HTTP/1.1" 200 -
+[os-agent] "GET /health HTTP/1.1" 200 -
+[os-agent] "GET /health HTTP/1.1" 200 -
+[os-agent] "GET /health HTTP/1.1" 200 -
+[os-agent] "GET /health HTTP/1.1" 200 -

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-29T16-10-13-786Z-263eee",
+  "type": "verification",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "Phase C durcissement : C1 node:crypto sorti du graphe client (build webpack PASS) ; C2 DOMPurify sanitize-html.ts sur corps mail ; C3 kernel #09 decision route vérifiée authentifiée (resolveAuth fail-closed + scopes missionWrite/toolExecute + tenant + CAS + decidedBy=principal.id) ; limite AIDF: framework 0.4.2 ne sait pas produire approval.authenticated=true (aucun mécanisme de signature) — requireAuthenticatedApproval reste false, remontée upstream requise ; C4 pipeline ops complet PASS (security-audit/lint/test/build exit 0) ; eslint 0 erreurs (était 56) ; tsc EXIT 0 ; vitest ciblés 60/60.",
+  "note": "Phase C durcissement : C1 node:crypto sorti du graphe client (build webpack PASS) ; C2 DOMPurify sanitize-html.ts sur corps mail ; C3 kernel #09 decision route vérifiée authentifiée (resolveAuth fail-closed + scopes missionWrite/toolExecute + tenant + CAS + decidedBy=principal.id) ; limite AIDF: framework 0.4.2 ne sait pas produire approval.authenticated=true (aucun mécanisme de signature) — requireAuthenticatedApproval reste false, remontée upstream requise ; C4 pipeline ops complet PASS (security-audit/lint/test/build exit 0) ; eslint 0 erreurs (était 56) ; tsc EXIT 0 ; vitest ciblés 60/60.",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-29T16:10:13.786Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "e0b06595d2a4b46a95cab5a4ee5dde4dff4bd29ad231a47c891db73f54bbd6ce",
+  "hash": "96a761e082431ec3886ee5f62e9a5b9e32b0679240505b6a9c4796027e434a3d"
+}

@@ -1,0 +1,42 @@
+# AIDF operations pipeline — fichier projet (Phase C durcissement, 2026-11-29).
+# Steps run sequentially; the run stops on the first non-PASS step
+# (le flag `blocking` n'est pas lu par aidf 0.4.2 : tout echec arrete).
+# Commands are executed without a shell: no pipes, redirects or operators.
+# Execution requires --allow-exec or security.allowCommandExecution=true.
+#
+# Adaptations projet :
+#  - `npm`/`npx` ne sont pas spawnables sous Windows (spawn shell:false -> ENOENT) :
+#    on invoque les binaires via `node` ou `cmd.exe /c`.
+#  - build = `next build --webpack` : Turbopack refuse une allocation ~4.4 Go
+#    (2-3 Go libres sur ce poste) ; webpack est la voie prouvée (16.4.6).
+#  - audit = `npm audit --audit-level=high` : exit 0 tant qu'aucune vuln
+#    high/critical (4 moderate documentees subsistent, risque accepte).
+schemaVersion: 1
+pipeline:
+  steps:
+    - id: security-audit
+      kind: verify
+      name: npm audit (high+)
+      command: "cmd.exe /c npm audit --audit-level=high"
+      timeoutMs: 120000
+    - id: lint
+      kind: verify
+      name: ESLint
+      command: "node node_modules/eslint/bin/eslint.js ."
+      timeoutMs: 300000
+    - id: test
+      kind: test
+      name: Vitest complet
+      command: "node node_modules/vitest/vitest.mjs run"
+      timeoutMs: 600000
+    - id: build
+      kind: build
+      name: Next.js build (webpack)
+      command: "node node_modules/next/dist/bin/next build --webpack"
+      timeoutMs: 600000
+  # Pas d'etape deploy : Kelyos est un runtime local (pas de cible de deploiement).
+  # Le pipeline s'arrete donc au build ; un deploy eventuel ajoutera une etape
+  # `kind: deploy` + rollback explicite.
+monitoring:
+  # Optional continuous checks run by "aidf ops watch".
+  steps: []

@@ -643,3 +643,5 @@ Traceback (most recent call last):
            ~~~~~~~~~~~~~~~~~~~~^^^
 ConnectionResetError: [WinError 10054] Une connexion existante a dû être fermée par l’hôte distant
 ----------------------------------------
+[tts-agent] démarrage sur 127.0.0.1:3781 — 4 voix déclarées
+[tts-agent] dÃ©marrage sur 127.0.0.1:3781 â€” 4 voix dÃ©clarÃ©es

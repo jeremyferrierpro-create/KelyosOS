@@ -2440,3 +2440,40 @@
 [voice-bridge] ← response.output_item.done
 [voice-bridge] en écoute sur 127.0.0.1:3778/voice
 [voice-bridge] amont ws://127.0.0.1:8080/v1/realtime · Kelyos http://127.0.0.1:3777
+[voice-bridge] en écoute sur 127.0.0.1:3778/voice
+[voice-bridge] amont ws://127.0.0.1:8080/v1/realtime · Kelyos http://127.0.0.1:3777
+[voice-bridge] session validée : d8d4b069…
+[voice-bridge] amont connecté (d8d4b069…)
+[voice-bridge] ← session.created
+[voice-bridge] → session.update
+[voice-bridge] ← session.updated
+[voice-bridge] → append #1
+[voice-bridge] → input_audio_buffer.commit
+[voice-bridge] → response.cancel
+[voice-bridge] → response.create
+[voice-bridge] → append #50
+[voice-bridge] → append #100
+[voice-bridge] ← input_audio_buffer.committed
+[voice-bridge] ← conversation.item.added
+[voice-bridge] ← conversation.item.done
+[voice-bridge] ← response.created
+[voice-bridge] ← response.output_item.added
+[voice-bridge] ← response.function_call_arguments.delta
+[voice-bridge] → append #150
+[voice-bridge] ← response.function_call_arguments.done
+[voice-bridge] ← response.output_item.done
+[voice-bridge] ← response.done
+[voice-bridge] → conversation.item.create
+[voice-bridge] → append #200
+[voice-bridge] ← error: conversation.item.create: a function call output must follow the response that called it
+[voice-bridge] client fermé session=d8d4b069… c2s=216 s2c=39
+[voice-bridge] session validée : 1611f70d…
+[voice-bridge] amont connecté (1611f70d…)
+[voice-bridge] ← session.created
+[voice-bridge] → session.update
+[voice-bridge] ← response.content_part.added
+[voice-bridge] ← response.output_text.delta
+[voice-bridge] ← session.updated
+[voice-bridge] → append #1
+[voice-bridge] → append #50
+[voice-bridge] client fermé session=1611f70d… c2s=80 s2c=2

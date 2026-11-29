@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-29T16-01-29-381Z-84296f",
+  "type": "verification",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "Phase C3 authentification approbations: CONSTATS framework-aidf 0.4.2 - aucun chemin de code ne produit approval.authenticated=true (evidence.mjs hardcode false/declared ; pas de signature/HMAC). requireAuthenticatedApproval=true rendrait security/release gates IMPASSABLES -> decision: conserver false, WARN assume. La vraie authentification vit dans le kernel #09 (session+scope+CAS+empreinte argsHash), PROVEN. Recommandation upstream: signer les approvals (HMAC cle locale).",
+  "note": "Phase C3 authentification approbations: CONSTATS framework-aidf 0.4.2 - aucun chemin de code ne produit approval.authenticated=true (evidence.mjs hardcode false/declared ; pas de signature/HMAC). requireAuthenticatedApproval=true rendrait security/release gates IMPASSABLES -> decision: conserver false, WARN assume. La vraie authentification vit dans le kernel #09 (session+scope+CAS+empreinte argsHash), PROVEN. Recommandation upstream: signer les approvals (HMAC cle locale).",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-29T16:01:29.381Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "56c4c228173ae3c42b536b5acf13a7cc99e5b4960be5742bff34ccad8204e451",
+  "hash": "e0b06595d2a4b46a95cab5a4ee5dde4dff4bd29ad231a47c891db73f54bbd6ce"
+}
