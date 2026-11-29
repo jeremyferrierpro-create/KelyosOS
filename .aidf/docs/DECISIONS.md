@@ -243,11 +243,16 @@ accepted as adapter mismatch, not a functional gap for this host.
 ### Consequences
 - Governance depends on agent compliance with the skill — weaker than native
   rules; mitigated by evidence/gates being CLI-verifiable regardless of agent.
-- Upstream `devin` adapter requested as Phase E item.
+- Upstream `devin` adapter: **contribution package prepared 2026-11-29** at
+  `contrib/aidf-adapter-devin/` (`devin.mjs` + `PATCHES.md` + `PR.md`) —
+  no public upstream repo could be identified for `framework-aidf`
+  (npm-only distribution), so the patch is ready to apply wherever the
+  framework source lives.
 
 ### Evidence
 `aidf doctor` WARN runtime-skill-discovery/runtime-rule-activation;
-`.devin/skills/aidf/SKILL.md`; context selection verified 2026-11-29.
+`.devin/skills/aidf/SKILL.md`; context selection verified 2026-11-29;
+`contrib/aidf-adapter-devin/` (syntax-checked `devin.mjs`).
 
 ## ADR-008 — Accept declared-only AIDF approvals pending upstream auth mechanism
 

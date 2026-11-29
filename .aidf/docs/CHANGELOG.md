@@ -40,6 +40,12 @@ recorded here. Format based on Keep a Changelog; versions follow the project.
 - Docs PRD/TRD/PLAN/SECURITY/DECISIONS/CHANGELOG refreshed to 0.3.0 —
   **pending jerem re-validation** ; USECASES/WIREFRAMES/VERSIONS →
   NOT_APPLICABLE (Spec Kit canonical).
+- Phase E : secret revocation executed — **770 kernel_sessions révoquées**
+  en Neon (0 active restantes), `logs/os-agent.token` supprimé ; owner a
+  décidé de ne PAS purger l'historique git (RR-005 closed).
+- `contrib/aidf-adapter-devin/` : contribution upstream framework-aidf
+  (adaptateur `devin` — `devin.mjs` + PATCHES.md + PR.md) ; aucun repo
+  public upstream identifié, patch prêt à appliquer (ADR-007).
 
 ### Added
 - AIDF governance layer installed (`.aidf/`, adapter qoder) — 131 files,

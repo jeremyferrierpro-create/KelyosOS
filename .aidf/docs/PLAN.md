@@ -64,7 +64,7 @@ validated_by: jerem
 | P-R1 | Scope creep / half-finished chantiers | high | Spec Kit + REGISTRE discipline, honest NOT_PROVEN | agent | open |
 | P-R2 | Neon remote dependency blocks offline dev | med | accepted; documented (RR-002) | owner | accepted |
 | P-R3 | Regressions without hosted CI | med | vitest+tsc+eslint+ops pipeline gate per deliverable | agent | mitigated |
-| P-R4 | Secrets remain in git history (sessions/tokens revoked?) | high | owner must revoke sessions + decide history purge | owner | **open — action required** |
+| P-R4 | Secrets remain in git history | high | **closed 2026-11-29** — 770 sessions révoquées (Neon), token supprimé, pas de purge (dépôt local, décision owner) | owner | closed |
 | P-R5 | AIDF declared approvals not authenticated (framework limit) | med | documented; upstream feature requested | owner + upstream | open |
 
 ## 7. Spec Kit linkage

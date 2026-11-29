@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-29T16-32-36-641Z-0bb65f",
+  "type": "security-review",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "RR-005 resolu : 770 kernel_sessions actives révoquées en Neon (UPDATE revoked_at, verifie 0 active / 1174 total) suite aux cookies kelyos_session exposes dans l'historique git ; logs/os-agent.token supprime (sidecar le regenere au prochain lancement) ; decision owner : PAS de purge git filter-repo (deploy local). Phase E : ADR-006 confirme moteurs profonds NOT_APPLICABLE ; contrib/aidf-adapter-devin prepare (devin.mjs + PATCHES.md + PR.md, node --check OK) — upstream framework-aidf sans repo public identifie, patch pret a appliquer.",
+  "note": "RR-005 resolu : 770 kernel_sessions actives révoquées en Neon (UPDATE revoked_at, verifie 0 active / 1174 total) suite aux cookies kelyos_session exposes dans l'historique git ; logs/os-agent.token supprime (sidecar le regenere au prochain lancement) ; decision owner : PAS de purge git filter-repo (deploy local). Phase E : ADR-006 confirme moteurs profonds NOT_APPLICABLE ; contrib/aidf-adapter-devin prepare (devin.mjs + PATCHES.md + PR.md, node --check OK) — upstream framework-aidf sans repo public identifie, patch pret a appliquer.",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-29T16:32:36.641Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "731b7b198266bef7f16fa520d92b426bbaff32160f629f207c28427956c2ef24",
+  "hash": "330179cf5b2622e767f9533a33574182e7ecbe9e9def1e8eb4007735bfc17b20"
+}

@@ -129,7 +129,7 @@ The following operations require explicit human approval before execution:
 | RR-002 | Neon stores data in cloud (not fully local-first for persistence) | owner | 2026-11 | pragmatic DB choice; documented |
 | RR-003 | ~~No automated npm audit gate~~ | — | — | **resolved 2026-11-29**: `npm audit --audit-level=high` is ops pipeline step 1 |
 | RR-004 | AIDF evidence approvals are declared-only (`authenticated:false`); framework 0.4.2 has no signing mechanism | owner | 2026-11-29 | kernel #09 approvals ARE authenticated; gap is AIDF-side evidence only — upstream feature requested |
-| RR-005 | Secrets (session cookies, agent token) remain in git history after untracking | owner | 2026-11-29 | revoke sessions + optional `git filter-repo` purge — owner decision pending |
+| RR-005 | ~~Secrets in git history~~ | owner | resolved 2026-11-29 | **Resolved**: 770 sessions révoquées en base Neon (0 active), `os-agent.token` supprimé, owner a décidé de NE PAS purger l'historique (dépôt local) |
 
 ## 10. Validation record
 
