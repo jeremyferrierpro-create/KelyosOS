@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T10:53:30.752Z",
-  "lastHash": "3164250e7ca4564261b902a17914601caa5e09648e32fd7860c60a3acb275731",
+  "updatedAt": "2026-11-29T11:17:01.452Z",
+  "lastHash": "ffc2bef6a9ac7db5ece3c98905d4855e0ac82c151e2a249cc2c2032734dc2e43",
   "entries": [
     {
       "id": "ev-2026-11-13T11-24-39-987Z-c7a2f4",
@@ -1650,6 +1650,20 @@
       "approvalMethod": "none",
       "file": ".aidf/evidence/2026-11-29T10-53-30-750Z-gate-run-3164250e.json",
       "hash": "3164250e7ca4564261b902a17914601caa5e09648e32fd7860c60a3acb275731"
+    },
+    {
+      "id": "ev-2026-11-29T11-17-01-449Z-91dd3c",
+      "type": "audit",
+      "status": "PASS",
+      "gate": null,
+      "phase": null,
+      "createdAt": "2026-11-29T11:17:01.449Z",
+      "humanApproval": false,
+      "approvedBy": null,
+      "authenticatedApproval": false,
+      "approvalMethod": "none",
+      "file": ".aidf/evidence/2026-11-29T11-17-01-450Z-audit-ffc2bef6.json",
+      "hash": "ffc2bef6a9ac7db5ece3c98905d4855e0ac82c151e2a249cc2c2032734dc2e43"
     }
   ]
 }

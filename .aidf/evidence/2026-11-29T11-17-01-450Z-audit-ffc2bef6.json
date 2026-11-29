@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-29T11-17-01-449Z-91dd3c",
+  "type": "audit",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "Phase A stabilisation: 5 commits (3cf1980 secrets/gitignore, 70be912 aidf 0.4.2, 108898e skills/spec-kit, e65014c features 070-074+harnais aidf, a729666 logs). Secrets untracks: cj.txt, v5-cookies.txt, os-agent.token. config.json currentPhase=implementation. doctor PASS, evidence verify 134 records. Working tree propre hors docs/neutts (submodule non configure).",
+  "note": "Phase A stabilisation: 5 commits (3cf1980 secrets/gitignore, 70be912 aidf 0.4.2, 108898e skills/spec-kit, e65014c features 070-074+harnais aidf, a729666 logs). Secrets untracks: cj.txt, v5-cookies.txt, os-agent.token. config.json currentPhase=implementation. doctor PASS, evidence verify 134 records. Working tree propre hors docs/neutts (submodule non configure).",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-29T11:17:01.449Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "3164250e7ca4564261b902a17914601caa5e09648e32fd7860c60a3acb275731",
+  "hash": "ffc2bef6a9ac7db5ece3c98905d4855e0ac82c151e2a249cc2c2032734dc2e43"
+}
