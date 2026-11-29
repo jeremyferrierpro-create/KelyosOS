@@ -1,6 +1,12 @@
 # 073 — Atelier : livraison professionnelle complète
 
-**Statut** : ADMISE le 20/11/2026 — retour test propriétaire sur
+**Statut** : ADMISE le 20/11/2026 — **DÉCOMPOSÉE le 29/11/2026** en 5
+sous-chantiers admis séparément (décision propriétaire) :
+**079** moteur doc (FR-001/002/003/011), **080** design system
+(FR-005/009), **081** code multi-étapes (FR-004), **082** preview +
+livraison (FR-006/007), **083** devis→ERP (FR-008). Cette spec reste
+le document de référence des exigences globales ; les FR/SC sont
+répartis dans les sous-specs.
 l'atelier (specs/069) : « le projet livré n'était pas complet —
 quelques fichiers de code, le design oublié ; avant le ZIP il faut
 pouvoir tester le projet dans un navigateur embarqué ; le CDC doit
