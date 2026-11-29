@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-29T19-30-29-667Z-df55bd",
+  "type": "implementation-change",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "spec 079 moteur doc : doc-sections/doc-budget/skills-catalog pures + doc-engine multi-passes + docs.ts delegation + verify 11 docs + role planner doc + filtre .engine + sonde 15/15 ; vitest atelier+planner 407 verts, tsc 0, eslint 0 err",
+  "note": "spec 079 moteur doc : doc-sections/doc-budget/skills-catalog pures + doc-engine multi-passes + docs.ts delegation + verify 11 docs + role planner doc + filtre .engine + sonde 15/15 ; vitest atelier+planner 407 verts, tsc 0, eslint 0 err",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-29T19:30:29.667Z",
+  "checks": [
+    {
+      "id": "files-captured",
+      "status": "PASS",
+      "reason": "29 file(s) from git"
+    }
+  ],
+  "commands": [],
+  "files": [
+    ".aidf/evidence/index.json",
+    "logs/os-agent.log",
+    "logs/tts-agent.log",
+    "logs/voice-bridge.log",
+    "logs/voice-bridge.pid",
+    "logs/voice-llama.log",
+    "logs/voice-llama.pid",
+    "logs/voicestudio-backend.log",
+    "src/lib/atelier/deliver.ts",
+    "src/lib/atelier/docs.ts",
+    "src/lib/atelier/store.ts",
+    "src/lib/planner/config.ts",
+    "src/lib/planner/planner.test.ts",
+    "src/lib/planner/providers/ollama.test.ts",
+    ".aidf/evidence/2026-11-29T18-28-59-061Z-implementation-change-9da3fb79.json",
+    ".aidf/evidence/2026-11-29T18-53-40-675Z-implementation-change-39a4b2d0.json",
+    ".aidf/evidence/2026-11-29T18-58-21-847Z-verification-8935c8d3.json",
+    ".aidf/evidence/2026-11-29T19-06-46-859Z-implementation-change-1b9e4971.json",
+    "scripts/check-atelier-doc-engine.ts",
+    "specs/079-atelier-moteur-doc/tasks.md",
+    "src/lib/atelier/doc-budget.test.ts",
+    "src/lib/atelier/doc-budget.ts",
+    "src/lib/atelier/doc-engine.test.ts",
+    "src/lib/atelier/doc-engine.ts",
+    "src/lib/atelier/doc-sections.test.ts",
+    "src/lib/atelier/doc-sections.ts",
+    "src/lib/atelier/docs.test.ts",
+    "src/lib/atelier/skills-catalog.test.ts",
+    "src/lib/atelier/skills-catalog.ts"
+  ],
+  "limitations": [
+    "File list is not a review of the content or quality of the change."
+  ],
+  "previous": "1b9e4971b2e67d1e899df7813e82701b8f228c0846717498c64f5f37375d6092",
+  "hash": "b5f901125beaf675db79aede9ce77df972219dfad1cbee55c9c0d771413f0692"
+}

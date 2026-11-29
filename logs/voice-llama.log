@@ -8932,3 +8932,183 @@
 [llama:err] 1.06.706.904 W init: embeddings required but some input tokens were not marked as outputs -> overriding
 [llama:err] 1.26.793.419 W init: embeddings required but some input tokens were not marked as outputs -> overriding
 [llama:err] 1.31.567.878 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama-serve] D:\ALL_JARVIS\aria\tools\llama\llama-server.exe
+[llama-serve] modèle : LFM3-Audio-2B-Q4_K_M.gguf
+[llama-serve] mmproj : mmproj-LFM3-Audio-2B-Q4_0.gguf
+[llama-serve] écoute 127.0.0.1:8080 (loopback uniquement)
+[llama:err] 0.00.006.633 I srv  llama_server: initializing ...
+[llama:err] 0.00.215.588 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[llama:err] 0.00.216.129 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[llama:err] 0.00.226.861 I srv    load_model: loading model 'C:\Users\jerem\.cache\huggingface\hub\models--LiquidAI--LFM3-Audio-2B-GGUF\snapshots\39670cb5c42e9c4bfe046519ba7ffbe47f9552ad\LFM3-Audio-2B-Q4_K_M.gguf'
+[llama:err] 0.01.862.229 I cmn          init: llama threadpool init, n_threads = 4
+[llama:err] 0.02.150.793 W init_audio: audio input is in experimental stage and may have reduced quality:
+    https://github.com/ggml-org/llama.cpp/discussions/13759
+[llama:err] 0.02.150.871 I srv    load_model: loaded multimodal model, 'C:\Users\jerem\.cache\huggingface\hub\models--LiquidAI--LFM3-Audio-2B-GGUF\snapshots\39670cb5c42e9c4bfe046519ba7ffbe47f9552ad\mmproj-LFM3-Audio-2B-Q4_0.gguf'
+[llama:err] 0.02.205.087 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 16384, kv_unified = 'true'
+[llama:err] 0.02.214.419 I srv  server_run_i: model loaded
+0.02.214.434 I srv  server_on_li: listening on http://127.0.0.1:8080
+[llama-serve] PRÊT — http://127.0.0.1:8080 (/health, /v1/models, /v1/realtime)
+[llama:err] 1.55.010.598 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[llama:err] 1.55.010.686 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+[llama:err] 2.13.008.834 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.17.328.279 [llama:err] W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.22.528.728 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.25.030.377 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.25.083.680 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.25.134.548 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.25.187.959 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.25.236.898 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.25.288.410 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.25.335.781 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.25.383.404 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.25.432.304 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.25.478.973 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.25.515.231 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.25.588.582 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.25.644.640 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.25.691.581 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.25.739.259 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.25.787.412 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.25.837.933 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.25.889.344 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.25.937.026 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.25.987.605 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.26.035.875 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.26.086.786 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.26.137.670 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.26.187.300 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.26.236.830 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.26.283.878 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.26.331.311 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.26.381.029 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.26.431.583 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.26.478.448 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.26.537.293 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.26.589.771 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.26.641.236 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.26.690.014 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.26.739.787 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.26.789.597 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.26.840.388 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.26.874.867 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.26.923.596 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.26.972.240 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.27.215.750 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.27.616.625 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.27.934.379 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.27.982.612 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.28.036.407 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.41.204.330 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.41.258.964 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.41.925.306 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.41.978.194 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.42.987.713 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.43.050.623 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.43.516.131 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.43.619.817 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.44.236.228 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.44.298.782 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.45.514.990 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.45.565.205 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.46.769.385 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.46.828.139 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.47.227.251 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.47.292.391 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.48.748.222 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.48.864.849 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.50.321.949 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.50.385.989 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 2.55.868.964 W srv          stop: cancel task, id_task = 0
+2.55.869.007 I slot      release: id  0 | task 0 | stop processing: n_tokens = 0, truncated = 0
+[llama-serve] D:\ALL_JARVIS\aria\tools\llama\llama-server.exe
+[llama-serve] modèle : LFM3-Audio-2B-Q4_K_M.gguf
+[llama-serve] mmproj : mmproj-LFM3-Audio-2B-Q4_0.gguf
+[llama-serve] écoute 127.0.0.1:8080 (loopback uniquement)
+[llama:err] 0.00.007.243 I srv  llama_server: initializing ...
+[llama:err] 0.00.208.741 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[llama:err] 0.00.209.336 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[llama:err] 0.00.217.466 I srv    load_model: loading model 'C:\Users\jerem\.cache\huggingface\hub\models--LiquidAI--LFM3-Audio-2B-GGUF\snapshots\39670cb5c42e9c4bfe046519ba7ffbe47f9552ad\LFM3-Audio-2B-Q4_K_M.gguf'
+[llama:err] 0.01.813.941 I cmn          init: llama threadpool init, n_threads = 4
+[llama:err] 0.02.109.866 W init_audio: audio input is in experimental stage and may have reduced quality:
+    https://github.com/ggml-org/llama.cpp/discussions/13759
+[llama:err] 0.02.110.011 I srv    load_model: loaded multimodal model, 'C:\Users\jerem\.cache\huggingface\hub\models--LiquidAI--LFM3-Audio-2B-GGUF\snapshots\39670cb5c42e9c4bfe046519ba7ffbe47f9552ad\mmproj-LFM3-Audio-2B-Q4_0.gguf'
+[llama:err] 0.02.164.039 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 16384, kv_unified = 'true'
+[llama:err] 0.02.173.137 I srv  server_run_i: model loaded
+0.02.173.155 I srv  server_on_li: listening on http://127.0.0.1:8080
+[llama-serve] PRÊT — http://127.0.0.1:8080 (/health, /v1/models, /v1/realtime)
+[llama:err] 0.18.503.230 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[llama:err] 0.18.503.334 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+[llama:err] 0.21.121.514 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 0.25.269.879 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 0.31.045.659 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 0.39.205.282 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 0.39.263.795 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 0.39.317.869 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 0.39.375.181 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 0.39.428.216 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 0.39.482.616 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 0.39.520.651 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 0.49.407.016 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 0.49.497.244 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 1.03.655.114 W srv          stop: cancel task, id_task = 0
+[llama:err] 1.03.655.411 I slot      release: id  0 | task 0 | stop processing: n_tokens = 0, truncated = 0
+[llama:err] 1.22.138.788 I slot get_availabl: id  1 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[llama:err] 1.22.138.850 I slot launch_slot_: id  1 | task 126 | processing task, is_child = 0
+[llama:err] 2.22.512.141 W srv          stop: cancel task, id_task = 126
+2.22.512.238 I slot      release: id  1 | task 126 | stop processing: n_tokens = 0, truncated = 0
+[llama-serve] D:\ALL_JARVIS\aria\tools\llama\llama-server.exe
+[llama-serve] modèle : LFM3-Audio-2B-Q4_K_M.gguf
+[llama-serve] mmproj : mmproj-LFM3-Audio-2B-Q4_0.gguf
+[llama-serve] écoute 127.0.0.1:8080 (loopback uniquement)
+[llama:err] 0.00.007.390 I srv  llama_server: initializing ...
+[llama:err] 0.00.210.615 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[llama:err] 0.00.211.162 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[llama:err] 0.00.218.569 I srv    load_model: loading model 'C:\Users\jerem\.cache\huggingface\hub\models--LiquidAI--LFM3-Audio-2B-GGUF\snapshots\39670cb5c42e9c4bfe046519ba7ffbe47f9552ad\LFM3-Audio-2B-Q4_K_M.gguf'
+[llama:err] 0.01.808.170 I cmn          init: llama threadpool init, n_threads = 4
+[llama:err] 0.02.127.118 W init_audio: audio input is in experimental stage and may have reduced quality:
+    https://github.com/ggml-org/llama.cpp/discussions/13759
+[llama:err] 0.02.127.241 I srv    load_model: loaded multimodal model, 'C:\Users\jerem\.cache\huggingface\hub\models--LiquidAI--LFM3-Audio-2B-GGUF\snapshots\39670cb5c42e9c4bfe046519ba7ffbe47f9552ad\mmproj-LFM3-Audio-2B-Q4_0.gguf'
+[llama:err] 0.02.184.013 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 16384, kv_unified = 'true'
+[llama:err] 0.02.194.492 I srv  server_run_i: model loaded
+0.02.194.512 I srv  server_on_li: listening on http://127.0.0.1:8080
+[llama-serve] PRÊT — http://127.0.0.1:8080 (/health, /v1/models, /v1/realtime)
+[llama:err] 0.31.094.704 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[llama:err] 0.31.095.308 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+[llama:err] 0.41.146.306 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 0.45.667.155 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 0.55.069.468 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 1.04.301.133 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 1.04.416.636 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 1.04.528.377 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 1.04.638.928 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 1.04.716.625 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 1.04.792.551 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 1.04.874.336 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 1.04.930.094 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 1.04.983.944 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 1.07.382.682 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 1.16.665.349 [llama:err] W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 1.16.961.052 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 1.30.754.007 W srv          stop: cancel task, id_task = 0
+1.30.754.048 [llama:err] I slot      release: id  0 | task 0 | stop processing: n_tokens = 0, truncated = 0
+[llama:err] 3.00.458.398 I slot get_availabl: id  1 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[llama:err] 3.00.458.456 I slot launch_slot_: id  1 | task 119 | processing task, is_child = 0
+[llama:err] 3.03.470.954 W srv          stop: cancel task, id_task = 119
+3.03.471.000 I [llama:err] slot      release: id  1 | task 119 | stop processing: n_tokens = 0, truncated = 0
+[llama:err] 3.07.818.705 I slot get_availabl: id  2 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[llama:err] 3.07.818.768 I slot launch_slot_: id  2 | task 121 | processing task, is_child = 0
+[llama:err] 3.08.979.213 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 3.16.652.614 [llama:err] W [llama:err] init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 3.22.014.659 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 3.24.875.083 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 3.24.927.762 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 3.24.978.553 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 3.25.030.006 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 3.25.706.235 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 3.25.759.310 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 3.25.814.388 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 3.25.907.200 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 3.25.961.658 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 3.26.012.884 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[llama:err] 3.29.980.748 W srv          stop: cancel task, id_task = 121
+[llama:err] 3.29.980.826 I slot      release: id  2 | task 121 | stop processing: n_tokens = 0, truncated = 0

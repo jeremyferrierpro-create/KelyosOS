@@ -30,6 +30,9 @@ import { createOllamaProvider } from "@/lib/planner/providers/ollama";
 import { modelForRole, plannerConfig } from "@/lib/planner/config";
 import { KernelError } from "@/lib/kernel/errors";
 import { briefSchema, type Brief } from "./brief";
+import { planForDoc } from "./doc-sections";
+import { generateDocEngine } from "./doc-engine";
+import { skillsForDoc, skillsPromptBlock } from "./skills-catalog";
 import { MAX_DOC_CHARS, STEP_BLOCK_REASON } from "./errors";
 import { findSecretLike } from "./secrets";
 import { getDoc, listDocsMeta, upsertDoc } from "./store";
@@ -83,12 +86,23 @@ function briefBlock(brief: Brief): string {
   return `<brief>\n${JSON.stringify(briefSchema.parse(brief))}\n</brief>`;
 }
 
+interface DocSpec {
+  title: string;
+  sections: string;
+  extra?: string;
+  /** Chemin du doc — active le catalogue de skills (spec 079). */
+  docPath?: string;
+}
+
 function llmDocPrompt(
   project: ProjectLike,
   brief: Brief,
-  spec: { title: string; sections: string; extra?: string },
+  spec: DocSpec,
 ): { system: string; user: string } {
-  const system = `${SYSTEM_BASE} Document attendu : ${spec.title} — sections : ${spec.sections}.${spec.extra ?? ""}`;
+  const skills = spec.docPath ? skillsPromptBlock(spec.docPath) : "";
+  const system =
+    `${SYSTEM_BASE} Document attendu : ${spec.title} — sections : ${spec.sections}.` +
+    `${spec.extra ?? ""}${skills ? `\n${skills}` : ""}`;
   const user = [
     `Projet : ${project.name.slice(0, 120)}`,
     briefBlock(brief),
@@ -111,7 +125,7 @@ function normalizeDocBody(title: string, text: string): string {
 }
 
 async function callConverse(
-  spec: { title: string; sections: string; extra?: string },
+  spec: DocSpec,
   project: ProjectLike,
   brief: Brief,
   deps: GenerateDocDeps,
@@ -152,13 +166,21 @@ async function persistLlmDoc(
   title: string,
   stage: string,
   out: { body: string; model: string; at: string },
+  provenanceExtra?: Record<string, unknown>,
 ): Promise<GeneratedDocRef> {
   const doc = await upsertDoc(scope.tenantId, scope.principalId, project.id, {
     path,
     title,
     body: out.body,
     generatedBy: "llm:converse",
-    provenance: { model: out.model, stage, at: out.at },
+    provenance: {
+      engine: "mono-pass",
+      model: out.model,
+      stage,
+      at: out.at,
+      skills: skillsForDoc(path).map((s) => s.id),
+      ...provenanceExtra,
+    },
   });
   return { path: doc.path, title: doc.title, version: doc.version };
 }
@@ -170,10 +192,18 @@ export async function generateCdc(
   scope: Scope,
   deps: GenerateDocDeps = {},
 ): Promise<GeneratedDocRef & { body: string }> {
+  // spec 079 : le CDC a un plan de sections → moteur multi-passes.
+  // Sans plan (doc non déclaré) → mono-passe historique, inchangé.
+  const plan = planForDoc(CDC_DOC_PATH);
+  if (plan) {
+    const { ref, body } = await generateDocEngine(plan, project, scope, deps);
+    return { ...ref, body };
+  }
   const brief = briefSchema.parse(project.brief);
   const out = await callConverse(
     {
       title: CDC_DOC_TITLE,
+      docPath: CDC_DOC_PATH,
       sections: "`## Vision`, `## Périmètre`, `## Fonctionnalités`, `## Charte graphique` (couleurs et style du brief), `## Contraintes`, `## Critères d'acceptation` (liste à cocher)",
     },
     project,
@@ -193,6 +223,7 @@ export async function generatePlanning(
   const out = await callConverse(
     {
       title: "Planning",
+      docPath: "docs/planning.md",
       sections: "`## Objectifs`, `## Phases` (découpage livrable par livrable), `## Jalons`, `## Risques`",
       extra: " Appuie-toi sur le CDC du projet s'il est fourni en contexte ; sinon reste au niveau du brief.",
     },
@@ -212,6 +243,7 @@ export async function generateArchitecture(
   const out = await callConverse(
     {
       title: "Architecture",
+      docPath: "docs/architecture.md",
       sections: "`## Vue d'ensemble`, `## Composants`, `## Données` (entités principales), `## Intégrations`, `## Décisions`",
       extra: " Stack par défaut : Next.js + TypeScript + Tailwind ; PostgreSQL pour les données.",
     },
@@ -231,6 +263,7 @@ export async function generateTasksDoc(
   const out = await callConverse(
     {
       title: "Tâches",
+      docPath: "docs/tasks.md",
       sections: "`## Backlog` (liste numérotée de tâches atomiques avec critère de fin), `## Ordre suggéré`, `## Definition of Done`",
     },
     project,
@@ -264,7 +297,7 @@ function llmGenerator(
 ) {
   return async (project: ProjectLike, scope: Scope, deps: GenerateDocDeps = {}): Promise<GeneratedDocRef> => {
     const brief = briefSchema.parse(project.brief);
-    const out = await callConverse({ title, sections, extra }, project, brief, deps);
+    const out = await callConverse({ title, sections, extra, docPath: path }, project, brief, deps);
     return persistLlmDoc(project, scope, path, title, stage, out);
   };
 }
@@ -394,12 +427,13 @@ export async function generateVerificationReport(
   const at = (deps.now ?? (() => new Date()))().toISOString();
   const docs = await listDocsMeta(scope.tenantId, scope.principalId, project.id);
 
-  const expected = [
-    { path: CDC_DOC_PATH, label: "CDC" },
-    { path: "docs/planning.md", label: "Planning" },
-    { path: "docs/architecture.md", label: "Architecture" },
-    { path: "docs/tasks.md", label: "Tâches" },
-  ];
+  // spec 079 : les documents canoniques sont la source unique
+  // REGENERABLE_DOCS — le rapport vérifie les 11 (hors lui-même,
+  // auto-référence impossible à l'écriture).
+  const expected = CANONICAL_DOCS.filter((p) => p !== VERIFICATION_DOC_PATH).map((p) => ({
+    path: p,
+    label: REGENERABLE_DOCS[p].title,
+  }));
 
   const checks: VerificationCheck[] = [];
   for (const exp of expected) {
@@ -424,6 +458,15 @@ export async function generateVerificationReport(
       });
     }
   }
+
+  // spec 079 : écarts de relecture moteur (docs/.engine/*/coherence.md).
+  const engineReports = docs.filter((d) => /^docs\/\.engine\/.+\/coherence\.md$/.test(d.path));
+  const coherenceChecks: VerificationCheck[] = engineReports.map((d) => ({
+    label: `Relecture cohérence ${d.path.replace("docs/.engine/", "").replace("/coherence.md", "")}`,
+    ok: true,
+    measured: `v${d.version} · ${String(d.provenance?.gaps ?? "?")} écart(s)`,
+  }));
+  checks.push(...coherenceChecks);
 
   const allOk = checks.every((c) => c.ok);
   const lines = [
@@ -484,5 +527,8 @@ export const REGENERABLE_DOCS: Readonly<Record<string, {
 export function isRegenPath(path: string): boolean {
   return path in REGENERABLE_DOCS;
 }
+
+/** spec 079 : les 11 documents canoniques — source unique de la vérification. */
+export const CANONICAL_DOCS: readonly string[] = Object.keys(REGENERABLE_DOCS);
 
 export type { ProjectView };

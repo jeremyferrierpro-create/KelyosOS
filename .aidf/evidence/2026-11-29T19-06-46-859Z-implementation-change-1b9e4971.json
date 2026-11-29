@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-29T19-06-46-858Z-352b56",
+  "type": "implementation-change",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "spec 079 plan artifacts (plan/research/data-model/contracts/quickstart) + REGISTRE P103 PLANIFIEE",
+  "note": "spec 079 plan artifacts (plan/research/data-model/contracts/quickstart) + REGISTRE P103 PLANIFIEE",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-29T19:06:46.858Z",
+  "checks": [
+    {
+      "id": "files-captured",
+      "status": "PASS",
+      "reason": "16 file(s) from git"
+    }
+  ],
+  "commands": [],
+  "files": [
+    "logs/os-agent.log",
+    "logs/tts-agent.log",
+    "logs/voice-bridge.log",
+    "logs/voice-bridge.pid",
+    "logs/voice-llama.log",
+    "logs/voice-llama.pid",
+    "logs/voicestudio-backend.log",
+    "specs/REGISTRE.md",
+    ".aidf/evidence/2026-11-29T18-28-59-061Z-implementation-change-9da3fb79.json",
+    ".aidf/evidence/2026-11-29T18-53-40-675Z-implementation-change-39a4b2d0.json",
+    ".aidf/evidence/2026-11-29T18-58-21-847Z-verification-8935c8d3.json",
+    "specs/079-atelier-moteur-doc/contracts/doc-engine.md",
+    "specs/079-atelier-moteur-doc/data-model.md",
+    "specs/079-atelier-moteur-doc/plan.md",
+    "specs/079-atelier-moteur-doc/quickstart.md",
+    "specs/079-atelier-moteur-doc/research.md"
+  ],
+  "limitations": [
+    "File list is not a review of the content or quality of the change."
+  ],
+  "previous": "8935c8d316cec32ddd5e6abebe57bce3b4e365400a2cbcdb26dcfc92a14b0b16",
+  "hash": "1b9e4971b2e67d1e899df7813e82701b8f228c0846717498c64f5f37375d6092"
+}

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-29T18-28-59-060Z-18387b",
+  "type": "implementation-change",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "spec 072 plan: unification APP_ACTIONS+atelier.*, couverture dock, ambiguite conversationnelle — artefacts plan/research/data-model/contracts/quickstart, REGISTRE P100 PLANIFIEE",
+  "note": "spec 072 plan: unification APP_ACTIONS+atelier.*, couverture dock, ambiguite conversationnelle — artefacts plan/research/data-model/contracts/quickstart, REGISTRE P100 PLANIFIEE",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-29T18:28:59.060Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "b17cbc2b6411cbec2ea7c8580d5ad35de28a8f1811311e1c779acb054870741a",
+  "hash": "9da3fb79651b412c30c81b8f4be48109aa3f07ffc41078d4b0ebd692b4a6a741"
+}

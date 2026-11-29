@@ -316,7 +316,9 @@ export async function getProjectDetail(
   return {
     project: toProject(project),
     steps: steps.map(toStep),
-    docs: docs.map((d) => toDoc(d, false)),
+    // spec 079 : les artefacts internes du moteur (.engine/) ne sont pas
+    // des documents livrables — ils restent accessibles par getDoc.
+    docs: docs.filter((d) => !d.path.startsWith("docs/.engine/")).map((d) => toDoc(d, false)),
     files: files.map(toFile),
   };
 }
@@ -486,7 +488,7 @@ export async function upsertDoc(
   tenantId: string,
   principalId: string,
   projectId: string,
-  doc: { path: string; title: string; body: string; generatedBy: "llm:converse" | "template" | "user"; provenance?: Record<string, unknown> },
+  doc: { path: string; title: string; body: string; generatedBy: "llm:converse" | "llm:doc-engine" | "template" | "user"; provenance?: Record<string, unknown> },
 ): Promise<DocView> {
   const path = assertDocPath(doc.path);
   if (doc.body.length > MAX_DOC_CHARS) {

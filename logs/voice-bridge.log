@@ -2477,3 +2477,113 @@
 [voice-bridge] → append #1
 [voice-bridge] → append #50
 [voice-bridge] client fermé session=1611f70d… c2s=80 s2c=2
+[voice-bridge] en écoute sur 127.0.0.1:3778/voice
+[voice-bridge] amont ws://127.0.0.1:8080/v1/realtime · Kelyos http://127.0.0.1:3777
+[voice-bridge] session validée : d108d43d…
+[voice-bridge] amont connecté (d108d43d…)
+[voice-bridge] ← session.created
+[voice-bridge] → session.update
+[voice-bridge] ← session.updated
+[voice-bridge] → append #1
+[voice-bridge] → input_audio_buffer.commit
+[voice-bridge] → response.create
+[voice-bridge] → response.cancel
+[voice-bridge] → append #50
+[voice-bridge] → append #100
+[voice-bridge] ← input_audio_buffer.committed
+[voice-bridge] ← conversation.item.added
+[voice-bridge] ← conversation.item.done
+[voice-bridge] ← response.created
+[voice-bridge] ← response.done
+[voice-bridge] ← response.output_item.added
+[voice-bridge] ← response.function_call_arguments.delta
+[voice-bridge] ← response.function_call_arguments.done
+[voice-bridge] ← response.output_item.done
+[voice-bridge] ← error: response.create: commit audio or create a message first
+[voice-bridge] → conversation.item.create
+[voice-bridge] ← response.content_part.added
+[voice-bridge] ← response.output_text.delta
+[voice-bridge] ← response.output_text.done
+[voice-bridge] ← response.content_part.done
+[voice-bridge] client fermé session=d108d43d… c2s=157 s2c=271
+[voice-bridge] amont fermé code=1005 session=?… c2s=157 s2c=271
+[voice-bridge] en écoute sur 127.0.0.1:3778/voice
+[voice-bridge] amont ws://127.0.0.1:8080/v1/realtime · Kelyos http://127.0.0.1:3777
+[voice-bridge] session validée : 56984b36…
+[voice-bridge] amont connecté (56984b36…)
+[voice-bridge] ← session.created
+[voice-bridge] → session.update
+[voice-bridge] ← session.updated
+[voice-bridge] → append #1
+[voice-bridge] → input_audio_buffer.commit
+[voice-bridge] → response.create
+[voice-bridge] ← input_audio_buffer.committed
+[voice-bridge] ← conversation.item.added
+[voice-bridge] ← conversation.item.done
+[voice-bridge] ← response.created
+[voice-bridge] ← response.output_item.added
+[voice-bridge] ← response.function_call_arguments.delta
+[voice-bridge] ← response.function_call_arguments.done
+[voice-bridge] ← response.output_item.done
+[voice-bridge] ← response.done
+[voice-bridge] → conversation.item.create
+[voice-bridge] ← response.content_part.added
+[voice-bridge] ← response.output_text.delta
+[voice-bridge] ← response.output_text.done
+[voice-bridge] ← response.content_part.done
+[voice-bridge] client fermé session=56984b36… c2s=24 s2c=83
+[voice-bridge] amont fermé code=1005 session=?… c2s=24 s2c=83
+[voice-bridge] session validée : 56984b36…
+[voice-bridge] amont connecté (56984b36…)
+[voice-bridge] ← session.created
+[voice-bridge] → session.update
+[voice-bridge] ← session.updated
+[voice-bridge] client fermé session=56984b36… c2s=1 s2c=2
+[voice-bridge] amont fermé code=1005 session=?… c2s=1 s2c=2
+[voice-bridge] en écoute sur 127.0.0.1:3778/voice
+[voice-bridge] amont ws://127.0.0.1:8080/v1/realtime · Kelyos http://127.0.0.1:3777
+[voice-bridge] session validée : b2dd751a…
+[voice-bridge] amont connecté (b2dd751a…)
+[voice-bridge] ← session.created
+[voice-bridge] → session.update
+[voice-bridge] ← session.updated
+[voice-bridge] → append #1
+[voice-bridge] → input_audio_buffer.commit
+[voice-bridge] → response.cancel
+[voice-bridge] ← input_audio_buffer.committed
+[voice-bridge] ← conversation.item.added
+[voice-bridge] ← conversation.item.done
+[voice-bridge] → response.create
+[voice-bridge] ← response.created
+[voice-bridge] ← response.output_item.added
+[voice-bridge] ← response.function_call_arguments.delta
+[voice-bridge] ← response.function_call_arguments.done
+[voice-bridge] ← response.output_item.done
+[voice-bridge] ← response.done
+[voice-bridge] → conversation.item.create
+[voice-bridge] ← response.content_part.added
+[voice-bridge] ← response.output_text.delta
+[voice-bridge] ← response.output_text.done
+[voice-bridge] ← response.content_part.done
+[voice-bridge] client fermé session=b2dd751a… c2s=35 s2c=59
+[voice-bridge] amont fermé code=1005 session=?… c2s=35 s2c=59
+[voice-bridge] session validée : 13aca5c0…
+[voice-bridge] amont connecté (13aca5c0…)
+[voice-bridge] ← session.created
+[voice-bridge] → session.update
+[voice-bridge] ← session.updated
+[voice-bridge] client fermé session=13aca5c0… c2s=1 s2c=2
+[voice-bridge] amont fermé code=1005 session=?… c2s=1 s2c=2
+[voice-bridge] session validée : 89711dff…
+[voice-bridge] amont connecté (89711dff…)
+[voice-bridge] ← session.created
+[voice-bridge] → session.update
+[voice-bridge] ← session.updated
+[voice-bridge] → append #1
+[voice-bridge] → input_audio_buffer.commit
+[voice-bridge] ← input_audio_buffer.committed
+[voice-bridge] ← conversation.item.added
+[voice-bridge] ← conversation.item.done
+[voice-bridge] → response.cancel
+[voice-bridge] client fermé session=89711dff… c2s=32 s2c=5
+[voice-bridge] amont fermé code=1005 session=?… c2s=32 s2c=5

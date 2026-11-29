@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-29T18-53-40-674Z-e6b7e4",
+  "type": "implementation-change",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "spec 072 implementee: APP_ACTIONS unifie (+14 actions, atelier.* migre channel atelier-voice), catalog-voice derive unique, ambiguity.ts+catalog-audit.ts purs, audit genere docs/catalogue-actions-vocal.md (52 PASS), sonde live 15/15, E2E 3/3, fix routage memoire 'note que'",
+  "note": "spec 072 implementee: APP_ACTIONS unifie (+14 actions, atelier.* migre channel atelier-voice), catalog-voice derive unique, ambiguity.ts+catalog-audit.ts purs, audit genere docs/catalogue-actions-vocal.md (52 PASS), sonde live 15/15, E2E 3/3, fix routage memoire 'note que'",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-29T18:53:40.674Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "9da3fb79651b412c30c81b8f4be48109aa3f07ffc41078d4b0ebd692b4a6a741",
+  "hash": "39a4b2d0534aede689b40a25c8bddda01dc8f4927c9686fa718f033d9dcc0d2c"
+}

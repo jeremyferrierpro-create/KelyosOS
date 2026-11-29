@@ -645,3 +645,5 @@ ConnectionResetError: [WinError 10054] Une connexion existante a dû être fermée 
 ----------------------------------------
 [tts-agent] démarrage sur 127.0.0.1:3781 — 4 voix déclarées
 [tts-agent] dÃ©marrage sur 127.0.0.1:3781 â€” 4 voix dÃ©clarÃ©es
+[tts-agent] voix chargée : kelyos (siwis-medium)
+[tts-agent] voix chargÃ©e : kelyos (siwis-medium)

@@ -36,7 +36,7 @@ export const KNOWN_OLLAMA_MODELS = [
 export type KnownOllamaModel = (typeof KNOWN_OLLAMA_MODELS)[number];
 
 /** Rôles d'usage : la conversation, les outils et le code n'ont pas le même besoin. */
-export type OllamaModelRole = "converse" | "tools" | "code";
+export type OllamaModelRole = "converse" | "tools" | "code" | "doc";
 
 /**
  * Affectation par défaut, mesurée sur les tailles : rapide / costaud / spécialisé.
@@ -53,6 +53,10 @@ export const DEFAULT_ROLE_MODELS: Record<OllamaModelRole, string> = {
   // sans la spécialisation. qwen3:4b/lfm2.5 fuient leur raisonnement même avec
   // think:false — écartés du rôle code comme du rôle converse.
   code: "qwen2.5-coder:3b",
+  // 29/11/2026 — spec 079 : rôle documentaire du moteur multi-passes.
+  // Défaut = converse tant qu'aucun bench dédié n'a mesuré un meilleur
+  // modèle pour la rédaction longue (honnêteté : pas de choix inventé).
+  doc: "lfm3:1.7b",
 };
 
 /** Défauts de bornées de planification (plafonds explicites, SC-004). */
@@ -119,6 +123,7 @@ export function plannerConfig(): PlannerConfig {
       converse: pick("OLLAMA_MODEL_CONVERSE", DEFAULT_ROLE_MODELS.converse),
       tools: pick("OLLAMA_MODEL_TOOLS", DEFAULT_ROLE_MODELS.tools),
       code: pick("OLLAMA_MODEL_CODE", DEFAULT_ROLE_MODELS.code),
+      doc: pick("OLLAMA_MODEL_DOC", DEFAULT_ROLE_MODELS.doc),
     },
   };
 }

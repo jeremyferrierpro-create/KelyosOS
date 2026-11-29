@@ -84,6 +84,8 @@ export async function collectDeliverable(
   let bytes = 0;
 
   for (const meta of docsMeta) {
+    // spec 079 : les artefacts internes du moteur (.engine/) ne sont pas livrés.
+    if (meta.path.startsWith("docs/.engine/")) continue;
     const doc = await getDocFn(scope.tenantId, scope.principalId, projectId, meta.path);
     if (findSecretLike(doc.body)) {
       throw KernelError.unprocessable(`Document « ${meta.path} » refusé dans le livrable : forme de secret détectée.`, {

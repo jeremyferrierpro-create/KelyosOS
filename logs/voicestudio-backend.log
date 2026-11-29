@@ -493,3 +493,35 @@ C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\project\.venv\Lib\site-packag
 2026-11-29 15:09:13,189 INFO [omnivoice.watermark] Idle timeout reached. Released the AudioSeal watermark models.
 2026-11-29 15:09:43,187 INFO [omnivoice.model] Idle timeout reached. Unloading VoiceStudio model to free VRAM.
 2026-11-29 15:09:43,747 INFO [omnivoice.asr] Idle timeout reached. Unloading capture ASR (SherpaDictationBackend) to free memory.
+INFO:     127.0.0.1:54885 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57375 - "GET /v1/audio/capabilities HTTP/1.1" 200 OK
+2026-11-29 17:45:23,350 WARNING [omnivoice.cosyvoice_gguf] CosyVoice GGUF unavailable: CosyVoice GGUF native runtime: server binary not found; OMNIVOICE_COSYVOICE_GGUF_DIR is not set and cosyvoice-server.exe is not in ~\AppData\Roaming\OmniVoice\engines\cosyvoice-gguf\runtime. Build pinned source 67d45feb2f654bbc66cca25bff78464b3ec08fa1 and point OMNIVOICE_COSYVOICE_GGUF_DIR at the folder containing it.
+INFO:     127.0.0.1:54994 - "GET /v1/models HTTP/1.1" 200 OK
+2026-11-29 17:46:04,830 INFO [omnivoice.asr] faster-whisper loading deepdml/faster-whisper-large-v3-turbo-ct2 on cuda (float16)
+2026-11-29 17:46:09,473 WARNING [omnivoice.asr] faster-whisper float16 unsupported on cuda — trying next compute_type. Detail: Requested float16 compute type, but the target device or backend do not support efficient float16 computation.
+2026-11-29 17:46:11,214 WARNING [omnivoice.asr] faster-whisper int8_float16 unsupported on cuda — trying next compute_type. Detail: Requested int8_float16 compute type, but the target device or backend do not support efficient int8_float16 computation.
+2026-11-29 17:46:15,273 INFO [omnivoice.asr] faster-whisper transcribing C:\Users\jerem\AppData\Local\Temp\tmpbf00s21t.wav (word_timestamps=False)
+2026-11-29 17:46:15,647 INFO [faster_whisper] Processing audio with duration 00:00.500
+2026-11-29 17:46:15,734 INFO [faster_whisper] VAD filter removed 00:00.500 of audio
+INFO:     127.0.0.1:50620 - "POST /v1/audio/transcriptions HTTP/1.1" 200 OK
+2026-11-29 18:01:14,403 INFO [omnivoice.asr] Releasing the warm transcription ASR (FasterWhisperBackend).
+2026-11-29 18:41:01,991 INFO [omnivoice.asr] faster-whisper loading deepdml/faster-whisper-large-v3-turbo-ct2 on cuda (float16)
+2026-11-29 18:41:04,907 WARNING [omnivoice.asr] faster-whisper float16 unsupported on cuda — trying next compute_type. Detail: Requested float16 compute type, but the target device or backend do not support efficient float16 computation.
+2026-11-29 18:41:07,619 WARNING [omnivoice.asr] faster-whisper int8_float16 unsupported on cuda — trying next compute_type. Detail: Requested int8_float16 compute type, but the target device or backend do not support efficient int8_float16 computation.
+2026-11-29 18:41:19,407 INFO [omnivoice.asr] faster-whisper transcribing C:\Users\jerem\AppData\Local\Temp\tmprn_eaqtr.wav (word_timestamps=False)
+2026-11-29 18:41:19,774 INFO [faster_whisper] Processing audio with duration 00:03.100
+2026-11-29 18:41:19,784 INFO [faster_whisper] VAD filter removed 00:01.424 of audio
+INFO:     127.0.0.1:64668 - "POST /v1/audio/transcriptions HTTP/1.1" 200 OK
+2026-11-29 18:41:24,366 INFO [omnivoice.asr] faster-whisper transcribing C:\Users\jerem\AppData\Local\Temp\tmpp55vzh1y.wav (word_timestamps=False)
+2026-11-29 18:41:24,812 INFO [faster_whisper] Processing audio with duration 00:02.800
+2026-11-29 18:41:24,818 INFO [faster_whisper] VAD filter removed 00:02.800 of audio
+INFO:     127.0.0.1:52668 - "POST /v1/audio/transcriptions HTTP/1.1" 200 OK
+2026-11-29 18:41:26,454 INFO [omnivoice.asr] faster-whisper transcribing C:\Users\jerem\AppData\Local\Temp\tmp4c5wiswb.wav (word_timestamps=False)
+2026-11-29 18:41:26,783 INFO [faster_whisper] Processing audio with duration 00:02.800
+2026-11-29 18:41:26,789 INFO [faster_whisper] VAD filter removed 00:02.800 of audio
+INFO:     127.0.0.1:64668 - "POST /v1/audio/transcriptions HTTP/1.1" 200 OK
+2026-11-29 18:43:31,080 INFO [omnivoice.asr] faster-whisper transcribing C:\Users\jerem\AppData\Local\Temp\tmpki4mfs_l.wav (word_timestamps=False)
+2026-11-29 18:43:31,399 INFO [faster_whisper] Processing audio with duration 00:04.500
+2026-11-29 18:43:31,407 INFO [faster_whisper] VAD filter removed 00:01.392 of audio
+INFO:     127.0.0.1:61279 - "POST /v1/audio/transcriptions HTTP/1.1" 200 OK
+2026-11-29 18:58:45,165 INFO [omnivoice.asr] Releasing the warm transcription ASR (FasterWhisperBackend).
