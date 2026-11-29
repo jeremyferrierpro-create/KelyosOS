@@ -1263,7 +1263,7 @@ export default function VoicePanel() {
   }, []);
 
   /**
-   * STT-first : transcrit l'utterance PCM via Speaches puis route le texte
+   * STT-first : transcrit l'utterance PCM via le STT local (VoiceStudio) puis route le texte
    * dans le pipeline (consentement → mémoire → app.open → cascade locale →
    * cerveau). Si la STT échoue ou ne rend rien, on REPREND le modèle audio
    * en repli honnête (response.create) — jamais de silence.
@@ -1279,7 +1279,7 @@ export default function VoicePanel() {
     for (const c of chunks) { pcm.set(c, off); off += c.length; }
     let text = "";
     try {
-      // Speaches peut être encore en chauffe au démarrage (503) : une
+      // Le STT peut être encore en chauffe au démarrage (503) : une
       // micro-retry avant de dégrader vers le modèle audio (hallucine).
       for (let attempt = 0; attempt < 2 && !text; attempt++) {
         if (attempt) await new Promise((r) => setTimeout(r, 1500));
@@ -1697,7 +1697,7 @@ export default function VoicePanel() {
     // Micro coupé ou écoute continue désactivée sans PTT → on jette le chunk.
     if (mutedRef.current || (!continuousRef.current && !pttRef.current)) return;
     // STT-first : on conserve le PCM de l'utterance pour la transcription
-    // Speaches — le modèle audio ne fait plus que de repli si la STT échoue.
+    // STT (VoiceStudio) — le modèle audio ne fait plus que de repli si la STT échoue.
     utterPcmRef.current.push(pcm.slice());
     // ~15 s max : whisper-medium sur CPU timeout au-delà — des utterances
     // longues faisaient échouer la STT (→ repli audio = hallucinations)
@@ -1795,7 +1795,7 @@ export default function VoicePanel() {
           st.silentMs = 0;
           st.hotFrames = 0;
           sendJson({ type: "input_audio_buffer.commit" });
-          // STT-first : le tour part en transcription Speaches → pipeline.
+          // STT-first : le tour part en transcription STT → pipeline.
           // Le modèle audio n'est sollicité (response.create) QUE si la STT
           // échoue — plus jamais de réponse improvisée sur de l'audio brut.
           const fsmEnd = fsmRef.current;

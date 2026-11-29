@@ -11,12 +11,14 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 /**
- * POST /api/voice/transcribe — STT local (Speaches / faster-whisper).
+ * POST /api/voice/transcribe — STT local (VoiceStudio / faster-whisper).
  *
  * Le navigateur envoie l'utterance en WAV (PCM16 16 kHz mono) ; on la
- * relaie à Speaches `POST /v1/audio/transcriptions` et on renvoie
- * `{ text }`. Boucle locale uniquement, timeout borné, taille bornée —
- * jamais de repli silencieux : une panne STT est une erreur nommée.
+ * relaie à VoiceStudio `POST /v1/audio/transcriptions` (protocole
+ * OpenAI, backend par défaut `127.0.0.1:3900` — `KELYOS_STT_URL` peut
+ * le remplacer) et on renvoie `{ text }`. Boucle locale uniquement,
+ * timeout borné, taille bornée — jamais de repli silencieux : une
+ * panne STT est une erreur nommée.
  */
 const MAX_BYTES = 8 * 1024 * 1024; // ~4 min de PCM16 16 kHz
 

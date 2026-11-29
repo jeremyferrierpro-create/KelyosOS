@@ -132,7 +132,8 @@ export async function probeTcp(port: number, label: string, timeoutMs = 1500): P
  * T042 — service OPTIONNEL configurable par variable d'env :
  *   - env absente → `declared` (non configuré — pas une panne) ;
  *   - env présente → GET <url><path> : 2xx = connected, sinon unavailable.
- * Couvre la cascade STT (Speaches/faster-whisper) et un futur sidecar TTS.
+ * Couvre la cascade STT (VoiceStudio/faster-whisper, Speaches possible
+ * via KELYOS_STT_URL) et un futur sidecar TTS.
  */
 export async function probeOptionalService(
   name: string,

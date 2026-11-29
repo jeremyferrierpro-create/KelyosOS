@@ -16,6 +16,7 @@ import { SCOPE } from "@/lib/kernel/types";
 import { probeLlamaServer, probeOllama, probeTcp, probeOptionalService, type VoiceProbeResult } from "@/lib/voice/probe";
 import { probeOsAgent } from "@/lib/voice/os-agent-client";
 import { TTS_SIDECAR_URL } from "@/lib/voice/tts";
+import { VOICESTUDIO_DEFAULT_URL } from "@/lib/voice/voicestudio";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -45,7 +46,9 @@ export async function GET(req: NextRequest) {
       probeLlamaServer(LLAMA_URL),
       probeOllama(OLLAMA_URL),
       probeTcp(BRIDGE_PORT, "bridge WS"),
-      probeOptionalService("STT", "KELYOS_STT_URL"),
+      // STT : VoiceStudio (:3900) est le backend par défaut (spec 067) ;
+      // KELYOS_STT_URL peut le remplacer (ex. Speaches :8001 historique).
+      probeOptionalService("STT", "KELYOS_STT_URL", "/health", VOICESTUDIO_DEFAULT_URL),
       probeOptionalService("TTS", "KELYOS_TTS_URL", "/health", TTS_SIDECAR_URL),
       probeOsAgent().then((h): VoiceProbeResult => ({
         state: h.state === "connected" ? "connected" : h.state === "auth-required" ? "auth-required" : "unavailable",
