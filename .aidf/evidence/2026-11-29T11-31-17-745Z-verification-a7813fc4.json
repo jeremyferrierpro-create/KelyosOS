@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-29T11-31-17-744Z-f6c77f",
+  "type": "verification",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "npm audit Phase B: avant=26 vuln (14 mod/11 high/1 critical next<=16.4.4 RCE Windows). Applique: npm audit fix + next@16.4.6 (pin exact, publie 2026-11-09). Apres=4 moderate restants, tous dans la chaine drizzle-kit>@esbuild-kit>esbuild<=0.24.2 (advisory dev-server esbuild, non applicable: esbuild bundler pas serveur; fix=drizzle-kit downgrade breaking, rejete). tsc --noEmit EXIT 0 post-upgrade.",
+  "note": "npm audit Phase B: avant=26 vuln (14 mod/11 high/1 critical next<=16.4.4 RCE Windows). Applique: npm audit fix + next@16.4.6 (pin exact, publie 2026-11-09). Apres=4 moderate restants, tous dans la chaine drizzle-kit>@esbuild-kit>esbuild<=0.24.2 (advisory dev-server esbuild, non applicable: esbuild bundler pas serveur; fix=drizzle-kit downgrade breaking, rejete). tsc --noEmit EXIT 0 post-upgrade.",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-29T11:31:17.744Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "6c67f724abd7125d36d0528fb05f7efa8f520b7680d2e00b591ac4d0c3ac8413",
+  "hash": "a7813fc4d25d609cec6700de9626de71d20f210eb30d71e92f70fd8eb2cfdb2a"
+}

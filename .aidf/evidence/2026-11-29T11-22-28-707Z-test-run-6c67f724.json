@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-29T11-22-28-706Z-0cdcf8",
+  "type": "test-run",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "vitest run complet 2026-11-29: 342 fichiers passes 4 skips; 4056 tests passed 22 skipped 0 failed; duree 67s; node 24.21.0; next 16.2.6 vitest 4.1.7",
+  "note": "vitest run complet 2026-11-29: 342 fichiers passes 4 skips; 4056 tests passed 22 skipped 0 failed; duree 67s; node 24.21.0; next 16.2.6 vitest 4.1.7",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-29T11:22:28.706Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "ffc2bef6a9ac7db5ece3c98905d4855e0ac82c151e2a249cc2c2032734dc2e43",
+  "hash": "6c67f724abd7125d36d0528fb05f7efa8f520b7680d2e00b591ac4d0c3ac8413"
+}

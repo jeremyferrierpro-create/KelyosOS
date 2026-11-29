@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-29T13-02-42-067Z-144a60",
+  "type": "gate-run",
+  "status": "PASS",
+  "gate": "testing-exit",
+  "phase": "testing",
+  "summary": "testing-exit (exit) -> PASS",
+  "note": "",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-29T13:02:42.067Z",
+  "checks": [
+    {
+      "id": "test-command",
+      "type": "command",
+      "status": "PASS",
+      "reason": "Command exited 0 in 64278ms.",
+      "evidence": null
+    },
+    {
+      "id": "test-evidence",
+      "type": "evidence",
+      "status": "PASS",
+      "reason": "Found 2 matching evidence record(s).",
+      "evidence": [
+        ".aidf/evidence/2026-11-28T15-43-45-221Z-test-run-1088fd38.json",
+        ".aidf/evidence/2026-11-29T11-22-28-707Z-test-run-6c67f724.json"
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "key": "test",
+      "command": "node node_modules/vitest/vitest.mjs run",
+      "exitCode": 0,
+      "durationMs": 64278,
+      "stdout": "\n RUN  v4.1.12 D:/ALL_JARVIS/aria\n\n\n Test Files  342 passed | 4 skipped (346)\n      Tests  4056 passed | 22 skipped (4078)\n   Start at  14:01:38\n   Duration  62.96s (transform 14.06s, setup 0ms, import 226.51s, tests 50.95s, environment 62ms)\n\n",
+      "stderr": "\u001b[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:\n  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `\"type\": \"module\"` in the closest package.json\nSet `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.\u001b[39m\n"
+    }
+  ],
+  "files": [],
+  "limitations": [],
+  "previous": "80fa3dfbc3140b5a5f3fc81d1c978ab7ab1aa654b5c3c9f0ced100fc8d4f3695",
+  "hash": "bc3aba9510e6a472c2873b3ce3d7c9894a82a49c63f1381ec437d16edeaa13e8"
+}

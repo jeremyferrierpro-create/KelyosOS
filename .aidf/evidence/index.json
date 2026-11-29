@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T11:17:01.452Z",
-  "lastHash": "ffc2bef6a9ac7db5ece3c98905d4855e0ac82c151e2a249cc2c2032734dc2e43",
+  "updatedAt": "2026-11-29T13:02:48.589Z",
+  "lastHash": "1b3e38fed350ead6e2ccf873a91d5bff4d91754c9147d6f0b86c8ddbea1f322f",
   "entries": [
     {
       "id": "ev-2026-11-13T11-24-39-987Z-c7a2f4",
@@ -1664,6 +1664,90 @@
       "approvalMethod": "none",
       "file": ".aidf/evidence/2026-11-29T11-17-01-450Z-audit-ffc2bef6.json",
       "hash": "ffc2bef6a9ac7db5ece3c98905d4855e0ac82c151e2a249cc2c2032734dc2e43"
+    },
+    {
+      "id": "ev-2026-11-29T11-22-28-706Z-0cdcf8",
+      "type": "test-run",
+      "status": "PASS",
+      "gate": null,
+      "phase": null,
+      "createdAt": "2026-11-29T11:22:28.706Z",
+      "humanApproval": false,
+      "approvedBy": null,
+      "authenticatedApproval": false,
+      "approvalMethod": "none",
+      "file": ".aidf/evidence/2026-11-29T11-22-28-707Z-test-run-6c67f724.json",
+      "hash": "6c67f724abd7125d36d0528fb05f7efa8f520b7680d2e00b591ac4d0c3ac8413"
+    },
+    {
+      "id": "ev-2026-11-29T11-31-17-744Z-f6c77f",
+      "type": "verification",
+      "status": "PASS",
+      "gate": null,
+      "phase": null,
+      "createdAt": "2026-11-29T11:31:17.744Z",
+      "humanApproval": false,
+      "approvedBy": null,
+      "authenticatedApproval": false,
+      "approvalMethod": "none",
+      "file": ".aidf/evidence/2026-11-29T11-31-17-745Z-verification-a7813fc4.json",
+      "hash": "a7813fc4d25d609cec6700de9626de71d20f210eb30d71e92f70fd8eb2cfdb2a"
+    },
+    {
+      "id": "ev-2026-11-29T13-01-39-516Z-d3121e",
+      "type": "gate-run",
+      "status": "NOT_PROVEN",
+      "gate": "security-exit",
+      "phase": "security",
+      "createdAt": "2026-11-29T13:01:39.516Z",
+      "humanApproval": false,
+      "approvedBy": null,
+      "authenticatedApproval": false,
+      "approvalMethod": "none",
+      "file": ".aidf/evidence/2026-11-29T13-01-39-518Z-gate-run-9fb06296.json",
+      "hash": "9fb06296a32a798ccb8115cb6148a47f35c7c24218a9c70df6c88cab9ad8e2d9"
+    },
+    {
+      "id": "ev-2026-11-29T13-02-08-282Z-04c697",
+      "type": "gate-run",
+      "status": "NOT_PROVEN",
+      "gate": "security-exit",
+      "phase": "security",
+      "createdAt": "2026-11-29T13:02:08.282Z",
+      "humanApproval": false,
+      "approvedBy": null,
+      "authenticatedApproval": false,
+      "approvalMethod": "none",
+      "file": ".aidf/evidence/2026-11-29T13-02-08-283Z-gate-run-80fa3dfb.json",
+      "hash": "80fa3dfbc3140b5a5f3fc81d1c978ab7ab1aa654b5c3c9f0ced100fc8d4f3695"
+    },
+    {
+      "id": "ev-2026-11-29T13-02-42-067Z-144a60",
+      "type": "gate-run",
+      "status": "PASS",
+      "gate": "testing-exit",
+      "phase": "testing",
+      "createdAt": "2026-11-29T13:02:42.067Z",
+      "humanApproval": false,
+      "approvedBy": null,
+      "authenticatedApproval": false,
+      "approvalMethod": "none",
+      "file": ".aidf/evidence/2026-11-29T13-02-42-068Z-gate-run-bc3aba95.json",
+      "hash": "bc3aba9510e6a472c2873b3ce3d7c9894a82a49c63f1381ec437d16edeaa13e8"
+    },
+    {
+      "id": "ev-2026-11-29T13-02-48-586Z-115f67",
+      "type": "verification",
+      "status": "PASS",
+      "gate": null,
+      "phase": null,
+      "createdAt": "2026-11-29T13:02:48.586Z",
+      "humanApproval": false,
+      "approvedBy": null,
+      "authenticatedApproval": false,
+      "approvalMethod": "none",
+      "file": ".aidf/evidence/2026-11-29T13-02-48-587Z-verification-1b3e38fe.json",
+      "hash": "1b3e38fed350ead6e2ccf873a91d5bff4d91754c9147d6f0b86c8ddbea1f322f"
     }
   ]
 }

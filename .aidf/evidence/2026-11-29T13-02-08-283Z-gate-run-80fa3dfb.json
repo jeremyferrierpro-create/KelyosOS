@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-29T13-02-08-282Z-04c697",
+  "type": "gate-run",
+  "status": "NOT_PROVEN",
+  "gate": "security-exit",
+  "phase": "security",
+  "summary": "security-exit (exit) -> NOT_PROVEN",
+  "note": "",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-29T13:02:08.282Z",
+  "checks": [
+    {
+      "id": "security-doc-validated",
+      "type": "doc-status",
+      "status": "PASS",
+      "reason": "SECURITY: SECURITY is VALIDATED.",
+      "evidence": null
+    },
+    {
+      "id": "security-audit",
+      "type": "command",
+      "status": "FAIL",
+      "reason": "Command exited 1.",
+      "evidence": null
+    },
+    {
+      "id": "security-human-approval",
+      "type": "evidence",
+      "status": "NOT_PROVEN",
+      "reason": "No PASS evidence of type \"security-review\" with human approval.",
+      "evidence": null
+    }
+  ],
+  "commands": [
+    {
+      "key": "securityAudit",
+      "command": "cmd.exe /c npm audit --audit-level=moderate",
+      "exitCode": 1,
+      "durationMs": 4973,
+      "stdout": "# npm audit report\n\nesbuild  <=0.24.2\nSeverity: moderate\nesbuild enables any website to send any requests to the development server and read the response - https://github.com/advisories/GHSA-67mh-4wv8-2f99\nfix available via `npm audit fix --force`\nWill install drizzle-kit@0.18.1, which is a breaking change\nnode_modules/@esbuild-kit/core-utils/node_modules/esbuild\n  @esbuild-kit/core-utils  *\n  Depends on vulnerable versions of esbuild\n  node_modules/@esbuild-kit/core-utils\n    @esbuild-kit/esm-loader  *\n    Depends on vulnerable versions of @esbuild-kit/core-utils\n    node_modules/@esbuild-kit/esm-loader\n      drizzle-kit  0.19.0 - 1.0.0-beta.1-fd8bfcc\n      Depends on vulnerable versions of @esbuild-kit/esm-loader\n      node_modules/drizzle-kit\n\n4 moderate severity vulnerabilities\n\nTo address all issues (including breaking changes), run:\n  npm audit fix --force\n",
+      "stderr": ""
+    }
+  ],
+  "files": [],
+  "limitations": [],
+  "previous": "9fb06296a32a798ccb8115cb6148a47f35c7c24218a9c70df6c88cab9ad8e2d9",
+  "hash": "80fa3dfbc3140b5a5f3fc81d1c978ab7ab1aa654b5c3c9f0ced100fc8d4f3695"
+}

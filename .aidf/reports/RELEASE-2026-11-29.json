@@ -1,23 +1,17 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-29T10:54:59.388Z",
+  "generatedAt": "2026-11-29T13:02:59.310Z",
   "root": "D:\\ALL_JARVIS\\aria",
   "verdict": "NOT_READY",
   "summary": {
     "gates": 16,
-    "pass": 12,
+    "pass": 13,
     "blocked": 0,
-    "notProven": 4,
+    "notProven": 3,
     "notApplicable": 0
   },
   "blockers": [],
   "notProvenGates": [
-    {
-      "id": "testing-exit",
-      "phase": "testing",
-      "kind": "exit",
-      "reason": null
-    },
     {
       "id": "security-exit",
       "phase": "security",
@@ -255,20 +249,20 @@
       "id": "testing-exit",
       "phase": "testing",
       "kind": "exit",
-      "status": "NOT_PROVEN",
+      "status": "PASS",
       "reason": null,
       "checks": [
         {
           "id": "test-command",
           "type": "command",
-          "status": "NOT_PROVEN",
-          "reason": "Command \"test\" was not executed. Re-run with --allow-exec or set security.allowCommandExecution=true."
+          "status": "PASS",
+          "reason": "Command exited 0 in 54841ms."
         },
         {
           "id": "test-evidence",
           "type": "evidence",
           "status": "PASS",
-          "reason": "Found 1 matching evidence record(s)."
+          "reason": "Found 2 matching evidence record(s)."
         }
       ]
     },
@@ -303,8 +297,8 @@
         {
           "id": "security-audit",
           "type": "command",
-          "status": "NOT_APPLICABLE",
-          "reason": "No \"securityAudit\" command is configured (informative check)."
+          "status": "FAIL",
+          "reason": "Command exited 1."
         },
         {
           "id": "security-human-approval",
@@ -345,8 +339,8 @@
         {
           "id": "build-command",
           "type": "command",
-          "status": "NOT_PROVEN",
-          "reason": "Command \"build\" was not executed. Re-run with --allow-exec or set security.allowCommandExecution=true."
+          "status": "FAIL",
+          "reason": "Command exited null."
         },
         {
           "id": "release-human-approval",
@@ -448,10 +442,10 @@
     "path": ".aidf/docs/CHANGELOG.md"
   },
   "evidence": {
-    "total": 134,
+    "total": 141,
     "byStatus": {
-      "PASS": 121,
-      "NOT_PROVEN": 12,
+      "PASS": 126,
+      "NOT_PROVEN": 14,
       "BLOCKED": 1
     }
   },
@@ -465,8 +459,8 @@
     "git": {
       "repository": true,
       "branch": "main",
-      "head": "0dfcdb1",
-      "dirty": 326
+      "head": "7b160e5",
+      "dirty": 14
     },
     "tests": {
       "runners": [

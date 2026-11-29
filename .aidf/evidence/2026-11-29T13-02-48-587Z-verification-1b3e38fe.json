@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-29T13-02-48-586Z-115f67",
+  "type": "verification",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "next build Phase B (next 16.4.6): Turbopack FAIL environnemental - allocation unique 4.47Go refusee, RAM libre 2.3-2.8Go/31.7Go (machine chargee: Ollama+voix). webpack FAIL bug latent: node:crypto (createHash) importe par src/lib/kernel/approval.ts via orchestratedApprovalClient.ts dans le graphe client useKelyos->Desktop. tsc --noEmit EXIT 0. Build NON_PROUVE - a rejouer RAM libre ou corriger import crypto (Phase C).",
+  "note": "next build Phase B (next 16.4.6): Turbopack FAIL environnemental - allocation unique 4.47Go refusee, RAM libre 2.3-2.8Go/31.7Go (machine chargee: Ollama+voix). webpack FAIL bug latent: node:crypto (createHash) importe par src/lib/kernel/approval.ts via orchestratedApprovalClient.ts dans le graphe client useKelyos->Desktop. tsc --noEmit EXIT 0. Build NON_PROUVE - a rejouer RAM libre ou corriger import crypto (Phase C).",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-29T13:02:48.586Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "bc3aba9510e6a472c2873b3ce3d7c9894a82a49c63f1381ec437d16edeaa13e8",
+  "hash": "1b3e38fed350ead6e2ccf873a91d5bff4d91754c9147d6f0b86c8ddbea1f322f"
+}

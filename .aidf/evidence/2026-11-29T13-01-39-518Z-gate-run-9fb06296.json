@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-29T13-01-39-516Z-d3121e",
+  "type": "gate-run",
+  "status": "NOT_PROVEN",
+  "gate": "security-exit",
+  "phase": "security",
+  "summary": "security-exit (exit) -> NOT_PROVEN",
+  "note": "",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-29T13:01:39.516Z",
+  "checks": [
+    {
+      "id": "security-doc-validated",
+      "type": "doc-status",
+      "status": "PASS",
+      "reason": "SECURITY: SECURITY is VALIDATED.",
+      "evidence": null
+    },
+    {
+      "id": "security-audit",
+      "type": "command",
+      "status": "BLOCKED",
+      "reason": "spawn npm ENOENT",
+      "evidence": null
+    },
+    {
+      "id": "security-human-approval",
+      "type": "evidence",
+      "status": "NOT_PROVEN",
+      "reason": "No PASS evidence of type \"security-review\" with human approval.",
+      "evidence": null
+    }
+  ],
+  "commands": [
+    {
+      "key": "securityAudit",
+      "command": "npm audit --audit-level=moderate",
+      "exitCode": null,
+      "durationMs": 26,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "files": [],
+  "limitations": [],
+  "previous": "a7813fc4d25d609cec6700de9626de71d20f210eb30d71e92f70fd8eb2cfdb2a",
+  "hash": "9fb06296a32a798ccb8115cb6148a47f35c7c24218a9c70df6c88cab9ad8e2d9"
+}
