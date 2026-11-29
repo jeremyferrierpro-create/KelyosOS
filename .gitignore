@@ -54,6 +54,14 @@ test-results/
 # jonction locale .agent/skills -> .qoder/skills (migration IDE Qoder ; contenu jamais tracke)
 /.agent/skills
 
+# secrets / sessions / artefacts runtime — jamais versionnés
+cj.txt
+log/*cookies*.txt
+logs/*.token
+nul
+kelyos-launch.log
+/docs/neutts/
+
 # artefacts transitoires de campagne (logs e2e/dev, captures de lancement, lanceur cache)
 /lot23-e2e*.log
 /dev-lot23.log
