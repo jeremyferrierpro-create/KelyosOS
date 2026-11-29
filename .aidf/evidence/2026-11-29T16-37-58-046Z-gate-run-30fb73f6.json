@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-29T16-37-58-046Z-3248a9",
+  "type": "gate-run",
+  "status": "PASS",
+  "gate": "release-exit",
+  "phase": "release",
+  "summary": "release-exit (exit) -> PASS",
+  "note": "",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-29T16:37:58.046Z",
+  "checks": [
+    {
+      "id": "prior-gates",
+      "type": "previous-gate",
+      "status": "PASS",
+      "reason": "Prior gates PASS: intake-exit, discovery-exit, specification-exit, planning-exit, implementation-exit, testing-exit, security-exit.",
+      "evidence": null
+    },
+    {
+      "id": "build-command",
+      "type": "command",
+      "status": "NOT_PROVEN",
+      "reason": "Command \"build\" was not executed. Re-run with --allow-exec or set security.allowCommandExecution=true.",
+      "evidence": null
+    },
+    {
+      "id": "release-human-approval",
+      "type": "evidence",
+      "status": "PASS",
+      "reason": "Found 1 matching evidence record(s). 1 approval(s) are declared, not authenticated.",
+      "evidence": [
+        ".aidf/evidence/2026-11-29T13-16-30-528Z-release-approval-6a581067.json"
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "files": [],
+  "limitations": [],
+  "previous": "330179cf5b2622e767f9533a33574182e7ecbe9e9def1e8eb4007735bfc17b20",
+  "hash": "30fb73f63ca6cf43611cbf76d702805251884018c11f7f1d7385bb7c6138f096"
+}

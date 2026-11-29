@@ -19,16 +19,16 @@
   },
   "documents": {
     "PRD": {
-      "status": "DRAFT",
+      "status": "VALIDATED",
       "validatedBy": "jerem",
-      "validatedAt": null,
-      "note": "refresh 2026-11-29 audit remediation — re-validation jerem pending"
+      "validatedAt": "2026-11-29T16:37:51.742Z",
+      "note": "re-validation post-refresh 2026-11-29 — instruction proprietaire en session"
     },
     "TRD": {
-      "status": "DRAFT",
+      "status": "VALIDATED",
       "validatedBy": "jerem",
-      "validatedAt": null,
-      "note": "refresh 2026-11-29 audit remediation — re-validation jerem pending"
+      "validatedAt": "2026-11-29T16:37:51.967Z",
+      "note": "re-validation post-refresh 2026-11-29 — instruction proprietaire en session"
     },
     "APPFLOW": {
       "status": "VALIDATED",
@@ -49,16 +49,16 @@
       "note": "Contenu vérifié dépôt. Validé sur instruction du propriétaire."
     },
     "PLAN": {
-      "status": "DRAFT",
+      "status": "VALIDATED",
       "validatedBy": "jerem",
-      "validatedAt": null,
-      "note": "refresh 2026-11-29 audit remediation — re-validation jerem pending"
+      "validatedAt": "2026-11-29T16:37:52.272Z",
+      "note": "re-validation post-refresh 2026-11-29 — instruction proprietaire en session"
     },
     "SECURITY": {
-      "status": "DRAFT",
+      "status": "VALIDATED",
       "validatedBy": "jerem",
-      "validatedAt": null,
-      "note": "refresh 2026-11-29 audit remediation — re-validation jerem pending"
+      "validatedAt": "2026-11-29T16:37:52.521Z",
+      "note": "re-validation post-refresh 2026-11-29 — instruction proprietaire en session"
     },
     "CONVENTIONS": {
       "status": "VALIDATED",
@@ -73,16 +73,16 @@
       "note": "Contenu vérifié dépôt. Validé sur instruction du propriétaire."
     },
     "DECISIONS": {
-      "status": "DRAFT",
+      "status": "VALIDATED",
       "validatedBy": "jerem",
-      "validatedAt": null,
-      "note": "refresh 2026-11-29 audit remediation — re-validation jerem pending"
+      "validatedAt": "2026-11-29T16:37:52.703Z",
+      "note": "re-validation post-refresh 2026-11-29 — instruction proprietaire en session"
     },
     "CHANGELOG": {
-      "status": "DRAFT",
+      "status": "VALIDATED",
       "validatedBy": "jerem",
-      "validatedAt": null,
-      "note": "refresh 2026-11-29 audit remediation — re-validation jerem pending"
+      "validatedAt": "2026-11-29T16:37:52.935Z",
+      "note": "re-validation post-refresh 2026-11-29 — instruction proprietaire en session"
     },
     "USECASES": {
       "status": "NOT_APPLICABLE",
@@ -140,5 +140,5 @@
     "retentionDays": 365
   },
   "createdAt": "2026-11-13T10:38:39.130Z",
-  "updatedAt": "2026-11-29T16:35:28.340Z"
+  "updatedAt": "2026-11-29T16:37:52.935Z"
 }

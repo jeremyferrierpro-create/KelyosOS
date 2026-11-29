@@ -1,6 +1,6 @@
 ---
 doc: PRD
-status: DRAFT
+status: VALIDATED
 version: 0.3.0
 source: kelyos-repo-audit + audit-remediation-2026-11-29
 updated: 2026-11-29

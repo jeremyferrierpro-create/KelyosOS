@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T16:32:36.643Z",
-  "lastHash": "330179cf5b2622e767f9533a33574182e7ecbe9e9def1e8eb4007735bfc17b20",
+  "updatedAt": "2026-11-29T16:37:58.049Z",
+  "lastHash": "30fb73f63ca6cf43611cbf76d702805251884018c11f7f1d7385bb7c6138f096",
   "entries": [
     {
       "id": "ev-2026-11-13T11-24-39-987Z-c7a2f4",
@@ -1860,6 +1860,20 @@
       "approvalMethod": "none",
       "file": ".aidf/evidence/2026-11-29T16-32-36-642Z-security-review-330179cf.json",
       "hash": "330179cf5b2622e767f9533a33574182e7ecbe9e9def1e8eb4007735bfc17b20"
+    },
+    {
+      "id": "ev-2026-11-29T16-37-58-046Z-3248a9",
+      "type": "gate-run",
+      "status": "PASS",
+      "gate": "release-exit",
+      "phase": "release",
+      "createdAt": "2026-11-29T16:37:58.046Z",
+      "humanApproval": false,
+      "approvedBy": null,
+      "authenticatedApproval": false,
+      "approvalMethod": "none",
+      "file": ".aidf/evidence/2026-11-29T16-37-58-046Z-gate-run-30fb73f6.json",
+      "hash": "30fb73f63ca6cf43611cbf76d702805251884018c11f7f1d7385bb7c6138f096"
     }
   ]
 }

@@ -10,7 +10,7 @@
   },
   "adapter": "qoder",
   "installedAt": "2026-11-13T10:38:39.131Z",
-  "updatedAt": "2026-11-29T16:35:28.342Z",
+  "updatedAt": "2026-11-29T16:37:52.942Z",
   "files": {
     ".aidf/framework/src/cli.mjs": {
       "sha256": "66e50f879c33a8673e570f2bbcce48b8de978b7d3b49aef12b9e95d4b68da142",
@@ -765,11 +765,11 @@
       "updatedAt": "2026-11-13T11:08:39.640Z"
     },
     ".aidf/docs/CHANGELOG.md": {
-      "sha256": "8a789f952906b5542995b71c70e932fc621793c42a042161c606beb6969b08ea",
+      "sha256": "9056b798de81a45f77b4d514328080b56cf4a9484de6491502f6f2bc752f48e6",
       "category": "documents",
       "owner": "aidf",
       "installedAt": "2026-11-13T10:38:39.371Z",
-      "updatedAt": "2026-11-29T16:15:35.912Z"
+      "updatedAt": "2026-11-29T16:37:52.942Z"
     },
     ".aidf/docs/constitution.md": {
       "sha256": "b50481407c4058923c4726775e2ac24a012dba59cf7f88946de04df46260a58f",
@@ -786,39 +786,39 @@
       "updatedAt": "2026-11-13T11:08:39.812Z"
     },
     ".aidf/docs/DECISIONS.md": {
-      "sha256": "42f22540f5b37da07b902261c3d09c7c88db3738ac0fd6b2440323bc27547e0f",
+      "sha256": "3158e6b1807721765cf0b56d2ffb491b1cb33a08d0b548fc637cee1ba2a96ccd",
       "category": "documents",
       "owner": "aidf",
       "installedAt": "2026-11-13T10:38:39.377Z",
-      "updatedAt": "2026-11-29T16:15:35.689Z"
+      "updatedAt": "2026-11-29T16:37:52.711Z"
     },
     ".aidf/docs/PLAN.md": {
-      "sha256": "4dcf52e05156da671d06b25c2a89b7213596466159f29d3e2b0d0bf2d992bd1f",
+      "sha256": "dca39112aae86601e9b51a7a531f04195d4f3efb755a91d30b79977108c88a6a",
       "category": "documents",
       "owner": "aidf",
       "installedAt": "2026-11-13T10:38:39.380Z",
-      "updatedAt": "2026-11-29T16:15:35.317Z"
+      "updatedAt": "2026-11-29T16:37:52.280Z"
     },
     ".aidf/docs/PRD.md": {
-      "sha256": "cc1c713a7f4111515cb378b7ca087cd5d58de513034c9f7d624e38aee869ca74",
+      "sha256": "2ea451ee32b41fe5a1f173a5ce78f4aca22fc0c6bae66632be0db262cdbc30e7",
       "category": "documents",
       "owner": "aidf",
       "installedAt": "2026-11-13T10:38:39.382Z",
-      "updatedAt": "2026-11-29T16:15:34.932Z"
+      "updatedAt": "2026-11-29T16:37:51.750Z"
     },
     ".aidf/docs/SECURITY.md": {
-      "sha256": "1fa6baeca21edc6aca0839fd236764b0cbe80e421de9a99d2817dc354be0c52e",
+      "sha256": "e4d3cd5faebfb6b73c4f75bb66ba1d973fcdacdee75d0f2c020532e2571ab927",
       "category": "documents",
       "owner": "aidf",
       "installedAt": "2026-11-13T10:38:39.384Z",
-      "updatedAt": "2026-11-29T16:15:35.525Z"
+      "updatedAt": "2026-11-29T16:37:52.529Z"
     },
     ".aidf/docs/TRD.md": {
-      "sha256": "dedf3dde191f45f39aceb0f8edc90065a8a6d6ce8ce84923aa9e976887fd4d48",
+      "sha256": "b79320fd9f138736135b344e570b736d5e2eec0ce715e3786f0671b344400aca",
       "category": "documents",
       "owner": "aidf",
       "installedAt": "2026-11-13T10:38:39.386Z",
-      "updatedAt": "2026-11-29T16:15:35.149Z"
+      "updatedAt": "2026-11-29T16:37:51.973Z"
     },
     ".aidf/docs/UI-UX.md": {
       "sha256": "a11581b388a8a7b1f8f2d3ae3f865bdd08c1abf5ca44235eb7b01aff29d04923",
