@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-28T14-48-53-988Z-379429",
+  "type": "gate-run",
+  "status": "PASS",
+  "gate": "intake-exit",
+  "phase": "intake",
+  "summary": "intake-exit (exit) -> PASS",
+  "note": "",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-28T14:48:53.988Z",
+  "checks": [
+    {
+      "id": "context-selected",
+      "type": "file-exists",
+      "status": "PASS",
+      "reason": ".aidf/state/context/latest.md exists.",
+      "evidence": null
+    },
+    {
+      "id": "task-classification",
+      "type": "evidence",
+      "status": "PASS",
+      "reason": "Found 1 matching evidence record(s). 1 approval(s) are declared, not authenticated.",
+      "evidence": [
+        ".aidf/evidence/2026-11-13T11-30-13-046Z-task-classification-c7471c32.json"
+      ]
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [],
+  "previous": "710fafd817266850697c716204a0db5858710a1e4e5100190ff6ed37a8593c8c",
+  "hash": "11cbdde0c4e6beadf8107ed7d0b74aca87097e807c01df9448ee47ff46b9675c"
+}

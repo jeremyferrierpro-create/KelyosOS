@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-28T14-48-55-219Z-f27e10",
+  "type": "gate-run",
+  "status": "NOT_PROVEN",
+  "gate": "testing-exit",
+  "phase": "testing",
+  "summary": "testing-exit (exit) -> NOT_PROVEN",
+  "note": "",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-28T14:48:55.219Z",
+  "checks": [
+    {
+      "id": "test-command",
+      "type": "command",
+      "status": "NOT_PROVEN",
+      "reason": "Command \"test\" was not executed. Re-run with --allow-exec or set security.allowCommandExecution=true.",
+      "evidence": null
+    },
+    {
+      "id": "test-evidence",
+      "type": "evidence",
+      "status": "NOT_PROVEN",
+      "reason": "No PASS evidence of type \"test-run\".",
+      "evidence": null
+    }
+  ],
+  "commands": [
+    {
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "files": [],
+  "limitations": [],
+  "previous": "9a9b336edefd2a8b5b9ebf26c7009ac8d2c76593fe2817ec6eb36cb52bd68e30",
+  "hash": "b678681d0910423cc8e69e877b72b41ac43d6b01e4266f0962a33469bb16b4a6"
+}

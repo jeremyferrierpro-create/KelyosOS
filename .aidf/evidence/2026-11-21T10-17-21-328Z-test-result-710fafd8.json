@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-21T10-17-21-327Z-06209a",
+  "type": "test-result",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "specs/074-dette-e2e CLOTURE : suite playwright finale 108 passés / 0 échec / 1 flaky (PL2 llm-local au retry) à workers:2, 11 skipped, exit 0 ; tsc 0 erreur ; SPEC KIT PROVEN échelle feature",
+  "note": "specs/074-dette-e2e CLOTURE : suite playwright finale 108 passés / 0 échec / 1 flaky (PL2 llm-local au retry) à workers:2, 11 skipped, exit 0 ; tsc 0 erreur ; SPEC KIT PROVEN échelle feature",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-21T10:17:21.327Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "7c4f84f8720914a4a9c5083c5185edc44ab61a85679029a996c5698939a0504c",
+  "hash": "710fafd817266850697c716204a0db5858710a1e4e5100190ff6ed37a8593c8c"
+}

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-28T14-48-55-444Z-202c38",
+  "type": "gate-run",
+  "status": "NOT_PROVEN",
+  "gate": "security-exit",
+  "phase": "security",
+  "summary": "security-exit (exit) -> NOT_PROVEN",
+  "note": "",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-28T14:48:55.444Z",
+  "checks": [
+    {
+      "id": "security-doc-validated",
+      "type": "doc-status",
+      "status": "PASS",
+      "reason": "SECURITY: SECURITY is VALIDATED.",
+      "evidence": null
+    },
+    {
+      "id": "security-audit",
+      "type": "command",
+      "status": "NOT_APPLICABLE",
+      "reason": "No \"securityAudit\" command is configured (informative check).",
+      "evidence": null
+    },
+    {
+      "id": "security-human-approval",
+      "type": "evidence",
+      "status": "NOT_PROVEN",
+      "reason": "No PASS evidence of type \"security-review\" with human approval.",
+      "evidence": null
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [],
+  "previous": "b678681d0910423cc8e69e877b72b41ac43d6b01e4266f0962a33469bb16b4a6",
+  "hash": "dfae6af2367cf0fc1467119303cfb6f453de63731aa215b2de73f1f79a462681"
+}

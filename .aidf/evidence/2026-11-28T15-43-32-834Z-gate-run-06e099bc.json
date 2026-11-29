@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-28T15-43-32-833Z-97674c",
+  "type": "gate-run",
+  "status": "NOT_PROVEN",
+  "gate": "testing-exit",
+  "phase": "testing",
+  "summary": "testing-exit (exit) -> NOT_PROVEN",
+  "note": "",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-28T15:43:32.833Z",
+  "checks": [
+    {
+      "id": "test-command",
+      "type": "command",
+      "status": "PASS",
+      "reason": "Command exited 0 in 61918ms.",
+      "evidence": null
+    },
+    {
+      "id": "test-evidence",
+      "type": "evidence",
+      "status": "NOT_PROVEN",
+      "reason": "No PASS evidence of type \"test-run\".",
+      "evidence": null
+    }
+  ],
+  "commands": [
+    {
+      "key": "test",
+      "command": "node node_modules/vitest/vitest.mjs run",
+      "exitCode": 0,
+      "durationMs": 61918,
+      "stdout": "\n RUN  v4.1.7 D:/ALL_JARVIS/aria\n\n\n Test Files  342 passed | 4 skipped (346)\n      Tests  4056 passed | 22 skipped (4078)\n   Start at  16:42:32\n   Duration  60.19s (transform 17.35s, setup 0ms, import 215.86s, tests 57.42s, environment 72ms)\n\n",
+      "stderr": ""
+    }
+  ],
+  "files": [],
+  "limitations": [],
+  "previous": "8aa3932f33bd6c7b95f520dee8a0601d32eaf67cb92fd7552d5de8ca28ae42f3",
+  "hash": "06e099bce30f1668637211e824d503056940264d6e200b0e5f59a802abb1dc6b"
+}

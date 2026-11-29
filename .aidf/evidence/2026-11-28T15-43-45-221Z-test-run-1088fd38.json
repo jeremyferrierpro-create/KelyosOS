@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-28T15-43-45-220Z-8f8c9e",
+  "type": "test-run",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "vitest run execute via gate testing-exit --allow-exec: exit 0 en 61918ms (evidence gate-run 06e099bce30f). Commande: node node_modules/vitest/vitest.mjs run",
+  "note": "vitest run execute via gate testing-exit --allow-exec: exit 0 en 61918ms (evidence gate-run 06e099bce30f). Commande: node node_modules/vitest/vitest.mjs run",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-28T15:43:45.220Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "06e099bce30f1668637211e824d503056940264d6e200b0e5f59a802abb1dc6b",
+  "hash": "1088fd38773a8c0d32be491e90275f615b7ee571efd44ada04eec2639cae4327"
+}

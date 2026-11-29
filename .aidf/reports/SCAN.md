@@ -1,7 +1,7 @@
 # AIDF Project Scan
 
 - Root: `D:\ALL_JARVIS\aria`
-- Generated: 2026-11-13T12:21:43.474Z
+- Generated: 2026-11-28T14:48:48.236Z
 - OS: win32 10.0.26200 (x64)
 - Node: 24.21.0
 
@@ -23,8 +23,8 @@ Frameworks: React, Next.js, Tailwind CSS, Drizzle ORM, Vitest, Playwright, TypeS
 ## Git
 
 - Branch: main
-- HEAD: b9d899a
-- Changed files: 115
+- HEAD: 0dfcdb1
+- Changed files: 238
 
 ## Existing AI configuration
 

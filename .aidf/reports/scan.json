@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-13T12:21:43.474Z",
+  "generatedAt": "2026-11-28T14:48:48.236Z",
   "root": "D:\\ALL_JARVIS\\aria",
   "environment": {
     "os": {
@@ -22,7 +22,7 @@
       "git": "C:\\Program Files\\Git\\ucrt64\\bin\\git.exe",
       "gh": null,
       "specify": "C:\\Python314\\Scripts\\specify.exe",
-      "qodercli": null,
+      "qodercli": "C:\\Users\\jerem\\AppData\\Roaming\\npm\\qodercli",
       "docker": "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker"
     },
     "node": {
@@ -126,8 +126,8 @@
     "git": {
       "repository": true,
       "branch": "main",
-      "head": "b9d899a",
-      "dirty": 115
+      "head": "0dfcdb1",
+      "dirty": 238
     },
     "aiConfig": {
       "agentsMd": true,

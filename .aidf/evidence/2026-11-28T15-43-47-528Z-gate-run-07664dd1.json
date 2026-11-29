@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-28T15-43-47-527Z-91cc71",
+  "type": "gate-run",
+  "status": "NOT_PROVEN",
+  "gate": "testing-exit",
+  "phase": "testing",
+  "summary": "testing-exit (exit) -> NOT_PROVEN",
+  "note": "",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-28T15:43:47.527Z",
+  "checks": [
+    {
+      "id": "test-command",
+      "type": "command",
+      "status": "NOT_PROVEN",
+      "reason": "Command \"test\" was not executed. Re-run with --allow-exec or set security.allowCommandExecution=true.",
+      "evidence": null
+    },
+    {
+      "id": "test-evidence",
+      "type": "evidence",
+      "status": "PASS",
+      "reason": "Found 1 matching evidence record(s).",
+      "evidence": [
+        ".aidf/evidence/2026-11-28T15-43-45-221Z-test-run-1088fd38.json"
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "files": [],
+  "limitations": [],
+  "previous": "1088fd38773a8c0d32be491e90275f615b7ee571efd44ada04eec2639cae4327",
+  "hash": "07664dd1726ad59590b0076735b1487863e36212f37f02abee9b697f60350ef7"
+}

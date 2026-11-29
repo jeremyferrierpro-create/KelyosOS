@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-28T14-48-54-225Z-85d759",
+  "type": "gate-run",
+  "status": "PASS",
+  "gate": "discovery-exit",
+  "phase": "discovery",
+  "summary": "discovery-exit (exit) -> PASS",
+  "note": "",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-28T14:48:54.225Z",
+  "checks": [
+    {
+      "id": "project-scan",
+      "type": "evidence",
+      "status": "PASS",
+      "reason": "Found 1 matching evidence record(s).",
+      "evidence": [
+        ".aidf/evidence/2026-11-13T12-21-43-480Z-project-scan-1d57288c.json"
+      ]
+    },
+    {
+      "id": "trd-not-blocked",
+      "type": "doc-status",
+      "status": "PASS",
+      "reason": "TRD: TRD is VALIDATED.",
+      "evidence": null
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [],
+  "previous": "11cbdde0c4e6beadf8107ed7d0b74aca87097e807c01df9448ee47ff46b9675c",
+  "hash": "eea98e4955782bc8b7ff9306100b82d24f033307075bf728793fbe4f5b59266c"
+}

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-28T15-16-10-472Z-6de827",
+  "type": "gate-run",
+  "status": "BLOCKED",
+  "gate": "testing-exit",
+  "phase": "testing",
+  "summary": "testing-exit (exit) -> BLOCKED",
+  "note": "",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-28T15:16:10.472Z",
+  "checks": [
+    {
+      "id": "test-command",
+      "type": "command",
+      "status": "BLOCKED",
+      "reason": "spawn vitest ENOENT",
+      "evidence": null
+    },
+    {
+      "id": "test-evidence",
+      "type": "evidence",
+      "status": "NOT_PROVEN",
+      "reason": "No PASS evidence of type \"test-run\".",
+      "evidence": null
+    }
+  ],
+  "commands": [
+    {
+      "key": "test",
+      "command": "vitest run",
+      "exitCode": null,
+      "durationMs": 4,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "files": [],
+  "limitations": [],
+  "previous": "33206efa32a6e110a0cc12f372395c732e0078f245642cc094314a0efa2673e3",
+  "hash": "8aa3932f33bd6c7b95f520dee8a0601d32eaf67cb92fd7552d5de8ca28ae42f3"
+}

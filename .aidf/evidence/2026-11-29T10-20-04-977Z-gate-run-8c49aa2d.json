@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-29T10-20-04-976Z-2a68c0",
+  "type": "gate-run",
+  "status": "PASS",
+  "gate": "implementation-exit",
+  "phase": "implementation",
+  "summary": "implementation-exit (exit) -> PASS",
+  "note": "",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-29T10:20:04.976Z",
+  "checks": [
+    {
+      "id": "conventions-not-contradictory",
+      "type": "doc-status",
+      "status": "PASS",
+      "reason": "CONVENTIONS: CONVENTIONS is VALIDATED.",
+      "evidence": null
+    },
+    {
+      "id": "implementation-evidence",
+      "type": "evidence",
+      "status": "PASS",
+      "reason": "Found 29 matching evidence record(s). 2 approval(s) are declared, not authenticated.",
+      "evidence": [
+        ".aidf/evidence/2026-11-13T16-08-56-412Z-implementation-change-b21fa1a5.json",
+        ".aidf/evidence/2026-11-13T16-22-42-976Z-implementation-change-84ea24c7.json",
+        ".aidf/evidence/2026-11-13T17-37-15-384Z-implementation-change-133d43bb.json",
+        ".aidf/evidence/2026-11-14T09-20-34-452Z-implementation-change-59999444.json",
+        ".aidf/evidence/2026-11-14T11-59-33-219Z-implementation-change-6f5b07c0.json"
+      ]
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [],
+  "previous": "72d3f8bb38533f5263a0ff634b79a8069b8706362bb2d618a6d2bfa80908ca08",
+  "hash": "8c49aa2d42539245d949366ab2828d7a11422139fbf5738cd324d68354345f99"
+}

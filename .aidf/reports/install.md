@@ -2,15 +2,15 @@
 
 - Project: kelyos
 - Root: `D:/ALL_JARVIS/aria`
-- AIDF version: 0.1.0
+- AIDF version: 0.4.2
 - Adapter: qoder
-- Generated: 2026-11-13T11:23:00.237Z
+- Generated: 2026-11-28T18:45:59.918Z
 
 ## Summary
 
-- Created: 13
-- Updated: 0
-- Unchanged: 136
+- Created: 0
+- Updated: 3
+- Unchanged: 216
 - Conflicts: 0
 - Failed: 0
 

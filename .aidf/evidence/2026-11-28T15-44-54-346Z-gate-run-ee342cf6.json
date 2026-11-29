@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-28T15-44-54-346Z-0631e9",
+  "type": "gate-run",
+  "status": "NOT_PROVEN",
+  "gate": "release-exit",
+  "phase": "release",
+  "summary": "release-exit (exit) -> NOT_PROVEN",
+  "note": "",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-28T15:44:54.346Z",
+  "checks": [
+    {
+      "id": "prior-gates",
+      "type": "previous-gate",
+      "status": "NOT_PROVEN",
+      "reason": "Prior gates not PASS: security-exit=NOT_PROVEN.",
+      "evidence": null
+    },
+    {
+      "id": "build-command",
+      "type": "command",
+      "status": "BLOCKED",
+      "reason": "spawn next ENOENT",
+      "evidence": null
+    },
+    {
+      "id": "release-human-approval",
+      "type": "evidence",
+      "status": "NOT_PROVEN",
+      "reason": "No PASS evidence of type \"release-approval\" with human approval.",
+      "evidence": null
+    }
+  ],
+  "commands": [
+    {
+      "key": "build",
+      "command": "next build",
+      "exitCode": null,
+      "durationMs": 5,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "files": [],
+  "limitations": [],
+  "previous": "b8df37f8bcf8b717cda91a7dcc1d245c255e349ebdb118db974db9f467fb9d5e",
+  "hash": "ee342cf6934381441bdd9d1d7a785b5e29df16d1bbde8295ca8450af47f48c5e"
+}

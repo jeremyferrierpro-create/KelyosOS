@@ -1,0 +1,167 @@
+{
+  "id": "TM-001",
+  "schemaVersion": "1.0.0",
+  "type": "security-threat-model",
+  "createdAt": "2026-11-28T15:44:53.352Z",
+  "updatedAt": "2026-11-28T15:44:53.352Z",
+  "status": "DRAFT",
+  "assets": [
+    {
+      "id": "AST-SRC",
+      "name": "Source code and project configuration",
+      "classification": "internal",
+      "owner": "project",
+      "storage": "git repository"
+    },
+    {
+      "id": "AST-DATA",
+      "name": "Application data",
+      "classification": "confidential",
+      "owner": "project",
+      "storage": "project data stores"
+    },
+    {
+      "id": "AST-SEC",
+      "name": "Secrets and credentials",
+      "classification": "restricted",
+      "owner": "project",
+      "storage": "files: .env.local"
+    }
+  ],
+  "threats": [
+    {
+      "likelihood": "medium",
+      "impact": "high",
+      "status": "open",
+      "name": "Secret material exposure",
+      "description": "Secret-like files present at project root: .env.local. Content was not read.",
+      "stride": "Information Disclosure",
+      "asset": "AST-SEC",
+      "mitigation": "Verify files are git-ignored, rotate any committed secrets, and use a secret manager.",
+      "id": "THR-001"
+    },
+    {
+      "likelihood": "medium",
+      "impact": "medium",
+      "status": "open",
+      "name": "Supply-chain tampering via dependencies",
+      "description": "Project declares npm dependencies; a compromised or typosquatted package could alter behaviour.",
+      "stride": "Tampering",
+      "asset": "AST-SRC",
+      "mitigation": "Pin versions, commit the lockfile, run dependency audits in CI.",
+      "id": "THR-002"
+    },
+    {
+      "likelihood": "medium",
+      "impact": "medium",
+      "status": "open",
+      "name": "Unauthenticated remote access",
+      "description": "A web-facing surface was detected; without verified authentication, actors may reach protected functionality.",
+      "stride": "Spoofing",
+      "asset": "AST-DATA",
+      "mitigation": "No authentication dependency detected; define an authn/authz strategy before exposing routes.",
+      "id": "THR-003"
+    },
+    {
+      "likelihood": "medium",
+      "impact": "medium",
+      "status": "open",
+      "name": "Service denial via unbounded input",
+      "description": "Public endpoints may be flooded with requests or oversized payloads.",
+      "stride": "Denial of Service",
+      "asset": "AST-DATA",
+      "mitigation": "Rate limiting, body-size limits and timeouts at the edge or framework layer.",
+      "id": "THR-004"
+    },
+    {
+      "likelihood": "medium",
+      "impact": "medium",
+      "status": "open",
+      "name": "Uncommitted work loss or tampering",
+      "description": "266 uncommitted change(s) detected; work in progress is not protected by history.",
+      "stride": "Repudiation",
+      "asset": "AST-SRC",
+      "mitigation": "Commit or stash work before releases; keep the working tree reviewable.",
+      "id": "THR-005"
+    },
+    {
+      "likelihood": "medium",
+      "impact": "medium",
+      "status": "mitigated",
+      "name": "Agent tool misuse elevating privileges",
+      "description": "AI agents operate with filesystem and shell access; misconfigured permissions could allow destructive actions.",
+      "stride": "Elevation of Privilege",
+      "asset": "AST-SRC",
+      "mitigation": "Command execution is disabled by default (security.allowCommandExecution=false); keep it that way unless justified.",
+      "id": "THR-006"
+    }
+  ],
+  "trustBoundaries": [
+    {
+      "id": "TB-EXT",
+      "name": "External actors to application",
+      "components": [
+        "external users",
+        "AI coding agents",
+        "third-party APIs"
+      ]
+    },
+    {
+      "id": "TB-APP",
+      "name": "Application boundary",
+      "components": [
+        "application runtime",
+        "HTTP/API surface"
+      ]
+    },
+    {
+      "id": "TB-DATA",
+      "name": "Data boundary",
+      "components": [
+        "databases",
+        "file system",
+        "secret stores"
+      ]
+    }
+  ],
+  "source": {
+    "type": "generated",
+    "author": "aidf",
+    "createdAt": "2026-11-28T15:44:53.352Z",
+    "generator": "security-threat-model@0.3.2"
+  },
+  "links": {
+    "references": []
+  },
+  "validation": {
+    "schemaVersion": "1.0.0",
+    "timestamp": "2026-11-28T15:44:53.352Z",
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "Generated threat model requires human review before VALIDATED."
+    ]
+  },
+  "detection": {
+    "frameworks": [
+      "React",
+      "Next.js",
+      "Tailwind CSS",
+      "Drizzle ORM",
+      "Vitest",
+      "Playwright",
+      "TypeScript",
+      "Zod"
+    ],
+    "languages": [
+      "JavaScript/TypeScript",
+      "TypeScript"
+    ],
+    "secretFiles": [
+      ".env.local"
+    ],
+    "hasAuth": false,
+    "isWeb": true,
+    "generatedBy": "detectProject"
+  }
+}

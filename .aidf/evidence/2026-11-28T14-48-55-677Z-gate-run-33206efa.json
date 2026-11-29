@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-28T14-48-55-676Z-655b6e",
+  "type": "gate-run",
+  "status": "NOT_PROVEN",
+  "gate": "release-exit",
+  "phase": "release",
+  "summary": "release-exit (exit) -> NOT_PROVEN",
+  "note": "",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-28T14:48:55.676Z",
+  "checks": [
+    {
+      "id": "prior-gates",
+      "type": "previous-gate",
+      "status": "NOT_PROVEN",
+      "reason": "Prior gates not PASS: testing-exit=NOT_PROVEN, security-exit=NOT_PROVEN.",
+      "evidence": null
+    },
+    {
+      "id": "build-command",
+      "type": "command",
+      "status": "NOT_PROVEN",
+      "reason": "Command \"build\" was not executed. Re-run with --allow-exec or set security.allowCommandExecution=true.",
+      "evidence": null
+    },
+    {
+      "id": "release-human-approval",
+      "type": "evidence",
+      "status": "NOT_PROVEN",
+      "reason": "No PASS evidence of type \"release-approval\" with human approval.",
+      "evidence": null
+    }
+  ],
+  "commands": [
+    {
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "files": [],
+  "limitations": [],
+  "previous": "dfae6af2367cf0fc1467119303cfb6f453de63731aa215b2de73f1f79a462681",
+  "hash": "33206efa32a6e110a0cc12f372395c732e0078f245642cc094314a0efa2673e3"
+}

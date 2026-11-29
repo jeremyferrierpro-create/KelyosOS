@@ -1,0 +1,497 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-28T15:46:30.407Z",
+  "root": "D:\\ALL_JARVIS\\aria",
+  "verdict": "NOT_READY",
+  "summary": {
+    "gates": 16,
+    "pass": 12,
+    "blocked": 0,
+    "notProven": 4,
+    "notApplicable": 0
+  },
+  "blockers": [],
+  "notProvenGates": [
+    {
+      "id": "testing-exit",
+      "phase": "testing",
+      "kind": "exit",
+      "reason": null
+    },
+    {
+      "id": "security-exit",
+      "phase": "security",
+      "kind": "exit",
+      "reason": null
+    },
+    {
+      "id": "release-entry",
+      "phase": "release",
+      "kind": "entry",
+      "reason": null
+    },
+    {
+      "id": "release-exit",
+      "phase": "release",
+      "kind": "exit",
+      "reason": null
+    }
+  ],
+  "gates": [
+    {
+      "id": "intake-entry",
+      "phase": "intake",
+      "kind": "entry",
+      "status": "PASS",
+      "reason": null,
+      "checks": [
+        {
+          "id": "manifest-present",
+          "type": "file-exists",
+          "status": "PASS",
+          "reason": ".aidf/manifest.json exists."
+        },
+        {
+          "id": "constitution-present",
+          "type": "file-exists",
+          "status": "PASS",
+          "reason": ".aidf/docs/constitution.md exists."
+        }
+      ]
+    },
+    {
+      "id": "intake-exit",
+      "phase": "intake",
+      "kind": "exit",
+      "status": "PASS",
+      "reason": null,
+      "checks": [
+        {
+          "id": "context-selected",
+          "type": "file-exists",
+          "status": "PASS",
+          "reason": ".aidf/state/context/latest.md exists."
+        },
+        {
+          "id": "task-classification",
+          "type": "evidence",
+          "status": "PASS",
+          "reason": "Found 1 matching evidence record(s). 1 approval(s) are declared, not authenticated."
+        }
+      ]
+    },
+    {
+      "id": "discovery-entry",
+      "phase": "discovery",
+      "kind": "entry",
+      "status": "PASS",
+      "reason": null,
+      "checks": [
+        {
+          "id": "previous-intake",
+          "type": "previous-gate",
+          "status": "PASS",
+          "reason": "Prior gates PASS: intake-exit."
+        }
+      ]
+    },
+    {
+      "id": "discovery-exit",
+      "phase": "discovery",
+      "kind": "exit",
+      "status": "PASS",
+      "reason": null,
+      "checks": [
+        {
+          "id": "project-scan",
+          "type": "evidence",
+          "status": "PASS",
+          "reason": "Found 1 matching evidence record(s)."
+        },
+        {
+          "id": "trd-not-blocked",
+          "type": "doc-status",
+          "status": "PASS",
+          "reason": "TRD: TRD is VALIDATED."
+        }
+      ]
+    },
+    {
+      "id": "specification-entry",
+      "phase": "specification",
+      "kind": "entry",
+      "status": "PASS",
+      "reason": null,
+      "checks": [
+        {
+          "id": "previous-discovery",
+          "type": "previous-gate",
+          "status": "PASS",
+          "reason": "Prior gates PASS: discovery-exit."
+        }
+      ]
+    },
+    {
+      "id": "specification-exit",
+      "phase": "specification",
+      "kind": "exit",
+      "status": "PASS",
+      "reason": null,
+      "checks": [
+        {
+          "id": "prd-validated",
+          "type": "doc-status",
+          "status": "PASS",
+          "reason": "PRD: PRD is VALIDATED. APPFLOW: APPFLOW is VALIDATED."
+        },
+        {
+          "id": "security-not-contradictory",
+          "type": "doc-status",
+          "status": "PASS",
+          "reason": "SECURITY: SECURITY is VALIDATED."
+        },
+        {
+          "id": "spec-human-validation",
+          "type": "evidence",
+          "status": "PASS",
+          "reason": "Found 1 matching evidence record(s). 1 approval(s) are declared, not authenticated."
+        }
+      ]
+    },
+    {
+      "id": "planning-entry",
+      "phase": "planning",
+      "kind": "entry",
+      "status": "PASS",
+      "reason": null,
+      "checks": [
+        {
+          "id": "previous-specification",
+          "type": "previous-gate",
+          "status": "PASS",
+          "reason": "Prior gates PASS: specification-exit."
+        }
+      ]
+    },
+    {
+      "id": "planning-exit",
+      "phase": "planning",
+      "kind": "exit",
+      "status": "PASS",
+      "reason": null,
+      "checks": [
+        {
+          "id": "trd-plan-validated",
+          "type": "doc-status",
+          "status": "PASS",
+          "reason": "TRD: TRD is VALIDATED. PLAN: PLAN is VALIDATED."
+        },
+        {
+          "id": "backend-not-blocked",
+          "type": "doc-status",
+          "status": "PASS",
+          "reason": "BACKEND: BACKEND is VALIDATED."
+        },
+        {
+          "id": "plan-human-approval",
+          "type": "evidence",
+          "status": "PASS",
+          "reason": "Found 1 matching evidence record(s). 1 approval(s) are declared, not authenticated."
+        }
+      ]
+    },
+    {
+      "id": "implementation-entry",
+      "phase": "implementation",
+      "kind": "entry",
+      "status": "PASS",
+      "reason": null,
+      "checks": [
+        {
+          "id": "previous-planning",
+          "type": "previous-gate",
+          "status": "PASS",
+          "reason": "Prior gates PASS: planning-exit."
+        }
+      ]
+    },
+    {
+      "id": "implementation-exit",
+      "phase": "implementation",
+      "kind": "exit",
+      "status": "PASS",
+      "reason": null,
+      "checks": [
+        {
+          "id": "conventions-not-contradictory",
+          "type": "doc-status",
+          "status": "PASS",
+          "reason": "CONVENTIONS: CONVENTIONS is VALIDATED."
+        },
+        {
+          "id": "implementation-evidence",
+          "type": "evidence",
+          "status": "PASS",
+          "reason": "Found 29 matching evidence record(s). 2 approval(s) are declared, not authenticated."
+        }
+      ]
+    },
+    {
+      "id": "testing-entry",
+      "phase": "testing",
+      "kind": "entry",
+      "status": "PASS",
+      "reason": null,
+      "checks": [
+        {
+          "id": "previous-implementation",
+          "type": "previous-gate",
+          "status": "PASS",
+          "reason": "Prior gates PASS: implementation-exit."
+        }
+      ]
+    },
+    {
+      "id": "testing-exit",
+      "phase": "testing",
+      "kind": "exit",
+      "status": "NOT_PROVEN",
+      "reason": null,
+      "checks": [
+        {
+          "id": "test-command",
+          "type": "command",
+          "status": "NOT_PROVEN",
+          "reason": "Command \"test\" was not executed. Re-run with --allow-exec or set security.allowCommandExecution=true."
+        },
+        {
+          "id": "test-evidence",
+          "type": "evidence",
+          "status": "PASS",
+          "reason": "Found 1 matching evidence record(s)."
+        }
+      ]
+    },
+    {
+      "id": "security-entry",
+      "phase": "security",
+      "kind": "entry",
+      "status": "PASS",
+      "reason": null,
+      "checks": [
+        {
+          "id": "previous-testing",
+          "type": "previous-gate",
+          "status": "PASS",
+          "reason": "Prior gates PASS: testing-exit."
+        }
+      ]
+    },
+    {
+      "id": "security-exit",
+      "phase": "security",
+      "kind": "exit",
+      "status": "NOT_PROVEN",
+      "reason": null,
+      "checks": [
+        {
+          "id": "security-doc-validated",
+          "type": "doc-status",
+          "status": "PASS",
+          "reason": "SECURITY: SECURITY is VALIDATED."
+        },
+        {
+          "id": "security-audit",
+          "type": "command",
+          "status": "NOT_APPLICABLE",
+          "reason": "No \"securityAudit\" command is configured (informative check)."
+        },
+        {
+          "id": "security-human-approval",
+          "type": "evidence",
+          "status": "NOT_PROVEN",
+          "reason": "No PASS evidence of type \"security-review\" with human approval."
+        }
+      ]
+    },
+    {
+      "id": "release-entry",
+      "phase": "release",
+      "kind": "entry",
+      "status": "NOT_PROVEN",
+      "reason": null,
+      "checks": [
+        {
+          "id": "previous-security",
+          "type": "previous-gate",
+          "status": "NOT_PROVEN",
+          "reason": "Prior gates not PASS: security-exit=NOT_PROVEN."
+        }
+      ]
+    },
+    {
+      "id": "release-exit",
+      "phase": "release",
+      "kind": "exit",
+      "status": "NOT_PROVEN",
+      "reason": null,
+      "checks": [
+        {
+          "id": "prior-gates",
+          "type": "previous-gate",
+          "status": "NOT_PROVEN",
+          "reason": "Prior gates not PASS: security-exit=NOT_PROVEN."
+        },
+        {
+          "id": "build-command",
+          "type": "command",
+          "status": "NOT_PROVEN",
+          "reason": "Command \"build\" was not executed. Re-run with --allow-exec or set security.allowCommandExecution=true."
+        },
+        {
+          "id": "release-human-approval",
+          "type": "evidence",
+          "status": "NOT_PROVEN",
+          "reason": "No PASS evidence of type \"release-approval\" with human approval."
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "doc": "PRD",
+      "status": "VALIDATED",
+      "validatedBy": "jerem",
+      "validatedAt": "2026-11-13T10:54:02.169Z"
+    },
+    {
+      "doc": "TRD",
+      "status": "VALIDATED",
+      "validatedBy": "jerem",
+      "validatedAt": "2026-11-13T10:54:02.329Z"
+    },
+    {
+      "doc": "APPFLOW",
+      "status": "VALIDATED",
+      "validatedBy": "jerem",
+      "validatedAt": "2026-11-13T11:08:39.465Z"
+    },
+    {
+      "doc": "UI-UX",
+      "status": "VALIDATED",
+      "validatedBy": "jerem",
+      "validatedAt": "2026-11-13T11:08:39.976Z"
+    },
+    {
+      "doc": "BACKEND",
+      "status": "VALIDATED",
+      "validatedBy": "jerem",
+      "validatedAt": "2026-11-13T11:08:39.631Z"
+    },
+    {
+      "doc": "PLAN",
+      "status": "VALIDATED",
+      "validatedBy": "jerem",
+      "validatedAt": "2026-11-13T11:08:40.137Z"
+    },
+    {
+      "doc": "SECURITY",
+      "status": "VALIDATED",
+      "validatedBy": "jerem",
+      "validatedAt": "2026-11-13T10:54:02.469Z"
+    },
+    {
+      "doc": "CONVENTIONS",
+      "status": "VALIDATED",
+      "validatedBy": "jerem",
+      "validatedAt": "2026-11-13T11:08:39.799Z"
+    },
+    {
+      "doc": "constitution",
+      "status": "VALIDATED",
+      "validatedBy": "jerem",
+      "validatedAt": "2026-11-13T11:08:40.318Z"
+    },
+    {
+      "doc": "DECISIONS",
+      "status": "VALIDATED",
+      "validatedBy": "jerem",
+      "validatedAt": "2026-11-13T11:08:40.488Z"
+    },
+    {
+      "doc": "CHANGELOG",
+      "status": "VALIDATED",
+      "validatedBy": "jerem",
+      "validatedAt": "2026-11-13T11:08:40.647Z"
+    },
+    {
+      "doc": "USECASES",
+      "status": "DRAFT",
+      "validatedBy": "jerem",
+      "validatedAt": null
+    },
+    {
+      "doc": "WIREFRAMES",
+      "status": "DRAFT",
+      "validatedBy": "jerem",
+      "validatedAt": null
+    },
+    {
+      "doc": "VERSIONS",
+      "status": "DRAFT",
+      "validatedBy": "jerem",
+      "validatedAt": null
+    }
+  ],
+  "changelog": {
+    "present": true,
+    "path": ".aidf/docs/CHANGELOG.md"
+  },
+  "evidence": {
+    "total": 129,
+    "byStatus": {
+      "PASS": 116,
+      "NOT_PROVEN": 12,
+      "BLOCKED": 1
+    }
+  },
+  "artefacts": {
+    "total": 1,
+    "byType": {
+      "security-threat-model": 1
+    }
+  },
+  "project": {
+    "git": {
+      "repository": true,
+      "branch": "main",
+      "head": "0dfcdb1",
+      "dirty": 269
+    },
+    "tests": {
+      "runners": [
+        "vitest",
+        "playwright",
+        "npm:test"
+      ],
+      "directories": [
+        "e2e"
+      ]
+    },
+    "frameworks": [
+      "React",
+      "Next.js",
+      "Tailwind CSS",
+      "Drizzle ORM",
+      "Vitest",
+      "Playwright",
+      "TypeScript",
+      "Zod"
+    ]
+  },
+  "limitations": [
+    "Gate evaluation is read-only: no gate-run evidence is recorded and workflow state is not mutated.",
+    "Command checks report NOT_PROVEN unless --allow-exec (or security.allowCommandExecution) permits execution.",
+    "READY means every gate evaluated PASS or NOT_APPLICABLE; it is not a deployment authorization."
+  ]
+}

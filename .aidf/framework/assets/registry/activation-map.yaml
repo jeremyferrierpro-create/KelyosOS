@@ -10,32 +10,33 @@ always:
     - CONVENTIONS
   skills:
     - project-context
+    - using-superpowers
 
 byPhase:
   intake:
     documents: [PRD]
-    skills: [project-context, phase-transition]
+    skills: [project-context, phase-transition, speckit-constitution]
   discovery:
     documents: [TRD, DECISIONS]
-    skills: [project-context, architecture-review]
+    skills: [project-context, architecture-review, brainstorming]
   specification:
-    documents: [PRD, APPFLOW, UI-UX]
-    skills: [product-analysis, requirements-engineering, ui-ux-implementation]
+    documents: [PRD, APPFLOW, UI-UX, USECASES]
+    skills: [product-analysis, requirements-engineering, ui-ux-implementation, speckit-specify, speckit-clarify, speckit-plan, speckit-tasks]
   planning:
-    documents: [TRD, PLAN, BACKEND]
-    skills: [architecture-review, database-design, requirements-engineering]
+    documents: [TRD, PLAN, BACKEND, VERSIONS]
+    skills: [architecture-review, database-design, requirements-engineering, version-planning, speckit-plan, writing-plans]
   implementation:
     documents: [CONVENTIONS, BACKEND, UI-UX]
-    skills: [frontend-implementation, backend-implementation, database-design, devops-engineering]
+    skills: [frontend-implementation, backend-implementation, database-design, devops-engineering, speckit-implement, test-driven-development, systematic-debugging, verification-before-completion]
   testing:
     documents: [PLAN, CONVENTIONS]
-    skills: [testing-validation]
+    skills: [testing-validation, speckit-checklist, test-driven-development]
   security:
     documents: [SECURITY, BACKEND, DECISIONS]
-    skills: [security-review, testing-validation]
+    skills: [security-review, testing-validation, speckit-checklist]
   release:
     documents: [CHANGELOG, PLAN, DECISIONS]
-    skills: [documentation-maintenance, phase-transition, devops-engineering]
+    skills: [documentation-maintenance, phase-transition, devops-engineering, finishing-a-development-branch]
 
 byKeyword:
   - keywords: [api, endpoint, rest, graphql, webhook, contract]
@@ -44,18 +45,33 @@ byKeyword:
   - keywords: [database, schema, migration, sql, index, query]
     documents: [BACKEND, SECURITY]
     skills: [database-design]
-  - keywords: [ui, ux, screen, page, component, design, accessibility, responsive, palette, typography, font, layout, interface]
-    documents: [UI-UX, APPFLOW]
-    skills: [ui-ux-implementation, frontend-implementation, ui-ux-pro-max, ui-styling, design-system]
-  - keywords: [brand, identite, charte graphique, logo, voice, tonalite]
-    documents: [UI-UX]
-    skills: [brand, design]
-  - keywords: [slide, presentation, pitch, deck]
-    documents: [UI-UX]
-    skills: [slides, design-system]
-  - keywords: [banner, banniere, hero, social media, affiche]
-    documents: [UI-UX]
-    skills: [banner-design, design]
+  - keywords: [ui, ux, screen, page, component, design, accessibility, responsive, wireframe, mockup, zoning, interface, figma, maquette, ecran, palette, typography, layout]
+    documents: [UI-UX, APPFLOW, WIREFRAMES]
+    skills: [ui-ux-implementation, frontend-implementation, ui-ux-designer, frontend-developer, ui-ux-pro-max, ui-styling, ui-sdk, ui-sdk-write-code, ui-sdk-expert-review, ui-sdk-unslop, design-system, design-system-selector, web-design-guidelines, tailwind-design-system, vercel-optimize, vercel-react-view-transitions]
+  - keywords: [accessibility, a11y, wcag, rgaa, contraste, screen reader, clavier, focus visible]
+    documents: [UI-UX, SECURITY, WIREFRAMES]
+    skills: [wcag-audit-patterns, rgaa-accessibility, screen-reader-testing, ui-ux-designer]
+  - keywords: [spec, speckit, specify, feature, user story, clarify, checklist, converge, tasks.md, plan.md, spec.md]
+    documents: [PRD, APPFLOW, PLAN, USECASES]
+    skills: [speckit-specify, speckit-clarify, speckit-plan, speckit-tasks, speckit-implement, speckit-analyze, speckit-checklist, speckit-converge, speckit-taskstoissues, product-analysis, requirements-engineering]
+  - keywords: [brainstorm, ideation, explorer ideas, avant de coder]
+    documents: [PRD]
+    skills: [brainstorming, product-analysis]
+  - keywords: [debug, erreur, crash, regression, broken, diagnostique, root cause, systematic]
+    documents: [APPFLOW, BACKEND]
+    skills: [systematic-debugging, diagnosing-superpowers, testing-validation]
+  - keywords: [tdd, test-driven, red green, tests d'abord]
+    documents: [CONVENTIONS]
+    skills: [test-driven-development, testing-validation]
+  - keywords: [implementation plan, executing plan, worktree, finish branch, code review, revue de code, subagent, parallel agents, verification before completion]
+    documents: [PLAN, CONVENTIONS]
+    skills: [writing-plans, executing-plans, using-git-worktrees, finishing-a-development-branch, requesting-code-review, receiving-code-review, subagent-driven-development, dispatching-parallel-agents, verification-before-completion]
+  - keywords: [usecase, use case, cas d'utilisation, user stor, scenario]
+    documents: [USECASES, APPFLOW]
+    skills: [requirements-engineering]
+  - keywords: [version, scope, release, roadmap, V1, V2, milestone, verrou]
+    documents: [VERSIONS, PLAN, USECASES]
+    skills: [version-planning]
   - keywords: [auth, login, permission, role, token, session, secret, security, vulnerability, privacy]
     documents: [SECURITY, BACKEND]
     skills: [security-review]
@@ -83,25 +99,6 @@ byKeyword:
   - keywords: [php, javascript, html, css, sass, bootstrap, cookie, session, seo, merise, mcd, mld]
     documents: [CONVENTIONS, BACKEND]
     skills: [frontend-implementation, backend-implementation]
-
-  - keywords: [react, composant react, hook, nextjs, vue, svelte]
-    documents: [UI-UX, CONVENTIONS]
-    skills: [react-best-practices, composition-patterns, frontend-implementation]
-  - keywords: [agent desktop, computer use, automatisation bureau, gui automation, pyautogui, pywinauto, agent os windows, windows automation]
-    documents: [TRD, SECURITY, BACKEND]
-    skills: [agent-desktop, agent-desktop-windows, agent-desktop-ffi]
-  - keywords: [vercel, deploy vercel, deploiement, serverless]
-    documents: [BACKEND, PLAN]
-    skills: [deploy-to-vercel, vercel-optimize]
-  - keywords: [redaction, writing, technique, documentation rediger, technical writer]
-    documents: [CONVENTIONS, CHANGELOG]
-    skills: [writing-guidelines, technical-writer, documentation-maintenance]
-  - keywords: [diagramme, architecture diagram, schema, flowchart]
-    documents: [TRD, APPFLOW]
-    skills: [architecture-diagram, mermaid-expert]
-  - keywords: [ui-sdk, uisdk]
-    documents: [UI-UX]
-    skills: [ui-sdk, ui-sdk-write-code]
 
 # Documents that must never be silently ignored when they are BLOCKED/OUTDATED.
 contradictionSensitive:

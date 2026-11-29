@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-28T14-48-54-764Z-59dcf2",
+  "type": "gate-run",
+  "status": "PASS",
+  "gate": "planning-exit",
+  "phase": "planning",
+  "summary": "planning-exit (exit) -> PASS",
+  "note": "",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-28T14:48:54.764Z",
+  "checks": [
+    {
+      "id": "trd-plan-validated",
+      "type": "doc-status",
+      "status": "PASS",
+      "reason": "TRD: TRD is VALIDATED. PLAN: PLAN is VALIDATED.",
+      "evidence": null
+    },
+    {
+      "id": "backend-not-blocked",
+      "type": "doc-status",
+      "status": "PASS",
+      "reason": "BACKEND: BACKEND is VALIDATED.",
+      "evidence": null
+    },
+    {
+      "id": "plan-human-approval",
+      "type": "evidence",
+      "status": "PASS",
+      "reason": "Found 1 matching evidence record(s). 1 approval(s) are declared, not authenticated.",
+      "evidence": [
+        ".aidf/evidence/2026-11-13T14-01-11-791Z-plan-approval-12caf012.json"
+      ]
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [],
+  "previous": "f710c388d49f436b0217a4423e0a87f52ffe9a1a6b154fefb10351fb66f5ed33",
+  "hash": "22a53dafdb0e1c8d63062cb851c835a45f6f1aef35c6f18c59a067e355a8a167"
+}

@@ -7,13 +7,13 @@
   },
   "framework": {
     "name": "aidf",
-    "version": "0.1.0",
+    "version": "0.4.2",
     "channel": "local"
   },
   "adapter": "qoder",
   "commands": {
-    "test": "vitest run",
-    "build": "next build",
+    "test": "node node_modules/vitest/vitest.mjs run",
+    "build": "node node_modules/next/dist/bin/next build",
     "lint": "eslint",
     "securityAudit": null
   },
@@ -83,19 +83,37 @@
       "validatedBy": "jerem",
       "validatedAt": "2026-11-13T11:08:40.647Z",
       "note": "Contenu vérifié dépôt. Validé sur instruction du propriétaire."
+    },
+    "USECASES": {
+      "status": "DRAFT",
+      "validatedBy": "jerem",
+      "validatedAt": null,
+      "note": "Template 0.4.0 installe; contenu projet a produire"
+    },
+    "WIREFRAMES": {
+      "status": "DRAFT",
+      "validatedBy": "jerem",
+      "validatedAt": null,
+      "note": "Template 0.4.0 installe; contenu projet a produire"
+    },
+    "VERSIONS": {
+      "status": "DRAFT",
+      "validatedBy": "jerem",
+      "validatedAt": null,
+      "note": "Template 0.4.0 installe; contenu projet a produire"
     }
   },
   "workflow": {
-    "currentPhase": "intake",
+    "currentPhase": "implementation",
     "history": []
   },
   "skills": {
     "roots": [],
-    "maxActive": 5
+    "maxActive": 15
   },
   "context": {
-    "maxDocuments": 8,
-    "maxSkills": 12,
+    "maxDocuments": 12,
+    "maxSkills": 40,
     "alwaysInclude": [
       "constitution",
       "CONVENTIONS"
@@ -122,5 +140,5 @@
     "retentionDays": 365
   },
   "createdAt": "2026-11-13T10:38:39.130Z",
-  "updatedAt": "2026-11-13T11:23:00.065Z"
+  "updatedAt": "2026-11-28T18:45:59.745Z"
 }

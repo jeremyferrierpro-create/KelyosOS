@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-21T09-47-14-941Z-178eff",
+  "type": "test-result",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "specs/074-dette-e2e : inventaire 16 échecs classés ; corrections specs périmées (dockcheck, mail, lot23, production-hub, settings-pricing, ux-startup, atelier-schema, lot18, planner KNOWN_REGISTRY, cockpit boot-wait, p062-reception, briefing, atelier, erp-services, erp-installments) + 1 correctif produit (calque E2E Dock en portail body + gating voice:read) ; 4 passes suite complète, derniers échecs = timeouts charge corrigés ; tsc 0 err, vitest ciblé 40/40",
+  "note": "specs/074-dette-e2e : inventaire 16 échecs classés ; corrections specs périmées (dockcheck, mail, lot23, production-hub, settings-pricing, ux-startup, atelier-schema, lot18, planner KNOWN_REGISTRY, cockpit boot-wait, p062-reception, briefing, atelier, erp-services, erp-installments) + 1 correctif produit (calque E2E Dock en portail body + gating voice:read) ; 4 passes suite complète, derniers échecs = timeouts charge corrigés ; tsc 0 err, vitest ciblé 40/40",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-21T09:47:14.941Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "24acd70c0be71a19ff46e1b0972b2c561426636ceafeeb45755923e824fb694f",
+  "hash": "7c4f84f8720914a4a9c5083c5185edc44ab61a85679029a996c5698939a0504c"
+}

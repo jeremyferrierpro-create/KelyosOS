@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-20T17-46-44-442Z-387e09",
+  "type": "test-result",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "specs/070 T033+T035 : E2E briefing.spec.ts 3/3 (1er lancement→génération+overlay, reload dédup sans re-présentation, intent refais→version manual) ; portes : tsc 0 erreur, vitest 4056/4056, race-atomicity 9/9, next build OK, sonde live 13/13. Correctifs de parcours : overlay ne se re-présente plus sur artefact existant ; greeting borné aux scopes voice:read/write (zéro 403 console) ; semis seed-demo-atelier rejoué (project_root_missing résolu, cluster missions E2E vert). Relance vitest complète après remédiations C1/C2/C5/C6 + gardes surface apps (dev/062) + provenance journal 0050/0051.",
+  "note": "specs/070 T033+T035 : E2E briefing.spec.ts 3/3 (1er lancement→génération+overlay, reload dédup sans re-présentation, intent refais→version manual) ; portes : tsc 0 erreur, vitest 4056/4056, race-atomicity 9/9, next build OK, sonde live 13/13. Correctifs de parcours : overlay ne se re-présente plus sur artefact existant ; greeting borné aux scopes voice:read/write (zéro 403 console) ; semis seed-demo-atelier rejoué (project_root_missing résolu, cluster missions E2E vert). Relance vitest complète après remédiations C1/C2/C5/C6 + gardes surface apps (dev/062) + provenance journal 0050/0051.",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "createdAt": "2026-11-20T17:46:44.442Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "61657863039020fbee37f45211be79f15ad05e37f345ba8348720d2f4c3ccda1",
+  "hash": "24acd70c0be71a19ff46e1b0972b2c561426636ceafeeb45755923e824fb694f"
+}

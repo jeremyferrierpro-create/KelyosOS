@@ -1,5 +1,5 @@
 schemaVersion: 1
-updatedAt: 2026-11-13T16:06:41.023Z
+updatedAt: 2026-11-28T18:45:59.913Z
 adapter: qoder
 skills:
   - id: project-context
@@ -23,6 +23,7 @@ skills:
     ide:
       - qoder
       - generic
+      - opencode
     dependencies: []
     status: AVAILABLE
     path: D:/ALL_JARVIS/aria/.qoder/skills/aidf-project-context/SKILL.md
@@ -49,6 +50,7 @@ skills:
     ide:
       - qoder
       - generic
+      - opencode
     dependencies:
       - project-context
     status: AVAILABLE
@@ -77,6 +79,7 @@ skills:
     ide:
       - qoder
       - generic
+      - opencode
     dependencies:
       - product-analysis
     status: AVAILABLE
@@ -105,6 +108,7 @@ skills:
     ide:
       - qoder
       - generic
+      - opencode
     dependencies:
       - project-context
     status: AVAILABLE
@@ -134,6 +138,7 @@ skills:
     ide:
       - qoder
       - generic
+      - opencode
     dependencies:
       - architecture-review
     status: AVAILABLE
@@ -163,6 +168,7 @@ skills:
     ide:
       - qoder
       - generic
+      - opencode
     dependencies:
       - ui-ux-implementation
     status: AVAILABLE
@@ -192,6 +198,7 @@ skills:
     ide:
       - qoder
       - generic
+      - opencode
     dependencies:
       - architecture-review
     status: AVAILABLE
@@ -220,6 +227,7 @@ skills:
     ide:
       - qoder
       - generic
+      - opencode
     dependencies:
       - requirements-engineering
     status: AVAILABLE
@@ -250,6 +258,7 @@ skills:
     ide:
       - qoder
       - generic
+      - opencode
     dependencies:
       - testing-validation
     status: AVAILABLE
@@ -278,6 +287,7 @@ skills:
     ide:
       - qoder
       - generic
+      - opencode
     dependencies:
       - requirements-engineering
     status: AVAILABLE
@@ -307,6 +317,7 @@ skills:
     ide:
       - qoder
       - generic
+      - opencode
     dependencies:
       - architecture-review
     status: AVAILABLE
@@ -336,6 +347,7 @@ skills:
     ide:
       - qoder
       - generic
+      - opencode
     dependencies:
       - project-context
     status: AVAILABLE
@@ -370,12 +382,75 @@ skills:
     ide:
       - qoder
       - generic
+      - opencode
     dependencies:
       - project-context
       - testing-validation
     status: AVAILABLE
     path: D:/ALL_JARVIS/aria/.qoder/skills/aidf-phase-transition/SKILL.md
     hash: 92c1da654c1e90f97ed1a5d5bae8b2c6f60c25a5052912d3ef36e918d8477723
+    errors: []
+    warnings: []
+  - id: version-planning
+    name: aidf-version-planning
+    version: 1.0.0
+    source: builtin
+    description: Maintain the version lock of a project — classify every feature into its target version, keep the IN/OUT scope frozen, and block work outside the active version. Use when planning releases, scoping features, or before starting any implementation phase.
+    phases:
+      - specification
+      - planning
+    documents:
+      - VERSIONS
+      - USECASES
+      - WIREFRAMES
+      - PLAN
+    triggers:
+      - version
+      - scope
+      - release
+      - roadmap
+      - V1
+      - V2
+      - feature classification
+    ide:
+      - qoder
+      - generic
+    dependencies: []
+    status: AVAILABLE
+    path: D:/ALL_JARVIS/aria/.qoder/skills/aidf-version-planning/SKILL.md
+    hash: f3767d46dca97c7e471875ccfcc65e8355989f3cda2157cfc451400dc047a3c6
+    errors: []
+    warnings: []
+  - id: writing-skills
+    name: writing-skills
+    version: unknown
+    status: AVAILABLE
+    source: external
+    path: D:/ALL_JARVIS/aria/.qoder/skills/writing-skills/SKILL.md
+    description: Use when creating new skills, editing existing skills, or verifying skills work before deployment
+    phases: []
+    documents: []
+    triggers: []
+    ide:
+      - qoder
+      - generic
+    hash: 8cb3ac68c6d8c4bb46886b998b09af7989643cab8bd0e46ee86dd62e64546bbe
+    errors: []
+    warnings: []
+  - id: writing-plans
+    name: writing-plans
+    version: unknown
+    status: AVAILABLE
+    source: external
+    path: D:/ALL_JARVIS/aria/.qoder/skills/writing-plans/SKILL.md
+    description: Use when you have a spec or requirements for a multi-step task, before touching code
+    phases: []
+    documents: []
+    triggers: []
+    ide:
+      - qoder
+      - generic
+    hash: a6c67c1900064347c2a329990dd3c555657c51c3ec53b259a08aa01a2c26139a
     errors: []
     warnings: []
   - id: writing-guidelines
@@ -426,6 +501,22 @@ skills:
     hash: 07b44ab36e7a67cd1d382664b0b35de50ea12d4b7516d9bc2a364e0cef92867b
     errors: []
     warnings: []
+  - id: verification-before-completion
+    name: verification-before-completion
+    version: unknown
+    status: AVAILABLE
+    source: external
+    path: D:/ALL_JARVIS/aria/.qoder/skills/verification-before-completion/SKILL.md
+    description: Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires running verification commands and confirming output before making any success claims; evidence before assertions always
+    phases: []
+    documents: []
+    triggers: []
+    ide:
+      - qoder
+      - generic
+    hash: 2befe7fc55bcadaa3d97dd9e8efeb633d2561c0ebe74c5a8b17c4d9e7e4520b3
+    errors: []
+    warnings: []
   - id: vercel-optimize
     name: vercel-optimize
     version: unknown
@@ -458,6 +549,38 @@ skills:
     hash: 238d7b90660e02c4bc4bf18084aef11923e3f95385fb54e436e0d264a59c8b08
     errors: []
     warnings: []
+  - id: using-superpowers
+    name: using-superpowers
+    version: unknown
+    status: AVAILABLE
+    source: external
+    path: D:/ALL_JARVIS/aria/.qoder/skills/using-superpowers/SKILL.md
+    description: Use when starting any conversation - establishes how to find and use skills, requiring skill invocation before ANY response including clarifying questions
+    phases: []
+    documents: []
+    triggers: []
+    ide:
+      - qoder
+      - generic
+    hash: 82c5c8866ad7f5dd4440ce66bd7806ba48a2f13771beae5cf112e53f08fe36ba
+    errors: []
+    warnings: []
+  - id: using-git-worktrees
+    name: using-git-worktrees
+    version: unknown
+    status: AVAILABLE
+    source: external
+    path: D:/ALL_JARVIS/aria/.qoder/skills/using-git-worktrees/SKILL.md
+    description: Use when starting feature work that needs isolation from current workspace or before executing implementation plans - ensures an isolated workspace exists via native tools or git worktree fallback
+    phases: []
+    documents: []
+    triggers: []
+    ide:
+      - qoder
+      - generic
+    hash: 8cfb86f121269e8f7f12361e6795c4f6738828340e28964c9229d365666c9edd
+    errors: []
+    warnings: []
   - id: unit-testing-test-generate
     name: unit-testing-test-generate
     version: unknown
@@ -487,25 +610,24 @@ skills:
     ide:
       - qoder
       - generic
-    hash: 38f818db3f31430974919da22a0a907a4b032d3d79f50b3603ea8fdd89d8ccd6
+    hash: b4af078102b9a94faa781ac85341b7b52df74aaeaf1eccf7e02fd7c7113f0b16
     errors: []
     warnings: []
   - id: ui-ux-designer
     name: ui-ux-designer
     version: unknown
-    status: INCOMPATIBLE
+    status: AVAILABLE
     source: external
     path: D:/ALL_JARVIS/aria/.qoder/skills/ui-ux-designer/SKILL.md
-    description: null
+    description: Create interface designs, wireframes, and design systems. Masters user research, accessibility standards, and modern design tools. Specializes in design tokens, component libraries, and inclusive design. Use PROACTIVELY for design systems, user flows, or interface optimization.
     phases: []
     documents: []
     triggers: []
     ide:
       - qoder
       - generic
-    hash: null
-    errors:
-      - "Cannot read skill: Unexpected indentation: \"user research, accessibility standards, and modern design tools. Specializes\" (line 3)"
+    hash: ea7123a007c32c4803114351fe006452d9aba611efdc20df330286995aea3383
+    errors: []
     warnings: []
   - id: ui-styling
     name: ui-styling
@@ -606,36 +728,34 @@ skills:
   - id: typescript-pro
     name: typescript-pro
     version: unknown
-    status: INCOMPATIBLE
+    status: AVAILABLE
     source: external
     path: D:/ALL_JARVIS/aria/.qoder/skills/typescript-pro/SKILL.md
-    description: null
+    description: Master TypeScript with advanced types, generics, and strict type safety. Handles complex type systems, decorators, and enterprise-grade patterns. Use PROACTIVELY for TypeScript architecture, type inference optimization, or advanced typing patterns.
     phases: []
     documents: []
     triggers: []
     ide:
       - qoder
       - generic
-    hash: null
-    errors:
-      - "Cannot read skill: Unexpected indentation: \"safety. Handles complex type systems, decorators, and enterprise-grade\" (line 3)"
+    hash: 3559e0433d523bce2912819d1e73cecce9cf4798534ebbb5307a92492fa04bd8
+    errors: []
     warnings: []
   - id: track-management
     name: track-management
     version: unknown
-    status: INCOMPATIBLE
+    status: AVAILABLE
     source: external
     path: D:/ALL_JARVIS/aria/.qoder/skills/track-management/SKILL.md
-    description: null
+    description: Use this skill when creating, managing, or working with Conductor tracks - the logical work units for features, bugs, and refactors. Applies to spec.md, plan.md, and track lifecycle operations.
     phases: []
     documents: []
     triggers: []
     ide:
       - qoder
       - generic
-    hash: null
-    errors:
-      - "Cannot read skill: Unexpected indentation: \"tracks - the logical work units for features, bugs, and refactors. Applies to\" (line 3)"
+    hash: b4ff90d755ee6631bd9ed15a9ec81897e527481b14f6c5cbeca79cdf6a241d50
+    errors: []
     warnings: []
   - id: threat-modeling-expert
     name: threat-modeling-expert
@@ -651,6 +771,22 @@ skills:
       - qoder
       - generic
     hash: c732beeee29210cb51d6c668e3f8989cfc528287c316a5bd677b85320b98ee5e
+    errors: []
+    warnings: []
+  - id: test-driven-development
+    name: test-driven-development
+    version: unknown
+    status: AVAILABLE
+    source: external
+    path: D:/ALL_JARVIS/aria/.qoder/skills/test-driven-development/SKILL.md
+    description: Use when implementing any feature or bugfix, before writing implementation code
+    phases: []
+    documents: []
+    triggers: []
+    ide:
+      - qoder
+      - generic
+    hash: 64b03fce4aee5a97a93160cea8111f3ba13a17b7c001db4bd5836d67fd10705d
     errors: []
     warnings: []
   - id: technical-writer
@@ -685,22 +821,53 @@ skills:
     hash: 54a4d10e0e3b407f06f2f6aa24c626e1f2d1c89f9549707c96b4587c9ec5a972
     errors: []
     warnings: []
-  - id: sql-pro
-    name: sql-pro
+  - id: systematic-debugging
+    name: systematic-debugging
     version: unknown
-    status: INCOMPATIBLE
+    status: AVAILABLE
     source: external
-    path: D:/ALL_JARVIS/aria/.qoder/skills/sql-pro/SKILL.md
-    description: null
+    path: D:/ALL_JARVIS/aria/.qoder/skills/systematic-debugging/SKILL.md
+    description: Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes
     phases: []
     documents: []
     triggers: []
     ide:
       - qoder
       - generic
-    hash: null
-    errors:
-      - "Cannot read skill: Unexpected indentation: \"optimization, and advanced query techniques. Expert in performance tuning,\" (line 3)"
+    hash: 51c6435d98c83c42c96ba7c35725a0b2c376cd487fb1a4e6bd0ddbe7e33ef202
+    errors: []
+    warnings: []
+  - id: subagent-driven-development
+    name: subagent-driven-development
+    version: unknown
+    status: AVAILABLE
+    source: external
+    path: D:/ALL_JARVIS/aria/.qoder/skills/subagent-driven-development/SKILL.md
+    description: Use when executing implementation plans with independent tasks in the current session
+    phases: []
+    documents: []
+    triggers: []
+    ide:
+      - qoder
+      - generic
+    hash: ba41f697136cba88a7962d60c8e2f97488ba04a8688b1d0fbeb27f6953808e75
+    errors: []
+    warnings: []
+  - id: sql-pro
+    name: sql-pro
+    version: unknown
+    status: AVAILABLE
+    source: external
+    path: D:/ALL_JARVIS/aria/.qoder/skills/sql-pro/SKILL.md
+    description: Master modern SQL with cloud-native databases, OLTP/OLAP optimization, and advanced query techniques. Expert in performance tuning, data modeling, and hybrid analytical systems. Use PROACTIVELY for database optimization or complex analysis.
+    phases: []
+    documents: []
+    triggers: []
+    ide:
+      - qoder
+      - generic
+    hash: 14ecbff97af356c4efddee79976c8bd1b30c09630e193fb57b7c6d6d7ffb1b30
+    errors: []
     warnings: []
   - id: sql-optimization-patterns
     name: sql-optimization-patterns
@@ -716,6 +883,166 @@ skills:
       - qoder
       - generic
     hash: 79c71f69ee0baff700dfa6a971038a477a2e03d4af205ce23c892d5ba3f09647
+    errors: []
+    warnings: []
+  - id: speckit-taskstoissues
+    name: speckit-taskstoissues
+    version: unknown
+    status: AVAILABLE
+    source: external
+    path: D:/ALL_JARVIS/aria/.qoder/skills/speckit-taskstoissues/SKILL.md
+    description: "Deprecated: Convert existing tasks into actionable, dependency-ordered GitHub issues for the feature based on available design artifacts."
+    phases: []
+    documents: []
+    triggers: []
+    ide:
+      - qoder
+      - generic
+    hash: b419786ada89471578c5a7386caa545e204c237a5dd88ba4a7f328d744abcad6
+    errors: []
+    warnings: []
+  - id: speckit-tasks
+    name: speckit-tasks
+    version: unknown
+    status: AVAILABLE
+    source: external
+    path: D:/ALL_JARVIS/aria/.qoder/skills/speckit-tasks/SKILL.md
+    description: Generate an actionable, dependency-ordered tasks.md for the feature based on available design artifacts.
+    phases: []
+    documents: []
+    triggers: []
+    ide:
+      - qoder
+      - generic
+    hash: 2236ce1193fc122ee791c4f646aac11a341096670f1ea9aa5424b78148d9b44a
+    errors: []
+    warnings: []
+  - id: speckit-specify
+    name: speckit-specify
+    version: unknown
+    status: AVAILABLE
+    source: external
+    path: D:/ALL_JARVIS/aria/.qoder/skills/speckit-specify/SKILL.md
+    description: Create or update the feature specification from a natural language feature description.
+    phases: []
+    documents: []
+    triggers: []
+    ide:
+      - qoder
+      - generic
+    hash: 342dd2173103ce701b2bae2f489b462da19fc7369d920c93df10754be2216be8
+    errors: []
+    warnings: []
+  - id: speckit-plan
+    name: speckit-plan
+    version: unknown
+    status: AVAILABLE
+    source: external
+    path: D:/ALL_JARVIS/aria/.qoder/skills/speckit-plan/SKILL.md
+    description: Execute the implementation planning workflow using the plan template to generate design artifacts.
+    phases: []
+    documents: []
+    triggers: []
+    ide:
+      - qoder
+      - generic
+    hash: cef8c4f2cdecc92b2069ba9e0cc3f921d0f87915caa1d8bc023dbc665e02904f
+    errors: []
+    warnings: []
+  - id: speckit-implement
+    name: speckit-implement
+    version: unknown
+    status: AVAILABLE
+    source: external
+    path: D:/ALL_JARVIS/aria/.qoder/skills/speckit-implement/SKILL.md
+    description: Execute the implementation plan by processing and executing all tasks defined in tasks.md
+    phases: []
+    documents: []
+    triggers: []
+    ide:
+      - qoder
+      - generic
+    hash: 47bfb14d191d970e63b1acd362a9570baadea947daa1b3b747c3305aa0bd85cc
+    errors: []
+    warnings: []
+  - id: speckit-converge
+    name: speckit-converge
+    version: unknown
+    status: AVAILABLE
+    source: external
+    path: D:/ALL_JARVIS/aria/.qoder/skills/speckit-converge/SKILL.md
+    description: Assess the current codebase against the feature's spec, plan, and tasks, then append any remaining unbuilt work as new tasks to tasks.md so implement can complete it.
+    phases: []
+    documents: []
+    triggers: []
+    ide:
+      - qoder
+      - generic
+    hash: c73faaef7cd7cbf8b5f5b3a378f5b583b4b878fa6add039d0dc30f5617baa5ef
+    errors: []
+    warnings: []
+  - id: speckit-constitution
+    name: speckit-constitution
+    version: unknown
+    status: AVAILABLE
+    source: external
+    path: D:/ALL_JARVIS/aria/.qoder/skills/speckit-constitution/SKILL.md
+    description: Create or update the project constitution from interactive or provided principle inputs.
+    phases: []
+    documents: []
+    triggers: []
+    ide:
+      - qoder
+      - generic
+    hash: 9ba37cfc2ad0d64dcaf4816f85405376f9e671ef485220dbcbb8ed002aa93036
+    errors: []
+    warnings: []
+  - id: speckit-clarify
+    name: speckit-clarify
+    version: unknown
+    status: AVAILABLE
+    source: external
+    path: D:/ALL_JARVIS/aria/.qoder/skills/speckit-clarify/SKILL.md
+    description: Identify underspecified areas in the current feature spec by asking up to 5 highly targeted clarification questions and encoding answers back into the spec.
+    phases: []
+    documents: []
+    triggers: []
+    ide:
+      - qoder
+      - generic
+    hash: c0ab0a24043c37e03db3251a261d9250da95bb1ab5f69b51f6beedf009900c48
+    errors: []
+    warnings: []
+  - id: speckit-checklist
+    name: speckit-checklist
+    version: unknown
+    status: AVAILABLE
+    source: external
+    path: D:/ALL_JARVIS/aria/.qoder/skills/speckit-checklist/SKILL.md
+    description: Generate a custom checklist for the current feature based on user requirements.
+    phases: []
+    documents: []
+    triggers: []
+    ide:
+      - qoder
+      - generic
+    hash: f846c702c2a83777ab6806decbfaecb9d7f48b15f48bebb2db1d5f06bc6775dc
+    errors: []
+    warnings: []
+  - id: speckit-analyze
+    name: speckit-analyze
+    version: unknown
+    status: AVAILABLE
+    source: external
+    path: D:/ALL_JARVIS/aria/.qoder/skills/speckit-analyze/SKILL.md
+    description: Perform a non-destructive cross-artifact consistency and quality analysis across spec.md, plan.md, and tasks.md after task generation.
+    phases: []
+    documents: []
+    triggers: []
+    ide:
+      - qoder
+      - generic
+    hash: bc5c24e6bbadf90f58e52d351c9ea22d502257ffb584694a9a46cf592dd78033
     errors: []
     warnings: []
   - id: slides
@@ -737,19 +1064,18 @@ skills:
   - id: security-scanning-security-sast
     name: security-scanning-security-sast
     version: unknown
-    status: INCOMPATIBLE
+    status: AVAILABLE
     source: external
     path: D:/ALL_JARVIS/aria/.qoder/skills/security-scanning-security-sast/SKILL.md
-    description: null
+    description: Static Application Security Testing (SAST) for code vulnerability analysis across multiple languages and frameworks
     phases: []
     documents: []
     triggers: []
     ide:
       - qoder
       - generic
-    hash: null
-    errors:
-      - "Cannot read skill: Unexpected indentation: \"analysis across multiple languages and frameworks\" (line 3)"
+    hash: 10299073181c6461d54ae3b25f05f3ee2a8e7cd10e2dc60d5bb15a15fde51c46
+    errors: []
     warnings: []
   - id: security-scanning-security-dependencies
     name: security-scanning-security-dependencies
@@ -773,32 +1099,31 @@ skills:
     status: AVAILABLE
     source: external
     path: D:/ALL_JARVIS/aria/.qoder/skills/security-owasp/SKILL.md
-    description: Utiliser pour tout diagnostic ou correction de vulnérabilités de sécurité web. Déclenche sur "sécurité", "faille", "vulnérabilité", "injection", "XSS", "CSRF", "OWASP", "audit sécurité".
+    description: ">- Utiliser pour tout diagnostic ou correction de vulnérabilités de sécurité web. Déclenche sur \"sécurité\", \"faille\", \"vulnérabilité\", \"injection\", \"XSS\", \"CSRF\", \"OWASP\", \"audit sécurité\"."
     phases: []
     documents: []
     triggers: []
     ide:
       - qoder
       - generic
-    hash: 4c6ccf2d9284b17f56069216ccff8b92503e8ba524beb9f53cf943a0d72b6d90
+    hash: a2997a060b2bdf9bdc4f0424e2980934544896a5a77b61e87e96440e7b289b42
     errors: []
     warnings: []
   - id: security-auditor
     name: security-auditor
     version: unknown
-    status: INCOMPATIBLE
+    status: AVAILABLE
     source: external
     path: D:/ALL_JARVIS/aria/.qoder/skills/security-auditor/SKILL.md
-    description: null
+    description: Expert security auditor specializing in DevSecOps, comprehensive cybersecurity, and compliance frameworks. Masters vulnerability assessment, threat modeling, secure authentication (OAuth2/OIDC), OWASP standards, cloud security, and security automation. Handles DevSecOps integration, compliance (GDPR/HIPAA/SOC2), and incident response. Use PROACTIVELY for security audits, DevSecOps, or compliance implementation.
     phases: []
     documents: []
     triggers: []
     ide:
       - qoder
       - generic
-    hash: null
-    errors:
-      - "Cannot read skill: Unexpected indentation: \"cybersecurity, and compliance frameworks. Masters vulnerability assessment,\" (line 3)"
+    hash: fc37b5dbeb36c8a34394c70dc8c6fda7b748d6a1ced49c556d3c22be9a69f58c
+    errors: []
     warnings: []
   - id: screen-reader-testing
     name: screen-reader-testing
@@ -838,14 +1163,14 @@ skills:
     status: AVAILABLE
     source: external
     path: D:/ALL_JARVIS/aria/.qoder/skills/rgpd-cnil-audit/SKILL.md
-    description: Utiliser pour tout audit ou mise en conformité RGPD/CNIL d'un projet web. Déclenche sur "RGPD", "CNIL", "données personnelles", "consentement", "privacy by design", "droit à l'oubli".
+    description: ">- Utiliser pour tout audit ou mise en conformité RGPD/CNIL d'un projet web. Déclenche sur \"RGPD\", \"CNIL\", \"données personnelles\", \"consentement\", \"privacy by design\", \"droit à l'oubli\"."
     phases: []
     documents: []
     triggers: []
     ide:
       - qoder
       - generic
-    hash: 16f201c3d8af5c830d6195a377e4d8947ae6c0de00d4fab42a2c4a2562f293a4
+    hash: baa3d89f7a4ccf5abf3623df027cbbc473d0aa0d405bc03788d526306fd108f5
     errors: []
     warnings: []
   - id: rgaa-accessibility
@@ -854,14 +1179,46 @@ skills:
     status: AVAILABLE
     source: external
     path: D:/ALL_JARVIS/aria/.qoder/skills/rgaa-accessibility/SKILL.md
-    description: Utiliser pour tout audit ou correction d'accessibilité web (RGAA, WCAG). Déclenche sur "accessibilité", "a11y", "RGAA", "WCAG", "contraste", "lecteur d'écran", "navigation clavier", "ARIA".
+    description: ">- Utiliser pour tout audit ou correction d'accessibilité web (RGAA, WCAG). Déclenche sur \"accessibilité\", \"a11y\", \"RGAA\", \"WCAG\", \"contraste\", \"lecteur d'écran\", \"navigation clavier\", \"ARIA\"."
     phases: []
     documents: []
     triggers: []
     ide:
       - qoder
       - generic
-    hash: 12a0a3eebb67e8b0d3e30b66bc4b437683d2f285e86540ca9583f93a317c5c3a
+    hash: 70bc030f54c953cbc9c6706c55aa1edf912608d13346250aa0a9a3c11b446793
+    errors: []
+    warnings: []
+  - id: requesting-code-review
+    name: requesting-code-review
+    version: unknown
+    status: AVAILABLE
+    source: external
+    path: D:/ALL_JARVIS/aria/.qoder/skills/requesting-code-review/SKILL.md
+    description: Use when completing tasks, implementing major features, or before merging to verify work meets requirements
+    phases: []
+    documents: []
+    triggers: []
+    ide:
+      - qoder
+      - generic
+    hash: 2180e14a448e9410bec88e6646a2d1f0ce7fdd58de27388c1e052e929679d2bc
+    errors: []
+    warnings: []
+  - id: receiving-code-review
+    name: receiving-code-review
+    version: unknown
+    status: AVAILABLE
+    source: external
+    path: D:/ALL_JARVIS/aria/.qoder/skills/receiving-code-review/SKILL.md
+    description: Use when receiving code review feedback, before implementing suggestions, especially if feedback seems unclear or technically questionable - requires technical rigor and verification, not performative agreement or blind implementation
+    phases: []
+    documents: []
+    triggers: []
+    ide:
+      - qoder
+      - generic
+    hash: 091df1629510af1b92fc4abd6f96732ebedb4cb2c0f3457e8f2740b0504a2438
     errors: []
     warnings: []
   - id: vercel-react-view-transitions
@@ -881,23 +1238,23 @@ skills:
     errors: []
     warnings:
       - Directory name "react-view-transitions" does not match skill name "vercel-react-view-transitions".
-  - id: react-native-skills
-    name: react-native-skills
+  - id: vercel-react-native-skills
+    name: vercel-react-native-skills
     version: unknown
-    status: INCOMPATIBLE
+    status: AVAILABLE
     source: external
     path: D:/ALL_JARVIS/aria/.qoder/skills/react-native-skills/SKILL.md
-    description: null
+    description: React Native and Expo best practices for building performant mobile apps. Use when building React Native components, optimizing list performance, implementing animations, or working with native modules. Triggers on tasks involving React Native, Expo, mobile performance, or native platform APIs.
     phases: []
     documents: []
     triggers: []
     ide:
       - qoder
       - generic
-    hash: null
-    errors:
-      - "Cannot read skill: Expected \"key: value\", got \"React Native and Expo best practices for building performant mobile apps. Use\" (line 3)"
-    warnings: []
+    hash: 73c01c7fada9e8eb3872ba19d4d1013c87f82e6b6eded9a4a9cb71e33d2922aa
+    errors: []
+    warnings:
+      - Directory name "react-native-skills" does not match skill name "vercel-react-native-skills".
   - id: vercel-react-best-practices
     name: vercel-react-best-practices
     version: unknown
@@ -966,19 +1323,18 @@ skills:
   - id: mermaid-expert
     name: mermaid-expert
     version: unknown
-    status: INCOMPATIBLE
+    status: AVAILABLE
     source: external
     path: D:/ALL_JARVIS/aria/.qoder/skills/mermaid-expert/SKILL.md
-    description: null
+    description: Create Mermaid diagrams for flowcharts, sequences, ERDs, and architectures. Masters syntax for all diagram types and styling. Use PROACTIVELY for visual documentation, system diagrams, or process flows.
     phases: []
     documents: []
     triggers: []
     ide:
       - qoder
       - generic
-    hash: null
-    errors:
-      - "Cannot read skill: Unexpected indentation: \"architectures. Masters syntax for all diagram types and styling. Use\" (line 3)"
+    hash: 1f25463eb437f4045f4f46fdaefd27a5c709ca30b0eef3d34a67f96838302b7b
+    errors: []
     warnings: []
   - id: jev-desktop
     name: jev-desktop
@@ -1000,53 +1356,82 @@ skills:
   - id: javascript-pro
     name: javascript-pro
     version: unknown
-    status: INCOMPATIBLE
+    status: AVAILABLE
     source: external
     path: D:/ALL_JARVIS/aria/.qoder/skills/javascript-pro/SKILL.md
-    description: null
+    description: Master modern JavaScript with ES6+, async patterns, and Node.js APIs. Handles promises, event loops, and browser/Node compatibility. Use PROACTIVELY for JavaScript optimization, async debugging, or complex JS patterns.
     phases: []
     documents: []
     triggers: []
     ide:
       - qoder
       - generic
-    hash: null
-    errors:
-      - "Cannot read skill: Unexpected indentation: \"APIs. Handles promises, event loops, and browser/Node compatibility. Use\" (line 3)"
+    hash: ee4c60730208e576bcdef246af7d886a62b69970f565fa29655ba9048aff07c4
+    errors: []
     warnings: []
   - id: frontend-security-coder
     name: frontend-security-coder
     version: unknown
-    status: INCOMPATIBLE
+    status: AVAILABLE
     source: external
     path: D:/ALL_JARVIS/aria/.qoder/skills/frontend-security-coder/SKILL.md
-    description: null
+    description: Expert in secure frontend coding practices specializing in XSS prevention, output sanitization, and client-side security patterns. Use PROACTIVELY for frontend security implementations or client-side security code reviews.
     phases: []
     documents: []
     triggers: []
     ide:
       - qoder
       - generic
-    hash: null
-    errors:
-      - "Cannot read skill: Unexpected indentation: \"prevention, output sanitization, and client-side security patterns. Use\" (line 3)"
+    hash: 6606e13e2757c51bf5837012d1354043a266a66731239b95509f51d99edd3283
+    errors: []
     warnings: []
   - id: frontend-developer
     name: frontend-developer
     version: unknown
-    status: INCOMPATIBLE
+    status: AVAILABLE
     source: external
     path: D:/ALL_JARVIS/aria/.qoder/skills/frontend-developer/SKILL.md
-    description: null
+    description: Build React components, implement responsive layouts, and handle client-side state management. Masters React 19, Next.js 15, and modern frontend architecture. Optimizes performance and ensures accessibility. Use PROACTIVELY when creating UI components or fixing frontend issues.
     phases: []
     documents: []
     triggers: []
     ide:
       - qoder
       - generic
-    hash: null
-    errors:
-      - "Cannot read skill: Unexpected indentation: \"client-side state management. Masters React 19, Next.js 15, and modern\" (line 3)"
+    hash: 8518c9e8225220996033ddc55fbd21d052e4e35f1787b5c85000d69bc8558cb3
+    errors: []
+    warnings: []
+  - id: finishing-a-development-branch
+    name: finishing-a-development-branch
+    version: unknown
+    status: AVAILABLE
+    source: external
+    path: D:/ALL_JARVIS/aria/.qoder/skills/finishing-a-development-branch/SKILL.md
+    description: Use when implementation is complete, all tests pass, and you need to decide how to integrate the work
+    phases: []
+    documents: []
+    triggers: []
+    ide:
+      - qoder
+      - generic
+    hash: 8db5a922b242dd4e1bf824cb91c13b3e8d8e8a86d6ceaf7f0774eb9cce909d65
+    errors: []
+    warnings: []
+  - id: executing-plans
+    name: executing-plans
+    version: unknown
+    status: AVAILABLE
+    source: external
+    path: D:/ALL_JARVIS/aria/.qoder/skills/executing-plans/SKILL.md
+    description: Use when executing an implementation plan in the current session as the implementer yourself — your human partner chose inline execution, or no subagent tool is available
+    phases: []
+    documents: []
+    triggers: []
+    ide:
+      - qoder
+      - generic
+    hash: e4649e59880ef2643d1da128e3d607e87e3f969410d72095a5bf65811b6036dc
+    errors: []
     warnings: []
   - id: e2e-testing-patterns
     name: e2e-testing-patterns
@@ -1064,20 +1449,52 @@ skills:
     hash: d810a122f4a8d68c83f20bd874ec1e74c8c1c839f8703013c59123ab375335a6
     errors: []
     warnings: []
-  - id: design-system-selector
-    name: design-system-selector
+  - id: dispatching-parallel-agents
+    name: dispatching-parallel-agents
     version: unknown
     status: AVAILABLE
     source: external
-    path: D:/ALL_JARVIS/aria/.qoder/skills/design-system-selector/SKILL.md
-    description: Utiliser quand il faut définir, choisir ou composer l'identité visuelle d'un projet web (paradigme + design system de référence). Déclenche sur "design system", "identité visuelle", "style UI", "maquette", "charte graphique".
+    path: D:/ALL_JARVIS/aria/.qoder/skills/dispatching-parallel-agents/SKILL.md
+    description: Use when facing 2+ independent tasks that can be worked on without shared state or sequential dependencies
     phases: []
     documents: []
     triggers: []
     ide:
       - qoder
       - generic
-    hash: eb1cf20b037eb3e9e0ec6d74cc8ab7a0bcf5558ae1faf58ea8dfa702fe67ace8
+    hash: 1968923066f3b707eb01d1992cdf4c42284c3855f70253b9cd5000ff45fca13c
+    errors: []
+    warnings: []
+  - id: diagnosing-superpowers
+    name: diagnosing-superpowers
+    version: unknown
+    status: AVAILABLE
+    source: external
+    path: D:/ALL_JARVIS/aria/.qoder/skills/diagnosing-superpowers/SKILL.md
+    description: Use when a superpowers session went wrong and your human partner wants to know why — repeated work, ignored plans, stumbles, poor results, a skill that didn't fire, "it took too long", "why is it so expensive", "what is it doing" — or wants to build a bug report for the superpowers maintainers, for the current session or a past one identified by id or path, on any harness.
+    phases: []
+    documents: []
+    triggers: []
+    ide:
+      - qoder
+      - generic
+    hash: 3143de8695c5a2d63e8b1675f33837578076f464deb127c2ebdd0b46fceef886
+    errors: []
+    warnings: []
+  - id: design-system-selector
+    name: design-system-selector
+    version: unknown
+    status: AVAILABLE
+    source: external
+    path: D:/ALL_JARVIS/aria/.qoder/skills/design-system-selector/SKILL.md
+    description: ">- Utiliser quand il faut définir, choisir ou composer l'identité visuelle d'un projet web (paradigme + design system de référence). Déclenche sur \"design system\", \"identité visuelle\", \"style UI\", \"maquette\", \"charte graphique\"."
+    phases: []
+    documents: []
+    triggers: []
+    ide:
+      - qoder
+      - generic
+    hash: 331c430d3bc7eaec03f7ba76438e62a6a53b9ae1876304b55c0a5218be8686f0
     errors: []
     warnings: []
   - id: design-system
@@ -1131,36 +1548,34 @@ skills:
   - id: database-architect
     name: database-architect
     version: unknown
-    status: INCOMPATIBLE
+    status: AVAILABLE
     source: external
     path: D:/ALL_JARVIS/aria/.qoder/skills/database-architect/SKILL.md
-    description: null
+    description: Expert database architect specializing in data layer design from scratch, technology selection, schema modeling, and scalable database architectures. Masters SQL/NoSQL/TimeSeries database selection, normalization strategies, migration planning, and performance-first design. Handles both greenfield architectures and re-architecture of existing systems. Use PROACTIVELY for database architecture, technology selection, or data modeling decisions.
     phases: []
     documents: []
     triggers: []
     ide:
       - qoder
       - generic
-    hash: null
-    errors:
-      - "Cannot read skill: Unexpected indentation: \"scratch, technology selection, schema modeling, and scalable database\" (line 3)"
+    hash: 50ae1d3481a6cfb41166b00ea7805ccc98a9d811eadd92492f9175de12faa145
+    errors: []
     warnings: []
   - id: database-admin
     name: database-admin
     version: unknown
-    status: INCOMPATIBLE
+    status: AVAILABLE
     source: external
     path: D:/ALL_JARVIS/aria/.qoder/skills/database-admin/SKILL.md
-    description: null
+    description: Expert database administrator specializing in modern cloud databases, automation, and reliability engineering. Masters AWS/Azure/GCP database services, Infrastructure as Code, high availability, disaster recovery, performance optimization, and compliance. Handles multi-cloud strategies, container databases, and cost optimization. Use PROACTIVELY for database architecture, operations, or reliability engineering.
     phases: []
     documents: []
     triggers: []
     ide:
       - qoder
       - generic
-    hash: null
-    errors:
-      - "Cannot read skill: Unexpected indentation: \"databases, automation, and reliability engineering. Masters AWS/Azure/GCP\" (line 3)"
+    hash: f34de44662c02a1ccd9b3f69162718d2ea32cb8078e5009fcc25956aea8b93d1
+    errors: []
     warnings: []
   - id: conductor-status
     name: conductor-status
@@ -1181,19 +1596,18 @@ skills:
   - id: conductor-setup
     name: conductor-setup
     version: unknown
-    status: INCOMPATIBLE
+    status: AVAILABLE
     source: external
     path: D:/ALL_JARVIS/aria/.qoder/skills/conductor-setup/SKILL.md
-    description: null
+    description: Initialize project with Conductor artifacts (product definition, tech stack, workflow, style guides)
     phases: []
     documents: []
     triggers: []
     ide:
       - qoder
       - generic
-    hash: null
-    errors:
-      - "Cannot read skill: Unexpected indentation: \"tech stack, workflow, style guides)\" (line 3)"
+    hash: d404225d74fc4c6cdcb12631c7f0588f85ade94fc0328e726868acc6665c86c4
+    errors: []
     warnings: []
   - id: conductor-new-track
     name: conductor-new-track
@@ -1227,23 +1641,23 @@ skills:
     hash: 73542497e96b10f82a7872697927ccae3b5b3a15ad76eb52a5cd94ccbda2221a
     errors: []
     warnings: []
-  - id: composition-patterns
-    name: composition-patterns
+  - id: vercel-composition-patterns
+    name: vercel-composition-patterns
     version: unknown
-    status: INCOMPATIBLE
+    status: AVAILABLE
     source: external
     path: D:/ALL_JARVIS/aria/.qoder/skills/composition-patterns/SKILL.md
-    description: null
+    description: React composition patterns that scale. Use when refactoring components with boolean prop proliferation, building flexible component libraries, or designing reusable APIs. Triggers on tasks involving compound components, render props, context providers, or component architecture. Includes React 19 API changes.
     phases: []
     documents: []
     triggers: []
     ide:
       - qoder
       - generic
-    hash: null
-    errors:
-      - "Cannot read skill: Expected \"key: value\", got \"React composition patterns that scale. Use when refactoring components with\" (line 3)"
-    warnings: []
+    hash: 82531a5250324456955497d4c7bdd48959b132ea42ca443ee5074c249decaabb
+    errors: []
+    warnings:
+      - Directory name "composition-patterns" does not match skill name "vercel-composition-patterns".
   - id: brand
     name: brand
     version: unknown
@@ -1258,6 +1672,22 @@ skills:
       - qoder
       - generic
     hash: 84da888d23301534e5fdd3ae27a51323bfb75a446df13f0f242934c03eb0046a
+    errors: []
+    warnings: []
+  - id: brainstorming
+    name: brainstorming
+    version: unknown
+    status: AVAILABLE
+    source: external
+    path: D:/ALL_JARVIS/aria/.qoder/skills/brainstorming/SKILL.md
+    description: You MUST use this before any creative work - creating features, building components, adding functionality, modifying behavior, or planning anything new, in software or out of it (a talk, a business, a renovation).
+    phases: []
+    documents: []
+    triggers: []
+    ide:
+      - qoder
+      - generic
+    hash: 61a7ef918652108c76a3fd01e02dd92d39996c6b46d4cb2819cbd03f6c45e46a
     errors: []
     warnings: []
   - id: banner-design
@@ -1279,36 +1709,34 @@ skills:
   - id: backend-security-coder
     name: backend-security-coder
     version: unknown
-    status: INCOMPATIBLE
+    status: AVAILABLE
     source: external
     path: D:/ALL_JARVIS/aria/.qoder/skills/backend-security-coder/SKILL.md
-    description: null
+    description: Expert in secure backend coding practices specializing in input validation, authentication, and API security. Use PROACTIVELY for backend security implementations or security code reviews.
     phases: []
     documents: []
     triggers: []
     ide:
       - qoder
       - generic
-    hash: null
-    errors:
-      - "Cannot read skill: Unexpected indentation: \"validation, authentication, and API security. Use PROACTIVELY for backend\" (line 3)"
+    hash: afd9187f7ff77319d0674cb2d401286e9294771f4278430ba824f06372e26919
+    errors: []
     warnings: []
   - id: backend-architect
     name: backend-architect
     version: unknown
-    status: INCOMPATIBLE
+    status: AVAILABLE
     source: external
     path: D:/ALL_JARVIS/aria/.qoder/skills/backend-architect/SKILL.md
-    description: null
+    description: Expert backend architect specializing in scalable API design, microservices architecture, and distributed systems. Masters REST/GraphQL/gRPC APIs, event-driven architectures, service mesh patterns, and modern backend frameworks. Handles service boundary definition, inter-service communication, resilience patterns, and observability. Use PROACTIVELY when creating new backend services or APIs.
     phases: []
     documents: []
     triggers: []
     ide:
       - qoder
       - generic
-    hash: null
-    errors:
-      - "Cannot read skill: Unexpected indentation: \"microservices architecture, and distributed systems. Masters REST/GraphQL/gRPC\" (line 3)"
+    hash: 1a4c2cf2e42bb8781050038b967e0ed83cda7a110860f0bf3a02c0104dd3e247
+    errors: []
     warnings: []
   - id: auth-implementation-patterns
     name: auth-implementation-patterns
@@ -1463,7 +1891,7 @@ summary:
   DISCOVERED: 0
   VALIDATED: 0
   REGISTERED: 0
-  AVAILABLE: 62
+  AVAILABLE: 105
   BLOCKED: 0
-  INCOMPATIBLE: 17
-  total: 79
+  INCOMPATIBLE: 0
+  total: 105
