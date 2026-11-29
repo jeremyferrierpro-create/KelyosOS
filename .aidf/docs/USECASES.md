@@ -1,42 +1,27 @@
 ---
 doc: USECASES
-status: DRAFT
+status: NOT_APPLICABLE
 version: 1.0.0
 source: aidf-template
-updated: 2026-11-28
+updated: 2026-11-29
 validated_by: jerem
 ---
 
-# Use Case Catalogue — [Project Name]
+# Use Case Catalogue — Kelyos
 
-> Catalogue complet des cas d'utilisation, organisé **par version**
-> (voir `versions/`). Chaque UC : acteur, objectif, préconditions,
-> scénario nominal, alternatives/erreurs, postconditions, règles liées.
-> Sert de base aux diagrammes (StarUML, Mermaid) et à la recette.
+> **NOT_APPLICABLE — decision recorded 2026-11-29 (ADR-006).**
 
-## VERSION 1
+Spec Kit is the canonical source of truth for WHAT is built
+(`specs/REGISTRE.md` + `specs/CHANTIERS.md`, 63 features with per-feature
+spec/plan/tasks). Use cases, functional requirements and acceptance criteria
+already live there (`specs/<NNN>-*/spec.md` FR-xxx). Duplicating them into
+this AIDF document would create a second source of truth — prohibited by the
+constitution's proportionality and single-truth rules.
 
-### UC-V1-01 — [Nom du cas d'utilisation]
+- Actor journeys summary: `PRD.md` §4
+- Functional requirements: `PRD.md` §5 (FR-001..010) ↔ Spec Kit FRs
+- Per-feature scenarios: `specs/<feature>/spec.md` + `tasks.md`
 
-- **Acteur(s)** : `[role]`
-- **Objectif** : `[résultat attendu]`
-- **Préconditions** : `[état requis]`
-- **Scénario nominal** :
-  1. `[étape]`
-- **Alternatives / erreurs** : `[cas limites]`
-- **Postconditions** : `[état final]`
-- **Règles liées** : `[BR/RG/FR]`
-
----
-
-## Matrice de correspondance UC ↔ règles
-
-| Règle | UC concernées |
-|---|---|
-| `[R-xx]` | `[UC-xx]` |
-
-## Questions ouvertes
-
-| ID | Question | Owner | Statut |
-|---|---|---|---|
-| UC-Q1 | `[question]` | `[owner]` | open |
+Revisit trigger: a use-case need that Spec Kit cannot express (e.g. formal
+UC diagrammes for a new surface) — then fill this catalogue from specs,
+never in parallel.

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-29T16-15-46-699Z-05bb4c",
+  "type": "documentation",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "Phase D docs : PRD/TRD/PLAN/SECURITY/DECISIONS/CHANGELOG refreshes v0.3.0 (next 16.4.6, framework-aidf 0.4.2, ops pipeline, DOMPurify, approvals kernel authentifie vs AIDF declare, ADR-005..008) ; USECASES/WIREFRAMES/VERSIONS -> NOT_APPLICABLE (Spec Kit canonique, ADR-006) ; docs/INDEX.md cree ; statuts passes DRAFT honnetement — re-validation jerem requise (pas de VALIDATED sans humain).",
+  "note": "Phase D docs : PRD/TRD/PLAN/SECURITY/DECISIONS/CHANGELOG refreshes v0.3.0 (next 16.4.6, framework-aidf 0.4.2, ops pipeline, DOMPurify, approvals kernel authentifie vs AIDF declare, ADR-005..008) ; USECASES/WIREFRAMES/VERSIONS -> NOT_APPLICABLE (Spec Kit canonique, ADR-006) ; docs/INDEX.md cree ; statuts passes DRAFT honnetement — re-validation jerem requise (pas de VALIDATED sans humain).",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-29T16:15:46.699Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "96a761e082431ec3886ee5f62e9a5b9e32b0679240505b6a9c4796027e434a3d",
+  "hash": "731b7b198266bef7f16fa520d92b426bbaff32160f629f207c28427956c2ef24"
+}

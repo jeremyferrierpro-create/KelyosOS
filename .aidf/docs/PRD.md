@@ -1,24 +1,28 @@
 ---
 doc: PRD
-status: VALIDATED
-version: 0.2.0
-source: kelyos-repo-audit
-updated: 2026-11-13
+status: DRAFT
+version: 0.3.0
+source: kelyos-repo-audit + audit-remediation-2026-11-29
+updated: 2026-11-29
 validated_by: jerem
 ---
 
 # Product Requirements Document (PRD)
 
-> **Status: DRAFT → pending VALIDATED.** Content grounded in the repository,
-> specs (`specs/REGISTRE.md`) and AGENTS.md governance rules.
+> **Status: DRAFT — refreshed 2026-11-29, pending human re-validation.**
+> Content grounded in the repository, specs (`specs/REGISTRE.md`, 63 features)
+> and AGENTS.md governance rules.
 
 ## 1. Product context
 
 - Product name: **Kelyos** (`package.json` name: `kelyos`, v1.0.0) — « the AI
-  operating system in your browser ».
+  operating system in your browser », cockpit gouverné + kernel d'exécution
+  de missions pour un AGI de développement web.
 - Problem statement: provide a local-first, governed AI work OS that executes
   real business tasks (CRM → ERP → production, documents, invoicing) through a
-  kernel-enforced mission/approval pipeline, instead of a stateless chatbot.
+  kernel-enforced mission/approval pipeline, and delivers complete web projects
+  (brief → CDC → code → docs → PDF → ZIP, spec 069), instead of a stateless
+  chatbot.
 - Target users and segments: single operator today (owner), architected for
   multi-tenant / multi-principal use (tenant isolation is a hard requirement).
 - Current alternatives: generic chatbots and assistant tools without governed
@@ -32,15 +36,23 @@ validated_by: jerem
 - Business lifecycle support: clients/companies, projects, mandatory Kelyos
   documents, quotations, staged invoices, payment schedules, reminders,
   prospecting, CRM search, CRM → ERP → production delivery.
-- Local-first AI: Ollama-backed brain routing and local model catalogue;
-  no mandatory cloud dependency for core flows.
+- Local-first AI: Ollama-backed brain routing (3-level: Ollama → OpenRouter →
+  simulation) and local model catalogue; no mandatory cloud dependency for
+  core flows.
+- Web project atelier (spec 069): governed pipeline from client brief to
+  deliverable site + documentation + PDF + ZIP.
+- Governed mail (Gmail) with sanitized HTML rendering (DOMPurify).
+- Embedded AIDF governance harness (`/api/aidf/*`, `src/lib/aidf/`): real
+  document/gate/skill inspection of product workspaces behind dedicated
+  scopes (`aidf:read`, `aidf:write`) and the #09 approval portal.
 - Extensibility via an honest MCP application connector catalogue
   (spec 059 / spec 028 phases 2-3).
 
 ### Non-goals
 - A general-purpose consumer chatbot (explicitly rejected by the owner).
-- The voice/conversation engine — intentionally removed; will be a dedicated,
-  separately specified chantier.
+- A standalone voice product — the legacy voice stack was removed (ADR-002)
+  and is being rebuilt as governed chantiers (specs 067, 070–072), not as a
+  conversational chatbot.
 - Public multi-tenant SaaS launch (tenancy exists as isolation, not as a
   commercial offering yet).
 
@@ -58,6 +70,11 @@ validated_by: jerem
    approval → kernel executes tools within scopes → audit recorded.
 3. Operator configures connectors/models in Settings → probes report honest
    states (integrated/connected/auth-required/unavailable/declared).
+4. Operator launches the web atelier (spec 069): brief → generated site →
+   CDC/docs → PDF → ZIP delivery, each step governed and evidenced.
+5. Operator (or agent) inspects AIDF governance state of a product workspace
+   via `/api/aidf/*` → documents, gates and skills returned; writes go through
+   the #09 approval portal.
 
 ## 5. Functional requirements
 
@@ -70,6 +87,9 @@ validated_by: jerem
 | FR-005 | Business apps (CRM/ERP/production/docs) | must | Entities persisted in Neon via Drizzle; UI apps wired to real APIs | `src/lib/crm`, `src/lib/erp` (via catalogue), API routes |
 | FR-006 | Local AI brain routing | should | Model selection persisted per role (conversation/tools/code) and honored by `/api/brain/ollama` closed catalogue | `useOS.brainModels`, brainRouter tests |
 | FR-007 | Audit trail | must | Governance decisions and refusals logged with correlation IDs | `src/lib/kernel/audit*.ts` |
+| FR-008 | AIDF governance harness | must | Read AIDF docs/gates/skills of workspaces; writes only via #09 approval; scopes `aidf:read`/`aidf:write` | `src/lib/aidf/`, `src/app/api/aidf/`, aidf harness tests |
+| FR-009 | Web project atelier | must | Brief → site → docs → PDF → ZIP pipeline with per-step evidence (spec 069, sc-001..006) | `src/lib/atelier/`, `/api/atelier/`, e2e |
+| FR-010 | Governed mail | should | Gmail accounts, sanitized HTML body rendering, reply drafts behind approval | `src/lib/mail/`, `Mail.tsx`, `sanitize-html.ts` |
 
 ## 6. Non-functional requirements
 
@@ -84,9 +104,10 @@ validated_by: jerem
 
 | Metric | Definition | Baseline | Target | Source of truth |
 |---|---|---|---|---|
-| Test suite green | vitest run exit 0 | ~3868 tests | all green (known flake: image.analyze timeout) | `npm test` |
+| Test suite green | vitest run exit 0 | ~3868 tests | 4056 passed / 22 skipped / 0 failed (2026-11-29) | `npm test`, aidf ops pipeline |
 | Type safety | `tsc --noEmit` exit 0 | clean | clean | CI/manual |
 | Governance refusals | unauthorized requests rejected with correlation ID | enforced | 100% | server logs |
+| Supply chain | `npm audit --audit-level=high` in ops pipeline | no gate | 0 high/critical; 4 moderate residual (esbuild via drizzle-kit) | `.aidf/workflows/pipeline.yaml` |
 
 ## 8. Constraints and dependencies
 
@@ -99,8 +120,9 @@ validated_by: jerem
 
 | ID | Question | Owner | Needed by | Status |
 |---|---|---|---|---|
-| Q-001 | Dedicated voice/conversation engine architecture | owner + agent | next chantier | open — explicitly deferred |
+| Q-001 | Voice reconstruction scope (specs 067, 070–072 vs legacy ADR-002) | owner | active chantiers | open — in progress |
 | Q-002 | Custom connector deletion/list UI beyond add | owner | phase 3+ | open |
+| Q-003 | AIDF authenticated approvals — framework 0.4.2 cannot produce `authenticated:true`; upstream feature needed | owner + framework-aidf | next framework release | open |
 
 ## 10. Traceability
 
@@ -113,6 +135,6 @@ validated_by: jerem
 
 | Field | Value |
 |---|---|
-| Validated by | pending — requires `aidf docs status PRD VALIDATED --by <name>` |
-| Date | pending |
-| Evidence reviewed | package.json, specs/REGISTRE.md, src/lib/kernel, src/app/api |
+| Validated by | jerem — 2026-11-13 (v0.2.0) ; **re-validation pending** after 2026-11-29 refresh |
+| Date | 2026-11-29 (content refresh) |
+| Evidence reviewed | package.json, specs/REGISTRE.md, src/lib/kernel, src/app/api, src/lib/aidf, src/lib/atelier, vitest run 4056/0 |

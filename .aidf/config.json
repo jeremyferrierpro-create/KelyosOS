@@ -19,16 +19,16 @@
   },
   "documents": {
     "PRD": {
-      "status": "VALIDATED",
+      "status": "DRAFT",
       "validatedBy": "jerem",
-      "validatedAt": "2026-11-13T10:54:02.169Z",
-      "note": "Contenu vérifié repo (package.json, kernel, specs). Validé sur instruction du propriétaire."
+      "validatedAt": null,
+      "note": "refresh 2026-11-29 audit remediation — re-validation jerem pending"
     },
     "TRD": {
-      "status": "VALIDATED",
+      "status": "DRAFT",
       "validatedBy": "jerem",
-      "validatedAt": "2026-11-13T10:54:02.329Z",
-      "note": "Architecture réelle documentée. Validé sur instruction du propriétaire."
+      "validatedAt": null,
+      "note": "refresh 2026-11-29 audit remediation — re-validation jerem pending"
     },
     "APPFLOW": {
       "status": "VALIDATED",
@@ -49,16 +49,16 @@
       "note": "Contenu vérifié dépôt. Validé sur instruction du propriétaire."
     },
     "PLAN": {
-      "status": "VALIDATED",
+      "status": "DRAFT",
       "validatedBy": "jerem",
-      "validatedAt": "2026-11-13T11:08:40.137Z",
-      "note": "Contenu vérifié dépôt. Validé sur instruction du propriétaire."
+      "validatedAt": null,
+      "note": "refresh 2026-11-29 audit remediation — re-validation jerem pending"
     },
     "SECURITY": {
-      "status": "VALIDATED",
+      "status": "DRAFT",
       "validatedBy": "jerem",
-      "validatedAt": "2026-11-13T10:54:02.469Z",
-      "note": "Baseline honnête NOT_PROVEN/PARTIAL explicites. Validé sur instruction du propriétaire."
+      "validatedAt": null,
+      "note": "refresh 2026-11-29 audit remediation — re-validation jerem pending"
     },
     "CONVENTIONS": {
       "status": "VALIDATED",
@@ -73,34 +73,34 @@
       "note": "Contenu vérifié dépôt. Validé sur instruction du propriétaire."
     },
     "DECISIONS": {
-      "status": "VALIDATED",
+      "status": "DRAFT",
       "validatedBy": "jerem",
-      "validatedAt": "2026-11-13T11:08:40.488Z",
-      "note": "Contenu vérifié dépôt. Validé sur instruction du propriétaire."
+      "validatedAt": null,
+      "note": "refresh 2026-11-29 audit remediation — re-validation jerem pending"
     },
     "CHANGELOG": {
-      "status": "VALIDATED",
+      "status": "DRAFT",
       "validatedBy": "jerem",
-      "validatedAt": "2026-11-13T11:08:40.647Z",
-      "note": "Contenu vérifié dépôt. Validé sur instruction du propriétaire."
+      "validatedAt": null,
+      "note": "refresh 2026-11-29 audit remediation — re-validation jerem pending"
     },
     "USECASES": {
-      "status": "DRAFT",
+      "status": "NOT_APPLICABLE",
       "validatedBy": "jerem",
       "validatedAt": null,
-      "note": "Template 0.4.0 installe; contenu projet a produire"
+      "note": "Spec Kit specs/ est la source canonique (ADR-006) — pas de doublon AIDF"
     },
     "WIREFRAMES": {
-      "status": "DRAFT",
+      "status": "NOT_APPLICABLE",
       "validatedBy": "jerem",
       "validatedAt": null,
-      "note": "Template 0.4.0 installe; contenu projet a produire"
+      "note": "Spec Kit specs/ est la source canonique (ADR-006) — pas de doublon AIDF"
     },
     "VERSIONS": {
-      "status": "DRAFT",
+      "status": "NOT_APPLICABLE",
       "validatedBy": "jerem",
       "validatedAt": null,
-      "note": "Template 0.4.0 installe; contenu projet a produire"
+      "note": "Spec Kit specs/ est la source canonique (ADR-006) — pas de doublon AIDF"
     }
   },
   "workflow": {
@@ -140,5 +140,5 @@
     "retentionDays": 365
   },
   "createdAt": "2026-11-13T10:38:39.130Z",
-  "updatedAt": "2026-11-28T18:45:59.745Z"
+  "updatedAt": "2026-11-29T16:15:36.478Z"
 }

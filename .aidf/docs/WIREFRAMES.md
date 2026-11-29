@@ -1,51 +1,28 @@
 ---
 doc: WIREFRAMES
-status: DRAFT
+status: NOT_APPLICABLE
 version: 1.0.0
 source: aidf-template
-updated: 2026-11-28
+updated: 2026-11-29
 validated_by: jerem
 ---
 
-# Zonings, Wireframes & Mockups — [Project Name]
+# Zonings, Wireframes & Mockups — Kelyos
 
-> Produit selon le skill AIDF `aidf-ui-ux-implementation`.
-> **3 niveaux de fidélité** :
->
-> | Niveau | Emplacement | Rôle |
-> |---|---|---|
-> | Zoning + wireframe (gris) | `.aidf/wireframes/` | valider la structure avant le design |
-> | Mockup haute-fidélité | `.aidf/mockups/` | valider le visuel — tokens, assets, états |
-> | Spécification | ce document | référence contractuelle pour le code |
+> **NOT_APPLICABLE — decision recorded 2026-11-29.**
 
-## 1. Inventaire des écrans
+Kelyos is a single-operator cockpit whose interface already exists and
+evolves through Spec Kit features. The design system (tokens, components,
+states) is governed by `UI-UX.md` (VALIDATED) and the ui-ux-pro-max skill
+set (ADR-004). No wireframe pipeline (`.aidf/wireframes/`, `.aidf/mockups/`)
+has been produced, and creating one retroactively would document the past
+rather than guide the future — documentation is not implementation
+(constitution, Article I).
 
-| # | Écran | Route | Version | Sources |
-|---|---|---|---|---|
-| S-01 | `[écran]` | `/` | V1 | `[réf.]` |
+- Design tokens & components: `UI-UX.md`
+- Screen inventory (de facto): `src/components/apps/*` + `src/app/*`
+- Future surfaces: born as Spec Kit features, mockups added per feature if
+  needed (e.g. spec 069 atelier delivery UI).
 
-## 2. Zoning global
-
-```
-[ASCII zoning des zones communes : header / contenu / footer]
-```
-
-## 3. Wireframes par écran
-
-### S-01 — [Écran]
-
-```
-[ASCII wireframe]
-```
-
-## 4. State matrix
-
-| Screen | Loading | Empty | Error | Success | Permission |
-|---|---|---|---|---|---|
-| `[screen]` | `[spec]` | `[spec]` | `[spec]` | `[spec]` | `[spec]` |
-
-## 5. Décisions ouvertes
-
-| ID | Question | Owner |
-|---|---|---|
-| WF-Q1 | `[question]` | `[owner]` |
+Revisit trigger: a major new surface (e.g. multi-tenant portal) where
+low-fi validation before code is worthwhile.
