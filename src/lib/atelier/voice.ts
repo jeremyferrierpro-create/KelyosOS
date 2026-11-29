@@ -65,6 +65,13 @@ async function resolveProject(auth: AuthContext, ref: string | undefined) {
   }
   const projects = await listProjects(auth.tenant.id, auth.principal.id);
   const needle = q.toLowerCase();
+  // specs/072 SC-004 — un nom EXACT (casse/diacritiques insensibles) l'emporte
+  // sur le match partiel : « Coab » doit résoudre Coab même si « Coab2 »
+  // contient la chaîne — sinon la clarification ne peut jamais aboutir.
+  const exact = projects.filter(
+    (p) => p.name.toLowerCase() === needle || p.slug.toLowerCase() === needle,
+  );
+  if (exact.length === 1) return getProjectRow(auth.tenant.id, auth.principal.id, exact[0].id);
   const matches = projects.filter(
     (p) => p.name.toLowerCase().includes(needle) || p.slug.toLowerCase().includes(needle),
   );
