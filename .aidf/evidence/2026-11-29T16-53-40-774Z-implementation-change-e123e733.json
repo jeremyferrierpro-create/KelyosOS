@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-29T16-53-40-773Z-25f3ba",
+  "type": "implementation-change",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "Fix STT 503 : stt-client.ts pointait vers Speaches :8001 (jamais lance) alors que le systeme vocal reconstruit (specs 067/070-072) utilise VoiceStudio :3900. Desormais backend par defaut = VoiceStudio /v1/audio/transcriptions (protocole OpenAI, whisper-1 = alias moteur ACTIF faster-whisper large-v3-turbo) ; KELYOS_STT_URL/KELYOS_STT_MODEL overrides loopback-only fail-closed. /api/voice/status sonde desormais le vrai backend (etait 'declared'). Preuve live : POST /v1/audio/transcriptions sur 127.0.0.1:3900 -> {text:''} pour WAV silence (round-trip ASR reel). tsc EXIT 0, vitest voice 305/305 dont stt-client.test.ts 6 nouveaux cas. Daemons voix down constates : llama-server :8080 et voice-bridge :3778 non ecoutes (lances par kelyos.bat/launch.ts, pas par next dev direct).",
+  "note": "Fix STT 503 : stt-client.ts pointait vers Speaches :8001 (jamais lance) alors que le systeme vocal reconstruit (specs 067/070-072) utilise VoiceStudio :3900. Desormais backend par defaut = VoiceStudio /v1/audio/transcriptions (protocole OpenAI, whisper-1 = alias moteur ACTIF faster-whisper large-v3-turbo) ; KELYOS_STT_URL/KELYOS_STT_MODEL overrides loopback-only fail-closed. /api/voice/status sonde desormais le vrai backend (etait 'declared'). Preuve live : POST /v1/audio/transcriptions sur 127.0.0.1:3900 -> {text:''} pour WAV silence (round-trip ASR reel). tsc EXIT 0, vitest voice 305/305 dont stt-client.test.ts 6 nouveaux cas. Daemons voix down constates : llama-server :8080 et voice-bridge :3778 non ecoutes (lances par kelyos.bat/launch.ts, pas par next dev direct).",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-29T16:53:40.773Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "30fb73f63ca6cf43611cbf76d702805251884018c11f7f1d7385bb7c6138f096",
+  "hash": "e123e7332361e2b6f75061f1314667a6a5252b9caabd66ea339ddee94e008b78"
+}
