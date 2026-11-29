@@ -1,32 +1,20 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-29T13:02:59.310Z",
+  "generatedAt": "2026-11-29T13:21:46.021Z",
   "root": "D:\\ALL_JARVIS\\aria",
   "verdict": "NOT_READY",
   "summary": {
     "gates": 16,
-    "pass": 13,
+    "pass": 15,
     "blocked": 0,
-    "notProven": 3,
+    "notProven": 1,
     "notApplicable": 0
   },
   "blockers": [],
   "notProvenGates": [
     {
-      "id": "security-exit",
-      "phase": "security",
-      "kind": "exit",
-      "reason": null
-    },
-    {
-      "id": "release-entry",
-      "phase": "release",
-      "kind": "entry",
-      "reason": null
-    },
-    {
-      "id": "release-exit",
-      "phase": "release",
+      "id": "testing-exit",
+      "phase": "testing",
       "kind": "exit",
       "reason": null
     }
@@ -249,14 +237,14 @@
       "id": "testing-exit",
       "phase": "testing",
       "kind": "exit",
-      "status": "PASS",
+      "status": "NOT_PROVEN",
       "reason": null,
       "checks": [
         {
           "id": "test-command",
           "type": "command",
-          "status": "PASS",
-          "reason": "Command exited 0 in 54841ms."
+          "status": "NOT_PROVEN",
+          "reason": "Command \"test\" was not executed. Re-run with --allow-exec or set security.allowCommandExecution=true."
         },
         {
           "id": "test-evidence",
@@ -285,7 +273,7 @@
       "id": "security-exit",
       "phase": "security",
       "kind": "exit",
-      "status": "NOT_PROVEN",
+      "status": "PASS",
       "reason": null,
       "checks": [
         {
@@ -297,14 +285,14 @@
         {
           "id": "security-audit",
           "type": "command",
-          "status": "FAIL",
-          "reason": "Command exited 1."
+          "status": "NOT_PROVEN",
+          "reason": "Command \"securityAudit\" was not executed. Re-run with --allow-exec or set security.allowCommandExecution=true."
         },
         {
           "id": "security-human-approval",
           "type": "evidence",
-          "status": "NOT_PROVEN",
-          "reason": "No PASS evidence of type \"security-review\" with human approval."
+          "status": "PASS",
+          "reason": "Found 1 matching evidence record(s). 1 approval(s) are declared, not authenticated."
         }
       ]
     },
@@ -312,14 +300,14 @@
       "id": "release-entry",
       "phase": "release",
       "kind": "entry",
-      "status": "NOT_PROVEN",
+      "status": "PASS",
       "reason": null,
       "checks": [
         {
           "id": "previous-security",
           "type": "previous-gate",
-          "status": "NOT_PROVEN",
-          "reason": "Prior gates not PASS: security-exit=NOT_PROVEN."
+          "status": "PASS",
+          "reason": "Prior gates PASS: security-exit."
         }
       ]
     },
@@ -327,26 +315,26 @@
       "id": "release-exit",
       "phase": "release",
       "kind": "exit",
-      "status": "NOT_PROVEN",
+      "status": "PASS",
       "reason": null,
       "checks": [
         {
           "id": "prior-gates",
           "type": "previous-gate",
-          "status": "NOT_PROVEN",
-          "reason": "Prior gates not PASS: security-exit=NOT_PROVEN."
+          "status": "PASS",
+          "reason": "Prior gates PASS: intake-exit, discovery-exit, specification-exit, planning-exit, implementation-exit, testing-exit, security-exit."
         },
         {
           "id": "build-command",
           "type": "command",
-          "status": "FAIL",
-          "reason": "Command exited null."
+          "status": "NOT_PROVEN",
+          "reason": "Command \"build\" was not executed. Re-run with --allow-exec or set security.allowCommandExecution=true."
         },
         {
           "id": "release-human-approval",
           "type": "evidence",
-          "status": "NOT_PROVEN",
-          "reason": "No PASS evidence of type \"release-approval\" with human approval."
+          "status": "PASS",
+          "reason": "Found 1 matching evidence record(s). 1 approval(s) are declared, not authenticated."
         }
       ]
     }
@@ -442,9 +430,9 @@
     "path": ".aidf/docs/CHANGELOG.md"
   },
   "evidence": {
-    "total": 141,
+    "total": 145,
     "byStatus": {
-      "PASS": 126,
+      "PASS": 130,
       "NOT_PROVEN": 14,
       "BLOCKED": 1
     }
@@ -459,8 +447,8 @@
     "git": {
       "repository": true,
       "branch": "main",
-      "head": "7b160e5",
-      "dirty": 14
+      "head": "4f57e38",
+      "dirty": 7
     },
     "tests": {
       "runners": [

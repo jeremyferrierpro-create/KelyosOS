@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-29T13-16-30-527Z-c5b8b6",
+  "type": "release-approval",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "Release approuvee par jerem en session Devin 2026-11-29, sous reserve security-exit PASS",
+  "note": "Release approuvee par jerem en session Devin 2026-11-29, sous reserve security-exit PASS",
+  "createdBy": "human",
+  "humanApproval": true,
+  "approvedBy": "jerem",
+  "approval": {
+    "declaredBy": "jerem",
+    "declaredAt": "2026-11-29T13:16:30.525Z",
+    "authenticated": false,
+    "method": "declared",
+    "keyId": null
+  },
+  "createdAt": "2026-11-29T13:16:30.527Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "PASS",
+      "reason": "Approved by jerem"
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Declared approval is not authenticated: it records intent, not proof that a human performed the action."
+  ],
+  "previous": "d7e336713aaaac44aebeadd19315bed21ba383e0fb2e18f7f19e638c634a5264",
+  "hash": "6a5810676f57955bd012070494f88d662760e5e16621b4f81b2667778ec290f3"
+}

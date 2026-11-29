@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T13:02:48.589Z",
-  "lastHash": "1b3e38fed350ead6e2ccf873a91d5bff4d91754c9147d6f0b86c8ddbea1f322f",
+  "updatedAt": "2026-11-29T13:21:36.585Z",
+  "lastHash": "56c4c228173ae3c42b536b5acf13a7cc99e5b4960be5742bff34ccad8204e451",
   "entries": [
     {
       "id": "ev-2026-11-13T11-24-39-987Z-c7a2f4",
@@ -1748,6 +1748,62 @@
       "approvalMethod": "none",
       "file": ".aidf/evidence/2026-11-29T13-02-48-587Z-verification-1b3e38fe.json",
       "hash": "1b3e38fed350ead6e2ccf873a91d5bff4d91754c9147d6f0b86c8ddbea1f322f"
+    },
+    {
+      "id": "ev-2026-11-29T13-16-30-348Z-a685f7",
+      "type": "security-review",
+      "status": "PASS",
+      "gate": null,
+      "phase": null,
+      "createdAt": "2026-11-29T13:16:30.348Z",
+      "humanApproval": true,
+      "approvedBy": "jerem",
+      "authenticatedApproval": false,
+      "approvalMethod": "declared",
+      "file": ".aidf/evidence/2026-11-29T13-16-30-350Z-security-review-d7e33671.json",
+      "hash": "d7e336713aaaac44aebeadd19315bed21ba383e0fb2e18f7f19e638c634a5264"
+    },
+    {
+      "id": "ev-2026-11-29T13-16-30-527Z-c5b8b6",
+      "type": "release-approval",
+      "status": "PASS",
+      "gate": null,
+      "phase": null,
+      "createdAt": "2026-11-29T13:16:30.527Z",
+      "humanApproval": true,
+      "approvedBy": "jerem",
+      "authenticatedApproval": false,
+      "approvalMethod": "declared",
+      "file": ".aidf/evidence/2026-11-29T13-16-30-528Z-release-approval-6a581067.json",
+      "hash": "6a5810676f57955bd012070494f88d662760e5e16621b4f81b2667778ec290f3"
+    },
+    {
+      "id": "ev-2026-11-29T13-16-32-529Z-765864",
+      "type": "gate-run",
+      "status": "PASS",
+      "gate": "security-exit",
+      "phase": "security",
+      "createdAt": "2026-11-29T13:16:32.529Z",
+      "humanApproval": false,
+      "approvedBy": null,
+      "authenticatedApproval": false,
+      "approvalMethod": "none",
+      "file": ".aidf/evidence/2026-11-29T13-16-32-530Z-gate-run-e6c69428.json",
+      "hash": "e6c69428cb4898a5b2c3c8b855c19d85ce23ded3c6c1773f8948a536df52f1a3"
+    },
+    {
+      "id": "ev-2026-11-29T13-21-36-563Z-b36d38",
+      "type": "gate-run",
+      "status": "PASS",
+      "gate": "release-exit",
+      "phase": "release",
+      "createdAt": "2026-11-29T13:21:36.563Z",
+      "humanApproval": false,
+      "approvedBy": null,
+      "authenticatedApproval": false,
+      "approvalMethod": "none",
+      "file": ".aidf/evidence/2026-11-29T13-21-36-576Z-gate-run-56c4c228.json",
+      "hash": "56c4c228173ae3c42b536b5acf13a7cc99e5b4960be5742bff34ccad8204e451"
     }
   ]
 }

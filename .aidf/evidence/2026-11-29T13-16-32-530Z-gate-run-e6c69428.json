@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-29T13-16-32-529Z-765864",
+  "type": "gate-run",
+  "status": "PASS",
+  "gate": "security-exit",
+  "phase": "security",
+  "summary": "security-exit (exit) -> PASS",
+  "note": "",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-29T13:16:32.529Z",
+  "checks": [
+    {
+      "id": "security-doc-validated",
+      "type": "doc-status",
+      "status": "PASS",
+      "reason": "SECURITY: SECURITY is VALIDATED.",
+      "evidence": null
+    },
+    {
+      "id": "security-audit",
+      "type": "command",
+      "status": "NOT_PROVEN",
+      "reason": "Command \"securityAudit\" was not executed. Re-run with --allow-exec or set security.allowCommandExecution=true.",
+      "evidence": null
+    },
+    {
+      "id": "security-human-approval",
+      "type": "evidence",
+      "status": "PASS",
+      "reason": "Found 1 matching evidence record(s). 1 approval(s) are declared, not authenticated.",
+      "evidence": [
+        ".aidf/evidence/2026-11-29T13-16-30-350Z-security-review-d7e33671.json"
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "files": [],
+  "limitations": [],
+  "previous": "6a5810676f57955bd012070494f88d662760e5e16621b4f81b2667778ec290f3",
+  "hash": "e6c69428cb4898a5b2c3c8b855c19d85ce23ded3c6c1773f8948a536df52f1a3"
+}

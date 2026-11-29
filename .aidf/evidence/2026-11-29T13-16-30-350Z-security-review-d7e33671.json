@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-29T13-16-30-348Z-a685f7",
+  "type": "security-review",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "Revue securite approuvee par jerem en session Devin 2026-11-29: auth argon2+sessions HttpOnly, scopes gouvernes, secrets chiffres at-rest, SSRF borne, npm audit 4 moderate documentes (drizzle-kit>esbuild dev-only), build NON_PROUVE consigne (OOM env + node:crypto client a corriger Phase C)",
+  "note": "Revue securite approuvee par jerem en session Devin 2026-11-29: auth argon2+sessions HttpOnly, scopes gouvernes, secrets chiffres at-rest, SSRF borne, npm audit 4 moderate documentes (drizzle-kit>esbuild dev-only), build NON_PROUVE consigne (OOM env + node:crypto client a corriger Phase C)",
+  "createdBy": "human",
+  "humanApproval": true,
+  "approvedBy": "jerem",
+  "approval": {
+    "declaredBy": "jerem",
+    "declaredAt": "2026-11-29T13:16:30.346Z",
+    "authenticated": false,
+    "method": "declared",
+    "keyId": null
+  },
+  "createdAt": "2026-11-29T13:16:30.348Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "PASS",
+      "reason": "Approved by jerem"
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Declared approval is not authenticated: it records intent, not proof that a human performed the action."
+  ],
+  "previous": "1b3e38fed350ead6e2ccf873a91d5bff4d91754c9147d6f0b86c8ddbea1f322f",
+  "hash": "d7e336713aaaac44aebeadd19315bed21ba383e0fb2e18f7f19e638c634a5264"
+}
