@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-29T19-38-21-416Z-a318eb",
+  "type": "implementation-change",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "spec 080 plan artifacts : plan/research/data-model/contracts/quickstart + REGISTRE P104 PLANIFIEE",
+  "note": "spec 080 plan artifacts : plan/research/data-model/contracts/quickstart + REGISTRE P104 PLANIFIEE",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-29T19:38:21.415Z",
+  "checks": [
+    {
+      "id": "files-captured",
+      "status": "PASS",
+      "reason": "6 file(s) from git"
+    }
+  ],
+  "commands": [],
+  "files": [
+    "specs/REGISTRE.md",
+    "specs/080-atelier-design-system/contracts/design-system.md",
+    "specs/080-atelier-design-system/data-model.md",
+    "specs/080-atelier-design-system/plan.md",
+    "specs/080-atelier-design-system/quickstart.md",
+    "specs/080-atelier-design-system/research.md"
+  ],
+  "limitations": [
+    "File list is not a review of the content or quality of the change."
+  ],
+  "previous": "b5f901125beaf675db79aede9ce77df972219dfad1cbee55c9c0d771413f0692",
+  "hash": "0eff4ff76f7c11533c36a3814dfbfe4885516757b1a43a20db4842b6a3d93688"
+}

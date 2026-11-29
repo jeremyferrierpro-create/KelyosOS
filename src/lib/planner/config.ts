@@ -36,7 +36,7 @@ export const KNOWN_OLLAMA_MODELS = [
 export type KnownOllamaModel = (typeof KNOWN_OLLAMA_MODELS)[number];
 
 /** Rôles d'usage : la conversation, les outils et le code n'ont pas le même besoin. */
-export type OllamaModelRole = "converse" | "tools" | "code" | "doc";
+export type OllamaModelRole = "converse" | "tools" | "code" | "doc" | "design";
 
 /**
  * Affectation par défaut, mesurée sur les tailles : rapide / costaud / spécialisé.
@@ -57,6 +57,10 @@ export const DEFAULT_ROLE_MODELS: Record<OllamaModelRole, string> = {
   // Défaut = converse tant qu'aucun bench dédié n'a mesuré un meilleur
   // modèle pour la rédaction longue (honnêteté : pas de choix inventé).
   doc: "lfm3:1.7b",
+  // 29/11/2026 — spec 080 : repli direction créative design (palette
+  // JSON) quand ni le brief ni le catalogue ui-ux ne suffisent.
+  // Défaut = converse : pas de modèle « vision » dédié mesuré.
+  design: "lfm3:1.7b",
 };
 
 /** Défauts de bornées de planification (plafonds explicites, SC-004). */
@@ -124,6 +128,7 @@ export function plannerConfig(): PlannerConfig {
       tools: pick("OLLAMA_MODEL_TOOLS", DEFAULT_ROLE_MODELS.tools),
       code: pick("OLLAMA_MODEL_CODE", DEFAULT_ROLE_MODELS.code),
       doc: pick("OLLAMA_MODEL_DOC", DEFAULT_ROLE_MODELS.doc),
+      design: pick("OLLAMA_MODEL_DESIGN", DEFAULT_ROLE_MODELS.design),
     },
   };
 }

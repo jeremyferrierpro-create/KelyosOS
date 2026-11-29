@@ -12,7 +12,7 @@ const CFG: PlannerConfig = {
   planTimeoutMs: 60000,
   stepTimeoutMs: 15000,
   missionTimeoutMs: 40000,
-  roleModels: { converse: "qwen3:1.7b", tools: "qwen3:4b", code: "qwen2.5-coder:3b", doc: "lfm3:1.7b" },
+  roleModels: { converse: "qwen3:1.7b", tools: "qwen3:4b", code: "qwen2.5-coder:3b", doc: "lfm3:1.7b", design: "lfm3:1.7b" },
 };
 
 const TOOLS: AdmissibleTool[] = [

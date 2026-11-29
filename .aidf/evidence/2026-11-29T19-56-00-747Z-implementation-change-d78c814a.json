@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-29T19-56-00-747Z-afa947",
+  "type": "implementation-change",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "spec 080 design system : uiux csv+search TS (CSV existants, Python jamais execute), design-tokens, cdc-screens, design-system @theme+ui/*+pages, role planner design, integration generate.ts ; vitest 432 verts, tsc 0, sonde 15/15",
+  "note": "spec 080 design system : uiux csv+search TS (CSV existants, Python jamais execute), design-tokens, cdc-screens, design-system @theme+ui/*+pages, role planner design, integration generate.ts ; vitest 432 verts, tsc 0, sonde 15/15",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-29T19:56:00.747Z",
+  "checks": [
+    {
+      "id": "files-captured",
+      "status": "PASS",
+      "reason": "18 file(s) from git"
+    }
+  ],
+  "commands": [],
+  "files": [
+    ".aidf/evidence/index.json",
+    "src/lib/atelier/generate.ts",
+    "src/lib/planner/config.ts",
+    "src/lib/planner/planner.test.ts",
+    "src/lib/planner/providers/ollama.test.ts",
+    ".aidf/evidence/2026-11-29T19-38-21-417Z-implementation-change-0eff4ff7.json",
+    "scripts/check-atelier-design-system.ts",
+    "specs/080-atelier-design-system/tasks.md",
+    "src/lib/atelier/cdc-screens.test.ts",
+    "src/lib/atelier/cdc-screens.ts",
+    "src/lib/atelier/design-system.test.ts",
+    "src/lib/atelier/design-system.ts",
+    "src/lib/atelier/design-tokens.test.ts",
+    "src/lib/atelier/design-tokens.ts",
+    "src/lib/atelier/uiux/csv.test.ts",
+    "src/lib/atelier/uiux/csv.ts",
+    "src/lib/atelier/uiux/search.test.ts",
+    "src/lib/atelier/uiux/search.ts"
+  ],
+  "limitations": [
+    "File list is not a review of the content or quality of the change."
+  ],
+  "previous": "0eff4ff76f7c11533c36a3814dfbfe4885516757b1a43a20db4842b6a3d93688",
+  "hash": "d78c814a02faa91d4c98e1d778be16fbc5f826cdfacd4e78cb9a52f66ac87e38"
+}
