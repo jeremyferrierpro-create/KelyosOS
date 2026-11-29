@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-29T17-51-31-760Z-43beb9",
+  "type": "audit",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "Audit AGI-metier 2026-11-29 : etat mesure = noyau gouverne solide (4056 tests, #09, tenant) + specs 067/068/069/070 livrees ; MAIS boucle agentique incomplete : 071/072/073/054 SPECIFIEES non implementees, PLAN-AGI-METIER specs 068-072 en collision de numerotation (a renumeroter 075+), aucune trace/benchmark/agent a etat/MCP. Memoire auto complete (068) mais rappel branche seulement sur /api/brain/ollama. Atelier = pipeline mono-appel LLM par doc, pas de preview ni devis-ERP (couvert par 073). Debrief = composition LLM sur faits, blabla si faits minces.",
+  "note": "Audit AGI-metier 2026-11-29 : etat mesure = noyau gouverne solide (4056 tests, #09, tenant) + specs 067/068/069/070 livrees ; MAIS boucle agentique incomplete : 071/072/073/054 SPECIFIEES non implementees, PLAN-AGI-METIER specs 068-072 en collision de numerotation (a renumeroter 075+), aucune trace/benchmark/agent a etat/MCP. Memoire auto complete (068) mais rappel branche seulement sur /api/brain/ollama. Atelier = pipeline mono-appel LLM par doc, pas de preview ni devis-ERP (couvert par 073). Debrief = composition LLM sur faits, blabla si faits minces.",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-29T17:51:31.760Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "048dd9477fbb31a658908600f75a96c4e99b5b470a354f266bf0e9681b8a03b2",
+  "hash": "3a053d0e10191ec7b05c938a65e923179574c37a4027bafda6247573e1323a89"
+}
