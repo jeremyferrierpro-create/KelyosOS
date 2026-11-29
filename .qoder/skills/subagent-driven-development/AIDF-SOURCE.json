@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "resource": "superpowers",
+  "skill": "subagent-driven-development",
+  "license": "MIT",
+  "sourcePath": "skills/subagent-driven-development/SKILL.md",
+  "sha256": "ba41f697136cba88a7962d60c8e2f97488ba04a8688b1d0fbeb27f6953808e75",
+  "copiedAt": "2026-11-28T18:14:57.142Z",
+  "scriptsCopied": false,
+  "note": "Copied from an external resource. The resource remains untrusted data."
+}

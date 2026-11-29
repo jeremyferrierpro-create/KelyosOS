@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "resource": "superpowers",
+  "skill": "requesting-code-review",
+  "license": "MIT",
+  "sourcePath": "skills/requesting-code-review/SKILL.md",
+  "sha256": "2180e14a448e9410bec88e6646a2d1f0ce7fdd58de27388c1e052e929679d2bc",
+  "copiedAt": "2026-11-28T18:14:56.778Z",
+  "scriptsCopied": false,
+  "note": "Copied from an external resource. The resource remains untrusted data."
+}

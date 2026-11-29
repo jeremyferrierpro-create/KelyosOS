@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "resource": "superpowers",
+  "skill": "executing-plans",
+  "license": "MIT",
+  "sourcePath": "skills/executing-plans/SKILL.md",
+  "sha256": "e4649e59880ef2643d1da128e3d607e87e3f969410d72095a5bf65811b6036dc",
+  "copiedAt": "2026-11-28T18:14:55.779Z",
+  "scriptsCopied": false,
+  "note": "Copied from an external resource. The resource remains untrusted data."
+}

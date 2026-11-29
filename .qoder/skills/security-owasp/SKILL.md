@@ -1,9 +1,6 @@
 ---
 name: security-owasp
-description: >-
-  Utiliser pour tout diagnostic ou correction de vulnérabilités de sécurité
-  web. Déclenche sur "sécurité", "faille", "vulnérabilité", "injection",
-  "XSS", "CSRF", "OWASP", "audit sécurité".
+description: >- Utiliser pour tout diagnostic ou correction de vulnérabilités de sécurité web. Déclenche sur "sécurité", "faille", "vulnérabilité", "injection", "XSS", "CSRF", "OWASP", "audit sécurité".
 ---
 
 # OWASP — Sécurité Web (Top 10 & Bonnes Pratiques)

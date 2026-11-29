@@ -1,9 +1,6 @@
 ---
 name: rgaa-accessibility
-description: >-
-  Utiliser pour tout audit ou correction d'accessibilité web (RGAA, WCAG).
-  Déclenche sur "accessibilité", "a11y", "RGAA", "WCAG", "contraste",
-  "lecteur d'écran", "navigation clavier", "ARIA".
+description: >- Utiliser pour tout audit ou correction d'accessibilité web (RGAA, WCAG). Déclenche sur "accessibilité", "a11y", "RGAA", "WCAG", "contraste", "lecteur d'écran", "navigation clavier", "ARIA".
 ---
 
 # RGAA 4.1.2 — Accessibilité Web (DINUM)

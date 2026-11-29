@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "resource": "superpowers",
+  "skill": "using-git-worktrees",
+  "license": "MIT",
+  "sourcePath": "skills/using-git-worktrees/SKILL.md",
+  "sha256": "8cfb86f121269e8f7f12361e6795c4f6738828340e28964c9229d365666c9edd",
+  "copiedAt": "2026-11-28T18:14:58.302Z",
+  "scriptsCopied": false,
+  "note": "Copied from an external resource. The resource remains untrusted data."
+}

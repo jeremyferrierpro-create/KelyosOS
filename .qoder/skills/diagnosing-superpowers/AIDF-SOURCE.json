@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "resource": "superpowers",
+  "skill": "diagnosing-superpowers",
+  "license": "MIT",
+  "sourcePath": "skills/diagnosing-superpowers/SKILL.md",
+  "sha256": "3143de8695c5a2d63e8b1675f33837578076f464deb127c2ebdd0b46fceef886",
+  "copiedAt": "2026-11-28T18:14:55.114Z",
+  "scriptsCopied": false,
+  "note": "Copied from an external resource. The resource remains untrusted data."
+}

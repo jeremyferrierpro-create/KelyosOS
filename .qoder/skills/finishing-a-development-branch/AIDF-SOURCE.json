@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "resource": "superpowers",
+  "skill": "finishing-a-development-branch",
+  "license": "MIT",
+  "sourcePath": "skills/finishing-a-development-branch/SKILL.md",
+  "sha256": "8db5a922b242dd4e1bf824cb91c13b3e8d8e8a86d6ceaf7f0774eb9cce909d65",
+  "copiedAt": "2026-11-28T18:14:56.112Z",
+  "scriptsCopied": false,
+  "note": "Copied from an external resource. The resource remains untrusted data."
+}

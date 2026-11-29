@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "resource": "superpowers",
+  "skill": "writing-plans",
+  "license": "MIT",
+  "sourcePath": "skills/writing-plans/SKILL.md",
+  "sha256": "a6c67c1900064347c2a329990dd3c555657c51c3ec53b259a08aa01a2c26139a",
+  "copiedAt": "2026-11-28T18:14:59.528Z",
+  "scriptsCopied": false,
+  "note": "Copied from an external resource. The resource remains untrusted data."
+}

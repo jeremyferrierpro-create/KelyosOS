@@ -1,9 +1,6 @@
 ---
 name: rgpd-cnil-audit
-description: >-
-  Utiliser pour tout audit ou mise en conformité RGPD/CNIL d'un projet web.
-  Déclenche sur "RGPD", "CNIL", "données personnelles", "consentement",
-  "privacy by design", "droit à l'oubli".
+description: >- Utiliser pour tout audit ou mise en conformité RGPD/CNIL d'un projet web. Déclenche sur "RGPD", "CNIL", "données personnelles", "consentement", "privacy by design", "droit à l'oubli".
 ---
 
 # RGPD / CNIL — Travail et Données Personnelles (CNIL mai 2025)

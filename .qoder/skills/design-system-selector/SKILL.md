@@ -1,10 +1,6 @@
 ---
 name: design-system-selector
-description: >-
-  Utiliser quand il faut définir, choisir ou composer l'identité visuelle
-  d'un projet web (paradigme + design system de référence). Déclenche sur
-  "design system", "identité visuelle", "style UI", "maquette", "charte
-  graphique".
+description: >- Utiliser quand il faut définir, choisir ou composer l'identité visuelle d'un projet web (paradigme + design system de référence). Déclenche sur "design system", "identité visuelle", "style UI", "maquette", "charte graphique".
 ---
 
 # Design System Selector — Sélecteur d'identité visuelle

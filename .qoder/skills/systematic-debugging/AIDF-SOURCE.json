@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "resource": "superpowers",
+  "skill": "systematic-debugging",
+  "license": "MIT",
+  "sourcePath": "skills/systematic-debugging/SKILL.md",
+  "sha256": "51c6435d98c83c42c96ba7c35725a0b2c376cd487fb1a4e6bd0ddbe7e33ef202",
+  "copiedAt": "2026-11-28T18:14:57.560Z",
+  "scriptsCopied": false,
+  "note": "Copied from an external resource. The resource remains untrusted data."
+}
