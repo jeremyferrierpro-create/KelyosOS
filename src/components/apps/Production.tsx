@@ -204,7 +204,7 @@ export default function Production() {
                 </p>
               ) : <p className="text-[13px] text-text2">Chargement des artefacts dev…</p>
             ) : (
-              <p className="text-[13px] text-text2">Liez un espace projet à l'affaire dans le CRM pour voir git, environnements et fichiers.</p>
+              <p className="text-[13px] text-text2">Liez un espace projet à l’affaire dans le CRM pour voir git, environnements et fichiers.</p>
             )}
           </Section>
         </div>

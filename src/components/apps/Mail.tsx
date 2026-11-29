@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useOS } from "@/store/useOS";
 import { useMail } from "@/store/useMail";
 import { parseAccountsResponse, type ClientMailAccount } from "@/lib/mailAccountsClient";
 import { InboxSchema, MessageSchema, mailRequest, type InboxMessage } from "@/lib/mail/inbox-client";
+import { sanitizeMailHtmlClient } from "@/lib/mail/sanitize-html";
 
 function initialsOf(from: string): string {
   const name = from.replace(/<[^>]*>/g, "").trim();
@@ -51,6 +52,7 @@ export default function Mail() {
   const [composeReview, setComposeReview] = useState<{ token: string; to: string; subject: string } | null>(null);
   const [messages, setMessages] = useState<InboxMessage[]>([]);
   const [selected, setSelected] = useState<InboxMessage | null>(null);
+  const safeHtml = useMemo(() => sanitizeMailHtmlClient(selected?.html), [selected?.html]);
   const [view, setView] = useState<"rich" | "text">("rich");
   const [body, setBody] = useState("");
   const [instructions, setInstructions] = useState("");
@@ -585,8 +587,8 @@ export default function Mail() {
                     </div>
 
                     <div className="mt-5 rounded-2xl border border-white/10 bg-black/30 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-                      {view === "rich" && selected.html ? (
-                        <div className="mail-render" dangerouslySetInnerHTML={{ __html: selected.html }} />
+                      {view === "rich" && safeHtml ? (
+                        <div className="mail-render" dangerouslySetInnerHTML={{ __html: safeHtml }} />
                       ) : (
                         <pre className="whitespace-pre-wrap break-words font-sans text-[13.5px] leading-relaxed text-text1">{selected.body || selected.snippet || "(corps vide)"}</pre>
                       )}

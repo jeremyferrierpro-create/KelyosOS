@@ -152,7 +152,7 @@ export default function AppConnectorsSection() {
                       rel="noreferrer"
                       className="mt-1.5 inline-flex items-center gap-1 text-[10px] text-accent hover:underline"
                     >
-                      <Icon name="ExternalLink" size={11} /> Guide d'installation
+                      <Icon name="ExternalLink" size={11} /> Guide d&apos;installation
                     </a>
                   )}
                 </div>

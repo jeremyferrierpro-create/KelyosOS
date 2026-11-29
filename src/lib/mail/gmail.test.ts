@@ -348,12 +348,12 @@ describe("geste F — lecture d'un message", () => {
 
 describe("geste F — la réponse gouvernée refuse d'envoyer sans décision", () => {
   it("une réponse ne peut pas imposer son destinataire : champ `to` refusé, le destinataire vient du message d'origine", async () => {
-    const mod = await import("@/app/api/mail/reply/route");
+    const mod = await import("@/lib/mail/reply-input");
     expect(() => mod.parseReplyInput({ messageId: "m1", body: "Merci", mode: "send", confirmed: true, reviewToken: "review", to: "pirate@evil.com" })).toThrow(/destinataires et objet interdits/);
   });
 
   it("un nouveau message exige destinataires + objet (compose-review), jamais messageId", async () => {
-    const mod = await import("@/app/api/mail/reply/route");
+    const mod = await import("@/lib/mail/reply-input");
     const corps = mod.parseReplyInput({ to: ["marie@exemple.fr"], subject: "Bonjour", body: "Texte", mode: "compose-review" });
     expect(corps.mode).toBe("compose-review");
     expect(corps.to).toEqual(["marie@exemple.fr"]);
@@ -362,30 +362,30 @@ describe("geste F — la réponse gouvernée refuse d'envoyer sans décision", (
   });
 
   it("`mode: send` sans `confirmed` est REFUSÉ, avec le motif écrit", async () => {
-    const mod = await import("@/app/api/mail/reply/route");
+    const mod = await import("@/lib/mail/reply-input");
     expect(() => mod.parseReplyInput({ messageId: "m1", body: "Merci", mode: "send" })).toThrow(/validez/);
   });
 
   it("`draft` est le défaut : sans `mode`, rien ne part", async () => {
-    const mod = await import("@/app/api/mail/reply/route");
+    const mod = await import("@/lib/mail/reply-input");
     expect(mod.parseReplyInput({ messageId: "m1", body: "Merci" }).mode).toBe("draft");
   });
 
   it("un corps vide est refusé, un corps trop long aussi", async () => {
-    const mod = await import("@/app/api/mail/reply/route");
+    const mod = await import("@/lib/mail/reply-input");
     expect(() => mod.parseReplyInput({ messageId: "m1", body: "   " })).toThrow(/vide/);
     expect(() => mod.parseReplyInput({ messageId: "m1", body: "x".repeat(20_001) })).toThrow(/20 000/);
   });
 
   it("extrait l'adresse nue d'un en-tête `Nom <a@b>`", async () => {
-    const mod = await import("@/app/api/mail/reply/route");
+    const mod = await import("@/lib/mail/reply-input");
     expect(mod.bareAddress("Marie Dupont <marie@exemple.fr>")).toBe("marie@exemple.fr");
     expect(mod.bareAddress("marie@exemple.fr")).toBe("marie@exemple.fr");
   });
 
   it("n'appelle Gmail qu'après validation : aucune requête réseau sur un corps invalide", async () => {
     const fetchMock = vi.fn();
-    const mod = await import("@/app/api/mail/reply/route");
+    const mod = await import("@/lib/mail/reply-input");
     try {
       mod.parseReplyInput({ messageId: "", body: "x" });
     } catch {

@@ -22,7 +22,7 @@ import {
   type ApprovalStatus,
   type ApprovalDecision,
   type RiskTier,
-} from "./kernel/approval";
+} from "./kernel/approval-vocab";
 import type { OrchestratedApprovalView } from "./kernel/orchestrated-approval";
 
 export { APPROVAL_STATUSES, APPROVAL_DECISIONS, RISK_TIERS };

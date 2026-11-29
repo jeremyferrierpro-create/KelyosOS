@@ -73,7 +73,7 @@ export default function OrbsSection() {
           Orbe vocale — catalogue
         </div>
         <div className="mb-3 text-[11px] text-text3">
-          L'orbe réagit aux états vocaux (écoute, réflexion, parole) et au niveau
+          L’orbe réagit aux états vocaux (écoute, réflexion, parole) et au niveau
           sonore. Active : <span className="text-text1">{activeOrbId}</span> —
           {available.length} orbe{available.length > 1 ? "s" : ""} dans le catalogue.
         </div>
@@ -85,7 +85,7 @@ export default function OrbsSection() {
         {available.length === 0 && (
           <div className="py-4 text-center text-[12px] text-text3">
             Toutes les orbes ont été retirées — restaurez-en une pour réafficher
-            l'orbe du bureau.
+            l’orbe du bureau.
           </div>
         )}
       </div>
@@ -105,7 +105,7 @@ export default function OrbsSection() {
             </button>
           </div>
           <div className="text-[11px] text-text3">
-            Retirées du catalogue et de l'interface — jamais effacées du moteur.
+            Retirées du catalogue et de l’interface — jamais effacées du moteur.
           </div>
           <div className="mt-2 flex flex-wrap gap-2">
             {removed.map((o) => (

@@ -28,6 +28,23 @@ const eslintConfig = defineConfig([
     // son formatter plante (defaut D-FK-09). Meme traitement que tsconfig.exclude.
     "docs/MODULES/**",
     "docs/vibecoding/**",
+    // Vendorés / runtime / corpus — pas du code applicatif Kelyos :
+    // scripts .cjs de skills tierces, venv TTS, libs minimisées, framework
+    // AIDF (projet séparé framework-aidf), spec-kit cloné, journaux de preuve.
+    ".qoder/**",
+    ".venv-tts/**",
+    ".aidf/**",
+    ".agent/**",
+    ".specify/**",
+    "spec-kit/**",
+    "archive/**",
+    "tools/**",
+    "log/**",
+    "logs/**",
+    "test-results/**",
+    ".audit-shots/**",
+    "public/orb/**",
+    "samples/**",
   ]),
 ]);
 

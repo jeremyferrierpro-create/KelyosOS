@@ -7,6 +7,9 @@
  * 3. Simulation (dernier repli) → simEngine
  */
 
+import { AGENTS } from "./agents";
+import type { AgentId } from "./types";
+
 export interface ChatMessage {
   role: "system" | "user" | "assistant";
   content: string;
@@ -112,13 +115,12 @@ async function tryOpenRouter(request: BrainRequest): Promise<BrainResponse> {
 /**
  * Dernier repli: simulation déterministe.
  */
-function fallbackSimulation(request: BrainRequest): BrainResponse {
-  // Import dynamique pour éviter dépendance circulaire
-  const { simulateOutput } = require("./simEngine");
-  const { AGENTS } = require("./agents");
+async function fallbackSimulation(request: BrainRequest): Promise<BrainResponse> {
+  // Import dynamique pour éviter la dépendance circulaire brainRouter ↔ simEngine
+  const { simulateOutput } = await import("./simEngine");
 
   // Déterminer l'agent basé sur le prompt (heuristique simple)
-  const agentId = Object.keys(AGENTS)[0]; // Atlas par défaut
+  const agentId = Object.keys(AGENTS)[0] as AgentId; // Atlas par défaut
   const simulated = simulateOutput(agentId, request.prompt);
 
   return {

@@ -136,7 +136,7 @@ export async function planMissionAsync(prompt: string): Promise<{
         const parsed = JSON.parse(jsonMatch[0]);
         if (parsed.title && Array.isArray(parsed.subtasks)) {
           // Convertir en Subtask[]
-          const subtasks: Subtask[] = parsed.subtasks.map((s: any, idx: number) => ({
+          const subtasks: Subtask[] = parsed.subtasks.map((s: { agentId?: AgentId; title?: string; deps?: string[] }, idx: number) => ({
             id: nanoid(6),
             agentId: s.agentId || "sage",
             title: s.title || `Subtask ${idx + 1}`,

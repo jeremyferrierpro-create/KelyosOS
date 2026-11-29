@@ -133,7 +133,7 @@ export default function MemorySection() {
       </div>
 
       {facts.length === 0 ? (
-        <p className="text-[12px] text-text3">Aucun souvenir pour l'instant — les faits extraits des échanges et des actions gouvernées apparaîtront ici.</p>
+        <p className="text-[12px] text-text3">Aucun souvenir pour l’instant — les faits extraits des échanges et des actions gouvernées apparaîtront ici.</p>
       ) : (
         <ul className="space-y-2">
           {facts.map((f) => (

@@ -14,22 +14,15 @@
  */
 import { createHash } from "node:crypto";
 import { KernelError } from "./errors";
+import { APPROVAL_DECISIONS, APPROVAL_STATUSES, RISK_TIERS } from "./approval-vocab";
+import type { ApprovalDecision, ApprovalStatus, RiskTier } from "./approval-vocab";
 
-/**
- * Vocabulaire de l'approbation — **listes exécutées, sources des types** (Feature 020,
- * FR-006) : le client navigateur peut être comparé au serveur par test, pas copié « en
- * faisant confiance ». Les unions résultantes sont strictement identiques à celles
- * déclarées auparavant (`low|medium|high`, `pending|approved|denied|expired`,
- * `approve|deny`) ; seul le sens de définition change.
- */
-export const RISK_TIERS = ["low", "medium", "high"] as const;
-export type RiskTier = (typeof RISK_TIERS)[number];
-
-export const APPROVAL_STATUSES = ["pending", "approved", "denied", "expired"] as const;
-export type ApprovalStatus = (typeof APPROVAL_STATUSES)[number];
-
-export const APPROVAL_DECISIONS = ["approve", "deny"] as const;
-export type ApprovalDecision = (typeof APPROVAL_DECISIONS)[number];
+// Le vocabulaire (listes + types) vit dans `approval-vocab.ts`, module pur sans
+// `node:crypto`, pour que les clients navigateur importent les mêmes sources
+// sans tirer Node dans le bundle. Ré-exporté ici : aucune surface publique ne
+// change pour les importeurs serveur existants.
+export { APPROVAL_DECISIONS, APPROVAL_STATUSES, RISK_TIERS };
+export type { ApprovalDecision, ApprovalStatus, RiskTier };
 
 export type GateDecision = "auto" | "require_approval";
 
