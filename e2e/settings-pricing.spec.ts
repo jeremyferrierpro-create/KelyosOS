@@ -96,6 +96,9 @@ async function openPricingPanel(page: Page, context: BrowserContext, who: Actor)
   await page.goto(BASE);
   await page.waitForSelector("[data-dock-item='dashboard']", { timeout: 30_000 });
   await page.locator("[data-dock-item='settings']").click();
+  // Le paramétrage tarifaire vit dans l'onglet dédié (9 onglets depuis l'ajout
+  // Connecteurs/Messagerie — avant, le panneau était visible d'office).
+  await page.getByTestId("settings-tab-tarifaire").click();
   await expect(page.getByTestId("pricing-panel")).toBeVisible({ timeout: 20_000 });
 }
 
@@ -104,6 +107,11 @@ async function openPricingPanel(page: Page, context: BrowserContext, who: Actor)
 const champ = (page: Page, label: string) => page.getByLabel(label, { exact: true });
 
 test.describe("T027 E2E — Réglages · Paramétrage tarifaire (carte = période, pas valeur)", () => {
+  // specs/074 — le parcours écrit pour de vrai en base (marge → carte →
+  // remplacement → refus) : ~23 s à froid mesuré, le budget de 30 s du
+  // `playwright.config` tombait sous parallélisme. Budget dédié, pas un
+  // assouplissement : chaque attente reste bornée par ses `timeout:` propres.
+  test.setTimeout(90_000);
   let who: Actor;
 
   test.beforeAll(async () => {

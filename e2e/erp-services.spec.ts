@@ -204,6 +204,9 @@ test.describe("T028 E2E — ERP · Prestations (reparution, prix relu, total du 
     page,
     context,
   }) => {
+    // specs/074 — boot + estimate par le moteur réel : sous 4 workers le
+    // calcul dépasse les budgets d'origine (60 s global / 20 s interne).
+    test.setTimeout(120_000);
     await openServices(page, context, who);
 
     // ── 1./catalogue vide : rien n'est inventé, la liste dit le vide.
@@ -242,7 +245,7 @@ test.describe("T028 E2E — ERP · Prestations (reparution, prix relu, total du 
     await champ(page, "quantité (centièmes d’unité, 100 = 1)").fill("100");
     await page.getByTestId("services-estimate-run").click();
 
-    await expect(page.getByTestId("services-estimate-result")).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId("services-estimate-result")).toBeVisible({ timeout: 45_000 });
     // Le tarif affiché SORT DE LA CARTE : même découpage que le réglage, même chiffre, et sa date.
     const ligneDevis = page.getByTestId("services-estimate-line");
     await expect(ligneDevis).toHaveCount(1);

@@ -104,6 +104,20 @@ test.describe("T026 E2E — atelier · schéma (photographie datée, deux vues, 
     // Rien n'est encore relu : l'écran le dit, il n'invente pas un modèle vide.
     await expect(page.getByTestId("atelier-schema-rien")).toBeVisible({ timeout: 15_000 });
 
+    // specs/074 — le catalogue a grandi au-delà du plafond de relecture
+    // (`MAX_TABLES` = 60 tables ; mesuré : 74 en base). La voie refuse
+    // désormais la relecture NON FILTRÉE par un refus NOMMÉ — c'est la garde
+    // anti-énumération qui travaille, pas une panne : l'écran doit le dire.
+    await page.getByTestId("atelier-action-reverse").click();
+    await expect(page.getByTestId("atelier-schema-erreur")).toContainText("nommez les tables", { timeout: 60_000 });
+
+    // La relecture ciblée passe par le même bouton : le filtre nomme les tables.
+    // Sous-ensemble choisi pour reproduire les DEUX issues à l'écran :
+    //  - `artifacts + kernel_tenants + crm_contacts + crm_deals` : les clefs
+    //    composites tenant+id sont innommables par le modèle → DDL refusé
+    //    avec `FK_TARGET_NOT_IDENTITY` (mesuré via `lireSchemaPublic` + `genererDdl`) ;
+    //  - `artifacts + kernel_tenants + projects + missions` : DDL généré.
+    await page.getByTestId("atelier-schema-tables").fill("artifacts, kernel_tenants, crm_contacts, crm_deals");
     await page.getByTestId("atelier-action-reverse").click();
     const panneau = page.getByTestId("atelier-schema");
     await expect(panneau).toBeVisible({ timeout: 60_000 });
@@ -121,18 +135,16 @@ test.describe("T026 E2E — atelier · schéma (photographie datée, deux vues, 
     expect(mld.trim().length).toBeGreaterThan(0);
     expect(mcd, "MCD et MLD ne sont pas la même projection du même modèle").not.toBe(mld);
 
-    // ── 3. Le catalogue entier, lui, ne se génère PAS — et le refus est **nommé**.
-    //    Mesuré hors fenêtre (`log/v9-atelier-live-sonde-ddl2.log`) : 57 tables, 656 colonnes,
-    //    224 violations, dont `FK_TARGET_NOT_IDENTITY` (clefs étrangères composées tenant + id, que le
-    //    modèle d'atelier n'exprime pas). Ce que l'écran doit rendre, ce n'est pas un DDL inventé pour
-    //    plaire au test : c'est la faute, désignée, avec la voie de sortie.
+    // ── 3. Le sous-ensemble « crm » ne se génère PAS — et le refus est **nommé**.
+    //    Les clefs étrangères composites (tenant_id + id) ne sont pas exprimables
+    //    par le modèle d'atelier : le DDL est bloqué et les fautes listées.
     const refus = page.getByTestId("atelier-ddl-refus");
     await expect(refus).toBeVisible();
     expect(await refus.innerText()).toContain("Génération bloquée");
     expect(await page.getByTestId("atelier-ddl-violations").innerText()).toContain("FK_TARGET_NOT_IDENTITY");
 
-    // ── 4. Le sous-ensemble que l'écran sait exprimer, lui, se génère — et se diff.
-    await page.getByTestId("atelier-schema-tables").fill("artifacts, kernel_projects, kernel_tenants");
+    // ── 4. Le sous-ensemble simple que l'écran sait exprimer, lui, se génère — et se diff.
+    await page.getByTestId("atelier-schema-tables").fill("artifacts, kernel_tenants, projects, missions");
     await page.getByTestId("atelier-action-reverse").click();
     const ddl = page.getByTestId("atelier-ddl");
     await expect(ddl).toBeVisible({ timeout: 60_000 });

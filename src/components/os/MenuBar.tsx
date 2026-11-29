@@ -8,6 +8,8 @@ import { useKelyos } from "@/store/useKelyos";
 import Icon from "@/components/ui/Icon";
 import SessionMenu from "@/components/os/SessionMenu";
 import VoicePanel from "@/components/os/VoicePanel";
+import BriefingOverlay from "@/components/os/BriefingOverlay";
+import { useBriefing } from "@/store/useBriefing";
 import { useVoiceControl } from "@/store/useVoiceControl";
 import { APPS } from "@/lib/apps";
 import { asset } from "@/lib/env";
@@ -99,6 +101,14 @@ export default function MenuBar() {
                 }}
               />
               <MenuItem
+                label="Briefing du jour"
+                icon="Sunrise"
+                onClick={() => {
+                  setKelyosMenu(false);
+                  void useBriefing.getState().openToday("briefing");
+                }}
+              />
+              <MenuItem
                 label="Spotlight Search"
                 icon="Search"
                 shortcut="⌘K"
@@ -183,6 +193,9 @@ export default function MenuBar() {
       {/* Moteur vocal headless : session persistante, piloté depuis
           Paramètres → Voix / Orbe (useVoiceControl) et la scène. */}
       <VoicePanel />
+      {/* specs/070 — overlay briefing hors dock : ré-ouvrable via le menu
+          Kelyos ou l'orbe ; lit l'artefact persisté, jamais le LLM. */}
+      <BriefingOverlay />
     </div>
   );
 }

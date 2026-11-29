@@ -254,7 +254,10 @@ describe("apply-all — le journal du dépôt est bien ce que le planneur lit", 
     // 060 : 0036_voice_turns ajouté (audit des tours vocaux, T024/FR-012) → 33 entrées.
     // 060 : 0037_os_execute_scope ajouté (portée os:execute, T030/FR-009) → 34 entrées.
     // 060 : 0038_approval_executed ajouté (consommation unique CAS, T032) → 35 entrées.
-    expect(entries).toHaveLength(35);
+    // Puis 0039–0049 (features 061–069 : catalogue DWWM, mémoire vocale, skills AIDF,
+    // routines, approvals, voix externes, confiance/embedding mémoire) → 47 entrées.
+    // 070 : 0051_voice_briefings ajouté (T001) → 48 entrées.
+    expect(entries).toHaveLength(48);
     const idx = entries.map((e: { idx: number }) => e.idx);
     expect([...idx].sort((a, b) => a - b)).toEqual(idx);
   });

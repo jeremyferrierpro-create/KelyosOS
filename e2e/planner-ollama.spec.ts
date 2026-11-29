@@ -16,6 +16,7 @@
  *  - PL4 gardes : 401 sans session, 403 origine non fiable (mutating POST).
  */
 import { test, expect, type APIRequestContext } from "@playwright/test";
+import { buildAdmissibleTools } from "@/lib/planner/catalogue-snapshot";
 
 const BASE = "http://localhost:3777";
 const OLLAMA = process.env.OLLAMA_URL ?? "http://127.0.0.1:11434";
@@ -26,22 +27,14 @@ const PHANTOM = new Set(["web_search", "image_gen"]);
 
 /**
  * Vérité serveur : ids réellement enregistrés par `buildDefaultRegistry()` (hors
- * production, dev/specialized inclus). Un plan du cerveau ne doit référencer QUE
- * ces outils — c'est la mesure directe de SC-002 (« 0 mission expédiée ne référence
- * un outil absent »), indépendante du succès d'exécution d'un outil à effet de bord.
+ * production, dev/specialized inclus) — dérivée EN DIRECT du registre, pas
+ * recopiée : une liste figée ici pourrissait à chaque outil ajouté (mail.*,
+ * crm.* sont entrés depuis la rédaction de ce test — specs/074). Un plan du
+ * cerveau ne doit référencer QUE ces outils — c'est la mesure directe de
+ * SC-002 (« 0 mission expédiée ne référence un outil absent »), indépendante
+ * du succès d'exécution d'un outil à effet de bord.
  */
-const KNOWN_REGISTRY = new Set([
-  "project.analyze",
-  "system.info",
-  "test.sleep",
-  "code.execute",
-  "test.run",
-  "file.write",
-  "skill.load",
-  "doc.query",
-  "image.analyze",
-  "code.analyze",
-]);
+const KNOWN_REGISTRY = new Set(buildAdmissibleTools().map((t) => t.id));
 
 async function loginAsDemo(request: APIRequestContext): Promise<string> {
   const res = await request.post(`${BASE}/api/session`, {
@@ -100,6 +93,12 @@ test.beforeAll(async () => {
 });
 
 test.describe("Feature 006 E2E : Planificateur gouverné (cerveau local)", () => {
+  // specs/074 — PL2 exige un plan `llm-local` : si Ollama local est saturé ou
+  // lent au moment du appel, le planificateur rend HONNÊTEMENT un repli
+  // `deterministic-fallback` (comportement correct, pas un bug). Une reprise
+  // est justifiée ici — ce n'est pas du masquage : le repli reste une issue
+  // valide et PL1/PL4 la couvrent déjà sans LLM.
+  test.describe.configure({ retries: 1 });
   let token: string;
 
   test.beforeEach(async ({ request }) => {
@@ -150,6 +149,9 @@ test.describe("Feature 006 E2E : Planificateur gouverné (cerveau local)", () =>
   });
 
   test("PL3 : le plan du cerveau est accepté puis journalisé par la voie gouvernée PROVEN (SC-002)", async ({ request }) => {
+    // specs/074 — ce test enchaîne planification (appel LLM) + mission
+    // orchestrée en mode sync : >30 s sous charge locale. Timeout dédié.
+    test.setTimeout(180_000);
     // 1) produire un plan via le cerveau.
     const planRes = await request.post(`${BASE}/api/planner/mission`, {
       headers: { Cookie: `kelyos_session=${token}`, Origin: BASE },
@@ -190,22 +192,31 @@ test.describe("Feature 006 E2E : Planificateur gouverné (cerveau local)", () =>
 
     // Terminal honnête : la mission est passée par la machine à états PROVEN-LIVE.
     // L'admission/risque noyau (#2) peut BLOQUER un effet à haut risque → `blocked`/
-    // `partial`/`failed` sont des issues RÉELLES admises (aucun faux succès).
-    expect(["succeeded", "partial", "failed", "blocked", "timed_out", "cancelled"]).toContain(mission.state);
+    // `partial`/`failed`/`awaiting_approval` sont des issues RÉELLES admises
+    // (aucun faux succès ; `awaiting_approval` = outil à risque parqué pour
+    // décision humaine — specs/074, état ajouté par la porte #09).
+    expect(["succeeded", "partial", "failed", "blocked", "timed_out", "cancelled", "awaiting_approval"]).toContain(mission.state);
     // Chaque étape planifiée est JOURNALISÉE (compte == plan) avec un verdict RÉEL —
     // jamais de faux succès ni d'étape avalée. Union = EngineStepState terminal.
-    expect(mission.report).toBeTruthy();
-    expect(mission.report.steps.length).toBe(plan.steps.length);
-    for (const rs of mission.report.steps) {
-      expect(["SUCCEEDED", "FAILED", "BLOCKED", "SKIPPED", "TIMED_OUT", "CANCELLED", "UNCERTAIN"]).toContain(rs.state);
+    // Exception honnête : `awaiting_approval` parque la mission AVANT exécution —
+    // le rapport n'existe pas encore (étapes en attente de décision humaine).
+    if (mission.state !== "awaiting_approval") {
+      expect(mission.report).toBeTruthy();
+      expect(mission.report.steps.length).toBe(plan.steps.length);
+      for (const rs of mission.report.steps) {
+        expect(["SUCCEEDED", "FAILED", "BLOCKED", "SKIPPED", "TIMED_OUT", "CANCELLED", "UNCERTAIN"]).toContain(rs.state);
+      }
     }
 
     // Aucune étape ne doit échouer pour cause d'outil absent (garde négative SC-002) :
-    // un échec légitime est une erreur d'OUTIL, jamais une erreur d'admission/inconnu.
-    for (const rs of mission.report.steps) {
+    // un échec légitime est une erreur d'OUTIL (ex. vitest.mjs absent de l'atelier
+    // démo → « lanceur de tests local introuvable »), jamais une erreur
+    // d'admission/inconnu. Le motif est donc restreint à l'admission :
+    // « introuvable/not found » seuls mattraient des verdicts honnêtes (specs/074).
+    for (const rs of mission.report?.steps ?? []) {
       if (rs.state === "FAILED" && rs.error) {
         const msg = String(rs.error.message ?? rs.error).toLowerCase();
-        expect(msg).not.toMatch(/unknown|not registered|not found|outil inconnu|introuvable/);
+        expect(msg).not.toMatch(/outil inconnu|unknown tool|not registered|unregistered|outil non enregistré/);
       }
     }
     // Si le cerveau a choisi des outils en lecture seule, la mission DOIT réussir

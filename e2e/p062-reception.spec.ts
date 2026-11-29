@@ -91,7 +91,9 @@ async function openReception(page: Page, context: BrowserContext, who: Actor): P
     { name: "kelyos_session", value: who.token, domain: new URL(BASE).hostname, path: "/" },
   ]);
   await page.goto(BASE);
-  await page.waitForSelector("[data-dock-item='dashboard']", { timeout: 30_000 });
+  // specs/074 — le boot (POST d'intégrité + 15 s de lecture mini) peut
+  // dépasser 30 s sous charge parallèle : budget aligné sur les autres specs.
+  await page.waitForSelector("[data-dock-item='dashboard']", { timeout: 60_000 });
   await page.locator("[data-dock-item='erp']").click();
   await page.getByTestId("erp-module-reception").click();
   await expect(page.getByTestId("reception-file")).toBeVisible({ timeout: 20_000 });
@@ -200,6 +202,9 @@ test.describe("P062 E2E-4 — Réception : aller-retour émission→réception d
   });
 
   test("R1 : importer le CII réellement émis → ligne 'received' à l'écran, persistance relue en base", async ({ page, context }) => {
+    // specs/074 — deux passages de bureau complet (boot initial + reload) :
+    // le timeout global de 30 s tuait le test pendant le second boot.
+    test.setTimeout(120_000);
     await openReception(page, context, issuer);
     await expect(page.getByText("Rien de reçu pour l'instant.")).toBeVisible({ timeout: 20_000 });
 
@@ -209,8 +214,10 @@ test.describe("P062 E2E-4 — Réception : aller-retour émission→réception d
     await expect(page.getByText("Reçu :", { exact: false })).toBeVisible();
 
     // Persistance réelle : recharger l'écran doit rendre toujours la ligne (journal GET, pas un état local).
+    // specs/074 — le reload relance TOUT le boot (POST d'intégrité + 15 s
+    // de lecture mini) : 30 s ne couvraient pas ce délai sous charge.
     await page.reload();
-    await page.waitForSelector("[data-dock-item='dashboard']", { timeout: 30_000 });
+    await page.waitForSelector("[data-dock-item='dashboard']", { timeout: 60_000 });
     await page.locator("[data-dock-item='erp']").click();
     await page.getByTestId("erp-module-reception").click();
     await expect(page.getByTestId("reception-row")).toHaveCount(1, { timeout: 20_000 });
@@ -249,12 +256,15 @@ test.describe("P062 E2E-4 — Réception : aller-retour émission→réception d
   });
 
   test("R3 : mêmes octets importés deux fois → 409 DIT à l'écran, toujours une seule ligne", async ({ page, context }) => {
+    // specs/074 — boot + import + verdict 409 serveur : budget test porté
+    // (même raison que R1 : le reload/le boot mangent le timeout global).
+    test.setTimeout(120_000);
     await openReception(page, context, issuer);
     await expect(page.getByTestId("reception-row")).toHaveCount(1, { timeout: 20_000 });
 
     await page.getByTestId("reception-file").setInputFiles(realFile);
     const alert = businessAlert(page);
-    await expect(alert).toBeVisible({ timeout: 30_000 });
+    await expect(alert).toBeVisible({ timeout: 45_000 });
     await expect(alert).toContainText("déjà été reçu");
 
     const rows = await getDb()

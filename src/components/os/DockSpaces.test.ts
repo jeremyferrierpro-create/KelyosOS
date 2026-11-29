@@ -12,8 +12,8 @@ describe("051 Dock — espaces d'abord, apps au survol", () => {
     expect((DOCK_GROUPS.find((g) => g.id === "gestion") as { color?: string }).color).toBe("#38bdf8");
   });
 
-  it("14/14 apps classées, aucune inventée, aucune perdue", () => {
-    expect(APPS).toHaveLength(14);
+  it("15/15 apps classées, aucune inventée, aucune perdue", () => {
+    expect(APPS).toHaveLength(15);
     for (const app of APPS) expect(DOCK_GROUPS.some((g) => g.id === DOCK_APP_GROUP[app.id])).toBe(true);
   });
 
@@ -37,12 +37,12 @@ describe("051 Dock — espaces d'abord, apps au survol", () => {
     expect(src).toContain("data-dock-space");
     expect(src).toContain("dock-space-menu-");
     expect(src).toContain("onMouseEnter");
-    // Compat E2E : les 14 data-dock-item en sr-only (navigation-parcours intacte)
+    // Compat E2E : les 15 data-dock-item en sr-only (navigation-parcours intacte)
     expect(src).toContain("dock-e2e-apps");
     expect(src).toContain("data-dock-item={app.id}");
   });
 
-  it("compat : APP_MAP couvre les 14 apps (aucun libellé perdu)", () => {
+  it("compat : APP_MAP couvre les 15 apps (aucun libellé perdu)", () => {
     for (const app of APPS) expect(APP_MAP[app.id].name).toBe(app.name);
   });
 });

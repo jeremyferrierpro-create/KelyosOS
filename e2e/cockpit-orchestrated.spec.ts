@@ -236,14 +236,12 @@ test.describe("LOT 10 E2E: Cockpit API + Orchestrated Missions", () => {
     expect(createRes.ok()).toBeTruthy();
     const { mission: e10 } = (await createRes.json()).data;
 
-    // Navigate to the app
+    // Navigate to the app — le bureau n'apparaît qu'après le boot (POST
+    // d'intégrité + 15 s de lecture min, ou clic « Entrer dans Kelyos ») :
+    // specs/074 — 4 s + 10 s ne couvraient pas ce délai (échec E10/E11/E13/E17).
     await page.goto(BASE);
-    // Wait for boot to complete (3.3s) + desktop to render
-    await page.waitForTimeout(4000);
-
-    // Click the Dashboard dock item
     const dockBtn = page.locator("[data-dock-item='dashboard']");
-    await expect(dockBtn).toBeVisible({ timeout: 10_000 });
+    await dockBtn.waitFor({ state: "visible", timeout: 60_000 });
     await dockBtn.click();
 
     // Wait for Orchestrated Section to appear
@@ -252,7 +250,9 @@ test.describe("LOT 10 E2E: Cockpit API + Orchestrated Missions", () => {
 
     // La mission créée PAR ce test est rendue, annexée à son identifiant serveur :
     // « la section affiche du contenu » ne prouverait pas que le panel sert la bonne mission.
-    await expect(page.getByTestId(`dashboard-mission-${e10.id}`)).toBeVisible({ timeout: 15_000 });
+    // specs/074 — le rafraîchissement de la section peut dépasser 15 s sous
+    // charge parallèle (API + rendu) : budget aligné sur le timeout global.
+    await expect(page.getByTestId(`dashboard-mission-${e10.id}`)).toBeVisible({ timeout: 45_000 });
     const errorText = page.locator("text=Erreur API");
     await expect(errorText).not.toBeVisible();
   });
@@ -274,10 +274,11 @@ test.describe("LOT 10 E2E: Cockpit API + Orchestrated Missions", () => {
     expect(createRes.ok()).toBeTruthy();
     const { mission: e11 } = (await createRes.json()).data;
 
-    // Navigate and open Dashboard
+    // Navigate and open Dashboard (boot complet requis — voir E10)
     await page.goto(BASE);
-    await page.waitForTimeout(4000);
-    await page.locator("[data-dock-item='dashboard']").click();
+    const dockBtn = page.locator("[data-dock-item='dashboard']");
+    await dockBtn.waitFor({ state: "visible", timeout: 60_000 });
+    await dockBtn.click();
     await page.locator("text=Orchestrated Missions").waitFor({ timeout: 10_000 });
 
     // Since execution is synchronous, all missions are terminal (succeeded).
@@ -330,8 +331,9 @@ test.describe("LOT 10 E2E: Cockpit API + Orchestrated Missions", () => {
     await context.addCookies([{ name: "kelyos_session", value: token, domain: "localhost", path: "/" }]);
 
     await page.goto(BASE);
-    await page.waitForTimeout(4000);
-    await page.locator("[data-dock-item='dashboard']").click();
+    const dockBtn = page.locator("[data-dock-item='dashboard']");
+    await dockBtn.waitFor({ state: "visible", timeout: 60_000 });
+    await dockBtn.click();
     await page.locator("text=Orchestrated Missions").waitFor({ timeout: 10_000 });
 
     // Check the accessible title attribute on cancel buttons (if any exist)
@@ -452,23 +454,31 @@ test.describe("LOT 10 E2E: Cockpit API + Orchestrated Missions", () => {
     const token = await loginAsDemo(context.request);
     await context.addCookies([{ name: "kelyos_session", value: token, domain: "localhost", path: "/" }]);
 
-    // Create async mission with long-running test.sleep (30s — will be cancelled before it finishes)
+    // Create async mission with long-running test.sleep. specs/074 : la
+    // borne de l'outil est 60 s (`tools.ts` z.max(60_000)) — deux sommeil
+    // ENCHAÎNÉS donnent ~120 s de fenêtre running, car sous 4 workers le
+    // chemin UI (boot ≥15 s + navigation) dépasse les 30 s d'origine et la
+    // mission `succeeded` honnêtement avant que le clic n'arrive.
     const createRes = await context.request.post(`${BASE}/api/cockpit/missions/orchestrated`, {
       headers: { Cookie: `kelyos_session=${token}`, Origin: BASE },
       data: {
         goal: "LOT12 E17 UI cancel target",
         ...(await atelierAncre(context.request, token)),
-        steps: [{ id: "s1", tool: "test.sleep", args: { durationMs: 30_000 }, dependsOn: [] }],
+        steps: [
+          { id: "s1", tool: "test.sleep", args: { durationMs: 60_000 }, dependsOn: [] },
+          { id: "s2", tool: "test.sleep", args: { durationMs: 60_000 }, dependsOn: ["s1"] },
+        ],
         idempotencyKey: `lot12-e17-${Date.now()}`,
       },
     });
     expect(createRes.status()).toBe(202);
     const { mission: created } = (await createRes.json()).data;
 
-    // Navigate to Dashboard
+    // Navigate to Dashboard (boot complet requis — voir E10)
     await page.goto(BASE);
-    await page.waitForTimeout(4000);
-    await page.locator("[data-dock-item='dashboard']").click();
+    const dockBtn = page.locator("[data-dock-item='dashboard']");
+    await dockBtn.waitFor({ state: "visible", timeout: 60_000 });
+    await dockBtn.click();
     await page.locator("text=Orchestrated Missions").waitFor({ timeout: 10_000 });
 
     // Wait for the mission to appear and be cancellable (running state → Cancel button visible).
@@ -477,9 +487,11 @@ test.describe("LOT 10 E2E: Cockpit API + Orchestrated Missions", () => {
     // `.first()` non annexé cliquerait sur la mission d'un autre worker et la preuve
     // mentirait sur celle qu'elle prétend annuler.
     const missionRow = page.getByTestId(`dashboard-mission-${created.id}`);
-    await expect(missionRow).toBeVisible({ timeout: 15_000 });
+    // specs/074 — budget porté à 45 s : sous 4 workers la section met plus
+    // de 15 s à refléter la mission fraîchement créée (API + rendu).
+    await expect(missionRow).toBeVisible({ timeout: 45_000 });
     const cancelBtn = missionRow.getByTestId(`dashboard-mission-cancel-${created.id}`);
-    await expect(cancelBtn).toBeVisible({ timeout: 15_000 });
+    await expect(cancelBtn).toBeVisible({ timeout: 30_000 });
 
     // Handle the confirm dialog
     page.on("dialog", (dialog) => {

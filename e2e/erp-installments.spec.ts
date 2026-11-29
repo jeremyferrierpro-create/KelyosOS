@@ -259,7 +259,9 @@ test.describe("T034 E2E — ERP · Échéancier (poser, rapprocher, lire l'étap
   // neuf phases (`log/v8-socle-playwright.log:22`) : il a frôlé les 30 s du budget global
   // (`playwright.config.ts:16`) et le voisin CRM a, lui, été tué à 30 s. Le budget passe à **90 s** ; les
   // assertions et leurs timeouts propres ne bougent pas.
-  test.setTimeout(90_000);
+  // specs/074 — sous la suite complète à 4 workers, 90 s restent justes
+  // (le test est mort sur un POST tardif) : 150 s, même classe de budget.
+  test.setTimeout(150_000);
 
   let who: Actor;
   let documentId = "";

@@ -57,7 +57,8 @@ function source(relatif: string): string {
 
 describe("032 T019 — surface des applications : les douze existantes sont gelées", () => {
   it("la table mesurée des 12 applications d'avant cette unité est rendue à l'identique", () => {
-    const avant = APPS.filter((a) => a.id !== "calendar" && a.id !== "maquettes" && a.id !== "mail" && a.id !== "production");
+    // 062 a ajouté `dev` (suite dev web) — retirée ici comme les autres id postérieurs à la table gelée.
+    const avant = APPS.filter((a) => a.id !== "calendar" && a.id !== "maquettes" && a.id !== "mail" && a.id !== "production" && a.id !== "dev");
     expect(
       avant.map(({ id, name, icon, color, w, h, minW, minH, dock }) => ({ id, name, icon, color, w, h, minW, minH, dock })),
       JSON.stringify(avant, null, 1),
@@ -67,8 +68,9 @@ describe("032 T019 — surface des applications : les douze existantes sont gel�
   it("la surface est ADDITIVE : exactement les Id nouveaux attendus, et eux seuls", () => {
     const ids = APPS.map((a) => a.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids.filter((id) => !SURFACE_GELEE_12.some((a) => a.id === id))).toEqual(["calendar", "maquettes", "mail", "production"]);
-    expect(APPS).toHaveLength(14);
+    // 062 : `dev` rejoint la surface de façon additive (15 apps).
+    expect(ids.filter((id) => !SURFACE_GELEE_12.some((a) => a.id === id))).toEqual(["calendar", "maquettes", "mail", "production", "dev"]);
+    expect(APPS).toHaveLength(15);
   });
 
   it("la fiche Maquettes : libellé français, icône réellement connue de lucide, dock, tailles cohérentes", () => {
@@ -87,18 +89,18 @@ describe("032 T019 — surface des applications : les douze existantes sont gel�
 });
 
 describe("032 T019 — registry et shell : une case par application, aucune liste re-déclarée", () => {
-  it("`AppView` couvre les quatorze `AppId`, une fois et une seule chacun", () => {
+  it("`AppView` couvre les quinze `AppId`, une fois et une seule chacun", () => {
     const reg = source("src/components/apps/registry.tsx");
     for (const id of APPS.map((a) => a.id)) {
       const comptes = (reg.match(new RegExp(`case "${id}":`, "g")) ?? []).length;
       expect(comptes, `case "${id}": ${comptes}`).toBe(1);
     }
-    expect((reg.match(/case "/g) ?? []).length).toBe(14);
+    expect((reg.match(/case "/g) ?? []).length).toBe(15);
     expect(reg).toMatch(/import Maquettes from "\.\/Maquettes"/);
     expect(reg).toMatch(/case "maquettes":\s*\n\s*return <Maquettes/);
     // specs/069 : l'id stable `production` rend l'Atelier (renommage visible
     // T003) — la garde 032 est étendue, pas affaiblie : la case existe, une fois.
-    expect(reg).toMatch(/case "production":\s*\n\s*return <Atelier/);
+    expect(reg).toMatch(/case "production":[\s\S]{0,400}?return <Atelier/);
   });
 
   it("les quatre surfaces du shell n'ont pas eu à nommer la treizième : elles dérivent de `APPS`", () => {

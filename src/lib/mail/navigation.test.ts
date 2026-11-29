@@ -4,9 +4,9 @@ import { parseAccountsResponse } from "@/lib/mailAccountsClient";
 
 describe("049 — navigation et messagerie", () => {
   it("ajoute Mail et Agenda sans retirer les onze applications (+ production 042, 051 inchangé)", () => {
-    // 049 admettait 15 (13 ateliers + mail + agenda) ; 042 a ajouté `production` → 14.
-    // 051 n'ajoute AUCUNE app (boutons Jarvis dans Window/Dock/Desktop existants, APPS inchangé).
-    expect(APPS).toHaveLength(14);
+    // 049 admettait 15 (13 ateliers + mail + agenda) ; 042 a ajouté `production` → 14 ;
+    // 062 a ajouté `dev` (suite dev web) → 15. 051 n'ajoute AUCUNE app.
+    expect(APPS).toHaveLength(15);
     expect(APP_MAP.mail.name).toBe("Mail");
     expect(APP_MAP.calendar.name).toBe("Agenda");
     expect(DOCK_APP_GROUP.calendar).toBe("gestion");

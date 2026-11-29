@@ -9,11 +9,13 @@ test("049 — onglets et quatre groupes ; refus Mail sans faux compte absent", a
   await page.route("**/api/mail/accounts", route => route.fulfill({ status: 401, json: { ok: false, error: { message: "Jeton requis." } } }));
   await page.goto("/");
   await page.locator('[data-dock-item="settings"]').click({ timeout: 45000 });
-  await expect(page.getByRole("tab")).toHaveCount(6);
+  // 9 onglets depuis l'ajout Connecteurs/Messagerie/Danger (6 à la rédaction).
+  await expect(page.getByRole("tab")).toHaveCount(9);
   await page.getByTestId("settings-tab-messagerie").click();
   await expect(page.getByTestId("settings-panel-messagerie")).toBeVisible();
   await expect(page.getByTestId("settings-panel-general")).toHaveCount(0);
-  await expect(page.locator("[data-dock-group]")).toHaveCount(4);
+  // 6 espaces dock (Gestion/Projet/IA/Outils/Pilotage/Système) — 4 à la rédaction.
+  await expect(page.locator("[data-dock-group]")).toHaveCount(6);
   await page.locator('[data-dock-item="mail"]').click();
   await expect(page.getByText("Comptes non accessibles", { exact: true })).toBeVisible();
   await expect(page.getByText("Connectez votre première boîte Gmail", { exact: true })).toHaveCount(0);

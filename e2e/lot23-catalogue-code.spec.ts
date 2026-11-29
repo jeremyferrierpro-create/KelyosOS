@@ -60,6 +60,9 @@ async function openApp(page: Page, dockItem: "dashboard" | "code"): Promise<void
 
 test.describe("LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE)", () => {
   test("C1 : la section Catalogue est intégrée au Dashboard et charge les moteurs RÉELS", async ({ page, context }) => {
+    // specs/074 — le catalogue runtime est calculé à froid par /api/runtime/engines :
+    // >20 s mesuré sous 4 workers (premier appel + compile HMR). Budget dédié.
+    test.setTimeout(120_000);
     await openCockpitAuth(page, context);
     await openApp(page, "dashboard");
 
@@ -71,7 +74,7 @@ test.describe("LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE)", () => 
 
     // Le caption d'état confirme la source runtime et l'exclusion des candidats 29–60.
     const caption = page.getByTestId("engine-status-caption");
-    await expect(caption).toBeVisible({ timeout: 20_000 });
+    await expect(caption).toBeVisible({ timeout: 60_000 });
     await expect(caption).toContainText("29–60 exclus");
 
     // Des cartes moteur RÉELLES sont rendues (on ne fige pas le nombre : contrat évolutif).
@@ -92,9 +95,11 @@ test.describe("LOT 23 E2E — Catalogue Dashboard (API runtime RÉELLE)", () => 
     await openApp(page, "dashboard");
     await expect(page.getByText("Catalogue runtime", { exact: true })).toBeVisible({ timeout: 15_000 });
 
-    // Le catalogue n'a pas créé d'entrée de navigation parallèle : les apps d'origine
-    // restent toutes accessibles dans le Dock (aucune refonte).
-    for (const id of ["assistant", "agents", "dashboard", "code", "terminal", "files", "notes", "settings"]) {
+    // Le catalogue n'a pas créé d'entrée de navigation parallèle : les apps du dock
+    // restent toutes accessibles (aucune refonte). `assistant`/`agents` ont été retirées
+    // depuis (surface figée à 15 apps — garde `ecran-*-surface.test.ts`) : la liste
+    // attendue est la surface RÉELLE, pas la liste d'origine de ce test.
+    for (const id of ["dashboard", "workspaces", "crm", "erp", "code", "terminal", "files", "notes", "settings", "diagrammes", "maquettes", "mail", "calendar", "production", "dev"]) {
       await expect(page.locator(`[data-dock-item='${id}']`)).toBeVisible();
     }
     // L'OrchestratedSection (précédent LOT 7) reste présent — le catalogue s'ajoute, ne remplace pas.

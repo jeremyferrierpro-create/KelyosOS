@@ -126,7 +126,7 @@ describe("image.analyze — Fonctionnel (Campagne A)", () => {
    * refusait sans jamais dire quel modèle manquait ni comment l'installer. La chaîne vision le remplace par un
    * refus **nommé** : le test juge désormais ce que l'outil DIT, pas un mot mort.
    */
-  it("sans modèle de vision, l'analyse sémantique est refusée NOMMÉMENT (code + commande), jamais un BLOCKED muet", async () => {
+  it("sans modèle de vision, l'analyse sémantique est refusée NOMMÉMENT (code + commande), jamais un BLOCKED muet", { timeout: 150_000 }, async () => {
     const result = (await imageAnalyze.run(
       { subpath: "public/logo.png", operations: ["metadata", "describe"] },
       ctx(),

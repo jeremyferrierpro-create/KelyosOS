@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { APPS, DOCK_GROUPS, DOCK_APP_GROUP, type AppId } from "@/lib/apps";
 import { useOS } from "@/store/useOS";
@@ -297,18 +298,31 @@ export default function Dock() {
         </button>
       </motion.div>
 
-      {e2eStrip && (
+      {/* specs/074 — le calque E2E est rendu par PORTAIL sur <body> : ses
+          ancêtres (`motion.div` + conteneur `-translate-y-1/2`) portent un
+          transform, ce qui fait de `position:fixed` un positionnement relatif
+          au dock — le calque restait collé au bord gauche quelle que soit la
+          coordonnée demandée. */}
+      {e2eStrip && createPortal(
       <div
         aria-hidden="true"
         data-testid="dock-e2e-apps"
-        style={{ position: "fixed", left: 8, top: 40, opacity: 0, pointerEvents: "auto", zIndex: 60, display: "flex", flexDirection: "column", gap: 4 }}
+        // Le calque invisible doit vivre HORS du dock réel ET hors du
+        // viewport bas (bouton dev-tools Next en bas à gauche) — à
+        // left:8/top:40 il recouvrait la colonne des espaces et interceptait
+        // survols/clics (`dock-space-wrap-*`, `dock-app-*`) ; à 44 px/bouton la
+        // colonne dépassait les 720 px de hauteur et les apps du bas
+        // (`mail`, `production`…) tombaient hors écran. Boutons 28 px serrés,
+        // colonne fine plaquée au bord droit sous la MenuBar : ~450 px de haut.
+        style={{ position: "fixed", right: 8, top: 40, opacity: 0, pointerEvents: "auto", zIndex: 60, display: "flex", flexDirection: "column", gap: 2 }}
       >
         {dockApps.map((app) => (
-          <button key={app.id} data-dock-item={app.id} tabIndex={-1} onClick={() => launch(app.id)} aria-label={app.name} style={{ width: 40, height: 40, display: "block" }}>
+          <button key={app.id} data-dock-item={app.id} tabIndex={-1} onClick={() => launch(app.id)} aria-label={app.name} style={{ width: 28, height: 28, display: "block" }}>
             {app.name}
           </button>
         ))}
-      </div>
+      </div>,
+      document.body,
       )}
     </div>
   );

@@ -21,6 +21,7 @@ import { transition, type VoiceState } from "@/lib/voice/session-fsm";
 import { SileroVad } from "@/lib/voice/vad";
 import { useVoiceOrb, type OrbState } from "@/store/useVoiceOrb";
 import { useVoiceControl } from "@/store/useVoiceControl";
+import { useBriefing } from "@/store/useBriefing";
 import { useOS } from "@/store/useOS";
 import { useSession } from "@/lib/session/useSession";
 import { resolveLocal } from "@/lib/voice/resolvers";
@@ -30,6 +31,8 @@ import { buildVoiceInstructions } from "@/lib/voice/system-prompt";
 import { decideToolCall, parseFunctionCallEvent } from "@/lib/voice/toolcall-bridge";
 import { CLARIFICATION_MAX_QUESTIONS, clarificationSettled, nextClarificationStep, type ClarificationState } from "@/lib/voice/clarification";
 import { voiceToolDefinitions, VOICE_CATALOGUE } from "@/lib/voice/catalog-voice";
+
+const EMPTY_SCOPES: readonly string[] = [];
 import { APP_MAP, type AppId } from "@/lib/apps";
 import { appAction } from "@/lib/apps/actions";
 import { executeVoiceRead, executeVoiceWrite } from "@/lib/voice/app-actions";
@@ -166,6 +169,9 @@ export default function VoicePanel() {
   if (!memoryKvRef.current) memoryKvRef.current = new MemoryVoiceKv();
   const expectedCtxRef = useRef<ExpectedContextStore>({ current: null });
   const principalLabel = useSession((s) => s.state?.principal?.label ?? null);
+  // `?? EMPTY` et non `?? []` : une nouvelle référence à chaque snapshot
+  // ferait boucler le store zustand (getSnapshot non mémoïsé).
+  const voiceScopes = useSession((s) => s.state?.scopes ?? EMPTY_SCOPES);
 
   /** Proposition #09 en attente de consentement vocal (T021). */
   const pendingProposalRef = useRef<{
@@ -472,6 +478,59 @@ export default function VoicePanel() {
     // budget propre — plus généreux que la conversation mais borné aussi.
     enqueueSpeech(answer, true, new SpeechBudget(SPEECH_BUDGET_SYSTEM));
   }, [sendJson, stopAllPlayback, applyEvent, enqueueSpeech]);
+
+  /**
+   * specs/070 — briefing/débriefing pilotés à la voix (intents
+   * `briefing.read` / `briefing.generate`) : lit l'artefact persisté du
+   * jour, l'énonce tel quel via speakLocal et ouvre l'overlay. La
+   * génération `force` crée une nouvelle version historisée.
+   */
+  const runBriefingVoice = useCallback(async (generate: boolean, kindParam?: string): Promise<string> => {
+    const kind = kindParam === "debriefing" ? "debriefing" : "briefing";
+    const speakRecord = (rec: { id: string; spoken?: string; localDate?: string }) => {
+      if (rec.spoken) {
+        useBriefing.getState().setCurrent(rec.id);
+        useBriefing.getState().setOpen(true);
+        speakLocal(rec.spoken);
+      }
+    };
+    try {
+      if (!generate) {
+        const tr = await fetch(`/api/voice/briefings/today?kind=${kind}`);
+        const tj = (await tr.json().catch(() => null)) as { data?: { briefing?: { id: string; spoken?: string; localDate?: string } | null } } | null;
+        const rec = tj?.data?.briefing;
+        if (tr.ok && rec?.spoken) {
+          speakRecord(rec);
+          return `Briefing affiché et énoncé.`;
+        }
+      }
+      const res = await fetch("/api/voice/briefings", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ kind, force: generate }),
+      });
+      const body = (await res.json().catch(() => null)) as
+        | { data?: { briefing?: { id: string; spoken?: string; localDate?: string; status?: string; error?: string } }; error?: { message?: string } }
+        | null;
+      if (res.status === 409) {
+        const t2 = await fetch(`/api/voice/briefings/today?kind=${kind}`);
+        const tj2 = (await t2.json().catch(() => null)) as { data?: { briefing?: { id: string; spoken?: string; localDate?: string } | null } } | null;
+        const rec2 = tj2?.data?.briefing;
+        if (rec2?.spoken) speakRecord(rec2);
+        return "Le briefing du jour existe déjà — affiché.";
+      }
+      const rec = body?.data?.briefing;
+      if (!res.ok || !rec) {
+        return `Briefing indisponible : ${body?.error?.message ?? rec?.error ?? `erreur ${res.status}`}.`;
+      }
+      if (rec.spoken) speakRecord(rec);
+      return rec.status === "ready"
+        ? "Le briefing vient d'être affiché et prononcé à l'identique — confirme en UNE phrase courte, sans le répéter."
+        : `Briefing généré mais incomplet : ${rec.error ?? "sources indisponibles"}.`;
+    } catch {
+      return "Le service briefing est injoignable.";
+    }
+  }, [speakLocal]);
 
   /**
    * specs/068 T005 — extraction automatique : après un échange abouti,
@@ -982,6 +1041,22 @@ export default function VoicePanel() {
       speakLocal(reply);
       return true;
     }
+    // 5bis-0. Briefing/débriefing persistés (specs/070) — AVANT les
+    // routines : « briefing » seul ne doit PAS créer une routine.
+    // « refais/nouveau/génère » → force ; « montre/lis » → lecture du jour.
+    const wantsDebrief = /d[ée]brief|bilan de la (?:journ[ée]e|soir[ée]e)|r[ée]capitulatif/i.test(t);
+    const briefingWord = /\bbriefings?\b/i.test(t);
+    const briefingForce = /(?:refais|refaire|r[ée]g[ée]n[èe]re|nouveau|nouvelle|mets?.?\s*[àa]\s*jour|force|relance)/i.test(t);
+    const briefingReadOnly = /(?:montre|affiche|ouvre|lis|rappelle|le|mon|du jour)/i.test(t) && !briefingForce;
+    if (wantsDebrief || (briefingWord && (briefingForce || briefingReadOnly || /^briefings?[.!?\s]*$/i.test(t)))) {
+      const kind = wantsDebrief ? "debriefing" : "briefing";
+      const generate = briefingForce || wantsDebrief && /(?:fais|g[ée]n[èe]re|lance|refais)/i.test(t);
+      auditTurn({ kind: "tool_call", intent: generate ? "briefing.generate" : "briefing.read", decision: "local" });
+      const out = await runBriefingVoice(generate, kind);
+      speakLocal(out || (generate ? "Briefing régénéré et affiché." : "Briefing affiché."));
+      return true;
+    }
+
     // 5bis. Routines planifiées (specs/066) — AVANT le métier générique :
     // « crée une routine qui lit mes mails à 7h », « mes routines ».
     const ROUTINE_ACTIONS: [RegExp, string][] = [
@@ -1144,7 +1219,7 @@ export default function VoicePanel() {
       return true;
     }
     return false;
-  }, [principalLabel, speakLocal, decidePendingProposal, findAppId, openInternalApp, closeInternalApp, auditTurn, createVoiceProposal, resolveProjectId, reportFailure]);
+  }, [principalLabel, speakLocal, decidePendingProposal, findAppId, openInternalApp, closeInternalApp, auditTurn, createVoiceProposal, resolveProjectId, reportFailure, runBriefingVoice]);
 
   /**
    * Appel d'outil du modèle (function_call realtime) → toolcall-bridge.
@@ -1311,6 +1386,9 @@ export default function VoicePanel() {
           s === "connected" ? "connecté" : s === "unavailable" ? "indisponible" : s === "declared" ? "non configuré" : (s ?? "inconnu");
         const deg = v?.degraded?.length ? `, dégradés : ${v.degraded.join(", ")}` : "";
         output = `Moteur vocal : llama-server ${word(v?.llamaServer.state)}, Ollama ${word(v?.ollama.state)}${deg}.`;
+      } else if (tool.id === "briefing.read" || tool.id === "briefing.generate") {
+        // specs/070 — artefact persisté : énonciation exacte + overlay.
+        output = await runBriefingVoice(tool.id === "briefing.generate", params.kind);
       } else if (tool.id === "chat.local") {
         // Conversation réelle : le texte part au cerveau configuré
         // (Réglages → modèle converse) — la réponse revient au modèle qui
@@ -1432,7 +1510,7 @@ export default function VoicePanel() {
         speakLocal(fallback);
       }
     }
-  }, [speakLocal, sendJson, createVoiceProposal, resolvePendingProposal, auditTurn, reportFailure, status, answerViaBrain, findAppId, openInternalApp, closeInternalApp]);
+  }, [speakLocal, sendJson, createVoiceProposal, resolvePendingProposal, auditTurn, reportFailure, status, answerViaBrain, findAppId, openInternalApp, closeInternalApp, runBriefingVoice]);
 
   const endServerSession = useCallback(() => {
     if (sessionIdRef.current) {
@@ -1490,27 +1568,80 @@ export default function VoicePanel() {
   // Statut moteurs + VAD au MONTRAGE — le composant est toujours monté par
   // MenuBar : le moteur survit à l'ouverture/fermeture du panneau (orb).
   // Le statut est RE-sondé toutes les 5 s : une session ouverte après le
-  // specs/066 FR-009..012 : briefing de lancement — une fois par montage,
-  // dès que la session est connue : prénom + 5 mails + état agence +
-  // objectifs du jour, synthétisés par le cerveau (lecture seule).
+  // specs/070 — briefing de lancement : l'artefact PERSISTÉ du jour est
+  // lu (GET today) ; s'il n'existe pas, POST auto — la contrainte SQL
+  // `voice_briefings_auto_dedup` garantit UN SEUL auto/jour/kind même si
+  // le composant est remonté ou deux onglets courent. Fini le briefing
+  // régénéré à chaque montage. Le débriefing suit la même règle mais ne
+  // se déclenche qu'après l'heure de coupure (`pastCutoff` serveur) —
+  // briefing prioritaire si les deux manquent (research R-5).
   const greetedRef = useRef(false);
   useEffect(() => {
-    if (greetedRef.current || !principalLabel) return;
+    // Sans `voice:read`, la lecture `/today` répondrait 403 à CHAQUE montage
+    // (bruit console mesuré sur les E2E à portées réduites) : on ne sonde pas.
+    if (greetedRef.current || !principalLabel || !voiceScopes.includes("voice:read")) return;
     greetedRef.current = true;
+    const canWrite = voiceScopes.includes("voice:write");
     void (async () => {
-      try {
-        const r = await fetch("/api/voice/briefing");
-        const body = (await r.json().catch(() => null)) as { ok?: boolean; data?: { text?: string | null } } | null;
-        const text = body?.data?.text;
-        if (r.ok && body?.ok && text) speakLocal(text);
-      } catch { /* briefing indisponible → jamais de blocage au lancement */ }
+      // `present` distingue « artefact créé à l'instant » (1er lancement
+      // du jour → on l'ouvre et on le prononce) d'un artefact DÉJÀ là
+      // (rechargement dans la journée → on le référence sans modal ni
+      // re-lecture : sinon chaque lancement rejoue le briefing et bloque
+      // le bureau — mesuré sur les E2E, l'overlay interceptait le dock).
+      const present = (rec: { id: string; spoken?: string } | null | undefined, isNew: boolean) => {
+        if (!rec) return false;
+        useBriefing.getState().setCurrent(rec.id);
+        if (!isNew || !rec.spoken) return false;
+        useBriefing.getState().setOpen(true);
+        speakLocal(rec.spoken);
+        return true;
+      };
+      const ensure = async (kind: "briefing" | "debriefing"): Promise<boolean> => {
+        try {
+          const t = await fetch(`/api/voice/briefings/today?kind=${kind}`);
+          const tj = (await t.json().catch(() => null)) as
+            | { data?: { briefing?: { id: string; spoken?: string } | null; pastCutoff?: boolean } }
+            | null;
+          // 401/403 = session sans portée voix : la feature est indisponible,
+          // on ne tente PAS le POST (évite des 403 en console à chaque montage).
+          if (!t.ok) return false;
+          const rec = tj?.data?.briefing;
+          if (rec) return present(rec, false); // déjà persisté : référencé, pas représenté
+          if (kind === "debriefing" && tj?.data?.pastCutoff === false) return false; // avant coupure : pas d'auto
+          if (!canWrite) return false; // lecture seule : jamais de POST → pas de 403
+          const r = await fetch("/api/voice/briefings", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ kind }),
+          });
+          if (r.status === 409) {
+            // Un pair a gagné la course : l'artefact existe, on ne le représente pas.
+            const t2 = await fetch(`/api/voice/briefings/today?kind=${kind}`);
+            const tj2 = (await t2.json().catch(() => null)) as { data?: { briefing?: { id: string; spoken?: string } | null } } | null;
+            return present(tj2?.data?.briefing, false);
+          }
+          const body = (await r.json().catch(() => null)) as { data?: { briefing?: { id: string; spoken?: string; status?: string } } } | null;
+          return present(body?.data?.briefing, true);
+        } catch { return false; /* jamais de blocage au lancement */ }
+      };
+      // Briefing d'abord ; débriefing seulement si l'heure de coupure est passée.
+      const done = await ensure("briefing");
+      void ensure("debriefing"); // non bloquant : le briefing passe avant
+      void done;
     })();
-  }, [principalLabel, speakLocal]);
+  }, [principalLabel, speakLocal, voiceScopes]);
 
   // montage (401 → login) ou un moteur démarré plus tard doit être vu —
   // sinon enginesReady restait figé à faux et le micro ne faisait rien.
   useEffect(() => {
     let cancelled = false;
+    // Sans `voice:read`, `/api/voice/status` répond 403 — et le polling 5 s
+    // allumait une erreur console par tick (mesuré : workspace-root.spec).
+    // On nomme le manque sans jamais appeler : zéro bruit, même message.
+    if (!voiceScopes.includes("voice:read")) {
+      setStatusError("Session requise pour la voix — connectez-vous ou activez la démo via le menu session (en haut à droite).");
+      return;
+    }
     const refreshStatus = () => {
       fetch("/api/voice/status")
         .then(async (r) => {
@@ -1555,7 +1686,7 @@ export default function VoicePanel() {
       window.removeEventListener("keydown", onGesture);
       void teardown();
     };
-  }, [teardown, resumeAudio]);
+  }, [teardown, resumeAudio, voiceScopes]);
 
   /**
    * Cœur de la boucle : appelé pour chaque chunk PCM16 16 kHz du micro.
@@ -1880,7 +2011,7 @@ export default function VoicePanel() {
       startingRef.current = false;
       setConnecting(false);
     }
-  }, [applyEvent, enqueueSpeech, endServerSession, teardown, speakBrief, auditTurn, handleUserTranscript, answerViaBrain, speakLocal, extractAfterTurn]);
+  }, [applyEvent, enqueueSpeech, endServerSession, teardown, speakBrief, auditTurn, handleUserTranscript, answerViaBrain, speakLocal, extractAfterTurn, runBriefingVoice]);
 
   const startMic = useCallback(async () => {
     if (micStreamRef.current) return; // déjà armé — pas de double contexte

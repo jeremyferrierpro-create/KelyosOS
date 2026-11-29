@@ -18,7 +18,7 @@ test("dock hover check", async ({ page, context }) => {
   await page.waitForSelector("[data-dock-space]", { timeout: 60_000 });
   await page.waitForTimeout(1500);
   console.log("apps avant:", await page.locator("[data-testid^='dock-app-']").count());
-  await page.locator("[data-dock-space-wrap-gestion]").hover({ timeout: 8000 });
+  await page.locator("[data-testid='dock-space-wrap-gestion']").hover({ timeout: 8000 });
   await page.waitForTimeout(800);
   console.log("apps après hover gestion:", await page.locator("[data-testid^='dock-app-']").count());
   console.log("menus:", await page.locator("[data-testid^='dock-space-menu-']").count());

@@ -3135,3 +3135,51 @@ export type PrdProjectDoc = typeof prdProjectDocs.$inferSelect;
 export type NewPrdProjectDoc = typeof prdProjectDocs.$inferInsert;
 export type PrdProjectFile = typeof prdProjectFiles.$inferSelect;
 export type NewPrdProjectFile = typeof prdProjectFiles.$inferInsert;
+
+/* ── specs/070 : Briefing & débriefing vocaux (T002) ─────────────────
+ * Artefact persisté par (tenant, principal, kind, local_date) : faits
+ * collectés + sections synthétisées + texte parlé. Dédup auto garantie
+ * par index partiel voice_briefings_auto_dedup — un seul trigger='auto'
+ * par kind et par jour, même en course. */
+
+export const voiceBriefings = pgTable(
+  "voice_briefings",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => kernelTenants.id, { onDelete: "cascade" }),
+    principalId: uuid("principal_id").notNull(),
+    kind: varchar("kind", { length: 20 }).notNull(),
+    localDate: date("local_date").notNull(),
+    triggerKind: varchar("trigger_kind", { length: 20 }).notNull(),
+    version: integer("version").default(1).notNull(),
+    status: varchar("status", { length: 20 }).default("generating").notNull(),
+    facts: jsonb("facts").$type<Record<string, unknown>>().notNull().default({}),
+    sections: jsonb("sections").$type<unknown[]>().notNull().default([]),
+    spoken: text("spoken").notNull().default(""),
+    model: varchar("model", { length: 120 }).notNull().default(""),
+    sources: jsonb("sources").$type<unknown[]>().notNull().default([]),
+    error: varchar("error", { length: 500 }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+  },
+  (table) => [
+    foreignKey({
+      name: "voice_briefings_principal_fk",
+      columns: [table.tenantId, table.principalId],
+      foreignColumns: [kernelPrincipals.tenantId, kernelPrincipals.id],
+    }).onDelete("cascade"),
+    uniqueIndex("voice_briefings_auto_dedup")
+      .on(table.tenantId, table.principalId, table.kind, table.localDate)
+      .where(sql`${table.triggerKind} = 'auto'`),
+    index("voice_briefings_owner_day").on(table.tenantId, table.principalId, table.kind, table.localDate),
+    check("voice_briefings_kind_chk", sql`${table.kind} IN ('briefing','debriefing')`),
+    check("voice_briefings_trigger_chk", sql`${table.triggerKind} IN ('auto','manual','routine')`),
+    check("voice_briefings_status_chk", sql`${table.status} IN ('generating','ready','failed')`),
+    check("voice_briefings_version_chk", sql`${table.version} >= 1`),
+  ],
+);
+
+export type VoiceBriefingRow = typeof voiceBriefings.$inferSelect;
+export type NewVoiceBriefing = typeof voiceBriefings.$inferInsert;

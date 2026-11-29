@@ -10,6 +10,7 @@
  */
 import { useState } from "react";
 import { useVoiceControl } from "@/store/useVoiceControl";
+import { useBriefing } from "@/store/useBriefing";
 import Icon from "@/components/ui/Icon";
 
 function ControlButton({
@@ -135,6 +136,15 @@ export default function VoiceControls() {
         onClick={() => setTyping((v) => !v)}
       >
         <Icon name="Keyboard" size={17} strokeWidth={1.8} />
+      </ControlButton>
+
+      {/* Briefing — specs/070 : ré-ouvre l'overlay sur l'artefact persisté
+          du jour (jamais régénéré). */}
+      <ControlButton
+        label="Briefing du jour"
+        onClick={() => void useBriefing.getState().openToday("briefing")}
+      >
+        <Icon name="Sunrise" size={17} strokeWidth={1.8} />
       </ControlButton>
     </div>
     </div>

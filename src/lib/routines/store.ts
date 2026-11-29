@@ -106,7 +106,7 @@ export async function notifyRoutineResult(
     kind: opts.approvalPending ? "routine_approval_pending" : "routine_result",
     dedupeKey: `routine:${routine.id}:${today}:${opts.approvalPending ? "appr" : "res"}`,
     title: title.slice(0, 200),
-    body: body.slice(0, 1000),
+    body: body.slice(0, 500), // kernel_notifications_body_chk : 1..500 car.
     severity: opts.severity ?? "info",
     entityKind: "voice_routine",
     entityId: routine.id,

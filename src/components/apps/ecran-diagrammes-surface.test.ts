@@ -64,7 +64,8 @@ describe("030 T020 — surface des applications : les onze existantes sont gelé
     // 032 T019 — extension **additive** : la 13ᵉ application (`maquettes`) n'appartient pas à cette garde ;
     // on la retire ici comme `diagrammes`, et le compte est désormais porté par `ecran-maquettes-surface.test.ts`.
     // Les 11 lignes ci-dessous restent **octet pour octet** celles de 030 : aucune garde n'est affaiblie.
-    const avant = APPS.filter((a) => a.id !== "calendar" && a.id !== "diagrammes" && a.id !== "maquettes" && a.id !== "mail" && a.id !== "production");
+    // 062 a ajouté `dev` — retiré ici comme les autres id postérieurs à la table gelée.
+    const avant = APPS.filter((a) => a.id !== "calendar" && a.id !== "diagrammes" && a.id !== "maquettes" && a.id !== "mail" && a.id !== "production" && a.id !== "dev");
     expect(
       avant.map(({ id, name, icon, color, w, h, minW, minH, dock }) => ({ id, name, icon, color, w, h, minW, minH, dock })),
       JSON.stringify(avant, null, 1),
@@ -80,9 +81,10 @@ describe("030 T020 — surface des applications : les onze existantes sont gelé
       "maquettes",
       "mail",
       "production",
+      "dev",
     ]);
-    // 12 au moment de 030 ; **14** désormais (assistant/agents retirés), vérifié par la garde de 032.
-    expect(APPS).toHaveLength(14);
+    // 12 au moment de 030 ; **15** désormais (062 a ajouté `dev`), vérifié par la garde de 032.
+    expect(APPS).toHaveLength(15);
   });
 
   it("la fiche Diagrammes : libellé français, icône réellement connue de lucide, dock, tailles cohérentes", () => {
@@ -101,13 +103,13 @@ describe("030 T020 — surface des applications : les onze existantes sont gelé
 });
 
 describe("030 T020 — registry et shell : une case par application, aucune liste re-déclarée", () => {
-  it("`AppView` couvre chaque `AppId`, une fois et une seule chacun (14 après retrait assistant/agents)", () => {
+  it("`AppView` couvre chaque `AppId`, une fois et une seule chacun (15 après ajout `dev`)", () => {
     const reg = source("src/components/apps/registry.tsx");
     for (const id of APPS.map((a) => a.id)) {
       const comptes = (reg.match(new RegExp(`case "${id}":`, "g")) ?? []).length;
       expect(comptes, `case "${id}": ${comptes}`).toBe(1);
     }
-    expect((reg.match(/case "/g) ?? []).length).toBe(14);
+    expect((reg.match(/case "/g) ?? []).length).toBe(15);
     expect(reg).toMatch(/import Diagrammes from "\.\/Diagrammes"/);
     expect(reg).toMatch(/case "diagrammes":\s*\n\s*return <Diagrammes/);
   });

@@ -76,7 +76,16 @@ const createdMissionIds: string[] = [];
 
 test.describe.configure({ mode: "serial" });
 
-test.describe("LOT 19 — Operator Core piloté depuis le cockpit (preuve réelle)", () => {
+// specs/074 — dette E2E : la surface prouvée ici (fenêtre « Agents » du cockpit,
+// saisie « Give the team a mission », rapport « Exécution gouvernée réelle »)
+// a été RETIRÉE du produit avec les apps `assistant`/`agents` (commit 0dfcdb1,
+// feature 069). Le kernel orchestré reste prouvé au niveau API par
+// `cockpit-orchestrated.spec.ts` (lifecycle, cancel, isolation — verts) et le
+// Dashboard n'expose plus que la liste/journal (`OrchestratedSection`).
+// Relancer ce spec exige de réintroduire un point de lancement UI — décision
+// produit, pas une correction de test. Skippé honnêtement plutôt que réécrit
+// sur une surface qui ne porte plus ces garanties.
+test.describe.skip("LOT 19 — Operator Core piloté depuis le cockpit (preuve réelle)", () => {
   test.setTimeout(150_000);
 
   let uiMissionId = "";

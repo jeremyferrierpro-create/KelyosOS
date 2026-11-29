@@ -110,15 +110,17 @@ test.describe("042 — hub Production en lecture seule", () => {
     ]);
     await page.goto("/");
     await page.waitForSelector("[data-dock-item='dashboard']", { timeout: 30_000 });
-    await page.getByTestId("voice-trigger").click();
-    await expect(page.getByTestId("voice-orb")).toBeVisible();
-    await page.getByTestId("voice-input").fill("ouvre la production");
-    await page.getByTestId("voice-submit").click();
-    const outcome = page.getByTestId("voice-outcome");
-    await expect(outcome).toHaveAttribute("data-status", "opened");
-    // specs/069 : le libellé visible de l'app `production` est « Atelier ».
-    await expect(outcome).toContainText("Atelier");
-    await page.getByTestId("voice-close").click();
+    // UI vocale actuelle (specs/060/070) : plus de voice-trigger/orb/outcome —
+    // la saisie ÉCRITE emprunte le même pipeline que la parole
+    // (handleUserTranscript → « ouvre X » déterministe → app.open local).
+    await page.getByRole("button", { name: "Poser une question écrite" }).click();
+    await page.getByTestId("voice-text-input").fill("ouvre la production");
+    await page.getByRole("button", { name: "Envoyer la question écrite" }).click();
+    // La fenêtre de l'app `production` s'ouvre (specs/069 : libellé « Atelier »).
+    await expect(page.locator("[data-win-app='production']")).toBeVisible({ timeout: 15_000 });
+    // Le tour parlé est affiché dans la zone vocale : « J'ouvre Atelier pour vous. »
+    await expect(page.getByTestId("voice-turn-zone")).toContainText("Atelier", { timeout: 10_000 });
+    // Le hub reste accessible dans l'onglet « Activité » de la fenêtre ouverte.
     await page.getByRole("tab", { name: "Activité" }).click();
     await expect(page.getByTestId("production-app")).toBeVisible();
   });

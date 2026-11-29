@@ -75,6 +75,15 @@ export const VOICE_CATALOGUE: readonly VoiceTool[] = [
   { id: "chat.local", family: "conversation", status: "local",
     params: [{ name: "text", required: true, max: 500 }],
     description: "Réponse conversationnelle via le cerveau Ollama configuré (salutations, questions, demandes) — 16/11 : le client la route vers /api/brain/ollama." },
+  // ── briefing/débriefing persistés (specs/070) — locaux : lecture de
+  // l'artefact du jour ou génération bornée historisée ; aucune donnée
+  // métier mutée (seule la table voice_briefings est écrite).
+  { id: "briefing.read", family: "systeme", status: "local",
+    params: [{ name: "kind", required: false, max: 20 }],
+    description: "Lit le briefing ou débriefing persisté du jour et l'affiche (overlay + énonciation)." },
+  { id: "briefing.generate", family: "systeme", status: "local",
+    params: [{ name: "kind", required: false, max: 20 }],
+    description: "Génère une nouvelle version du briefing/débriefing (artefact persisté, historisé)." },
   // ── mémoire KV vocale (B4) — locale, session ──
   { id: "memory.remember", family: "mémoire", status: "local",
     params: [{ name: "key", required: true, max: 64 }, { name: "value", required: true, max: 500 }],

@@ -85,15 +85,19 @@ test("dock → Atelier → pipeline stepper", async ({ page, context }) => {
   await expect(page.getByTestId("atelier-app")).toBeVisible();
 
   // Onglet Brief : le projet E2E est listé et sélectionnable.
+  // specs/074 — la liste des projets est chargée en async : le timeout
+  // d'expect par défaut (5 s) était trop juste sous charge parallèle.
   await page.getByRole("tab", { name: "Brief" }).click();
-  await expect(page.getByText(projectName, { exact: true })).toBeVisible();
+  await expect(page.getByText(projectName, { exact: true })).toBeVisible({ timeout: 20_000 });
   await page.getByRole("button", { name: new RegExp(`^${projectName}`) }).click();
 
   // Onglet Pipeline : stepper 6 étapes, specify done, plan pending.
+  // specs/074 — le contenu de l'onglet est chargé en async (données projet) :
+  // le timeout d'expect par défaut (5 s) était trop juste sous charge.
   await page.getByRole("tab", { name: "Pipeline" }).click();
-  await expect(page.getByText("Spécifier")).toBeVisible();
-  await expect(page.getByText("Planifier")).toBeVisible();
-  await expect(page.getByText("Livrer")).toBeVisible();
+  await expect(page.getByText("Spécifier")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("Planifier")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("Livrer")).toBeVisible({ timeout: 20_000 });
 });
 
 test("docs : CDC visible + bouton PDF", async ({ page, context }) => {
