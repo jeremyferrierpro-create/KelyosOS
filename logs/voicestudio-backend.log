@@ -86,3 +86,367 @@ C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\project\.venv\Lib\site-packag
 2026-11-19 12:48:56,878 INFO [omnivoice.model] Idle timeout reached. Unloading VoiceStudio model to free VRAM.
 2026-11-19 12:48:57,444 INFO [omnivoice.asr] Idle timeout reached. Unloading capture ASR (SherpaDictationBackend) to free memory.
 2026-11-19 12:48:57,696 INFO [omnivoice.watermark] Idle timeout reached. Released the AudioSeal watermark models.
+INFO:     Started server process [1700]
+INFO:     Waiting for application startup.
+2026-11-20 07:34:29,194 INFO [omnivoice.api] Startup watchdog armed: thread dump if startup exceeds 300s (#632).
+2026-11-20 07:34:29,247 WARNING [omnivoice.run_sentinel] Previous backend run (pid 15944, version 0.5.8) ended uncleanly — crash record written to last_run_crash.json (last activity: none recorded).
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:3900 (Press CTRL+C to quit)
+2026-11-20 07:34:31,432 INFO [omnivoice.api] Published 2 media-tool directories on PATH so dependencies can find ffmpeg/ffprobe (#1256)
+2026-11-20 07:34:47,704 INFO [omnivoice.hf_progress] hf_progress: installed tqdm patch on huggingface_hub.utils.tqdm
+2026-11-20 07:34:50,543 INFO [omnivoice.setup.models] Loaded 45 models from C:\Program Files\VoiceStudio\resources\backend\config\models.yaml
+2026-11-20 07:34:52,563 INFO [omnivoice.gpu_self_test] GPU self-test: failed AcceleratorError: CUDA error: no kernel image is available for execution on the device
+2026-11-20 07:34:53,151 INFO [omnivoice.model] downloads: Xet disabled → legacy LFS (hf_xet 1.6.0 installed=True), high_perf=False
+2026-11-20 07:34:55,716 INFO [omnivoice.mcp] MCP app mounted at /mcp
+2026-11-20 07:34:56,616 WARNING [omnivoice.loop_stall] Event loop has not run for 4.0s; /health cannot answer. Stacks of all threads follow - the main thread's frame is the blocking call.
+Thread 0x000019e0 (most recent call first):
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\.python\cpython-3.11-windows-x86_64-none\Lib\concurrent\futures\thread.py", line 81 in _worker
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\.python\cpython-3.11-windows-x86_64-none\Lib\threading.py", line 982 in run
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\.python\cpython-3.11-windows-x86_64-none\Lib\threading.py", line 1045 in _bootstrap_inner
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\.python\cpython-3.11-windows-x86_64-none\Lib\threading.py", line 1002 in _bootstrap
+
+Current thread 0x000017e0 (most recent call first):
+  File "C:\Program Files\VoiceStudio\resources\backend\core\loop_stall_monitor.py", line 50 in _dump_threads
+  File "C:\Program Files\VoiceStudio\resources\backend\core\loop_stall_monitor.py", line 75 in _run
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\.python\cpython-3.11-windows-x86_64-none\Lib\threading.py", line 982 in run
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\.python\cpython-3.11-windows-x86_64-none\Lib\threading.py", line 1045 in _bootstrap_inner
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\.python\cpython-3.11-windows-x86_64-none\Lib\threading.py", line 1002 in _bootstrap
+
+Thread 0x00000f78 (most recent call first):
+  File "<frozen importlib._bootstrap_external>", line 1130 in get_data
+  File "<frozen importlib._bootstrap_external>", line 1032 in get_code
+  File "<frozen importlib._bootstrap_external>", line 936 in exec_module
+  File "<frozen importlib._bootstrap>", line 690 in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1147 in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1176 in _find_and_load
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\project\.venv\Lib\site-packages\sqlalchemy\util\preloaded.py", line 140 in import_prefix
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\project\.venv\Lib\site-packages\sqlalchemy\__init__.py", line 276 in __go
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\project\.venv\Lib\site-packages\sqlalchemy\__init__.py", line 283 in <module>
+  File "<frozen importlib._bootstrap>", line 241 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap_external>", line 940 in exec_module
+  File "<frozen importlib._bootstrap>", line 690 in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1147 in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1176 in _find_and_load
+  File "<frozen importlib._bootstrap>", line 241 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1126 in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1176 in _find_and_load
+  File "<frozen importlib._bootstrap>", line 241 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1126 in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1176 in _find_and_load
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\project\.venv\Lib\site-packages\alembic\runtime\environment.py", line 16 in <module>
+  File "<frozen importlib._bootstrap>", line 241 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap_external>", line 940 in exec_module
+  File "<frozen importlib._bootstrap>", line 690 in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1147 in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1176 in _find_and_load
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\project\.venv\Lib\site-packages\alembic\context.py", line 1 in <module>
+  File "<frozen importlib._bootstrap>", line 241 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap_external>", line 940 in exec_module
+  File "<frozen importlib._bootstrap>", line 690 in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1147 in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1176 in _find_and_load
+  File "<frozen importlib._bootstrap>", line 241 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1232 in _handle_fromlist
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\project\.venv\Lib\site-packages\alembic\__init__.py", line 1 in <module>
+  File "<frozen importlib._bootstrap>", line 241 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap_external>", line 940 in exec_module
+  File "<frozen importlib._bootstrap>", line 690 in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1147 in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1176 in _find_and_load
+  File "C:\Program Files\VoiceStudio\resources\backend\core\db.py", line 611 in _run_alembic_upgrade
+  File "C:\Program Files\VoiceStudio\resources\backend\core\db.py", line 524 in init_db
+  File "C:\Program Files\VoiceStudio\resources\backend\main.py", line 1067 in _phase_b
+  File "C:\Program Files\VoiceStudio\resources\backend\main.py", line 987 in _deferred_startup
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\.python\cpython-3.11-windows-x86_64-none\Lib\asyncio\events.py", line 84 in _run
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\.python\cpython-3.11-windows-x86_64-none\Lib\asyncio\base_events.py", line 1936 in _run_once
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\.python\cpython-3.11-windows-x86_64-none\Lib\asyncio\base_events.py", line 608 in run_forever
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\.python\cpython-3.11-windows-x86_64-none\Lib\asyncio\windows_events.py", line 321 in run_forever
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\.python\cpython-3.11-windows-x86_64-none\Lib\asyncio\base_events.py", line 641 in run_until_complete
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\.python\cpython-3.11-windows-x86_64-none\Lib\asyncio\runners.py", line 118 in run
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\project\.venv\Lib\site-packages\uvicorn\_compat.py", line 30 in asyncio_run
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\project\.venv\Lib\site-packages\uvicorn\server.py", line 77 in run
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\project\.venv\Lib\site-packages\uvicorn\main.py", line 621 in run
+  File "C:\Program Files\VoiceStudio\resources\backend\main.py", line 2454 in <module>
+2026-11-20 07:34:57,154 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.schemas
+2026-11-20 07:34:57,156 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.tables
+2026-11-20 07:34:57,156 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.types
+2026-11-20 07:34:57,156 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.constraints
+2026-11-20 07:34:57,156 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.defaults
+2026-11-20 07:34:57,157 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.comments
+2026-11-20 07:34:57,157 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.checkconstraint_byname
+2026-11-20 07:34:57,281 INFO [mcp.server.streamable_http_manager] StreamableHTTP session manager started
+2026-11-20 07:34:57,282 INFO [omnivoice.api] MCP server mounted at /mcp
+2026-11-20 07:34:57,312 INFO [omnivoice.api] Deferred startup complete — all routes live.
+C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\project\.venv\Lib\site-packages\torch\nn\utils\weight_norm.py:144: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+2026-11-20 07:35:32,930 INFO [omnivoice.watermark] AudioSeal generator loaded (16-bit message mode)
+2026-11-20 07:35:32,930 INFO [omnivoice.watermark] AudioSeal generator prefetched in the background
+2026-11-20 07:36:05,979 INFO [omnivoice.api] Startup performance selections reconciled: {'tts': {'engine': 'omnivoice', 'model': 'k2-fsa/OmniVoice', 'label': 'OmniVoice'}, 'asr': {'engine': 'faster-whisper', 'model': 'deepdml/faster-whisper-large-v3-turbo-ct2', 'label': None}, 'translation': {'engine': 'argos', 'model': 'argos', 'label': None}, 'dictation': {'engine': 'offline-whisper', 'model': 'sherpa-whisper-tiny', 'label': 'Whisper Tiny'}}
+2026-11-20 07:36:06,049 INFO [omnivoice.model] Preloading TTS model in background…
+2026-11-20 07:36:06,049 INFO [omnivoice.model] GPU pool sized to 1 worker(s) — 2.4 GB free / 5.0 GB per job (cap 4)
+2026-11-20 07:36:06,051 INFO [omnivoice.model] Importing PyTorch & VoiceStudio runtime…
+2026-11-20 07:36:12,626 WARNING [omnivoice.model] Quadro P2000 (sm_61) is an older NVIDIA GPU: this PyTorch build no longer supports this GPU generation, so PyTorch engines run on the CPU. Installing another CUDA build will not help. The Vulkan engines (e.g. audio.cpp, CosyVoice GGUF, OmniVoice GGUF) can use this GPU.
+2026-11-20 07:36:12,626 WARNING [omnivoice.model] Falling back to CPU: this GPU is unsupported by the installed PyTorch build (set OMNIVOICE_FORCE_CUDA=1 to force CUDA anyway).
+2026-11-20 07:36:12,629 INFO [omnivoice.model] Loading VoiceStudio model on device: cpu
+2026-11-20 07:36:12,629 INFO [omnivoice.model] PyTorch Whisper preload skipped; ASR will load on demand.
+Loading weights:   0%|          | 0/313 [00:00<?, ?it/s]Loading weights:  70%|██████▉   | 218/313 [00:00<00:00, 2152.53it/s]Loading weights: 100%|██████████| 313/313 [00:00<00:00, 2163.28it/s]
+Loading weights:   0%|          | 0/527 [00:00<?, ?it/s]Loading weights:  64%|██████▍   | 338/527 [00:00<00:00, 3364.03it/s]Loading weights: 100%|██████████| 527/527 [00:00<00:00, 3232.35it/s]
+2026-11-20 07:36:15,872 INFO [omnivoice.model] VoiceStudio model loaded successfully.
+2026-11-20 07:36:15,872 INFO [omnivoice.model] Preload complete — model ready.
+2026-11-20 07:36:15,906 WARNING [omnivoice.api] Capture ASR preload skipped: Licence not accepted for csukuangfj/sherpa-onnx-whisper-tiny. Review and accept it in Model Catalogue.
+2026-11-20 07:50:57,454 INFO [omnivoice.watermark] Idle watermark models are prefetch-warmed but unused; granting one more idle window before releasing.
+2026-11-20 07:51:27,425 INFO [omnivoice.model] Idle timeout reached. Unloading VoiceStudio model to free VRAM.
+2026-11-20 07:51:27,981 INFO [omnivoice.asr] Idle timeout reached. Unloading capture ASR (SherpaDictationBackend) to free memory.
+2026-11-20 07:51:28,218 INFO [omnivoice.watermark] Idle timeout reached. Released the AudioSeal watermark models.
+INFO:     127.0.0.1:60471 - "GET /profiles HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60470 - "GET /profiles HTTP/1.1" 200 OK
+VOICESTUDIO_CRASH_CONTEXT={"kind": "model_load", "detail": "omnivoice-tts", "engine": "omnivoice", "device": "cuda", "ram_free_gb": 9.7, "ram_total_gb": 31.7, "swap_free_gb": 8.9, "swap_total_gb": 9.0}
+2026-11-20 15:40:03,235 INFO [omnivoice.model] Importing PyTorch & VoiceStudio runtime…
+2026-11-20 15:40:03,240 WARNING [omnivoice.model] Quadro P2000 (sm_61) is an older NVIDIA GPU: this PyTorch build no longer supports this GPU generation, so PyTorch engines run on the CPU. Installing another CUDA build will not help. The Vulkan engines (e.g. audio.cpp, CosyVoice GGUF, OmniVoice GGUF) can use this GPU.
+2026-11-20 15:40:03,240 WARNING [omnivoice.model] Falling back to CPU: this GPU is unsupported by the installed PyTorch build (set OMNIVOICE_FORCE_CUDA=1 to force CUDA anyway).
+2026-11-20 15:40:03,242 INFO [omnivoice.model] Loading VoiceStudio model on device: cpu
+2026-11-20 15:40:03,242 INFO [omnivoice.model] PyTorch Whisper preload skipped; ASR will load on demand.
+Loading weights:   0%|          | 0/313 [00:00<?, ?it/s]Loading weights: 100%|██████████| 313/313 [00:00<00:00, 9474.38it/s]
+Loading weights:   0%|          | 0/527 [00:00<?, ?it/s]Loading weights: 100%|██████████| 527/527 [00:00<00:00, 7869.60it/s]
+2026-11-20 15:40:34,848 INFO [omnivoice.model] VoiceStudio model loaded successfully.
+2026-11-20 15:40:34,850 WARNING [omnivoice.model] Quadro P2000 (sm_61) is an older NVIDIA GPU: this PyTorch build no longer supports this GPU generation, so PyTorch engines run on the CPU. Installing another CUDA build will not help. The Vulkan engines (e.g. audio.cpp, CosyVoice GGUF, OmniVoice GGUF) can use this GPU.
+2026-11-20 15:40:34,851 WARNING [omnivoice.model] Falling back to CPU: this GPU is unsupported by the installed PyTorch build (set OMNIVOICE_FORCE_CUDA=1 to force CUDA anyway).
+2026-11-20 15:40:34,852 WARNING [omnivoice.model] Quadro P2000 (sm_61) is an older NVIDIA GPU: this PyTorch build no longer supports this GPU generation, so PyTorch engines run on the CPU. Installing another CUDA build will not help. The Vulkan engines (e.g. audio.cpp, CosyVoice GGUF, OmniVoice GGUF) can use this GPU.
+2026-11-20 15:40:34,852 WARNING [omnivoice.model] Falling back to CPU: this GPU is unsupported by the installed PyTorch build (set OMNIVOICE_FORCE_CUDA=1 to force CUDA anyway).
+C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\project\.venv\Lib\site-packages\torch\nn\utils\weight_norm.py:144: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+2026-11-20 15:42:30,615 INFO [omnivoice.watermark] AudioSeal generator loaded (16-bit message mode)
+2026-11-20 15:42:32,222 WARNING [omnivoice.audio_io] torchaudio.save needs TorchCodec / FFmpeg shared libraries (TorchCodec is required for save_with_torchcodec. Please install torchcodec to use this function.); writing through soundfile instead
+INFO:     127.0.0.1:57357 - "POST /v1/audio/speech HTTP/1.1" 200 OK
+2026-11-20 15:55:03,284 INFO [omnivoice.model] Idle timeout reached. Unloading VoiceStudio model to free VRAM.
+2026-11-20 15:57:33,555 INFO [omnivoice.watermark] Idle timeout reached. Released the AudioSeal watermark models.
+INFO:     127.0.0.1:62029 - "GET /profiles HTTP/1.1" 200 OK
+INFO:     Started server process [19260]
+INFO:     Waiting for application startup.
+2026-11-22 09:17:08,343 INFO [omnivoice.api] Startup watchdog armed: thread dump if startup exceeds 300s (#632).
+2026-11-22 09:17:08,456 WARNING [omnivoice.run_sentinel] Previous backend run (pid 1700, version 0.5.8) ended uncleanly — crash record written to last_run_crash.json (last activity: model_load).
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:3900 (Press CTRL+C to quit)
+2026-11-22 09:17:11,915 INFO [omnivoice.api] Published 2 media-tool directories on PATH so dependencies can find ffmpeg/ffprobe (#1256)
+2026-11-22 09:17:28,676 INFO [omnivoice.hf_progress] hf_progress: installed tqdm patch on huggingface_hub.utils.tqdm
+2026-11-22 09:17:31,555 INFO [omnivoice.setup.models] Loaded 45 models from C:\Program Files\VoiceStudio\resources\backend\config\models.yaml
+2026-11-22 09:17:33,710 INFO [omnivoice.gpu_self_test] GPU self-test: failed AcceleratorError: CUDA error: no kernel image is available for execution on the device
+2026-11-22 09:17:34,141 INFO [omnivoice.model] downloads: Xet disabled → legacy LFS (hf_xet 1.6.0 installed=True), high_perf=False
+2026-11-22 09:17:36,281 INFO [omnivoice.mcp] MCP app mounted at /mcp
+2026-11-22 09:17:37,649 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.schemas
+2026-11-22 09:17:37,649 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.tables
+2026-11-22 09:17:37,649 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.types
+2026-11-22 09:17:37,651 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.constraints
+2026-11-22 09:17:37,651 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.defaults
+2026-11-22 09:17:37,651 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.comments
+2026-11-22 09:17:37,651 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.checkconstraint_byname
+2026-11-22 09:17:37,758 INFO [mcp.server.streamable_http_manager] StreamableHTTP session manager started
+2026-11-22 09:17:37,759 INFO [omnivoice.api] MCP server mounted at /mcp
+2026-11-22 09:17:37,790 INFO [omnivoice.api] Deferred startup complete — all routes live.
+C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\project\.venv\Lib\site-packages\torch\nn\utils\weight_norm.py:144: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+2026-11-22 09:18:13,464 INFO [omnivoice.watermark] AudioSeal generator loaded (16-bit message mode)
+2026-11-22 09:18:13,464 INFO [omnivoice.watermark] AudioSeal generator prefetched in the background
+2026-11-22 09:18:48,802 INFO [omnivoice.api] Startup performance selections reconciled: {'tts': {'engine': 'omnivoice', 'model': 'k2-fsa/OmniVoice', 'label': 'OmniVoice'}, 'asr': {'engine': 'faster-whisper', 'model': 'deepdml/faster-whisper-large-v3-turbo-ct2', 'label': None}, 'translation': {'engine': 'argos', 'model': 'argos', 'label': None}, 'dictation': {'engine': 'offline-whisper', 'model': 'sherpa-whisper-tiny', 'label': 'Whisper Tiny'}}
+2026-11-22 09:18:48,869 INFO [omnivoice.model] Preloading TTS model in background…
+2026-11-22 09:18:48,871 INFO [omnivoice.model] GPU pool sized to 1 worker(s) — 4.1 GB free / 5.0 GB per job (cap 4)
+2026-11-22 09:18:48,872 INFO [omnivoice.model] Importing PyTorch & VoiceStudio runtime…
+2026-11-22 09:18:55,252 WARNING [omnivoice.model] Quadro P2000 (sm_61) is an older NVIDIA GPU: this PyTorch build no longer supports this GPU generation, so PyTorch engines run on the CPU. Installing another CUDA build will not help. The Vulkan engines (e.g. audio.cpp, CosyVoice GGUF, OmniVoice GGUF) can use this GPU.
+2026-11-22 09:18:55,252 WARNING [omnivoice.model] Falling back to CPU: this GPU is unsupported by the installed PyTorch build (set OMNIVOICE_FORCE_CUDA=1 to force CUDA anyway).
+2026-11-22 09:18:55,261 INFO [omnivoice.model] Loading VoiceStudio model on device: cpu
+2026-11-22 09:18:55,261 INFO [omnivoice.model] PyTorch Whisper preload skipped; ASR will load on demand.
+Loading weights:   0%|          | 0/313 [00:00<?, ?it/s]Loading weights:  18%|█▊        | 57/313 [00:00<00:00, 563.21it/s]Loading weights:  42%|████▏     | 131/313 [00:00<00:00, 664.35it/s]Loading weights:  96%|█████████▌| 301/313 [00:00<00:00, 1131.42it/s]Loading weights: 100%|██████████| 313/313 [00:00<00:00, 1009.89it/s]
+Loading weights:   0%|          | 0/527 [00:00<?, ?it/s]Loading weights:  63%|██████▎   | 333/527 [00:00<00:00, 3280.43it/s]Loading weights: 100%|██████████| 527/527 [00:00<00:00, 2950.76it/s]
+2026-11-22 09:18:59,626 INFO [omnivoice.model] VoiceStudio model loaded successfully.
+2026-11-22 09:18:59,626 INFO [omnivoice.model] Preload complete — model ready.
+2026-11-22 09:18:59,653 WARNING [omnivoice.api] Capture ASR preload skipped: Licence not accepted for csukuangfj/sherpa-onnx-whisper-tiny. Review and accept it in Model Catalogue.
+2026-11-22 09:33:37,899 INFO [omnivoice.watermark] Idle watermark models are prefetch-warmed but unused; granting one more idle window before releasing.
+2026-11-22 09:34:07,914 INFO [omnivoice.model] Idle timeout reached. Unloading VoiceStudio model to free VRAM.
+2026-11-22 09:34:08,475 INFO [omnivoice.asr] Idle timeout reached. Unloading capture ASR (SherpaDictationBackend) to free memory.
+2026-11-22 09:34:08,721 INFO [omnivoice.watermark] Idle timeout reached. Released the AudioSeal watermark models.
+INFO:     Started server process [6640]
+INFO:     Waiting for application startup.
+2026-11-26 19:29:00,478 INFO [omnivoice.api] Startup watchdog armed: thread dump if startup exceeds 300s (#632).
+2026-11-26 19:29:00,526 WARNING [omnivoice.run_sentinel] Previous backend run (pid 19260, version 0.5.8) ended uncleanly — crash record written to last_run_crash.json (last activity: none recorded).
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:3900 (Press CTRL+C to quit)
+2026-11-26 19:29:02,236 INFO [omnivoice.api] Published 2 media-tool directories on PATH so dependencies can find ffmpeg/ffprobe (#1256)
+2026-11-26 19:29:22,958 INFO [omnivoice.hf_progress] hf_progress: installed tqdm patch on huggingface_hub.utils.tqdm
+2026-11-26 19:29:25,790 INFO [omnivoice.setup.models] Loaded 45 models from C:\Program Files\VoiceStudio\resources\backend\config\models.yaml
+2026-11-26 19:29:27,997 INFO [omnivoice.gpu_self_test] GPU self-test: failed AcceleratorError: CUDA error: no kernel image is available for execution on the device
+2026-11-26 19:29:28,391 INFO [omnivoice.model] downloads: Xet disabled → legacy LFS (hf_xet 1.6.0 installed=True), high_perf=False
+2026-11-26 19:29:30,681 INFO [omnivoice.mcp] MCP app mounted at /mcp
+2026-11-26 19:29:31,977 WARNING [omnivoice.loop_stall] Event loop has not run for 4.1s; /health cannot answer. Stacks of all threads follow - the main thread's frame is the blocking call.
+Thread 0x00002f3c (most recent call first):
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\.python\cpython-3.11-windows-x86_64-none\Lib\concurrent\futures\thread.py", line 81 in _worker
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\.python\cpython-3.11-windows-x86_64-none\Lib\threading.py", line 982 in run
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\.python\cpython-3.11-windows-x86_64-none\Lib\threading.py", line 1045 in _bootstrap_inner
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\.python\cpython-3.11-windows-x86_64-none\Lib\threading.py", line 1002 in _bootstrap
+
+Current thread 0x00004edc (most recent call first):
+  File "C:\Program Files\VoiceStudio\resources\backend\core\loop_stall_monitor.py", line 50 in _dump_threads
+  File "C:\Program Files\VoiceStudio\resources\backend\core\loop_stall_monitor.py", line 75 in _run
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\.python\cpython-3.11-windows-x86_64-none\Lib\threading.py", line 982 in run
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\.python\cpython-3.11-windows-x86_64-none\Lib\threading.py", line 1045 in _bootstrap_inner
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\.python\cpython-3.11-windows-x86_64-none\Lib\threading.py", line 1002 in _bootstrap
+
+Thread 0x00000970 (most recent call first):
+  File "<frozen importlib._bootstrap_external>", line 147 in _path_stat
+  File "<frozen importlib._bootstrap_external>", line 153 in _path_is_mode_type
+  File "<frozen importlib._bootstrap_external>", line 161 in _path_isfile
+  File "<frozen importlib._bootstrap_external>", line 1634 in find_spec
+  File "<frozen importlib._bootstrap_external>", line 1479 in _get_spec
+  File "<frozen importlib._bootstrap_external>", line 1507 in find_spec
+  File "<frozen importlib._bootstrap>", line 1078 in _find_spec
+  File "<frozen importlib._bootstrap>", line 1138 in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1176 in _find_and_load
+  File "<frozen importlib._bootstrap>", line 241 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1126 in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1176 in _find_and_load
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\project\.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 208 in <module>
+  File "<frozen importlib._bootstrap>", line 241 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap_external>", line 940 in exec_module
+  File "<frozen importlib._bootstrap>", line 690 in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1147 in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1176 in _find_and_load
+  File "<frozen importlib._bootstrap>", line 241 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1232 in _handle_fromlist
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\project\.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\__init__.py", line 12 in <module>
+  File "<frozen importlib._bootstrap>", line 241 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap_external>", line 940 in exec_module
+  File "<frozen importlib._bootstrap>", line 690 in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1147 in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1176 in _find_and_load
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\project\.venv\Lib\site-packages\alembic\ddl\postgresql.py", line 21 in <module>
+  File "<frozen importlib._bootstrap>", line 241 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap_external>", line 940 in exec_module
+  File "<frozen importlib._bootstrap>", line 690 in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1147 in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1176 in _find_and_load
+  File "<frozen importlib._bootstrap>", line 241 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1232 in _handle_fromlist
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\project\.venv\Lib\site-packages\alembic\ddl\__init__.py", line 4 in <module>
+  File "<frozen importlib._bootstrap>", line 241 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap_external>", line 940 in exec_module
+  File "<frozen importlib._bootstrap>", line 690 in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1147 in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1176 in _find_and_load
+  File "<frozen importlib._bootstrap>", line 241 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1232 in _handle_fromlist
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\project\.venv\Lib\site-packages\alembic\runtime\migration.py", line 26 in <module>
+  File "<frozen importlib._bootstrap>", line 241 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap_external>", line 940 in exec_module
+  File "<frozen importlib._bootstrap>", line 690 in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1147 in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1176 in _find_and_load
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\project\.venv\Lib\site-packages\alembic\runtime\environment.py", line 20 in <module>
+  File "<frozen importlib._bootstrap>", line 241 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap_external>", line 940 in exec_module
+  File "<frozen importlib._bootstrap>", line 690 in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1147 in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1176 in _find_and_load
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\project\.venv\Lib\site-packages\alembic\context.py", line 1 in <module>
+  File "<frozen importlib._bootstrap>", line 241 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap_external>", line 940 in exec_module
+  File "<frozen importlib._bootstrap>", line 690 in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1147 in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1176 in _find_and_load
+  File "<frozen importlib._bootstrap>", line 241 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1232 in _handle_fromlist
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\project\.venv\Lib\site-packages\alembic\__init__.py", line 1 in <module>
+  File "<frozen importlib._bootstrap>", line 241 in _call_with_frames_removed
+  File "<frozen importlib._bootstrap_external>", line 940 in exec_module
+  File "<frozen importlib._bootstrap>", line 690 in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1147 in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1176 in _find_and_load
+  File "C:\Program Files\VoiceStudio\resources\backend\core\db.py", line 611 in _run_alembic_upgrade
+  File "C:\Program Files\VoiceStudio\resources\backend\core\db.py", line 524 in init_db
+  File "C:\Program Files\VoiceStudio\resources\backend\main.py", line 1067 in _phase_b
+  File "C:\Program Files\VoiceStudio\resources\backend\main.py", line 987 in _deferred_startup
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\.python\cpython-3.11-windows-x86_64-none\Lib\asyncio\events.py", line 84 in _run
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\.python\cpython-3.11-windows-x86_64-none\Lib\asyncio\base_events.py", line 1936 in _run_once
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\.python\cpython-3.11-windows-x86_64-none\Lib\asyncio\base_events.py", line 608 in run_forever
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\.python\cpython-3.11-windows-x86_64-none\Lib\asyncio\windows_events.py", line 321 in run_forever
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\.python\cpython-3.11-windows-x86_64-none\Lib\asyncio\base_events.py", line 641 in run_until_complete
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\.python\cpython-3.11-windows-x86_64-none\Lib\asyncio\runners.py", line 118 in run
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\project\.venv\Lib\site-packages\uvicorn\_compat.py", line 30 in asyncio_run
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\project\.venv\Lib\site-packages\uvicorn\server.py", line 77 in run
+  File "C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\project\.venv\Lib\site-packages\uvicorn\main.py", line 621 in run
+  File "C:\Program Files\VoiceStudio\resources\backend\main.py", line 2454 in <module>
+2026-11-26 19:29:32,190 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.schemas
+2026-11-26 19:29:32,191 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.tables
+2026-11-26 19:29:32,191 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.types
+2026-11-26 19:29:32,193 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.constraints
+2026-11-26 19:29:32,193 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.defaults
+2026-11-26 19:29:32,193 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.comments
+2026-11-26 19:29:32,193 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.checkconstraint_byname
+2026-11-26 19:29:32,312 INFO [mcp.server.streamable_http_manager] StreamableHTTP session manager started
+2026-11-26 19:29:32,314 INFO [omnivoice.api] MCP server mounted at /mcp
+2026-11-26 19:29:32,342 INFO [omnivoice.api] Deferred startup complete — all routes live.
+C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\project\.venv\Lib\site-packages\torch\nn\utils\weight_norm.py:144: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+2026-11-26 19:30:08,145 INFO [omnivoice.watermark] AudioSeal generator loaded (16-bit message mode)
+2026-11-26 19:30:08,146 INFO [omnivoice.watermark] AudioSeal generator prefetched in the background
+INFO:     127.0.0.1:51094 - "GET /profiles HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51092 - "GET /profiles HTTP/1.1" 200 OK
+2026-11-26 19:30:57,616 INFO [omnivoice.api] Startup performance selections reconciled: {'tts': {'engine': 'omnivoice', 'model': 'k2-fsa/OmniVoice', 'label': 'OmniVoice'}, 'asr': {'engine': 'faster-whisper', 'model': 'deepdml/faster-whisper-large-v3-turbo-ct2', 'label': None}, 'translation': {'engine': 'argos', 'model': 'argos', 'label': None}, 'dictation': {'engine': 'offline-whisper', 'model': 'sherpa-whisper-tiny', 'label': 'Whisper Tiny'}}
+2026-11-26 19:30:57,713 INFO [omnivoice.model] Preloading TTS model in background…
+2026-11-26 19:30:57,713 INFO [omnivoice.model] GPU pool sized to 1 worker(s) — 2.4 GB free / 5.0 GB per job (cap 4)
+2026-11-26 19:30:57,715 INFO [omnivoice.model] Importing PyTorch & VoiceStudio runtime…
+2026-11-26 19:31:05,778 WARNING [omnivoice.model] Quadro P2000 (sm_61) is an older NVIDIA GPU: this PyTorch build no longer supports this GPU generation, so PyTorch engines run on the CPU. Installing another CUDA build will not help. The Vulkan engines (e.g. audio.cpp, CosyVoice GGUF, OmniVoice GGUF) can use this GPU.
+2026-11-26 19:31:05,778 WARNING [omnivoice.model] Falling back to CPU: this GPU is unsupported by the installed PyTorch build (set OMNIVOICE_FORCE_CUDA=1 to force CUDA anyway).
+2026-11-26 19:31:05,781 INFO [omnivoice.model] Loading VoiceStudio model on device: cpu
+2026-11-26 19:31:05,783 INFO [omnivoice.model] PyTorch Whisper preload skipped; ASR will load on demand.
+Loading weights:   0%|          | 0/313 [00:00<?, ?it/s]Loading weights:  58%|█████▊    | 180/313 [00:00<00:00, 1792.65it/s]Loading weights: 100%|██████████| 313/313 [00:00<00:00, 1872.44it/s]
+Loading weights:   0%|          | 0/527 [00:00<?, ?it/s]Loading weights:  46%|████▌     | 241/527 [00:00<00:00, 2376.99it/s]Loading weights:  91%|█████████ | 479/527 [00:00<00:00, 2194.58it/s]Loading weights: 100%|██████████| 527/527 [00:00<00:00, 2244.46it/s]
+2026-11-26 19:31:10,639 INFO [omnivoice.model] VoiceStudio model loaded successfully.
+2026-11-26 19:31:10,641 INFO [omnivoice.model] Preload complete — model ready.
+2026-11-26 19:31:10,676 WARNING [omnivoice.api] Capture ASR preload skipped: Licence not accepted for csukuangfj/sherpa-onnx-whisper-tiny. Review and accept it in Model Catalogue.
+INFO:     Started server process [1704]
+INFO:     Waiting for application startup.
+2026-11-27 13:08:56,256 INFO [omnivoice.api] Startup watchdog armed: thread dump if startup exceeds 300s (#632).
+2026-11-27 13:08:56,310 WARNING [omnivoice.run_sentinel] Previous backend run (pid 6640, version 0.5.8) ended uncleanly — crash record written to last_run_crash.json (last activity: none recorded).
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:3900 (Press CTRL+C to quit)
+2026-11-27 13:08:57,992 INFO [omnivoice.api] Published 2 media-tool directories on PATH so dependencies can find ffmpeg/ffprobe (#1256)
+INFO:     127.0.0.1:51146 - "GET /health HTTP/1.1" 503 Service Unavailable
+FATAL: port 3900 is already in use — another VoiceStudio backend (or another app) is listening on it. Quit the other instance and relaunch; if nothing is visibly running, an orphaned backend from a previous session is still holding the port. Underlying error: [WinError 10048] Une seule utilisation de chaque adresse de socket (protocole/adresse réseau/port) est habituellement autorisée
+[exit-forensics] interpreter shutting down on thread 'MainThread'; stack:
+File "C:\Program Files\VoiceStudio\resources\backend\core\crash_diagnostics.py", line 102, in at_exit
+    frames = "".join(traceback.format_stack(limit=6)).strip()
+2026-11-27 13:09:11,169 INFO [omnivoice.hf_progress] hf_progress: installed tqdm patch on huggingface_hub.utils.tqdm
+2026-11-27 13:09:13,374 INFO [omnivoice.setup.models] Loaded 45 models from C:\Program Files\VoiceStudio\resources\backend\config\models.yaml
+2026-11-27 13:09:15,129 INFO [omnivoice.gpu_self_test] GPU self-test: failed AcceleratorError: CUDA error: no kernel image is available for execution on the device
+2026-11-27 13:09:15,606 INFO [omnivoice.model] downloads: Xet disabled → legacy LFS (hf_xet 1.6.0 installed=True), high_perf=False
+2026-11-27 13:09:16,859 INFO [omnivoice.mcp] MCP app mounted at /mcp
+2026-11-27 13:09:17,717 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.schemas
+2026-11-27 13:09:17,718 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.tables
+2026-11-27 13:09:17,718 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.types
+2026-11-27 13:09:17,718 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.constraints
+2026-11-27 13:09:17,718 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.defaults
+2026-11-27 13:09:17,718 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.comments
+2026-11-27 13:09:17,718 INFO [alembic.runtime.plugins] setup plugin alembic.autogenerate.checkconstraint_byname
+2026-11-27 13:09:17,782 INFO [mcp.server.streamable_http_manager] StreamableHTTP session manager started
+2026-11-27 13:09:17,782 INFO [omnivoice.api] MCP server mounted at /mcp
+2026-11-27 13:09:17,800 INFO [omnivoice.api] Deferred startup complete — all routes live.
+C:\Users\jerem\AppData\Roaming\VoiceStudio\runtime\project\.venv\Lib\site-packages\torch\nn\utils\weight_norm.py:144: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+2026-11-27 13:09:53,520 INFO [omnivoice.watermark] AudioSeal generator loaded (16-bit message mode)
+2026-11-27 13:09:53,520 INFO [omnivoice.watermark] AudioSeal generator prefetched in the background
+2026-11-27 13:10:25,103 INFO [omnivoice.api] Startup performance selections reconciled: {'tts': {'engine': 'omnivoice', 'model': 'k2-fsa/OmniVoice', 'label': 'OmniVoice'}, 'asr': {'engine': 'faster-whisper', 'model': 'deepdml/faster-whisper-large-v3-turbo-ct2', 'label': None}, 'translation': {'engine': 'argos', 'model': 'argos', 'label': None}, 'dictation': {'engine': 'offline-whisper', 'model': 'sherpa-whisper-tiny', 'label': 'Whisper Tiny'}}
+2026-11-27 13:10:25,244 INFO [omnivoice.model] Preloading TTS model in background…
+2026-11-27 13:10:25,244 INFO [omnivoice.model] GPU pool sized to 1 worker(s) — 4.1 GB free / 5.0 GB per job (cap 4)
+2026-11-27 13:10:25,246 INFO [omnivoice.model] Importing PyTorch & VoiceStudio runtime…
+2026-11-27 13:10:31,552 WARNING [omnivoice.model] Quadro P2000 (sm_61) is an older NVIDIA GPU: this PyTorch build no longer supports this GPU generation, so PyTorch engines run on the CPU. Installing another CUDA build will not help. The Vulkan engines (e.g. audio.cpp, CosyVoice GGUF, OmniVoice GGUF) can use this GPU.
+2026-11-27 13:10:31,552 WARNING [omnivoice.model] Falling back to CPU: this GPU is unsupported by the installed PyTorch build (set OMNIVOICE_FORCE_CUDA=1 to force CUDA anyway).
+2026-11-27 13:10:31,557 INFO [omnivoice.model] Loading VoiceStudio model on device: cpu
+2026-11-27 13:10:31,559 INFO [omnivoice.model] PyTorch Whisper preload skipped; ASR will load on demand.
+Loading weights:   0%|          | 0/313 [00:00<?, ?it/s]Loading weights:  54%|█████▍    | 170/313 [00:00<00:00, 1689.88it/s]Loading weights: 100%|██████████| 313/313 [00:00<00:00, 1671.07it/s]
+Loading weights:   0%|          | 0/527 [00:00<?, ?it/s]Loading weights:  49%|████▉     | 260/527 [00:00<00:00, 2591.28it/s]Loading weights:  99%|█████████▊| 520/527 [00:00<00:00, 2555.25it/s]Loading weights: 100%|██████████| 527/527 [00:00<00:00, 2538.04it/s]
+2026-11-27 13:10:35,934 INFO [omnivoice.model] VoiceStudio model loaded successfully.
+2026-11-27 13:10:35,934 INFO [omnivoice.model] Preload complete — model ready.
+2026-11-27 13:10:35,961 WARNING [omnivoice.api] Capture ASR preload skipped: Licence not accepted for csukuangfj/sherpa-onnx-whisper-tiny. Review and accept it in Model Catalogue.
+2026-11-27 13:25:17,887 INFO [omnivoice.watermark] Idle watermark models are prefetch-warmed but unused; granting one more idle window before releasing.
+2026-11-27 13:25:47,885 INFO [omnivoice.model] Idle timeout reached. Unloading VoiceStudio model to free VRAM.
+2026-11-27 13:25:48,438 INFO [omnivoice.asr] Idle timeout reached. Unloading capture ASR (SherpaDictationBackend) to free memory.
+2026-11-27 13:25:48,681 INFO [omnivoice.watermark] Idle timeout reached. Released the AudioSeal watermark models.
