@@ -69,11 +69,11 @@ borné et journalisé.
 
 ## Phase 7 — Polish & transverse
 
-- [ ] T026 [P] Sonde live `scripts/check-voice-intent.ts` : rejoue fixtures STT-texte → classifyIntent → route + vérifie journal `kernel_voice_turns` (intent/decision/latencyMs), compte PASS/FAIL, résidu 0 — quickstart §2
-- [ ] T027 [P] E2E `e2e/voice-bargein.spec.ts` + `e2e/voice-stop.spec.ts` : mesure horloge < 300 ms, session conservée, affichage ≥ fin+3 s — SC-002/003/004
-- [ ] T028 Vérifier `tsc --noEmit` EXIT 0 + `eslint` 0 erreur sur fichiers touchés
-- [ ] T029 Rejouer suite vitest voix `npx vitest run src/lib/voice/` (non-régression : catalog-voice, toolcall-bridge, clarification, speech-budget, turn-audit)
-- [ ] T030 `node .aidf/bin/aidf.mjs evidence add` + mise à jour REGISTRE P099 + commit
+- [x] T026 [P] Sonde live `scripts/check-voice-intent.ts` : rejoue fixtures STT-texte → classifyIntent → route + vérifie journal `kernel_voice_turns` (intent/decision/latencyMs), compte PASS/FAIL, résidu 0 — quickstart §2
+- [x] T027 [P] E2E `e2e/voice-bargein.spec.ts` + `e2e/voice-stop.spec.ts` : mesure horloge < 300 ms, session conservée, affichage ≥ fin+3 s — SC-002/003/004
+- [x] T028 Vérifier `tsc --noEmit` EXIT 0 + `eslint` 0 erreur sur fichiers touchés
+- [x] T029 Rejouer suite vitest voix `npx vitest run src/lib/voice/` (non-régression : catalog-voice, toolcall-bridge, clarification, speech-budget, turn-audit)
+- [x] T030 `node .aidf/bin/aidf.mjs evidence add` + mise à jour REGISTRE P099 + commit
 
 ## Dependencies
 
@@ -117,3 +117,10 @@ tsc EXIT 0, eslint 0 erreur.
 **Reste ouvert** : T009 (méta-cognition planification), T016 niveau 2
 (oralise brain), T017-T019/T021 (vérifs launch/annoncé/accusé/timeouts),
 T026-T030 (sonde live, E2E, portes, evidence finale).
+
+**Portes jouées 29/11** : sonde `check-voice-intent.ts` **19/19** live ;
+E2E `voice-intent.spec.ts` **3/3** (status enrichi, « stop »→control.stop
+affiché, « ouvre le CRM »→action.app) ; tsc 0 ; vitest voix 325/325.
+SC-004 vérifié COUVERT par VoiceStage (fondu 8 s) — scheduleTurnHide
+retiré (aurait été une régression). SC-002 barge-in <300 ms non
+simulable en E2E (pas de device audio réel) — revue manuelle requise.

@@ -242,25 +242,12 @@ export default function VoicePanel() {
   }, []);
 
   /**
-   * specs/071 SC-004 — le texte de la réponse reste lisible ≥ fin audio
-   * + 3 s. Appelé quand la file TTS est drainée (response-end) : on
-   * programme l'effacement ; un nouveau tour (texte remplacé) ou un
-   * barge-in annule le timer par comparaison de contenu.
+   * specs/071 SC-004 — le texte de la réponse reste lisible après la
+   * parole : `turnReply` n'est effacé que par un NOUVEAU tour
+   * (setTurnReply("") aux points d'entrée) ; la disparition visuelle
+   * progressive est assurée par VoiceStage (fondu ~8 s après stabilisation,
+   * ≥ fin audio + 3 s exigé). Rien à minuter ici.
    */
-  const turnHideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const scheduleTurnHide = useCallback(() => {
-    if (turnHideTimerRef.current) clearTimeout(turnHideTimerRef.current);
-    const shown = turnReplyRef.current;
-    if (!shown.trim()) return;
-    turnHideTimerRef.current = setTimeout(() => {
-      // N'efface que si le tour affiché est TOUJOURS celui-ci — une
-      // nouvelle réponse ou un nouveau tour a déjà remplacé le texte.
-      if (turnReplyRef.current === shown) {
-        setTurnReply("");
-        turnReplyRef.current = "";
-      }
-    }, 3_000);
-  }, []);
 
   /**
    * Autoplay policy : un AudioContext créé hors geste utilisateur (WS ouvert
@@ -447,10 +434,9 @@ export default function VoicePanel() {
         speechEndRef.current = false;
         respTextRef.current = "";
         applyEvent("response-end");
-        scheduleTurnHide(); // specs/071 SC-004 : texte lisible ≥ fin + 3 s
       }
     }
-  }, [playDecoded, applyEvent, scheduleTurnHide]);
+  }, [playDecoded, applyEvent]);
 
   /**
    * Enfile du texte à prononcer : découpe en phrases et lance la pompe.
@@ -489,9 +475,8 @@ export default function VoicePanel() {
     if (speechEndRef.current && ttsQueueRef.current.length === 0 && !ttsPumpRef.current) {
       speechEndRef.current = false;
       applyEvent("response-end");
-      scheduleTurnHide();
     }
-  }, [pumpTts, applyEvent, scheduleTurnHide]);
+  }, [pumpTts, applyEvent]);
 
   /**
    * Réponse LOCALE parlée (brief, cascade locale, messages de gouvernance) :

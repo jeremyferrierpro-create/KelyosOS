@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-29T18-23-37-332Z-70db0e",
+  "type": "verification",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "Spec 071 portes 2026-11-29 : check-voice-intent.ts 19/19 live (routeur+proactivite+oralize+status enrichi+routines lastRunStatus+audit router), e2e/voice-intent.spec.ts 3/3 playwright, tsc 0, vitest voice 325/325. SC-004 couvert par VoiceStage fondu 8s. Reste ouvert : T009 meta-cognition, T016 oralise brain n2, T017-19/21 verifs annexes, SC-002 barge-in mesure manuelle.",
+  "note": "Spec 071 portes 2026-11-29 : check-voice-intent.ts 19/19 live (routeur+proactivite+oralize+status enrichi+routines lastRunStatus+audit router), e2e/voice-intent.spec.ts 3/3 playwright, tsc 0, vitest voice 325/325. SC-004 couvert par VoiceStage fondu 8s. Reste ouvert : T009 meta-cognition, T016 oralise brain n2, T017-19/21 verifs annexes, SC-002 barge-in mesure manuelle.",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-29T18:23:37.332Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "8d1e3658eb273ce008fbe6e01a65461b39bba6d713180cc404b9ab85a4fb6678",
+  "hash": "b17cbc2b6411cbec2ea7c8580d5ad35de28a8f1811311e1c779acb054870741a"
+}
