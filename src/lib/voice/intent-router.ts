@@ -122,7 +122,9 @@ const INTENT_MOTIFS: ReadonlyArray<{ intent: VoiceIntent; route: VoiceRoute; mot
     intent: "meta.memory",
     route: "memory",
     motifs: [
-      { id: "mem.remember", weight: 2, re: /(?:souviens[- ]toi|souviens toi|m[ée]morise|memorise|retiens|note)\s+(?:que\s+|bien\s+que\s+)?/i },
+      // specs/072 — « note » n'est un verbe mémoire que dans « note que » :
+      // « crée une note » est une action apps, pas un souvenir.
+      { id: "mem.remember", weight: 2, re: /(?:(?:souviens[- ]toi|souviens toi|m[ée]morise|memorise|retiens)\s+(?:que\s+|bien\s+que\s+)?|note\s+que\s+)/i },
       { id: "mem.forget", weight: 2, re: /(?:oublie\w*|oubli)\s+(?:que\s+|le\s+|la\s+|les\s+|mon\s+|ma\s+|mes\s+)?/i },
       { id: "mem.recall", weight: 1.8, re: /(?:que sais[- ]tu|que retiens[- ]tu|rappelle[- ]moi|qu'as[- ]tu retenu|ta m[ée]moire|ce que tu (?:as |sais )?m[ée]moris[ée])/i },
     ],

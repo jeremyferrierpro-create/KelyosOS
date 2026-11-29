@@ -19,6 +19,12 @@ export interface VoiceAppAction {
   /** Méthode + chemin API gouvernés (session + portées appliquées par la route). */
   method: "GET" | "POST" | "PATCH";
   path: string;
+  /**
+   * Canal d'exécution (specs/072 R-1) : `"api"` (défaut) = appel direct
+   * method+path ; `"atelier-voice"` = méta-route intent+params
+   * (`/api/atelier/voice` lecture, `/api/atelier/voice/apply` écriture #09).
+   */
+  channel?: "api" | "atelier-voice";
   /** Paramètres acceptés (noms → bornes) — validés avant tout appel. */
   params: readonly { name: string; required: boolean; max?: number }[];
   /** Résumé parlé de la capacité (catalogue + prompt). */
@@ -79,6 +85,50 @@ export const APP_ACTIONS: readonly VoiceAppAction[] = [
   // ── Skills AIDF (specs/064 FR-008) ──
   { id: "skill.search", app: "production", access: "read", method: "GET", path: "/api/skills",
     params: [{ name: "q", required: true, max: 200 }], summary: "Recherche dans l'index des skills AIDF (savoir-faire gouverné)." },
+  // ── Espaces / projets (specs/072) — /api/projects, scope project:* ──
+  { id: "workspace.list", app: "workspaces", access: "read", method: "GET", path: "/api/projects",
+    params: [{ name: "limit", required: false, max: 2 }], summary: "Liste les espaces/projets du tenant." },
+  { id: "project.create", app: "workspaces", access: "write", method: "POST", path: "/api/projects",
+    params: [{ name: "name", required: true, max: 120 }, { name: "description", required: false, max: 500 }],
+    summary: "Crée un espace projet (#09)." },
+  // ── Notes / fichiers / diagrammes / maquettes (specs/072) — tous
+  // persistent comme artefacts `/api/artifacts` (type design|doc|diagram|
+  // maquette) ; le filtre par type est fait côté client dans summarize().
+  { id: "note.list", app: "notes", access: "read", method: "GET", path: "/api/artifacts",
+    params: [{ name: "limit", required: false, max: 2 }], summary: "Liste les notes (artefacts type design)." },
+  { id: "note.create", app: "notes", access: "write", method: "POST", path: "/api/artifacts",
+    params: [{ name: "title", required: true, max: 200 }, { name: "content", required: true, max: 10000 }],
+    summary: "Crée une note en artefact (#09)." },
+  { id: "files.list", app: "files", access: "read", method: "GET", path: "/api/artifacts",
+    params: [{ name: "limit", required: false, max: 2 }], summary: "Liste les fichiers/artefacts du tenant." },
+  { id: "file.write", app: "files", access: "write", method: "POST", path: "/api/artifacts",
+    params: [{ name: "title", required: true, max: 200 }, { name: "content", required: true, max: 10000 }],
+    summary: "Écrit un fichier/document en artefact (#09)." },
+  { id: "diagram.list", app: "diagrammes", access: "read", method: "GET", path: "/api/artifacts",
+    params: [{ name: "limit", required: false, max: 2 }], summary: "Liste les diagrammes produits (artefacts type diagram)." },
+  { id: "mockup.list", app: "maquettes", access: "read", method: "GET", path: "/api/artifacts",
+    params: [{ name: "limit", required: false, max: 2 }], summary: "Liste les maquettes produites (artefacts type maquette)." },
+  // ── Atelier (specs/069 T045, migré dans le registre specs/072 FR-004) —
+  // channel "atelier-voice" : lectures POST /api/atelier/voice, écritures
+  // POST /api/atelier/voice/apply après #09 (argsHash intent+params).
+  { id: "atelier.status", app: "production", access: "read", method: "POST", path: "/api/atelier/voice", channel: "atelier-voice",
+    params: [{ name: "project", required: true, max: 120 }],
+    summary: "Où en est un projet Atelier : étape courante, derniers documents, blocages réels." },
+  { id: "atelier.list", app: "production", access: "read", method: "POST", path: "/api/atelier/voice", channel: "atelier-voice",
+    params: [],
+    summary: "Liste les projets Atelier avec compteurs réels." },
+  { id: "atelier.pdf", app: "production", access: "read", method: "POST", path: "/api/atelier/voice", channel: "atelier-voice",
+    params: [{ name: "project", required: true, max: 120 }, { name: "doc", required: false, max: 120 }],
+    summary: "Indique si le PDF KelyOS d'un document Atelier est disponible." },
+  { id: "atelier.step.run", app: "production", access: "write", method: "POST", path: "/api/atelier/voice/apply", channel: "atelier-voice",
+    params: [{ name: "project", required: true, max: 120 }, { name: "step", required: true, max: 20 }],
+    summary: "Lance une étape du pipeline Atelier (specify, plan, tasks, generate, verify, deliver) — #09." },
+  { id: "atelier.doc.gen", app: "production", access: "write", method: "POST", path: "/api/atelier/voice/apply", channel: "atelier-voice",
+    params: [{ name: "project", required: true, max: 120 }, { name: "doc", required: true, max: 120 }],
+    summary: "Régénère un document Atelier — #09." },
+  { id: "atelier.deliver", app: "production", access: "write", method: "POST", path: "/api/atelier/voice/apply", channel: "atelier-voice",
+    params: [{ name: "project", required: true, max: 120 }],
+    summary: "Prépare le livrable Atelier (checks + bundle ZIP) — #09 ; le push GitHub reste séparé." },
   // ── Notifications / système ──
   { id: "notif.list", app: "dashboard", access: "read", method: "GET", path: "/api/notifications",
     params: [{ name: "limit", required: false, max: 2 }], summary: "Liste les notifications en attente." },

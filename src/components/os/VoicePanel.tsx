@@ -41,6 +41,8 @@ import { SpeechBudget, SPEECH_BUDGET_CONVERSATION, SPEECH_BUDGET_SYSTEM } from "
 import { classifyIntent } from "@/lib/voice/intent-router";
 import { oralizeForSpeech } from "@/lib/voice/speech-text";
 import { evaluateProactivity, PROACTIVE_LIMITS } from "@/lib/voice/proactivity";
+import { parseAmbiguityError, resolveAmbiguity } from "@/lib/voice/ambiguity";
+import { describeAppActions } from "@/lib/voice/catalog-audit";
 import { extractObservation, OBSERVE_THRESHOLD } from "@/lib/voice/observation";
 
 const DEFAULT_VOICE_ID = "kelyos";
@@ -147,6 +149,17 @@ export default function VoicePanel() {
   const sessionConfiguredRef = useRef(false); // session.update déjà envoyé
   const briefRequestedRef = useRef(false); // POST /api/voice/brief tenté une fois
   const clarifRef = useRef<ClarificationState | null>(null); // clarification bornée ≤5 (T023, éphémère)
+  // specs/072 FR-005 — clarification d'Ambiguïté (paramètre multi-candidats,
+  // ex. projet « coab » → coab/coab2) : volatile, 60 s, jamais d'exécution
+  // sur le mauvais candidat.
+  const pendingAmbigRef = useRef<{
+    intentId: string;
+    params: Record<string, string>;
+    candidates: string[];
+    slot: string;
+    expiresAt: number;
+    attempts: number;
+  } | null>(null);
   // FR-014 : corrections observées comptées par session — proposition #09
   // au seuil, jamais d'apprentissage silencieux.
   const observationsRef = useRef<Map<string, { n: number; proposed: boolean }>>(new Map());
@@ -656,6 +669,25 @@ export default function VoicePanel() {
   }, [speakLocal, auditTurn]);
 
   /**
+   * specs/072 FR-005 — arme une clarification d'ambiguïté quand une erreur
+   * serveur liste plusieurs candidats réels (« coab » → coab/coab2).
+   * Retourne true si la clarification est armée (l'appelant doit alors
+   * formuler sa propre sortie ou laisser celle-ci parler).
+   */
+  const armAmbiguity = useCallback((intentId: string, params: Record<string, string>, message: string | undefined | null): boolean => {
+    const candidates = parseAmbiguityError(message);
+    if (!candidates.length) return false;
+    pendingAmbigRef.current = {
+      intentId, params, candidates, slot: "project",
+      expiresAt: Date.now() + 60_000, attempts: 0,
+    };
+    auditTurn({ kind: "clarification", intent: intentId, decision: "ask", field: "project" });
+    setTranscript((tr) => `${tr}\n[Ambiguïté ${intentId} — ${candidates.join(" | ")}]`);
+    speakLocal(`Plusieurs projets correspondent : ${candidates.join(", ")}. Lequel choisir ?`);
+    return true;
+  }, [speakLocal, auditTurn]);
+
+  /**
    * T021 — une action `governed` devient une vraie proposition #09 :
    * POST /api/voice/proposals → mission kernel + approbation `pending`
    * (risk=high, argsHash, TTL). Idempotent par empreinte — un rejeu de la
@@ -788,7 +820,11 @@ export default function VoicePanel() {
         } else {
           const msg = adata?.error?.message ?? `HTTP ${ares.status}`;
           reportFailure("execute_failed", p.intent, msg);
-          speakLocal(`L'action ${p.intent} n'a pas pu être exécutée : ${msg}.`);
+          // specs/072 FR-005 — « plusieurs projets » → clarification
+          // conversationnelle au lieu d'un échec sec (bug « coab »).
+          if (!armAmbiguity(p.intent, p.params, msg)) {
+            speakLocal(`L'action ${p.intent} n'a pas pu être exécutée : ${msg}.`);
+          }
           setTranscript((tr) => `${tr}\n[${p.intent} refusé après approbation : ${msg}]`);
           auditTurn({ kind: "tool_call", intent: p.intent, decision: "execute-failed" });
         }
@@ -807,7 +843,7 @@ export default function VoicePanel() {
     } catch {
       speakLocal("Le système de validation est injoignable.");
     }
-  }, [speakLocal, auditTurn, reportFailure]);
+  }, [speakLocal, auditTurn, reportFailure, armAmbiguity]);
 
   /**
    * Consentement vocal #09 — appelé en tête de handleUserTranscript quand une — appelé en tête de handleUserTranscript quand une
@@ -938,6 +974,45 @@ export default function VoicePanel() {
     // 0. Consentement #09 prioritaire — « oui »/« non » répond à la proposition
     // et consomme l'utterance (le reste du pipeline ne doit pas la retraiter).
     if (await decidePendingProposal(t)) return true;
+
+    // 0bis. specs/072 FR-005 — clarification d'ambiguïté : un paramètre
+    // multi-candidats (« coab » → coab/coab2) a armé une question ; cette
+    // phrase est la RÉPONSE. « le premier »/« coab2 » résout et rejoue
+    // l'intention ; « non »/timeout → abandon honnête, jamais d'exécution
+    // sur le mauvais candidat.
+    const amb = pendingAmbigRef.current;
+    if (amb) {
+      if (Date.now() > amb.expiresAt) {
+        pendingAmbigRef.current = null;
+        speakLocal("Je laisse tomber — redemandez-moi l'action en précisant le nom.");
+        return true;
+      }
+      const res = resolveAmbiguity(amb.candidates, t);
+      if (res.kind === "resolved") {
+        pendingAmbigRef.current = null;
+        const params = { ...amb.params, [amb.slot]: res.value };
+        auditTurn({ kind: "clarification", intent: amb.intentId, decision: "resolved", field: amb.slot });
+        const act = appAction(amb.intentId);
+        if (act?.access === "read") {
+          speakLocal(await executeVoiceRead(amb.intentId, params));
+        } else {
+          const prop = await createVoiceProposal(amb.intentId, params);
+          speakLocal(prop.ok
+            ? `Action proposée : ${prop.proposal.summary}. Dites « oui » pour exécuter, « non » pour annuler.`
+            : `La proposition n'a pas pu être préparée : ${prop.reason}.`);
+        }
+        return true;
+      }
+      if (res.kind === "clarify" && amb.attempts < 1) {
+        amb.attempts += 1;
+        amb.expiresAt = Date.now() + 60_000;
+        speakLocal(res.prompt);
+        return true;
+      }
+      pendingAmbigRef.current = null;
+      speakLocal("Je laisse tomber cette action — précisez le nom exact dans votre demande.");
+      return true;
+    }
     const now = Date.now();
     const kv = memoryKvRef.current!;
     const userName = principalLabel ?? undefined;
@@ -978,7 +1053,9 @@ export default function VoicePanel() {
     // PAS un souvenir : elle tombe dans le bloc routines (5bis) plus bas.
     const looksScheduled = /(?:tous les jours|chaque (?:jour|matin|soir)|quotidien|à\s+\d{1,2}\s*(?:h|heures?)\b)/i.test(t)
       && /(?:mail|messagerie|courriel|email|agenda|calendrier|rappel|envoi|envoie)/i.test(t);
-    const memRemember = looksScheduled ? null : t.match(/(?:souviens-toi|souviens toi|m[ée]morise|memorise|retiens|note)\s+(?:que\s+|bien\s+que\s+)?(.+)/i);
+    // specs/072 — « note » n'est un verbe mémoire QUE dans « note que … » :
+    // « crée une note test » est une action notes, pas un souvenir.
+    const memRemember = looksScheduled ? null : t.match(/(?:(?:souviens-toi|souviens toi|m[ée]morise|memorise|retiens)\s+(?:que\s+|bien\s+que\s+)?|note\s+que\s+)(.+)/i);
     if (memRemember) {
       const fact = memRemember[1].replace(/[.!?]+$/, "").slice(0, 500);
       if (SENSITIVE_RE.test(fact)) {
@@ -1271,26 +1348,64 @@ export default function VoicePanel() {
       return true;
     }
 
-    // 7. Intents métier du registre des apps (Phase 6) : lectures
-    // auto-approuvées (`*:read` + audit) ; écritures → proposition #09.
+    // 6quinquies. Catalogue consultable (specs/072 FR-007) : « que sais-tu
+    // faire ? », « que peux-tu faire sur le CRM ? » → réponse depuis le
+    // registre réel (catalog-audit), zéro invention.
+    if (/(?:que|quoi|qu'est-ce que).{0,30}(?:sais|peux|saurais|est-ce que tu peux).{0,20}faire|catalogue d'actions|actions? vocales?\b/i.test(t)) {
+      const appId = findAppId(t);
+      auditTurn({ kind: "tool_call", intent: "catalog.describe", decision: "local" });
+      speakLocal(describeAppActions(appId ?? "all"));
+      return true;
+    }
+
+    // 7. Intents métier du registre des apps (Phase 6 + specs/072) :
+    // lectures auto-approuvées (`*:read` + audit) ; écritures → #09.
     const WRITE_VERB = /(?:cr[eé]e|ajoute|ajouter|planifie|enregistre|envo[ie]|r[eé]ponds|note|saisis)/i;
+    // specs/072 — verbe d'écriture FORT pour les domaines où le nom est un
+    // nom (notes/fichiers/projets) : « montre mes notes » ne doit PAS
+    // déclencher note.create (« note » est aussi un nom).
+    const STRONG_WRITE = /(?:cr[eé]e|ajoute|ajouter|[ée]cri(?:s|re|vez|vez)?|enregistre|nouvelle?|g[ée]n[èe]re|fais)\b/i;
     const METIER: [RegExp, string][] = [
       [/agenda|calendrier|rendez[- ]?vous/i, "calendar"],
       [/\bmails?\b|messagerie|courriel|bo[iî]te/i, "mail"],
       [/\bcrm\b|contacts?|pipeline|clients?\b/i, "crm"],
       [/factures?|erp|finances?|devis|paiements?/i, "erp"],
       [/notifications?|alertes?/i, "notif"],
+      [/\bnotes?\b|bloc[- ]?notes?|memos?\b/i, "note"],
+      [/\bfichiers?\b|artefacts?\b/i, "file"],
+      [/\bespaces?\b|workspaces?\b/i, "workspace"],
+      [/\bdiagrammes?\b/i, "diagram"],
+      [/\bmaquettes?\b/i, "mockup"],
     ];
     // Garde anti-faux-positif : une LECTURE métier exige un signal de
     // demande (question, verbe d'action, « ? ») — sinon « Jérémy est un
     // client » déclenchait le pipeline CRM à tort.
     const asksForInfo = /\?|(?:^|\s)(?:liste|lister|montre|affiche|combien|résume|quels?|quelles?|quel|donne|check|lis|lire|regarde|état|statut|santé)\b/i.test(t);
     const domain = METIER.find(([re]) => re.test(t))?.[1];
-    if (domain && (WRITE_VERB.test(t) || asksForInfo)) {
-      const isWrite = WRITE_VERB.test(t);
-      const actionId = isWrite
-        ? (domain === "calendar" ? "calendar.event.create" : domain === "mail" ? "mail.reply" : domain === "crm" ? "crm.contact.create" : null)
-        : (domain === "calendar" ? "calendar.list" : domain === "mail" ? "mail.list" : domain === "crm" ? "crm.pipeline.summary" : domain === "erp" ? "erp.finance.summary" : "notif.list");
+    // specs/072 — domaines dont le nom est aussi un nom courant : le verbe
+    // d'écriture doit être FORT (« crée/écris/enregistre »), sinon « montre
+    // mes notes » déclencherait note.create à tort.
+    const STRONG_DOMAINS = new Set(["note", "file", "workspace", "diagram", "mockup"]);
+    const writeVerb = domain && STRONG_DOMAINS.has(domain) ? STRONG_WRITE : WRITE_VERB;
+    const READ_ACTION: Record<string, string> = {
+      calendar: "calendar.list", mail: "mail.list", crm: "crm.pipeline.summary",
+      erp: "erp.finance.summary", notif: "notif.list",
+      note: "note.list", file: "files.list", workspace: "workspace.list",
+      diagram: "diagram.list", mockup: "mockup.list",
+    };
+    const WRITE_ACTION: Record<string, string> = {
+      calendar: "calendar.event.create", mail: "mail.reply", crm: "crm.contact.create",
+      note: "note.create", file: "file.write", workspace: "project.create",
+    };
+    if (domain && (writeVerb.test(t) || asksForInfo)) {
+      const isWrite = writeVerb.test(t);
+      const actionId = isWrite ? (WRITE_ACTION[domain] ?? null) : (READ_ACTION[domain] ?? null);
+      if (isWrite && !WRITE_ACTION[domain]) {
+        // Pas d'écriture déclarée pour ce domaine — honnêteté, pas de repli.
+        auditTurn({ kind: "tool_call", intent: `${domain}.write`, decision: "rejected" });
+        speakLocal(`Je ne sais pas encore écrire dans cette application à la voix — je peux seulement la lire.`);
+        return true;
+      }
       if (actionId) {
         auditTurn({ kind: "tool_call", intent: actionId, decision: isWrite ? "governed" : "local" });
         if (isWrite) {
@@ -1300,12 +1415,14 @@ export default function VoicePanel() {
           // client » → « client ») — le nom propre réel reste difficile à
           // extraire sans NER ; le #09 affiche les paramètres exacts pour
           // que l'utilisateur vérifie avant de dire « oui ».
-          const title = t.replace(WRITE_VERB, "")
-            .replace(/^(?:\s*(?:un|une|le|la|les|des|du|de|nouveau|nouvelle|nouvel|mon|ma|mes|dans|pour|avec|au|aux|à|ce|cette|son|sa|ses))+\s*/i, "")
+          const title = t.replace(writeVerb, "")
+            .replace(/^(?:\s*(?:un|une|le|la|les|des|du|de|nouveau|nouvelle|nouvel|mon|ma|mes|dans|pour|avec|au|aux|à|ce|cette|son|sa|ses|une?|des?|le|la)) +/gi, "")
             .replace(/[.!?]+$/, "").trim().slice(0, 200) || t.slice(0, 200);
           const params: Record<string, string> = domain === "calendar"
             ? { title: title || "Rendez-vous", start: new Date(Date.now() + 86400_000).toISOString().slice(0, 16) }
             : domain === "crm" ? { name: title || "Contact" }
+            : domain === "note" || domain === "file" ? { title, content: title }
+            : domain === "workspace" ? { name: title || "Nouveau projet" }
             : { messageId: "", text: title };
           const prop = await createVoiceProposal(actionId, params);
           speakLocal(prop.ok
@@ -1512,6 +1629,12 @@ export default function VoicePanel() {
         output = appId
           ? closeInternalApp(appId)
           : `Application interne inconnue : « ${params.app} ».`;
+      } else if (tool.id === "catalog.describe") {
+        // specs/072 FR-007 — « que sais-tu faire ? » : réponse générée
+        // depuis le registre réel (catalog-audit), jamais inventée.
+        const raw = (params.app ?? "").trim();
+        const appId = raw ? findAppId(raw) : null;
+        output = describeAppActions(appId ?? (raw && !/tous|toutes|global/i.test(raw) ? raw.toLowerCase() : "all"));
       } else if (tool.id.startsWith("atelier.") && tool.status === "local") {
         // specs/069 US6 — lectures Atelier : le serveur répond en
         // phrases FAITES (étape courante, artefacts, blocages mesurés).
@@ -1524,7 +1647,13 @@ export default function VoicePanel() {
           const vdata = (await vres.json().catch(() => null)) as { ok?: boolean; data?: { spoken?: string }; error?: { message?: string } } | null;
           if (!vres.ok || !vdata?.ok) {
             reportFailure("route_error", "/api/atelier/voice", vdata?.error?.message ?? `HTTP ${vres.status}`);
-            output = `Je n'ai pas pu consulter l'Atelier : ${vdata?.error?.message ?? `erreur ${vres.status}`}.`;
+            // specs/072 FR-005 — ambiguïté projet → question de clarification
+            // avec noms réels (déjà posée par armAmbiguity via speakLocal).
+            if (armAmbiguity(tool.id, params, vdata?.error?.message)) {
+              output = "Une question de clarification a été posée à l'utilisateur — attends sa réponse, ne réponds rien d'autre.";
+            } else {
+              output = `Je n'ai pas pu consulter l'Atelier : ${vdata?.error?.message ?? `erreur ${vres.status}`}.`;
+            }
           } else {
             output = vdata.data?.spoken ?? "Réponse Atelier vide.";
           }
@@ -1616,7 +1745,7 @@ export default function VoicePanel() {
         speakLocal(fallback);
       }
     }
-  }, [speakLocal, sendJson, createVoiceProposal, resolvePendingProposal, auditTurn, reportFailure, status, answerViaBrain, findAppId, openInternalApp, closeInternalApp, runBriefingVoice]);
+  }, [speakLocal, sendJson, createVoiceProposal, resolvePendingProposal, auditTurn, reportFailure, status, answerViaBrain, findAppId, openInternalApp, closeInternalApp, runBriefingVoice, armAmbiguity]);
 
   const endServerSession = useCallback(() => {
     if (sessionIdRef.current) {

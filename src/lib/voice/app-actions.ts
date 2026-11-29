@@ -13,6 +13,26 @@ import { appAction, type VoiceAppAction } from "@/lib/apps/actions";
 type Envelope<T> = { ok: boolean; data?: T; error?: { message?: string } };
 
 async function callApi(action: VoiceAppAction, params: Record<string, string>, bodyOverride?: Record<string, unknown>): Promise<{ ok: boolean; data?: unknown; error?: string }> {
+  // specs/072 R-2 — canal « atelier-voice » : méta-route intent+params.
+  // GET n'existe pas sur ce canal : lecture = POST /api/atelier/voice,
+  // écriture = POST /api/atelier/voice/apply (appelée par VoicePanel avec
+  // missionId+approvalId — jamais par callApi directement).
+  if (action.channel === "atelier-voice") {
+    try {
+      const res = await fetch(action.path, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ intent: action.id, params }),
+      });
+      const env = (await res.json().catch(() => null)) as Envelope<unknown> | null;
+      if (!res.ok || !env?.ok) {
+        return { ok: false, error: env?.error?.message ?? `HTTP ${res.status}` };
+      }
+      return { ok: true, data: env.data };
+    } catch {
+      return { ok: false, error: "service injoignable" };
+    }
+  }
   const qs = action.method === "GET"
     ? "?" + new URLSearchParams(Object.entries(params).filter(([, v]) => v)).toString()
     : "";
@@ -40,7 +60,7 @@ async function callApi(action: VoiceAppAction, params: Record<string, string>, b
 function asArray(v: unknown): Record<string, unknown>[] {
   if (Array.isArray(v)) return v as Record<string, unknown>[];
   const d = v as Record<string, unknown> | undefined;
-  for (const k of ["events", "messages", "contacts", "deals", "documents", "notifications", "items", "results"]) {
+  for (const k of ["events", "messages", "contacts", "deals", "documents", "notifications", "items", "results", "artifacts", "projects"]) {
     if (d && Array.isArray(d[k])) return d[k] as Record<string, unknown>[];
   }
   return [];
@@ -133,13 +153,47 @@ function summarize(actionId: string, data: unknown): string {
   }
 }
 
+/** Filtre `type` d'artefact par intent de liste (specs/072) — la route
+ *  /api/artifacts ne filtre pas par type : le résumé le fait. */
+const ARTIFACT_TYPE_FOR: Record<string, string | null> = {
+  "note.list": "design",   // kindFromType("design") → "note"
+  "diagram.list": "diagram",
+  "mockup.list": "maquette",
+  "files.list": null,      // tous les artefacts
+};
+
+function artifactRows(actionId: string, data: unknown): Record<string, unknown>[] {
+  const want = ARTIFACT_TYPE_FOR[actionId];
+  const rows = asArray(data);
+  if (want === undefined || want === null) return rows;
+  return rows.filter((r) => r.type === want);
+}
+
 /** Exécute un intent `read` et rend la phrase parlée (honnête si échec). */
 export async function executeVoiceRead(id: string, params: Record<string, string> = {}): Promise<string> {
   const action = appAction(id);
   if (!action || action.access !== "read") return `${id} n'est pas une lecture applicative connue.`;
   const r = await callApi(action, params);
   if (!r.ok) return `Je n'ai pas pu lire ${action.summary.toLowerCase()} : ${r.error}.`;
+  // Canal atelier-voice : le serveur répond déjà en phrases FAITES.
+  if (action.channel === "atelier-voice") {
+    const d = r.data as { spoken?: string } | undefined;
+    return d?.spoken ?? "Réponse Atelier vide.";
+  }
+  if (id in ARTIFACT_TYPE_FOR) return summarizeArtifacts(id, r.data);
   return summarize(id, r.data);
+}
+
+/** Résumé parlé des listes d'artefacts — titres bornés, jamais de dump. */
+function summarizeArtifacts(actionId: string, data: unknown): string {
+  const noun: Record<string, string> = {
+    "note.list": "note", "files.list": "fichier", "diagram.list": "diagramme", "mockup.list": "maquette",
+  };
+  const label = noun[actionId] ?? "élément";
+  const rows = artifactRows(actionId, data);
+  if (!rows.length) return `Aucun ${label} pour l'instant.`;
+  const items = rows.slice(0, 4).map((r) => pick(r, ["title", "name", "filePath"])).filter(Boolean);
+  return `${rows.length} ${label}${rows.length > 1 ? "s" : ""}${items.length ? ` : ${items.join(", ")}` : ""}.`;
 }
 
 /** Corps exact attendu par chaque route d'écriture — les routes Kelyos
@@ -169,6 +223,12 @@ function writeBody(id: string, params: Record<string, string>): Record<string, u
       return { mode: "draft", messageId: clean.messageId, body: clean.text };
     case "crm.contact.create":
       return clean; // ContactCreateInputSchema : name/email/phone/nullish
+    case "project.create":
+      return { name: clean.name, description: clean.description || undefined };
+    case "note.create":
+    case "file.write":
+      // /api/artifacts : ArtifactSaveSchema exige title+type+content non vide.
+      return { title: clean.title || clean.name || "Sans titre", type: id === "note.create" ? "design" : "doc", content: clean.content || clean.text || "" };
     default:
       return undefined;
   }
@@ -178,6 +238,12 @@ function writeBody(id: string, params: Record<string, string>): Record<string, u
 export async function executeVoiceWrite(id: string, params: Record<string, string>, approvalId?: string): Promise<{ ok: boolean; detail: string }> {
   const action = appAction(id);
   if (!action || action.access !== "write") return { ok: false, detail: `${id} n'est pas une écriture applicative connue.` };
+  // specs/072 — les écritures atelier.* passent par /api/atelier/voice/apply
+  // avec missionId+approvalId (géré dans VoicePanel, branche dédiée) :
+  // callApi ne connaît pas ce contrat — refus honnête plutôt que body faux.
+  if (action.channel === "atelier-voice") {
+    return { ok: false, detail: `${id} s'exécute via la route apply Atelier dédiée.` };
+  }
   const body: Record<string, string> = { ...params };
   if (approvalId) body.approvalId = approvalId;
   const wb = writeBody(id, params);

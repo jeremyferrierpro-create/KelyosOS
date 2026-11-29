@@ -33,6 +33,11 @@ export interface VoiceTool {
 // (`src/lib/apps/actions.ts`) — `read` = exécution locale sous scope `*:read`
 // + audit ; `write` = gouverné #09. Le catalogue reste fermé : seuls les
 // intents déclarés ici ou dans APP_ACTIONS sont atteignables.
+// specs/072 FR-004 — TOUTES les intentions « applications » sont dérivées
+// du registre `APP_ACTIONS` : `atelier.*` y a été migré (channel
+// "atelier-voice"), il n'existe plus aucune déclaration en dur ici.
+// `read` = exécution locale sous scope `*:read` + audit ; `write` =
+// gouverné #09. Le catalogue reste fermé.
 const APP_VOICE_TOOLS: VoiceTool[] = APP_ACTIONS.map((a) => ({
   id: a.id,
   family: "applications" as const,
@@ -41,36 +46,13 @@ const APP_VOICE_TOOLS: VoiceTool[] = APP_ACTIONS.map((a) => ({
   description: `${a.summary} [app:${a.app}]`,
 }));
 
-// specs/069 T045 — intentions Atelier (FR-007 : toute app dock nommable
-// à la voix). Lectures `local` (session + scope atelier:read, zéro
-// proposition) ; écritures `governed` → proposition #09 → apply
-// `/api/atelier/voice/apply` (usage unique, empreinte intent+params).
-// Le slot `project` accepte un nom/slug ou un id UUID ; `step`/`doc`
-// sont des slots bornés validés côté serveur.
-const ATELIER_VOICE_TOOLS: VoiceTool[] = [
-  { id: "atelier.status", family: "applications", status: "local",
-    params: [{ name: "project", required: true, max: 120 }],
-    description: "Où en est un projet Atelier : étape courante, derniers documents, blocages réels — « où en est le projet X »." },
-  { id: "atelier.list", family: "applications", status: "local",
-    params: [],
-    description: "Liste les projets Atelier avec compteurs réels (étapes, docs, fichiers)." },
-  { id: "atelier.pdf", family: "applications", status: "local",
-    params: [{ name: "project", required: true, max: 120 }, { name: "doc", required: false, max: 120 }],
-    description: "Indique si le PDF KelyOS d'un document Atelier est disponible (« le PDF du CDC »)." },
-  { id: "atelier.step.run", family: "applications", status: "governed",
-    params: [{ name: "project", required: true, max: 120 }, { name: "step", required: true, max: 20 }],
-    description: "Lance une étape du pipeline Atelier (specify, plan, tasks, generate, verify, deliver) — proposition #09, exécution après « oui »." },
-  { id: "atelier.doc.gen", family: "applications", status: "governed",
-    params: [{ name: "project", required: true, max: 120 }, { name: "doc", required: true, max: 120 }],
-    description: "Régénère un document Atelier (docs/cdc.md, docs/planning.md…) — proposition #09." },
-  { id: "atelier.deliver", family: "applications", status: "governed",
-    params: [{ name: "project", required: true, max: 120 }],
-    description: "Prépare le livrable Atelier (checks + docs de livraison, bundle ZIP) — proposition #09 ; le push GitHub reste une action séparée." },
-];
-
 export const VOICE_CATALOGUE: readonly VoiceTool[] = [
   ...APP_VOICE_TOOLS,
-  ...ATELIER_VOICE_TOOLS,
+  // specs/072 FR-007 — catalogue consultable : « que sais-tu faire ? » /
+  // « quelles actions sur le CRM ? » → réponse depuis le registre réel.
+  { id: "catalog.describe", family: "systeme", status: "local",
+    params: [{ name: "app", required: false, max: 64 }],
+    description: "Répond depuis le catalogue réel ce que la voix peut faire — globalement ou pour une app du dock (« que peux-tu faire sur le CRM ? »)." },
   // ── conversation : les résolveurs locaux (B1) — jamais de LLM ──
   { id: "chat.local", family: "conversation", status: "local",
     params: [{ name: "text", required: true, max: 500 }],
