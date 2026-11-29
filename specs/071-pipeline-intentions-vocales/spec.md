@@ -113,3 +113,14 @@ milieu de phrase ; l'affichage du tour disparaît trop tôt ».
 - Interface de configuration du pipeline (seuils, budget de
   proactivité) — v1 = constantes documentées, réglages en settings
   ultérieurement.
+
+## Amendement 2026-11-29 — backend STT
+
+Speaches (:8001) est **retiré** : remplacé par **VoiceStudio**
+(`127.0.0.1:3900`, `/v1/audio/transcriptions`, faster-whisper
+large-v3-turbo) — autorité spec 067. FR-005 et SC-005 s'appliquent
+désormais à VoiceStudio : auto-vérifié par `launch.ts` + sonde
+`/api/voice/status`, état `unavailable` explicite, jamais de 503
+muet. Le repli audio WebSocket (LFM3-Audio :8080) reste le fallback
+déclaré — il produit des réponses EN non fiables sur audio brut ;
+le chemin STT-first est le chemin nominal.

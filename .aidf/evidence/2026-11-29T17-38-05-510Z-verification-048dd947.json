@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-11-29T17-38-05-509Z-62ebd0",
+  "type": "verification",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "Audit vocal 2026-11-29 : cause 503 = KELYOS_STT_URL mort vers Speaches :8001 dans .env.local (var supprimee, defaut code = VoiceStudio :3900). Reponse EN = repli LFM3-Audio sur audio brut quand STT echoue. Latence = faster-whisper CPU. Services live verifies : VoiceStudio :3900, TTS :3781, llama :8080, bridge :3778, os-agent :3780. Aucun fichier src/lib/voice orphelin. Spec 071 amendee (Speaches retire).",
+  "note": "Audit vocal 2026-11-29 : cause 503 = KELYOS_STT_URL mort vers Speaches :8001 dans .env.local (var supprimee, defaut code = VoiceStudio :3900). Reponse EN = repli LFM3-Audio sur audio brut quand STT echoue. Latence = faster-whisper CPU. Services live verifies : VoiceStudio :3900, TTS :3781, llama :8080, bridge :3778, os-agent :3780. Aucun fichier src/lib/voice orphelin. Spec 071 amendee (Speaches retire).",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-11-29T17:38:05.509Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "e123e7332361e2b6f75061f1314667a6a5252b9caabd66ea339ddee94e008b78",
+  "hash": "048dd9477fbb31a658908600f75a96c4e99b5b470a354f266bf0e9681b8a03b2"
+}
