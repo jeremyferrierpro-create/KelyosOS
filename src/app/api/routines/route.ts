@@ -6,7 +6,7 @@ import { assertTrustedOrigin, sessionBearer } from "@/lib/kernel/cookies";
 import { KernelError } from "@/lib/kernel/errors";
 import { SCOPE } from "@/lib/kernel/types";
 import { appAction } from "@/lib/apps/actions";
-import { createRoutine, listRoutines } from "@/lib/routines/store";
+import { createRoutine, lastRunStatuses, listRoutines } from "@/lib/routines/store";
 import { runRoutine } from "@/lib/routines/runner";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +26,13 @@ export async function GET(req: NextRequest) {
     requireScope(auth.principal, SCOPE.voiceRead);
     c.auth = auth;
     const routines = await listRoutines(auth.tenant.id, auth.principal.id);
-    return { routines, count: routines.length };
+    // specs/071 FR-007 — lastRunStatus joint pour la proactivité : une
+    // routine en échec devient un événement déclaré, jamais un silence.
+    const statuses = await lastRunStatuses(auth.tenant.id, auth.principal.id);
+    return {
+      routines: routines.map((r) => ({ ...r, lastRunStatus: statuses.get(r.id) ?? null })),
+      count: routines.length,
+    };
   });
 }
 

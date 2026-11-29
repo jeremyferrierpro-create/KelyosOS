@@ -38,6 +38,9 @@ import { appAction } from "@/lib/apps/actions";
 import { executeVoiceRead, executeVoiceWrite } from "@/lib/voice/app-actions";
 import { drainSentences } from "@/lib/voice/sentences";
 import { SpeechBudget, SPEECH_BUDGET_CONVERSATION, SPEECH_BUDGET_SYSTEM } from "@/lib/voice/speech-budget";
+import { classifyIntent } from "@/lib/voice/intent-router";
+import { oralizeForSpeech } from "@/lib/voice/speech-text";
+import { evaluateProactivity, PROACTIVE_LIMITS } from "@/lib/voice/proactivity";
 import { extractObservation, OBSERVE_THRESHOLD } from "@/lib/voice/observation";
 
 const DEFAULT_VOICE_ID = "kelyos";
@@ -239,6 +242,27 @@ export default function VoicePanel() {
   }, []);
 
   /**
+   * specs/071 SC-004 — le texte de la réponse reste lisible ≥ fin audio
+   * + 3 s. Appelé quand la file TTS est drainée (response-end) : on
+   * programme l'effacement ; un nouveau tour (texte remplacé) ou un
+   * barge-in annule le timer par comparaison de contenu.
+   */
+  const turnHideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const scheduleTurnHide = useCallback(() => {
+    if (turnHideTimerRef.current) clearTimeout(turnHideTimerRef.current);
+    const shown = turnReplyRef.current;
+    if (!shown.trim()) return;
+    turnHideTimerRef.current = setTimeout(() => {
+      // N'efface que si le tour affiché est TOUJOURS celui-ci — une
+      // nouvelle réponse ou un nouveau tour a déjà remplacé le texte.
+      if (turnReplyRef.current === shown) {
+        setTurnReply("");
+        turnReplyRef.current = "";
+      }
+    }, 3_000);
+  }, []);
+
+  /**
    * Autoplay policy : un AudioContext créé hors geste utilisateur (WS ouvert
    * en async, delta audio reçu en network) démarre « suspended » — le
    * worklet ne traite alors JAMAIS et la lecture reste muette. On tente la
@@ -256,6 +280,19 @@ export default function VoicePanel() {
     const ws = wsRef.current;
     if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(obj));
   }, []);
+
+  /**
+   * specs/071 FR-004 — arrêt explicite unifié (« stop », « tais-toi »,
+   * barge-in) : cancel realtime + purge TTS locale + audio en cours.
+   * Tout est local → silence effectif < 300 ms. Idempotent.
+   */
+  const stopSpeech = useCallback(() => {
+    sendJson({ type: "response.cancel" });
+    activeRespRef.current = null;
+    const st = fsmRef.current;
+    if (st === "speaking" || st === "thinking") applyEvent("barge-in");
+    stopAllPlayback();
+  }, [sendJson, applyEvent, stopAllPlayback]);
 
   /**
    * T024 — audit des tours vocaux (FR-012) : POST /api/voice/audit en
@@ -347,6 +384,10 @@ export default function VoicePanel() {
       while (ttsQueueRef.current.length > 0) {
         if (epoch !== ttsEpochRef.current) return; // barge-in pendant la synthèse
         const text = ttsQueueRef.current.shift()!;
+        // specs/071 FR-008 — la phrase affichée reste intacte ; seule la
+        // chaîne envoyée au TTS est compactée (markdown, puces, URLs).
+        const speakText = oralizeForSpeech(text);
+        if (!speakText) continue;
         let wav: ArrayBuffer | null = null;
         // Voix choisie disparue (révoquée, autre compte, service absent) :
         // 403/404 → on corrige la sélection persistée vers la voix par
@@ -358,7 +399,7 @@ export default function VoicePanel() {
             const r = await fetch("/api/voice/speak", {
               method: "POST",
               headers: { "content-type": "application/json" },
-              body: JSON.stringify({ voice, text }),
+              body: JSON.stringify({ voice, text: speakText }),
             });
             if (r.ok) { wav = await r.arrayBuffer(); break; }
             if ((r.status === 403 || r.status === 404) && voice !== DEFAULT_VOICE_ID) {
@@ -406,9 +447,10 @@ export default function VoicePanel() {
         speechEndRef.current = false;
         respTextRef.current = "";
         applyEvent("response-end");
+        scheduleTurnHide(); // specs/071 SC-004 : texte lisible ≥ fin + 3 s
       }
     }
-  }, [playDecoded, applyEvent]);
+  }, [playDecoded, applyEvent, scheduleTurnHide]);
 
   /**
    * Enfile du texte à prononcer : découpe en phrases et lance la pompe.
@@ -447,8 +489,9 @@ export default function VoicePanel() {
     if (speechEndRef.current && ttsQueueRef.current.length === 0 && !ttsPumpRef.current) {
       speechEndRef.current = false;
       applyEvent("response-end");
+      scheduleTurnHide();
     }
-  }, [pumpTts, applyEvent]);
+  }, [pumpTts, applyEvent, scheduleTurnHide]);
 
   /**
    * Réponse LOCALE parlée (brief, cascade locale, messages de gouvernance) :
@@ -568,6 +611,64 @@ export default function VoicePanel() {
       if (spoken) speakLocal(spoken);
     } catch { /* le brief est un confort : jamais bloquant pour la session */ }
   }, [speakLocal]);
+
+  /**
+   * specs/071 FR-007 — proactivité gouvernée : sondage borné (5 min,
+   * jamais au boot) des faits déclarés — routines en échec et agenda
+   * < 30 min. La décision (seuils, budget 3/h, priorité) vit dans le
+   * module pur `proactivity.ts` ; ici on collecte et on prononce.
+   * `approval_stale` reste à 0 : aucune route plate d'approbations
+   * pendantes datées n'existe encore — déclaré, pas inventé.
+   */
+  const proBudgetRef = useRef<{ windowStart: number; spokenThisHour: number } | null>(null);
+  useEffect(() => {
+    const tick = async () => {
+      try {
+        const now = Date.now();
+        if (!proBudgetRef.current || now - proBudgetRef.current.windowStart >= PROACTIVE_LIMITS.windowMs) {
+          proBudgetRef.current = { windowStart: now, spokenThisHour: 0 };
+        }
+        const budget = proBudgetRef.current;
+        const [rr, cr] = await Promise.all([
+          fetch("/api/routines").then((r) => r.json()).catch(() => null),
+          fetch("/api/calendar?max=5").then((r) => r.json()).catch(() => null),
+        ]);
+        const routines = (rr?.data?.routines ?? []) as { id: string; enabled: boolean; lastRunStatus?: string | null }[];
+        const failedRoutines = routines.filter(
+          (r) => r.enabled && (r.lastRunStatus === "failed" || r.lastRunStatus === "refused"),
+        ).length;
+        const events = (cr?.data?.events ?? []) as { startAt?: string }[];
+        let agendaInMinutes: number | null = null;
+        for (const e of events) {
+          const s = e.startAt ? Date.parse(e.startAt) : NaN;
+          if (!Number.isNaN(s)) {
+            const m = (s - now) / 60_000;
+            if (m >= 0 && (agendaInMinutes === null || m < agendaInMinutes)) agendaInMinutes = m;
+          }
+        }
+        const d = evaluateProactivity(
+          { staleApprovals: 0, oldestApprovalMinutes: 0, failedRoutines, agendaInMinutes },
+          budget,
+          now,
+        );
+        if (!d) return;
+        // Jamais par-dessus la parole de l'utilisateur ni une réponse en vol.
+        const st = fsmRef.current;
+        if (st === "speaking" || st === "thinking" || st === "interrupted" || st === "waiting-approval") return;
+        budget.spokenThisHour += 1;
+        auditTurn({
+          kind: "utterance",
+          intent: `proactive.${d.event.event}`.slice(0, 80),
+          decision: "proactive",
+          excerpt: d.spoken.slice(0, 160),
+        });
+        speakLocal(d.spoken);
+      } catch { /* la proactivité est un confort : jamais bloquante */ }
+    };
+    const first = setTimeout(tick, 30_000); // pas de bavardage au boot
+    const timer = setInterval(tick, 5 * 60_000);
+    return () => { clearTimeout(first); clearInterval(timer); };
+  }, [speakLocal, auditTurn]);
 
   /**
    * T021 — une action `governed` devient une vraie proposition #09 :
@@ -829,6 +930,26 @@ export default function VoicePanel() {
   const handleUserTranscript = useCallback(async (text: string): Promise<boolean> => {
     const t = text.trim();
     if (!t) return false;
+    // 0a. specs/071 FR-001 — couche d'intention pré-LLM : classification
+    // déterministe et auditée AVANT tout routage. `control.stop` est
+    // prioritaire sur tout (FR-004) ; les autres intentions sont
+    // journalisées (`router:<intent>` / `route:<route>`) puis le
+    // pipeline déterministe existant reste l'exécuteur — le LLM
+    // généraliste n'est jamais sollicité pour une intention routée.
+    const intent = classifyIntent(t);
+    if (intent.intent === "control.stop") {
+      stopSpeech();
+      auditTurn({ kind: "tool_call", intent: "router:control.stop", decision: "route:local" });
+      speakLocal("Je me tais — je vous écoute.");
+      return true;
+    }
+    if (intent.intent !== "conversation") {
+      auditTurn({
+        kind: "tool_call",
+        intent: `router:${intent.intent}`.slice(0, 80),
+        decision: `route:${intent.route}`.slice(0, 24),
+      });
+    }
     // 0. Consentement #09 prioritaire — « oui »/« non » répond à la proposition
     // et consomme l'utterance (le reste du pipeline ne doit pas la retraiter).
     if (await decidePendingProposal(t)) return true;
@@ -1219,7 +1340,7 @@ export default function VoicePanel() {
       return true;
     }
     return false;
-  }, [principalLabel, speakLocal, decidePendingProposal, findAppId, openInternalApp, closeInternalApp, auditTurn, createVoiceProposal, resolveProjectId, reportFailure, runBriefingVoice]);
+  }, [principalLabel, speakLocal, decidePendingProposal, findAppId, openInternalApp, closeInternalApp, auditTurn, createVoiceProposal, resolveProjectId, reportFailure, runBriefingVoice, stopSpeech]);
 
   /**
    * Appel d'outil du modèle (function_call realtime) → toolcall-bridge.

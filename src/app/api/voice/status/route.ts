@@ -17,6 +17,7 @@ import { probeLlamaServer, probeOllama, probeTcp, probeOptionalService, type Voi
 import { probeOsAgent } from "@/lib/voice/os-agent-client";
 import { TTS_SIDECAR_URL } from "@/lib/voice/tts";
 import { VOICESTUDIO_DEFAULT_URL } from "@/lib/voice/voicestudio";
+import { VOICE_INTENTS } from "@/lib/voice/intent-router";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -72,6 +73,11 @@ export async function GET(req: NextRequest) {
         tts,
         osAgent,
         degraded,
+        // specs/071 FR-009 — le pipeline d'intentions est un module pur :
+        // `ready` par construction, avec le nombre d'intentions routées.
+        // Aucun état `ready` n'est affiché sans preuve pour les sondes.
+        intent: { state: "ready", intents: VOICE_INTENTS.length },
+        router: { state: "ready", intents: VOICE_INTENTS.length },
         // Le moteur vocal est utilisable seulement si le runtime audio ET le
         // cerveau texte répondent tous les deux — jamais l'un sans l'autre.
         // Les composants `declared` (STT/TTS non configurés) ne bloquent pas :

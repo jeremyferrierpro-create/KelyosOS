@@ -6,7 +6,7 @@
  * unique routine_id+run_date en base) — un redémarrage du serveur ne
  * peut pas rejouer deux fois la même routine le même jour.
  */
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { voiceRoutines, voiceRoutineRuns, type VoiceRoutineRow } from "@/lib/db/schema";
 
@@ -26,6 +26,22 @@ export async function listRoutines(tenantId: string, principalId: string): Promi
     .select().from(voiceRoutines)
     .where(OWNER(tenantId, principalId))
     .orderBy(voiceRoutines.createdAt);
+}
+
+/**
+ * specs/071 FR-007 — dernier statut de run par routine (proactivité) :
+ * la route `/api/routines` l'expose pour que le client puisse nommer
+ * les routines en échec sans requête par routine. Scopé tenant+principal.
+ */
+export async function lastRunStatuses(tenantId: string, principalId: string): Promise<Map<string, string>> {
+  const rows = await getDb()
+    .select({ routineId: voiceRoutineRuns.routineId, status: voiceRoutineRuns.status })
+    .from(voiceRoutineRuns)
+    .where(and(eq(voiceRoutineRuns.tenantId, tenantId), eq(voiceRoutineRuns.principalId, principalId)))
+    .orderBy(voiceRoutineRuns.createdAt);
+  const map = new Map<string, string>();
+  for (const r of rows) map.set(r.routineId, r.status); // tri asc → le dernier gagne
+  return map;
 }
 
 export async function createRoutine(tenantId: string, principalId: string, input: RoutineInput): Promise<VoiceRoutineRow> {
