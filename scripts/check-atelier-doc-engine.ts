@@ -91,26 +91,26 @@ async function liveChecks() {
   });
   const proj = await create.json().catch(() => null);
   check("projet créé", create.status === 200 || create.status === 201, `HTTP ${create.status}`);
-  if (!proj?.project?.id) return;
-  const pid = proj.project.id;
+  if (!proj?.data?.project?.id) return;
+  const pid = proj.data.project.id;
 
   console.log("… specify en cours (15 sections LLM + relecture — peut prendre plusieurs minutes)");
   const run = await fetch(`${BASE}/api/atelier/projects/${pid}/steps/specify/run`, {
     method: "POST", headers: { "content-type": "application/json", cookie }, body: "{}",
   });
   const runBody = await run.json().catch(() => null);
-  check("specify done", runBody?.step?.state === "done", `state=${runBody?.step?.state} ${runBody?.step?.blockedReason ?? ""}`);
-  if (runBody?.step?.state !== "done") return;
+  check("specify done", runBody?.data?.step?.state === "done", `state=${runBody?.data?.step?.state} ${runBody?.data?.step?.blockedReason ?? ""}`);
+  if (runBody?.data?.step?.state !== "done") return;
 
   const detail = await (await fetch(`${BASE}/api/atelier/projects/${pid}`, { headers: { cookie } })).json();
-  const cdc = detail.docs.find((d: { path: string }) => d.path === "docs/cdc.md");
+  const cdc = detail.data?.docs?.find((d: { path: string }) => d.path === "docs/cdc.md");
   check("cdc généré par doc-engine", cdc?.generatedBy === "llm:doc-engine", `by=${cdc?.generatedBy}`);
   check("provenance sections ≥10", Number(cdc?.provenance?.sections ?? 0) >= 10, `sections=${cdc?.provenance?.sections}`);
   check("provenance skills présentes", Array.isArray(cdc?.provenance?.skills) && cdc.provenance.skills.length > 0);
-  check("artefacts .engine masqués du détail", !detail.docs.some((d: { path: string }) => d.path.startsWith("docs/.engine/")));
+  check("artefacts .engine masqués du détail", !detail.data?.docs?.some((d: { path: string }) => d.path.startsWith("docs/.engine/")));
 
   const cdcFullRes = await fetch(`${BASE}/api/atelier/projects/${pid}/docs/cdc.md`, { headers: { cookie } });
-  const cdcFull = (await cdcFullRes.json().catch(() => null))?.doc;
+  const cdcFull = (await cdcFullRes.json().catch(() => null))?.data?.doc;
   check("cdc ≥ 20k car. (multi-sections)", (cdcFull?.body ?? "").length >= 20_000, `${cdcFull?.body?.length ?? 0} car.`);
   check("cdc a un sommaire", /## Sommaire/.test(cdcFull?.body ?? ""));
 
@@ -118,9 +118,9 @@ async function liveChecks() {
     method: "POST", headers: { "content-type": "application/json", cookie }, body: "{}",
   });
   const vb = await verify.json().catch(() => null);
-  check("verify done", vb?.step?.state === "done", `state=${vb?.step?.state}`);
+  check("verify done", vb?.data?.step?.state === "done", `state=${vb?.data?.step?.state}`);
   const verDocRes = await fetch(`${BASE}/api/atelier/projects/${pid}/docs/verification.md`, { headers: { cookie } });
-  const verBody = (await verDocRes.json().catch(() => null))?.doc?.body ?? "";
+  const verBody = (await verDocRes.json().catch(() => null))?.data?.doc?.body ?? "";
   check("verify liste les canoniques", CANONICAL_DOCS.filter((p) => p !== "docs/verification.md").every((p) =>
     verBody.includes(REGENERABLE_DOCS[p].title)), "");
   check("verify mentionne la relecture moteur", /Relecture cohérence/.test(verBody));

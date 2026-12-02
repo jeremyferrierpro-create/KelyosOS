@@ -3078,7 +3078,7 @@ export const prdProjectDocs = pgTable(
     index("prd_project_docs_owner_idx").on(table.tenantId, table.principalId, table.projectId),
     check(
       "prd_project_docs_generated_by_chk",
-      sql`${table.generatedBy} IN ('llm:converse','template','user')`,
+      sql`${table.generatedBy} IN ('llm:converse','llm:doc-engine','template','user')`,
     ),
     check("prd_project_docs_version_chk", sql`${table.version} >= 1`),
     check(

@@ -258,7 +258,8 @@ describe("apply-all — le journal du dépôt est bien ce que le planneur lit", 
     // routines, approvals, voix externes, confiance/embedding mémoire) → 47 entrées.
     // 070 : 0051_voice_briefings ajouté (T001) → 48 entrées.
     // 081 : 0052_atelier_code_substeps ajouté (sous-étapes generate.*) → 49 entrées.
-    expect(entries).toHaveLength(49);
+    // 079 : 0053_doc_engine_generated_by ajouté (CHECK generated_by) → 50 entrées.
+    expect(entries).toHaveLength(50);
     const idx = entries.map((e: { idx: number }) => e.idx);
     expect([...idx].sort((a, b) => a - b)).toEqual(idx);
   });

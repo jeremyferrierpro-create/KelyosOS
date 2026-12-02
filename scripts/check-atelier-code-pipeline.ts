@@ -153,8 +153,8 @@ async function liveChecks() {
   });
   const proj = await create.json().catch(() => null);
   check("projet créé", create.status === 200 || create.status === 201, `HTTP ${create.status}`);
-  if (!proj?.project?.id) return;
-  const pid = proj.project.id;
+  if (!proj?.data?.project?.id) return;
+  const pid = proj.data.project.id;
 
   for (const step of ["specify", "plan", "tasks", "generate", "verify"] as const) {
     console.log(`… étape ${step} en cours`);
@@ -162,21 +162,21 @@ async function liveChecks() {
       method: "POST", headers: { "content-type": "application/json", cookie }, body: "{}",
     });
     const b = await run.json().catch(() => null);
-    if (b?.step?.state !== "done") {
-      check(`étape ${step} done`, false, `state=${b?.step?.state} ${b?.step?.blockedReason ?? ""}`);
+    if (b?.data?.step?.state !== "done") {
+      check(`étape ${step} done`, false, `state=${b?.data?.step?.state} ${b?.data?.step?.blockedReason ?? ""}`);
       return;
     }
   }
   check("pipeline → verify done", true);
 
   const detail = await (await fetch(`${BASE}/api/atelier/projects/${pid}`, { headers: { cookie } })).json();
-  const steps = detail.steps ?? [];
+  const steps = detail.data?.steps ?? [];
   const subDone = CODE_STAGES.filter((s) => steps.some((x: { key: string; state: string }) => x.key === subStepKey(s) && x.state === "done"));
   check("live : 6 sous-étapes generate.* done", subDone.length === 6, `${subDone.length}/6`);
-  check("live : docs/code-pipeline.md", (detail.docs ?? []).some((d: { path: string }) => d.path === "docs/code-pipeline.md"));
+  check("live : docs/code-pipeline.md", (detail.data?.docs ?? []).some((d: { path: string }) => d.path === "docs/code-pipeline.md"));
 
   const ver = await fetch(`${BASE}/api/atelier/projects/${pid}/docs/docs/verification.md`, { headers: { cookie } }).then((r) => r.json()).catch(() => null);
-  const body = ver?.doc?.body ?? ver?.body ?? "";
+  const body = ver?.data?.doc?.body ?? ver?.data?.body ?? "";
   check("live : section Cohérence code", body.includes("## Cohérence code"), `${body.length} car.`);
   check("live : imports résolus mesurés", /imports du code résolus/.test(body));
 }

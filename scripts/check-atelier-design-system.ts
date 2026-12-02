@@ -103,8 +103,8 @@ async function liveChecks() {
   });
   const proj = await create.json().catch(() => null);
   check("projet créé", create.status === 200 || create.status === 201, `HTTP ${create.status}`);
-  if (!proj?.project?.id) return;
-  const pid = proj.project.id;
+  if (!proj?.data?.project?.id) return;
+  const pid = proj.data.project.id;
 
   // generate exige specify→plan→tasks→generate done : on les chaîne.
   for (const step of ["specify", "plan", "tasks", "generate"] as const) {
@@ -113,24 +113,24 @@ async function liveChecks() {
       method: "POST", headers: { "content-type": "application/json", cookie }, body: "{}",
     });
     const b = await run.json().catch(() => null);
-    if (b?.step?.state !== "done") {
-      check(`étape ${step} done`, false, `state=${b?.step?.state} ${b?.step?.blockedReason ?? ""}`);
+    if (b?.data?.step?.state !== "done") {
+      check(`étape ${step} done`, false, `state=${b?.data?.step?.state} ${b?.data?.step?.blockedReason ?? ""}`);
       return;
     }
   }
   check("pipeline → generate done", true);
 
   const detail = await (await fetch(`${BASE}/api/atelier/projects/${pid}`, { headers: { cookie } })).json();
-  const files = detail.files ?? [];
+  const files = detail.data?.files ?? [];
   const cssFile = files.find((f: { path: string }) => f.path === "src/app/globals.css");
   check("globals.css produit", Boolean(cssFile));
   const css = await (await fetch(`${BASE}/api/atelier/projects/${pid}/files/src/app/globals.css`, { headers: { cookie } })).json().catch(() => null);
-  const cssBody = css?.file?.content ?? css?.content ?? "";
+  const cssBody = css?.data?.file?.content ?? css?.data?.content ?? "";
   check("SC-001 : globals.css @theme non vide", cssBody.includes("@theme") && cssBody.includes("--color-primary"), `${cssBody.length} car.`);
   const btn = await (await fetch(`${BASE}/api/atelier/projects/${pid}/files/src/components/ui/button.tsx`, { headers: { cookie } })).json().catch(() => null);
-  check("SC-001 : button.tsx états", /hover:|focus-visible:|disabled:/.test(btn?.file?.content ?? btn?.content ?? ""));
+  check("SC-001 : button.tsx états", /hover:|focus-visible:|disabled:/.test(btn?.data?.file?.content ?? btn?.data?.content ?? ""));
   check("ui/* présents", ["card", "input", "badge", "alert"].every((c) => files.some((f: { path: string }) => f.path === `src/components/ui/${c}.tsx`)));
-  check("design-system.md produit", files.length >= 0 && detail.docs?.some((d: { path: string }) => d.path === "docs/design-system.md"));
+  check("design-system.md produit", files.length >= 0 && detail.data?.docs?.some((d: { path: string }) => d.path === "docs/design-system.md"));
 }
 
 const live = process.argv.includes("--live");
