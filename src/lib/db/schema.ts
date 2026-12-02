@@ -3036,7 +3036,7 @@ export const prdProjectSteps = pgTable(
     index("prd_project_steps_owner_idx").on(table.tenantId, table.principalId, table.projectId),
     check(
       "prd_project_steps_key_chk",
-      sql`${table.key} IN ('specify','plan','tasks','generate','verify','deliver')`,
+      sql`${table.key} IN ('specify','plan','tasks','generate','verify','deliver','generate.squelette','generate.donnees','generate.metier','generate.interface','generate.tests','generate.readme')`,
     ),
     check(
       "prd_project_steps_state_chk",

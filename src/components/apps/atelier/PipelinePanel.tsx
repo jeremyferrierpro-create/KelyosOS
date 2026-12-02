@@ -55,7 +55,12 @@ export default function PipelinePanel({
   function runnable(key: StepKey): boolean {
     const idx = PIPELINE_STEPS.indexOf(key);
     const prevDone = steps
-      .filter((s) => PIPELINE_STEPS.indexOf(s.key as StepKey) < idx)
+      .filter((s) => {
+        const j = PIPELINE_STEPS.indexOf(s.key as StepKey);
+        // Les sous-étapes `generate.*` (spec 081) ne sont PAS des étapes
+        // canoniques : indexOf = -1, elles ne bloquent pas le stepper.
+        return j >= 0 && j < idx;
+      })
       .every((s) => s.state === "done");
     const self = steps.find((s) => s.key === key);
     return prevDone && self !== undefined && self.state !== "done" && self.state !== "running";

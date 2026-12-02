@@ -26,17 +26,15 @@ import { KernelError } from "@/lib/kernel/errors";
 import { STEP_BLOCK_REASON } from "./errors";
 import { findSecretLike } from "./secrets";
 import { briefSchema, type Brief } from "./brief";
-import { businessFiles, scaffoldFiles, type ScaffoldFile } from "./scaffold";
 import {
   generateMcdMld,
   generateSchemaSql,
   type GenerateDocDeps,
 } from "./docs";
-import { upsertDoc, upsertFile, getDoc } from "./store";
-import { extractCdcScreens } from "./cdc-screens";
+import type { getDoc, upsertDoc, upsertFile } from "./store";
 import { uiuxDesignSystem, type UiUxDesignResult } from "./uiux/search";
 import { resolveTokens, normalizeHex, deriveHover, type DesignTokens } from "./design-tokens";
-import { designSystemFiles, designReportDoc } from "./design-system";
+import { runCodePipeline } from "./code-pipeline";
 
 // --- Stack (T032) -------------------------------------------------------------
 
@@ -461,7 +459,7 @@ export function deriveDrizzleSchema(ddlsql: string): string {
 
 // --- Orchestration de l'étape ---------------------------------------------------
 
-function planStackDoc(
+export function planStackDoc(
   project: { id: string; name: string },
   brief: Brief,
   stack: StackChoice,
@@ -499,61 +497,17 @@ function planStackDoc(
 }
 
 /**
- * Corps de l'étape `generate`. Retourne le nombre de fichiers produits
- * pour `artifact_ref`. Chaque écriture est séquentielle et idempotente.
+ * Corps de l'étape `generate` — spec 081 : délégué à
+ * `runCodePipeline`, qui enchaîne les 6 familles ordonnées en
+ * sous-étapes `generate.*` de `prd_project_steps` (budgets,
+ * reprise à la famille près, cohérence vérifiée en `verify`).
+ * Retourne le nombre de fichiers produits pour `artifact_ref`.
  */
 export async function generateProjectFiles(
   project: ProjectLike & { name: string; slug: string },
   scope: Scope,
   deps: GenerateDeps = {},
 ): Promise<string> {
-  const putFile = deps.upsertFile ?? upsertFile;
-  const putDoc = deps.upsertDocFn ?? upsertDoc;
-  const readDoc = deps.getDocFn ?? getDoc;
-  const brief = briefSchema.parse(project.brief);
-  const at = (deps.now ?? (() => new Date()))().toISOString();
-
-  // 1. Stack + justification (doc)
-  const stack = stackFor(brief.domain, brief.style);
-  await putDoc(scope.tenantId, scope.principalId, project.id, planStackDoc(project, brief, stack, at));
-
-  // 2-3. Docs MCD/MLD et schéma SQL (LLM) — régénérés si absents.
-  const mcd = deps.generateMcdMld ?? generateMcdMld;
-  const schema = deps.generateSchemaSql ?? generateSchemaSql;
-  await mcd(project, scope, deps);
-  await schema(project, scope, deps);
-  const schemaDoc = await readDoc(scope.tenantId, scope.principalId, project.id, "docs/schema-sql.md");
-  const ddl = extractSqlBlock(schemaDoc.body);
-
-  // 4. Contenu métier LLM → JSON validé
-  const content = await (deps.generateContent ?? generateSiteContent)(project, scope, deps);
-  const contentJson = JSON.stringify(content, null, 2);
-
-  // 5-7. Tous les fichiers, un par un.
-  const files: ScaffoldFile[] = [
-    ...scaffoldFiles(project),
-    ...businessFiles(contentJson),
-    { path: "drizzle/0001_init.sql", lang: "sql", generatedBy: "llm:converse", content: ddl },
-    { path: "src/db/schema.ts", lang: "ts", generatedBy: "template", content: deriveDrizzleSchema(ddl) },
-  ];
-
-  // 8. spec 080 — design system : tokens (brief → catalogue → LLM design),
-  //    composants ui/*, pages par écran extrait du CDC, rapport provenance.
-  //    Placé en DERNIER : ses globals.css/layout/page écrasent les stubs.
-  const cdc = await readDoc(scope.tenantId, scope.principalId, project.id, "docs/cdc.md").catch(() => null);
-  const screens = cdc ? extractCdcScreens(cdc.body) : [];
-  const { tokens, model } = await resolveDesignTokens(project, brief, deps);
-  const dsPlan = { tokens, screens, model };
-  files.push(...designSystemFiles(dsPlan, project));
-  await putDoc(scope.tenantId, scope.principalId, project.id, designReportDoc(dsPlan, project, at));
-
-  for (const f of files) {
-    await putFile(scope.tenantId, scope.principalId, project.id, {
-      path: f.path,
-      lang: f.lang,
-      content: f.content,
-      generatedBy: f.generatedBy,
-    });
-  }
-  return `files:${files.length}`;
+  const { filesWritten } = await runCodePipeline(project, scope, deps);
+  return `files:${filesWritten}`;
 }

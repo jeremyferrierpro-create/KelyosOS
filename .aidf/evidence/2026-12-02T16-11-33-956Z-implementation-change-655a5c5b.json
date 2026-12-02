@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-12-02T16-11-33-951Z-6e74fa",
+  "type": "implementation-change",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "spec 081 plan artifacts : plan/research/data-model/contracts/quickstart + REGISTRE P105 PLANIFIEE",
+  "note": "spec 081 plan artifacts : plan/research/data-model/contracts/quickstart + REGISTRE P105 PLANIFIEE",
+  "createdBy": "aidf",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-12-02T16:11:33.950Z",
+  "checks": [
+    {
+      "id": "files-captured",
+      "status": "PASS",
+      "reason": "6 file(s) from git"
+    }
+  ],
+  "commands": [],
+  "files": [
+    "specs/REGISTRE.md",
+    "specs/081-atelier-code-multi-etapes/contracts/code-pipeline.md",
+    "specs/081-atelier-code-multi-etapes/data-model.md",
+    "specs/081-atelier-code-multi-etapes/plan.md",
+    "specs/081-atelier-code-multi-etapes/quickstart.md",
+    "specs/081-atelier-code-multi-etapes/research.md"
+  ],
+  "limitations": [
+    "File list is not a review of the content or quality of the change."
+  ],
+  "previous": "d78c814a02faa91d4c98e1d778be16fbc5f826cdfacd4e78cb9a52f66ac87e38",
+  "hash": "655a5c5b00fea76d744c6ba86f8e9928eec00b05c764a9becf02cb9afe599961"
+}

@@ -17,6 +17,13 @@ export const PIPELINE_STEPS = [
 
 export type StepKey = (typeof PIPELINE_STEPS)[number];
 
+/**
+ * Clé stockée dans `prd_project_steps.key` : les 6 étapes canoniques ou
+ * une sous-étape `generate.<famille>` (spec 081 — liste fermée garantie
+ * par le CHECK `prd_project_steps_key_chk`, migration 0052).
+ */
+export type StepRowKey = StepKey | `generate.${string}`;
+
 export const STEP_STATES = ["pending", "running", "done", "blocked", "failed"] as const;
 export type StepState = (typeof STEP_STATES)[number];
 

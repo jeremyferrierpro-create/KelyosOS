@@ -17,6 +17,8 @@ export const STEP_BLOCK_REASON = {
   noGenerator: "no_generator",
   /** Sortie LLM refusée par la garde (taille, forme, contenu). */
   outputRejected: "output_rejected",
+  /** Budget de fichiers/déclarations d'une famille code dépassé (spec 081). */
+  tooManyFiles: "too_many_files",
 } as const;
 
 export type StepBlockReason = (typeof STEP_BLOCK_REASON)[keyof typeof STEP_BLOCK_REASON];

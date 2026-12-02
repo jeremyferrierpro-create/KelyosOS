@@ -24,7 +24,7 @@ import {
 } from "@/lib/db/schema";
 import { KernelError } from "@/lib/kernel/errors";
 import { isUniqueViolation } from "@/lib/db/pg-error";
-import { PIPELINE_STEPS, type StepKey, type StepState } from "./pipeline-steps";
+import { PIPELINE_STEPS, type StepKey, type StepRowKey, type StepState } from "./pipeline-steps";
 import { slugifyProjectName, type Brief } from "./brief";
 import { MAX_DOC_CHARS, MAX_FILE_CHARS, MAX_PROJECT_FILES } from "./errors";
 import { findSecretLike } from "./secrets";
@@ -62,7 +62,7 @@ export interface ProjectView {
 export interface StepView {
   id: string;
   projectId: string;
-  key: StepKey;
+  key: StepRowKey;
   state: StepState;
   attempts: number;
   artifactRef: string | null;
@@ -120,7 +120,7 @@ function toStep(r: StepRecord): StepView {
   return {
     id: r.id,
     projectId: r.projectId,
-    key: r.key as StepKey,
+    key: r.key as StepRowKey,
     state: r.state as StepState,
     attempts: r.attempts,
     artifactRef: r.artifactRef,
@@ -435,6 +435,121 @@ export async function getStep(
     )
     .limit(1);
   return row ? toStep(row) : null;
+}
+
+// --- Sous-étapes du générateur de code (spec 081) -----------------------------
+//
+// `generate.<famille>` = vraies lignes de `prd_project_steps` (même
+// atomicité, scope tenant/principal, tentatives, motif de blocage).
+// La clé est une `string` ici : la liste fermée est garantie par le
+// CHECK `prd_project_steps_key_chk` (migration 0052) et par
+// `CODE_STAGE_DEFS`, pas par le type TypeScript.
+
+export const SUB_STEP_PREFIX = "generate.";
+
+/** `true` si la clé est une sous-étape `generate.*` (jamais une étape canonique). */
+export function isSubStepKey(key: string): boolean {
+  return key.startsWith(SUB_STEP_PREFIX) && key.length <= 30;
+}
+
+/**
+ * Crée la sous-étape si absente, la rend sinon — idempotent, sûr en
+ * reprise : une famille `done` reste `done`, une `failed`/`blocked`
+ * reste relançable par `transitionSubStep`.
+ */
+export async function ensureSubStep(
+  tenantId: string,
+  principalId: string,
+  projectId: string,
+  key: string,
+): Promise<StepView> {
+  if (!isSubStepKey(key)) {
+    throw KernelError.invalidInput(`Clé de sous-étape invalide : « ${key.slice(0, 40)} ».`);
+  }
+  const existing = await getStepAnyKey(tenantId, principalId, projectId, key);
+  if (existing) return existing;
+  try {
+    const [row] = await db()
+      .insert(prdProjectSteps)
+      .values({ projectId, tenantId, principalId, key, state: "pending" })
+      .returning();
+    if (!row) throw KernelError.unavailable("Sous-étape non créée.");
+    return toStep(row);
+  } catch (err) {
+    // Course concurrente : l'autre a inséré entre le select et l'insert.
+    if (isUniqueViolation(err)) {
+      const again = await getStepAnyKey(tenantId, principalId, projectId, key);
+      if (again) return again;
+    }
+    throw err;
+  }
+}
+
+async function getStepAnyKey(
+  tenantId: string,
+  principalId: string,
+  projectId: string,
+  key: string,
+): Promise<StepView | null> {
+  const [row] = await db()
+    .select()
+    .from(prdProjectSteps)
+    .where(
+      and(
+        eq(prdProjectSteps.projectId, projectId),
+        eq(prdProjectSteps.tenantId, tenantId),
+        eq(prdProjectSteps.principalId, principalId),
+        eq(prdProjectSteps.key, key),
+      ),
+    )
+    .limit(1);
+  return row ? toStep(row) : null;
+}
+
+/**
+ * Transition atomique d'une sous-étape — même sémantique que
+ * `transitionStep` mais sur une clé `string`. Refus 409 si l'état
+ * source n'est pas admissible (jamais de double `running`).
+ */
+export async function transitionSubStep(
+  tenantId: string,
+  principalId: string,
+  projectId: string,
+  key: string,
+  fromStates: StepState[],
+  patch: TransitionPatch,
+): Promise<StepView> {
+  const values: Record<string, unknown> = {
+    state: patch.state,
+    updatedAt: new Date(),
+  };
+  if (patch.artifactRef !== undefined) values.artifactRef = patch.artifactRef;
+  if (patch.blockedReason !== undefined) values.blockedReason = patch.blockedReason;
+  if (patch.startedAt !== undefined) values.startedAt = patch.startedAt;
+  if (patch.finishedAt !== undefined) values.finishedAt = patch.finishedAt;
+  if (patch.incrementAttempts) values.attempts = sql`${prdProjectSteps.attempts} + 1`;
+
+  const [row] = await db()
+    .update(prdProjectSteps)
+    .set(values)
+    .where(
+      and(
+        eq(prdProjectSteps.projectId, projectId),
+        eq(prdProjectSteps.tenantId, tenantId),
+        eq(prdProjectSteps.principalId, principalId),
+        eq(prdProjectSteps.key, key),
+        inArray(prdProjectSteps.state, fromStates),
+      ),
+    )
+    .returning();
+
+  if (!row) {
+    throw KernelError.conflict(
+      `Transition refusée pour la sous-étape « ${key} » : état source non admissible ou sous-étape déjà engagée.`,
+      { step: key, fromStates },
+    );
+  }
+  return toStep(row);
 }
 
 export async function setProjectStage(

@@ -35,8 +35,9 @@ import { generateDocEngine } from "./doc-engine";
 import { skillsForDoc, skillsPromptBlock } from "./skills-catalog";
 import { MAX_DOC_CHARS, STEP_BLOCK_REASON } from "./errors";
 import { findSecretLike } from "./secrets";
-import { getDoc, listDocsMeta, upsertDoc } from "./store";
+import { getDoc, getFile, listDocsMeta, listFilesMeta, upsertDoc } from "./store";
 import type { ProjectView } from "./store";
+import { checkCodeCoherence, codeCheckMarkdown, packageDeps } from "./code-check";
 
 export const CDC_DOC_PATH = "docs/cdc.md";
 export const CDC_DOC_TITLE = "Cahier des charges";
@@ -60,6 +61,27 @@ export interface GenerateDocDeps {
   provider?: ReturnType<typeof createOllamaProvider>;
   config?: ReturnType<typeof plannerConfig>;
   now?: () => Date;
+  /**
+   * spec 081 : fichiers projet `{path, content}` pour la section
+   * « Cohérence code » du rapport de vérification. Injectable en
+   * test ; par défaut lus via le store (bornés par MAX_PROJECT_FILES).
+   */
+  codeFilesFn?: (tenantId: string, principalId: string, projectId: string) => Promise<Array<{ path: string; content: string }>>;
+}
+
+/** Lecture bornée de tous les fichiers projet (verify, spec 081). */
+async function defaultCodeFiles(
+  tenantId: string,
+  principalId: string,
+  projectId: string,
+): Promise<Array<{ path: string; content: string }>> {
+  const metas = await listFilesMeta(tenantId, principalId, projectId);
+  const out: Array<{ path: string; content: string }> = [];
+  for (const m of metas) {
+    const full = await getFile(tenantId, principalId, projectId, m.path).catch(() => null);
+    if (full) out.push({ path: full.path, content: full.content });
+  }
+  return out;
 }
 
 interface ProjectLike {
@@ -468,6 +490,25 @@ export async function generateVerificationReport(
   }));
   checks.push(...coherenceChecks);
 
+  // spec 081 : cohérence structurelle du code généré (imports, packages,
+  // orphelins) — module PUR `code-check`, deps lues du package.json
+  // réellement produit. Projet sans fichiers → section honnêtement vide.
+  const codeFilesFn = deps.codeFilesFn ?? defaultCodeFiles;
+  const codeFiles = await codeFilesFn(scope.tenantId, scope.principalId, project.id).catch(() => []);
+  let codeSection = "";
+  if (codeFiles.length > 0) {
+    const pkg = codeFiles.find((f) => f.path === "package.json");
+    const result = checkCodeCoherence(codeFiles, pkg ? packageDeps(pkg.content) : []);
+    checks.push(
+      { label: "imports du code résolus", ok: result.missingImports.length === 0, measured: `${result.importsChecked} import(s), ${result.missingImports.length} manquant(s)` },
+      { label: "packages externes connus", ok: result.unknownPackages.length === 0, measured: `${result.unknownPackages.length} inconnu(s)` },
+      { label: "fichiers orphelins comptés", ok: true, measured: `${result.orphanFiles.length} orphelin(s) sur ${result.filesScanned} fichier(s)` },
+    );
+    codeSection = codeCheckMarkdown(result);
+  } else {
+    checks.push({ label: "cohérence code", ok: true, measured: "aucun fichier projet — étape generate non exécutée" });
+  }
+
   const allOk = checks.every((c) => c.ok);
   const lines = [
     `# Rapport de vérification — ${project.name}`,
@@ -479,6 +520,7 @@ export async function generateVerificationReport(
     "",
     ...checks.map((c) => `- [${c.ok ? "x" : " "}] ${c.label} — ${c.measured}`),
     "",
+    ...(codeSection ? [codeSection, ""] : []),
     "## Périmètre de ce rapport",
     "",
     "Ce rapport couvre la présence, la taille et l'absence de secrets connus",

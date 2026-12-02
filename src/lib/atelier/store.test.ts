@@ -24,9 +24,12 @@ import { KernelError } from "@/lib/kernel/errors";
 import {
   assertDocPath,
   assertUuid,
+  ensureSubStep,
   getDoc,
   getProjectDetail,
+  isSubStepKey,
   transitionStep,
+  transitionSubStep,
 } from "./store";
 
 const TENANT = "00000000-0000-4000-8000-00000000000a";
@@ -129,5 +132,65 @@ describe("gardes de forme", () => {
       // « docs/cdc.md/extra » contient « / » final non .md → refusé ; « docs//cdc.md » → refusé par la regex
       expect(() => assertDocPath(bad)).toThrowError(/Chemin de document invalide/);
     }
+  });
+});
+
+describe("sous-étapes generate.* (spec 081)", () => {
+  const SUB = "generate.metier";
+
+  it("isSubStepKey : préfixe generate. + ≤30 car., jamais canonique", () => {
+    expect(isSubStepKey("generate.squelette")).toBe(true);
+    expect(isSubStepKey("generate")).toBe(false);
+    expect(isSubStepKey("specify")).toBe(false);
+    expect(isSubStepKey(`generate.${"x".repeat(30)}`)).toBe(false);
+  });
+
+  it("ensureSubStep refuse une clé non sous-étape avant tout SQL", async () => {
+    await expect(ensureSubStep(TENANT, PRINCIPAL, PROJECT, "specify")).rejects.toMatchObject({ code: "invalid_input" });
+  });
+
+  it("ensureSubStep : absent → SELECT puis INSERT pending scopé tenant+principal", async () => {
+    h.rows([]); // select → absent
+    h.rows([etapeRow({ key: SUB, state: "pending" })]); // insert returning
+    const s = await ensureSubStep(TENANT, PRINCIPAL, PROJECT, SUB);
+    expect(s.key).toBe(SUB);
+    expect(s.state).toBe("pending");
+    const ins = h.sqlAt(1);
+    expect(ins).toMatch(/insert into "prd_project_steps"/i);
+    expect(h.paramsAt(1)).toContain(SUB);
+    expect(h.paramsAt(1)).toContain(TENANT);
+    expect(h.paramsAt(1)).toContain(PRINCIPAL);
+  });
+
+  it("ensureSubStep : existant → retourné sans INSERT", async () => {
+    h.rows([etapeRow({ key: SUB, state: "done", artifact_ref: "files:3" })]);
+    const s = await ensureSubStep(TENANT, PRINCIPAL, PROJECT, SUB);
+    expect(s.state).toBe("done");
+    expect(h.statements ?? []).toBeDefined();
+    // Un seul statement : le SELECT.
+    expect(h.sqlAt(1)).toBe("");
+  });
+
+  it("transitionSubStep : même WHERE atomique que transitionStep, clé string", async () => {
+    h.rows([etapeRow({ key: SUB, state: "running" })]);
+    const s = await transitionSubStep(TENANT, PRINCIPAL, PROJECT, SUB, ["pending", "blocked", "failed"], {
+      state: "running",
+      startedAt: new Date("2026-11-29T00:00:00.000Z"),
+      incrementAttempts: true,
+    });
+    expect(s.state).toBe("running");
+    const sql = h.sqlAt(0);
+    expect(sql).toMatch(/update "prd_project_steps"/i);
+    expect(sql).toMatch(/"state" in/i);
+    expect(sql).toMatch(/returning/i);
+    expect(h.paramsAt(0)).toContain(SUB);
+    expect(h.paramsAt(0)).toContain(TENANT);
+  });
+
+  it("transitionSubStep : zéro ligne → 409 conflict", async () => {
+    h.rows([]);
+    await expect(
+      transitionSubStep(TENANT, PRINCIPAL, PROJECT, SUB, ["running"], { state: "done" }),
+    ).rejects.toMatchObject({ code: "conflict" });
   });
 });

@@ -36,6 +36,7 @@ function packageJson(project: ScaffoldProject): string {
         build: "next build",
         start: "next start",
         typecheck: "tsc --noEmit",
+        test: "vitest run",
       },
       dependencies: {
         next: NPM_NEXT,
@@ -52,6 +53,7 @@ function packageJson(project: ScaffoldProject): string {
         tailwindcss: "^4",
         "@tailwindcss/postcss": "^4",
         postcss: "^8",
+        vitest: "^4.1.7",
       },
     },
     null,
@@ -259,5 +261,43 @@ export default function Page() {
     { path: "src/lib/site-content.ts", lang: "ts", generatedBy: "llm:converse", content: siteContent },
     { path: "src/components/SiteSections.tsx", lang: "tsx", generatedBy: "template", content: siteSections },
     { path: "src/app/page.tsx", lang: "tsx", generatedBy: "template", content: page },
+  ];
+}
+
+// --- Famille `tests` (spec 081) -------------------------------------------------
+
+const VITEST_CONFIG = `import { fileURLToPath } from "node:url";
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  resolve: {
+    alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+  },
+  test: { environment: "node", include: ["src/**/*.test.ts", "src/**/*.test.tsx"] },
+});
+`;
+
+const SITE_CONTENT_TEST = `import { describe, expect, it } from "vitest";
+
+import { SITE_CONTENT } from "./site-content";
+
+describe("site-content (généré par l'Atelier)", () => {
+  it("porte un titre, un slogan et au moins deux sections", () => {
+    expect(SITE_CONTENT.title.length).toBeGreaterThanOrEqual(3);
+    expect(SITE_CONTENT.tagline.length).toBeGreaterThanOrEqual(10);
+    expect(SITE_CONTENT.sections.length).toBeGreaterThanOrEqual(2);
+    for (const s of SITE_CONTENT.sections) {
+      expect(s.heading.length).toBeGreaterThanOrEqual(3);
+      expect(s.body.length).toBeGreaterThanOrEqual(20);
+    }
+  });
+});
+`;
+
+/** Gabarits de tests déterministes — famille `generate.tests` (spec 081). */
+export function testFiles(): ScaffoldFile[] {
+  return [
+    { path: "vitest.config.ts", lang: "ts", generatedBy: "template", content: VITEST_CONFIG },
+    { path: "src/lib/site-content.test.ts", lang: "ts", generatedBy: "template", content: SITE_CONTENT_TEST },
   ];
 }
