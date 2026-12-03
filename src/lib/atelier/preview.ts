@@ -98,7 +98,9 @@ function assertSafeRelPath(p: string): void {
   }
 }
 
-const NPM = process.platform === "win32" ? "npm.cmd" : "npm";
+// npm.cmd exige shell:true sous Windows (Node refuse EINVAL sinon) ;
+// sur POSIX, shell reste false — argv passé tel quel, pas d'injection.
+const NPM_SHELL = process.platform === "win32";
 
 export class PreviewManager {
   private sessions = new Map<string, PreviewSession>();
@@ -221,10 +223,10 @@ export class PreviewManager {
     const spawnFn = this.deps.spawnFn ?? spawn;
     const started = this.deps.nowFn?.() ?? Date.now();
     await new Promise<void>((resolve, reject) => {
-      const child = spawnFn(NPM, ["install", "--no-audit", "--no-fund"], {
+      const child = spawnFn(NPM_SHELL ? "npm.cmd" : "npm", ["install", "--no-audit", "--no-fund"], {
         cwd: s.dir,
         env: { ...process.env, CI: "1" },
-        shell: false,
+        shell: NPM_SHELL,
         windowsHide: true,
       });
       let out = "";
@@ -248,10 +250,10 @@ export class PreviewManager {
   private async startDev(s: PreviewSession): Promise<void> {
     if (!s.port) s.port = await this.allocatePort();
     const spawnFn = this.deps.spawnFn ?? spawn;
-    const child = spawnFn(NPM, ["run", "dev", "--", "-p", String(s.port)], {
+    const child = spawnFn(NPM_SHELL ? "npm.cmd" : "npm", ["run", "dev", "--", "-p", String(s.port)], {
       cwd: s.dir,
       env: { ...process.env, PORT: String(s.port), BROWSER: "none" },
-      shell: false,
+      shell: NPM_SHELL,
       windowsHide: true,
     });
     s.child = child;
@@ -316,7 +318,9 @@ export class PreviewManager {
         await this.startDev(s);
       } catch (e) {
         s.state = "error";
-        s.detail = e instanceof KernelError ? String(e.publicMessage ?? e.message).slice(0, 300) : "preview_failed";
+        s.detail = e instanceof KernelError
+          ? String(e.publicMessage ?? e.message).slice(0, 300)
+          : this.tail(`${e instanceof Error ? `${e.name}: ${e.message}` : String(e)}`).slice(0, 300) || "preview_failed";
         await this.killChild(s);
       }
     })();
