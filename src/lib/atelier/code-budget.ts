@@ -18,9 +18,12 @@ const HARD_TIMEOUT = 240_000;
 
 export const CODE_BUDGETS: Readonly<Record<CodeStageKey, CodeBudget>> = {
   squelette: { maxFiles: 20, maxFileChars: MAX_FILE_CHARS, maxLlmCalls: 0, timeoutMs: 30_000 },
-  donnees: { maxFiles: 8, maxFileChars: MAX_FILE_CHARS, maxLlmCalls: 0, timeoutMs: 30_000 },
-  metier: { maxFiles: 10, maxFileChars: MAX_FILE_CHARS, maxLlmCalls: 2, timeoutMs: 120_000 },
-  interface: { maxFiles: 40, maxFileChars: MAX_FILE_CHARS, maxLlmCalls: 0, timeoutMs: 30_000 },
+  // donnees : 2 docs LLM (mcd-mld + schema-sql) avant dérivation DDL.
+  donnees: { maxFiles: 8, maxFileChars: MAX_FILE_CHARS, maxLlmCalls: 2, timeoutMs: 120_000 },
+  // metier : 1 appel (contenu JSON zod).
+  metier: { maxFiles: 10, maxFileChars: MAX_FILE_CHARS, maxLlmCalls: 1, timeoutMs: 120_000 },
+  // interface : 1 appel max (repli LLM design ; catalogue/brief = 0).
+  interface: { maxFiles: 40, maxFileChars: MAX_FILE_CHARS, maxLlmCalls: 1, timeoutMs: 120_000 },
   tests: { maxFiles: 8, maxFileChars: MAX_FILE_CHARS, maxLlmCalls: 0, timeoutMs: 30_000 },
   readme: { maxFiles: 4, maxFileChars: MAX_FILE_CHARS, maxLlmCalls: 0, timeoutMs: 15_000 },
 };

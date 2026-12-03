@@ -19,9 +19,11 @@ describe("code-budget (spec 081)", () => {
     }
   });
 
-  it("metier est la seule famille avec des appels LLM", () => {
-    expect(budgetForStage("metier").maxLlmCalls).toBeGreaterThan(0);
-    for (const k of STAGES.filter((s) => s !== "metier")) {
+  it("appels LLM par famille : donnees 2 (docs), metier 1, interface 1 (repli design), reste 0", () => {
+    expect(budgetForStage("donnees").maxLlmCalls).toBe(2);
+    expect(budgetForStage("metier").maxLlmCalls).toBe(1);
+    expect(budgetForStage("interface").maxLlmCalls).toBe(1);
+    for (const k of ["squelette", "tests", "readme"] as CodeStageKey[]) {
       expect(budgetForStage(k).maxLlmCalls).toBe(0);
     }
   });

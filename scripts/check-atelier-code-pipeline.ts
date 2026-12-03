@@ -38,7 +38,7 @@ function pureChecks() {
 
   // Budgets
   check("budgets bornés", CODE_STAGES.every((s) => budgetViolations(s).length === 0));
-  check("metier seul avec LLM", budgetForStage("metier").maxLlmCalls > 0 && CODE_STAGES.filter((s) => s !== "metier").every((s) => budgetForStage(s).maxLlmCalls === 0));
+  check("budgets LLM par famille", budgetForStage("donnees").maxLlmCalls === 2 && budgetForStage("metier").maxLlmCalls === 1 && budgetForStage("interface").maxLlmCalls === 1 && ["squelette", "tests", "readme"].every((s) => budgetForStage(s as never).maxLlmCalls === 0));
   check("budgets complets", Object.keys(CODE_BUDGETS).length === 6);
 
   // checkCodeCoherence

@@ -29,6 +29,7 @@ import {
   type GenerateDeps,
 } from "./generate";
 import { generateMcdMld, generateSchemaSql } from "./docs";
+import { getDoc } from "./store";
 import type { CodeStageKey } from "./code-budget";
 
 export type { CodeStageKey };
@@ -133,16 +134,13 @@ async function emitSquelette(ctx: CodeStageContext): Promise<StageEmit> {
 }
 
 async function emitDonnees(ctx: CodeStageContext): Promise<StageEmit> {
-  const readDoc = ctx.deps.getDocFn;
+  const readDoc = ctx.deps.getDocFn ?? getDoc;
   // Les docs MCD/MLM et schéma SQL sont des générateurs LLM existants
   // (docs.ts) : ils persistent eux-mêmes via upsertDoc — idempotent.
   const mcd = ctx.deps.generateMcdMld ?? generateMcdMld;
   const schema = ctx.deps.generateSchemaSql ?? generateSchemaSql;
   await mcd(ctx.project, ctx.scope, ctx.deps);
   await schema(ctx.project, ctx.scope, ctx.deps);
-  if (!readDoc) {
-    throw KernelError.unavailable("Lecture de docs/schema-sql.md impossible (getDocFn absent).");
-  }
   const schemaDoc = await readDoc(ctx.scope.tenantId, ctx.scope.principalId, ctx.project.id, "docs/schema-sql.md");
   const ddl = extractSqlBlock(schemaDoc.body);
   return {
