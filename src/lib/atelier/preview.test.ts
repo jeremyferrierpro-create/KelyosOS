@@ -108,6 +108,17 @@ describe("PreviewManager", () => {
     expect(st.detail).toContain("npm install échoué");
   });
 
+  it("node_modules > budget → error node_modules_too_large (FR-004)", async () => {
+    const { deps: d } = deps({
+      dirSizeFn: () => 2, // budget maxNodeModulesBytes = 1
+    });
+    const mgr = new PreviewManager(d);
+    await mgr.start(KEY, PID, SCOPE.tenantId, SCOPE.principalId);
+    const final = await waitFor(mgr, KEY, ["error"], 5000);
+    expect(final).toBe("error");
+    expect((await mgr.status(KEY)).detail).toContain("node_modules");
+  });
+
   it("dev muet → dev_timeout nommé", async () => {
     const { deps: d } = deps({
       fetchFn: (async () => { throw new Error("refusé"); }) as typeof fetch,

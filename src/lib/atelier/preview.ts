@@ -12,7 +12,7 @@
  * - Tout est injectable (spawn/fetch/fs/store) pour les tests.
  */
 import { spawn, type ChildProcess } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, existsSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import net from "node:net";
@@ -81,6 +81,8 @@ export interface PreviewDeps {
   getFileFn?: typeof getFile;
   getProjectRowFn?: typeof getProjectRow;
   portProbeFn?: (port: number) => Promise<boolean>;
+  /** Taille d'un répertoire en octets (arrêt anticipé au-delà de `cap`). */
+  dirSizeFn?: (dir: string, capBytes: number) => number;
   budget?: Partial<PreviewBudget>;
   nowFn?: () => number;
 }
@@ -244,6 +246,34 @@ export class PreviewManager {
       });
     });
     s.installMs = (this.deps.nowFn?.() ?? Date.now()) - started;
+    // Budget disque (FR-004) : node_modules mesuré, dépassement → erreur nommée.
+    const size = this.dirSize(path.join(s.dir, "node_modules"), this.budget.maxNodeModulesBytes + 1);
+    if (size > this.budget.maxNodeModulesBytes) {
+      throw KernelError.unprocessable(
+        `node_modules trop volumineux (${Math.round(size / 1024 / 1024)} Mo > ${Math.round(this.budget.maxNodeModulesBytes / 1024 / 1024)} Mo).`,
+        { reason: "node_modules_too_large" },
+      );
+    }
+  }
+
+  /** Parcours borné : s'arrête dès que `capBytes` est dépassé. */
+  private dirSize(dir: string, capBytes: number): number {
+    const measure = this.deps.dirSizeFn;
+    if (measure) return measure(dir, capBytes);
+    let total = 0;
+    const walk = (d: string): void => {
+      if (total > capBytes || !existsSync(d)) return;
+      for (const entry of readdirSync(d, { withFileTypes: true })) {
+        if (total > capBytes) return;
+        const p = path.join(d, entry.name);
+        try {
+          if (entry.isDirectory()) walk(p);
+          else if (entry.isFile()) total += statSync(p).size;
+        } catch { /* fichier parti en cours d'écriture — ignoré */ }
+      }
+    };
+    walk(dir);
+    return total;
   }
 
   /** npm run dev sur port dédié — sonde HTTP ≤ devReadyTimeoutMs. */

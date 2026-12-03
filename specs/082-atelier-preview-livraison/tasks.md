@@ -27,3 +27,8 @@
 
 - [x] T013 `scripts/check-atelier-preview.ts` : sonde pure + `--live` SC-001/002/003 (install→dev→accueil→stop ; ZIP extrait→npm install→dev ; erreur nommée)
 - [x] T014 tsc+eslint+vitest verts ; evidence + commit + REGISTRE P106 → EN COURS
+
+## Phase 5: Convergence
+
+- [x] T015 Appliquer réellement `maxNodeModulesBytes` après `npm install` (mesure bornée de `node_modules`, dépassement → `error`/`install_failed` nommé) per FR-004 (partial)
+- [x] T016 Mesurer SC-002 en live : ZIP `buildInstallableZip` extrait → `npm install && npm run dev` → page servie → kill per SC-002 (partial)
