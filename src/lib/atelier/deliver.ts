@@ -33,6 +33,8 @@ import { generateMentionsLegales, generateReadme, type GenerateDocDeps } from ".
 import { pushDeliverableToGithub, type GithubFile, type PushResult } from "./github";
 import { buildZipStore, type ZipEntry } from "./zip";
 import { getDoc, getProjectRow, listDocsMeta, listFilesMeta, getFile } from "./store";
+import { CANONICAL_DOCS } from "./docs";
+import { renderDocPdf } from "./pdf";
 
 export const DELIVER_TOOL = "atelier.deliver.push";
 
@@ -50,6 +52,12 @@ export interface DeliverDeps extends GenerateDocDeps {
   generateReadmeFn?: typeof generateReadme;
   pushFn?: typeof pushDeliverableToGithub;
   readCredentialFn?: typeof readCredential;
+  /** spec 082 : rendu PDF injectable (tests) — défaut Playwright réel. */
+  renderPdfFn?: typeof renderDocPdf;
+  /** spec 082 : timeout par PDF (défaut 30 s). */
+  pdfTimeoutMs?: number;
+  /** spec 082 : lecture projet injectable (tests) — défaut store. */
+  getProjectRowFn?: typeof getProjectRow;
   approvalStore?: ApprovalStore | null;
   missionStore?: ReturnType<typeof defaultMissionStore>;
   createMissionFn?: typeof createMission;
@@ -122,6 +130,87 @@ export async function buildDeliverableZip(
 ): Promise<{ zip: Buffer; stats: DeliverableStats }> {
   const { entries, stats } = await collectDeliverable(projectId, scope, deps);
   return { zip: buildZipStore(entries), stats };
+}
+
+// --- spec 082 : ZIP installable -----------------------------------------------
+
+export interface InstallableStats extends DeliverableStats {
+  pdfs: number;
+  /** Docs canoniques dont le PDF a échoué — listés nommément, jamais skippés en silence. */
+  pdfFailures: string[];
+}
+
+const PDF_TIMEOUT_MS = 30_000;
+const PDF_SLUG_RE = /^[a-z0-9-]+$/;
+
+function pdfSlug(docPath: string): string {
+  return docPath.replace(/^docs\//, "").replace(/\.md$/, "").replace(/[^a-z0-9-]+/gi, "-").toLowerCase();
+}
+
+/**
+ * ZIP « machine propre » : `package.json` à la RACINE (npm install &&
+ * npm run dev fonctionnent à l'extraction), docs sous `docs/`, PDFs sous
+ * `pdf/`, README racine. Le code n'est PLUS sous `code/` — cette vue est
+ * distincte du push GitHub #09 qui conserve son layout `code/`.
+ *
+ * PDFs : un par doc canonique présent, bornés (timeout/durée), échecs
+ * nommés dans `stats.pdfFailures` — jamais bloquants pour le code.
+ */
+export async function buildInstallableZip(
+  projectId: string,
+  scope: Scope,
+  deps: DeliverDeps = {},
+): Promise<{ zip: Buffer; stats: InstallableStats }> {
+  const { entries, stats } = await collectDeliverable(projectId, scope, deps);
+  const rowFn = deps.getProjectRowFn ?? getProjectRow;
+  const project = await rowFn(scope.tenantId, scope.principalId, projectId);
+  const brief = (project.brief ?? {}) as Parameters<typeof renderDocPdf>[0]["brief"];
+
+  const zipEntries: ZipEntry[] = [];
+  const docBodies = new Map<string, string>();
+  for (const e of entries) {
+    if (e.path.startsWith("code/")) {
+      zipEntries.push({ path: e.path.slice(5), content: e.content });
+    } else {
+      if (e.path.endsWith(".md")) docBodies.set(e.path, String(e.content));
+      zipEntries.push(e);
+    }
+  }
+
+  // PDFs bornés — un échec est nommé, pas silencieux.
+  const render = deps.renderPdfFn ?? renderDocPdf;
+  const timeoutMs = deps.pdfTimeoutMs ?? PDF_TIMEOUT_MS;
+  const pdfFailures: string[] = [];
+  let pdfs = 0;
+  for (const docPath of CANONICAL_DOCS) {
+    const body = docBodies.get(docPath);
+    if (body === undefined) continue; // doc absent → pas de PDF à promettre
+    const slug = pdfSlug(docPath);
+    if (!PDF_SLUG_RE.test(slug)) { pdfFailures.push(docPath); continue; }
+    try {
+      const pdf = await Promise.race([
+        render({
+          projectId,
+          projectName: project.name,
+          brief,
+          docPath,
+          docTitle: docPath.split("/").pop() ?? docPath,
+          docVersion: 1,
+          body,
+        }),
+        new Promise<never>((_, rej) => setTimeout(() => rej(new Error("pdf_timeout")), timeoutMs)),
+      ]);
+      zipEntries.push({ path: `pdf/${slug}.pdf`, content: new Uint8Array(pdf) });
+      pdfs += 1;
+    } catch {
+      pdfFailures.push(docPath);
+    }
+  }
+
+  return {
+    zip: buildZipStore(zipEntries),
+    stats: { ...stats, entries: zipEntries.length, pdfs, pdfFailures },
+  };
 }
 
 // --- Étape `deliver` : agrégation des checks (T041) -----------------------------

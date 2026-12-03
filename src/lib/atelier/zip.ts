@@ -27,7 +27,8 @@ export function crc32(buf: Buffer): number {
 export interface ZipEntry {
   /** Chemin dans l'archive, ex. `docs/cdc.md` — jamais de `..` ni de `/` initial. */
   path: string;
-  content: string;
+  /** spec 082 : `string` → UTF-8 ; `Uint8Array` → octets bruts (PDF binaires). */
+  content: string | Uint8Array;
 }
 
 function dosDateTime(d: Date): { time: number; date: number } {
@@ -63,7 +64,9 @@ export function buildZipStore(entries: ZipEntry[], now: Date = new Date()): Buff
       throw new Error(`Chemin d'archive invalide : « ${entry.path.slice(0, 60)} »`);
     }
     const name = Buffer.from(entry.path, "utf8");
-    const data = Buffer.from(entry.content, "utf8");
+    const data = typeof entry.content === "string"
+      ? Buffer.from(entry.content, "utf8")
+      : Buffer.from(entry.content);
     const crc = crc32(data);
 
     const local = Buffer.alloc(30);

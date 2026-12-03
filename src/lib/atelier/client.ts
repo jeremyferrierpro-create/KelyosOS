@@ -125,7 +125,25 @@ export const atelierApi = {
     `/api/atelier/projects/${encodeURIComponent(projectId)}/pdf?path=${encodeURIComponent(path)}`,
   zipUrl: (projectId: string) =>
     `/api/atelier/projects/${encodeURIComponent(projectId)}/deliver/zip`,
+
+  // spec 082 : preview navigateur — état réel, actions gouvernées.
+  getPreview: (projectId: string) =>
+    call<PreviewStatus>(`/api/atelier/projects/${encodeURIComponent(projectId)}/preview`),
+
+  previewAction: (projectId: string, action: "start" | "stop" | "restart") =>
+    call<PreviewStatus>(`/api/atelier/projects/${encodeURIComponent(projectId)}/preview`, {
+      method: "POST",
+      body: JSON.stringify({ action }),
+    }),
 };
+
+export interface PreviewStatus {
+  state: "stopped" | "installing" | "starting" | "running" | "error";
+  port: number | null;
+  detail: string | null;
+  url: string | null;
+  installMs: number | null;
+}
 
 export interface DeliverProposal {
   missionId: string;

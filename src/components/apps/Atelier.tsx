@@ -20,6 +20,7 @@ import CodePanel from "./atelier/CodePanel";
 import DeliverPanel from "./atelier/DeliverPanel";
 import DocsPanel from "./atelier/DocsPanel";
 import PipelinePanel from "./atelier/PipelinePanel";
+import PreviewPanel from "./atelier/PreviewPanel";
 import Production from "./Production";
 
 const STEP_LABELS: Record<StepKey, string> = {
@@ -31,7 +32,7 @@ const STEP_LABELS: Record<StepKey, string> = {
   deliver: "Livrer",
 };
 
-type Tab = "brief" | "pipeline" | "docs" | "code" | "deliver" | "activity";
+type Tab = "brief" | "pipeline" | "docs" | "code" | "preview" | "deliver" | "activity";
 
 export default function Atelier() {
   const [projects, setProjects] = useState<ProjectListItem[]>([]);
@@ -109,6 +110,7 @@ export default function Atelier() {
     { id: "pipeline", label: "Pipeline" },
     { id: "docs", label: "Docs" },
     { id: "code", label: "Code" },
+    { id: "preview", label: "Preview" },
     { id: "deliver", label: "Livraison" },
     { id: "activity", label: "Activité" },
   ];
@@ -190,6 +192,15 @@ export default function Atelier() {
         ) : (
           <p className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-[13px] text-text2">
             Sélectionnez un projet pour voir son code généré.
+          </p>
+        ))}
+
+      {tab === "preview" &&
+        (detail ? (
+          <PreviewPanel projectId={detail.project.id} />
+        ) : (
+          <p className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-[13px] text-text2">
+            Sélectionnez un projet pour prévisualiser le code généré.
           </p>
         ))}
 
