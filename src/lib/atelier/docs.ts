@@ -38,6 +38,7 @@ import { findSecretLike } from "./secrets";
 import { getDoc, getFile, listDocsMeta, listFilesMeta, upsertDoc } from "./store";
 import type { ProjectView } from "./store";
 import { checkCodeCoherence, codeCheckMarkdown, packageDeps } from "./code-check";
+import { getDevisErpStatus, type DevisErpStatus } from "./devis-erp";
 
 export const CDC_DOC_PATH = "docs/cdc.md";
 export const CDC_DOC_TITLE = "Cahier des charges";
@@ -67,6 +68,11 @@ export interface GenerateDocDeps {
    * test ; par défaut lus via le store (bornés par MAX_PROJECT_FILES).
    */
   codeFilesFn?: (tenantId: string, principalId: string, projectId: string) => Promise<Array<{ path: string; content: string }>>;
+  /**
+   * spec 083 : état devis→ERP lu des artefacts pour la section
+   * « Devis ERP ». Injectable en test ; par défaut `getDevisErpStatus`.
+   */
+  devisErpStatusFn?: (projectId: string, scope: { tenantId: string; principalId: string }) => Promise<DevisErpStatus>;
 }
 
 /** Lecture bornée de tous les fichiers projet (verify, spec 081). */
@@ -509,6 +515,34 @@ export async function generateVerificationReport(
     checks.push({ label: "cohérence code", ok: true, measured: "aucun fichier projet — étape generate non exécutée" });
   }
 
+  // spec 083 : état de la liaison devis→ERP — lu des artefacts, jamais
+  // déduit. Absence de sync = informatif, pas un échec du rapport.
+  const devisStatusFn = deps.devisErpStatusFn ?? ((pid, sc) => getDevisErpStatus(pid, sc));
+  const devisStatus = await devisStatusFn(project.id, scope).catch(() => null);
+  let devisSection = "";
+  if (devisStatus) {
+    const measured = devisStatus.liaison
+      ? `document ${devisStatus.liaison.number ?? devisStatus.liaison.documentId} · sync ${devisStatus.liaison.syncedAt.slice(0, 10)}`
+      : devisStatus.quote === "present"
+        ? "quote extraite, non synchronisée"
+        : devisStatus.quote === "invalid"
+          ? "artefact quote invalide"
+          : "quote non générée";
+    checks.push({
+      label: "devis ERP",
+      ok: devisStatus.liaison !== null || devisStatus.quote !== "invalid",
+      measured: devisStatus.lastError ? `${measured} — dernière erreur : ${devisStatus.lastError}` : measured,
+    });
+    devisSection = [
+      "## Devis ERP",
+      "",
+      `- Quote structurée : **${devisStatus.quote}**`,
+      `- Liaison ERP : ${devisStatus.liaison ? `document \`${devisStatus.liaison.documentId}\` (${devisStatus.liaison.number ?? "sans numéro"})` : "aucune"}`,
+      `- Dernière erreur : ${devisStatus.lastError ?? "aucune"}`,
+      "",
+    ].join("\n");
+  }
+
   const allOk = checks.every((c) => c.ok);
   const lines = [
     `# Rapport de vérification — ${project.name}`,
@@ -521,6 +555,7 @@ export async function generateVerificationReport(
     ...checks.map((c) => `- [${c.ok ? "x" : " "}] ${c.label} — ${c.measured}`),
     "",
     ...(codeSection ? [codeSection, ""] : []),
+    ...(devisSection ? [devisSection] : []),
     "## Périmètre de ce rapport",
     "",
     "Ce rapport couvre la présence, la taille et l'absence de secrets connus",
