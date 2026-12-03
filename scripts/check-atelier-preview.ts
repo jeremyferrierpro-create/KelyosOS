@@ -150,9 +150,12 @@ async function liveChecks() {
   check("projet créé", !!projectId, projectId ?? "");
   if (!projectId) return;
 
-  // Lancer specify→generate via les étapes (long — poll état)
+  // Lancer specify→generate via les étapes (long — poll état).
+  // Le POST /run est synchrone et peut dépasser le timeout headers du
+  // client (~300 s) : le serveur continue — on avale l'échec réseau et
+  // on se fie à l'état persisté de l'étape.
   for (const step of ["specify", "plan", "tasks", "generate"]) {
-    await api(`/api/atelier/projects/${projectId}/steps/${step}/run`, "POST", {});
+    await api(`/api/atelier/projects/${projectId}/steps/${step}/run`, "POST", {}).catch(() => null);
     const t0 = Date.now();
     let state = "";
     while (Date.now() - t0 < 600_000) {

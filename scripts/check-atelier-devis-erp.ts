@@ -55,7 +55,7 @@ async function syncChecks() {
   const docs = new Map<string, string>([["docs/.engine/devis-quote.md", JSON.stringify(QUOTE)]]);
   const getDocFn = async (_t: string, _p: string, _i: string, path: string) => {
     const b = docs.get(path);
-    if (b === undefined) throw new KernelError("notFound", "absent");
+    if (b === undefined) throw KernelError.notFound("absent");
     return { id: "x", projectId: PID, path, title: path, body: b, generatedBy: "template", provenance: {}, version: 1, updatedAt: "" } as never;
   };
   const upsertDocFn = async (_t: string, _p: string, _i: string, d: { path: string; body: string }) => { docs.set(d.path, d.body); return {} as never; };
@@ -103,6 +103,16 @@ async function liveChecks() {
   const SCOPES = [...DEFAULT_REAL_USER_SCOPES, "atelier:read", "atelier:write", "crm:read", "crm:write", "erp:read", "erp:write"];
   await provisionRealUser({ email, password: pw, tenantSlug: `dv-${stamp}`, label: "devis-erp", scopes: SCOPES });
 
+  // Le pack légal de TVA est indexé sur kernel_tenants.country_code —
+  // provisionRealUser ne le fixe pas ; on pose FR pour que la route ERP
+  // ait un pack réel à juger (fixture de test explicite).
+  {
+    const { getDb } = await import("../src/lib/db");
+    const { kernelTenants } = await import("../src/lib/db/schema");
+    const { eq } = await import("drizzle-orm");
+    await getDb().update(kernelTenants).set({ countryCode: "FR" }).where(eq(kernelTenants.slug, `dv-${stamp}`));
+  }
+
   const login = await fetch(`${BASE}/api/auth/login`, {
     method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ email, password: pw }),
@@ -124,7 +134,10 @@ async function liveChecks() {
       idea: "Application de gestion pour une association de quartier avecadhérents et événements.",
       domain: "association", style: "sobre", colors: "bleu",
       goal: "Gérer les membres, les cotisations et le planning des événements.",
-      constraints: "",
+      // Le brief ne porte pas de champ client dédié : on le déclare dans
+      // les contraintes — la quote LLM doit l'extraire (contact_required
+      // sinon, comportement honnête couvert par les tests unitaires).
+      constraints: "Client : Association Les Tilleuls, contact marie@tilleuls.fr. TVA 20 %.",
     },
   });
   const projectId = proj.env?.data?.project?.id ?? proj.env?.data?.id;

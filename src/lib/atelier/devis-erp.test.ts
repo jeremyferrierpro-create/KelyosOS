@@ -44,7 +44,7 @@ function storeDeps(docs: Map<string, string> = new Map()) {
     docs,
     getDocFn: async (_t: string, _p: string, _id: string, path: string) => {
       const body = docs.get(path);
-      if (body === undefined) throw new KernelError("notFound", "absent");
+      if (body === undefined) throw KernelError.notFound("absent");
       return docView(path, body);
     },
     upsertDocFn: async (_t: string, _p: string, _id: string, doc: { path: string; body: string }) => {

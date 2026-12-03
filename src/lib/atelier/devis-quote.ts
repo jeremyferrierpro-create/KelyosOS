@@ -28,13 +28,28 @@ const QuoteLineSchema = z.object({
     .max(MAX_UNIT_PRICE_CENTS),
   /** Taux de TVA en points de base — requis, jamais inventé (la route ERP le juge au pack légal). */
   taxBps: z.number().int().min(0).max(10_000),
+}).superRefine((line, ctx) => {
+  // Points de base : 1..100 ressemble à un pourcentage mal converti
+  // (ex. 23 pour « 23 % » au lieu de 2300) — refus explicite pour que la
+  // tentative suivante reçoive le message. 0 = exonéré reste valide.
+  if (line.taxBps > 0 && line.taxBps <= 100) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["taxBps"],
+      message: `taxBps=${line.taxBps} ressemble à un pourcentage ; attendu en points de base (ex. 2000 pour 20 %, 550 pour 5,5 %).`,
+    });
+  }
 });
 
-const QuoteClientSchema = z.object({
-  name: z.string().trim().min(1).max(200),
-  email: z.string().trim().email().max(200).optional(),
-  phone: z.string().trim().max(40).optional(),
-});
+const QuoteClientSchema = z.preprocess(
+  // Tolérance bornée : une chaîne = un nom de client, jamais un objet inventé.
+  (v) => (typeof v === "string" && v.trim() ? { name: v.trim().slice(0, 200) } : v),
+  z.object({
+    name: z.string().trim().min(1).max(200),
+    email: z.string().trim().email().max(200).optional(),
+    phone: z.string().trim().max(40).optional(),
+  }),
+);
 
 const QuoteAcompteSchema = z
   .object({
@@ -53,7 +68,11 @@ export const DevisQuoteSchema = z.object({
   paymentTermsDays: z.number().int().min(0).max(365).nullable().default(null),
   paymentTermsText: z.string().trim().max(500).nullable().default(null),
   acompte: QuoteAcompteSchema.nullable().default(null),
-  conditions: z.string().trim().max(1500).nullable().default(null),
+  conditions: z.preprocess(
+    // Tolérance bornée : un tableau de chaînes = plusieurs conditions jointes.
+    (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string").join(" ; ").slice(0, 1500) || null : v),
+    z.string().trim().max(1500).nullable(),
+  ).default(null),
 });
 
 export type DevisQuote = z.infer<typeof DevisQuoteSchema>;

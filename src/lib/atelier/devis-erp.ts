@@ -109,19 +109,46 @@ async function writeJsonArtifact(
 
 const QUOTE_PROMPT =
   "Tu es le responsable chiffrage de l'Atelier KelyOS. À partir du brief " +
-  "entre <brief>, produis la partie FINANCIÈRE du devis en JSON STRICT : " +
-  "{currency, client|null, lines[], paymentTermsDays|null, paymentTermsText|null, " +
-  "acompte|null, conditions|null}. Chaque ligne : {description, quantity, " +
-  "unitPriceCents, taxBps}. Réponds UNIQUEMENT par l'objet JSON, sans prose, " +
-  "sans montant inventé hors brief : si le brief ne chiffre rien, produis " +
-  "des lignes avec unitPriceCents: 0 et conditions 'à chiffrer'.";
+  "entre <brief>, produis la partie FINANCIÈRE du devis en JSON STRICT. " +
+  "Réponds UNIQUEMENT par un objet JSON, sans prose, sans montant inventé " +
+  "hors brief : si le brief ne chiffre rien, produis des lignes avec " +
+  "unitPriceCents: 0 et conditions: \"à chiffrer\".\n\n" +
+  "FORME EXACTE (types obligatoires) :\n" +
+  '{"currency":"EUR","client":null ou {"name":"...","email":"..."},' +
+  '"lines":[{"description":"...","quantity":1,"unitPriceCents":0,"taxBps":2000}],' +
+  '"paymentTermsDays":null ou nombre,"paymentTermsText":null ou "...",' +
+  '"acompte":null ou {"percentBps":3000},"conditions":null ou "..."}\n\n' +
+  "RÈGLES : client est un OBJET ou null (jamais une chaîne) ; taxBps est en " +
+  "POINTS DE BASE (2000 = 20 %, jamais 20) ; quantity est un nombre (1.5 = " +
+  "1,5 jour) ; unitPriceCents est un ENTIER de centimes ; conditions est une " +
+  "CHAÎNE ou null (jamais un tableau).";
 
 function extractJson(text: string): unknown {
   const cleaned = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
   const start = cleaned.indexOf("{");
-  const end = cleaned.lastIndexOf("}");
-  if (start < 0 || end <= start) throw new SyntaxError("pas de JSON");
-  return JSON.parse(cleaned.slice(start, end + 1));
+  if (start < 0) throw new SyntaxError("pas de JSON");
+  // Accolades équilibrées depuis le premier « { », chaînes et échappements
+  // respectés — les petits modèles ajoutent souvent une « } » parasite ou
+  // du texte après l'objet ; un slice naïf first→last casse le parse.
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = start; i < cleaned.length; i++) {
+    const ch = cleaned[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') inString = true;
+    else if (ch === "{") depth++;
+    else if (ch === "}") {
+      depth--;
+      if (depth === 0) return JSON.parse(cleaned.slice(start, i + 1));
+    }
+  }
+  throw new SyntaxError("JSON non terminé");
 }
 
 async function generateQuoteViaLlm(
@@ -132,18 +159,33 @@ async function generateQuoteViaLlm(
   const provider = deps.provider ?? createOllamaProvider({ config });
   const model = modelForRole("doc", config);
   const brief = briefSchema.parse(project.brief);
-  const out = await provider.generateText(
-    [
+  const opts = { role: "doc" as const, model, maxChars: 8000, numPredict: 2048, timeoutMs: Math.min(config.planTimeoutMs * 2, 120_000) };
+
+  // Deux tentatives max : la seconde reçoit les problèmes zod en retour
+  // (« taxBps ressemble à un pourcentage… ») — jamais plus, jamais sans borne.
+  let feedback = "";
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const messages: { role: "system" | "user"; content: string }[] = [
       { role: "system", content: QUOTE_PROMPT },
-      { role: "user", content: `<brief>\n${JSON.stringify(brief)}\n</brief>` },
-    ],
-    { role: "doc", model, maxChars: 8000, numPredict: 2048, timeoutMs: Math.min(config.planTimeoutMs * 2, 120_000) },
-  );
-  const quote = DevisQuoteSchema.parse(extractJson(out.text));
-  if (findSecretLike(JSON.stringify(quote))) {
-    throw KernelError.unprocessable("Quote refusée : forme de secret détectée.", { reason: "output_rejected" });
+      { role: "user", content: `<brief>\n${JSON.stringify(brief)}\n</brief>${feedback}` },
+    ];
+    const out = await provider.generateText(messages, opts);
+    try {
+      const quote = DevisQuoteSchema.parse(extractJson(out.text));
+      if (findSecretLike(JSON.stringify(quote))) {
+        throw KernelError.unprocessable("Quote refusée : forme de secret détectée.", { reason: "output_rejected" });
+      }
+      return quote;
+    } catch (e) {
+      if (e instanceof KernelError) throw e;
+      if (attempt === 1 || !(e instanceof z.ZodError || e instanceof SyntaxError)) throw e;
+      const detail = e instanceof z.ZodError
+        ? e.issues.slice(0, 5).map((i) => `${i.path.join(".")}: ${i.message}`).join(" ; ")
+        : "réponse sans JSON valide";
+      feedback = `\n\nTA PRECEDENTE REPONSE ETAIT INVALIDE (${detail}). Corrige en respectant STRICTEMENT la forme et les unites (taxBps en points de base).`;
+    }
   }
-  return quote;
+  throw KernelError.unprocessable("Quote refusée : JSON ou schéma invalide.", { reason: "quote_invalid" });
 }
 
 /**
