@@ -10,7 +10,7 @@ testable indépendamment.
 
 ## Phase 1 — Setup
 
-- [ ] T001 Vérifier l'absence de hooks `.specify/extensions.yml` et créer `specs/071-pipeline-intentions-vocales/tasks.md` (ce fichier)
+- [x] T001 Vérifier l'absence de hooks `.specify/extensions.yml` et créer `specs/071-pipeline-intentions-vocales/tasks.md` (ce fichier)
 
 ## Phase 2 — Fondations (bloquant pour US1)
 
@@ -114,9 +114,9 @@ agenda_soon ; approval_stale=0 déclaré — pas de route plate datée),
 lastRunStatus joint dans GET /api/routines. 39 tests unitaires verts,
 tsc EXIT 0, eslint 0 erreur.
 
-**Reste ouvert** : T009 (méta-cognition planification), T016 niveau 2
-(oralise brain), T017-T019/T021 (vérifs launch/annoncé/accusé/timeouts),
-T026-T030 (sonde live, E2E, portes, evidence finale).
+**Reste ouvert** (analyze 04/12 — T026-T030 cochées depuis) : T009
+(méta-cognition planification), T016 niveau 2 (oralise brain),
+T017-T019/T021 (vérifs launch/annoncé/accusé/timeouts).
 
 **Portes jouées 29/11** : sonde `check-voice-intent.ts` **19/19** live ;
 E2E `voice-intent.spec.ts` **3/3** (status enrichi, « stop »→control.stop

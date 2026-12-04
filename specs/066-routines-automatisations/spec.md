@@ -1,6 +1,10 @@
 # Spec 066 — Routines & automatisations (Kelyos agit sans qu'on le lui demande)
 
-> Statut : **ADMise le 16/11/2026** — en attente de `/speckit.plan`.
+> Statut : **PLANIFIÉE + IMPLÉMENTÉE le 16/11/2026** — P1–P3 livrés
+> (migration 0042/0043, runner gouverné, routes /api/routines, voix,
+> briefing at_launch prouvé live 6,4 s, UI RoutinesSection) ; reste T012
+> (preuve scheduler au boot) + couverture FR-004 oralisation et FR-011
+> proposition d'envoi (cf. analyze 04/12).
 > Origine : question propriétaire « le coffre peut-il déclencher des
 > actions ? » → réponse honnête : non, il faut un ordonnanceur.
 > Références : specs/064 (coffre), specs/065 (agent poste), #09.

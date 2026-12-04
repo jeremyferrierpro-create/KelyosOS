@@ -16,8 +16,4 @@
 - [x] T009 persona clone (spec 066 FR-009) + prompts système
 - [x] T010 **briefing de lancement** (FR-010..012) — `composeBriefingText` (mail.list×5 + pipeline + agenda → cerveau converse) + `GET /api/voice/briefing` + greeting auto au montage VoicePanel + pseudo-action `briefing.daily` (routine/schedule/at_launch) — **prouvé live 6,4 s** : réponse honnête « pas de boîte mail connectée »
 - [x] T011 UI routines — `RoutinesSection` dans le Dashboard (groupe Pilotage) : liste owner-scoped, exécution `runNow`, activation/désactivation, suppression ; notices 401/403 honnêtes. Création toujours vocale.
-- [~] T012 preuve live : API+runner prouvés (12/12 check-routines.ts) ; reste la preuve du scheduler automatique au prochain boot 
-
-## Reste
-- Relancer le serveur de dev pour activer le scheduler + routes.
-- T010 : composer le briefing (mail.list + crm.pipeline.summary + calendar.list + synthèse cerveau) comme routine `at_launch` par défaut.
+- [~] T012 preuve live : API+runner prouvés (12/12 check-routines.ts) ; reste la preuve du scheduler automatique au prochain boot (serveur redémarré 04/12 — scheduler `startRoutineScheduler()` câblé dans instrumentation ; preuve d'exécution automatique à observer au prochain boot réel)
