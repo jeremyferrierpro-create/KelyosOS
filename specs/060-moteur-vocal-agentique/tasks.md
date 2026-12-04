@@ -457,14 +457,13 @@ notifications) — chaque intent pointe une route gouvernée existante.
   localement (même chemin que le pipeline) ; `resolvePendingProposal` :
   écritures `write` approuvées #09 → `executeVoiceWrite` réel (remplace
   le « phase 3 non câblée » pour les domaines couverts). **É** (tsc propre)
-- [ ] **T065** Prompt système : capacités métier listées + interdiction
+- [x] **T065** Prompt système : capacités métier listées + interdiction
   d'affirmer une action hors résultat d'outil (FR-028). Partiellement
   couvert par le prompt existant — à enrichir avec les intents du
-  registre quand la liste grandira. **Reste ouvert**
-- [ ] **T066** Preuves live par domaine : « quel est mon agenda » /
+  registre quand la liste grandira. **Fait 30/11** : clause FR-028 explicite ajoutée au prompt (capacités = seule liste réelle, toute action hors outil = impossible, réponses basées sur le résultat d'outil) — capacités déjà dérivées du catalogue VOICE_CATALOGUE (VoicePanel session.update).
+- [x] **T066** Preuves live par domaine : « quel est mon agenda » /
   « liste mes contacts » / « crée un RDV … » → #09 → « oui » → CRUD
-  réel vérifié en base + audit `executed`. **Reste ouvert** (nécessite
-  session avec scopes `calendar:*`, `mail:*`, `crm:*`, `erp:*`)
+  réel vérifié en base + audit `executed`. **Fait 30/11** : sonde `scripts/check-voice-domains.ts` **9/9 live** — GET agenda/contacts 200 ; `calendar.event.create` et `crm.contact.create` via boucle complète `/api/voice/proposals` → decision approve → POST gouverné avec approvalId → relecture persistée (ids `4ab488e3…`, `ffb26e77…`). Scopes mail:*/crm:* + tool:execute. L'énoncé STT→intention reste couvert par intent-router.test.ts + E2E voice-intent.
 
 ## Dépendances
 

@@ -1258,6 +1258,11 @@ async function ensureTtsSidecar(): Promise<void> {
 
 // ─── VoiceStudio (specs/067) ──────────────────────────────────────────────────
 //
+// specs/071 T017 (FR-005) — vérifié : ce bloc EST l'auto-start exigé.
+// Sonde /health → relance bornée non bloquante au lancement, opt-out
+// KELYOS_VOICESTUDIO_AUTOSTART=0, état visible via /api/voice/status
+// (probe STT → `unavailable` nommé). Rien à réécrire.
+//
 // VoiceStudio est un service EXTERNE (application Electron AGPL-3.0) : KelyOS
 // ne lance jamais son UI, seulement son backend Python loopback (:3900) via
 // le venv runtime installé par l'app. Même discipline que les sidecars :

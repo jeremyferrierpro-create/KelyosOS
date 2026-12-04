@@ -28,7 +28,7 @@ généraliste ne voit que la conversation.
 - [x] T006 [US1] Couvrir les 9 intentions dans le lexique : `control.stop` (« stop », « tais-toi », « silence »), `action.app`, `action.system`, `meta.briefing`, `meta.debriefing`, `meta.memory`, `create.content`, `question.knowledge`, `conversation` — motifs FR prioritaires, non-match → conversation
 - [x] T007 [US1] Journaliser chaque décision dans VoicePanel via `auditTurn` existant : `intent="router:<intent>"`, `decision="route:<VoiceRoute>"`, `latencyMs` stt/intent/llm/tts cumulés — SC-007
 - [x] T008 [US1] Insérer le routeur dans `src/components/os/VoicePanel.tsx` après transcription STT et avant converse/realtime : router `local`→stopSpeech, `catalog`→toolcall-bridge/app-actions existant, `briefing`/`memory`→intents spec 070/068, `brain-content`→`/api/brain/ollama` prompt contenu, `question.knowledge`→`web_search` catalogue puis brain, `converse`→comportement actuel
-- [ ] T009 [US1] Garantir FR-003 : demandes multi-étapes → passage planification via planner gouverné existant quand pertinent, chaque étape journalisée ; jamais d'exécution multi-étapes sans journal
+- [x] T009 [US1] Garantir FR-003 : demandes multi-étapes → passage planification via planner gouverné existant quand pertinent, chaque étape journalisée ; jamais d'exécution multi-étapes sans journal
 - [x] T010 [US1] Préserver `clarification.ts` : intention incertaine ou catalogue ambigu → question de clarification bornée (SC-006), jamais d'action devinée
 
 ## Phase 4 — US2 : Fluidité de la parole (FR-004/008) — priorité max
@@ -42,7 +42,7 @@ tour affiché conservé, réponses orales formulées.
 - [x] T013 [US2] Priorité `control.stop` : « stop »/« tais-toi » détecté par le routeur → `stopSpeech()` avant toute autre route, session conservée — SC-003
 - [x] T014 [US2] Persistance du tour affiché : `turnReply` reste visible ≥ fin audio estimée + 3 000 ms (timestamp de fin à la planification TTS) ; question visible pendant l'écoute — SC-004
 - [x] T015 [US2] Compactage oral déterministe : transform pur `oralize(text)` dans `src/lib/voice/` (suppression markdown/listes à la lecture) branché avant `speakLocal` — FR-008 niveau 1
-- [ ] T016 [US2] Passage « oralise » brain pour réponses > budget après compactage : prompt court ≤ 4 phrases via `/api/brain/ollama`, texte complet conservé affiché — FR-008 niveau 2 ; tests `speech-budget`/oralize dans `src/lib/voice/`
+- [x] T016 [US2] Passage « oralise » brain pour réponses > budget après compactage : prompt court ≤ 4 phrases via `/api/brain/ollama`, texte complet conservé affiché — FR-008 niveau 2 ; tests `speech-budget`/oralize dans `src/lib/voice/`
 
 ## Phase 5 — US3 : STT auto-start + honnêteté d'état (FR-005/006/009) — priorité moyenne
 
@@ -50,11 +50,11 @@ tour affiché conservé, réponses orales formulées.
 latence perçue < 1,5 s ; `/api/voice/status` expose chaque maillon.
 **Test indépendant** : SC-005 + `curl /api/voice/status` blocs enrichis.
 
-- [ ] T017 [US3] Vérifier `scripts/launch.ts` : health-check + relance bornée VoiceStudio `:3900` au lancement (existant — confirmer, pas réécrire) ; documenter dans le code si déjà couvert
-- [ ] T018 [US3] Échec STT → état `unavailable` nommé dans VoicePanel : message + action corrective, mode dégradé realtime **annoncé** (« reconnaissance indisponible ») — FR-005/FR-009, jamais de repli silencieux
-- [ ] T019 [US3] Accusé immédiat : état orb « j'écoute » + accusé local dès réception transcription, avant routage — FR-006
+- [x] T017 [US3] Vérifier `scripts/launch.ts` : health-check + relance bornée VoiceStudio `:3900` au lancement (existant — confirmer, pas réécrire) ; documenter dans le code si déjà couvert
+- [x] T018 [US3] Échec STT → état `unavailable` nommé dans VoicePanel : message + action corrective, mode dégradé realtime **annoncé** (« reconnaissance indisponible ») — FR-005/FR-009, jamais de repli silencieux
+- [x] T019 [US3] Accusé immédiat : état orb « j'écoute » + accusé local dès réception transcription, avant routage — FR-006
 - [x] T020 [US3] Enrichir `src/app/api/voice/status/route.ts` : payload `{ stt, intent, router, tts, realtime }` selon contrat C-3 (champs existants conservés, états `ready` uniquement pour modules purs)
-- [ ] T021 [US3] Bornes conversation : timeouts outillage existants vérifiés, file non-bloquante — la conversation ne se bloque jamais sur un outil (FR-006)
+- [x] T021 [US3] Bornes conversation : timeouts outillage existants vérifiés, file non-bloquante — la conversation ne se bloque jamais sur un outil (FR-006)
 
 ## Phase 6 — US4 : Proactivité gouvernée (FR-007) — priorité moyenne
 
@@ -114,9 +114,29 @@ agenda_soon ; approval_stale=0 déclaré — pas de route plate datée),
 lastRunStatus joint dans GET /api/routines. 39 tests unitaires verts,
 tsc EXIT 0, eslint 0 erreur.
 
-**Reste ouvert** (analyze 04/12 — T026-T030 cochées depuis) : T009
-(méta-cognition planification), T016 niveau 2 (oralise brain),
-T017-T019/T021 (vérifs launch/annoncé/accusé/timeouts).
+**Reste ouvert** (analyze 04/12 — T026-T030 cochées depuis) : ~~T009~~,
+~~T016~~, ~~T017-T019/T021~~ — **toutes soldées 30/11** :
+- T009 : `meta-plan.ts` (détection + split ≤4 étapes, conservateur) +
+  `runMetaPlan` dans VoicePanel — chaque étape rejouée dans le pipeline
+  gouverné et journalisée (`meta.step.N` / `router:meta.plan`). Choix
+  documenté : `planMission` non pertinent (outils d'orchestration ≠
+  intentions vocales) — la décomposition déterministe + exécution
+  gouvernée par étape couvre FR-003.
+- T016 : `needsOralizeLlm`/`buildOralizePrompt` (seuil 560 car.) +
+  `oralizeViaBrain`/`speakBrainAnswer` — oral reformulé ≤4 phrases via
+  /api/brain/ollama, texte INTÉGRAL affiché (`speakLocal` displayText).
+- T017 : vérifié — `ensureVoiceStudioBackend()` (launch.ts) = sonde
+  /health + relance bornée opt-out au boot ; commentaire spec ajouté.
+- T018 : échec STT → `setError` nommé une fois (VoiceStudio :3900 /
+  KELYOS_STT_URL) + `auditTurn stt-unavailable` ; repli audio annoncé.
+- T019 : accusé parlé « J'écoute, je réfléchis… » sur le chemin lent
+  (cerveau/méta) ; orbe thinking + question affichée = accusé visuel
+  immédiat ; intents locaux <1,5 s sans double voix.
+- T021 : timeouts ajoutés là où ils manquaient — transcribe 30 s,
+  brain 30 s, oralize 15 s (AbortSignal.timeout) ; sondes/outillage
+  déjà bornés (probe.ts, os-agent-client, bridge).
+Preuves : meta-plan.test.ts + speech-text.test.ts lvl2 verts,
+vitest voice 364/364, tsc 0, eslint 0 erreur.
 
 **Portes jouées 29/11** : sonde `check-voice-intent.ts` **19/19** live ;
 E2E `voice-intent.spec.ts` **3/3** (status enrichi, « stop »→control.stop

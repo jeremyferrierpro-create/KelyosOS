@@ -44,3 +44,28 @@ export function oralizeForSpeech(text: string): string {
     .trim();
   return out;
 }
+
+/**
+ * FR-008 niveau 2 (specs/071, T016) — seuil déclenchant le passage
+ * « oralise » par le cerveau : au-delà du budget conversation oralise
+ * niveau 1 (560 car.), la réponse est reformulée par le LLM pour
+ * l'oral (≤ 4 phrases) AVANT la synthèse — le texte complet reste
+ * affiché tel quel (honnêteté).
+ */
+export const ORALIZE_LLM_MIN_CHARS = 560;
+
+export function needsOralizeLlm(text: string, threshold = ORALIZE_LLM_MIN_CHARS): boolean {
+  return oralizeForSpeech(text ?? "").length > threshold;
+}
+
+/** Prompt borné du passage oralise — renvoyé à `/api/brain/ollama`. */
+export function buildOralizePrompt(text: string): { system: string; prompt: string } {
+  return {
+    system:
+      "Tu es Kelyos. Réécris le texte suivant pour être PRONONCÉ à voix haute : " +
+      "4 phrases maximum, phrases courtes et naturelles, aucune liste à puces, " +
+      "aucun markdown, aucun titre. Garde toutes les informations essentielles, " +
+      "supprime les détails secondaires. Réponds uniquement avec le texte oral.",
+    prompt: oralizeForSpeech(text),
+  };
+}

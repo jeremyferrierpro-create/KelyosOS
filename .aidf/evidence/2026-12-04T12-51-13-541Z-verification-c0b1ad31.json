@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-2026-12-04T12-51-13-540Z-749d03",
+  "type": "verification",
+  "status": "PASS",
+  "gate": null,
+  "phase": null,
+  "summary": "Specs 060/066/071 : T065 prompt FR-028 + sonde check-voice-domains 9/9 live (agenda+CRM #09->approve->CRUD relu) ; 066 T012 scheduler at_launch prouve en base (runs ok aux boots reels) ; 071 T009 meta-plan + T016 oralize LLM + T017-19/T021 (timeouts bornes) — vitest 4238 verts, tsc 0, eslint 0 erreur",
+  "note": "Specs 060/066/071 : T065 prompt FR-028 + sonde check-voice-domains 9/9 live (agenda+CRM #09->approve->CRUD relu) ; 066 T012 scheduler at_launch prouve en base (runs ok aux boots reels) ; 071 T009 meta-plan + T016 oralize LLM + T017-19/T021 (timeouts bornes) — vitest 4238 verts, tsc 0, eslint 0 erreur",
+  "createdBy": "agent",
+  "humanApproval": false,
+  "approvedBy": null,
+  "approval": {
+    "declaredBy": null,
+    "declaredAt": null,
+    "authenticated": false,
+    "method": "none",
+    "keyId": null
+  },
+  "createdAt": "2026-12-04T12:51:13.540Z",
+  "checks": [
+    {
+      "id": "manual-record",
+      "status": "NOT_PROVEN",
+      "reason": "Agent declaration only; not a human approval."
+    }
+  ],
+  "commands": [],
+  "files": [],
+  "limitations": [
+    "Agent-declared evidence is not human approval."
+  ],
+  "previous": "907237d92d4dc6563fa4ddb6852712036e3ff9c98670dee738bee09c367fcd5f",
+  "hash": "c0b1ad3178048bc640a778f870072d79597c1f1b89d6ba45f9205841ec46eaf6"
+}

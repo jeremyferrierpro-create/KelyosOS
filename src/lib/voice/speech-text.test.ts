@@ -35,3 +35,20 @@ describe("oralizeForSpeech", () => {
     expect(oralizeForSpeech(s)).toBe(oralizeForSpeech(s));
   });
 });
+
+describe("oralize niveau 2 (FR-008 / T016)", () => {
+  it("needsOralizeLlm : seuil sur le texte ORALISÉ, pas le brut", async () => {
+    const { needsOralizeLlm } = await import("./speech-text");
+    expect(needsOralizeLlm("Réponse courte.")).toBe(false);
+    const long = "Phrase très longue. ".repeat(60); // > 560 car. oralise
+    expect(needsOralizeLlm(long)).toBe(true);
+  });
+
+  it("buildOralizePrompt : consigne ≤4 phrases, entrées assainies", async () => {
+    const { buildOralizePrompt } = await import("./speech-text");
+    const { system, prompt } = buildOralizePrompt("**Titre**\n- point un\n- point deux");
+    expect(system).toMatch(/4 phrases maximum/);
+    expect(prompt).not.toContain("**");
+    expect(prompt).not.toMatch(/^[-*]/m);
+  });
+});

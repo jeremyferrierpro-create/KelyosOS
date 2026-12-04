@@ -39,7 +39,8 @@ import { executeVoiceRead, executeVoiceWrite } from "@/lib/voice/app-actions";
 import { drainSentences } from "@/lib/voice/sentences";
 import { SpeechBudget, SPEECH_BUDGET_CONVERSATION, SPEECH_BUDGET_SYSTEM } from "@/lib/voice/speech-budget";
 import { classifyIntent } from "@/lib/voice/intent-router";
-import { oralizeForSpeech } from "@/lib/voice/speech-text";
+import { oralizeForSpeech, needsOralizeLlm, buildOralizePrompt } from "@/lib/voice/speech-text";
+import { detectMultiStep, splitVoiceSteps } from "@/lib/voice/meta-plan";
 import { evaluateProactivity, PROACTIVE_LIMITS } from "@/lib/voice/proactivity";
 import { parseAmbiguityError, resolveAmbiguity } from "@/lib/voice/ambiguity";
 import { describeAppActions } from "@/lib/voice/catalog-audit";
@@ -215,6 +216,8 @@ export default function VoicePanel() {
   const ttsEpochRef = useRef(0);       // invalide les fetch TTS en vol au barge-in
   const speechBudgetRef = useRef(new SpeechBudget(SPEECH_BUDGET_CONVERSATION)); // B3 : ~4 phrases/réponse
   const ttsWarnedRef = useRef(false);  // une seule bannière « TTS indisponible »
+  const sttWarnedRef = useRef(false);  // une seule bannière « STT indisponible » (specs/071 T018)
+  const metaDepthRef = useRef(0);      // garde anti-récursion du plan vocal (T009)
   const activeRespRef = useRef<string | null>(null); // response_id upstream en cours
   const contextRecoveryAtRef = useRef(0); // cooldown recyclage session (contexte plein)
   const restartSessionRef = useRef<() => void>(() => {}); // B4 : recyclage contexte
@@ -498,7 +501,7 @@ export default function VoicePanel() {
    * avance par les transitions légales : interruption → thinking →
    * speaking, puis response-end au drain de la file TTS.
    */
-  const speakLocal = useCallback((answer: string) => {
+  const speakLocal = useCallback((answer: string, displayText?: string) => {
     const st = fsmRef.current;
     if (st === "speaking" || st === "thinking") {
       sendJson({ type: "response.cancel" });
@@ -511,8 +514,11 @@ export default function VoicePanel() {
     if (cur === "listening" || cur === "interrupted") applyEvent("utterance-end"); // → thinking
     applyEvent("response-start"); // thinking → speaking
     // Réponse LOCALE = réponse du tour courant (brief, gouvernance, cascade).
-    setTurnReply(answer);
-    turnReplyRef.current = answer;
+    // `displayText` (specs/071 T016) : l'oral peut être reformulé pour la
+    // parole tandis que le tour affiché garde le texte INTÉGRAL.
+    const shown = displayText ?? answer;
+    setTurnReply(shown);
+    turnReplyRef.current = shown;
     // Journal console du tour — copiable tel quel pour diagnostic.
     console.log(`[kelyos-vocal] Q: ${heardRef.current || "(système)"}\nR: ${answer}`);
     // B3 : les réponses système (brief, gouvernance, cascade) ont leur
@@ -1464,6 +1470,8 @@ export default function VoicePanel() {
       const res = await fetch("/api/brain/ollama", {
         method: "POST",
         headers: { "content-type": "application/json" },
+        // T021 — borne dure : un cerveau bloqué ne fige jamais le tour.
+        signal: AbortSignal.timeout(30000),
         body: JSON.stringify({
           system: "Tu es Kelyos, tu es le clone numérique de Jérémy, pas un secrétaire générique. Réponds en français, en 3 phrases maximum, ton direct et chaleureux et rigolo.",
           prompt: text,
@@ -1486,6 +1494,76 @@ export default function VoicePanel() {
   }, []);
 
   /**
+   * specs/071 T016 — passage « oralise » niveau 2 (FR-008) : réponse
+   * plus longue que le budget de parole → reformulation LLM bornée
+   * (≤ 4 phrases) pour la SYNTÈSE seule ; le texte intégral reste
+   * affiché. Échec → on parle le texte complet (jamais de silence).
+   */
+  const oralizeViaBrain = useCallback(async (full: string): Promise<string | null> => {
+    try {
+      const { system, prompt } = buildOralizePrompt(full);
+      const converse = useOS.getState().settings.brainModels?.converse;
+      const res = await fetch("/api/brain/ollama", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        signal: AbortSignal.timeout(15000),
+        body: JSON.stringify({ system, prompt, role: "converse", model: converse || undefined }),
+      });
+      const env = (await res.json().catch(() => null)) as
+        | { ok?: boolean; data?: { text?: string } }
+        | null;
+      const text = env?.data?.text?.trim();
+      return res.ok && env?.ok && text ? text.slice(0, 700) : null;
+    } catch {
+      return null;
+    }
+  }, []);
+
+  /** Parole d'une réponse cerveau : oralise si > budget, affiche toujours l'intégral. */
+  const speakBrainAnswer = useCallback(async (full: string) => {
+    let spoken = full;
+    if (needsOralizeLlm(full)) {
+      const oral = await oralizeViaBrain(full);
+      if (oral) spoken = oral;
+    }
+    speakLocal(spoken, full);
+  }, [oralizeViaBrain, speakLocal]);
+
+  /**
+   * specs/071 T009 — méta-cognition bornée (FR-003) : demande
+   * multi-étapes → décomposition en sous-buts, chaque étape rejouée
+   * dans le pipeline gouverné et journalisée (`meta.step.N`). Les
+   * étapes non gérées localement sont regroupées et répondues une
+   * seule fois par le cerveau. Profondeur 1 : une étape n'est jamais
+   * re-planifiée (pas de récursion de plan).
+   */
+  const runMetaPlan = useCallback(async (text: string): Promise<boolean> => {
+    if (metaDepthRef.current > 0 || !detectMultiStep(text)) return false;
+    const steps = splitVoiceSteps(text);
+    if (steps.length < 2) return false;
+    metaDepthRef.current += 1;
+    try {
+      auditTurn({ kind: "tool_call", intent: "router:meta.plan", decision: `steps:${steps.length}` });
+      setTranscript((tr) => `${tr}\n[Plan vocal : ${steps.length} étapes]`);
+      const leftovers: string[] = [];
+      for (let i = 0; i < steps.length; i++) {
+        const step = steps[i];
+        auditTurn({ kind: "tool_call", intent: `meta.step.${i + 1}`, decision: step.slice(0, 40) });
+        const ok = await handleUserTranscript(step); // ordonné : chaque étape finit avant la suivante
+        if (!ok) leftovers.push(step);
+      }
+      if (leftovers.length) {
+        auditTurn({ kind: "tool_call", intent: "router:meta.plan", decision: "leftovers:brain" });
+        const ans = await answerViaBrain(leftovers.join(" puis "));
+        await speakBrainAnswer(ans);
+      }
+      return true;
+    } finally {
+      metaDepthRef.current -= 1;
+    }
+  }, [auditTurn, handleUserTranscript, answerViaBrain, speakBrainAnswer]);
+
+  /**
    * STT-first : transcrit l'utterance PCM via le STT local (VoiceStudio) puis route le texte
    * dans le pipeline (consentement → mémoire → app.open → cascade locale →
    * cerveau). Si la STT échoue ou ne rend rien, on REPREND le modèle audio
@@ -1506,7 +1584,12 @@ export default function VoicePanel() {
       // micro-retry avant de dégrader vers le modèle audio (hallucine).
       for (let attempt = 0; attempt < 2 && !text; attempt++) {
         if (attempt) await new Promise((r) => setTimeout(r, 1500));
-        const r = await fetch("/api/voice/transcribe", { method: "POST", body: pcmToWav(pcm) });
+        // T021 — borne dure : un STT bloqué ne fige jamais le tour.
+        const r = await fetch("/api/voice/transcribe", {
+          method: "POST",
+          body: pcmToWav(pcm),
+          signal: AbortSignal.timeout(30000),
+        });
         // runGuarded enveloppe : { ok:true, data:{ text } }.
         const body = (await r.json().catch(() => null)) as { ok?: boolean; data?: { text?: string } } | null;
         if (r.ok && body?.ok) text = (body.data?.text ?? "").trim();
@@ -1514,6 +1597,14 @@ export default function VoicePanel() {
       }
     } catch { /* STT injoignable → repli modèle */ }
     if (!text) {
+      // T018 (FR-005/FR-009) — STT indisponible : nommé UNE fois, avec
+      // action corrective ; le repli modèle audio reste annoncé, jamais
+      // de repli silencieux.
+      if (!sttWarnedRef.current) {
+        sttWarnedRef.current = true;
+        setError("Reconnaissance vocale indisponible — vérifiez le backend VoiceStudio (:3900) ou KELYOS_STT_URL. Repli sur le modèle audio.");
+        auditTurn({ kind: "error", decision: "stt-unavailable" });
+      }
       // Repli : le modèle audio répond à l'audio brut (dégradé, pas muet).
       const fsmEnd = fsmRef.current;
       if (fsmEnd === "thinking" || fsmEnd === "listening" || fsmEnd === "interrupted") {
@@ -1530,11 +1621,20 @@ export default function VoicePanel() {
     auditTurn({ kind: "utterance", excerpt: text.slice(0, 160) });
     const handled = await handleUserTranscript(text);
     if (!handled) {
-      const ans = await answerViaBrain(text);
-      speakLocal(ans);
-      extractAfterTurn(text, ans);
+      // T009 (FR-003) — multi-étapes : plan vocal journalisé, chaque
+      // étape rejouée dans le pipeline gouverné.
+      if (!(await runMetaPlan(text))) {
+        // T019 (FR-006) — accusé parlé pendant l'appel cerveau (chemin
+        // lent) ; les intents locaux répondent en <1,5 s sans doubler
+        // la voix. L'orbe « thinking » + la question affichée sont
+        // l'accusé visuel dès la réception de la transcription.
+        speakLocal("J'écoute, je réfléchis…");
+        const ans = await answerViaBrain(text);
+        await speakBrainAnswer(ans);
+        extractAfterTurn(text, ans);
+      }
     }
-  }, [sendJson, handleUserTranscript, answerViaBrain, speakLocal, auditTurn, extractAfterTurn]);
+  }, [sendJson, handleUserTranscript, answerViaBrain, speakLocal, speakBrainAnswer, runMetaPlan, auditTurn, extractAfterTurn]);
 
   /** Question tapée : même pipeline que la voix (cascade → cerveau → TTS). */
   const askText = useCallback(
@@ -1549,13 +1649,13 @@ export default function VoicePanel() {
       externalTurnRef.current = false;
       auditTurn({ kind: "utterance", excerpt: q.slice(0, 160) });
       const handled = await handleUserTranscript(q);
-      if (!handled) {
+      if (!handled && !(await runMetaPlan(q))) {
         const ans = await answerViaBrain(q);
-        speakLocal(ans);
+        await speakBrainAnswer(ans);
         extractAfterTurn(q, ans);
       }
     },
-    [handleUserTranscript, answerViaBrain, speakLocal, auditTurn, extractAfterTurn],
+    [handleUserTranscript, answerViaBrain, speakBrainAnswer, runMetaPlan, auditTurn, extractAfterTurn],
   );
 
   const handleToolCall = useCallback(async (msg: unknown) => {
@@ -2201,14 +2301,13 @@ export default function VoicePanel() {
               setTurnReply("");
               turnReplyRef.current = "";
               externalTurnRef.current = false;
-              // Même pipeline que la STT : non géré → cerveau.
-              void handleUserTranscript(tr).then((handled) => {
-                if (!handled) {
-                  void answerViaBrain(tr).then((ans) => {
-                    speakLocal(ans);
-                    extractAfterTurn(tr, ans);
-                  });
-                }
+              // Même pipeline que la STT : non géré → plan multi-étapes
+              // puis cerveau (oralise niveau 2 si réponse longue).
+              void handleUserTranscript(tr).then(async (handled) => {
+                if (handled || (await runMetaPlan(tr))) return;
+                const ans = await answerViaBrain(tr);
+                await speakBrainAnswer(ans);
+                extractAfterTurn(tr, ans);
               });
             }
             break;
@@ -2246,7 +2345,7 @@ export default function VoicePanel() {
       startingRef.current = false;
       setConnecting(false);
     }
-  }, [applyEvent, enqueueSpeech, endServerSession, teardown, speakBrief, auditTurn, handleUserTranscript, answerViaBrain, speakLocal, extractAfterTurn, runBriefingVoice]);
+  }, [applyEvent, enqueueSpeech, endServerSession, teardown, speakBrief, auditTurn, handleUserTranscript, answerViaBrain, speakLocal, speakBrainAnswer, runMetaPlan, extractAfterTurn, runBriefingVoice]);
 
   const startMic = useCallback(async () => {
     if (micStreamRef.current) return; // déjà armé — pas de double contexte
